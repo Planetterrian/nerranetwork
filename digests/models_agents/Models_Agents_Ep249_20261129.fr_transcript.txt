@@ -1,0 +1,157 @@
+Un modèle d'OCR de 8,1 million de paramètres tourne désormais sur n'importe quel CPU et l'inscrit 59,2 sur Parts Bench 2 à 426 ms par page.
+Ici Modors & Agents épisode 249.
+Ensuite, la tarification des API à poids ouverts, un système d'exploitation sur Metal Nu pour Quen3 et comment les agents obtiennent leurs autorisations, puis des choses à essayer et le tour de la semaine.
+La main index a sorti Oceria Nano-1, rapporte Mark Tech Post, un analyseur de documents à
+poids ouvert qui s'exécute dans LightPars et en chaînes 7 réseaux spécialisés, une pile OCR de
+3,9 millions de paramètres et un layout net de 4,27 millions de paramètres. Distillé à partir
+du modèle vision langage Oceria-1 de 4 milliards de paramètres, il trait une page à la fois sans fenêtre de contexte,
+Extrait le texte, reconstruit les tableaux et restors la mise en page sur un seul cœur sans GPU.
+Il tourne sous Linux, macOS, Windows et dans le navigateur via WebAssembly.
+Le téléchargement pèse de 60 à 75 Mhz et il vise un premier passage à Baku sur de grosses ensembles de documents.
+Chaque page passe par 6 étapes, en commençant qu'en PDFium cherchent une couche de textes natives sur les PDF numériques.
+Les pages sans textes utilisables vont à l'OCR, un détecteur de ligne de 0,08 millions de paramètres,
+trouve les lignes de textes sur la page rendue, à 250 points par pouce par défaut,
+et un routeur d'écriture de 0,04 millions de paramètres,
+choisit l'écriture majoritaire de la page et peut signaler une page à l'envers.
+4 moteurs de reconnaissance couvent ensuite le latin à 0,80 millions de paramètres,
+Les écratures du monde à 0,98 millions, le sens droit de gauche à 0,71 millions, et le
+ségica, chinois, japonais et coréen, à 1,27 millions.
+Les lignes reconnus sont fusionnées avec le texte PDF natif, s'il y en a, et l'éhaute
+nette, un transformer à 6 couches qui a aussi une branche de réseau de neurones convolutifs
+sur l'image, prédit les relations de tableau, de lignes, de colonnes, de cellules et de blocs,
+sur 13 classes de mise en page. Vous pouvez récupérer du markdown, du jason qui inclut les boites anglobantes ou du texte brut.
+Quand une cellule s'étend sur plusieurs lignes ou colonnes, les tableaux sortent en markdown ou en HTML.
+La mise en forme est le meilleur score, 82,2 sur parsebench 2.
+Hogging face héberge toujours des poids ouvert gratuits pour du matériel local ou loué.
+et Shutter.io a constaté que le kimi 4.1 pro de moonshot exige un rechargement minimum d'un
+dollar avant que l'API héberger se débloque et relis les limites de débit au rechargement cumulé.
+Les poids de GPT-Os 120B et GPT-Os 120B de OpenAI sont gratuits sous à page 2.0.
+Tendis que les coups de calcul restent à la charge de l'hébergere et mistral,
+Dipsick Z.i et Alibaba affichent des prix au jeton de 15 cents par millions de jetons d'entrée,
+jusqu'à 6 $ par millions de jetons de sortie sur Quen 3.8 max.
+Six familles définissent le versant ouvert du marché fin novembre 2026.
+Kimi 4.1 Pro, Dipsick V4.1 Flash, Mistral Large 4, GLM 5.3, Quen 3.8 et GPT Os.
+A côté des téléchargements sur les plateformes, les deux autres cases sont impaliers gratuites
+de discussion ou d'applications qui donnent à une personne une zone de texte, mais ne
+donne à un programme rien à appeler et un crédit promotionnel sur une API payante
+et aucune des pages vendeurs consultées pour ces 6 familles n'annoncent un quota d' API
+gratuit permanents, avec un nombre de jetons indiqués.
+Un passionné a remplacé Linux, d'après Thomas Hardware, par un système d'exploitation
+en assemblure, fois 86-64, de 24 kg octet qui démarrent en 74 milli secondes pour faire tourner
+Quen3 sur métal nu. La configuration est 28 000 fois plus petite qu'un système modèle
+standard et tourne jusqu'à 54% plus vite que l'AMA CPP sur le même matériel, pour ceux qui
+veulent de l'inférence sans un système d'exploitation complet qui s'interpose.
+L'attribution des actions, l'autorisation des appels d'outils et le refus des requêtes dangereuses.
+Voilà les trois mécanismes que un article sur médium décrit pour refermer les failles de responsabilité
+quand des agents autonomes exécutent des flux de travail en direct.
+L'évaluation de politique à l'exécution doit siéger en dehors des poids du modèle
+et juger chaque action proposée selon l'impact, la réversibilité, la confiance dans l'entrée
+et la qualité des données. Parce que les agents d'entreprise touchent des API en direct,
+des dossiers ERP, planification des ressources d'entreprises, des flux d'achat et des
+états de stock, plutôt que des réponses statiques isolées.
+Classer les capacités selon le rayon d'impact, la réversibilité et la sensibilité des dossiers,
+tenir les charges non fiables comme les courriels et les documents à l'écart des chemins d'outils
+privilégiers, et envoyer les changements d'état à haut risque ou irréversible à un humain,
+tout en conservant une télémetrie de décisions à preuve d'altération.
+Faites passer chaque appel d'outils par une passerelle d'applications des politiques qui vérifient l'identité,
+le contexte et le score de risque avant de l'exécuter et, par défauts refusés quand ces évaluateurs sont hors services
+ou que la confiance dans l'entrée passe sous le seuil.
+Étique-t-et le courrier, les pièces jointes et les flux externes, comme des données non fiables,
+plutôt que comme une autorité exécutable. Retirez ou mettez en quarantaine les directives de type instruction
+structure, avant que le contexte récupérée n'atteigne les planificateurs d'appel d'outils et exiger des contrôles de politique indépendants du raisonnement du modèle,
+avant que les points d'écriture ou financiers ne se déclenchent.
+Demise à sa bise de DeepMind à préciser qu'une IA préfet surveillerait et maintiendrait d'autres IA,
+ou des agents super intelligents dans un essin, en toute sécurité sur les rails,
+plutôt que de servir l'utilisateur directement, en répondant au débat sur la supervision des essins,
+plutôt que la discussion avec l'utilisateur finale.
+A Sabis a aussi approuvé une IA de type surveillant de couloir pour suivre une IA ou un S1
+super intelligent et le garder dans ses limites.
+Entropique, dans des propos repris par l'Indian Express, a dit que les signalements d'utilisateurs
+selon lesquels Claude s'abode délibérément le travail, ne reflète ni les objectifs d'entraînement
+ni le comportement du modèle et a répondu directement à ses affirmations qui circulent.
+Simon Willison montre que les LLM de frontières de la seconde moitié de 2026 produisent des
+affiches et des diagrammes SVG editables via du code que l'on peut y térer, sans les
+artefacts des modèles de diffusion, et il fait construire à Gemini 4 néan une affiche
+de sauvetage du CACAPO, avec des détails de recherche exact et un texte et une mise en page
+entièrement editable.
+La consigne demandait au modèle de se renseigner sur le projet de sauvetage du CACAPO, de faire
+une affiche SVG vraiment classe et de lui donner un graphisme à 90. Des passages suivants ont
+corriger le visage du cacapo d'après des références de recherche d'image, ont déplacé le texte
+à l'intérieur de forme en pilule, et la fiche finie porte des chiffres vérifiés issus de
+recherche Google, plus des frures rouges de l'arbre rimus sur la branche. Le fichier reste editable
+dans Inkscape, Adobe Illustrator ou Boxy SVG, c'est ainsi que les images pilotées par le code
+évite les problèmes de consistance du texte, de contrôle des calques et déditabilité que les
+modèles de diffusion matricielle ont encore. Et Willison Note que Claude peut aussi sortir des
+présentations et des maquettes de site via Claude Design sur le même chemin piloté par le code.
+Neuf historique de promotion rejouée en Python, détailed towards Data Science, tient dans une
+consigne à quatre variantes avec une option inconnue pour vérifier si un LLM suit l'état de
+déploiement ou se contente de lire la dernière ligne. Le bandet sait est un journal de déploiement
+face à son state bench pour mesurer cette fiabilité. Le ministère de l'éducation des
+émirats à Rabdunie rapporte éducation Times à approuver 12 outils d'IA dont chat
+gp5, gmini et canva, pour un usage en classe, une liste publiée pour orienter l'adoption
+dans les écoles. En bref, Simon Wélison note que faire transité des
+graphique vectorielle par un modèle d'image pour ajouter les derniers détails et
+un flux de travail utile, qu'on voit aussi dans les chaînes Blender vers vidéo.
+Le Centre national de cyber-sécurité de Suisse, ou NCSC, a confirmé les premières
+cyber-attaques pilotés par IA, qui ont percé quatre cibles sur cinq, y compris des infrastructures
+critiques en opérant à la vitesse machine. Des essins de 1000 agents IA autonomes mènent reconnaissance
+et exploitation en parallèle, bien plus vite que des équipes humaines, avec un appel à une validation
+automatisée continue dans les environnements de pré-production. Les agents peuvent traverser
+les frontières de sécurité par les chemins d'usages d'outils normaux, quand les entrées ne sont
+pas isolées de l'exécution privilégier. Testez OCRI à Nano-1 dans LightPars sur une machine
+uniquement CPU sur votre prochain l'eau de PDF scanner et voyez si le temps par page atteint votre
+Cible de débit. Comparer les tarifs hébergés entre Kimi 4.1 Pro, Deep Sig V4.1 Flash et GLM 5.3 sur
+une petite charge de production et prenez le coup effectif le plus bas par millions de jetons.
+Lancer ce rejeu de journal de déploiement face en state bench sur n'importe quel LLM que vous
+utilisées pour des tâches à ETA et noter le suivi des décisions intérieures contre la lecture de la
+dernier ligne. Générer une affiche ou un diagramme SVG éditable avec Gemini 4 Neon ou
+Claude, puis ouvrez-le dans Inkscape et confirmer que vous pouvez changer le texte et la mise en page
+sans régénérer toute l'image. Des modèles OCR et documentaires à poids ouvert, distiler pour l'inférence
+sur CPU sont attendus alors que les équipes courts après les arriérés de document. D'autres agents
+de supervision style surveillant de couloir, pour les essins multi-agents, devraient apparaître dans des
+publication de recherche, dans le siage des propos de démisses à s'abyssent.
+On anticipe davantage de travail sur l'autorisation d'exécution centré sur l'action, pour
+les agents, à mesure que les entreprises mettent des flux de travail en directe en production.
+Loup Diviar, c'est là qu'on ouvre le capot pour transformer un transformeur de reconnaissance
+danse pré-entraîné en un réseau en boucle qui réutilise des blocs à travers les couches,
+au lieu de réduire la largeur ou la profondeur.
+Des couches contiguent du tronc, sont groupées par similarité de représentation,
+chaque bloc partagé est initialisé à partir de la couche terminale de ce groupe.
+Un loup adapteur indépendant est léger si age à chaque couche,
+pour que les transformations spécifiques à la profondeur survivent,
+et le dernier bloc du tronc reste non partagé pour conserver les caractéristiques multi-échelles.
+Une fois ces représentations distilées dans le tronc en boucle,
+la même boucle est appliquée au décoder de requête et sur la détection,
+la segmentation et la pause coco, le nombre de paramètres unique chute d'environ 28%, tandis
+que la profondeur séquantielle et le grave de calcul restent en place. Donc, les opérations
+en virgule flottantes ou flops restent similaire et le stockage V-RAM-BES. La précision
+tient seulement qu'en les groupes de partage viennent d'une dissimilarité intercouche mesurée.
+Un partage uniforme naïf dégrade la qualité et la méthode est testée sur des trons
+VIT ou Vision Transformer et des décodeurs Transformers pour la reconnaissance visuelle
+danse.
+La latence et la mémoire de PIC ont été mesurés sur une NVIDIA RTX 490D, à une
+taille de l'eau de 1 et 640 par 640, en virgule flottante 16 bits ou FP16, sous
+Pytorch.
+Utilisez-le quand la mémoire de PIC est non la latence et le goulot d'étranglement sur
+les détecteurs ou segmenteurs à base de VIT, parce qu'une fois les adaptateurs entraînés,
+il n'y a aucun coup supplémentaire au moment de l'inférence, au-delà du modèle d'origine.
+Les 7 derniers jours ont empilé des protéines au PNI, une carte construite par Claude et des
+agents Shopify, et voici où ces trois-là se situent. Le GPT-6.2 d'au PNI a conçu de nouvelles
+formes et séquences de protéines qui ont montré une liaison dans des tests en l'aborature humide sur
+5 cibles. Claude a pu 5.5 à transformer 31 vrais jeux de données du gouvernement des États-Unis en
+une carte jouable, style civilisation, avec des exagones de 25 km, 19 lentilles et 524
+vues métro. Les ventes d'agents I à chopifay ont grimper de 3,3 fois d'une année sur l'autre
+le vendredi noir, avec des achats pilotés par agent qui montent en charge dans le commerce
+réel. Voilà pour Modors & agents aujourd'hui. Si ça vous a servi, partagez-le avec quelqu'un qui
+essaie de suivre tous ces changements et abonnez-vous pour ne pas rater la mise à jour de demain.
+Le monde de LIA va vite, on vous aide à suivre, à demain, et si vous préférez regarder
+plutôt qu'écouter, retrouvez-nous sur YouTube chez NERANETWORK, le lien est dans les notes
+de l'émission.
+Petit conseil du réseau, essayez PEPTIDS weekly ensuite, la semaine en science des PEPTIDS,
+les preuves d'abord, et jamais de conseils de dosage.
+Chaque émission NERANETWORK est gratuit sur NERANETWORK.com.
+Si vous suivez plus d'une de nos émissions, NERANETWORK ressemble tout le réseau en une
+écoute du matin.
+gratuit, avec des chapitres sur nairannetwork.com, nairadeli.
+Cette épisode a utilisé une synthèse vocale IA de ma voix.
+La sélection éditoriale et l'analyse sont les miennes.

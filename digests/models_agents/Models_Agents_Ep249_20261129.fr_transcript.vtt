@@ -1,0 +1,472 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:11.740
+Un modèle d'OCR de 8,1 million de paramètres tourne désormais sur n'importe quel CPU et l'inscrit 59,2 sur Parts Bench 2 à 426 ms par page.
+
+00:00:12.280 --> 00:00:15.580
+Ici Modors &amp; Agents épisode 249.
+
+00:00:16.260 --> 00:00:28.660
+Ensuite, la tarification des API à poids ouverts, un système d'exploitation sur Metal Nu pour Quen3 et comment les agents obtiennent leurs autorisations, puis des choses à essayer et le tour de la semaine.
+
+00:00:28.660 --> 00:00:35.700
+La main index a sorti Oceria Nano-1, rapporte Mark Tech Post, un analyseur de documents à
+
+00:00:35.700 --> 00:00:41.820
+poids ouvert qui s'exécute dans LightPars et en chaînes 7 réseaux spécialisés, une pile OCR de
+
+00:00:41.820 --> 00:00:48.700
+3,9 millions de paramètres et un layout net de 4,27 millions de paramètres. Distillé à partir
+
+00:00:48.700 --> 00:00:55.830
+du modèle vision langage Oceria-1 de 4 milliards de paramètres, il trait une page à la fois sans fenêtre de contexte,
+
+00:00:55.830 --> 00:01:01.970
+Extrait le texte, reconstruit les tableaux et restors la mise en page sur un seul cœur sans GPU.
+
+00:01:02.470 --> 00:01:06.950
+Il tourne sous Linux, macOS, Windows et dans le navigateur via WebAssembly.
+
+00:01:07.970 --> 00:01:15.130
+Le téléchargement pèse de 60 à 75 Mhz et il vise un premier passage à Baku sur de grosses ensembles de documents.
+
+00:01:15.810 --> 00:01:22.610
+Chaque page passe par 6 étapes, en commençant qu'en PDFium cherchent une couche de textes natives sur les PDF numériques.
+
+00:01:22.610 --> 00:01:29.650
+Les pages sans textes utilisables vont à l'OCR, un détecteur de ligne de 0,08 millions de paramètres,
+
+00:01:30.110 --> 00:01:34.790
+trouve les lignes de textes sur la page rendue, à 250 points par pouce par défaut,
+
+00:01:35.210 --> 00:01:38.890
+et un routeur d'écriture de 0,04 millions de paramètres,
+
+00:01:39.230 --> 00:01:43.110
+choisit l'écriture majoritaire de la page et peut signaler une page à l'envers.
+
+00:01:43.790 --> 00:01:48.890
+4 moteurs de reconnaissance couvent ensuite le latin à 0,80 millions de paramètres,
+
+00:01:48.890 --> 00:01:56.650
+Les écratures du monde à 0,98 millions, le sens droit de gauche à 0,71 millions, et le
+
+00:01:56.650 --> 00:02:00.850
+ségica, chinois, japonais et coréen, à 1,27 millions.
+
+00:02:01.310 --> 00:02:06.390
+Les lignes reconnus sont fusionnées avec le texte PDF natif, s'il y en a, et l'éhaute
+
+00:02:06.390 --> 00:02:10.930
+nette, un transformer à 6 couches qui a aussi une branche de réseau de neurones convolutifs
+
+00:02:10.930 --> 00:02:16.030
+sur l'image, prédit les relations de tableau, de lignes, de colonnes, de cellules et de blocs,
+
+00:02:16.030 --> 00:02:24.150
+sur 13 classes de mise en page. Vous pouvez récupérer du markdown, du jason qui inclut les boites anglobantes ou du texte brut.
+
+00:02:24.650 --> 00:02:29.990
+Quand une cellule s'étend sur plusieurs lignes ou colonnes, les tableaux sortent en markdown ou en HTML.
+
+00:02:30.690 --> 00:02:35.290
+La mise en forme est le meilleur score, 82,2 sur parsebench 2.
+
+00:02:35.850 --> 00:02:40.550
+Hogging face héberge toujours des poids ouvert gratuits pour du matériel local ou loué.
+
+00:02:40.550 --> 00:02:48.230
+et Shutter.io a constaté que le kimi 4.1 pro de moonshot exige un rechargement minimum d'un
+
+00:02:48.230 --> 00:02:54.010
+dollar avant que l'API héberger se débloque et relis les limites de débit au rechargement cumulé.
+
+00:02:54.470 --> 00:03:01.830
+Les poids de GPT-Os 120B et GPT-Os 120B de OpenAI sont gratuits sous à page 2.0.
+
+00:03:02.130 --> 00:03:06.350
+Tendis que les coups de calcul restent à la charge de l'hébergere et mistral,
+
+00:03:06.350 --> 00:03:13.090
+Dipsick Z.i et Alibaba affichent des prix au jeton de 15 cents par millions de jetons d'entrée,
+
+00:03:13.490 --> 00:03:18.250
+jusqu'à 6 $ par millions de jetons de sortie sur Quen 3.8 max.
+
+00:03:18.830 --> 00:03:23.030
+Six familles définissent le versant ouvert du marché fin novembre 2026.
+
+00:03:23.650 --> 00:03:33.830
+Kimi 4.1 Pro, Dipsick V4.1 Flash, Mistral Large 4, GLM 5.3, Quen 3.8 et GPT Os.
+
+00:03:33.830 --> 00:03:39.290
+A côté des téléchargements sur les plateformes, les deux autres cases sont impaliers gratuites
+
+00:03:39.290 --> 00:03:43.870
+de discussion ou d'applications qui donnent à une personne une zone de texte, mais ne
+
+00:03:43.870 --> 00:03:48.650
+donne à un programme rien à appeler et un crédit promotionnel sur une API payante
+
+00:03:48.650 --> 00:03:53.530
+et aucune des pages vendeurs consultées pour ces 6 familles n'annoncent un quota d' API
+
+00:03:53.530 --> 00:03:56.790
+gratuit permanents, avec un nombre de jetons indiqués.
+
+00:03:57.390 --> 00:04:02.210
+Un passionné a remplacé Linux, d'après Thomas Hardware, par un système d'exploitation
+
+00:04:02.210 --> 00:04:09.710
+en assemblure, fois 86-64, de 24 kg octet qui démarrent en 74 milli secondes pour faire tourner
+
+00:04:09.710 --> 00:04:15.050
+Quen3 sur métal nu. La configuration est 28 000 fois plus petite qu'un système modèle
+
+00:04:15.050 --> 00:04:21.430
+standard et tourne jusqu'à 54% plus vite que l'AMA CPP sur le même matériel, pour ceux qui
+
+00:04:21.430 --> 00:04:25.150
+veulent de l'inférence sans un système d'exploitation complet qui s'interpose.
+
+00:04:25.930 --> 00:04:31.170
+L'attribution des actions, l'autorisation des appels d'outils et le refus des requêtes dangereuses.
+
+00:04:31.170 --> 00:04:36.690
+Voilà les trois mécanismes que un article sur médium décrit pour refermer les failles de responsabilité
+
+00:04:36.690 --> 00:04:40.070
+quand des agents autonomes exécutent des flux de travail en direct.
+
+00:04:40.770 --> 00:04:45.010
+L'évaluation de politique à l'exécution doit siéger en dehors des poids du modèle
+
+00:04:45.010 --> 00:04:50.850
+et juger chaque action proposée selon l'impact, la réversibilité, la confiance dans l'entrée
+
+00:04:50.850 --> 00:04:55.530
+et la qualité des données. Parce que les agents d'entreprise touchent des API en direct,
+
+00:04:55.530 --> 00:05:01.370
+des dossiers ERP, planification des ressources d'entreprises, des flux d'achat et des
+
+00:05:01.370 --> 00:05:04.410
+états de stock, plutôt que des réponses statiques isolées.
+
+00:05:04.950 --> 00:05:10.330
+Classer les capacités selon le rayon d'impact, la réversibilité et la sensibilité des dossiers,
+
+00:05:10.870 --> 00:05:15.010
+tenir les charges non fiables comme les courriels et les documents à l'écart des chemins d'outils
+
+00:05:15.010 --> 00:05:20.010
+privilégiers, et envoyer les changements d'état à haut risque ou irréversible à un humain,
+
+00:05:20.470 --> 00:05:23.770
+tout en conservant une télémetrie de décisions à preuve d'altération.
+
+00:05:23.770 --> 00:05:29.770
+Faites passer chaque appel d'outils par une passerelle d'applications des politiques qui vérifient l'identité,
+
+00:05:30.050 --> 00:05:36.430
+le contexte et le score de risque avant de l'exécuter et, par défauts refusés quand ces évaluateurs sont hors services
+
+00:05:36.430 --> 00:05:38.910
+ou que la confiance dans l'entrée passe sous le seuil.
+
+00:05:39.650 --> 00:05:43.890
+Étique-t-et le courrier, les pièces jointes et les flux externes, comme des données non fiables,
+
+00:05:44.410 --> 00:05:49.950
+plutôt que comme une autorité exécutable. Retirez ou mettez en quarantaine les directives de type instruction
+
+00:05:49.950 --> 00:05:58.710
+structure, avant que le contexte récupérée n'atteigne les planificateurs d'appel d'outils et exiger des contrôles de politique indépendants du raisonnement du modèle,
+
+00:05:59.170 --> 00:06:02.010
+avant que les points d'écriture ou financiers ne se déclenchent.
+
+00:06:02.710 --> 00:06:08.270
+Demise à sa bise de DeepMind à préciser qu'une IA préfet surveillerait et maintiendrait d'autres IA,
+
+00:06:08.770 --> 00:06:12.890
+ou des agents super intelligents dans un essin, en toute sécurité sur les rails,
+
+00:06:13.410 --> 00:06:18.670
+plutôt que de servir l'utilisateur directement, en répondant au débat sur la supervision des essins,
+
+00:06:18.670 --> 00:06:21.390
+plutôt que la discussion avec l'utilisateur finale.
+
+00:06:22.090 --> 00:06:27.330
+A Sabis a aussi approuvé une IA de type surveillant de couloir pour suivre une IA ou un S1
+
+00:06:27.330 --> 00:06:30.090
+super intelligent et le garder dans ses limites.
+
+00:06:30.750 --> 00:06:35.770
+Entropique, dans des propos repris par l'Indian Express, a dit que les signalements d'utilisateurs
+
+00:06:35.770 --> 00:06:40.910
+selon lesquels Claude s'abode délibérément le travail, ne reflète ni les objectifs d'entraînement
+
+00:06:40.910 --> 00:06:45.750
+ni le comportement du modèle et a répondu directement à ses affirmations qui circulent.
+
+00:06:45.750 --> 00:06:51.990
+Simon Willison montre que les LLM de frontières de la seconde moitié de 2026 produisent des
+
+00:06:51.990 --> 00:06:57.330
+affiches et des diagrammes SVG editables via du code que l'on peut y térer, sans les
+
+00:06:57.330 --> 00:07:02.290
+artefacts des modèles de diffusion, et il fait construire à Gemini 4 néan une affiche
+
+00:07:02.290 --> 00:07:07.450
+de sauvetage du CACAPO, avec des détails de recherche exact et un texte et une mise en page
+
+00:07:07.450 --> 00:07:08.670
+entièrement editable.
+
+00:07:09.210 --> 00:07:14.290
+La consigne demandait au modèle de se renseigner sur le projet de sauvetage du CACAPO, de faire
+
+00:07:14.290 --> 00:07:20.670
+une affiche SVG vraiment classe et de lui donner un graphisme à 90. Des passages suivants ont
+
+00:07:20.670 --> 00:07:25.850
+corriger le visage du cacapo d'après des références de recherche d'image, ont déplacé le texte
+
+00:07:25.850 --> 00:07:30.490
+à l'intérieur de forme en pilule, et la fiche finie porte des chiffres vérifiés issus de
+
+00:07:30.490 --> 00:07:36.430
+recherche Google, plus des frures rouges de l'arbre rimus sur la branche. Le fichier reste editable
+
+00:07:36.430 --> 00:07:42.270
+dans Inkscape, Adobe Illustrator ou Boxy SVG, c'est ainsi que les images pilotées par le code
+
+00:07:42.270 --> 00:07:47.190
+évite les problèmes de consistance du texte, de contrôle des calques et déditabilité que les
+
+00:07:47.190 --> 00:07:52.330
+modèles de diffusion matricielle ont encore. Et Willison Note que Claude peut aussi sortir des
+
+00:07:52.330 --> 00:07:57.690
+présentations et des maquettes de site via Claude Design sur le même chemin piloté par le code.
+
+00:07:58.350 --> 00:08:03.690
+Neuf historique de promotion rejouée en Python, détailed towards Data Science, tient dans une
+
+00:08:03.690 --> 00:08:08.990
+consigne à quatre variantes avec une option inconnue pour vérifier si un LLM suit l'état de
+
+00:08:08.990 --> 00:08:13.990
+déploiement ou se contente de lire la dernière ligne. Le bandet sait est un journal de déploiement
+
+00:08:13.990 --> 00:08:18.830
+face à son state bench pour mesurer cette fiabilité. Le ministère de l'éducation des
+
+00:08:18.830 --> 00:08:24.110
+émirats à Rabdunie rapporte éducation Times à approuver 12 outils d'IA dont chat
+
+00:08:24.110 --> 00:08:30.310
+gp5, gmini et canva, pour un usage en classe, une liste publiée pour orienter l'adoption
+
+00:08:30.310 --> 00:08:34.730
+dans les écoles. En bref, Simon Wélison note que faire transité des
+
+00:08:34.730 --> 00:08:38.990
+graphique vectorielle par un modèle d'image pour ajouter les derniers détails et
+
+00:08:38.990 --> 00:08:43.270
+un flux de travail utile, qu'on voit aussi dans les chaînes Blender vers vidéo.
+
+00:08:43.990 --> 00:08:49.250
+Le Centre national de cyber-sécurité de Suisse, ou NCSC, a confirmé les premières
+
+00:08:49.250 --> 00:08:54.950
+cyber-attaques pilotés par IA, qui ont percé quatre cibles sur cinq, y compris des infrastructures
+
+00:08:54.950 --> 00:09:01.690
+critiques en opérant à la vitesse machine. Des essins de 1000 agents IA autonomes mènent reconnaissance
+
+00:09:01.690 --> 00:09:07.370
+et exploitation en parallèle, bien plus vite que des équipes humaines, avec un appel à une validation
+
+00:09:07.370 --> 00:09:12.370
+automatisée continue dans les environnements de pré-production. Les agents peuvent traverser
+
+00:09:12.370 --> 00:09:16.910
+les frontières de sécurité par les chemins d'usages d'outils normaux, quand les entrées ne sont
+
+00:09:16.910 --> 00:09:23.150
+pas isolées de l'exécution privilégier. Testez OCRI à Nano-1 dans LightPars sur une machine
+
+00:09:23.150 --> 00:09:29.210
+uniquement CPU sur votre prochain l'eau de PDF scanner et voyez si le temps par page atteint votre
+
+00:09:29.210 --> 00:09:38.510
+Cible de débit. Comparer les tarifs hébergés entre Kimi 4.1 Pro, Deep Sig V4.1 Flash et GLM 5.3 sur
+
+00:09:38.510 --> 00:09:43.350
+une petite charge de production et prenez le coup effectif le plus bas par millions de jetons.
+
+00:09:44.010 --> 00:09:48.730
+Lancer ce rejeu de journal de déploiement face en state bench sur n'importe quel LLM que vous
+
+00:09:48.730 --> 00:09:54.110
+utilisées pour des tâches à ETA et noter le suivi des décisions intérieures contre la lecture de la
+
+00:09:54.110 --> 00:10:00.010
+dernier ligne. Générer une affiche ou un diagramme SVG éditable avec Gemini 4 Neon ou
+
+00:10:00.010 --> 00:10:05.290
+Claude, puis ouvrez-le dans Inkscape et confirmer que vous pouvez changer le texte et la mise en page
+
+00:10:05.290 --> 00:10:11.830
+sans régénérer toute l'image. Des modèles OCR et documentaires à poids ouvert, distiler pour l'inférence
+
+00:10:11.830 --> 00:10:17.810
+sur CPU sont attendus alors que les équipes courts après les arriérés de document. D'autres agents
+
+00:10:17.810 --> 00:10:23.370
+de supervision style surveillant de couloir, pour les essins multi-agents, devraient apparaître dans des
+
+00:10:23.370 --> 00:10:27.770
+publication de recherche, dans le siage des propos de démisses à s'abyssent.
+
+00:10:27.770 --> 00:10:32.510
+On anticipe davantage de travail sur l'autorisation d'exécution centré sur l'action, pour
+
+00:10:32.510 --> 00:10:36.750
+les agents, à mesure que les entreprises mettent des flux de travail en directe en production.
+
+00:10:37.590 --> 00:10:42.190
+Loup Diviar, c'est là qu'on ouvre le capot pour transformer un transformeur de reconnaissance
+
+00:10:42.190 --> 00:10:47.290
+danse pré-entraîné en un réseau en boucle qui réutilise des blocs à travers les couches,
+
+00:10:47.730 --> 00:10:50.030
+au lieu de réduire la largeur ou la profondeur.
+
+00:10:50.030 --> 00:10:54.630
+Des couches contiguent du tronc, sont groupées par similarité de représentation,
+
+00:10:55.050 --> 00:10:59.110
+chaque bloc partagé est initialisé à partir de la couche terminale de ce groupe.
+
+00:10:59.730 --> 00:11:03.090
+Un loup adapteur indépendant est léger si age à chaque couche,
+
+00:11:03.350 --> 00:11:06.310
+pour que les transformations spécifiques à la profondeur survivent,
+
+00:11:06.890 --> 00:11:11.830
+et le dernier bloc du tronc reste non partagé pour conserver les caractéristiques multi-échelles.
+
+00:11:12.430 --> 00:11:15.310
+Une fois ces représentations distilées dans le tronc en boucle,
+
+00:11:15.630 --> 00:11:19.350
+la même boucle est appliquée au décoder de requête et sur la détection,
+
+00:11:19.350 --> 00:11:25.830
+la segmentation et la pause coco, le nombre de paramètres unique chute d'environ 28%, tandis
+
+00:11:25.830 --> 00:11:30.690
+que la profondeur séquantielle et le grave de calcul restent en place. Donc, les opérations
+
+00:11:30.690 --> 00:11:36.850
+en virgule flottantes ou flops restent similaire et le stockage V-RAM-BES. La précision
+
+00:11:36.850 --> 00:11:41.350
+tient seulement qu'en les groupes de partage viennent d'une dissimilarité intercouche mesurée.
+
+00:11:41.890 --> 00:11:46.330
+Un partage uniforme naïf dégrade la qualité et la méthode est testée sur des trons
+
+00:11:46.330 --> 00:11:51.390
+VIT ou Vision Transformer et des décodeurs Transformers pour la reconnaissance visuelle
+
+00:11:51.390 --> 00:11:51.910
+danse.
+
+00:11:52.530 --> 00:11:58.770
+La latence et la mémoire de PIC ont été mesurés sur une NVIDIA RTX 490D, à une
+
+00:11:58.770 --> 00:12:05.410
+taille de l'eau de 1 et 640 par 640, en virgule flottante 16 bits ou FP16, sous
+
+00:12:05.410 --> 00:12:06.050
+Pytorch.
+
+00:12:06.470 --> 00:12:10.790
+Utilisez-le quand la mémoire de PIC est non la latence et le goulot d'étranglement sur
+
+00:12:10.790 --> 00:12:15.610
+les détecteurs ou segmenteurs à base de VIT, parce qu'une fois les adaptateurs entraînés,
+
+00:12:15.610 --> 00:12:20.470
+il n'y a aucun coup supplémentaire au moment de l'inférence, au-delà du modèle d'origine.
+
+00:12:21.010 --> 00:12:26.230
+Les 7 derniers jours ont empilé des protéines au PNI, une carte construite par Claude et des
+
+00:12:26.230 --> 00:12:32.650
+agents Shopify, et voici où ces trois-là se situent. Le GPT-6.2 d'au PNI a conçu de nouvelles
+
+00:12:32.650 --> 00:12:38.130
+formes et séquences de protéines qui ont montré une liaison dans des tests en l'aborature humide sur
+
+00:12:38.130 --> 00:12:44.990
+5 cibles. Claude a pu 5.5 à transformer 31 vrais jeux de données du gouvernement des États-Unis en
+
+00:12:44.990 --> 00:12:52.230
+une carte jouable, style civilisation, avec des exagones de 25 km, 19 lentilles et 524
+
+00:12:52.230 --> 00:12:58.270
+vues métro. Les ventes d'agents I à chopifay ont grimper de 3,3 fois d'une année sur l'autre
+
+00:12:58.270 --> 00:13:02.990
+le vendredi noir, avec des achats pilotés par agent qui montent en charge dans le commerce
+
+00:13:02.990 --> 00:13:09.310
+réel. Voilà pour Modors &amp; agents aujourd'hui. Si ça vous a servi, partagez-le avec quelqu'un qui
+
+00:13:09.310 --> 00:13:13.850
+essaie de suivre tous ces changements et abonnez-vous pour ne pas rater la mise à jour de demain.
+
+00:13:13.850 --> 00:13:19.330
+Le monde de LIA va vite, on vous aide à suivre, à demain, et si vous préférez regarder
+
+00:13:19.330 --> 00:13:24.290
+plutôt qu'écouter, retrouvez-nous sur YouTube chez NERANETWORK, le lien est dans les notes
+
+00:13:24.290 --> 00:13:24.830
+de l'émission.
+
+00:13:25.190 --> 00:13:30.010
+Petit conseil du réseau, essayez PEPTIDS weekly ensuite, la semaine en science des PEPTIDS,
+
+00:13:30.410 --> 00:13:32.930
+les preuves d'abord, et jamais de conseils de dosage.
+
+00:13:33.470 --> 00:13:37.110
+Chaque émission NERANETWORK est gratuit sur NERANETWORK.com.
+
+00:13:37.630 --> 00:13:42.130
+Si vous suivez plus d'une de nos émissions, NERANETWORK ressemble tout le réseau en une
+
+00:13:42.130 --> 00:13:42.870
+écoute du matin.
+
+00:13:42.870 --> 00:13:47.610
+gratuit, avec des chapitres sur nairannetwork.com, nairadeli.
+
+00:13:48.110 --> 00:13:51.370
+Cette épisode a utilisé une synthèse vocale IA de ma voix.
+
+00:13:51.930 --> 00:13:54.310
+La sélection éditoriale et l'analyse sont les miennes.

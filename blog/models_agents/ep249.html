@@ -129,11 +129,22 @@
     },
     "image": "https://nerranetwork.com/assets/covers/models-agents.jpg",
     "transcript": "https://nerranetwork.com/blog/models_agents/ep249.html#transcript",
-    "associatedMedia": {
-      "@type": "MediaObject",
-      "contentUrl": "https://op3.dev/e/audio.nerranetwork.com/models_agents/Models_Agents_Ep249_20261129.mp3",
-      "inLanguage": "en"
-    }
+    "associatedMedia": [
+      {
+        "@type": "MediaObject",
+        "contentUrl": "https://op3.dev/e/audio.nerranetwork.com/models_agents/Models_Agents_Ep249_20261129.mp3",
+        "inLanguage": "en"
+      },
+      {
+        "@type": "MediaObject",
+        "contentUrl": "https://audio.nerranetwork.com/models_agents/Models_Agents_Ep249_20261129.fr.mp3",
+        "inLanguage": "fr"
+      }
+    ],
+    "availableLanguage": [
+      "en",
+      "fr"
+    ]
   }
 ]
     </script>
@@ -1147,21 +1158,27 @@
     
 
     
-    
-    <section class="nn-episode-listen" id="listen" aria-label="Listen to this episode">
+    <section class="nn-i18n" id="listen" aria-label="Listen in another language">
         <div class="nn-i18n-inner">
             <div class="nn-i18n-row">
                 <span class="nn-i18n-label">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                    Listen to this episode
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                    Listen in
                 </span>
+                <button type="button" class="nn-i18n-pill" data-lang="en" aria-pressed="true">English</button>
+                
+                <button type="button" class="nn-i18n-pill" data-lang="fr" aria-pressed="false">Français</button>
+                
             </div>
-            <audio id="nn-i18n-audio" class="nn-i18n-audio" controls preload="none" src="https://op3.dev/e/audio.nerranetwork.com/models_agents/Models_Agents_Ep249_20261129.mp3" data-nn-card data-title="An 8.1-million-parameter OCR model now runs on any CPU and scores 59.2 on ParseBench-2 at 426 ms per page." data-show="Models &amp; Agents" data-cover="../../assets/covers/models-agents.jpg">
-                <a href="https://op3.dev/e/audio.nerranetwork.com/models_agents/Models_Agents_Ep249_20261129.mp3">Download the audio</a>
-            </audio>
+            <audio id="nn-i18n-audio" class="nn-i18n-audio" controls preload="none" src="https://op3.dev/e/audio.nerranetwork.com/models_agents/Models_Agents_Ep249_20261129.mp3" data-nn-card data-title="An 8.1-million-parameter OCR model now runs on any CPU and scores 59.2 on ParseBench-2 at 426 ms per page." data-show="Models &amp; Agents" data-cover="../../assets/covers/models-agents.jpg"></audio>
         </div>
+        <script type="application/json" id="nn-i18n-tracks">
+{
+  "en": {"url": "https://op3.dev/e/audio.nerranetwork.com/models_agents/Models_Agents_Ep249_20261129.mp3", "title": "An 8.1-million-parameter OCR model now runs on any CPU and scores 59.2 on ParseBench-2 at 426 ms per page.", "desc": "An 8.1-million-parameter OCR model now runs on any CPU and scores 59.2 on ParseBench-2 at 426 ms per page."},
+  "fr": {"url": "https://audio.nerranetwork.com/models_agents/Models_Agents_Ep249_20261129.fr.mp3", "title": "Ep 249 : Un modèle OCR de 8,1 millions de paramètres tourne désormais sur n’importe quel CPU et obtient 59,2 sur ParseBench-2 à…", "desc": "Un modèle OCR de 8,1 millions de paramètres tourne désormais sur n’importe quel CPU et obtient 59,2 sur ParseBench-2 à 426 ms par page."}
+}
+        </script>
     </section>
-    
 
     <!-- Article with TOC sidebar -->
     <div class="blog-article-wrap">
@@ -1250,6 +1267,64 @@
 <li>Further work on action-centric runtime authorization for agents is anticipated as enterprises deploy live workflows.
 </li>
 </ul>
+            </div>
+            
+            <div class="blog-body-lang" data-lang="fr" hidden>
+                <p class="blog-translated-note">Français — AI-translated from the English episode.</p>
+                <p>Un modèle d&#x27;OCR de huit virgule un millions de paramètres tourne désormais sur n&#x27;importe quel C-P-U, et il inscrit cinquante-neuf virgule deux sur ParseBench-2, à quatre cent vingt-six millisecondes par page.</p>
+<p>Ici Models and Agents, épisode deux cent quarante-neuf.</p>
+<p>Ensuite : la tarification des A-P-I à poids ouverts, un système d&#x27;exploitation sur métal nu pour Qwen3, et comment les agents obtiennent leurs autorisations, puis des choses à essayer et le tour de la semaine.</p>
+<p>LlamaIndex a sorti OCRia-nano-1, rapporte Marktechpost, un analyseur de documents à poids ouverts qui s&#x27;exécute dans LiteParse et enchaîne sept réseaux spécialisés : une pile OCR de trois virgule neuf millions de paramètres et un LayoutNet de quatre virgule vingt-sept millions de paramètres.</p>
+<p>Distillé à partir du modèle vision-langage OCRia-1 de quatre milliards de paramètres, il traite une page à la fois, sans fenêtre de contexte, extrait le texte, reconstruit les tableaux et restaure la mise en page sur un seul cœur, sans G-P-U.</p>
+<p>Il tourne sous Linux, macOS, Windows, et dans le navigateur via WebAssembly, le téléchargement pèse de soixante à soixante-quinze mégaoctets, et il vise un premier passage à bas coût sur de gros ensembles de documents.</p>
+<p>Chaque page passe par six étapes, en commençant quand PDFium cherche une couche de texte native sur les PDF numériques ; les pages sans texte utilisable vont à l&#x27;OCR, un détecteur de lignes de zéro virgule zéro huit million de paramètres trouve les lignes de texte sur la page rendue, à deux cent cinquante points par pouce par défaut, et un routeur d&#x27;écriture de zéro virgule zéro quatre million de paramètres choisit l&#x27;écriture majoritaire de la page et peut signaler une page à l&#x27;envers.</p>
+<p>Quatre moteurs de reconnaissance couvrent ensuite le latin à zéro virgule quatre-vingts million de paramètres, les écritures du monde à zéro virgule quatre-vingt-dix-huit million, le sens droite-gauche à zéro virgule soixante et onze million, et le CJK — chinois, japonais et coréen — à un virgule vingt-sept million ; les lignes reconnues sont fusionnées avec le texte PDF natif s&#x27;il y en a, et LayoutNet, un Transformer à six couches qui a aussi une branche de réseau de neurones convolutif sur l&#x27;image, prédit les relations de tableau, de ligne, de colonne, de cellule et de bloc, sur treize classes de mise en page.</p>
+<p>Vous pouvez récupérer du Markdown, du JSON qui inclut les boîtes englobantes, ou du texte brut ; quand une cellule s&#x27;étend sur plusieurs lignes ou colonnes, les tableaux sortent en Markdown ou en HTML ; la mise en forme est le meilleur score, quatre-vingt-deux virgule deux sur ParseBench-2.</p>
+<p>Hugging Face héberge toujours des poids ouverts gratuits pour du matériel local ou loué, et shattered point io a constaté que le Kimi K3.1 Pro de Moonshot exige un rechargement minimum d&#x27;un dollar avant que l&#x27;A-P-I hébergée se débloque, et relie les limites de débit aux rechargements cumulés.</p>
+<p>Les poids de GPT oss-120b et GPT oss-20b d&#x27;OpenAI sont gratuits sous Apache deux point zéro, tandis que les coûts de calcul restent à la charge de l&#x27;hébergeur, et Mistral, DeepSeek, Z point A-I, et Alibaba affichent des prix au jeton de quinze cents par million de jetons d&#x27;entrée jusqu&#x27;à six dollars par million de jetons de sortie sur Qwen3.8-Max.</p>
+<p>Six familles définissent le versant ouvert du marché fin novembre deux mille vingt-six : Kimi K3.1 Pro, DeepSeek V4.1 Flash, Mistral Large 4, GLM-5.3, Qwen3.8, et GPT oss.</p>
+<p>À côté des téléchargements sur les plateformes, les deux autres cases sont un palier gratuit de discussion ou d&#x27;application qui donne à une personne une zone de texte, mais ne donne à un programme rien à appeler, et un crédit promotionnel sur une A-P-I payante, et aucune des pages vendeurs consultées pour ces six familles n&#x27;annonce un quota d&#x27;A-P-I gratuit permanent, avec un nombre de jetons indiqué.</p>
+<p>Un passionné a remplacé Linux, d&#x27;après Tom&#x27;s Hardware, par un système d&#x27;exploitation en assembleur x86-64 de vingt-quatre kilo-octets qui démarre en soixante-quatorze millisecondes pour faire tourner Qwen3 sur métal nu.</p>
+<p>La configuration est vingt-huit mille fois plus petite qu&#x27;un système modèle standard et tourne jusqu&#x27;à cinquante-quatre pour cent plus vite que llama.cpp sur le même matériel, pour ceux qui veulent de l&#x27;inférence sans un système d&#x27;exploitation complet qui s&#x27;interpose.</p>
+<p>L&#x27;attribution des actions, l&#x27;autorisation des appels d&#x27;outils, et le refus des requêtes dangereuses : voilà les trois mécanismes qu&#x27;un article sur Medium décrit pour refermer les failles de responsabilité quand des agents autonomes exécutent des flux de travail en direct.</p>
+<p>L&#x27;évaluation de politique à l&#x27;exécution doit siéger en dehors des poids du modèle et juger chaque action proposée selon l&#x27;impact, la réversibilité, la confiance dans l&#x27;entrée, et la qualité des données, parce que les agents d&#x27;entreprise touchent des A-P-I en direct, des dossiers E-R-P — planification des ressources d&#x27;entreprise —, des flux d&#x27;achats, et des états de stocks, plutôt que des réponses statiques isolées.</p>
+<p>Classez les capacités selon le rayon d&#x27;impact, la réversibilité et la sensibilité des dossiers, tenez les charges non fiables comme les courriels et les documents à l&#x27;écart des chemins d&#x27;outils privilégiés, et envoyez les changements d&#x27;état à haut risque ou irréversibles à un humain, tout en conservant une télémétrie de décision à preuve d&#x27;altération.</p>
+<p>Faites passer chaque appel d&#x27;outil par une passerelle d&#x27;application des politiques qui vérifie l&#x27;identité, le contexte et le score de risque avant de l&#x27;exécuter, et par défaut refusez quand ces évaluateurs sont hors service ou que la confiance dans l&#x27;entrée passe sous le seuil.</p>
+<p>Étiquetez le courrier, les pièces jointes et les flux externes comme des données non fiables plutôt que comme une autorité exécutable, retirez ou mettez en quarantaine les directives de type instruction avant que le contexte récupéré n&#x27;atteigne les planificateurs d&#x27;appels d&#x27;outils, et exigez des contrôles de politique indépendants du raisonnement du modèle avant que les points d&#x27;écriture ou financiers ne se déclenchent.</p>
+<p>Demis Hassabis de DeepMind a précisé qu&#x27;une I-A préfet surveillerait et maintiendrait d&#x27;autres I-A, ou des agents superintelligents dans un essaim, en toute sécurité sur les rails, plutôt que de servir l&#x27;utilisateur directement, en répondant au débat sur la supervision des essaims plutôt que la discussion avec l&#x27;utilisateur final.</p>
+<p>Hassabis a aussi approuvé une I-A de type surveillant de couloir, pour suivre une I-A ou un essaim superintelligent et le garder dans ses limites.</p>
+<p>Anthropic, dans des propos repris par l&#x27;Indian Express, a dit que les signalements d&#x27;utilisateurs selon lesquels Claude sabote délibérément le travail ne reflètent ni les objectifs d&#x27;entraînement ni le comportement du modèle, et a répondu directement à ces affirmations qui circulent.</p>
+<p>Simon Willison montre que les L-L-M de frontière de la seconde moitié de deux mille vingt-six produisent des affiches et des diagrammes SVG éditables, via du code que l&#x27;on peut itérer, sans les artefacts des modèles de diffusion, et il fait construire à Gemini 4 Neon une affiche de sauvetage du kakapo, avec des détails de recherche exacts et un texte et une mise en page entièrement éditables.</p>
+<p>La consigne demandait au modèle de se renseigner sur le projet de sauvetage du kakapo, de faire une affiche SVG vraiment classe, et de lui donner un graphisme années soixante-dix.</p>
+<p>Des passages suivants ont corrigé le visage du kakapo d&#x27;après des références de recherche d&#x27;images, ont déplacé le texte à l&#x27;intérieur de formes en pilule, et l&#x27;affiche finie porte des chiffres vérifiés issus de recherches Google, plus des fruits rouges de l&#x27;arbre rimu sur la branche.</p>
+<p>Le fichier reste éditable dans Inkscape, Adobe Illustrator ou Boxy SVG, c&#x27;est ainsi que les images pilotées par le code évitent les problèmes de consistance du texte, de contrôle des calques et d&#x27;éditabilité que les modèles de diffusion matriciels ont encore, et Willison note que Claude peut aussi sortir des présentations et des maquettes de sites via Claude Design, sur le même chemin piloté par le code.</p>
+<p>Neuf historiques de promotion rejoués en Python, détaille Towards Data Science, tiennent dans une consigne à quatre variantes avec une option INCONNU, pour vérifier si un L-L-M suit l&#x27;état de déploiement ou se contente de lire la dernière ligne.</p>
+<p>Le banc d&#x27;essai est un journal de déploiement façon StateBench, pour mesurer cette fiabilité.</p>
+<p>Le ministère de l&#x27;Éducation des Émirats arabes unis, rapporte Education Times, a approuvé douze outils d&#x27;I-A, dont ChatGPT 5, Gemini et Canva, pour un usage en classe, une liste publiée pour orienter l&#x27;adoption dans les écoles.</p>
+<p>En bref, Simon Willison note que faire transiter des graphiques vectoriels par un modèle d&#x27;image pour ajouter les derniers détails est un flux de travail utile, qu&#x27;on voit aussi dans les chaînes Blender vers vidéo.</p>
+<p>Le Centre national de cybersécurité de Suisse, ou NCSC, a confirmé les premières cyberattaques pilotées par I-A qui ont percé quatre cibles sur cinq, y compris des infrastructures critiques, en opérant à la vitesse machine.</p>
+<p>Des essaims de mille agents I-A autonomes mènent reconnaissance et exploitation en parallèle, bien plus vite que des équipes humaines, avec un appel à une validation automatisée continue dans les environnements de préproduction.</p>
+<p>Les agents peuvent traverser les frontières de sécurité par les chemins d&#x27;usage d&#x27;outils normaux, quand les entrées ne sont pas isolées de l&#x27;exécution privilégiée.</p>
+<p>Testez OCRia-nano-1 dans LiteParse sur une machine uniquement C-P-U, sur votre prochain lot de PDF scannés, et voyez si le temps par page atteint votre cible de débit.</p>
+<p>Comparez les tarifs hébergés entre Kimi K3.1 Pro, DeepSeek V4.1 Flash et GLM-5.3 sur une petite charge de production, et prenez le coût effectif le plus bas par million de jetons.</p>
+<p>Lancez ce rejeu de journal de déploiement façon StateBench sur n&#x27;importe quel L-L-M que vous utilisez pour des tâches à état, et notez le suivi des décisions antérieures contre la lecture de la dernière ligne.</p>
+<p>Générez une affiche ou un diagramme SVG éditable avec Gemini 4 Neon ou Claude, puis ouvrez-le dans Inkscape et confirmez que vous pouvez changer le texte et la mise en page sans régénérer toute l&#x27;image.</p>
+<p>Des modèles OCR et documentaires à poids ouverts, distillés pour l&#x27;inférence sur C-P-U, sont attendus, alors que les équipes courent après les arriérés de documents.</p>
+<p>D&#x27;autres agents de supervision style surveillant de couloir, pour les essaims multi-agents, devraient apparaître dans des publications de recherche, dans le sillage des propos de Demis Hassabis.</p>
+<p>On anticipe davantage de travail sur l&#x27;autorisation d&#x27;exécution centrée sur l&#x27;action, pour les agents, à mesure que les entreprises mettent des flux de travail en direct en production.</p>
+<p>LoopDVR, c&#x27;est là qu&#x27;on ouvre le capot pour transformer un Transformer de reconnaissance dense préentraîné en un réseau en boucle qui réutilise des blocs à travers les couches, au lieu de réduire la largeur ou la profondeur.</p>
+<p>Des couches contiguës du tronc sont groupées par similarité de représentation, chaque bloc partagé est initialisé à partir de la couche terminale de ce groupe, un Loop Adapter indépendant et léger siège à chaque couche pour que les transformations spécifiques à la profondeur survivent, et le dernier bloc du tronc reste non partagé pour conserver les caractéristiques multi-échelles.</p>
+<p>Une fois ces représentations distillées dans le tronc en boucle, la même boucle est appliquée au décodeur de requêtes, et sur la détection, la segmentation et la pose COCO, le nombre de paramètres uniques chute d&#x27;environ vingt-huit pour cent, tandis que la profondeur séquentielle et le graphe de calcul restent en place, donc les opérations en virgule flottante, ou FLOPs, restent similaires, et le stockage VRAM baisse.</p>
+<p>La précision tient seulement quand les groupes de partage viennent d&#x27;une dissimilarité inter-couches mesurée ; un partage uniforme naïf dégrade la qualité, et la méthode est testée sur des troncs ViT, ou Vision Transformer, et des décodeurs Transformer pour la reconnaissance visuelle dense.</p>
+<p>La latence et la mémoire de pic ont été mesurées sur une NVIDIA RTX quatre mille quatre-vingt-dix D, à une taille de lot de un et six cent quarante par six cent quarante, en virgule flottante seize bits, ou FP16, sous PyTorch.</p>
+<p>Utilisez-le quand la mémoire de pic, et non la latence, est le goulot d&#x27;étranglement sur les détecteurs ou segmenteurs à base de ViT, parce qu&#x27;une fois les adaptateurs entraînés, il n&#x27;y a aucun coût supplémentaire au moment de l&#x27;inférence, au-delà du modèle d&#x27;origine.</p>
+<p>Les sept derniers jours ont empilé des protéines OpenAI, une carte construite par Claude, et des agents Shopify, et voici où ces trois-là se situent.</p>
+<p>Le GPT 6.2 d&#x27;OpenAI a conçu de nouvelles formes et séquences de protéines qui ont montré une liaison dans des tests en laboratoire humide, sur cinq cibles.</p>
+<p>Claude Opus 5.5 a transformé trente et un vrais jeux de données du gouvernement des États-Unis en une carte jouable style Civilization, avec des hexagones de vingt-cinq kilomètres, dix-neuf lentilles, et cinq cent vingt-quatre vues métro.</p>
+<p>Les ventes d&#x27;agents I-A Shopify ont grimpé de trois virgule trois fois d&#x27;une année sur l&#x27;autre le vendredi noir, avec des achats pilotés par agents qui montent en charge dans le commerce réel.</p>
+<p>Voilà pour Models and Agents aujourd&#x27;hui. Si ça vous a servi, partagez-le avec quelqu&#x27;un qui essaie de suivre tous ces changements, et abonnez-vous pour ne pas rater la mise à jour de demain. Le monde de l&#x27;I-A va vite. On vous aide à suivre. À demain. Et si vous préférez regarder plutôt qu&#x27;écouter, retrouvez-nous sur YouTube chez Nerra Network — le lien est dans les notes de l&#x27;émission.</p>
+<p>Petit conseil du réseau : essayez Peptides Weekly ensuite — la semaine en science des peptides, les preuves d&#x27;abord, et jamais de conseils de dosage. Chaque émission Nerra Network est gratuite sur nerranetwork point com. Si vous suivez plus d&#x27;une de nos émissions, Nerra Daily rassemble tout le réseau en une écoute du matin — gratuit, avec des chapitres, sur nerranetwork point com nerra daily.</p>
+<p>Cet épisode a utilisé une synthèse vocale I-A de ma voix — la sélection éditoriale et l&#x27;analyse sont les miennes.</p>
             </div>
             
 
@@ -1800,24 +1875,24 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                 <h2>You Might Also Like</h2>
                 <div class="blog-related-grid">
                     
-                    <a href="../../blog/models_agents_beginners/ep241.html" class="blog-related-card" style="--card-show-color: #C2410C">
+                    <a href="../../blog/models_agents_beginners/ep242.html" class="blog-related-card" style="--card-show-color: #C2410C">
                         
                         <span class="blog-related-show" style="color: color-mix(in srgb, #C2410C, white 35%)">Models & Agents for Beginners</span>
-                        <h3>Teens are already chatting with AI every single school day — and teachers are noticing.</h3>
+                        <h3>An AI just solved a 200-year-old history mystery in 22 minutes that had stumped experts for years.</h3>
                         
                     </a>
                     
-                    <a href="../../blog/ai_chips/ep069.html" class="blog-related-card" style="--card-show-color: #4338CA">
+                    <a href="../../blog/unintended_consequences/ep188.html" class="blog-related-card" style="--card-show-color: #B45309">
                         
-                        <span class="blog-related-show" style="color: color-mix(in srgb, #4338CA, white 35%)">AI Chips & Data Centres Daily</span>
-                        <h3>Fourteen percent more performance is what A14 offers, so most customers will skip TSMC's A16.</h3>
+                        <span class="blog-related-show" style="color: color-mix(in srgb, #B45309, white 35%)">Unintended Consequences</span>
+                        <h3>Medicare penalties cut heart-failure readmissions from 20.0 to 18.4 percent but raised mortality from 7.2 to 8.6 percent.</h3>
                         
                     </a>
                     
-                    <a href="../../blog/modern_investing/ep245.html" class="blog-related-card" style="--card-show-color: #047857">
+                    <a href="../../blog/tesla/ep679.html" class="blog-related-card" style="--card-show-color: #E31937">
                         
-                        <span class="blog-related-show" style="color: color-mix(in srgb, #047857, white 35%)">Modern Investing Techniques</span>
-                        <h3>TFSA holders eyeing 5.9% yields on Enbridge after the stock's dip below $66.</h3>
+                        <span class="blog-related-show" style="color: color-mix(in srgb, #E31937, white 35%)">Tesla Shorts Time</span>
+                        <h3>Norway’s wealth fund voted no on Musk’s Tesla pay package for the second time.</h3>
                         
                     </a>
                     
