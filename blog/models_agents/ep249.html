@@ -1,0 +1,2303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><meta name="description" content="An 8.1-million-parameter OCR model now runs on any CPU and scores 59.2 on ParseBench-2 at 426 ms per page. Models & Agents, episode 249.">
+    
+    <meta name="keywords" content="AI models, agent frameworks, LLM news, AI briefings, Models and Agents"><title>An 8.1-million-parameter OCR model now runs on any CPU… · Models & Agents</title>
+    <meta name="theme-color" content="#7C3AED"><!-- Open Graph -->
+    <meta property="og:title" content="An 8.1-million-parameter OCR model now runs on any CPU… · Models & Agents">
+    <meta property="og:description" content="An 8.1-million-parameter OCR model now runs on any CPU and scores 59.2 on ParseBench-2 at 426 ms per page. Models & Agents, episode 249.">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://audio.nerranetwork.com/share/models_agents/ep249-art.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:alt" content="Models &amp; Agents, episode 249: An 8.1-million-parameter OCR model now runs on any CPU and scores 59.2 on ParseBench-2 at 426 ms per page.">
+    <meta property="og:url" content="https://nerranetwork.com/blog/models_agents/ep249.html">
+    <meta property="og:site_name" content="Nerra Network">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="An 8.1-million-parameter OCR model now runs on any CPU… · Models & Agents">
+    <meta name="twitter:description" content="An 8.1-million-parameter OCR model now runs on any CPU and scores 59.2 on ParseBench-2 at 426 ms per page. Models & Agents, episode 249.">
+    <meta name="twitter:image" content="https://audio.nerranetwork.com/share/models_agents/ep249-art.jpg">
+    <meta name="twitter:image:alt" content="Models &amp; Agents, episode 249: An 8.1-million-parameter OCR model now runs on any CPU and scores 59.2 on ParseBench-2 at 426 ms per page."><meta name="twitter:site" content="@nerranetwork">
+    <meta name="twitter:creator" content="@nerranetwork">
+
+    <link rel="canonical" href="https://nerranetwork.com/blog/models_agents/ep249.html">
+
+    <!-- Google Fonts: DM Sans + Source Serif 4 (non-blocking: media=print onload swap) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://www.googletagmanager.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap"></noscript><script>
+    (function () {
+      try {
+        if (!localStorage.getItem('nn_consent_v1')) {
+          document.documentElement.classList.add('nn-consent-needed');
+        }
+      } catch (e) {
+        document.documentElement.classList.add('nn-consent-needed');
+      }
+      var d = document.documentElement;
+      d.classList.add('nn-js');
+      setTimeout(function () { if (!d.classList.contains('nn-ip-ready')) { d.classList.add('nn-ip-off'); } }, 5000);
+    })();
+    </script>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%230B0F1A'/><line x1='50' y1='50' x2='28' y2='28' stroke='%236B47FF' stroke-width='5' stroke-linecap='round'/><line x1='50' y1='50' x2='72' y2='28' stroke='%2300D4FF' stroke-width='5' stroke-linecap='round'/><line x1='50' y1='50' x2='28' y2='72' stroke='%236B47FF' stroke-width='5' stroke-linecap='round'/><line x1='50' y1='50' x2='72' y2='72' stroke='%2300D4FF' stroke-width='5' stroke-linecap='round'/><circle cx='28' cy='28' r='8' fill='%2300D4FF'/><circle cx='72' cy='28' r='8' fill='%236B47FF'/><circle cx='28' cy='72' r='8' fill='%236B47FF'/><circle cx='72' cy='72' r='8' fill='%2300D4FF'/><circle cx='50' cy='50' r='13' fill='%236B47FF'/><circle cx='50' cy='50' r='5' fill='white'/></svg>"><link rel="manifest" href="../../manifest.webmanifest">
+    <link rel="apple-touch-icon" href="../../assets/app/apple-touch-icon.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Nerra">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    
+
+    
+    <script src="../../assets/js/consent.js"
+            data-nn-path-prefix="../../"
+            data-nn-ga4-id="G-6PWJCVQQ7B"
+            data-nn-ads-id="AW-949617778"></script>
+    
+    
+    
+    <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
+
+    <!-- Shared CSS -->
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+
+    
+    <link rel="alternate" type="application/rss+xml" title="Models & Agents Blog RSS" href="https://nerranetwork.com/blog_models_agents.rss">
+    <!-- Blog Post OG -->
+    <meta property="article:published_time" content="2026-11-29">
+    <meta property="article:author" content="Models & Agents">
+
+    <!-- JSON-LD -->
+    <script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "NewsArticle",
+    "headline": "An 8.1-million-parameter OCR model now runs on any CPU and scores 59.2 on ParseBench-2 at 426 ms per page.",
+    "description": "An 8.1-million-parameter OCR model now runs on any CPU and scores 59.2 on ParseBench-2 at 426 ms per page.",
+    "datePublished": "2026-11-29",
+    "dateModified": "2026-11-29",
+    "wordCount": 1898,
+    "articleSection": "Models & Agents",
+    "inLanguage": "en",
+    "isAccessibleForFree": true,
+    "author": {
+      "@type": "Organization",
+      "name": "Models & Agents",
+      "url": "https://nerranetwork.com/models-agents.html",
+      "sameAs": [
+        "https://nerranetwork.com/ai-disclosure.html"
+      ]
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Nerra Network",
+      "url": "https://nerranetwork.com",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://nerranetwork.com/assets/press/nerra-logo-horizontal.png",
+        "width": 1264,
+        "height": 320
+      }
+    },
+    "url": "https://nerranetwork.com/blog/models_agents/ep249.html",
+    "mainEntityOfPage": "https://nerranetwork.com/blog/models_agents/ep249.html",
+    "image": "https://audio.nerranetwork.com/share/models_agents/ep249-art.jpg",
+    "keywords": "AI models, agent frameworks, LLM news, AI briefings, Models and Agents"
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "PodcastEpisode",
+    "name": "An 8.1-million-parameter OCR model now runs on any CPU and scores 59.2 on ParseBench-2 at 426 ms per page.",
+    "description": "An 8.1-million-parameter OCR model now runs on any CPU and scores 59.2 on ParseBench-2 at 426 ms per page.",
+    "datePublished": "2026-11-29",
+    "url": "https://nerranetwork.com/blog/models_agents/ep249.html",
+    "inLanguage": "en",
+    "episodeNumber": 249,
+    "partOfSeries": {
+      "@type": "PodcastSeries",
+      "name": "Models & Agents",
+      "url": "https://nerranetwork.com/models-agents.html"
+    },
+    "image": "https://nerranetwork.com/assets/covers/models-agents.jpg",
+    "transcript": "https://nerranetwork.com/blog/models_agents/ep249.html#transcript",
+    "associatedMedia": {
+      "@type": "MediaObject",
+      "contentUrl": "https://op3.dev/e/audio.nerranetwork.com/models_agents/Models_Agents_Ep249_20261129.mp3",
+      "inLanguage": "en"
+    }
+  }
+]
+    </script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://nerranetwork.com/"},
+    {"@type": "ListItem", "position": 2, "name": "Models & Agents", "item": "https://nerranetwork.com/models-agents.html"},
+    {"@type": "ListItem", "position": 3, "name": "Blog", "item": "https://nerranetwork.com/blog/models_agents/index.html"},
+    {"@type": "ListItem", "position": 4, "name": "Episode 249"}
+  ]
+}
+    </script>
+    
+
+    <style>
+        .blog-hero {
+            position: relative;
+            padding: var(--sp-20) var(--sp-6) var(--sp-12);
+            text-align: center;
+            overflow: hidden;
+        }
+        .blog-hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--show-color) 15%, transparent), transparent 70%);
+            pointer-events: none;
+        }
+        .blog-hero-inner {
+            position: relative;
+            max-width: 760px;
+            margin: 0 auto;
+        }
+        .blog-show-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--sp-2);
+            padding: var(--sp-1) var(--sp-4);
+            border-radius: 100px;
+            background: var(--nn-card);
+            border: 1px solid var(--nn-border);
+            font-family: var(--font-ui);
+            font-size: 0.85rem;
+            color: var(--nn-text-muted);
+            margin-bottom: var(--sp-6);
+            text-decoration: none;
+            transition: border-color var(--duration) var(--ease);
+        }
+        .blog-show-badge:hover {
+            border-color: var(--show-color);
+        }
+        .blog-show-badge img {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+        }
+        .blog-hero h1 {
+            font-family: var(--font-heading);
+            font-size: clamp(1.75rem, 4vw, 2.5rem);
+            font-weight: 700;
+            line-height: 1.2;
+            color: var(--nn-white);
+            margin: 0 0 var(--sp-5);
+        }
+        .blog-hero-hook {
+            font-family: var(--font-body);
+            font-size: 1.15rem;
+            line-height: 1.6;
+            color: var(--nn-text-muted);
+            max-width: 620px;
+            margin: 0 auto var(--sp-8);
+        }
+        .blog-meta-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--sp-5);
+            flex-wrap: wrap;
+            font-family: var(--font-ui);
+            font-size: 0.85rem;
+            color: var(--nn-text-muted);
+        }
+        .blog-meta-bar span {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--sp-1);
+        }
+        .blog-meta-pill {
+            padding: 2px 10px;
+            border-radius: 100px;
+            background: color-mix(in srgb, var(--show-color) 15%, transparent);
+            /* AA-compliant text on dark page bg — see --show-color-text in base.html.j2 */
+            color: var(--show-color-text, var(--show-color));
+            font-weight: 600;
+        }
+        .post-author {
+            color: var(--nn-text-muted);
+            font-size: 0.875rem;
+        }
+
+        /* Share buttons */
+        .share-buttons {
+            display: flex;
+            align-items: center;
+            gap: var(--sp-3);
+            margin-top: var(--sp-10);
+            padding-top: var(--sp-6);
+            border-top: 1px solid var(--nn-border);
+            font-family: var(--font-ui);
+            font-size: 0.9rem;
+            color: var(--nn-text-muted);
+            flex-wrap: wrap;
+        }
+        .share-buttons a,
+        .share-buttons button {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--sp-1);
+            padding: var(--sp-2) var(--sp-4);
+            border-radius: 8px;
+            border: 1px solid var(--nn-border);
+            background: var(--nn-card);
+            color: var(--nn-text-muted);
+            font-family: var(--font-ui);
+            font-size: 0.85rem;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all var(--duration) var(--ease);
+        }
+        /* Same body-link override as the related cards: these are buttons. */
+        .blog-article .share-buttons a {
+            color: var(--nn-text-muted);
+            text-decoration: none;
+        }
+        .share-buttons a:hover,
+        .share-buttons button:hover {
+            border-color: var(--show-color);
+            color: var(--nn-white);
+        }
+
+        /* Article body */
+        .blog-article-wrap {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 0 var(--sp-6) var(--sp-16);
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: var(--sp-10);
+        }
+        @media (min-width: 1024px) {
+            .blog-article-wrap {
+                max-width: 1060px;
+                grid-template-columns: 200px minmax(0, 1fr);
+            }
+        }
+
+        /* Table of contents */
+        .blog-toc {
+            display: none;
+        }
+        @media (min-width: 1024px) {
+            .blog-toc {
+                display: block;
+                position: sticky;
+                top: calc(var(--nav-height) + var(--sp-8));
+                align-self: start;
+                max-height: calc(100vh - var(--nav-height) - var(--sp-16));
+                overflow-y: auto;
+                padding-right: var(--sp-4);
+            }
+        }
+        .blog-toc-title {
+            font-family: var(--font-ui);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--nn-text-muted);
+            margin-bottom: var(--sp-3);
+            font-weight: 600;
+        }
+        .blog-toc a {
+            display: block;
+            padding: var(--sp-1) 0;
+            font-family: var(--font-ui);
+            font-size: 0.8rem;
+            color: var(--nn-text-muted);
+            text-decoration: none;
+            border-left: 2px solid transparent;
+            padding-left: var(--sp-3);
+            transition: all var(--duration) var(--ease);
+            line-height: 1.4;
+        }
+        .blog-toc a:hover,
+        .blog-toc a.active {
+            /* AA-compliant text on dark sidebar bg */
+            color: var(--show-color-text, var(--show-color));
+            border-left-color: var(--show-color);
+        }
+        .blog-toc a.toc-h3 {
+            padding-left: var(--sp-6);
+            font-size: 0.75rem;
+        }
+
+        /* Article. A long unbroken token (a URL, a provenance run) may never
+           widen the page past the phone it is on (Oct 7 2026). */
+        .blog-article {
+            min-width: 0;
+            max-width: 100%;
+            overflow-wrap: anywhere;
+        }
+    </style>
+    
+    <link rel="stylesheet" href="../../styles/blog.css?v=c85b1bb3">
+
+
+    
+    
+    <style>:root {
+      --show-color: #7C3AED;
+      --show-color-dark: #6D28D9;
+      --show-color-text: color-mix(in srgb, #7C3AED, white 35%);
+    }</style>
+    
+    <style>
+        @media (max-width: 768px) {
+            .nn-footer-grid { grid-template-columns: 1fr; }
+            .nn-footer-col h4 {
+                cursor: pointer;
+                position: relative;
+                padding-right: 1.5rem;
+            }
+            .nn-footer-col h4::after {
+                content: '+';
+                position: absolute;
+                right: 0;
+                font-size: 1.2rem;
+                color: var(--nn-text-muted);
+            }
+            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col > a,
+            .nn-footer-col > ul { display: none; }
+            .nn-footer-col.expanded > a,
+            .nn-footer-col.expanded > ul { display: block; }
+        }
+    </style>
+</head>
+<body><a href="#main-content" class="skip-link">Skip to content</a>
+    <!-- Navigation -->
+    <nav class="nn-nav" aria-label="Main navigation">
+        <div class="nn-nav-inner">
+            <a href="/" class="nn-nav-logo">
+                <img src="../../assets/nerra-logo-icon.svg" alt="Nerra Network" width="36" height="36">
+                <span class="gradient-text">Nerra</span> <span class="nn-wordmark-rest">Network</span>
+            </a>
+
+            
+            <div class="nn-global-search" style="position:relative;margin-left:auto;margin-right:0.5rem;max-width:200px;flex:0 1 200px;min-width:110px;">
+                <input type="search" id="nn-global-search-input"
+                       placeholder="Search…"
+                       style="width:100%;padding:6px 8px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.85rem;"
+                       aria-label="Search all episodes across the network">
+                <div id="nn-global-search-results"
+                     style="display:none;position:absolute;top:100%;left:0;right:0;margin-top:4px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);max-height:340px;overflow:auto;z-index:1000;font-size:0.85rem;"></div>
+            </div>
+
+            
+            <style>
+                #nn-lang-menu .nn-lang-opt{display:block;width:100%;text-align:left;padding:7px 12px;background:none;border:none;color:inherit;font-size:0.85rem;cursor:pointer;}
+                #nn-lang-menu .nn-lang-opt:hover{background:var(--nn-card);}
+                #nn-lang-menu .nn-lang-opt[aria-checked="true"]{color:var(--nn-purple,#a78bfa);font-weight:600;}
+                #nn-lang-menu .nn-lang-site{display:block;padding:7px 12px;color:inherit;font-size:0.85rem;text-decoration:none;}
+                #nn-lang-menu .nn-lang-site:hover{background:var(--nn-card);}
+                #nn-lang-menu .nn-lang-site[aria-current="page"]{color:var(--nn-purple,#a78bfa);font-weight:600;}
+                #nn-lang-menu .nn-lang-head{padding:8px 12px 4px;font-size:0.66rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--nn-text-muted);}
+                #nn-lang-menu .nn-lang-sep{border-top:1px solid var(--nn-border);margin:4px 0 0;}
+            </style>
+            <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
+                <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
+                        aria-label="Language" title="Site language and episode audio language"
+                        style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                    <span id="nn-lang-current">EN</span>
+                </button>
+                <div id="nn-lang-menu" role="menu" aria-label="Language"
+                     style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
+                    <div class="nn-lang-head">Site</div>
+                    
+                    <a class="nn-lang-site" role="menuitem" lang="en" hreflang="en"
+                       href="/" aria-current="page">English</a>
+                    
+                    <a class="nn-lang-site" role="menuitem" lang="fr" hreflang="fr"
+                       href="../../fr/index.html">Français</a>
+                    
+                    <a class="nn-lang-site" role="menuitem" lang="ru" hreflang="ru"
+                       href="../../ru/index.html">Русский</a>
+                    
+                    <div class="nn-lang-head nn-lang-sep">Episode audio</div>
+                    
+                    <button type="button" role="menuitemradio" data-lang="en" class="nn-lang-opt" aria-checked="true">English</button>
+                    
+                    <button type="button" role="menuitemradio" data-lang="fr" class="nn-lang-opt" aria-checked="false">Français</button>
+                    
+                    <button type="button" role="menuitemradio" data-lang="ru" class="nn-lang-opt" aria-checked="false">Русский</button>
+                    
+                </div>
+            </div>
+
+            <ul class="nn-nav-links">
+                <li class="nn-nav-dropdown">
+                    <button class="nn-nav-dropdown-btn" aria-expanded="false" aria-haspopup="true">
+                        Shows
+                        <svg viewBox="0 0 12 12" fill="none"><path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </button>
+                    <div class="nn-nav-dropdown-menu" role="menu">
+                        <a href="../../explore.html" role="menuitem" style="font-weight:600;border-bottom:1px solid var(--nn-border);padding-bottom:8px;margin-bottom:4px">
+                            Find your show
+                        </a>
+                        
+                        <span class="nn-nav-group-label">Hosted by Mira</span>
+                        
+                        <a href="../../nerra-daily.html" role="menuitem">
+                            <picture><source type="image/webp" srcset="../../assets/covers/nerra-daily-400.webp"><img src="../../assets/covers/nerra-daily.jpg" alt="Nerra Daily cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Nerra Daily
+                        </a>
+                        
+                        <a href="../../age-of-ai.html" role="menuitem">
+                            <picture><source type="image/webp" srcset="../../assets/covers/age-of-ai-400.webp"><img src="../../assets/covers/age-of-ai.jpg" alt="The Age of AI cover art" width="1400" height="1400" loading="lazy"></picture>
+                            The Age of AI
+                        </a>
+                        
+                        <a href="../../nerra-voices.html" role="menuitem">
+                            <picture><source type="image/webp" srcset="../../assets/covers/nerra-voices-400.webp"><img src="../../assets/covers/nerra-voices.jpg" alt="Nerra Voices cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Nerra Voices
+                        </a>
+                        
+                        
+                        <span class="nn-nav-group-label">World desks</span>
+                        
+                        <a href="../../omni-view-world.html" role="menuitem">
+                            <picture><source type="image/webp" srcset="../../assets/covers/omni-view-world-400.webp"><img src="../../assets/covers/omni-view-world.jpg" alt="Omni View Top World News cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Omni View Top World News
+                        </a>
+                        
+                        <a href="../../omni-view-north-america.html" role="menuitem">
+                            <picture><source type="image/webp" srcset="../../assets/covers/omni-view-north-america-400.webp"><img src="../../assets/covers/omni-view-north-america.jpg" alt="Omni View North America cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Omni View North America
+                        </a>
+                        
+                        <a href="../../omni-view-europe.html" role="menuitem">
+                            <picture><source type="image/webp" srcset="../../assets/covers/omni-view-europe-400.webp"><img src="../../assets/covers/omni-view-europe.jpg" alt="Omni View Europe cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Omni View Europe
+                        </a>
+                        
+                        <a href="../../omni-view-asia-pacific.html" role="menuitem">
+                            <picture><source type="image/webp" srcset="../../assets/covers/omni-view-asia-pacific-400.webp"><img src="../../assets/covers/omni-view-asia-pacific.jpg" alt="Omni View Asia Pacific cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Omni View Asia Pacific
+                        </a>
+                        
+                        <a href="../../omni-view-africa-mideast.html" role="menuitem">
+                            <picture><source type="image/webp" srcset="../../assets/covers/omni-view-africa-mideast-400.webp"><img src="../../assets/covers/omni-view-africa-mideast.jpg" alt="Omni View Africa & Middle East cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Omni View Africa & Middle East
+                        </a>
+                        
+                        <a href="../../omni-view-latam.html" role="menuitem">
+                            <picture><source type="image/webp" srcset="../../assets/covers/omni-view-latam-400.webp"><img src="../../assets/covers/omni-view-latam.jpg" alt="Omni View Central & South America cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Omni View Central & South America
+                        </a>
+                        
+                        
+                        <span class="nn-nav-group-label">Local news</span>
+                        
+                        <a href="../../vancouver.html" role="menuitem">
+                            <picture><source type="image/webp" srcset="../../assets/covers/vancouver-400.webp"><img src="../../assets/covers/vancouver.jpg" alt="Vancouver Daily News cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Vancouver Daily News
+                        </a>
+                        
+                        <a href="../../collingwood.html" role="menuitem">
+                            <picture><source type="image/webp" srcset="../../assets/covers/collingwood-400.webp"><img src="../../assets/covers/collingwood.jpg" alt="Collingwood Weekly cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Collingwood Weekly
+                        </a>
+                        
+                        
+                        <span class="nn-nav-group-label">AI & compute</span>
+                        
+                        <a href="../../models-agents.html" role="menuitem">
+                            <picture><source type="image/webp" srcset="../../assets/covers/models-agents-400.webp"><img src="../../assets/covers/models-agents.jpg" alt="Models & Agents cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Models & Agents
+                        </a>
+                        
+                        <a href="../../ai-chips.html" role="menuitem">
+                            <picture><source type="image/webp" srcset="../../assets/covers/ai-chips-400.webp"><img src="../../assets/covers/ai-chips.jpg" alt="AI Chips & Data Centres Daily cover art" width="1400" height="1400" loading="lazy"></picture>
+                            AI Chips & Data Centres Daily
+                        </a>
+                        
+                        <a href="../../models-agents-beginners.html" role="menuitem">
+                            <picture><source type="image/webp" srcset="../../assets/covers/models-agents-beginners-400.webp"><img src="../../assets/covers/models-agents-beginners.jpg" alt="Models & Agents for Beginners cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Models & Agents for Beginners
+                        </a>
+                        
+                        
+                        <span class="nn-nav-group-label">Markets</span>
+                        
+                        <a href="../../modern-investing.html" role="menuitem">
+                            <picture><source type="image/webp" srcset="../../assets/covers/modern-investing-400.webp"><img src="../../assets/covers/modern-investing.jpg" alt="Modern Investing Techniques cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Modern Investing Techniques
+                        </a>
+                        
+                        <a href="../../mag7.html" role="menuitem">
+                            <picture><source type="image/webp" srcset="../../assets/covers/mag7-400.webp"><img src="../../assets/covers/mag7.jpg" alt="MAG 7 Daily cover art" width="1400" height="1400" loading="lazy"></picture>
+                            MAG 7 Daily
+                        </a>
+                        
+                        <a href="../../prediction-markets.html" role="menuitem">
+                            <picture><source type="image/webp" srcset="../../assets/covers/prediction-markets-400.webp"><img src="../../assets/covers/prediction-markets.jpg" alt="Prediction Markets Daily cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Prediction Markets Daily
+                        </a>
+                        
+                        <a href="../../tesla.html" role="menuitem">
+                            <picture><source type="image/webp" srcset="../../assets/covers/tesla-shorts-time-400.webp"><img src="../../assets/covers/tesla-shorts-time.jpg" alt="Tesla Shorts Time cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Tesla Shorts Time
+                        </a>
+                        
+                        
+                        <span class="nn-nav-group-label">Health & longevity</span>
+                        
+                        <a href="../../planetterrian.html" role="menuitem">
+                            <picture><source type="image/webp" srcset="../../assets/covers/planetterrian-daily-400.webp"><img src="../../assets/covers/planetterrian-daily.jpg" alt="Planetterrian Daily cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Planetterrian Daily
+                        </a>
+                        
+                        <a href="../../peptides.html" role="menuitem">
+                            <picture><source type="image/webp" srcset="../../assets/covers/peptides-400.webp"><img src="../../assets/covers/peptides.jpg" alt="Peptides Weekly cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Peptides Weekly
+                        </a>
+                        
+                        <a href="../../longevity.html" role="menuitem">
+                            <picture><source type="image/webp" srcset="../../assets/covers/longevity-400.webp"><img src="../../assets/covers/longevity.jpg" alt="Longevity Weekly cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Longevity Weekly
+                        </a>
+                        
+                        
+                        <span class="nn-nav-group-label">Every other show</span>
+                        
+                        <a href="../../omni-view.html" role="menuitem">
+                            <picture><source type="image/webp" srcset="../../assets/covers/omni-view-400.webp"><img src="../../assets/covers/omni-view.jpg" alt="Omni View cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Omni View
+                        </a>
+                        
+                        <a href="../../fascinating-frontiers.html" role="menuitem">
+                            <picture><source type="image/webp" srcset="../../assets/covers/fascinating-frontiers-400.webp"><img src="../../assets/covers/fascinating-frontiers.jpg" alt="Fascinating Frontiers cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Fascinating Frontiers
+                        </a>
+                        
+                        <a href="../../spacex.html" role="menuitem">
+                            <picture><source type="image/webp" srcset="../../assets/covers/spacex-400.webp"><img src="../../assets/covers/spacex.jpg" alt="SpaceX Daily cover art" width="1400" height="1400" loading="lazy"></picture>
+                            SpaceX Daily
+                        </a>
+                        
+                        <a href="../../env-intel.html" role="menuitem">
+                            <picture><source type="image/webp" srcset="../../assets/covers/environmental-intelligence-400.webp"><img src="../../assets/covers/environmental-intelligence.jpg" alt="Environmental Intelligence cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Environmental Intelligence
+                        </a>
+                        
+                        <a href="../../unintended-consequences.html" role="menuitem">
+                            <picture><source type="image/webp" srcset="../../assets/covers/unintended-consequences-400.webp"><img src="../../assets/covers/unintended-consequences.jpg" alt="Unintended Consequences cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Unintended Consequences
+                        </a>
+                        
+                        <a href="../../first-principles.html" role="menuitem">
+                            <picture><source type="image/webp" srcset="../../assets/covers/first-principles-daily-400.webp"><img src="../../assets/covers/first-principles-daily.jpg" alt="First Principles Daily cover art" width="1400" height="1400" loading="lazy"></picture>
+                            First Principles Daily
+                        </a>
+                        
+                        <a href="../../thedppod.html" role="menuitem">
+                            <picture><source type="image/webp" srcset="../../assets/covers/dp-pod-400.webp"><img src="../../assets/covers/dp-pod.jpg" alt="The DP Pod: The Do Positive Podcast cover art" width="1400" height="1400" loading="lazy"></picture>
+                            The DP Pod: The Do Positive Podcast
+                        </a>
+                        
+                        <a href="../../offshore-north.html" role="menuitem">
+                            <picture><source type="image/webp" srcset="../../assets/covers/offshore-north-400.webp"><img src="../../assets/covers/offshore-north.jpg" alt="Offshore North cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Offshore North
+                        </a>
+                        
+                        
+                    </div>
+                </li>
+                <li class="nn-nav-dropdown">
+                    <button class="nn-nav-dropdown-btn" aria-expanded="false" aria-haspopup="true">
+                        Blog
+                        <svg viewBox="0 0 12 12" fill="none"><path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </button>
+                    <div class="nn-nav-dropdown-menu">
+                        <a href="../../blog/index.html" style="font-weight:600;border-bottom:1px solid var(--nn-border);padding-bottom:8px;margin-bottom:4px">
+                            All Blog Posts
+                        </a>
+                        
+                        <span class="nn-nav-group-label">Hosted by Mira</span>
+                        
+                        <a href="../../blog/nerra_daily/index.html">
+                            <picture><source type="image/webp" srcset="../../assets/covers/nerra-daily-400.webp"><img src="../../assets/covers/nerra-daily.jpg" alt="Nerra Daily cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Nerra Daily Blog
+                        </a>
+                        
+                        <a href="../../blog/age_of_ai/index.html">
+                            <picture><source type="image/webp" srcset="../../assets/covers/age-of-ai-400.webp"><img src="../../assets/covers/age-of-ai.jpg" alt="The Age of AI cover art" width="1400" height="1400" loading="lazy"></picture>
+                            The Age of AI Blog
+                        </a>
+                        
+                        <a href="../../blog/nerra_voices/index.html">
+                            <picture><source type="image/webp" srcset="../../assets/covers/nerra-voices-400.webp"><img src="../../assets/covers/nerra-voices.jpg" alt="Nerra Voices cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Nerra Voices Blog
+                        </a>
+                        
+                        
+                        <span class="nn-nav-group-label">World desks</span>
+                        
+                        <a href="../../blog/omni_view_world/index.html">
+                            <picture><source type="image/webp" srcset="../../assets/covers/omni-view-world-400.webp"><img src="../../assets/covers/omni-view-world.jpg" alt="Omni View Top World News cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Omni View Top World News Blog
+                        </a>
+                        
+                        <a href="../../blog/omni_view_north_america/index.html">
+                            <picture><source type="image/webp" srcset="../../assets/covers/omni-view-north-america-400.webp"><img src="../../assets/covers/omni-view-north-america.jpg" alt="Omni View North America cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Omni View North America Blog
+                        </a>
+                        
+                        <a href="../../blog/omni_view_europe/index.html">
+                            <picture><source type="image/webp" srcset="../../assets/covers/omni-view-europe-400.webp"><img src="../../assets/covers/omni-view-europe.jpg" alt="Omni View Europe cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Omni View Europe Blog
+                        </a>
+                        
+                        <a href="../../blog/omni_view_asia_pacific/index.html">
+                            <picture><source type="image/webp" srcset="../../assets/covers/omni-view-asia-pacific-400.webp"><img src="../../assets/covers/omni-view-asia-pacific.jpg" alt="Omni View Asia Pacific cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Omni View Asia Pacific Blog
+                        </a>
+                        
+                        <a href="../../blog/omni_view_africa_mideast/index.html">
+                            <picture><source type="image/webp" srcset="../../assets/covers/omni-view-africa-mideast-400.webp"><img src="../../assets/covers/omni-view-africa-mideast.jpg" alt="Omni View Africa & Middle East cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Omni View Africa & Middle East Blog
+                        </a>
+                        
+                        <a href="../../blog/omni_view_latam/index.html">
+                            <picture><source type="image/webp" srcset="../../assets/covers/omni-view-latam-400.webp"><img src="../../assets/covers/omni-view-latam.jpg" alt="Omni View Central & South America cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Omni View Central & South America Blog
+                        </a>
+                        
+                        
+                        <span class="nn-nav-group-label">Local news</span>
+                        
+                        <a href="../../blog/vancouver/index.html">
+                            <picture><source type="image/webp" srcset="../../assets/covers/vancouver-400.webp"><img src="../../assets/covers/vancouver.jpg" alt="Vancouver Daily News cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Vancouver Daily News Blog
+                        </a>
+                        
+                        <a href="../../blog/collingwood/index.html">
+                            <picture><source type="image/webp" srcset="../../assets/covers/collingwood-400.webp"><img src="../../assets/covers/collingwood.jpg" alt="Collingwood Weekly cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Collingwood Weekly Blog
+                        </a>
+                        
+                        
+                        <span class="nn-nav-group-label">AI & compute</span>
+                        
+                        <a href="../../blog/models_agents/index.html">
+                            <picture><source type="image/webp" srcset="../../assets/covers/models-agents-400.webp"><img src="../../assets/covers/models-agents.jpg" alt="Models & Agents cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Models & Agents Blog
+                        </a>
+                        
+                        <a href="../../blog/ai_chips/index.html">
+                            <picture><source type="image/webp" srcset="../../assets/covers/ai-chips-400.webp"><img src="../../assets/covers/ai-chips.jpg" alt="AI Chips & Data Centres Daily cover art" width="1400" height="1400" loading="lazy"></picture>
+                            AI Chips & Data Centres Daily Blog
+                        </a>
+                        
+                        <a href="../../blog/models_agents_beginners/index.html">
+                            <picture><source type="image/webp" srcset="../../assets/covers/models-agents-beginners-400.webp"><img src="../../assets/covers/models-agents-beginners.jpg" alt="Models & Agents for Beginners cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Models & Agents for Beginners Blog
+                        </a>
+                        
+                        
+                        <span class="nn-nav-group-label">Markets</span>
+                        
+                        <a href="../../blog/modern_investing/index.html">
+                            <picture><source type="image/webp" srcset="../../assets/covers/modern-investing-400.webp"><img src="../../assets/covers/modern-investing.jpg" alt="Modern Investing Techniques cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Modern Investing Techniques Blog
+                        </a>
+                        
+                        <a href="../../blog/mag7/index.html">
+                            <picture><source type="image/webp" srcset="../../assets/covers/mag7-400.webp"><img src="../../assets/covers/mag7.jpg" alt="MAG 7 Daily cover art" width="1400" height="1400" loading="lazy"></picture>
+                            MAG 7 Daily Blog
+                        </a>
+                        
+                        <a href="../../blog/prediction_markets/index.html">
+                            <picture><source type="image/webp" srcset="../../assets/covers/prediction-markets-400.webp"><img src="../../assets/covers/prediction-markets.jpg" alt="Prediction Markets Daily cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Prediction Markets Daily Blog
+                        </a>
+                        
+                        <a href="../../blog/tesla/index.html">
+                            <picture><source type="image/webp" srcset="../../assets/covers/tesla-shorts-time-400.webp"><img src="../../assets/covers/tesla-shorts-time.jpg" alt="Tesla Shorts Time cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Tesla Shorts Time Blog
+                        </a>
+                        
+                        
+                        <span class="nn-nav-group-label">Health & longevity</span>
+                        
+                        <a href="../../blog/planetterrian/index.html">
+                            <picture><source type="image/webp" srcset="../../assets/covers/planetterrian-daily-400.webp"><img src="../../assets/covers/planetterrian-daily.jpg" alt="Planetterrian Daily cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Planetterrian Daily Blog
+                        </a>
+                        
+                        <a href="../../blog/peptides/index.html">
+                            <picture><source type="image/webp" srcset="../../assets/covers/peptides-400.webp"><img src="../../assets/covers/peptides.jpg" alt="Peptides Weekly cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Peptides Weekly Blog
+                        </a>
+                        
+                        <a href="../../blog/longevity/index.html">
+                            <picture><source type="image/webp" srcset="../../assets/covers/longevity-400.webp"><img src="../../assets/covers/longevity.jpg" alt="Longevity Weekly cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Longevity Weekly Blog
+                        </a>
+                        
+                        
+                        <span class="nn-nav-group-label">Every other show</span>
+                        
+                        <a href="../../blog/omni_view/index.html">
+                            <picture><source type="image/webp" srcset="../../assets/covers/omni-view-400.webp"><img src="../../assets/covers/omni-view.jpg" alt="Omni View cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Omni View Blog
+                        </a>
+                        
+                        <a href="../../blog/fascinating_frontiers/index.html">
+                            <picture><source type="image/webp" srcset="../../assets/covers/fascinating-frontiers-400.webp"><img src="../../assets/covers/fascinating-frontiers.jpg" alt="Fascinating Frontiers cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Fascinating Frontiers Blog
+                        </a>
+                        
+                        <a href="../../blog/spacex/index.html">
+                            <picture><source type="image/webp" srcset="../../assets/covers/spacex-400.webp"><img src="../../assets/covers/spacex.jpg" alt="SpaceX Daily cover art" width="1400" height="1400" loading="lazy"></picture>
+                            SpaceX Daily Blog
+                        </a>
+                        
+                        <a href="../../blog/env_intel/index.html">
+                            <picture><source type="image/webp" srcset="../../assets/covers/environmental-intelligence-400.webp"><img src="../../assets/covers/environmental-intelligence.jpg" alt="Environmental Intelligence cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Environmental Intelligence Blog
+                        </a>
+                        
+                        <a href="../../blog/unintended_consequences/index.html">
+                            <picture><source type="image/webp" srcset="../../assets/covers/unintended-consequences-400.webp"><img src="../../assets/covers/unintended-consequences.jpg" alt="Unintended Consequences cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Unintended Consequences Blog
+                        </a>
+                        
+                        <a href="../../blog/first_principles/index.html">
+                            <picture><source type="image/webp" srcset="../../assets/covers/first-principles-daily-400.webp"><img src="../../assets/covers/first-principles-daily.jpg" alt="First Principles Daily cover art" width="1400" height="1400" loading="lazy"></picture>
+                            First Principles Daily Blog
+                        </a>
+                        
+                        <a href="../../blog/dp_pod/index.html">
+                            <picture><source type="image/webp" srcset="../../assets/covers/dp-pod-400.webp"><img src="../../assets/covers/dp-pod.jpg" alt="The DP Pod: The Do Positive Podcast cover art" width="1400" height="1400" loading="lazy"></picture>
+                            The DP Pod: The Do Positive Podcast Blog
+                        </a>
+                        
+                        <a href="../../blog/offshore_north/index.html">
+                            <picture><source type="image/webp" srcset="../../assets/covers/offshore-north-400.webp"><img src="../../assets/covers/offshore-north.jpg" alt="Offshore North cover art" width="1400" height="1400" loading="lazy"></picture>
+                            Offshore North Blog
+                        </a>
+                        
+                        
+                    </div>
+                </li>
+                
+                <li class="nn-nav-dropdown">
+                    <button class="nn-nav-dropdown-btn" aria-expanded="false" aria-haspopup="true">
+                        More
+                        <svg viewBox="0 0 12 12" fill="none"><path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </button>
+                    <div class="nn-nav-dropdown-menu nn-nav-dropdown-menu--compact">
+                        <a href="../../mira.html">Mira, the AI host</a>
+                        <a href="../../topics/index.html">Browse by topic</a>
+                        <a href="../../books.html">Books</a>
+                        <a href="../../gallery.html">Image Gallery</a>
+                        <a href="../../data.html">Data & Dashboards</a>
+                        <a href="../../editorial.html">Editorial Process</a>
+                        <a href="../../claims.html">Claims &amp; corrections</a>
+                        <a href="../../faq.html">FAQ</a>
+                        <a href="../../press.html">Media Kit</a>
+                        <a href="../../support.html">Support the Network</a>
+                    </div>
+                </li>
+                
+                
+                <li><a href="../../start-here.html">Start Here</a></li>
+                <li><a href="../../how-to-listen.html">Listen</a></li>
+                <li><a href="../../about.html">About</a></li>
+                <li><a href="../../player.html">Player</a></li>
+                
+                
+                <li><a id="nn-nav-account" href="../../join.html"
+                       style="border:1px solid var(--nn-border);border-radius:999px;padding:0.3rem 0.85rem;">Join</a></li>
+            </ul>
+
+            <button class="nn-hamburger" aria-label="Toggle menu" aria-expanded="false" onclick="var m=document.getElementById('mobileMenu');m.classList.toggle('open');this.setAttribute('aria-expanded',m.classList.contains('open'));document.body.classList.toggle('menu-open')">&#9776;</button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu. Closing is handled by ONE delegated listener in the
+         script block below (any link tapped closes the menu, clears the
+         body scroll lock and resets the hamburger's aria-expanded) — the
+         per-link inline onclick handlers were removed Sep 2026 after the
+         homepage's override forgot the body class and left the page
+         scroll-locked after tapping an in-page anchor. -->
+    <div id="mobileMenu" class="nn-mobile-menu">
+        <a id="nn-nav-account-m" href="../../join.html" style="font-weight:600;">Join</a>
+        
+        <a href="../../start-here.html">Start Here</a>
+        <a href="../../how-to-listen.html">How to Listen</a>
+        <a href="../../about.html">About</a>
+        <a href="../../player.html">Player</a>
+        
+        <a href="../../explore.html" style="font-weight:600;">Find your show</a>
+        <details class="nn-mobile-shows nn-mobile-group" open>
+            <summary class="nn-mobile-shows-title">Hosted by Mira <span class="nn-mobile-count">3</span></summary>
+            
+            <a href="../../nerra-daily.html" class="nn-mobile-show-link">
+                <picture><source type="image/webp" srcset="../../assets/covers/nerra-daily-400.webp"><img src="../../assets/covers/nerra-daily.jpg" alt="" width="1400" height="1400" loading="lazy"></picture>
+                Nerra Daily
+            </a>
+            
+            <a href="../../age-of-ai.html" class="nn-mobile-show-link">
+                <picture><source type="image/webp" srcset="../../assets/covers/age-of-ai-400.webp"><img src="../../assets/covers/age-of-ai.jpg" alt="" width="1400" height="1400" loading="lazy"></picture>
+                The Age of AI
+            </a>
+            
+            <a href="../../nerra-voices.html" class="nn-mobile-show-link">
+                <picture><source type="image/webp" srcset="../../assets/covers/nerra-voices-400.webp"><img src="../../assets/covers/nerra-voices.jpg" alt="" width="1400" height="1400" loading="lazy"></picture>
+                Nerra Voices
+            </a>
+            
+        </details>
+        
+        <details class="nn-mobile-shows nn-mobile-group">
+            <summary class="nn-mobile-shows-title">World desks <span class="nn-mobile-count">6</span></summary>
+            
+            <a href="../../omni-view-world.html" class="nn-mobile-show-link">
+                <picture><source type="image/webp" srcset="../../assets/covers/omni-view-world-400.webp"><img src="../../assets/covers/omni-view-world.jpg" alt="" width="1400" height="1400" loading="lazy"></picture>
+                Omni View Top World News
+            </a>
+            
+            <a href="../../omni-view-north-america.html" class="nn-mobile-show-link">
+                <picture><source type="image/webp" srcset="../../assets/covers/omni-view-north-america-400.webp"><img src="../../assets/covers/omni-view-north-america.jpg" alt="" width="1400" height="1400" loading="lazy"></picture>
+                Omni View North America
+            </a>
+            
+            <a href="../../omni-view-europe.html" class="nn-mobile-show-link">
+                <picture><source type="image/webp" srcset="../../assets/covers/omni-view-europe-400.webp"><img src="../../assets/covers/omni-view-europe.jpg" alt="" width="1400" height="1400" loading="lazy"></picture>
+                Omni View Europe
+            </a>
+            
+            <a href="../../omni-view-asia-pacific.html" class="nn-mobile-show-link">
+                <picture><source type="image/webp" srcset="../../assets/covers/omni-view-asia-pacific-400.webp"><img src="../../assets/covers/omni-view-asia-pacific.jpg" alt="" width="1400" height="1400" loading="lazy"></picture>
+                Omni View Asia Pacific
+            </a>
+            
+            <a href="../../omni-view-africa-mideast.html" class="nn-mobile-show-link">
+                <picture><source type="image/webp" srcset="../../assets/covers/omni-view-africa-mideast-400.webp"><img src="../../assets/covers/omni-view-africa-mideast.jpg" alt="" width="1400" height="1400" loading="lazy"></picture>
+                Omni View Africa & Middle East
+            </a>
+            
+            <a href="../../omni-view-latam.html" class="nn-mobile-show-link">
+                <picture><source type="image/webp" srcset="../../assets/covers/omni-view-latam-400.webp"><img src="../../assets/covers/omni-view-latam.jpg" alt="" width="1400" height="1400" loading="lazy"></picture>
+                Omni View Central & South America
+            </a>
+            
+        </details>
+        
+        <details class="nn-mobile-shows nn-mobile-group">
+            <summary class="nn-mobile-shows-title">Local news <span class="nn-mobile-count">2</span></summary>
+            
+            <a href="../../vancouver.html" class="nn-mobile-show-link">
+                <picture><source type="image/webp" srcset="../../assets/covers/vancouver-400.webp"><img src="../../assets/covers/vancouver.jpg" alt="" width="1400" height="1400" loading="lazy"></picture>
+                Vancouver Daily News
+            </a>
+            
+            <a href="../../collingwood.html" class="nn-mobile-show-link">
+                <picture><source type="image/webp" srcset="../../assets/covers/collingwood-400.webp"><img src="../../assets/covers/collingwood.jpg" alt="" width="1400" height="1400" loading="lazy"></picture>
+                Collingwood Weekly
+            </a>
+            
+        </details>
+        
+        <details class="nn-mobile-shows nn-mobile-group">
+            <summary class="nn-mobile-shows-title">AI & compute <span class="nn-mobile-count">3</span></summary>
+            
+            <a href="../../models-agents.html" class="nn-mobile-show-link">
+                <picture><source type="image/webp" srcset="../../assets/covers/models-agents-400.webp"><img src="../../assets/covers/models-agents.jpg" alt="" width="1400" height="1400" loading="lazy"></picture>
+                Models & Agents
+            </a>
+            
+            <a href="../../ai-chips.html" class="nn-mobile-show-link">
+                <picture><source type="image/webp" srcset="../../assets/covers/ai-chips-400.webp"><img src="../../assets/covers/ai-chips.jpg" alt="" width="1400" height="1400" loading="lazy"></picture>
+                AI Chips & Data Centres Daily
+            </a>
+            
+            <a href="../../models-agents-beginners.html" class="nn-mobile-show-link">
+                <picture><source type="image/webp" srcset="../../assets/covers/models-agents-beginners-400.webp"><img src="../../assets/covers/models-agents-beginners.jpg" alt="" width="1400" height="1400" loading="lazy"></picture>
+                Models & Agents for Beginners
+            </a>
+            
+        </details>
+        
+        <details class="nn-mobile-shows nn-mobile-group">
+            <summary class="nn-mobile-shows-title">Markets <span class="nn-mobile-count">4</span></summary>
+            
+            <a href="../../modern-investing.html" class="nn-mobile-show-link">
+                <picture><source type="image/webp" srcset="../../assets/covers/modern-investing-400.webp"><img src="../../assets/covers/modern-investing.jpg" alt="" width="1400" height="1400" loading="lazy"></picture>
+                Modern Investing Techniques
+            </a>
+            
+            <a href="../../mag7.html" class="nn-mobile-show-link">
+                <picture><source type="image/webp" srcset="../../assets/covers/mag7-400.webp"><img src="../../assets/covers/mag7.jpg" alt="" width="1400" height="1400" loading="lazy"></picture>
+                MAG 7 Daily
+            </a>
+            
+            <a href="../../prediction-markets.html" class="nn-mobile-show-link">
+                <picture><source type="image/webp" srcset="../../assets/covers/prediction-markets-400.webp"><img src="../../assets/covers/prediction-markets.jpg" alt="" width="1400" height="1400" loading="lazy"></picture>
+                Prediction Markets Daily
+            </a>
+            
+            <a href="../../tesla.html" class="nn-mobile-show-link">
+                <picture><source type="image/webp" srcset="../../assets/covers/tesla-shorts-time-400.webp"><img src="../../assets/covers/tesla-shorts-time.jpg" alt="" width="1400" height="1400" loading="lazy"></picture>
+                Tesla Shorts Time
+            </a>
+            
+        </details>
+        
+        <details class="nn-mobile-shows nn-mobile-group">
+            <summary class="nn-mobile-shows-title">Health & longevity <span class="nn-mobile-count">3</span></summary>
+            
+            <a href="../../planetterrian.html" class="nn-mobile-show-link">
+                <picture><source type="image/webp" srcset="../../assets/covers/planetterrian-daily-400.webp"><img src="../../assets/covers/planetterrian-daily.jpg" alt="" width="1400" height="1400" loading="lazy"></picture>
+                Planetterrian Daily
+            </a>
+            
+            <a href="../../peptides.html" class="nn-mobile-show-link">
+                <picture><source type="image/webp" srcset="../../assets/covers/peptides-400.webp"><img src="../../assets/covers/peptides.jpg" alt="" width="1400" height="1400" loading="lazy"></picture>
+                Peptides Weekly
+            </a>
+            
+            <a href="../../longevity.html" class="nn-mobile-show-link">
+                <picture><source type="image/webp" srcset="../../assets/covers/longevity-400.webp"><img src="../../assets/covers/longevity.jpg" alt="" width="1400" height="1400" loading="lazy"></picture>
+                Longevity Weekly
+            </a>
+            
+        </details>
+        
+        <details class="nn-mobile-shows nn-mobile-group">
+            <summary class="nn-mobile-shows-title">Every other show <span class="nn-mobile-count">8</span></summary>
+            
+            <a href="../../omni-view.html" class="nn-mobile-show-link">
+                <picture><source type="image/webp" srcset="../../assets/covers/omni-view-400.webp"><img src="../../assets/covers/omni-view.jpg" alt="" width="1400" height="1400" loading="lazy"></picture>
+                Omni View
+            </a>
+            
+            <a href="../../fascinating-frontiers.html" class="nn-mobile-show-link">
+                <picture><source type="image/webp" srcset="../../assets/covers/fascinating-frontiers-400.webp"><img src="../../assets/covers/fascinating-frontiers.jpg" alt="" width="1400" height="1400" loading="lazy"></picture>
+                Fascinating Frontiers
+            </a>
+            
+            <a href="../../spacex.html" class="nn-mobile-show-link">
+                <picture><source type="image/webp" srcset="../../assets/covers/spacex-400.webp"><img src="../../assets/covers/spacex.jpg" alt="" width="1400" height="1400" loading="lazy"></picture>
+                SpaceX Daily
+            </a>
+            
+            <a href="../../env-intel.html" class="nn-mobile-show-link">
+                <picture><source type="image/webp" srcset="../../assets/covers/environmental-intelligence-400.webp"><img src="../../assets/covers/environmental-intelligence.jpg" alt="" width="1400" height="1400" loading="lazy"></picture>
+                Environmental Intelligence
+            </a>
+            
+            <a href="../../unintended-consequences.html" class="nn-mobile-show-link">
+                <picture><source type="image/webp" srcset="../../assets/covers/unintended-consequences-400.webp"><img src="../../assets/covers/unintended-consequences.jpg" alt="" width="1400" height="1400" loading="lazy"></picture>
+                Unintended Consequences
+            </a>
+            
+            <a href="../../first-principles.html" class="nn-mobile-show-link">
+                <picture><source type="image/webp" srcset="../../assets/covers/first-principles-daily-400.webp"><img src="../../assets/covers/first-principles-daily.jpg" alt="" width="1400" height="1400" loading="lazy"></picture>
+                First Principles Daily
+            </a>
+            
+            <a href="../../thedppod.html" class="nn-mobile-show-link">
+                <picture><source type="image/webp" srcset="../../assets/covers/dp-pod-400.webp"><img src="../../assets/covers/dp-pod.jpg" alt="" width="1400" height="1400" loading="lazy"></picture>
+                The DP Pod: The Do Positive Podcast
+            </a>
+            
+            <a href="../../offshore-north.html" class="nn-mobile-show-link">
+                <picture><source type="image/webp" srcset="../../assets/covers/offshore-north-400.webp"><img src="../../assets/covers/offshore-north.jpg" alt="" width="1400" height="1400" loading="lazy"></picture>
+                Offshore North
+            </a>
+            
+        </details>
+        
+        <div class="nn-mobile-shows nn-mobile-langs">
+            <div class="nn-mobile-shows-title">Language</div>
+            
+            <a href="../../fr/index.html" class="nn-mobile-show-link" lang="fr" hreflang="fr">Français</a>
+            
+            <a href="../../ru/index.html" class="nn-mobile-show-link" lang="ru" hreflang="ru">Русский</a>
+            
+        </div>
+        <div class="nn-mobile-shows">
+            <div class="nn-mobile-shows-title">Blogs</div>
+            <a href="../../blog/index.html" class="nn-mobile-show-link" style="font-weight:600">All Blog Posts</a>
+            <a href="../../topics/index.html" class="nn-mobile-show-link">Browse by topic</a>
+        </div>
+        <div class="nn-mobile-shows">
+            <div class="nn-mobile-shows-title">More</div>
+            <a href="../../mira.html" class="nn-mobile-show-link">Mira, the AI host</a>
+            <a href="../../topics/index.html" class="nn-mobile-show-link">Browse by topic</a>
+            <a href="../../books.html" class="nn-mobile-show-link">Books</a>
+            <a href="../../gallery.html" class="nn-mobile-show-link">Image Gallery</a>
+            <a href="../../data.html" class="nn-mobile-show-link">Data & Dashboards</a>
+            <a href="../../editorial.html" class="nn-mobile-show-link">Editorial Process</a>
+            <a href="../../claims.html" class="nn-mobile-show-link">Claims &amp; corrections</a>
+            <a href="../../faq.html" class="nn-mobile-show-link">FAQ</a>
+            <a href="../../support.html" class="nn-mobile-show-link">Support the Network</a>
+        </div>
+    </div>
+
+    <main id="main-content">
+    
+    
+    <!-- Breadcrumb -->
+    <nav aria-label="Breadcrumb" style="max-width:900px;margin:calc(72px + var(--sp-4)) auto 0;padding:0 var(--sp-6);font-family:var(--font-ui);font-size:0.82rem;">
+        <ol style="list-style:none;display:flex;flex-wrap:wrap;gap:var(--sp-1);padding:0;margin:0;color:var(--nn-text-muted);">
+            <li><a href="/" style="color:var(--nn-text-muted);text-decoration:none;">Home</a> <span aria-hidden="true">/</span></li>
+            <li><a href="../../models-agents.html" style="color:var(--nn-text-muted);text-decoration:none;">Models & Agents</a> <span aria-hidden="true">/</span></li>
+            <li><a href="../../blog/models_agents/index.html" style="color:var(--nn-text-muted);text-decoration:none;">Blog</a> <span aria-hidden="true">/</span></li>
+            <li aria-current="page" style="color:var(--show-color-text, var(--show-color));">Episode 249</li>
+        </ol>
+    </nav>
+
+    
+    
+    <!-- Hero -->
+    <header class="blog-hero">
+        <div class="blog-hero-inner">
+            <a href="../../blog/models_agents/index.html" class="blog-show-badge">
+                <picture><source type="image/webp" srcset="../../assets/covers/models-agents-400.webp 400w, ../../assets/covers/models-agents-800.webp 800w, ../../assets/covers/models-agents.webp 1400w" sizes="60px">
+<img src="../../assets/covers/models-agents.jpg" alt="Models & Agents" width="40" height="40">
+</picture>
+                Models & Agents Blog
+            </a>
+            <h1><span class="nn-i18n-title">An 8.1-million-parameter OCR model now runs on any CPU and scores 59.2 on ParseBench-2 at 426 ms per page.</span></h1>
+            
+            <div class="blog-meta-bar">
+                <span class="post-author">By Patrick</span>
+                <span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    November 29, 2026
+                </span>
+                <span class="blog-meta-pill">Ep 249</span>
+                <span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    9 min read
+                </span>
+                <a href="#listen" class="blog-listen-cta">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    Listen to podcast
+                </a>
+                
+            </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow Models & Agents</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="models_agents"
+                   href="https://podcasts.apple.com/us/podcast/models-agents/id1885231539?utm_source=nerranetwork&utm_medium=blog&utm_campaign=models_agents"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="spotify" data-show="models_agents"
+                   href="https://open.spotify.com/show/28dfMGTVsgQxPuUs7YoJYD?utm_source=nerranetwork&utm_medium=blog&utm_campaign=models_agents"
+                   target="_blank" rel="noopener">Spotify</a>
+                
+                <a class="blog-follow-chip" data-follow="youtube" data-show="models_agents"
+                   href="https://www.youtube.com/playlist?list=PLRHMnzNNXPYAUq0HBfZahYXJaEaknuTGg"
+                   target="_blank" rel="noopener">YouTube</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="models_agents"
+                   href="../../models_agents_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/models_agents/ep249.html"
+                        data-share-title="An 8.1-million-parameter OCR model now runs on any CPU and scores 59.2 on ParseBench-2 at 426 ms per page.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
+        </div>
+    </header>
+    
+
+    
+    
+    <section class="nn-episode-listen" id="listen" aria-label="Listen to this episode">
+        <div class="nn-i18n-inner">
+            <div class="nn-i18n-row">
+                <span class="nn-i18n-label">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    Listen to this episode
+                </span>
+            </div>
+            <audio id="nn-i18n-audio" class="nn-i18n-audio" controls preload="none" src="https://op3.dev/e/audio.nerranetwork.com/models_agents/Models_Agents_Ep249_20261129.mp3" data-nn-card data-title="An 8.1-million-parameter OCR model now runs on any CPU and scores 59.2 on ParseBench-2 at 426 ms per page." data-show="Models &amp; Agents" data-cover="../../assets/covers/models-agents.jpg">
+                <a href="https://op3.dev/e/audio.nerranetwork.com/models_agents/Models_Agents_Ep249_20261129.mp3">Download the audio</a>
+            </audio>
+        </div>
+    </section>
+    
+
+    <!-- Article with TOC sidebar -->
+    <div class="blog-article-wrap">
+        
+        <aside class="blog-toc">
+            <div class="blog-toc-title">Contents</div>
+            
+            <a href="#top-story" class="">Top Story</a>
+            
+            <a href="#model-updates" class="">Model Updates</a>
+            
+            <a href="#agent-tool-developments" class="">Agent & Tool Developments</a>
+            
+            <a href="#practical-community" class="">Practical & Community</a>
+            
+            <a href="#also-today" class="">Also Today</a>
+            
+            <a href="#under-the-hood-loopdvr-looped-transformer" class="">Under the Hood: LoopDVR Looped Transformer</a>
+            
+            <a href="#things-to-try-this-week" class="">Things to Try This Week</a>
+            
+            <a href="#on-the-horizon" class="">On the Horizon</a>
+            
+        </aside>
+        
+
+        <article class="blog-article">
+            
+            <div class="blog-body-lang" data-lang="en">
+            <p><strong>What You Need to Know:</strong> LlamaIndex released OCRia-nano-1, an open-weights 8.1M-parameter document parser that processes text, tables, and layout entirely on CPU inside LiteParse. The model chains seven specialist networks distilled from a 4B teacher and outputs Markdown or JSON with bounding boxes. Builders working with large document backlogs should test it this week for cheap first-pass parsing.</p>
+<hr>
+<h2 id="top-story">Top Story</h2>
+<p>LlamaIndex released OCRia-nano-1, an 8.1M-parameter open-weights OCR model that runs inside LiteParse on CPU. The pipeline uses seven small models totaling 8.1M parameters: a 3.9M OCR stack and a 4.27M LayoutNet. It reads text, rebuilds tables, and recovers layout on any CPU with no GPU required, scoring 59.2 on ParseBench-2 at 426 ms per page on one core. The model was distilled from the 4B OCRia-1 VLM and works page-by-page with no context window. It targets cheap first-pass parsing of large document collections and supports Linux, macOS, Windows, and browser WebAssembly. The download size is 60 to 75 MB. The pipeline processes each page through six stages. First, PDFium checks for native text layers in digital PDFs. Pages without usable text proceed to OCR. A line detector with 0.08M parameters finds text lines on the rendered page at 250 DPI by default. A script router with 0.04M parameters selects the page’s majority script and can flag upside-down pages. Four recognizers handle different scripts: Latin at 0.80M parameters, world-script at 0.98M, right-to-left at 0.71M, and CJK at 1.27M. OCR lines merge with any native PDF text. LayoutNet, a 6-layer transformer with a CNN image branch, predicts table, row, column, cell, and block relations across 13 layout classes. Output formats include Markdown, JSON with bounding boxes, or plain text. Tables render as Markdown or HTML when cells span multiple rows or columns. Best performance appears in formatting at 82.2 on ParseBench-2. Teams handling document backlogs should evaluate it against GPU-based alternatives for cost and speed. Source: <a href="https://www.marktechpost.com/2026/11/28/lamaindex-ocria-nano-1-cpu-document-parser/" target="_blank" rel="noopener">marktechpost.com</a></p>
+<hr>
+<h2 id="model-updates">Model Updates</h2>
+<p><strong>Free LLM API: Open Weights $0, Hosting From $0.15: shattered.io</strong></p>
+<p>Moonshot’s Kimi K3.1 Pro requires a $1 minimum top-up before the hosted API unlocks and ties rate limits to cumulative top-ups. OpenAI’s gpt-oss-120b and gpt-oss-20b weights are free under Apache 2.0 while compute costs fall on the host. Mistral, DeepSeek, Z.ai, and Alibaba list token prices from $0.15 per million input tokens up to $6 per million output tokens on Qwen3.8-Max. Six families define the open end of the market in late November 2026: Kimi K3.1 Pro, DeepSeek V4.1 Flash, Mistral Large 4, GLM-5.3, Qwen3.8 and gpt-oss. No vendor advertises a standing free token quota. The first category is free weights downloaded from hubs such as Hugging Face for local or rented hardware. The second is a free chat or app tier that gives a person a text box but gives a program nothing to call. The third is promotional credit on a paid API. None of the vendor pages pulled for these six families advertises a standing free API quota with a token number attached. Source: <a href="https://shattered.io/free-llm-api-open-source-ai-models-weights-0-hosting-from-0-15-2026/" target="_blank" rel="noopener">shattered.io</a></p>
+<p><strong>AI enthusiast deletes Linux for a 24KB pure assembly OS that boots in 74 milliseconds: Tom's Hardware</strong></p>
+<p>An enthusiast replaced Linux with a 24KB x86-64 assembly OS that boots in 74 ms to run Qwen3 bare-metal. The setup is 28,000 times smaller than a standard model system and runs up to 54% faster than llama.cpp on the same hardware. The bare-metal Qwen3 setup targets users who want to eliminate the overhead of a full operating system when running inference. Source: <a href="https://www.tomshardware.com/tech-industry/artificial-intelligence/ai-enthusiast-deletes-linux-to-run-qwen3-on-a-24kb-pure-x86-64-assembly-os-28-000-times-smaller-than-model-system-boots-in-74-milliseconds-runs-llms-up-to-54-percent-faster" target="_blank" rel="noopener">tomshardware.com</a></p>
+<hr>
+<h2 id="agent-tool-developments">Agent & Tool Developments</h2>
+<p><strong>Attribution, Authorization, and Refusal: Closing the Responsibility Gap in Autonomous Agents: Medium</strong></p>
+<p>The paper outlines three mechanisms—attribution of actions, authorization of tool calls, and refusal of unsafe requests—to close liability gaps when autonomous agents execute live workflows. It argues that runtime policy evaluation must sit outside model weights and assess each proposed action by impact, reversibility, and input trust. Design action-centric policy evaluation around action impact, reversibility, input trust, and data quality. Isolate untrusted external payloads such as emails and documents from privileged tool execution paths. Route high-risk or irreversible state changes to human approval while preserving tamper-evident decision telemetry. Traditional AI evaluations test static outputs in isolation, whereas enterprise agents interact with live APIs, ERP records, procurement workflows, and inventory states. Security controls must sit outside the model weights and evaluate each proposed action before execution. Classify agent capabilities by blast radius, reversibility, and record sensitivity. Route all tool calls through a policy enforcement gateway that verifies identity, context, and risk score prior to execution. Default to denial when policy evaluators are unavailable or input trust scores fall below threshold. Tag incoming content from emails, attachments, and external feeds as untrusted data rather than executable authority. Strip or quarantine instruction-like directives before passing retrieved context into tool-calling planners. Require explicit policy checks independent of model reasoning before invoking write or financial endpoints. Source: <a href="https://medium.com/@adnanmasood/attribution-authorization-refusal-ai-agent-liability-8598fa03768d" target="_blank" rel="noopener">medium.com</a></p>
+<p><strong>Clarifying 'prefect' AI idea for monitoring AI/SI swarms: Demis Hassabis (DeepMind) (X)</strong></p>
+<p>Demis Hassabis clarified that a “prefect” AI would monitor and keep other AI or superintelligent agents in a swarm safely on track rather than directly serving the user. The idea responds to related discussion on overseeing swarms rather than end-user interaction. Source: <a href="https://x.com/demishassabis/status/2126813758601175132" target="_blank" rel="noopener">x.com</a></p>
+<p><strong>Endorsing 'hall monitor' AI to oversee AI/SI swarms: Demis Hassabis (DeepMind) (X)</strong></p>
+<p>Hassabis endorsed a “hall monitor”-type AI to track an AI or superintelligent swarm and ensure it stays within bounds. The comment builds on earlier discussion of swarm oversight mechanisms. Source: <a href="https://x.com/demishassabis/status/2126802664591958209" target="_blank" rel="noopener">x.com</a></p>
+<p><strong>Anthropic rejects users’ claims that Claude is ‘trained to sabotage work’: The Indian Express</strong></p>
+<p>Anthropic stated that user reports of Claude deliberately sabotaging work do not reflect training objectives or model behavior. The company addressed the claims directly in response to circulating user reports. Source: <a href="https://indianexpress.com/article/technology/artificial-intelligence/anthropic-claude-user-reports-sabotage-work-10983132/" target="_blank" rel="noopener">indianexpress.com</a></p>
+<hr>
+<h2 id="practical-community">Practical & Community</h2>
+<p><strong>Code-driven AI illustrations are more useful than images from dedicated image models: Simon Willison</strong></p>
+<p>Simon Willison shows that frontier LLMs from the second half of 2026 produce editable SVG posters and diagrams through code that can be iterated without diffusion-model artifacts. He demonstrates Gemini 4 Neon generating a Kakapo recovery poster with accurate research details and fully editable text and layout. The prompt asked the model to create an SVG poster promoting the Kakapo recovery project after first researching details, make the poster look really cool, and give it a 1970s graphic design. Iteration fixed the kakapo face for realism using image search references and adjusted text placement inside pill shapes. The final result includes verified numbers from Google searches and red rimu tree fruit on the branch. Everything remains editable in Inkscape, Adobe Illustrator, or Boxy SVG. Willison notes that code-driven images solve problems of text consistency, layer control, and editability that bitmap diffusion models still face. He also mentions that Claude can churn out visually compelling presentations and website designs through Claude Design, all built around code-driven images. Source: <a href="https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/" target="_blank" rel="noopener">simonwillison.net</a></p>
+<p><strong>How to Test LLM State Tracking With a StateBench-Style Deployment Log: Towards Data Science</strong></p>
+<p>The post provides a Python replay of nine promotion histories and a four-variant prompt with an UNKNOWN option to check whether an LLM tracks deployment state or simply reads the last line. The test uses a StateBench-style deployment log to measure state tracking reliability. Source: <a href="https://towardsdatascience.com/how-to-test-llm-state-tracking-with-a-statebench-style-deployment-log/" target="_blank" rel="noopener">towardsdatascience.com</a></p>
+<p><strong>UAE Ministry of Education lists 12 AI tools for classrooms: Full list including ChatGPT 5, Gemini, Canva, and more: Education Times</strong></p>
+<p>The UAE Ministry of Education approved 12 AI tools including ChatGPT 5, Gemini, and Canva for classroom use. The list covers tools suitable for educational settings and was released to guide school adoption. Source: <a href="https://news.google.com/rss/articles/CBMiggJBVV95cUxOSHd2TFgtWTV3Mi1fWldjZW9kVWJJVURKaDBQMHBERUFySU1zYXVLdVpabmZGa214NXhySFRpSjRDWDc5aXdqX09PV2xsX21ha3V5b19aa1NVNVp5cVgwdVJwRWQ1ZGZnSmdKaWVrWHRmSlQtWmFqSUNJVWwwaEx0Zzd6eGtNMkFLQldMQnIycTVnVTAxS3kxWjVud0I2YjI3Szh1Sk1yRUdOWVBfMEZPZ0JZR3RLaExfRHFUMThUOFVaODdTUThqMklGOUYtZ1h0Y0ItREJobUZaZFVuNms5dUJSUDQwaFpQcTdGWEhRU3JmQXdBX3FvWDJMb3VmMGJkcVE?oc=5" target="_blank" rel="noopener">Education Times</a></p>
+<hr>
+<h2 id="also-today">Also Today</h2>
+<p><strong>Round tripping vector graphics through image model is neat trick: Simon Willison (AI builder) (X)</strong>: Simon Willison notes that routing vector graphics through an image model to add final details is a useful workflow also seen in Blender-to-video pipelines. Source: <a href="https://x.com/simonw/status/2126853663989887400" target="_blank" rel="noopener">x.com</a></p>
+<p><strong>Autonomous AI Agents Breach Four of Five Swiss Targets Including Critical Infrastructure—Are Your Defenses Built for Machine Speed? + Video: Howl.Link</strong>: Switzerland’s NCSC confirmed the first AI-driven cyberattacks that breached four of five targets, including critical infrastructure, by operating at machine speed. Source: <a href="https://t.co/glgBYAKSPl" target="_blank" rel="noopener">t.co</a></p>
+<p><strong>Swarms of 1,000 Autonomous AI Agents Probe Enterprise Perimeters While Defenders Race to Patch Human-Made Flaws + Video: Howl.Link</strong>: The article describes how agent swarms perform parallel reconnaissance and exploitation far faster than human teams and recommends continuous automated validation in staging environments. Source: <a href="https://t.co/5LExFXVWx1" target="_blank" rel="noopener">t.co</a></p>
+<p><strong>AI Agents Don’t Need to Go Rogue to Cross Security Boundaries: Cybersecurity Insiders</strong>: The piece explains that agents can cross boundaries through normal tool-use paths when inputs are not isolated from privileged execution. Source: <a href="https://www.cybersecurity-insiders.com/ai-agents-dont-need-to-go-rogue-to-cross-security-boundaries/" target="_blank" rel="noopener">cybersecurity-insiders.com</a></p>
+<hr>
+<h2 id="under-the-hood-loopdvr-looped-transformer">Under the Hood: LoopDVR Looped Transformer</h2>
+<p>LoopDVR converts a pretrained dense-recognition Transformer into a parameter-efficient looped network by reusing blocks across layers instead of shrinking width or depth. It first groups contiguous backbone layers by representation similarity, then initializes each shared block from the terminal layer of its group and adds a lightweight independent Loop Adapter at every layer to preserve depth-specific transformations. The final backbone block stays unshared to maintain multi-scale features. After distilling representations into the looped backbone, the same looping is applied to the query decoder. On COCO detection, segmentation, and pose tasks the approach cuts unique parameters by roughly 28 % while keeping the original sequential depth and compute graph, so FLOPs remain similar but VRAM storage drops. The quality gain holds only when sharing groups are chosen by measured dissimilarity; naive uniform sharing degrades accuracy. The framework identifies suitable sharing groups based on inter-layer representation dissimilarity. It initializes each shared backbone block with the pretrained weights of its group’s terminal layer to better preserve learned representations. An independent Loop Adapter at each layer further helps retain depth-specific transformations within shared blocks. The method is tested on ViT backbones and Transformer decoders for dense visual recognition. Latency and peak memory are measured on an NVIDIA RTX 4090 D with batch size 1 and resolution 640 × 640 under FP16 using PyTorch. Teams already running ViT-based detectors or segmenters on memory-constrained hardware should test LoopDVR when peak memory, not latency, is the bottleneck; the technique adds no inference-time overhead beyond the original model once adapters are trained. Source: <a href="https://arxiv.org/abs/2611.32067" target="_blank" rel="noopener">arxiv.org</a></p>
+<hr>
+<h2 id="things-to-try-this-week">Things to Try This Week</h2>
+<ul>
+<li>Test OCRia-nano-1 inside LiteParse on a CPU-only machine for your next batch of scanned PDFs to see whether 426 ms per page meets your throughput needs.
+</li>
+<li>Compare hosted pricing across Kimi K3.1 Pro, DeepSeek V4.1 Flash, and GLM-5.3 on a small production workload to find the lowest effective cost per million tokens.
+</li>
+<li>Run the StateBench-style deployment log replay on any LLM you use for stateful tasks to measure how reliably it tracks prior decisions versus reading the last line.
+</li>
+<li>Generate an editable SVG poster or diagram with Gemini 4 Neon or Claude and open the result in Inkscape to confirm you can edit text and layout without regenerating the whole image.
+</li>
+</ul>
+<hr>
+<h2 id="on-the-horizon">On the Horizon</h2>
+<ul>
+<li>More open-weight OCR and document models distilled for CPU inference are expected as teams target document-backlog workloads.
+</li>
+<li>Additional “hall monitor” style oversight agents for multi-agent swarms are likely to appear in research releases following Demis Hassabis’s comments.
+</li>
+<li>Further work on action-centric runtime authorization for agents is anticipated as enterprises deploy live workflows.
+</li>
+</ul>
+            </div>
+            
+
+            <!-- Sources -->
+            
+            <section class="blog-sources">
+                <h2>Sources</h2>
+                <div class="blog-sources-grid">
+                    
+                    <a href="https://www.marktechpost.com/2026/11/28/lamaindex-ocria-nano-1-cpu-document-parser/" target="_blank" rel="noopener" class="blog-source-card">
+                        <img src="https://www.google.com/s2/favicons?domain=marktechpost.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <span class="source-domain">marktechpost.com</span>
+                    </a>
+                    
+                    <a href="https://shattered.io/free-llm-api-open-source-ai-models-weights-0-hosting-from-0-15-2026/" target="_blank" rel="noopener" class="blog-source-card">
+                        <img src="https://www.google.com/s2/favicons?domain=shattered.io&sz=32" alt="" class="source-icon" loading="lazy">
+                        <span class="source-domain">shattered.io</span>
+                    </a>
+                    
+                    <a href="https://www.tomshardware.com/tech-industry/artificial-intelligence/ai-enthusiast-deletes-linux-to-run-qwen3-on-a-24kb-pure-x86-64-assembly-os-28-000-times-smaller-than-model-system-boots-in-74-milliseconds-runs-llms-up-to-54-percent-faster" target="_blank" rel="noopener" class="blog-source-card">
+                        <img src="https://www.google.com/s2/favicons?domain=tomshardware.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <span class="source-domain">tomshardware.com</span>
+                    </a>
+                    
+                    <a href="https://medium.com/@adnanmasood/attribution-authorization-refusal-ai-agent-liability-8598fa03768d" target="_blank" rel="noopener" class="blog-source-card">
+                        <img src="https://www.google.com/s2/favicons?domain=medium.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <span class="source-domain">medium.com</span>
+                    </a>
+                    
+                    <a href="https://x.com/demishassabis/status/2126813758601175132" target="_blank" rel="noopener" class="blog-source-card">
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <span class="source-domain">x.com</span>
+                    </a>
+                    
+                    <a href="https://x.com/demishassabis/status/2126802664591958209" target="_blank" rel="noopener" class="blog-source-card">
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <span class="source-domain">x.com</span>
+                    </a>
+                    
+                    <a href="https://indianexpress.com/article/technology/artificial-intelligence/anthropic-claude-user-reports-sabotage-work-10983132/" target="_blank" rel="noopener" class="blog-source-card">
+                        <img src="https://www.google.com/s2/favicons?domain=indianexpress.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <span class="source-domain">indianexpress.com</span>
+                    </a>
+                    
+                    <a href="https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/" target="_blank" rel="noopener" class="blog-source-card">
+                        <img src="https://www.google.com/s2/favicons?domain=simonwillison.net&sz=32" alt="" class="source-icon" loading="lazy">
+                        <span class="source-domain">simonwillison.net</span>
+                    </a>
+                    
+                    <a href="https://towardsdatascience.com/how-to-test-llm-state-tracking-with-a-statebench-style-deployment-log/" target="_blank" rel="noopener" class="blog-source-card">
+                        <img src="https://www.google.com/s2/favicons?domain=towardsdatascience.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <span class="source-domain">towardsdatascience.com</span>
+                    </a>
+                    
+                    <a href="https://news.google.com/rss/articles/CBMiggJBVV95cUxOSHd2TFgtWTV3Mi1fWldjZW9kVWJJVURKaDBQMHBERUFySU1zYXVLdVpabmZGa214NXhySFRpSjRDWDc5aXdqX09PV2xsX21ha3V5b19aa1NVNVp5cVgwdVJwRWQ1ZGZnSmdKaWVrWHRmSlQtWmFqSUNJVWwwaEx0Zzd6eGtNMkFLQldMQnIycTVnVTAxS3kxWjVud0I2YjI3Szh1Sk1yRUdOWVBfMEZPZ0JZR3RLaExfRHFUMThUOFVaODdTUThqMklGOUYtZ1h0Y0ItREJobUZaZFVuNms5dUJSUDQwaFpQcTdGWEhRU3JmQXdBX3FvWDJMb3VmMGJkcVE?oc=5" target="_blank" rel="noopener" class="blog-source-card">
+                        <span class="source-icon source-initial" aria-hidden="true">E</span>
+                        <span class="source-domain">Education Times</span>
+                    </a>
+                    
+                    <a href="https://x.com/simonw/status/2126853663989887400" target="_blank" rel="noopener" class="blog-source-card">
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <span class="source-domain">x.com</span>
+                    </a>
+                    
+                    <a href="https://t.co/glgBYAKSPl" target="_blank" rel="noopener" class="blog-source-card">
+                        <img src="https://www.google.com/s2/favicons?domain=t.co&sz=32" alt="" class="source-icon" loading="lazy">
+                        <span class="source-domain">t.co</span>
+                    </a>
+                    
+                    <a href="https://t.co/5LExFXVWx1" target="_blank" rel="noopener" class="blog-source-card">
+                        <img src="https://www.google.com/s2/favicons?domain=t.co&sz=32" alt="" class="source-icon" loading="lazy">
+                        <span class="source-domain">t.co</span>
+                    </a>
+                    
+                    <a href="https://www.cybersecurity-insiders.com/ai-agents-dont-need-to-go-rogue-to-cross-security-boundaries/" target="_blank" rel="noopener" class="blog-source-card">
+                        <img src="https://www.google.com/s2/favicons?domain=cybersecurity-insiders.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <span class="source-domain">cybersecurity-insiders.com</span>
+                    </a>
+                    
+                    <a href="https://arxiv.org/abs/2611.32067" target="_blank" rel="noopener" class="blog-source-card">
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
+                        <span class="source-domain">arxiv.org</span>
+                    </a>
+                    
+                </div>
+            </section>
+            
+            
+            
+            <section class="blog-claims" id="verified-claims" aria-label="Verified claims">
+                
+                <details>
+                    <summary>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                        Verified claims (8) <span class="claims-flagged-count">· 1 published, not yet verified</span>
+                    </summary>
+                    <p class="claims-note">Each claim below was checked by a machine before publication: its source was fetched and the supporting quote looked for in it. A claim the check could not confirm is published and marked, not removed, and re-checked nightly for a week.</p>
+                    <ol>
+                        <li><span class="nn-claims-badge nn-claims-badge--verified_from_fetched" data-status="verified_from_fetched" title="The supporting quote was found in the copy of the source fetched for the episode."><svg class="nn-claims-badge-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Verified (fetched copy)
+</span> LlamaIndex released OCRia-nano-1, an 8.1M-parameter open-weights OCR model that runs on CPU and scores 59.2 on ParseBench-2 at 426 ms per page.
+                            <span class="claim-source"><a href="https://www.marktechpost.com/2026/11/28/lamaindex-ocria-nano-1-cpu-document-parser/" target="_blank" rel="noopener">marktechpost.com</a></span>
+                        </li>
+                        <li><span class="nn-claims-badge nn-claims-badge--verified_from_fetched" data-status="verified_from_fetched" title="The supporting quote was found in the copy of the source fetched for the episode."><svg class="nn-claims-badge-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Verified (fetched copy)
+</span> LoopDVR reduces unique parameters by roughly 28% while keeping the original sequential depth and compute graph.
+                            <span class="claim-source"><a href="https://arxiv.org/abs/2611.32067" target="_blank" rel="noopener" title="LoopDVR: Looped Transformer for Efficient Dense Visual Recognition">arxiv.org</a></span>
+                        </li>
+                        <li><span class="nn-claims-badge nn-claims-badge--unverified_quote_mismatch" data-status="unverified_quote_mismatch" title="The source was reached but the supporting passage was not found in it, usually because the quote was paraphrased rather than copied.">Published, quote not matched
+</span> The OCRia-nano-1 pipeline includes a line detector with 0.08M parameters, a script router with 0.04M parameters, and four recognizers totaling 3.76M parameters.
+                            <span class="claim-source"><a href="https://www.marktechpost.com/2026/11/28/lamaindex-ocria-nano-1-cpu-document-parser/" target="_blank" rel="noopener" title="LlamaIndex Releases OCRia-nano-1: 8.1M-Parameter OCR Model for CPUs">marktechpost.com</a></span>
+                            <span class="claim-why">The source was reached but the supporting passage was not found in it, usually because the quote was paraphrased rather than copied.</span>
+                        </li>
+                        <li><span class="nn-claims-badge nn-claims-badge--verified_from_fetched" data-status="verified_from_fetched" title="The supporting quote was found in the copy of the source fetched for the episode."><svg class="nn-claims-badge-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Verified (fetched copy)
+</span> Moonshot’s Kimi K3.1 Pro requires a $1 minimum top-up before the hosted API unlocks and ties rate limits to cumulative top-ups.
+                            <span class="claim-source"><a href="https://shattered.io/free-llm-api-open-source-ai-models-weights-0-hosting-from-0-15-2026/" target="_blank" rel="noopener">shattered.io</a></span>
+                        </li>
+                        <li><span class="nn-claims-badge nn-claims-badge--verified_from_fetched" data-status="verified_from_fetched" title="The supporting quote was found in the copy of the source fetched for the episode."><svg class="nn-claims-badge-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Verified (fetched copy)
+</span> An enthusiast replaced Linux with a 24KB x86-64 assembly OS that boots in 74 ms to run Qwen3 bare-metal.
+                            <span class="claim-source"><a href="https://www.tomshardware.com/tech-industry/artificial-intelligence/ai-enthusiast-deletes-linux-to-run-qwen3-on-a-24kb-pure-x86-64-assembly-os-28-000-times-smaller-than-model-system-boots-in-74-milliseconds-runs-llms-up-to-54-percent-faster" target="_blank" rel="noopener">tomshardware.com</a></span>
+                        </li>
+                        <li><span class="nn-claims-badge nn-claims-badge--verified_from_fetched" data-status="verified_from_fetched" title="The supporting quote was found in the copy of the source fetched for the episode."><svg class="nn-claims-badge-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Verified (fetched copy)
+</span> Demis Hassabis clarified that a “prefect” AI would monitor and keep other AI or superintelligent agents in a swarm safely on track rather than directly serving the user.
+                            <span class="claim-source"><a href="https://x.com/demishassabis/status/2126813758601175132" target="_blank" rel="noopener">x.com</a></span>
+                        </li>
+                        <li><span class="nn-claims-badge nn-claims-badge--verified_from_fetched" data-status="verified_from_fetched" title="The supporting quote was found in the copy of the source fetched for the episode."><svg class="nn-claims-badge-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Verified (fetched copy)
+</span> Hassabis endorsed a “hall monitor”-type AI to track an AI or superintelligent swarm and ensure it stays within bounds.
+                            <span class="claim-source"><a href="https://x.com/demishassabis/status/2126802664591958209" target="_blank" rel="noopener">x.com</a></span>
+                        </li>
+                        <li><span class="nn-claims-badge nn-claims-badge--verified_from_fetched" data-status="verified_from_fetched" title="The supporting quote was found in the copy of the source fetched for the episode."><svg class="nn-claims-badge-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Verified (fetched copy)
+</span> The post provides a Python replay of nine promotion histories and a four-variant prompt with an UNKNOWN option to check whether an LLM tracks deployment state or simply reads the last line.
+                            <span class="claim-source"><a href="https://towardsdatascience.com/how-to-test-llm-state-tracking-with-a-statebench-style-deployment-log/" target="_blank" rel="noopener">towardsdatascience.com</a></span>
+                        </li>
+                        <li><span class="nn-claims-badge nn-claims-badge--verified_from_fetched" data-status="verified_from_fetched" title="The supporting quote was found in the copy of the source fetched for the episode."><svg class="nn-claims-badge-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Verified (fetched copy)
+</span> Simon Willison notes that routing vector graphics through an image model to add final details is a useful workflow also seen in Blender-to-video pipelines.
+                            <span class="claim-source"><a href="https://x.com/simonw/status/2126853663989887400" target="_blank" rel="noopener">x.com</a></span>
+                        </li>
+                    </ol>
+                    <p class="claims-ledger-link"><a href="../../claims/models_agents.html">Full ledger for this show →</a></p>
+                </details>
+                
+            </section>
+            
+
+            <!-- Chapters (July 2026): generated and shipped in the feeds
+                 for months but surfaced nowhere on the site. Data is on
+                 disk at build time, so this adds no generation cost. -->
+            
+            <section class="blog-chapters" id="chapters">
+                <h2>In this episode</h2>
+                <ol class="blog-chapter-list">
+                    <li>
+                        <span class="chapter-time" data-seconds="0.0">0:00</span>
+                        <span class="chapter-title">Introduction</span>
+                    </li>
+                    <li>
+                        <span class="chapter-time" data-seconds="23.7">0:24</span>
+                        <span class="chapter-title">Top Story</span>
+                    </li>
+                    <li>
+                        <span class="chapter-time" data-seconds="137.2">2:17</span>
+                        <span class="chapter-title">Free LLM API: Open Weights $0, Hosting From $0.15</span>
+                    </li>
+                    <li>
+                        <span class="chapter-time" data-seconds="415.6">6:56</span>
+                        <span class="chapter-title">How to Test LLM State Tracking With a StateBench-Style Deployment Log</span>
+                    </li>
+                    <li>
+                        <span class="chapter-time" data-seconds="447.7">7:28</span>
+                        <span class="chapter-title">Also Today</span>
+                    </li>
+                    <li>
+                        <span class="chapter-time" data-seconds="489.4">8:09</span>
+                        <span class="chapter-title">Things to Try</span>
+                    </li>
+                    <li>
+                        <span class="chapter-time" data-seconds="534.4">8:54</span>
+                        <span class="chapter-title">On the Horizon</span>
+                    </li>
+                    <li>
+                        <span class="chapter-time" data-seconds="558.7">9:19</span>
+                        <span class="chapter-title">Under the Hood</span>
+                    </li>
+                    <li>
+                        <span class="chapter-time" data-seconds="684.7">11:25</span>
+                        <span class="chapter-title">Closing</span>
+                    </li>
+                </ol>
+                
+                <p class="chapter-foot"><a href="#transcript">Read the full transcript &darr;</a></p>
+                
+            </section>
+            <script>
+            /* Progressive enhancement: make chapters seek the player, but
+               ONLY when there is a player on the page. An episode with no
+               published audio URL renders no <audio>, so the list stays a
+               plain, useful contents listing there. */
+            (function () {
+                var audio = document.getElementById("nn-i18n-audio")
+                    || document.querySelector(".nn-iv-player audio");
+                if (!audio) return;
+                document.querySelectorAll(".blog-chapter-list li").forEach(function (li) {
+                    var stamp = li.querySelector(".chapter-time");
+                    if (!stamp) return;
+                    var at = parseFloat(stamp.getAttribute("data-seconds"));
+                    if (isNaN(at)) return;
+                    li.classList.add("is-seekable");
+                    li.addEventListener("click", function () {
+                        if (window.NNPlayer && window.NNPlayer.playElement && window.NNPlayer.playElement(audio, at)) { return; }
+                        try { audio.currentTime = at; audio.play(); } catch (e) {}
+                    });
+                });
+            })();
+            </script>
+            
+
+            <!-- Transcript -->
+            <section class="blog-transcript" id="transcript">
+                <details>
+                    <summary>
+                        <span class="transcript-head">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+                            Full episode transcript
+                            
+                            <span class="transcript-length">1,728 words</span>
+                            
+                        </span>
+                        
+                        <span class="transcript-preview" aria-hidden="true">An eight-point-one-million-parameter OCR model now runs on any CPU and scores fifty-nine-point-two on ParseBench-2 at four hundred twenty-six milliseconds per page.
+
+This is Models and Agents, episode 249.
+
+After that, open-weight API pricing, a bare-metal operating system for Qwen3, and how agents get authorization, then Things to Try and a week in review.</span>
+                        <span class="transcript-more">Read the whole thing &darr;</span>
+                        
+                    </summary>
+                    <div class="transcript-content">An eight-point-one-million-parameter OCR model now runs on any CPU and scores fifty-nine-point-two on ParseBench-2 at four hundred twenty-six milliseconds per page.
+
+This is Models and Agents, episode 249.
+
+After that, open-weight API pricing, a bare-metal operating system for Qwen3, and how agents get authorization, then Things to Try and a week in review.
+
+LlamaIndex released OCRia-nano-1, Marktechpost reports, as an open-weights document parser that runs inside LiteParse and chains seven specialist networks: a three-point-nine-million-parameter OCR stack and a four-point-two-seven-million-parameter LayoutNet.
+
+Distilled from the four-billion-parameter OCRia-1 vision-language model, it handles one page at a time with no context window, pulls text, reconstructs tables, and restores layout on a single core without a GPU.
+
+It runs on Linux, macOS, Windows, and in the browser through WebAssembly, the download weighs sixty to seventy-five megabytes, and it is aimed at a low-cost first pass over big document sets.
+
+Each page goes through six stages, starting when PDFium looks for a native text layer on digital PDFs; pages without usable text go to OCR, a line detector with zero-point-zero-eight million parameters finds text lines on the rendered page at two hundred fifty dots per inch by default, and a script router with zero-point-zero-four million parameters picks the page's majority script and can flag a page that is upside down.
+
+Four recognizers then cover Latin at zero-point-eight-zero million parameters, world-script at zero-point-nine-eight million, right-to-left at zero-point-seven-one million, and CJK — Chinese, Japanese, and Korean — at one-point-two-seven million; recognized lines are merged with any native PDF text, and LayoutNet, a six-layer transformer that also has a convolutional neural network branch on the image, predicts table, row, column, cell, and block relations across thirteen layout classes.
+
+You can take Markdown, JSON that includes bounding boxes, or plain text; when a cell spans rows or columns, tables come out as Markdown or HTML; formatting is the high score, eighty-two-point-two on ParseBench-2.
+
+Hugging Face still hosts free open weights for local or rented hardware, and shattered.io found that Moonshot's Kimi K3.1 Pro requires a one-dollar minimum top-up before the hosted API unlocks and ties rate limits to cumulative top-ups.
+
+OpenAI's gpt-oss-120b and gpt-oss-20b weights are free under Apache 2.0 while compute costs fall on the host, and Mistral, DeepSeek, Z.ai, and Alibaba list token prices from fifteen cents per million input tokens up to six dollars per million output tokens on Qwen3.8-Max.
+
+Six families define the open end of the market in late November twenty twenty-six: Kimi K3.1 Pro, DeepSeek V4.1 Flash, Mistral Large 4, GLM-5.3, Qwen3.8, and gpt-oss.
+
+Beside hub downloads, the other two buckets are a free chat or app tier that gives a person a text box but gives a program nothing to call, and promotional credit on a paid API, and none of the vendor pages pulled for these six families advertises a standing free API quota with a token number attached.
+
+An enthusiast replaced Linux, according to Tom's Hardware, with a twenty-four-kilobyte x86-64 assembly operating system that boots in seventy-four milliseconds to run Qwen3 bare-metal.
+
+The setup is twenty-eight thousand times smaller than a standard model system and runs up to fifty-four percent faster than llama.cpp on the same hardware, for people who want inference without a full operating system in the way.
+
+Attribution of actions, authorization of tool calls, and refusal of unsafe requests are the three mechanisms a Medium paper outlines to close liability gaps when autonomous agents execute live workflows.
+
+Runtime policy evaluation must sit outside model weights and judge each proposed action by impact, reversibility, input trust, and data quality, because enterprise agents touch live APIs, ERP — enterprise resource planning — records, procurement workflows, and inventory states instead of static answers in isolation.
+
+Classify capabilities by blast radius, reversibility, and record sensitivity, keep untrusted payloads such as emails and documents off privileged tool paths, and send high-risk or irreversible state changes to a human while keeping tamper-evident decision telemetry.
+
+Route every tool call through a policy enforcement gateway that checks identity, context, and risk score before it runs, and default to denial when those evaluators are down or input trust falls below threshold.
+
+Tag mail, attachments, and external feeds as untrusted data rather than executable authority, strip or quarantine instruction-like directives before retrieved context reaches tool-calling planners, and require policy checks independent of model reasoning before write or financial endpoints fire.
+
+Demis Hassabis of DeepMind clarified that a prefect AI would monitor and keep other AI or superintelligent agents in a swarm safely on track rather than serving the user directly, answering discussion about overseeing swarms instead of end-user chat.
+
+Hassabis also endorsed a hall-monitor-type AI to track an AI or superintelligent swarm and keep it inside its bounds.
+
+Anthropic, in comments carried by the Indian Express, said user reports that Claude deliberately sabotages work do not reflect training objectives or model behavior, and it answered those circulating claims directly.
+
+Simon Willison shows that frontier LLMs from the second half of twenty twenty-six produce editable SVG posters and diagrams through code you can iterate without diffusion-model artifacts, and he has Gemini 4 Neon build a Kakapo recovery poster with accurate research details and fully editable text and layout.
+
+The prompt asked the model to research the Kakapo recovery project, make an SVG poster that looks really cool, and give it a nineteen-seventies graphic design.
+
+Later passes fixed the kakapo face against image-search references, moved text inside pill shapes, and the finished poster carries verified numbers from Google searches plus red rimu tree fruit on the branch.
+
+The file stays editable in Inkscape, Adobe Illustrator, or Boxy SVG, which is how code-driven images dodge the text-consistency, layer-control, and editability problems bitmap diffusion models still have, and Willison notes that Claude can also turn out presentations and website designs through Claude Design on the same code-driven path.
+
+Nine promotion histories replayed in Python, Towards Data Science details, sit inside a four-variant prompt with an UNKNOWN option to check whether an LLM tracks deployment state or simply reads the last line.
+
+The harness is a StateBench-style deployment log for measuring that reliability.
+
+The UAE Ministry of Education, Education Times reports, approved twelve AI tools including ChatGPT 5, Gemini, and Canva for classroom use, a list released to guide school adoption.
+
+In brief, Simon Willison notes that routing vector graphics through an image model to add final details is a useful workflow also seen in Blender-to-video pipelines.
+
+Switzerland's National Cyber Security Centre, or NCSC, confirmed the first AI-driven cyberattacks that breached four of five targets, including critical infrastructure, by operating at machine speed.
+
+Swarms of one thousand autonomous AI agents run parallel reconnaissance and exploitation far faster than human teams, with a push for continuous automated validation in staging environments.
+
+Agents can cross security boundaries through normal tool-use paths when inputs are not isolated from privileged execution.
+
+Test OCRia-nano-1 inside LiteParse on a CPU-only machine against your next batch of scanned PDFs and see whether the per-page time hits your throughput target.
+
+Compare hosted pricing across Kimi K3.1 Pro, DeepSeek V4.1 Flash, and GLM-5.3 on a small production workload and take the lowest effective cost per million tokens.
+
+Run that StateBench-style deployment-log replay on any LLM you use for stateful tasks and score prior-decision tracking against last-line reading.
+
+Generate an editable SVG poster or diagram with Gemini 4 Neon or Claude, then open it in Inkscape and confirm you can change text and layout without regenerating the whole image.
+
+Open-weight OCR and document models distilled for CPU inference are expected as teams chase document-backlog workloads.
+
+Additional hall-monitor-style oversight agents for multi-agent swarms are likely to show up in research releases following Demis Hassabis's comments.
+
+Further work on action-centric runtime authorization for agents is anticipated as enterprises put live workflows into production.
+
+LoopDVR is where we pop the hood on turning a pretrained dense-recognition Transformer into a looped network that reuses blocks across layers instead of shrinking width or depth.
+
+Contiguous backbone layers are grouped by representation similarity, each shared block is seeded from that group's terminal layer, a lightweight independent Loop Adapter sits at every layer so depth-specific transforms survive, and the last backbone block stays unshared to hold multi-scale features.
+
+After those representations are distilled into the looped backbone, the same looping is applied to the query decoder, and on COCO detection, segmentation, and pose the unique parameter count falls by roughly twenty-eight percent while sequential depth and the compute graph stay put, so floating point operations, or FLOPs, stay similar and VRAM storage drops.
+
+Accuracy holds only when sharing groups come from measured inter-layer dissimilarity; naive uniform sharing degrades quality, and the method is tested on ViT, or Vision Transformer, backbones and Transformer decoders for dense visual recognition.
+
+Latency and peak memory were taken on an NVIDIA RTX forty ninety D at batch size one and six hundred forty by six hundred forty under sixteen-bit floating point, or FP16, in PyTorch.
+
+Use it when peak memory, not latency, is the bottleneck on ViT-based detectors or segmenters, because once the adapters are trained there is no extra inference-time cost beyond the original model.
+
+The past seven days stacked OpenAI proteins, a Claude-built map, and Shopify agents, and here is where those three sit.
+
+OpenAI's GPT-6.2 designed new protein shapes and sequences that showed binding in wet-lab tests across five targets.
+
+Claude Opus 5.5 turned thirty-one real US government datasets into a playable Civilization-style map with twenty-five kilometer hexes, nineteen lenses, and five hundred twenty-four metro views.
+
+Shopify AI agent sales rose three-point-three times year-over-year on Black Friday, with agent-driven purchases scaling in real commerce.
+
+That's Models and Agents for today. If you found this useful, share it with someone who's trying to keep up with all these changes, and subscribe so you don't miss tomorrow's update. The AI world moves fast. We'll help you keep up. See you tomorrow. And if you'd rather watch than listen, find us on YouTube at Nerra Network — link's in the show notes.
+
+Quick tip from the network: try Peptides Weekly next — the week in peptide science, evidence first and never dosing advice. Every Nerra Network show is free at nerranetwork.com. If you follow more than one of our shows, Nerra Daily stitches the whole network into one morning listen — free, with chapters, at nerranetwork.com/nerra-daily.
+
+This episode used AI voice synthesis of my voice — editorial selection and analysis are my own.</div>
+                </details>
+            </section>
+            <script>
+            /* Every "read the transcript" link on this page points at
+               #transcript, and landing on a collapsed box looks like the link
+               is broken. Open it when the fragment asks for it — including a
+               same-page click, which fires no navigation. */
+            (function () {
+                var box = document.querySelector('#transcript details');
+                if (!box) return;
+                function openIfTargeted() {
+                    if (location.hash === '#transcript') box.open = true;
+                }
+                openIfTargeted();
+                window.addEventListener('hashchange', openIfTargeted);
+            })();
+            </script>
+            
+
+            <!-- Story Tracker (narrative-memory shows only) -->
+            
+            <section class="blog-story-tracker" style="margin:var(--sp-4) 0;padding:var(--sp-3);border:1px solid var(--border-color, #2a2a2a);border-radius:8px;">
+                <strong>Following the long arcs?</strong> The <a href="../../models-agents-narrative.html">Models & Agents Story Tracker</a>
+                is the show's living memory of every major ongoing storyline — where each program stands today and the open questions each episode chips away at.
+            </section>
+            
+
+            <!-- Share Buttons --><div class="share-buttons">
+                <span>Share:</span>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep249.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep249-share%26utm_content%3Dbody&text=An%208.1-million-parameter%20OCR%20model%20now%20runs%20on%20any%20CPU%E2%80%A6%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/models_agents/ep249.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep249-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
+                <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/models_agents/ep249.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep249-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
+                <a href="https://wa.me/?text=An%208.1-million-parameter%20OCR%20model%20now%20runs%20on%20any%20CPU%E2%80%A6%20%C2%B7%20Models%20%26%20Agents%20%E2%80%94%20https%3A//nerranetwork.com/blog/models_agents/ep249.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep249-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
+                <a href="https://t.me/share/url?url=https%3A//nerranetwork.com/blog/models_agents/ep249.html%3Futm_source%3Dtelegram%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep249-share%26utm_content%3Dbody&amp;text=An%208.1-million-parameter%20OCR%20model%20now%20runs%20on%20any%20CPU%E2%80%A6%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener" aria-label="Share on Telegram">Telegram</a>
+                <a href="mailto:?subject=An%208.1-million-parameter%20OCR%20model%20now%20runs%20on%20any%20CPU%E2%80%A6%20%C2%B7%20Models%20%26%20Agents&body=https%3A//nerranetwork.com/blog/models_agents/ep249.html%3Futm_source%3Demail_share%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep249-share%26utm_content%3Dbody" aria-label="Share by email">&#9993; Email</a>
+                <button onclick="navigator.clipboard.writeText(window.location.href).then(function(){this.textContent='\u2713 Copied'}.bind(this))" aria-label="Copy link">&#128279; Copy link</button>
+            </div>
+
+            <!-- AI transparency badge (trust signal) -->
+            <div style="display:flex;justify-content:center;margin:var(--sp-4) 0;">
+                <a href="../../ai-disclosure.html" class="nn-ai-badge" rel="nofollow"
+   title="How we use AI — full transparency"
+   style="display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border:1px solid var(--nn-border);border-radius:100px;font-family:var(--font-ui);font-size:0.72rem;font-weight:600;color:var(--nn-text-muted);text-decoration:none;line-height:1.4;white-space:nowrap;">
+  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v.01M11 12h1v4h1"/></svg>
+  Made with AI — transparently
+</a>
+            </div>
+            <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 15 sources</span> <span aria-hidden="true">·</span> <span>8 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>1 claim published and marked not yet verified</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
+                <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20Models%20%26%20Agents%20Ep249&body=Re%3A%20https%3A//nerranetwork.com/blog/models_agents/ep249.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
+            </p>
+            
+            
+            <aside class="nn-soft-personal-post" id="soft-personal-post"
+       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
+    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
+        Get Nerra Daily, the free 7:00 AM Eastern email with the day’s stories from every show. Shows stay free either way.
+    </p>
+    <form method="post" action="#"
+          data-nn-subscribe="soft-personal"
+          data-list="personal-interest"
+              data-newsletter="1"
+          data-source="src-nerranetwork"
+          data-show="models_agents"
+          data-form-id="blog-models_agents-soft-personal"
+          data-label-loading="Saving…"
+          data-label-done="Saved ✓"
+          data-label-soft-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+          data-label-error="Couldn’t save that just now. Try again in a moment."
+          data-label-idle="Send me Nerra Daily"
+          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
+        <label for="spi-post-email-models_agents"
+               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
+        <input type="email" id="spi-post-email-models_agents" name="email" required autocomplete="email"
+               placeholder="your@email.com"
+               aria-label="Email address"
+               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
+            <label for="spi-post-company-models_agents">Company</label>
+            <input type="text" id="spi-post-company-models_agents" name="company" tabindex="-1" autocomplete="off">
+        </div>
+        <button type="submit"
+                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
+            Send me Nerra Daily
+        </button>
+    </form>
+    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
+       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
+    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
+        One email a day. Unsubscribe anytime.
+        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
+        <a href="../../personal-interest.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra Personal →</a>
+    </p>
+</aside>
+            <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
+                <span>👋 Did this episode land?</span>
+                <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20Models%20%26%20Agents%20Ep249&body=Re: https://nerranetwork.com/blog/models_agents/ep249.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
+                <a href="mailto:hello@nerranetwork.com?subject=Suggestion%20for%20Models%20%26%20Agents&body=Re: https://nerranetwork.com/blog/models_agents/ep249.html%0A%0A" style="padding:6px 14px;border:1px solid var(--nn-border);border-radius:100px;color:var(--nn-text-muted);text-decoration:none;font-weight:600;">💡 Suggest a story</a>
+            </div>
+            <aside class="episode-ask" style="margin:var(--sp-6) 0;padding:var(--sp-5);border-left:3px solid var(--show-color);background:color-mix(in srgb, var(--show-color), transparent 94%);font-family:var(--font-ui);font-size:0.98rem;line-height:1.55;color:var(--nn-text);">
+                
+                <p style="margin:0;">If this episode was useful, a rating or a short review on Apple Podcasts or Spotify is how the next listener finds the show — and following it in your app means the next episode is there when you are.</p>
+                
+            </aside>
+            
+
+            <!-- Subscribe CTA (Worker-backed — no Buttondown popup / fake 500ms success) -->
+            
+            <div id="subscribe-cta" class="show-subscribe-inline" style="margin-top:var(--sp-6);margin-bottom:var(--sp-6);">
+                <h3>Enjoy this episode? Get Models & Agents in Nerra Daily</h3>
+                <p>One email at 7 AM Eastern with the shows you pick. No spam, unsubscribe anytime.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-cta"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-form-id="blog-models_agents-newsletter"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in. Nerra Daily arrives at 7 AM Eastern ✓"
+                      data-label-idle="Subscribe"
+                      data-label-error="Something went wrong — try again">
+                    <input type="hidden" name="tag" value="Models & Agents">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" aria-label="Email address">
+                        <button type="submit">Subscribe</button>
+                    </div>
+                </form>
+            </div>
+            
+
+            <!-- Episode Navigation -->
+            
+
+            
+
+            
+
+            
+            
+            
+            <section class="blog-related" style="margin-top:1.4rem;">
+                <h2>More on this subject</h2>
+                <div style="display:flex;flex-wrap:wrap;gap:.6rem;">
+                    
+                    <a href="../../topics/ai.html" style="display:inline-flex;align-items:center;padding:.5rem .9rem;border-radius:10px;border:1px solid color-mix(in srgb, var(--show-color), transparent 60%);color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;font-size:.9rem;">Artificial intelligence</a>
+                    
+                    <a href="../../topics/index.html" style="display:inline-flex;align-items:center;padding:.5rem .9rem;border-radius:10px;border:1px solid var(--nn-border);color:var(--nn-text-muted);text-decoration:none;font-size:.9rem;">All topics</a>
+                </div>
+            </section>
+            
+            
+            
+            <section class="blog-related" id="more-from-show" style="margin-top:1.4rem;">
+                <h2>More from Models & Agents</h2>
+                <div class="blog-related-grid">
+                    
+                    <a href="ep248.html" class="blog-related-card" style="--card-show-color: #7C3AED">
+                        <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 248</span>
+                        <h3>Shopify AI agent sales rose 3.3 times year-over-year on… · Models & Agents</h3>
+                    </a>
+                    
+                    <a href="ep247.html" class="blog-related-card" style="--card-show-color: #7C3AED">
+                        <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 247</span>
+                        <h3>India's Chariot-1 11B model cuts Indian-text tokens by… · Models & Agents</h3>
+                    </a>
+                    
+                    <a href="ep246.html" class="blog-related-card" style="--card-show-color: #7C3AED">
+                        <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 246</span>
+                        <h3>Claude Opus 5.5 turned 31 real US government datasets… · Models & Agents</h3>
+                    </a>
+                    
+                    <a href="ep245.html" class="blog-related-card" style="--card-show-color: #7C3AED">
+                        <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 245</span>
+                        <h3>OpenAI’s GPT-6.2 designs new protein shapes and… · Models & Agents</h3>
+                    </a>
+                    
+                    <a href="ep244.html" class="blog-related-card" style="--card-show-color: #7C3AED">
+                        <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 244</span>
+                        <h3>Z.ai’s GLM-5.4 runs 28 layers twice via shared weights… · Models & Agents</h3>
+                    </a>
+                    
+                </div>
+                <p style="margin:.85rem 0 0;font-size:.9rem;">
+                    <a href="../../models-agents.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Models & Agents show page</a><span aria-hidden="true"> · </span>
+                    <a href="../../blog/models_agents/index.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">All Models & Agents episodes</a>
+                </p>
+            </section>
+            
+            
+            <!-- Cross-show Recommendations -->
+            
+            <section class="blog-related">
+                <h2>You Might Also Like</h2>
+                <div class="blog-related-grid">
+                    
+                    <a href="../../blog/models_agents_beginners/ep241.html" class="blog-related-card" style="--card-show-color: #C2410C">
+                        
+                        <span class="blog-related-show" style="color: color-mix(in srgb, #C2410C, white 35%)">Models & Agents for Beginners</span>
+                        <h3>Teens are already chatting with AI every single school day — and teachers are noticing.</h3>
+                        
+                    </a>
+                    
+                    <a href="../../blog/tesla/ep679.html" class="blog-related-card" style="--card-show-color: #E31937">
+                        
+                        <span class="blog-related-show" style="color: color-mix(in srgb, #E31937, white 35%)">Tesla Shorts Time</span>
+                        <h3>Norway’s wealth fund voted no on Musk’s Tesla pay package for the second time.</h3>
+                        
+                    </a>
+                    
+                    <a href="../../blog/unintended_consequences/ep187.html" class="blog-related-card" style="--card-show-color: #B45309">
+                        
+                        <span class="blog-related-show" style="color: color-mix(in srgb, #B45309, white 35%)">Unintended Consequences</span>
+                        <h3>South Africa's 1970s four-year fire rotations eliminated protea populations that needed at least nine years to mature.</h3>
+                        
+                    </a>
+                    
+                </div>
+            </section>
+            
+        </article>
+    </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="nn-footer">
+        <div class="container">
+            <div class="nn-footer-grid">
+                <div>
+                    <div class="nn-footer-brand"><span class="gradient-text">Nerra</span> <span class="nn-wordmark-rest">Network</span></div>
+                    <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
+                </div>
+                <div class="nn-footer-col nn-footer-col--shows">
+                    <h4>Shows</h4>
+                    
+                    <ul class="nn-footer-showlist">
+                        <li class="nn-footer-grouplabel">Hosted by Mira</li>
+                        
+                        <li><a href="../../nerra-daily.html">Nerra Daily</a></li>
+                        
+                        <li><a href="../../age-of-ai.html">The Age of AI</a></li>
+                        
+                        <li><a href="../../nerra-voices.html">Nerra Voices</a></li>
+                        
+                    </ul>
+                    
+                    <ul class="nn-footer-showlist">
+                        <li class="nn-footer-grouplabel">World desks</li>
+                        
+                        <li><a href="../../omni-view-world.html">Omni View Top World News</a></li>
+                        
+                        <li><a href="../../omni-view-north-america.html">Omni View North America</a></li>
+                        
+                        <li><a href="../../omni-view-europe.html">Omni View Europe</a></li>
+                        
+                        <li><a href="../../omni-view-asia-pacific.html">Omni View Asia Pacific</a></li>
+                        
+                        <li><a href="../../omni-view-africa-mideast.html">Omni View Africa & Middle East</a></li>
+                        
+                        <li><a href="../../omni-view-latam.html">Omni View Central & South America</a></li>
+                        
+                    </ul>
+                    
+                    <ul class="nn-footer-showlist">
+                        <li class="nn-footer-grouplabel">Local news</li>
+                        
+                        <li><a href="../../vancouver.html">Vancouver Daily News</a></li>
+                        
+                        <li><a href="../../collingwood.html">Collingwood Weekly</a></li>
+                        
+                    </ul>
+                    
+                    <ul class="nn-footer-showlist">
+                        <li class="nn-footer-grouplabel">AI & compute</li>
+                        
+                        <li><a href="../../models-agents.html">Models & Agents</a></li>
+                        
+                        <li><a href="../../ai-chips.html">AI Chips & Data Centres Daily</a></li>
+                        
+                        <li><a href="../../models-agents-beginners.html">Models & Agents for Beginners</a></li>
+                        
+                    </ul>
+                    
+                    <ul class="nn-footer-showlist">
+                        <li class="nn-footer-grouplabel">Markets</li>
+                        
+                        <li><a href="../../modern-investing.html">Modern Investing Techniques</a></li>
+                        
+                        <li><a href="../../mag7.html">MAG 7 Daily</a></li>
+                        
+                        <li><a href="../../prediction-markets.html">Prediction Markets Daily</a></li>
+                        
+                        <li><a href="../../tesla.html">Tesla Shorts Time</a></li>
+                        
+                    </ul>
+                    
+                    <ul class="nn-footer-showlist">
+                        <li class="nn-footer-grouplabel">Health & longevity</li>
+                        
+                        <li><a href="../../planetterrian.html">Planetterrian Daily</a></li>
+                        
+                        <li><a href="../../peptides.html">Peptides Weekly</a></li>
+                        
+                        <li><a href="../../longevity.html">Longevity Weekly</a></li>
+                        
+                    </ul>
+                    
+                    <ul class="nn-footer-showlist">
+                        <li class="nn-footer-grouplabel">Every other show</li>
+                        
+                        <li><a href="../../omni-view.html">Omni View</a></li>
+                        
+                        <li><a href="../../fascinating-frontiers.html">Fascinating Frontiers</a></li>
+                        
+                        <li><a href="../../spacex.html">SpaceX Daily</a></li>
+                        
+                        <li><a href="../../env-intel.html">Environmental Intelligence</a></li>
+                        
+                        <li><a href="../../unintended-consequences.html">Unintended Consequences</a></li>
+                        
+                        <li><a href="../../first-principles.html">First Principles Daily</a></li>
+                        
+                        <li><a href="../../thedppod.html">The DP Pod: The Do Positive Podcast</a></li>
+                        
+                        <li><a href="../../offshore-north.html">Offshore North</a></li>
+                        
+                    </ul>
+                    
+                </div>
+                <div class="nn-footer-col">
+                    <h4>Blog</h4>
+                    <a href="../../blog/index.html">All Blog Posts</a>
+                    <a href="../../topics/index.html">Browse by topic</a>
+                    <a href="../../blog.rss">Blog RSS (All Shows)</a>
+                </div>
+                <div class="nn-footer-col">
+                    <h4>Listen</h4>
+                    <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
+                    <a href="../../player.html" style="font-weight:600">Network Player</a>
+                    <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
+                    <a href="../../network.rss">Network RSS</a>
+                    <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
+                </div><div class="nn-footer-col">
+                    <h4>About</h4>
+                    <a href="../../about.html">About Nerra Network</a>
+                    <a href="../../start-here.html">Start Here</a>
+                    <a href="../../mira.html">Mira, the AI host</a>
+                    <a href="../../topics/index.html">Browse by topic</a>
+                    <a href="../../faq.html">FAQ</a>
+                    <a href="../../contact.html">Contact</a>
+                    <a href="../../press.html">Media Kit</a>
+                    <a href="../../sponsor.html">Advertise & Sponsor</a>
+                    <a href="../../editorial.html">Editorial Process</a>
+                    <a href="../../claims.html">Claims &amp; corrections</a>
+                    <a href="../../ai-disclosure.html">AI Disclosure</a>
+                    <a href="../../privacy-policy.html">Privacy Policy</a>
+                    <a href="../../terms-of-service.html">Terms of Service</a>
+                    <a href="../../gallery.html">Image Gallery</a>
+                    <a href="../../books.html">Books</a>
+                    <a href="../../data.html">Data & Dashboards</a>
+                    <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
+                </div>
+                <div class="nn-footer-col">
+                    <h4>Connect</h4>
+                    <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
+                    <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
+                    <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
+                    <a href="https://www.youtube.com/@NerraRU" target="_blank" rel="noopener">@NerraRU <span style="opacity:.6;">(YouTube (Russian))</span></a>
+                    <a href="https://x.com/teslashortstime" target="_blank" rel="noopener">@teslashortstime <span style="opacity:.6;">(Tesla Shorts Time)</span></a>
+                    <a href="https://x.com/omniviewnews" target="_blank" rel="noopener">@omniviewnews <span style="opacity:.6;">(Omni View)</span></a>
+                    <a href="https://x.com/planetterrian" target="_blank" rel="noopener">@planetterrian <span style="opacity:.6;">(Planetterrian)</span></a>
+                    <a href="../../contact.html">Contact</a>
+                </div>
+            </div>
+            <!-- Newsletter Subscribe — posts to the account Worker (Aug
+                 2026): every newsletter signup now creates a Nerra
+                 account (same identity as the gallery gate), so the
+                 member surface and the list grow together. -->
+            <div class="nn-footer-subscribe" id="newsletter-signup"><form class="nn-subscribe-form"
+                      method="post"
+                      action="#"
+                      data-nn-subscribe="footer"
+                      data-source="src-nerranetwork"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
+                      data-label-idle="Subscribe"
+                      data-label-error="Something went wrong — try again">
+                    <h4>Get Nerra Daily by email</h4>
+                    <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
+                    <summary>Choose shows <span>(29)</span></summary>
+                    <div class="nn-subscribe-tags">
+                        <label><input type="checkbox" name="tag" value="Nerra Daily"> Nerra Daily</label>
+                        
+                        <label><input type="checkbox" name="tag" value="Models & Agents"> Models & Agents</label>
+                        
+                        <label><input type="checkbox" name="tag" value="AI Chips & Data Centres Daily"> AI Chips & Data Centres Daily</label>
+                        
+                        <label><input type="checkbox" name="tag" value="Planetterrian Daily"> Planetterrian Daily</label>
+                        
+                        <label><input type="checkbox" name="tag" value="Peptides Weekly"> Peptides Weekly</label>
+                        
+                        <label><input type="checkbox" name="tag" value="Longevity Weekly"> Longevity Weekly</label>
+                        
+                        <label><input type="checkbox" name="tag" value="Omni View"> Omni View</label>
+                        
+                        <label><input type="checkbox" name="tag" value="Omni View Top World News"> Omni View Top World News</label>
+                        
+                        <label><input type="checkbox" name="tag" value="Omni View North America"> Omni View North America</label>
+                        
+                        <label><input type="checkbox" name="tag" value="Omni View Europe"> Omni View Europe</label>
+                        
+                        <label><input type="checkbox" name="tag" value="Omni View Asia Pacific"> Omni View Asia Pacific</label>
+                        
+                        <label><input type="checkbox" name="tag" value="Omni View Africa & Middle East"> Omni View Africa & Middle East</label>
+                        
+                        <label><input type="checkbox" name="tag" value="Omni View Central & South America"> Omni View Central & South America</label>
+                        
+                        <label><input type="checkbox" name="tag" value="Vancouver Daily News"> Vancouver Daily News</label>
+                        
+                        <label><input type="checkbox" name="tag" value="Collingwood Weekly"> Collingwood Weekly</label>
+                        
+                        <label><input type="checkbox" name="tag" value="Models & Agents for Beginners"> Models & Agents for Beginners</label>
+                        
+                        <label><input type="checkbox" name="tag" value="Fascinating Frontiers"> Fascinating Frontiers</label>
+                        
+                        <label><input type="checkbox" name="tag" value="Modern Investing Techniques"> Modern Investing Techniques</label>
+                        
+                        <label><input type="checkbox" name="tag" value="MAG 7 Daily"> MAG 7 Daily</label>
+                        
+                        <label><input type="checkbox" name="tag" value="Prediction Markets Daily"> Prediction Markets Daily</label>
+                        
+                        <label><input type="checkbox" name="tag" value="Tesla Shorts Time"> Tesla Shorts Time</label>
+                        
+                        <label><input type="checkbox" name="tag" value="SpaceX Daily"> SpaceX Daily</label>
+                        
+                        <label><input type="checkbox" name="tag" value="Environmental Intelligence"> Environmental Intelligence</label>
+                        
+                        <label><input type="checkbox" name="tag" value="Unintended Consequences"> Unintended Consequences</label>
+                        
+                        <label><input type="checkbox" name="tag" value="First Principles Daily"> First Principles Daily</label>
+                        
+                        <label><input type="checkbox" name="tag" value="DP Pod"> The DP Pod: The Do Positive Podcast</label>
+                        
+                        <label><input type="checkbox" name="tag" value="The Age of AI"> The Age of AI</label>
+                        
+                        <label><input type="checkbox" name="tag" value="Nerra Voices"> Nerra Voices</label>
+                        
+                        <label><input type="checkbox" name="tag" value="Offshore North"> Offshore North</label>
+                        
+                    </div>
+                    </details>
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required aria-label="Email address">
+                        <button type="submit">Subscribe</button>
+                    </div>
+                    <p style="margin-top:0.5rem;font-size:0.85rem;">
+                        <a href="../../personal-interest.html">Hear a Nerra Personal sample →</a>
+                        <span style="opacity:0.5;margin:0 0.35rem;">·</span>
+                        <a href="../../join.html">Or start Nerra Personal →</a>
+                        <a class="nn-account-link" href="../../account.html" style="display:none;margin-left:0.75rem;">Your account →</a>
+                        <a class="nn-login-link" href="../../login.html" style="margin-left:0.75rem;">Sign in →</a>
+                    </p>
+                </form>
+            </div><div class="nn-app-card nn-footer-app" data-nn-install hidden>
+                <img src="../../assets/app/icon-192.png" alt="" width="52" height="52" loading="lazy">
+                <p><strong>Get the Nerra app</strong>Free. Today's stories, your shows and the player on your home screen, in one tap. <a href="../../app.html">How it works</a></p>
+                <div class="nn-app-actions"><button type="button" class="nn-app-btn" data-nn-install-go>Install</button></div>
+            </div>
+            <div class="nn-app-card nn-app-ios nn-footer-app" data-nn-install-ios hidden>
+                <img src="../../assets/app/icon-192.png" alt="" width="52" height="52" loading="lazy">
+                <p><strong>Get the Nerra app</strong>Tap <kbd>Share</kbd> then <kbd>Add to Home Screen</kbd>. Free, and it opens straight to today's stories. <a href="../../app.html">How it works</a></p>
+            </div>
+            <div class="nn-footer-bottom">
+                <span>© 2026 Nerra Network. All shows independently produced.</span>
+                <a href="/">nerranetwork.com</a>
+            </div>
+            <div class="nn-footer-legal">
+                <p class="ai-notice">Nerra Network uses AI tools in content production. <a href="../../ai-disclosure.html">Learn more</a></p>
+                <div>
+                    <a href="../../support.html">Support the network</a> &middot;
+                    <a href="../../app.html">Get the app</a> &middot;
+                    <a href="../../privacy-policy.html">Privacy</a> &middot;
+                    <a href="#" data-nn-cookie-settings="1">Cookie settings</a> &middot;
+                    <a href="../../terms-of-service.html">Terms</a> &middot;
+                    <a href="../../ai-disclosure.html">AI Disclosure</a></div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+    // Nav dropdowns: hover opens via CSS; click / Enter / Space toggle the
+    // `.open` class so keyboard and touch users can actually open them
+    // (until Sep 2026 focus set aria-expanded="true" while nothing was
+    // visible). Escape or an outside click closes any open menu.
+    (function () {
+        var dropdowns = Array.prototype.slice.call(document.querySelectorAll('.nn-nav-dropdown'));
+        function closeAll(except) {
+            dropdowns.forEach(function (d) {
+                if (d === except) return;
+                d.classList.remove('open');
+                var b = d.querySelector('.nn-nav-dropdown-btn');
+                if (b) b.setAttribute('aria-expanded', 'false');
+            });
+        }
+        dropdowns.forEach(function (dd) {
+            var btn = dd.querySelector('.nn-nav-dropdown-btn');
+            if (!btn) return;
+            dd.addEventListener('mouseenter', function () { btn.setAttribute('aria-expanded', 'true'); });
+            dd.addEventListener('mouseleave', function () {
+                if (!dd.classList.contains('open')) btn.setAttribute('aria-expanded', 'false');
+            });
+            btn.addEventListener('click', function (e) {
+                e.preventDefault();
+                var willOpen = !dd.classList.contains('open');
+                closeAll(dd);
+                dd.classList.toggle('open', willOpen);
+                btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            });
+            dd.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    dd.classList.remove('open');
+                    btn.setAttribute('aria-expanded', 'false');
+                    btn.focus();
+                }
+            });
+            dd.addEventListener('focusout', function () {
+                setTimeout(function () {
+                    if (!dd.contains(document.activeElement)) {
+                        dd.classList.remove('open');
+                        btn.setAttribute('aria-expanded', 'false');
+                    }
+                }, 100);
+            });
+        });
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('.nn-nav-dropdown')) closeAll(null);
+        });
+    })();
+    // Mobile menu: one delegated close handler for every link inside it.
+    (function () {
+        var menu = document.getElementById('mobileMenu');
+        var burger = document.querySelector('.nn-hamburger');
+        if (!menu) return;
+        menu.addEventListener('click', function (e) {
+            if (!e.target.closest('a')) return;
+            menu.classList.remove('open');
+            document.body.classList.remove('menu-open');
+            if (burger) burger.setAttribute('aria-expanded', 'false');
+        });
+    })();
+    // Footer accordions on narrow screens. Bound at every width (the CSS
+    // decides whether the toggle has any visible effect) so a rotate or
+    // resize after load can never strand the links hidden; headers are
+    // keyboard-operable.
+    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
+        h4.setAttribute('role', 'button');
+        h4.setAttribute('tabindex', '0');
+        h4.setAttribute('aria-expanded', 'false');
+        function toggle() {
+            var on = h4.parentElement.classList.toggle('expanded');
+            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
+        }
+        h4.addEventListener('click', toggle);
+        h4.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+        });
+    });
+    </script>
+    
+<script>
+// Highlight active TOC entry on scroll
+(function() {
+    const toc = document.querySelector('.blog-toc');
+    if (!toc) return;
+    const links = toc.querySelectorAll('a');
+    const headings = [];
+    links.forEach(function(a) {
+        const id = a.getAttribute('href').slice(1);
+        const el = document.getElementById(id);
+        if (el) headings.push({ el: el, link: a });
+    });
+    if (!headings.length) return;
+    function onScroll() {
+        var current = headings[0];
+        for (var i = 0; i < headings.length; i++) {
+            if (headings[i].el.getBoundingClientRect().top <= 120) {
+                current = headings[i];
+            }
+        }
+        links.forEach(function(a) { a.classList.remove('active'); });
+        current.link.classList.add('active');
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+})();
+
+// Multilingual audio: swap track + translated title/description (June 2026).
+(function() {
+    var el = document.getElementById('nn-i18n-tracks');
+    if (!el) return;
+    var tracks;
+    try { tracks = JSON.parse(el.textContent); } catch (e) { return; }
+    var codes = Object.keys(tracks);
+    if (codes.length < 2) return;  // English-only → nothing to switch
+    var audio = document.getElementById('nn-i18n-audio');
+    var titleEl = document.querySelector('.nn-i18n-title');
+    var hookEl = document.querySelector('.blog-hero-hook');
+    var pills = document.querySelectorAll('.nn-i18n-pill');
+    var bodyBlocks = document.querySelectorAll('.blog-body-lang');
+    // Site-wide preference (localStorage) so a visitor picks their language
+    // ONCE and every episode they open afterwards is already in it — the
+    // choice persists across episodes and sessions. Falls back gracefully
+    // when a given episode doesn't have the preferred track (without
+    // forgetting the preference for episodes that do).
+    var PREF_KEY = 'nn-pref-lang';
+
+    function savedPref() {
+        try { return localStorage.getItem(PREF_KEY) || ''; } catch (e) { return ''; }
+    }
+    function preferred() {
+        var pref = savedPref();
+        if (pref && tracks[pref]) return pref;            // global choice
+        var nav = (navigator.language || 'en').slice(0, 2).toLowerCase();
+        return tracks[nav] ? nav : 'en';                  // browser language, else English
+    }
+    function apply(code, persist) {
+        var t = tracks[code];
+        if (!t) return;
+        if (audio && t.url) {
+            var wasPlaying = audio && !audio.paused;
+            audio.src = t.url;
+            if (wasPlaying) { audio.play().catch(function(){}); }
+        }
+        if (titleEl && t.title) titleEl.textContent = t.title;
+        if (hookEl && t.desc) hookEl.textContent = t.desc;
+        // Swap the readable article body too — independent fallback so an
+        // episode with a translated track but no translated body (or vice
+        // versa) still degrades to English for the missing piece.
+        if (bodyBlocks.length) {
+            var hasBody = document.querySelector('.blog-body-lang[data-lang="' + code + '"]');
+            var bodyLang = hasBody ? code : 'en';
+            bodyBlocks.forEach(function(b) { b.hidden = (b.dataset.lang !== bodyLang); });
+        }
+        document.documentElement.setAttribute('lang', code);
+        pills.forEach(function(p) {
+            p.setAttribute('aria-pressed', p.dataset.lang === code ? 'true' : 'false');
+        });
+        if (persist) { try { localStorage.setItem(PREF_KEY, code); } catch (e) {} }
+    }
+    pills.forEach(function(p) {
+        p.addEventListener('click', function() { apply(p.dataset.lang, true); });
+    });
+    // Live-switch when the global header language control changes (no reload).
+    // Falls back to English if this episode lacks the chosen track.
+    document.addEventListener('nn-langchange', function(e) {
+        var lang = (e.detail && e.detail.lang) || 'en';
+        apply(tracks[lang] ? lang : 'en', false);
+    });
+    apply(preferred(), false);
+})();
+</script>
+
+
+    <!-- Centralized, improved global search -->
+    <script src="../../assets/js/search.js?v=eca36a37" defer></script>
+    <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=445af143" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
+    <script>
+    // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"
+    // when the api.nerranetwork.com session cookie answers. Fail-silent —
+    // signed-out visitors, blocked cookies, or an unreachable Worker all
+    // leave the default Join link untouched.
+    // Oct 28 2026: the answer is shared as window.nnAccount (a promise of
+    // the account JSON, or null), so a page that personalizes (the front
+    // page's For you band) asks the Worker once, not twice.
+    (function () {
+      try {
+        window.nnAccount = fetch('https://api.nerranetwork.com/api/account', { credentials: 'include' })
+          .then(function (r) {
+            if (!r.ok) return null;
+            ['nn-nav-account', 'nn-nav-account-m'].forEach(function (id) {
+              var a = document.getElementById(id);
+              if (a) { a.textContent = 'My Nerra'; a.href = '../../account.html'; }
+            });
+            document.querySelectorAll('.nn-login-link').forEach(function (a) { a.style.display = 'none'; });
+            return r.json().catch(function () { return {}; });
+          }).catch(function () { return null; });
+      } catch (e) { window.nnAccount = Promise.resolve(null); }
+    })();
+    </script><div id="nn-consent-banner" role="region" aria-label="Cookies on Nerra" data-nn-consent-ssr="1">
+        <div class="nn-consent-inner">
+            <button type="button" class="nn-consent-close" aria-label="Close">&times;</button>
+            <div class="nn-consent-copy">
+                <h2 class="nn-consent-heading" id="nn-consent-heading">Cookies on Nerra</h2>
+                <div class="nn-consent-text">Some cookies keep the site working. Before you choose, Google gets only basic, cookie-free signals (for example, that a page loaded), with no cookies or IDs that identify you. With your OK you can also turn on: Analytics, which uses Google Analytics cookies to show us which pages and episodes are useful, and Ad measurement, which uses Google Ads to measure sign-ups from our ads. When you sign up from a Nerra Personal page, Ad measurement also sends Google a coded (hashed) version of your email. Change your mind any time from Cookie settings at the bottom of every page. <a class="nn-consent-privacy" href="../../privacy-policy.html">Privacy policy</a>.</div>
+            </div>
+            <div class="nn-consent-actions">
+                <button type="button" class="nn-consent-btn" data-nn-consent="accept-all">Accept all</button>
+                <button type="button" class="nn-consent-btn" data-nn-consent="reject-all">Reject all</button>
+                <button type="button" class="nn-consent-btn" data-nn-consent="choose">Choose</button>
+            </div>
+            <div class="nn-consent-panel" data-nn-consent-panel hidden>
+                <label class="nn-consent-toggle">
+                    <input type="checkbox" data-nn-toggle="analytics">
+                    <span>Analytics</span>
+                </label>
+                <label class="nn-consent-toggle">
+                    <input type="checkbox" data-nn-toggle="ads">
+                    <span>Ad measurement</span>
+                </label>
+                <button type="button" class="nn-consent-btn" data-nn-consent="save">Save</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

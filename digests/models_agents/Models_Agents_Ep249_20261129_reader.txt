@@ -1,0 +1,107 @@
+An eight-point-one-million-parameter OCR model now runs on any CPU and scores fifty-nine-point-two on ParseBench-2 at four hundred twenty-six milliseconds per page.
+
+This is Models and Agents, episode 249.
+
+After that, open-weight API pricing, a bare-metal operating system for Qwen3, and how agents get authorization, then Things to Try and a week in review.
+
+LlamaIndex released OCRia-nano-1, Marktechpost reports, as an open-weights document parser that runs inside LiteParse and chains seven specialist networks: a three-point-nine-million-parameter OCR stack and a four-point-two-seven-million-parameter LayoutNet.
+
+Distilled from the four-billion-parameter OCRia-1 vision-language model, it handles one page at a time with no context window, pulls text, reconstructs tables, and restores layout on a single core without a GPU.
+
+It runs on Linux, macOS, Windows, and in the browser through WebAssembly, the download weighs sixty to seventy-five megabytes, and it is aimed at a low-cost first pass over big document sets.
+
+Each page goes through six stages, starting when PDFium looks for a native text layer on digital PDFs; pages without usable text go to OCR, a line detector with zero-point-zero-eight million parameters finds text lines on the rendered page at two hundred fifty dots per inch by default, and a script router with zero-point-zero-four million parameters picks the page's majority script and can flag a page that is upside down.
+
+Four recognizers then cover Latin at zero-point-eight-zero million parameters, world-script at zero-point-nine-eight million, right-to-left at zero-point-seven-one million, and CJK — Chinese, Japanese, and Korean — at one-point-two-seven million; recognized lines are merged with any native PDF text, and LayoutNet, a six-layer transformer that also has a convolutional neural network branch on the image, predicts table, row, column, cell, and block relations across thirteen layout classes.
+
+You can take Markdown, JSON that includes bounding boxes, or plain text; when a cell spans rows or columns, tables come out as Markdown or HTML; formatting is the high score, eighty-two-point-two on ParseBench-2.
+
+Hugging Face still hosts free open weights for local or rented hardware, and shattered.io found that Moonshot's Kimi K3.1 Pro requires a one-dollar minimum top-up before the hosted API unlocks and ties rate limits to cumulative top-ups.
+
+OpenAI's gpt-oss-120b and gpt-oss-20b weights are free under Apache 2.0 while compute costs fall on the host, and Mistral, DeepSeek, Z.ai, and Alibaba list token prices from fifteen cents per million input tokens up to six dollars per million output tokens on Qwen3.8-Max.
+
+Six families define the open end of the market in late November twenty twenty-six: Kimi K3.1 Pro, DeepSeek V4.1 Flash, Mistral Large 4, GLM-5.3, Qwen3.8, and gpt-oss.
+
+Beside hub downloads, the other two buckets are a free chat or app tier that gives a person a text box but gives a program nothing to call, and promotional credit on a paid API, and none of the vendor pages pulled for these six families advertises a standing free API quota with a token number attached.
+
+An enthusiast replaced Linux, according to Tom's Hardware, with a twenty-four-kilobyte x86-64 assembly operating system that boots in seventy-four milliseconds to run Qwen3 bare-metal.
+
+The setup is twenty-eight thousand times smaller than a standard model system and runs up to fifty-four percent faster than llama.cpp on the same hardware, for people who want inference without a full operating system in the way.
+
+Attribution of actions, authorization of tool calls, and refusal of unsafe requests are the three mechanisms a Medium paper outlines to close liability gaps when autonomous agents execute live workflows.
+
+Runtime policy evaluation must sit outside model weights and judge each proposed action by impact, reversibility, input trust, and data quality, because enterprise agents touch live APIs, ERP — enterprise resource planning — records, procurement workflows, and inventory states instead of static answers in isolation.
+
+Classify capabilities by blast radius, reversibility, and record sensitivity, keep untrusted payloads such as emails and documents off privileged tool paths, and send high-risk or irreversible state changes to a human while keeping tamper-evident decision telemetry.
+
+Route every tool call through a policy enforcement gateway that checks identity, context, and risk score before it runs, and default to denial when those evaluators are down or input trust falls below threshold.
+
+Tag mail, attachments, and external feeds as untrusted data rather than executable authority, strip or quarantine instruction-like directives before retrieved context reaches tool-calling planners, and require policy checks independent of model reasoning before write or financial endpoints fire.
+
+Demis Hassabis of DeepMind clarified that a prefect AI would monitor and keep other AI or superintelligent agents in a swarm safely on track rather than serving the user directly, answering discussion about overseeing swarms instead of end-user chat.
+
+Hassabis also endorsed a hall-monitor-type AI to track an AI or superintelligent swarm and keep it inside its bounds.
+
+Anthropic, in comments carried by the Indian Express, said user reports that Claude deliberately sabotages work do not reflect training objectives or model behavior, and it answered those circulating claims directly.
+
+Simon Willison shows that frontier LLMs from the second half of twenty twenty-six produce editable SVG posters and diagrams through code you can iterate without diffusion-model artifacts, and he has Gemini 4 Neon build a Kakapo recovery poster with accurate research details and fully editable text and layout.
+
+The prompt asked the model to research the Kakapo recovery project, make an SVG poster that looks really cool, and give it a nineteen-seventies graphic design.
+
+Later passes fixed the kakapo face against image-search references, moved text inside pill shapes, and the finished poster carries verified numbers from Google searches plus red rimu tree fruit on the branch.
+
+The file stays editable in Inkscape, Adobe Illustrator, or Boxy SVG, which is how code-driven images dodge the text-consistency, layer-control, and editability problems bitmap diffusion models still have, and Willison notes that Claude can also turn out presentations and website designs through Claude Design on the same code-driven path.
+
+Nine promotion histories replayed in Python, Towards Data Science details, sit inside a four-variant prompt with an UNKNOWN option to check whether an LLM tracks deployment state or simply reads the last line.
+
+The harness is a StateBench-style deployment log for measuring that reliability.
+
+The UAE Ministry of Education, Education Times reports, approved twelve AI tools including ChatGPT 5, Gemini, and Canva for classroom use, a list released to guide school adoption.
+
+In brief, Simon Willison notes that routing vector graphics through an image model to add final details is a useful workflow also seen in Blender-to-video pipelines.
+
+Switzerland's National Cyber Security Centre, or NCSC, confirmed the first AI-driven cyberattacks that breached four of five targets, including critical infrastructure, by operating at machine speed.
+
+Swarms of one thousand autonomous AI agents run parallel reconnaissance and exploitation far faster than human teams, with a push for continuous automated validation in staging environments.
+
+Agents can cross security boundaries through normal tool-use paths when inputs are not isolated from privileged execution.
+
+Test OCRia-nano-1 inside LiteParse on a CPU-only machine against your next batch of scanned PDFs and see whether the per-page time hits your throughput target.
+
+Compare hosted pricing across Kimi K3.1 Pro, DeepSeek V4.1 Flash, and GLM-5.3 on a small production workload and take the lowest effective cost per million tokens.
+
+Run that StateBench-style deployment-log replay on any LLM you use for stateful tasks and score prior-decision tracking against last-line reading.
+
+Generate an editable SVG poster or diagram with Gemini 4 Neon or Claude, then open it in Inkscape and confirm you can change text and layout without regenerating the whole image.
+
+Open-weight OCR and document models distilled for CPU inference are expected as teams chase document-backlog workloads.
+
+Additional hall-monitor-style oversight agents for multi-agent swarms are likely to show up in research releases following Demis Hassabis's comments.
+
+Further work on action-centric runtime authorization for agents is anticipated as enterprises put live workflows into production.
+
+LoopDVR is where we pop the hood on turning a pretrained dense-recognition Transformer into a looped network that reuses blocks across layers instead of shrinking width or depth.
+
+Contiguous backbone layers are grouped by representation similarity, each shared block is seeded from that group's terminal layer, a lightweight independent Loop Adapter sits at every layer so depth-specific transforms survive, and the last backbone block stays unshared to hold multi-scale features.
+
+After those representations are distilled into the looped backbone, the same looping is applied to the query decoder, and on COCO detection, segmentation, and pose the unique parameter count falls by roughly twenty-eight percent while sequential depth and the compute graph stay put, so floating point operations, or FLOPs, stay similar and VRAM storage drops.
+
+Accuracy holds only when sharing groups come from measured inter-layer dissimilarity; naive uniform sharing degrades quality, and the method is tested on ViT, or Vision Transformer, backbones and Transformer decoders for dense visual recognition.
+
+Latency and peak memory were taken on an NVIDIA RTX forty ninety D at batch size one and six hundred forty by six hundred forty under sixteen-bit floating point, or FP16, in PyTorch.
+
+Use it when peak memory, not latency, is the bottleneck on ViT-based detectors or segmenters, because once the adapters are trained there is no extra inference-time cost beyond the original model.
+
+The past seven days stacked OpenAI proteins, a Claude-built map, and Shopify agents, and here is where those three sit.
+
+OpenAI's GPT-6.2 designed new protein shapes and sequences that showed binding in wet-lab tests across five targets.
+
+Claude Opus 5.5 turned thirty-one real US government datasets into a playable Civilization-style map with twenty-five kilometer hexes, nineteen lenses, and five hundred twenty-four metro views.
+
+Shopify AI agent sales rose three-point-three times year-over-year on Black Friday, with agent-driven purchases scaling in real commerce.
+
+That's Models and Agents for today. If you found this useful, share it with someone who's trying to keep up with all these changes, and subscribe so you don't miss tomorrow's update. The AI world moves fast. We'll help you keep up. See you tomorrow. And if you'd rather watch than listen, find us on YouTube at Nerra Network — link's in the show notes.
+
+Quick tip from the network: try Peptides Weekly next — the week in peptide science, evidence first and never dosing advice. Every Nerra Network show is free at nerranetwork.com. If you follow more than one of our shows, Nerra Daily stitches the whole network into one morning listen — free, with chapters, at nerranetwork.com/nerra-daily.
+
+This episode used AI voice synthesis of my voice — editorial selection and analysis are my own.

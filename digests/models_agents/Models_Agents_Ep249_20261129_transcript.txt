@@ -1,0 +1,139 @@
+An 8.1 million parameter OCR model now runs on any CPU and scores 59.2 on parse bench 2 at 426 milliseconds per page. This is Models & Agents, Episode 249. After that, open weight API pricing, a bare metal operating system for QN3, and how agents get authorization, then things to try and a week in review. LLM Index released OCR and Nano1,
+MarkTechPost reports as an open weights document parser that runs inside LightParse and
+chains seven specialist networks, a 3.9 million parameter OCR stack and a 4.27 million
+parameter layout net. Distilled from the 4 billion parameter OCR1 vision language model,
+it handles one page at a time with no context window, pulls text, reconstructs tables and
+and restores layout on a single core without a GPU.
+It runs on Linux, Mac OS, Windows, and in the browser through WebAssembly.
+The download weighs 60 to 75 megabytes, and it is aimed at a low-cost first pass over
+big document sets.
+Each page goes through six stages, starting when PDFEM looks for a native text layer on
+digital PDFs.
+Pages without usable text go to OCR, a line detector with 0.08 million parameters finds text lines
+on the rendered page at 250 dots per inch by default, and a script router with 0.04 million
+parameters picks the page's majority script, and can flag a page that is upside down.
+Four recognizers then cover Latin at 0.80 million parameters.
+World script at 0.98 million. Right to left at 0.71 million.
+And CJK, Chinese, Japanese, and Korean at 1.27 million.
+Reconize lines are merged with any native PDF text, and layout net, a six-layer transformer
+that also has a convolutional neural network branch on the image.
+Predicts table, row, column, cell, and block relations across 13 layout classes.
+You can take markdown, JSON that includes bounding boxes, or plain text, when a cell spans rows
+or columns, tables come out as markdown or HTML.
+Formatting is the high score, 82.2 on par-spench 2. Hugging face still hosts free open
+weights for local or rented hardware, and Shattered.io found that moonshots KimiK 3.1 Pro requires
+a $1 minimum top-up before the hosted API unlocks and ties rate limits to cumulative top-ups.
+Open AI's GPT OSS 120B, and GPT OSS 20B weights are free under Apache 2.0 while compute
+cost fall on the host, and Meastrawl Deepseek Z.ai and Alibaba list token prices from 15 cents per
+million input tokens up to $6 per million output tokens on Quinn 3.8 max. Six families defined
+the open end of the market in late November 2026. Kimi K 3.1 Pro Deepseek V 4.1 Flash Meastraw
+large 4, GLM 5.3, Quinn 3.8, and GPT OSS. Beside hub downloads, the other two buckets
+are a free chat or app tier that gives a person a text box, but gives a program nothing
+to call, and promotional credit on a paid API, and none of the vendor pages pulled for
+these six families advertises a standing free API quota with a token number attached.
+An enthusiast replaced Linux, according to Tom's hardware, with a 24-kilobite X86-64 assembly
+operating system that boots in 74 milliseconds to run Quinn-3 bare metal.
+The setup is 28,000 times smaller than a standard model system, and runs up to 54% faster
+than llama.cpp on the same hardware, for people who want inference without a full operating system
+in the way.
+Attribution of actions, authorization of tool calls, and refusal of unsafe requests are
+the three mechanisms of medium-paper outlines to close liability gaps when autonomous
+agents execute live workflows.
+Run time policy evaluation must sit outside model weights and judge each proposed action
+by impact, reversibility, input trust, and data quality, because enterprise agents touch
+live APIs, ERP, enterprise resource planning, records, procurement workflows, and inventory
+states instead of static answers and isolation.
+Classify capabilities by blast radius, reversibility, and record sensitivity.
+Keep untrusted payloads such as emails and documents off privileged toolpaths, and send high-risk
+or irreversible state changes to a human while keeping tamper evident decision telemetry.
+Route every tool call through a policy enforcement gateway that checks identity, context, and risk score before it runs,
+and default to denial when those evaluators are down or input trust falls below threshold.
+Tag mail, attachments, and external feeds as untrusted data rather than executable authority.
+Strip or quarantine instruction-like directives before retrieved context reaches tool-calling planners,
+and require policy checks independent of model reasoning before right or financial endpoints fire.
+Demis Hassabis of DeepMind clarified that a prefect AI would monitor and keep other AI
+or superintelligent agents in a swarm safely on track rather than serving the user directly,
+answering discussion about overseeing swarms instead of end user chat.
+Hassabis also endorsed a hall monitor type AI to track an AI or superintelligent swarm
+and keep it inside its bounds.
+Anthropic, in comments carried by the Indian Express,
+said user reports that clawed deliberately sabotage's work
+do not reflect training objectives or model behavior.
+And it answered those circulating claims directly.
+Simon Willison shows that Frontier LLMs from the second half
+of 2026 produce editable SVG posters and diagrams
+through code you can iterate without diffusion model artifacts.
+And he has Gemini 4 Neon build a Cacapole Recovery poster with accurate research details and fully editable text and layout.
+The prompt asks the model to research the Cacapole Recovery Project,
+make an SVG poster that looks really cool, and give it a 1970s graphic design.
+Later passes fix the Cacapole face against image search references,
+move text inside pill shapes, and the finished poster carries verified numbers from Google searches
+plus red remove tree fruit on the branch.
+The file stays editable in Inkscape, Adobe Illustrator or Boxy SVG, which is how code-driven
+images dodge the text consistency, layer control, and editability problems bitmap diffusion
+models still have.
+And Willison notes that Claude can also turn out presentations and website designs through
+Claude design on the same code-driven path.
+9 promotion histories replayed in Python, towards data science details, sit inside a 4 variant
+prompt with an unknown option to check whether an LLM tracks deployment state or simply
+reads the last line.
+The Harness is a state bench-style deployment log for measuring that reliability.
+The UAE Ministry of Education, Education Times reports, approved 12 AI tools including
+chat GPT-5, Gemini, and Canva for classroom use, a list released to guide school adoption.
+In brief, Simon Willison notes that routing vector graphics through an image model to
+add final details is a useful workflow also seen in Blender to video pipelines.
+Switzerland's National Cybersecurity Center, or NCSC, confirmed the first AI-driven cyber
+attacks that breached four of five targets, including critical infrastructure by operating
+at machine speed. Swarms of 1,000 autonomous AI agents run parallel reconnaissance and exploitation
+far faster than human teams, with a push for continuous automated validation in staging environments.
+Agents can cross security boundaries through normal tool use paths when inputs are not isolated
+from privileged execution. Test OCRIA Nano1 inside LightParse on a CPU-only machine against your
+next batch of scanned PDFs, and see whether the per-page time hits your throughput target.
+Compare hosted pricing across KimiK 3.1 Pro, Deepseek V4.1 Flash, and GLM 5.3 on a small
+production workload, and take the lowest effective cost per million tokens.
+Run that state bench style deployment log replay on any LLM you use for stateful tasks, and
+score prior decision tracking against last line reading.
+generating. Generate an editable SVG poster or diagram with Gemini 4 Neon or Claude.
+Then open it in Inkscape and confirm you can change text and layout without regenerating
+the whole image. Open-weight OCR and document models distilled for CPU inference are expected
+as teams chase document backlog workloads. Additional Hall Monitor-style oversight agents from
+multi-agent swarms are likely to show up in research releases following Demis Hassabas'
+comments. Further work on action-centric runtime authorization for agents is anticipated
+as enterprises put live workflows into production. Loop DVR is where we pop the hood on turning
+a pre-trained dense recognition transformer into a looped network that reuses blocks across
+layers instead of shrinking width or depth. Continuous backbone layers are grouped by representation
+similarity. Each shared block is ceded from that group's terminal layer. A lightweight independent
+loop adapter sits at every layer so depth-specific transform survive, and the last backbone block stays
+unshared to hold multi-scale features. After those representations are distilled into the looped
+backbone, the same looping is applied to the query decoder, and on cocoa detection, segmentation,
+and pose the unique parameter count falls by roughly 28%, while sequential depth and the compute
+graph stay put. So floating point operations or flops stay similar and VRAM storage drops.
+Accuracy holds only when sharing groups come from measured interlayered dissimilarity.
+Naive uniform sharing degrades quality and the method is tested on VIT or vision transformer
+backbones and transformer decoders for dense visual recognition. Latency and peak memory were taken
+on an NVIDIA RTX 4090 at batch size one and 640 by 640 under 16-bit floating point,
+or FP16 in PyTorch. Use it when peak memory, not latency, is the bottleneck on VIT-based
+detectors or segmenters, because once the adapters are trained, there is no extra inference
+time cost beyond the original model. The past seven days stacked open AI proteins, a
+Open AI's GPT 6.2 designed new protein shapes
+and sequences that showed binding in wet lab tests
+across five targets.
+Claude Opus 5.5 turned 31 real US government data sets
+into a playable civilization-style map
+with 25 kilometer hexes, 19 lenses, and 524 Metro views.
+Shopify AI agent sales rose 3.3 times year over year
+on Black Friday, with agent-driven purchases scaling
+in real commerce.
+That's models and agents for today.
+If you found this useful, share it with someone who's trying to keep up with all these changes,
+and subscribe so you don't miss tomorrow's update.
+The AI world moves fast, we'll help you keep up.
+See you tomorrow, and if you'd rather watch than listen, find us on YouTube at Narin Network,
+links in the show notes.
+Quick tip from the network.
+Try peptides weekly next.
+The week in peptide science, evidence first, and never dosing advice.
+Every Narin Network show is free at NarinNetwork.com. If you follow more than
+one of our shows, Narin Daily stitches the whole network into one morning listen.
+Free with chapters at NarinNetwork.com, Narin Daily. This episode used AI voice synthesis
+of my voice. Editorial selection and analysis are my own.

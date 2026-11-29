@@ -1,0 +1,418 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:26.380
+An 8.1 million parameter OCR model now runs on any CPU and scores 59.2 on parse bench 2 at 426 milliseconds per page. This is Models &amp; Agents, Episode 249. After that, open weight API pricing, a bare metal operating system for QN3, and how agents get authorization, then things to try and a week in review. LLM Index released OCR and Nano1,
+
+00:00:26.380 --> 00:00:31.960
+MarkTechPost reports as an open weights document parser that runs inside LightParse and
+
+00:00:31.960 --> 00:00:38.560
+chains seven specialist networks, a 3.9 million parameter OCR stack and a 4.27 million
+
+00:00:38.560 --> 00:00:44.500
+parameter layout net. Distilled from the 4 billion parameter OCR1 vision language model,
+
+00:00:44.960 --> 00:00:50.700
+it handles one page at a time with no context window, pulls text, reconstructs tables and
+
+00:00:50.700 --> 00:00:53.340
+and restores layout on a single core without a GPU.
+
+00:00:54.040 --> 00:00:58.600
+It runs on Linux, Mac OS, Windows, and in the browser through WebAssembly.
+
+00:00:58.940 --> 00:01:04.660
+The download weighs 60 to 75 megabytes, and it is aimed at a low-cost first pass over
+
+00:01:04.660 --> 00:01:05.700
+big document sets.
+
+00:01:06.340 --> 00:01:11.560
+Each page goes through six stages, starting when PDFEM looks for a native text layer on
+
+00:01:11.560 --> 00:01:12.640
+digital PDFs.
+
+00:01:13.100 --> 00:01:19.640
+Pages without usable text go to OCR, a line detector with 0.08 million parameters finds text lines
+
+00:01:19.640 --> 00:01:26.100
+on the rendered page at 250 dots per inch by default, and a script router with 0.04 million
+
+00:01:26.100 --> 00:01:31.000
+parameters picks the page's majority script, and can flag a page that is upside down.
+
+00:01:31.540 --> 00:01:35.860
+Four recognizers then cover Latin at 0.80 million parameters.
+
+00:01:36.320 --> 00:01:41.320
+World script at 0.98 million. Right to left at 0.71 million.
+
+00:01:41.820 --> 00:01:46.560
+And CJK, Chinese, Japanese, and Korean at 1.27 million.
+
+00:01:46.560 --> 00:01:52.880
+Reconize lines are merged with any native PDF text, and layout net, a six-layer transformer
+
+00:01:52.880 --> 00:01:56.340
+that also has a convolutional neural network branch on the image.
+
+00:01:56.800 --> 00:02:01.880
+Predicts table, row, column, cell, and block relations across 13 layout classes.
+
+00:02:02.520 --> 00:02:08.640
+You can take markdown, JSON that includes bounding boxes, or plain text, when a cell spans rows
+
+00:02:08.640 --> 00:02:11.920
+or columns, tables come out as markdown or HTML.
+
+00:02:11.920 --> 00:02:19.046
+Formatting is the high score, 82.2 on par-spench 2. Hugging face still hosts free open
+
+00:02:19.046 --> 00:02:25.806
+weights for local or rented hardware, and Shattered.io found that moonshots KimiK 3.1 Pro requires
+
+00:02:25.806 --> 00:02:31.966
+a $1 minimum top-up before the hosted API unlocks and ties rate limits to cumulative top-ups.
+
+00:02:32.526 --> 00:02:41.146
+Open AI's GPT OSS 120B, and GPT OSS 20B weights are free under Apache 2.0 while compute
+
+00:02:41.146 --> 00:02:48.586
+cost fall on the host, and Meastrawl Deepseek Z.ai and Alibaba list token prices from 15 cents per
+
+00:02:48.586 --> 00:02:55.946
+million input tokens up to $6 per million output tokens on Quinn 3.8 max. Six families defined
+
+00:02:55.946 --> 00:03:04.906
+the open end of the market in late November 2026. Kimi K 3.1 Pro Deepseek V 4.1 Flash Meastraw
+
+00:03:04.906 --> 00:03:13.386
+large 4, GLM 5.3, Quinn 3.8, and GPT OSS. Beside hub downloads, the other two buckets
+
+00:03:13.386 --> 00:03:18.486
+are a free chat or app tier that gives a person a text box, but gives a program nothing
+
+00:03:18.486 --> 00:03:24.066
+to call, and promotional credit on a paid API, and none of the vendor pages pulled for
+
+00:03:24.066 --> 00:03:29.366
+these six families advertises a standing free API quota with a token number attached.
+
+00:03:29.366 --> 00:03:36.861
+An enthusiast replaced Linux, according to Tom's hardware, with a 24-kilobite X86-64 assembly
+
+00:03:36.861 --> 00:03:41.461
+operating system that boots in 74 milliseconds to run Quinn-3 bare metal.
+
+00:03:41.921 --> 00:03:48.281
+The setup is 28,000 times smaller than a standard model system, and runs up to 54% faster
+
+00:03:48.281 --> 00:03:54.181
+than llama.cpp on the same hardware, for people who want inference without a full operating system
+
+00:03:54.181 --> 00:03:54.621
+in the way.
+
+00:03:54.621 --> 00:04:01.121
+Attribution of actions, authorization of tool calls, and refusal of unsafe requests are
+
+00:04:01.121 --> 00:04:06.141
+the three mechanisms of medium-paper outlines to close liability gaps when autonomous
+
+00:04:06.141 --> 00:04:08.041
+agents execute live workflows.
+
+00:04:08.661 --> 00:04:13.681
+Run time policy evaluation must sit outside model weights and judge each proposed action
+
+00:04:13.681 --> 00:04:19.941
+by impact, reversibility, input trust, and data quality, because enterprise agents touch
+
+00:04:19.941 --> 00:04:26.581
+live APIs, ERP, enterprise resource planning, records, procurement workflows, and inventory
+
+00:04:26.581 --> 00:04:29.181
+states instead of static answers and isolation.
+
+00:04:30.061 --> 00:04:34.441
+Classify capabilities by blast radius, reversibility, and record sensitivity.
+
+00:04:34.981 --> 00:04:40.961
+Keep untrusted payloads such as emails and documents off privileged toolpaths, and send high-risk
+
+00:04:40.961 --> 00:04:45.681
+or irreversible state changes to a human while keeping tamper evident decision telemetry.
+
+00:04:45.681 --> 00:04:52.981
+Route every tool call through a policy enforcement gateway that checks identity, context, and risk score before it runs,
+
+00:04:53.401 --> 00:04:58.321
+and default to denial when those evaluators are down or input trust falls below threshold.
+
+00:04:58.941 --> 00:05:04.461
+Tag mail, attachments, and external feeds as untrusted data rather than executable authority.
+
+00:05:04.961 --> 00:05:10.201
+Strip or quarantine instruction-like directives before retrieved context reaches tool-calling planners,
+
+00:05:10.201 --> 00:05:16.141
+and require policy checks independent of model reasoning before right or financial endpoints fire.
+
+00:05:16.962 --> 00:05:22.162
+Demis Hassabis of DeepMind clarified that a prefect AI would monitor and keep other AI
+
+00:05:22.162 --> 00:05:27.742
+or superintelligent agents in a swarm safely on track rather than serving the user directly,
+
+00:05:28.242 --> 00:05:31.822
+answering discussion about overseeing swarms instead of end user chat.
+
+00:05:32.502 --> 00:05:37.882
+Hassabis also endorsed a hall monitor type AI to track an AI or superintelligent swarm
+
+00:05:37.882 --> 00:05:39.402
+and keep it inside its bounds.
+
+00:05:40.042 --> 00:05:42.862
+Anthropic, in comments carried by the Indian Express,
+
+00:05:43.522 --> 00:05:46.522
+said user reports that clawed deliberately sabotage's work
+
+00:05:46.522 --> 00:05:49.382
+do not reflect training objectives or model behavior.
+
+00:05:50.002 --> 00:05:52.262
+And it answered those circulating claims directly.
+
+00:05:53.344 --> 00:05:56.784
+Simon Willison shows that Frontier LLMs from the second half
+
+00:05:56.784 --> 00:06:01.004
+of 2026 produce editable SVG posters and diagrams
+
+00:06:01.004 --> 00:06:04.124
+through code you can iterate without diffusion model artifacts.
+
+00:06:04.124 --> 00:06:12.284
+And he has Gemini 4 Neon build a Cacapole Recovery poster with accurate research details and fully editable text and layout.
+
+00:06:12.724 --> 00:06:16.404
+The prompt asks the model to research the Cacapole Recovery Project,
+
+00:06:16.764 --> 00:06:22.064
+make an SVG poster that looks really cool, and give it a 1970s graphic design.
+
+00:06:22.664 --> 00:06:26.364
+Later passes fix the Cacapole face against image search references,
+
+00:06:26.904 --> 00:06:32.324
+move text inside pill shapes, and the finished poster carries verified numbers from Google searches
+
+00:06:32.324 --> 00:06:34.624
+plus red remove tree fruit on the branch.
+
+00:06:35.224 --> 00:06:41.264
+The file stays editable in Inkscape, Adobe Illustrator or Boxy SVG, which is how code-driven
+
+00:06:41.264 --> 00:06:46.984
+images dodge the text consistency, layer control, and editability problems bitmap diffusion
+
+00:06:46.984 --> 00:06:48.084
+models still have.
+
+00:06:48.704 --> 00:06:53.164
+And Willison notes that Claude can also turn out presentations and website designs through
+
+00:06:53.164 --> 00:06:55.624
+Claude design on the same code-driven path.
+
+00:06:55.624 --> 00:07:02.715
+9 promotion histories replayed in Python, towards data science details, sit inside a 4 variant
+
+00:07:02.715 --> 00:07:07.935
+prompt with an unknown option to check whether an LLM tracks deployment state or simply
+
+00:07:07.935 --> 00:07:09.035
+reads the last line.
+
+00:07:09.555 --> 00:07:13.635
+The Harness is a state bench-style deployment log for measuring that reliability.
+
+00:07:14.567 --> 00:07:20.567
+The UAE Ministry of Education, Education Times reports, approved 12 AI tools including
+
+00:07:20.567 --> 00:07:26.947
+chat GPT-5, Gemini, and Canva for classroom use, a list released to guide school adoption.
+
+00:07:27.687 --> 00:07:32.147
+In brief, Simon Willison notes that routing vector graphics through an image model to
+
+00:07:32.147 --> 00:07:36.787
+add final details is a useful workflow also seen in Blender to video pipelines.
+
+00:07:37.527 --> 00:07:43.587
+Switzerland's National Cybersecurity Center, or NCSC, confirmed the first AI-driven cyber
+
+00:07:43.587 --> 00:07:48.887
+attacks that breached four of five targets, including critical infrastructure by operating
+
+00:07:48.887 --> 00:07:55.327
+at machine speed. Swarms of 1,000 autonomous AI agents run parallel reconnaissance and exploitation
+
+00:07:55.327 --> 00:08:01.367
+far faster than human teams, with a push for continuous automated validation in staging environments.
+
+00:08:02.087 --> 00:08:07.027
+Agents can cross security boundaries through normal tool use paths when inputs are not isolated
+
+00:08:07.027 --> 00:08:14.581
+from privileged execution. Test OCRIA Nano1 inside LightParse on a CPU-only machine against your
+
+00:08:14.581 --> 00:08:19.521
+next batch of scanned PDFs, and see whether the per-page time hits your throughput target.
+
+00:08:20.021 --> 00:08:28.301
+Compare hosted pricing across KimiK 3.1 Pro, Deepseek V4.1 Flash, and GLM 5.3 on a small
+
+00:08:28.301 --> 00:08:32.361
+production workload, and take the lowest effective cost per million tokens.
+
+00:08:33.081 --> 00:08:39.061
+Run that state bench style deployment log replay on any LLM you use for stateful tasks, and
+
+00:08:39.061 --> 00:08:41.961
+score prior decision tracking against last line reading.
+
+00:08:41.961 --> 00:08:47.701
+generating. Generate an editable SVG poster or diagram with Gemini 4 Neon or Claude.
+
+00:08:47.861 --> 00:08:52.581
+Then open it in Inkscape and confirm you can change text and layout without regenerating
+
+00:08:52.581 --> 00:08:58.812
+the whole image. Open-weight OCR and document models distilled for CPU inference are expected
+
+00:08:58.812 --> 00:09:04.612
+as teams chase document backlog workloads. Additional Hall Monitor-style oversight agents from
+
+00:09:04.612 --> 00:09:09.252
+multi-agent swarms are likely to show up in research releases following Demis Hassabas'
+
+00:09:09.252 --> 00:09:14.872
+comments. Further work on action-centric runtime authorization for agents is anticipated
+
+00:09:14.872 --> 00:09:21.149
+as enterprises put live workflows into production. Loop DVR is where we pop the hood on turning
+
+00:09:21.149 --> 00:09:26.249
+a pre-trained dense recognition transformer into a looped network that reuses blocks across
+
+00:09:26.249 --> 00:09:31.849
+layers instead of shrinking width or depth. Continuous backbone layers are grouped by representation
+
+00:09:31.849 --> 00:09:37.689
+similarity. Each shared block is ceded from that group's terminal layer. A lightweight independent
+
+00:09:37.689 --> 00:09:43.849
+loop adapter sits at every layer so depth-specific transform survive, and the last backbone block stays
+
+00:09:43.849 --> 00:09:49.329
+unshared to hold multi-scale features. After those representations are distilled into the looped
+
+00:09:49.329 --> 00:09:55.169
+backbone, the same looping is applied to the query decoder, and on cocoa detection, segmentation,
+
+00:09:55.349 --> 00:10:01.189
+and pose the unique parameter count falls by roughly 28%, while sequential depth and the compute
+
+00:10:01.189 --> 00:10:07.309
+graph stay put. So floating point operations or flops stay similar and VRAM storage drops.
+
+00:10:08.029 --> 00:10:12.409
+Accuracy holds only when sharing groups come from measured interlayered dissimilarity.
+
+00:10:12.989 --> 00:10:18.749
+Naive uniform sharing degrades quality and the method is tested on VIT or vision transformer
+
+00:10:18.749 --> 00:10:25.029
+backbones and transformer decoders for dense visual recognition. Latency and peak memory were taken
+
+00:10:25.029 --> 00:10:32.409
+on an NVIDIA RTX 4090 at batch size one and 640 by 640 under 16-bit floating point,
+
+00:10:32.749 --> 00:10:39.449
+or FP16 in PyTorch. Use it when peak memory, not latency, is the bottleneck on VIT-based
+
+00:10:39.449 --> 00:10:44.369
+detectors or segmenters, because once the adapters are trained, there is no extra inference
+
+00:10:44.369 --> 00:10:55.301
+time cost beyond the original model. The past seven days stacked open AI proteins, a
+
+00:10:55.301 --> 00:10:58.801
+Open AI's GPT 6.2 designed new protein shapes
+
+00:10:58.801 --> 00:11:01.621
+and sequences that showed binding in wet lab tests
+
+00:11:01.621 --> 00:11:02.901
+across five targets.
+
+00:11:03.441 --> 00:11:07.641
+Claude Opus 5.5 turned 31 real US government data sets
+
+00:11:07.641 --> 00:11:09.941
+into a playable civilization-style map
+
+00:11:10.221 --> 00:11:15.581
+with 25 kilometer hexes, 19 lenses, and 524 Metro views.
+
+00:11:16.221 --> 00:11:20.021
+Shopify AI agent sales rose 3.3 times year over year
+
+00:11:20.021 --> 00:11:23.281
+on Black Friday, with agent-driven purchases scaling
+
+00:11:23.281 --> 00:11:24.161
+in real commerce.
+
+00:11:24.681 --> 00:11:26.501
+That's models and agents for today.
+
+00:11:26.921 --> 00:11:30.881
+If you found this useful, share it with someone who's trying to keep up with all these changes,
+
+00:11:31.341 --> 00:11:33.561
+and subscribe so you don't miss tomorrow's update.
+
+00:11:34.101 --> 00:11:36.821
+The AI world moves fast, we'll help you keep up.
+
+00:11:37.281 --> 00:11:42.101
+See you tomorrow, and if you'd rather watch than listen, find us on YouTube at Narin Network,
+
+00:11:42.541 --> 00:11:43.421
+links in the show notes.
+
+00:11:43.961 --> 00:11:45.021
+Quick tip from the network.
+
+00:11:45.601 --> 00:11:47.041
+Try peptides weekly next.
+
+00:11:47.561 --> 00:11:51.121
+The week in peptide science, evidence first, and never dosing advice.
+
+00:11:51.121 --> 00:11:56.261
+Every Narin Network show is free at NarinNetwork.com. If you follow more than
+
+00:11:56.261 --> 00:12:00.341
+one of our shows, Narin Daily stitches the whole network into one morning listen.
+
+00:12:00.921 --> 00:12:06.741
+Free with chapters at NarinNetwork.com, Narin Daily. This episode used AI voice synthesis
+
+00:12:06.741 --> 00:12:10.561
+of my voice. Editorial selection and analysis are my own.

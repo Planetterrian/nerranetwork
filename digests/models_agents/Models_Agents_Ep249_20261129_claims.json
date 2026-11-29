@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 9,
+    "claims_anchored": 9,
+    "claims_verified": 8,
+    "shape_errors": [],
+    "dropped_claims": [],
+    "failed_verifications": [
+      {
+        "id": "3",
+        "url": "https://www.marktechpost.com/2026/11/28/lamaindex-ocria-nano-1-cpu-document-parser/",
+        "resolved": true,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": false,
+        "reason": "supporting_quote not found in source",
+        "via": "http"
+      }
+    ],
+    "uncovered_shapes": [],
+    "reviewer_notes": [],
+    "verified_from_fetched": 8,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 0,
+    "repair_recovered": 0,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "A line detector with 0.08M parameters finds text lines on the rendered page at 250 DPI by default. A script router with 0.04M parameters selects the page’s majority script."
+    ],
+    "flagged_count": 1,
+    "verified_count": 8
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "LlamaIndex released OCRia-nano-1, an 8.1M-parameter open-weights OCR model that runs on CPU and scores 59.2 on ParseBench-2 at 426 ms per page.",
+      "episode_span": "LlamaIndex released OCRia-nano-1, an 8.1M-parameter open-weights OCR model that runs inside LiteParse on CPU.",
+      "source_url": "https://www.marktechpost.com/2026/11/28/lamaindex-ocria-nano-1-cpu-document-parser/",
+      "supporting_quote": "Top ParseBench-2 score (59.2) in its 4-system table, at 426 ms per page on 1 core",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "2",
+      "claim": "LoopDVR reduces unique parameters by roughly 28% while keeping the original sequential depth and compute graph.",
+      "episode_span": "On COCO detection, segmentation, and pose tasks the approach cuts unique parameters by roughly 28 % while keeping the original sequential depth and compute graph.",
+      "source_url": "https://arxiv.org/abs/2611.32067",
+      "source_title": "LoopDVR: Looped Transformer for Efficient Dense Visual Recognition",
+      "supporting_quote": "We propose LoopDVR, a framework for converting pretrained Transformer-based dense visual recognition models into parameter-efficient looped networks. Rather than reducing the network width or depth directly, LoopDVR reuses Transformer blocks across layers in both the ViT backbone and Transformer decoder, reducing the number of parameters while retaining the original computational structure.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "3",
+      "claim": "The OCRia-nano-1 pipeline includes a line detector with 0.08M parameters, a script router with 0.04M parameters, and four recognizers totaling 3.76M parameters.",
+      "episode_span": "A line detector with 0.08M parameters finds text lines on the rendered page at 250 DPI by default. A script router with 0.04M parameters selects the page’s majority script.",
+      "source_url": "https://www.marktechpost.com/2026/11/28/lamaindex-ocria-nano-1-cpu-document-parser/",
+      "source_title": "LlamaIndex Releases OCRia-nano-1: 8.1M-Parameter OCR Model for CPUs",
+      "supporting_quote": "Line detector (0.08M): Finds text lines on the rendered page (250 DPI by default). Script router (0.04M): Picks the pages majority script. ... 4 recognizers: Latin (0.80M), world-script (0.98M), right-to-left (0.71M) and CJK (1.27M).",
+      "confidence": "high",
+      "status": "unverified_quote_mismatch",
+      "status_reason": "supporting_quote not found in source"
+    },
+    {
+      "id": "cov1",
+      "claim": "Moonshot’s Kimi K3.1 Pro requires a $1 minimum top-up before the hosted API unlocks and ties rate limits to cumulative top-ups.",
+      "episode_span": "Moonshot’s Kimi K3.1 Pro requires a $1 minimum top-up before the hosted API unlocks and ties rate limits to cumulative top-ups.",
+      "source_url": "https://shattered.io/free-llm-api-open-source-ai-models-weights-0-hosting-from-0-15-2026/",
+      "supporting_quote": "hosted API needs at least a $1 top-up before the model unlocks, and the cumulative amount you add sets your account tier and rate limits",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov2",
+      "claim": "An enthusiast replaced Linux with a 24KB x86-64 assembly OS that boots in 74 ms to run Qwen3 bare-metal.",
+      "episode_span": "An enthusiast replaced Linux with a 24KB x86-64 assembly OS that boots in 74 ms to run Qwen3 bare-metal.",
+      "source_url": "https://www.tomshardware.com/tech-industry/artificial-intelligence/ai-enthusiast-deletes-linux-to-run-qwen3-on-a-24kb-pure-x86-64-assembly-os-28-000-times-smaller-than-model-system-boots-in-74-milliseconds-runs-llms-up-to-54-percent-faster",
+      "supporting_quote": "deletes Linux for a 24KB pure assembly OS that boots in 74 milliseconds — bare-metal Qwen3",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov4",
+      "claim": "Demis Hassabis clarified that a “prefect” AI would monitor and keep other AI or superintelligent agents in a swarm safely on track rather than directly serving the user.",
+      "episode_span": "Demis Hassabis clarified that a “prefect” AI would monitor and keep other AI or superintelligent agents in a swarm safely on track rather than directly serving the user.",
+      "source_url": "https://x.com/demishassabis/status/2126813758601175132",
+      "supporting_quote": "'prefect' AI would help to monitor and keep the other AI/SI agents in a swarm (not the user) safely on track",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov5",
+      "claim": "Hassabis endorsed a “hall monitor”-type AI to track an AI or superintelligent swarm and ensure it stays within bounds.",
+      "episode_span": "Hassabis endorsed a “hall monitor”-type AI to track an AI or superintelligent swarm and ensure it stays within bounds.",
+      "source_url": "https://x.com/demishassabis/status/2126802664591958209",
+      "supporting_quote": "'hall monitor'-type AI would be very useful in the mix to help keep track of an AI/SI swarm and to ensure it stays within bounds",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov8",
+      "claim": "The post provides a Python replay of nine promotion histories and a four-variant prompt with an UNKNOWN option to check whether an LLM tracks deployment state or simply reads the last line.",
+      "episode_span": "The post provides a Python replay of nine promotion histories and a four-variant prompt with an UNKNOWN option to check whether an LLM tracks deployment state or simply reads the last line.",
+      "source_url": "https://towardsdatascience.com/how-to-test-llm-state-tracking-with-a-statebench-style-deployment-log/",
+      "supporting_quote": "Nine promotion histories, a Python replay, and a four-variant prompt with an UNKNOWN option show whether a release assistant tracks state or just reads the last line",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov10",
+      "claim": "Simon Willison notes that routing vector graphics through an image model to add final details is a useful workflow also seen in Blender-to-video pipelines.",
+      "episode_span": "Simon Willison notes that routing vector graphics through an image model to add final details is a useful workflow also seen in Blender-to-video pipelines.",
+      "source_url": "https://x.com/simonw/status/2126853663989887400",
+      "supporting_quote": "Round tripping vector graphics through image model to add details for the final version is a neat trick",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    }
+  ]
+}
