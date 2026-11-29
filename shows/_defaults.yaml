@@ -730,6 +730,12 @@ youtube:
   # opt-back-in: shorts_fill_to_requested: true.
   shorts_fill_to_requested: false
   thumbnail_variants: 2
+  # Nov 29 2026 — the long-form thumbnail redesign, tested on week-one CTR
+  # (engine/thumbnail_v2.py, experiment thumbnail-v2-ab-2026-11-29): half
+  # the episodes, by a hash of show and episode, get the subject-first
+  # design over one picture drawn for the headline ($0.05 on
+  # grok-imagine-image-quality); the rest keep today's thumbnail.
+  thumbnail_design: ab
   # Sunday recaps reuse the week's gallery scenes (both aspects) instead
   # of regenerating imagery for stories already illustrated this week.
   recap_reuse_scenes: true
@@ -767,4 +773,14 @@ youtube:
   # $0.28 never showed a lift: flagship hook Shorts rose 32% from the drop
   # week while shows without the clip rose 43%. Halves the cost while
   # the A/B reads.
+  # Nov 29 2026 — the alternate-day A/B read HIT (median day-3 views 23 vs
+  # 11, docs/reviews/video_review_2026_11_29.md). The clip now runs every
+  # day but one in five, which stays the control (holdout_every supersedes
+  # alternate). The model is the clip's; an image-to-video model animates
+  # the Short's own first scene (experiment hook-short-motion-i2v-2026-11-29).
   hook_short_motion_alternate: true
+  hook_short_motion_holdout_every: 5
+  hook_short_motion_model: grok-imagine-video
+  # The dub hook Shorts (RU/FR) open on the same clip at no model cost
+  # (engine/hook_motion_share.py).
+  hook_short_motion_dubs: true

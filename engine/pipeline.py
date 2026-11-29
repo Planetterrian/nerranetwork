@@ -311,6 +311,13 @@ def record_youtube_outcomes(
             metrics.record("short_durations", list(youtube_urls["short_durations"]))
         if youtube_urls.get("thumbnail_punch_text"):
             metrics.record("thumbnail_punch_text", str(youtube_urls["thumbnail_punch_text"]))
+        # Nov 29 2026: the thumbnail A/B arm and its subject line
+        # (engine/thumbnail_v2.py).
+        if youtube_urls.get("thumbnail_design"):
+            metrics.record("thumbnail_design", str(youtube_urls["thumbnail_design"]))
+        if youtube_urls.get("thumbnail_subject_text"):
+            metrics.record("thumbnail_subject_text",
+                           str(youtube_urls["thumbnail_subject_text"]))
         if youtube_urls.get("yt_comments_posted"):
             metrics.record("yt_comments_posted", int(youtube_urls["yt_comments_posted"]))
         # Oct 18 2026: a comment on a still-private video is QUEUED for the
@@ -415,6 +422,11 @@ def record_youtube_outcomes(
             if youtube_urls.get("hook_short_motion_reason"):
                 metrics.record("hook_short_motion_reason",
                                str(youtube_urls["hook_short_motion_reason"]))
+            # Nov 29 2026: which clip model the arm ran on (1.0 text to
+            # video, or 1.5 animating the Short's own scene).
+            if youtube_urls.get("hook_short_motion_model"):
+                metrics.record("hook_short_motion_model",
+                               str(youtube_urls["hook_short_motion_model"]))
         # Shorts-only scene saving (July 2026): 16:9 scenes are only worth
         # generating when a long-form video is actually produced.
         if "scene_long_form_produced" in youtube_urls:

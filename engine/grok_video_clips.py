@@ -86,6 +86,8 @@ def generate_short_clips(
     aspect: str = "16:9",
     budget_s: Optional[float] = None,
     prompt_override: Optional[str] = None,
+    model: Optional[str] = None,
+    image_path: Optional[Path] = None,
 ) -> ClipSet:
     """Generate up to *count* short clips. Returns an (empty-on-failure) ClipSet.
 
@@ -93,6 +95,10 @@ def generate_short_clips(
     clip instead of the templated B-roll prompt — the hook-Short motion
     retry ships the episode's own scene brief, whose "gentle camera
     motion" the template's "dynamic camera movement" would fight.
+
+    ``model`` / ``image_path`` (Nov 29 2026): an image-to-video model
+    animates *image_path*, centre-cropped to *aspect*. ``None`` for both is
+    the request every earlier call sent.
     """
     count = max(0, min(int(count or 0), 6))
     seconds = max(2, min(int(seconds or 5), 15))
@@ -106,17 +112,35 @@ def generate_short_clips(
 
     try:
         from engine.grok_video import (
-            VIDEO_COST_USD,
+            DEFAULT_VIDEO_MODEL,
+            IMAGE_INPUT_COST_USD,
+            IMAGE_TO_VIDEO_MODELS,
             _check_video_status_once,
             _download_video,
             _extract_video_url,
             _is_terminal_failure,
             _is_terminal_success,
             _request_one_video,
+            image_data_uri,
+            video_cost_per_second,
         )
     except Exception as exc:  # noqa: BLE001
         logger.warning("Grok video clip helpers unavailable: %s", exc)
         return ClipSet()
+
+    model = model or DEFAULT_VIDEO_MODEL
+    image_url = None
+    if image_path is not None and model in IMAGE_TO_VIDEO_MODELS:
+        try:
+            image_url = image_data_uri(Path(image_path), aspect=aspect)
+        except Exception as exc:  # noqa: BLE001 — stills follow upstream
+            logger.warning("clip input image unreadable (%s): %s", image_path, exc)
+            return ClipSet(requested=count, failures=[f"input image: {exc}"])
+    extra = {}
+    if model != DEFAULT_VIDEO_MODEL:
+        extra["model"] = model
+    if image_url:
+        extra["image_url"] = image_url
 
     budget = float(budget_s if budget_s is not None else DEFAULT_CLIPS_BUDGET_S)
     deadline = time.monotonic() + budget
@@ -138,6 +162,7 @@ def generate_short_clips(
                 api_key=api_key,
                 resolution=resolution,
                 aspect_ratio=aspect,
+                **extra,
             )
             pending[rid] = i
         except Exception as exc:  # noqa: BLE001
@@ -177,7 +202,9 @@ def generate_short_clips(
 
     # Preserve submission order so interleaving is deterministic.
     result.paths = [downloaded[i] for i in sorted(downloaded)]
-    per_clip = VIDEO_COST_USD.get(resolution, 0.07) * seconds
+    per_clip = video_cost_per_second(model, resolution) * seconds
+    if image_url:
+        per_clip += IMAGE_INPUT_COST_USD
     result.total_cost_usd = round(per_clip * len(result.paths), 4)
     logger.info(
         "Grok video clips: %d/%d generated (%.2f USD, %d failures)",

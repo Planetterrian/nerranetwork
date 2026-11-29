@@ -1,0 +1,62 @@
+name: Rehearse video builds
+
+# Nov 29 2026 (docs/reviews/video_review_2026_11_29.md): renders the new
+# thumbnail and the image-to-video motion clip on real episodes and commits
+# contact sheets back to the branch that asked. Publishes nothing to YouTube,
+# X or a feed; the clips go to R2 under video/<slug>/rehearsal/ so they can
+# be watched. Costs about $2.30 in model calls a run (three shows).
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'rehearsals/video_2026_11_29/request.txt'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rehearse-video-builds-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  rehearse:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - uses: ./.github/actions/setup-python
+        timeout-minutes: 30
+        with:
+          python-version: '3.14'
+          requirements-file: 'requirements.txt'
+          system-packages: 'ffmpeg'
+          skip-checkout: 'true'
+
+      - name: Rehearse
+        env:
+          GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
+          R2_ENDPOINT_URL: ${{ secrets.R2_ENDPOINT_URL }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          SHOWS=$(grep '^shows:' rehearsals/video_2026_11_29/request.txt | cut -d: -f2)
+          python scripts/rehearse_video_builds.py $SHOWS --out rehearsals/video_2026_11_29/out
+
+      - name: Commit the sheets to the branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add rehearsals/video_2026_11_29/out || true
+          git commit -m "Rehearsal sheets: video builds" || exit 0
+          for i in 1 2 3 4; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep $((i * 5))
+          done
+          exit 1

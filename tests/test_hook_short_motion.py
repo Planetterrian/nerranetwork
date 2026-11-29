@@ -134,6 +134,7 @@ class TestOutcomes:
             "hook_short_motion": "motion_open",
             "hook_short_motion_cost_usd": 0.28,
             "hook_short_motion_reason": "",
+            "hook_short_motion_model": "grok-imagine-video",
         }
 
     def test_an_empty_clip_file_is_a_shortfall(self, tesla, tmp_path, monkeypatch):

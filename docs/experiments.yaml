@@ -8459,3 +8459,89 @@ experiments:
       markTurnStarted. Guards tests/test_turn_timing_2026_11_25.py,
       tests/test_room_holds_2026_10_22.py. ⚠️ AUDIO, the room: deploy only
       after a rehearsal PASS reading and one listen.
+  - id: thumbnail-v2-ab-2026-11-29
+    title: "The long-form thumbnail redesign, over a picture drawn for the headline, tested on week-one CTR"
+    area: youtube
+    shipped: 2026-11-29
+    readout: 2026-12-31
+    status: reading
+    baseline: >
+      api/youtube_reach.json, Nov 26: EN long-form week-one CTR 1.3% pooled,
+      0.91% median per video, across 215 videos (docs/reviews/
+      video_review_2026_11_29.md §2). Today's thumbnail: white DejaVu
+      capitals over the first chapter's scene, an "Ep N — date" footer, no
+      show colour.
+    target: >
+      The v2 arm's pooled week-one CTR at least 1.2x the v1 arm's, at 30 EN
+      long-forms an arm or more.
+    criteria: >
+      HIT when summary.groups.en.long._thumbnail_v2.ctr_week1_pct is at least
+      1.2x _thumbnail_v1's with 30 or more videos in each; MISS when v2 is at
+      or below v1 at that count; else INCONCLUSIVE. Average view percentage at
+      day 7 must not fall more than 10% on the v2 arm (a click that leaves is
+      not a win).
+    readout_plan: >
+      api/youtube_reach.json summary.groups.en.long._thumbnail_v1 and
+      _thumbnail_v2 (fetch_youtube_reach.py splits by the index's thumbnail
+      field); avp_by_age["7"] in api/youtube_early_reach.json by the same
+      arm. The arm is a hash of show and episode (engine/thumbnail_v2.py), so
+      it is independent of the map-cut A/B's odd-episode split.
+    notes: >
+      engine/thumbnail_v2.py, engine/youtube_titles.py SUBJECT line,
+      shows/_defaults.yaml youtube.thumbnail_design: ab. The v2 arm costs one
+      grok-imagine-image-quality picture ($0.05). Guards
+      tests/test_video_build_2026_11_29.py.
+  - id: dub-hook-motion-2026-11-29
+    title: "The RU and FR hook Shorts open on the EN hook Short's motion clip, at no model cost"
+    area: youtube
+    shipped: 2026-11-29
+    readout: 2026-12-31
+    status: reading
+    baseline: >
+      28 days to Nov 28: RU Shorts 55,049 views (60% of the network's YouTube
+      views), FR Shorts 4,245; every dub hook Short opened on library stills.
+      EN hook Shorts with the clip: median day-3 views 23 against 11 without
+      (hook-short-motion-ab-2026-10-18, HIT).
+    target: >
+      Dub hook Shorts with the clip at 1.2x the median day-3 views of the dub
+      hook Shorts on holdout days, on tesla, spacex and fascinating_frontiers.
+    criteria: >
+      HIT at a ratio of 1.2 or more with 10 or more holdout Shorts across RU
+      and FR; MISS at 1.0 or less with that count; else INCONCLUSIVE (one day
+      in five is the holdout, so the control arm fills slowly).
+    readout_plan: >
+      api/youtube_early_reach.json videos whose channel is ru or fr, kind
+      short, window hook_open, by variant motion_open against control_stills,
+      views_by_age["3"]; RU and FR read separately as well as pooled.
+    notes: >
+      engine/hook_motion_share.py, digests/<show>/hook_motion.json,
+      engine/ru_dub.py and engine/lang_dub.py. Guards
+      tests/test_video_build_2026_11_29.py.
+  - id: hook-short-motion-i2v-2026-11-29
+    title: "The hook Short's clip animates the episode's own first scene, with one day in five held out"
+    area: youtube
+    shipped: 2026-11-29
+    readout: 2026-12-31
+    status: reading
+    baseline: >
+      hook-short-motion-ab-2026-10-18 (HIT): a 4 s text-to-video clip on
+      grok-imagine-video, $0.28, median day-3 views 23 vs 11, average view
+      percentage 56 vs 60, day-7 subscribers 0 vs 2.
+    target: >
+      Day-3 views on motion_open at least 2x the holdout's, as before, and
+      average view percentage no lower than the holdout's.
+    criteria: >
+      HIT when the motion_open/control_stills median day-3 view ratio stays at
+      1.8 or more and AVP at day 7 is at or above the control's; MISS when the
+      ratio falls under 1.2; else INCONCLUSIVE. Read by
+      hook_short_motion_model, so a model change is its own arm.
+    readout_plan: >
+      api/youtube_early_reach.json EN hook Shorts on tesla, spacex and
+      fascinating_frontiers by variant; metrics_ep*.json hook_short_motion_model
+      and hook_short_motion_cost_usd for the spend.
+    notes: >
+      engine/hook_short_motion.py (hook_short_motion_model,
+      hook_short_motion_holdout_every: 5), engine/grok_video.py
+      (VIDEO_MODEL_COST_USD, image to video). The model is set on the
+      flagship YAMLs after the rehearsal (scripts/rehearse_video_builds.py).
+      Guards tests/test_video_build_2026_11_29.py.

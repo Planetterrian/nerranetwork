@@ -180,7 +180,8 @@ def _video_meta(stats: Optional[dict]) -> Dict[str, dict]:
             if vid:
                 meta[vid] = {"show": slug, "kind": v.get("kind"),
                              "channel": v.get("channel"),
-                             "published": v.get("published")}
+                             "published": v.get("published"),
+                             "thumbnail": v.get("thumbnail") or ""}
     return meta
 
 
@@ -218,7 +219,12 @@ def summarise(videos: Dict[str, dict], stats: Optional[dict],
                 clicks += c
         ch = m.get("channel") or entry.get("channel") or "en"
         kind = m.get("kind") or "?"
-        for key in ((ch, kind, "_all"), (ch, kind, m["show"])):
+        keys = [(ch, kind, "_all"), (ch, kind, m["show"])]
+        # Nov 29 2026: the thumbnail A/B's arms (engine/thumbnail_v2.py),
+        # read as groups "_thumbnail_v1" / "_thumbnail_v2" at the same age.
+        if m.get("thumbnail"):
+            keys.append((ch, kind, f"_thumbnail_{m['thumbnail']}"))
+        for key in keys:
             g = groups.setdefault(key, [0, 0.0, 0.0])
             g[0] += 1
             g[1] += impr

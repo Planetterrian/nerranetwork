@@ -112,6 +112,77 @@ VIDEO_COST_USD = {
     "720p": 0.07,
 }
 
+#: The model every request used before Nov 29 2026, and still the default:
+#: a call that names no model sends the same payload it always did.
+DEFAULT_VIDEO_MODEL = "grok-imagine-video"
+
+#: Nov 29 2026 (docs.x.ai/developers/pricing, read that day): per-second
+#: output prices by model. 1.5 and 1.5-lite take an input image (image to
+#: video), which is what lets the hook Short's clip animate the episode's
+#: own scene instead of inventing a second picture. Pinned ids, never an
+#: alias (CLAUDE.md: never put a published stage on a floating alias).
+VIDEO_MODEL_COST_USD = {
+    DEFAULT_VIDEO_MODEL: dict(VIDEO_COST_USD),
+    "grok-imagine-video-1.5": {"480p": 0.08, "720p": 0.14, "1080p": 0.25},
+    "grok-imagine-video-1.5-lite": {"480p": 0.02, "720p": 0.03, "1080p": 0.14},
+}
+#: Models that accept ``image`` (image to video).
+IMAGE_TO_VIDEO_MODELS = frozenset({
+    "grok-imagine-video-1.5", "grok-imagine-video-1.5-lite",
+})
+#: One input image, charged once per request.
+IMAGE_INPUT_COST_USD = 0.01
+
+
+def video_cost_per_second(model: str = DEFAULT_VIDEO_MODEL,
+                          resolution: str = "720p") -> float:
+    """Output price per second for *model* at *resolution*.
+
+    An unknown model is priced as the dearest one known at that resolution,
+    so a cost gate never under-reads a model this table has not met.
+    """
+    table = VIDEO_MODEL_COST_USD.get(model or DEFAULT_VIDEO_MODEL)
+    if table and resolution in table:
+        return float(table[resolution])
+    known = [t[resolution] for t in VIDEO_MODEL_COST_USD.values()
+             if resolution in t]
+    return float(max(known)) if known else 0.25
+
+
+def image_data_uri(path: Path, *, aspect: str = "9:16",
+                   long_side: int = 1280, quality: int = 90) -> str:
+    """The picture at *path*, centre-cropped to *aspect*, as a JPEG data URI.
+
+    Image to video keeps the input's framing, so a 16:9 scene sent for a
+    9:16 Short would come back landscape. Crop once here, to the aspect the
+    clip is for. Raises on an unreadable file (callers fall back to stills).
+    """
+    import base64
+    import io
+
+    from PIL import Image
+
+    w_r, h_r = (int(x) for x in aspect.split(":"))
+    with Image.open(path) as im:
+        im = im.convert("RGB")
+        w, h = im.size
+        target = w_r / h_r
+        if w / h > target:
+            nw = int(round(h * target))
+            left = (w - nw) // 2
+            im = im.crop((left, 0, left + nw, h))
+        else:
+            nh = int(round(w / target))
+            top = (h - nh) // 2
+            im = im.crop((0, top, w, top + nh))
+        scale = long_side / max(im.size)
+        if scale < 1:
+            im = im.resize((max(1, int(im.size[0] * scale)),
+                            max(1, int(im.size[1] * scale))), Image.LANCZOS)
+        buf = io.BytesIO()
+        im.save(buf, "JPEG", quality=quality)
+    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+
 # Aspect ratios and their optimal resolutions for YouTube
 ASPECT_RATIOS = {
     "16:9": "720p",  # Full-length episodes
@@ -409,20 +480,28 @@ def _request_one_video(
     resolution: str = "720p",
     aspect_ratio: str = "16:9",
     timeout_s: int = DEFAULT_TIMEOUT_S,
+    model: str = DEFAULT_VIDEO_MODEL,
+    image_url: Optional[str] = None,
 ) -> str:
     """POST a single prompt to /v1/videos/generations and return the request_id.
 
     The API returns immediately with a request_id; the actual video
     generation happens asynchronously. Caller must poll the status
     endpoint to get the final video URL.
+
+    *model* / *image_url* (Nov 29 2026): an image-to-video model animates
+    ``image.url`` (an https URL or a data URI). The defaults send the exact
+    payload every earlier call sent.
     """
     payload = {
-        "model": "grok-imagine-video",
+        "model": model or DEFAULT_VIDEO_MODEL,
         "prompt": prompt,
         "duration": max(1, min(duration_s, 15)),  # Clamp to 1-15 seconds
         "aspect_ratio": aspect_ratio,
         "resolution": resolution,
     }
+    if image_url:
+        payload["image"] = {"url": image_url}
 
     resp = _post_video_request(payload, api_key, timeout_s)
 

@@ -1141,6 +1141,17 @@ class YouTubeConfig:
     # Oct 18 2026: the clip runs on alternate days so the motion arm has a
     # same-show control (engine.hook_short_motion.is_control_day).
     hook_short_motion_alternate: bool = False
+    # Nov 29 2026 (experiment hook-short-motion-i2v-2026-11-29): the clip's
+    # model. An image-to-video model (engine.grok_video.IMAGE_TO_VIDEO_MODELS)
+    # animates the Short's own first scene; the default is the text-to-video
+    # model every earlier clip used.
+    hook_short_motion_model: str = "grok-imagine-video"
+    # Nov 29 2026: one day in N is the control (N > 0 supersedes the
+    # alternate-day split, which read HIT and has done its job). 0 = off.
+    hook_short_motion_holdout_every: int = 0
+    # Nov 29 2026: the dub hook Shorts (RU/FR) open on the EN hook Short's
+    # clip of the same episode (engine/hook_motion_share.py); no model cost.
+    hook_short_motion_dubs: bool = True
 
     # ---- Visual reuse + chapter-aligned scenes (June 2026) ----
     # These gate engine/visual_reuse.py, the composition layer over
@@ -1240,6 +1251,10 @@ class YouTubeConfig:
     # dominant element instead of the full hook sentence. False = legacy
     # hook rendering.
     thumbnail_punch_text: bool = True
+    # Nov 29 2026 (engine/thumbnail_v2.py, experiment thumbnail-v2-ab-2026-11-29):
+    # "v1" today's thumbnail, "v2" the redesign over a picture drawn for the
+    # headline, "ab" half and half by a hash of show and episode.
+    thumbnail_design: str = "v1"
     # When true and vertical scene images exist, build a 1080×1920 Shorts
     # thumbnail instead of reusing the 1280×720 long-form thumb.
     shorts_thumbnail_from_scene: bool = True
