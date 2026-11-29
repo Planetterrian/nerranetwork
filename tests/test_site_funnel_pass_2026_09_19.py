@@ -365,7 +365,10 @@ class TestCostLedgerIsRead:
         row = rollup["cost_rollup"]["network_last_30_days"]
         # Since 10-02 the rollup counts multilingual / motion / review; each
         # sits in the row its label names (voice is "every language").
-        measured = {"tts": row["tts"] + row.get("multilingual", 0),
+        # Since 11-05 Mira's live rooms and their rehearsals (Voice Agent
+        # minutes) are voice spend too, as the ledger counts them.
+        measured = {"tts": row["tts"] + row.get("multilingual", 0)
+                    + row.get("voice_agent", 0) + row.get("rehearsal", 0),
                     "images": row["images"] + row.get("motion", 0),
                     "models": row["grok"] + row["search"] + row.get("review", 0)}
         biggest = max(measured, key=measured.get)
