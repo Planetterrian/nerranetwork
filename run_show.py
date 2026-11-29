@@ -6656,6 +6656,7 @@ def _run_video_stage(
                 tracker,
                 1 if youtube_urls.get("hook_short_motion") == "motion_open" else 0,
                 _motion_cost,
+                model=str(youtube_urls.get("hook_short_motion_model") or ""),
             )
         # The July 28 cost pass shipped record_render_seconds with no
         # caller, so `render.video_seconds` was always 0.0 and the "video
@@ -8413,6 +8414,7 @@ def _publish_youtube(
     yt_title = ""
     yt_title_variants: list = []
     yt_punch_text = ""
+    yt_subject_text = ""
     yt_short_titles: list = []
     _early_shorts_plan: "list[tuple[float, str, str]]" = []
 
@@ -8516,6 +8518,7 @@ def _publish_youtube(
                 else ""
             )
             yt_short_titles = list(_bundle.get("short_titles") or [])
+            yt_subject_text = str(_bundle.get("subject_text") or "")
             if yt_title_variants:
                 yt_title = yt_title_variants[0]
                 result["youtube_title"] = yt_title
@@ -9240,12 +9243,59 @@ def _publish_youtube(
                 "Scene-based thumbnail failed: %s — keeping the cover-based "
                 "thumbnail.", exc,
             )
+    # ---- Thumbnail v2 A/B (Nov 29 2026, engine/thumbnail_v2.py) ----
+    # Half the episodes (a hash of show and episode) get the redesigned
+    # thumbnail over a picture drawn for the headline; the rest keep the
+    # render above. Any failure keeps it and records v1.
+    result["thumbnail_design"] = "v1"
+    try:
+        from engine import thumbnail_v2 as _thumb_v2
+        if (not getattr(args, "test", False)
+                and _thumb_v2.design_for(config, episode_num) == "v2"):
+            _v2_base, _v2_side = None, None
+            _v2_img, _v2_cost = _thumb_v2.generate_headline_image(
+                work_dir, episode_num,
+                title=(yt_title or hook or ""), hook=hook or "",
+                descriptor=str(getattr(
+                    yt, "grok_image_descriptor", "") or ""),
+            )
+            if _v2_cost:
+                # Rolled into the episode's image spend at the end of the
+                # stage (result["grok_image_cost_usd"]).
+                grok_image_cost += _v2_cost
+                grok_images_generated += 1
+            if _v2_img is not None:
+                _v2_base, _v2_side = _v2_img, "left"
+                result["thumbnail_base"] = "headline"
+            elif fresh_long_scenes:
+                _v2_base = Path(fresh_long_scenes[0])
+            else:
+                _v2_base = Path(cover_path)
+            _v2_subject, _v2_payoff = _thumb_v2.thumbnail_lines(
+                yt_subject_text, yt_punch_text or "")
+            if not (_v2_subject or _v2_payoff):
+                raise ValueError("no subject or punch text to draw")
+            _v2_out = _thumb_v2.render(
+                _v2_base, work_dir / f"{base_name}_thumb_v2.jpg",
+                subject=_v2_subject, payoff=_v2_payoff,
+                show_name=config.name,
+                color=_thumb_v2.show_color(config.slug),
+                side=_v2_side,
+            )
+            thumbnail_path = _v2_out
+            result["thumbnail_design"] = "v2"
+            if _v2_subject:
+                result["thumbnail_subject_text"] = _v2_subject
+    except Exception as exc:  # noqa: BLE001 — today's thumbnail ships
+        logger.warning("Thumbnail v2 failed (%s) — shipping v1", exc)
+        result["thumbnail_design"] = "v1"
     # Extra thumbnail composites from OTHER scenes (same hook/autofit) for
     # the operator's Studio "Test & Compare" A/B. Uploaded to the gallery
     # R2 bucket (tiny files; clean no-op when unconfigured) so their URLs
     # survive past the ephemeral work dir.
     _n_thumb_variants = int(getattr(yt, "thumbnail_variants", 2) or 0)
     if (result["thumbnail_base"] == "scene" and _n_thumb_variants > 0
+            and result.get("thumbnail_design") != "v2"
             and len(fresh_long_scenes) > 1):
         try:
             from engine.publisher import generate_thumbnail_variants
@@ -9731,6 +9781,7 @@ def _publish_youtube(
                         # "map_kept"), absent on an episode with no map.
                         variant=str(result.get("long_form_map_arm") or ""),
                         map_cut_s=result.get("long_form_map_cut_s"),
+                        thumbnail=str(result.get("thumbnail_design") or ""),
                         index_path=digests_dir / "youtube_videos.json",
                     )
                 except Exception as _exc:
@@ -10386,6 +10437,12 @@ def _publish_youtube(
                                 _motion_brief = fresh_scene_prompts.get(Path(_mp), "") or ""
                                 if _motion_brief:
                                     break
+                            # Nov 29 2026: an image-to-video model animates
+                            # the Short's own first scene.
+                            _motion_src = next(
+                                (Path(_mp) for _mp in
+                                 (_short_visuals.get("scene_paths") or [])
+                                 if Path(_mp).exists()), None)
                             _hook_motion = _hook_motion_mod.plan_hook_motion(
                                 config,
                                 work_dir=work_dir,
@@ -10394,6 +10451,7 @@ def _publish_youtube(
                                 hook=(this_hook or hook or ""),
                                 pipeline_budget_left_s=_pipeline_budget_remaining(),
                                 episode_date=today,
+                                source_image=_motion_src,
                             )
                         except Exception as exc:  # noqa: BLE001
                             logger.warning("Hook Short motion plan failed: %s", exc)
@@ -10496,6 +10554,42 @@ def _publish_youtube(
                             )
                         result.update(_hook_motion.as_metric())
 
+                    if _hook_motion is not None:
+                        # Nov 29 2026: the dub hook Shorts of this episode
+                        # open on the same clip (engine/hook_motion_share.py)
+                        # and read the same arm. Never blocks the render.
+                        try:
+                            from engine import hook_motion_share as _hm_share
+                            _hm_share.publish(
+                                config, episode_num,
+                                variant=_hook_motion.variant,
+                                clip=_hook_motion_clip,
+                                seconds=float(_hook_motion.seconds or 4),
+                                model=_hook_motion.model,
+                                date=today.isoformat(),
+                                upload=not (getattr(args, "test", False)
+                                            or getattr(args, "rehearse", False)),
+                            )
+                        except Exception as exc:  # noqa: BLE001
+                            logger.warning("Hook motion share failed: %s", exc)
+
+                    _short_scene_list = (
+                        _short_visuals.get("scene_paths")
+                        or (short_scene_paths
+                            if len(short_scene_paths) >= 2 else None)
+                    )
+                    if (_hook_motion_clip is not None
+                            and getattr(_hook_motion, "source_image", None)
+                            and _short_scene_list
+                            and len(_short_scene_list) >= 2
+                            and Path(_short_scene_list[0])
+                            == Path(_hook_motion.source_image)):
+                        # The clip IS the first scene, animated: the still
+                        # it came from closes the stills instead of
+                        # repeating the picture the moment the clip ends.
+                        _short_scene_list = (list(_short_scene_list[1:])
+                                             + [_short_scene_list[0]])
+
                     _short_render_kwargs = dict(
                         fact_cards=_short_fact_cards,
                         punch_text=_short_punch,
@@ -10521,11 +10615,7 @@ def _publish_youtube(
                         start_offset=this_offset,
                         duration=duration,
                         hook=this_hook or None,
-                        scene_paths=(
-                            _short_visuals.get("scene_paths")
-                            or (short_scene_paths
-                                if len(short_scene_paths) >= 2 else None)
-                        ),
+                        scene_paths=_short_scene_list,
                         scene_change_times=_short_visuals.get(
                             "scene_change_times"
                         ),

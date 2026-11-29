@@ -62,13 +62,21 @@ class HookMotion:
     seconds: int = 0
     requested: bool = False
     control: bool = False
+    #: Nov 29 2026: the model that made the clip, and the scene it animated
+    #: (None for a text-to-video clip). A clip made from the Short's first
+    #: scene means that still should not follow it straight away.
+    model: str = ""
+    source_image: Optional[Path] = None
 
     def as_metric(self) -> dict:
-        return {
+        out = {
             "hook_short_motion": self.variant,
             "hook_short_motion_cost_usd": round(float(self.cost_usd), 4),
             "hook_short_motion_reason": self.fallback_reason,
         }
+        if self.model:
+            out["hook_short_motion_model"] = self.model
+        return out
 
 
 def is_enabled(config) -> bool:
@@ -87,20 +95,52 @@ def is_control_day(config, episode_date) -> bool:
     own control and both arms see every weekday over a fortnight.
     """
     yt = getattr(config, "youtube", None)
-    if not bool(getattr(yt, "hook_short_motion_alternate", False)):
-        return False
+    # Nov 29 2026: the alternate-day split read HIT; one day in N stays a
+    # holdout so the arm keeps a same-show control. N > 0 supersedes the
+    # alternate flag.
+    try:
+        every = int(getattr(yt, "hook_short_motion_holdout_every", 0) or 0)
+    except (TypeError, ValueError):
+        every = 0
     if episode_date is None:
         return False
     try:
-        return episode_date.toordinal() % 2 == 1
+        ordinal = episode_date.toordinal()
     except AttributeError:
         return False
+    if every > 1:
+        return ordinal % every == 0
+    if not bool(getattr(yt, "hook_short_motion_alternate", False)):
+        return False
+    return ordinal % 2 == 1
 
 
 def motion_prompt(scene_brief: str, hook: str) -> str:
     """The clip prompt: the hook Short's own scene brief, plus motion."""
     subject = " ".join(str(scene_brief or hook or "").split()).rstrip(".")
     return f"{subject}{_MOTION_SUFFIX}"
+
+
+def animate_prompt(scene_brief: str, hook: str) -> str:
+    """The prompt when the clip animates the scene itself (image to video).
+
+    The picture already carries the subject, so the prompt asks only for
+    motion that suits it, and names the subject so the model moves the
+    right thing. A described shape, never a quotable line.
+    """
+    subject = " ".join(str(scene_brief or hook or "").split()).rstrip(".")
+    lead = f"Bring this picture to life: {subject}. " if subject else (
+        "Bring this picture to life. ")
+    return (lead + "Slow cinematic camera push-in, natural motion in the "
+            "scene, keep the composition and lighting of the picture"
+            + _MOTION_SUFFIX)
+
+
+def clip_model(config) -> str:
+    """The configured clip model (the text-to-video default when unset)."""
+    yt = getattr(config, "youtube", None)
+    model = str(getattr(yt, "hook_short_motion_model", "") or "").strip()
+    return model or "grok-imagine-video"
 
 
 def plan_hook_motion(
@@ -114,6 +154,7 @@ def plan_hook_motion(
     spent_usd: float = 0.0,
     pipeline_budget_left_s: Optional[float] = None,
     episode_date=None,
+    source_image: Optional[Path] = None,
 ) -> HookMotion:
     """Try for ONE opening clip on the hook Short. Never raises.
 
@@ -165,13 +206,24 @@ def plan_hook_motion(
             f"{PIPELINE_BUDGET_FLOOR_S:.0f}s floor"
         )
 
+    model = clip_model(config)
+    result.model = model
+    animate = None
     # Cost gate BEFORE any import of the generator or any request.
     try:
-        from engine.grok_video import VIDEO_COST_USD
-        per_second = float(VIDEO_COST_USD.get("720p", 0.07))
+        from engine.grok_video import (
+            IMAGE_INPUT_COST_USD,
+            IMAGE_TO_VIDEO_MODELS,
+            video_cost_per_second,
+        )
+        per_second = video_cost_per_second(model, "720p")
+        if (model in IMAGE_TO_VIDEO_MODELS and source_image is not None
+                and Path(source_image).exists()):
+            animate = Path(source_image)
+        image_cost = IMAGE_INPUT_COST_USD if animate else 0.0
     except Exception:  # noqa: BLE001
-        per_second = 0.07
-    projected = per_second * seconds
+        per_second, image_cost = 0.07, 0.0
+    projected = per_second * seconds + image_cost
     if float(spent_usd) + projected > max_cost:
         return _stills(
             f"cost ceiling (${float(spent_usd):.2f} spent + ${projected:.2f} "
@@ -196,7 +248,10 @@ def plan_hook_motion(
             resolution="720p",
             aspect="9:16",
             budget_s=clip_budget,
-            prompt_override=motion_prompt(scene_brief, hook),
+            prompt_override=(animate_prompt(scene_brief, hook) if animate
+                             else motion_prompt(scene_brief, hook)),
+            model=model,
+            image_path=animate,
         )
     except Exception as exc:  # noqa: BLE001 — never block a publish
         return _stills(f"clip generation raised: {exc}")
@@ -210,6 +265,7 @@ def plan_hook_motion(
 
     result.clip_path = paths[0]
     result.variant = VARIANT_MOTION_OPEN
+    result.source_image = animate
     logger.info(
         "Hook Short motion: opening on a %ds clip ($%.2f)",
         seconds, result.cost_usd,

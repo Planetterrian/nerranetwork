@@ -1168,6 +1168,9 @@ def fetch(digests_dir: Path, days: int,
             # Hook-first window label (July 31 2026): lets reports compare
             # the hook-opening Short against smart-window Shorts.
             "window": (v.get("window") or ""),
+            # Nov 29 2026: the long-form thumbnail arm (engine/thumbnail_v2.py),
+            # read by fetch_youtube_reach.py's CTR split. Absent before then.
+            "thumbnail": (v.get("thumbnail") or ""),
             "title": v.get("title", ""),
             "hook": v.get("hook", ""),
             "published": v.get("published", ""),

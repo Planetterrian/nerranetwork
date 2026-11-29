@@ -104,6 +104,21 @@ def _referenced_keys() -> Set[str]:
             if url:
                 keys.add(_key_from_url(str(url)))
 
+    # Nov 29 2026: the hook Short's motion clip, shared with the dub hook
+    # Shorts (engine/hook_motion_share.py), lives under
+    # video/<slug>/hook_motion/. A clip its record still names is kept.
+    for record in ROOT.glob("digests/*/hook_motion.json"):
+        try:
+            data = json.loads(record.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001 — a corrupt record must not delete
+            print(f"WARNING: unreadable {record} — treating its shows as fully "
+                  f"referenced", file=sys.stderr)
+            return set()
+        for row in data.get("episodes", []):
+            url = row.get("url")
+            if url:
+                keys.add(_key_from_url(str(url)))
+
     keys.discard("")
     return keys
 

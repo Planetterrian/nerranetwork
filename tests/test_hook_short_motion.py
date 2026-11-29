@@ -110,6 +110,9 @@ class TestOutcomes:
         clip = tmp_path / "hook_motion" / "clip_0.mp4"
         clip.parent.mkdir()
         clip.write_bytes(b"x" * 64)
+        # Today's text-to-video arm (the flagships moved to image-to-video
+        # on Nov 29 2026; tests/test_video_build_2026_11_29.py covers that).
+        tesla.youtube.hook_short_motion_model = "grok-imagine-video"
         seen = {}
 
         def _gen(**k):
@@ -134,6 +137,7 @@ class TestOutcomes:
             "hook_short_motion": "motion_open",
             "hook_short_motion_cost_usd": 0.28,
             "hook_short_motion_reason": "",
+            "hook_short_motion_model": "grok-imagine-video",
         }
 
     def test_an_empty_clip_file_is_a_shortfall(self, tesla, tmp_path, monkeypatch):
@@ -312,7 +316,11 @@ class TestWiring:
             data = yaml.safe_load((ROOT / "shows" / f"{slug}.yaml").read_text(encoding="utf-8"))
             assert "hook_short_motion" not in (data.get("youtube") or {}), slug
 
-    def test_dub_paths_are_untouched(self):
+    def test_dub_paths_take_the_clip_only_through_the_share(self):
+        # Nov 29 2026: the dub hook Short reuses the EN clip, and only via
+        # engine.hook_motion_share (never a model call of its own).
         for mod in ("ru_dub", "lang_dub"):
             src = (ROOT / "engine" / f"{mod}.py").read_text(encoding="utf-8")
-            assert "hook_short_motion" not in src
+            assert "dub_short_kwargs" in src
+            assert "plan_hook_motion" not in src
+            assert "generate_short_clips" not in src

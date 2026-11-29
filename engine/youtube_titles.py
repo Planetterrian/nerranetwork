@@ -177,6 +177,8 @@ _BUNDLE_PROMPT_PATH = (
 )
 # Punch text renders HUGE on the thumbnail — keep it short and honest.
 PUNCH_TEXT_MAX_CHARS = 26
+#: Nov 29 2026: the thumbnail's subject line (engine/thumbnail_v2.py).
+SUBJECT_TEXT_MAX_CHARS = 18
 SHORT_TITLE_MAX_CHARS = 70
 
 
@@ -194,6 +196,17 @@ def _clean_punch(text: str) -> str:
     banned = {"BREAKING", "SHOCKING", "NEWS", "UNBELIEVABLE"}
     if set(words) & banned and len(words) <= 2:
         return ""
+    return t
+
+
+def _clean_subject(text: str) -> str:
+    """Normalize the thumbnail subject line; '' when unusable."""
+    t = _clean_title(text).upper().strip().rstrip(".!,;:")
+    words = t.split()
+    if not (1 <= len(words) <= 3) or len(t) > SUBJECT_TEXT_MAX_CHARS:
+        return ""
+    if not re.search(r"[A-ZА-ЯЁ]", t):
+        return ""  # a bare number is never a subject
     return t
 
 
@@ -228,7 +241,8 @@ def generate_title_bundle(
     (hook-based long title, legacy hook thumbnail, opening-text Short
     titles). Never raises, never blocks an upload.
     """
-    empty = {"titles": [], "punch_text": "", "short_titles": []}
+    empty = {"titles": [], "punch_text": "", "short_titles": [],
+             "subject_text": ""}
     windows = [w.strip() for w in (short_window_texts or []) if w and w.strip()]
     try:
         from engine.generator import _call_grok, load_prompt
@@ -264,11 +278,12 @@ def generate_title_bundle(
 
     titles: List[str] = []
     punch = ""
+    subject = ""
     short_titles: dict = {}
     seen: set = set()
     for raw in (text or "").splitlines():
         line = raw.strip()
-        m = re.match(r"^(TITLE|PUNCH|SHORT(\d+))\s*:\s*(.+)$", line,
+        m = re.match(r"^(TITLE|PUNCH|SUBJECT|SHORT(\d+))\s*:\s*(.+)$", line,
                      flags=re.IGNORECASE)
         if not m:
             continue
@@ -285,6 +300,9 @@ def generate_title_bundle(
                 titles.append(cleaned)
         elif label == "PUNCH" and not punch:
             punch = _clean_punch(value)
+        elif label == "SUBJECT":
+            if not subject:
+                subject = _clean_subject(value)
         else:  # SHORTn
             idx = int(m.group(2)) - 1
             cleaned = _clean_title(value)
@@ -295,6 +313,7 @@ def generate_title_bundle(
     return {
         "titles": titles,
         "punch_text": punch,
+        "subject_text": subject,
         "short_titles": [short_titles.get(i, "") for i in
                          range(len(windows))],
     }

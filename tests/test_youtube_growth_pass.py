@@ -71,7 +71,8 @@ class TestTitleBundle:
         out = generate_title_bundle(
             hook="h", digest_text="d", show_name="S", episode_num=1,
         )
-        assert out == {"titles": [], "punch_text": "", "short_titles": []}
+        assert out == {"titles": [], "punch_text": "", "short_titles": [],
+                       "subject_text": ""}
 
     def test_punch_cleaning_rejects_junk(self):
         from engine.youtube_titles import _clean_punch

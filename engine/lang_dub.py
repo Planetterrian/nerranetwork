@@ -774,6 +774,12 @@ def publish_lang_dub(
                                 "lang_dub[%s]: captions failed for short "
                                 "%d (%s)", lang.code, short_idx + 1, exc)
 
+                    # Nov 29 2026: the hook Short opens on the EN hook
+                    # Short's clip of this episode (no model cost) and
+                    # records the same arm (engine/hook_motion_share.py).
+                    from engine.hook_motion_share import dub_short_kwargs
+                    _motion_kwargs, _motion_variant = dub_short_kwargs(
+                        config, episode_num, short_idx, window_label, tmp)
                     build_short_video(
                         _src_audio, cover, short_mp4,
                         start_offset=start_offset,
@@ -786,7 +792,10 @@ def publish_lang_dub(
                         end_card=True,
                         end_card_main_text=lang.end_card_main,
                         end_card_sub_text=lang.end_card_sub,
-                        end_card_image_path=end_card_png)
+                        end_card_image_path=end_card_png,
+                        **_motion_kwargs)
+                    if _motion_variant:
+                        result["hook_short_motion"] = _motion_variant
 
                     _publish_at = (
                         _stagger_times[short_idx - 1]
@@ -846,6 +855,7 @@ def publish_lang_dub(
                         watch_url=sup.watch_url,
                         channel=lang.channel, window=window_label,
                         map_cut_s=_map_cut_s,
+                        variant=_motion_variant,
                         index_path=idx_path)
                     # Shorts never join the podcast playlist (YouTube
                     # Music ingests it as the show's podcast) — same fix

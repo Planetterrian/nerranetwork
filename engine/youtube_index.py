@@ -105,6 +105,7 @@ def record_video(
     preview_url: str = "",
     map_cut_s: Optional[float] = None,
     render_duration_s: Optional[float] = None,
+    thumbnail: str = "",
     index_path: Optional[Path] = None,
 ) -> bool:
     """Append (or update) one published-video record. Best-effort.
@@ -142,6 +143,11 @@ def record_video(
         # hook Short's performance against smart windows.
         if window:
             row["window"] = window
+        # Nov 29 2026: the long-form thumbnail design ("v1" | "v2",
+        # engine/thumbnail_v2.py) so week-one CTR can be split by arm.
+        # Only written when set.
+        if thumbnail:
+            row["thumbnail"] = thumbnail
         # Oct 18 2026: the exact UTC time a SCHEDULED video goes public
         # (``published`` is the date only). The homepage linked four
         # still-private long-forms for 5-12 hours; a reader skips a row whose
