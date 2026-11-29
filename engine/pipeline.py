@@ -211,6 +211,13 @@ def record_youtube_outcomes(
         if youtube_urls.get("youtube_title_variants"):
             metrics.record("youtube_title_variants", list(youtube_urls["youtube_title_variants"]))
 
+        # Nov 29 2026: title candidates dropped for a share move the quote
+        # contradicts (engine/price_moves.py). Consumer: the register entry
+        # hook-price-move-2026-11-29.
+        if youtube_urls.get("youtube_title_price_move_dropped"):
+            metrics.record("youtube_title_price_move_dropped",
+                           int(youtube_urls["youtube_title_price_move_dropped"]))
+
         # Rich YouTube feature metrics (May 2026 improvements observability)
         metrics.record("pexels_photos_filtered", int(youtube_urls.get("pexels_photos_filtered", 0) or 0))
         metrics.record("grok_image_cost_usd", float(youtube_urls.get("grok_image_cost_usd", 0.0) or 0.0))

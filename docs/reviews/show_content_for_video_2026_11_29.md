@@ -252,3 +252,35 @@ Guard: `tests/test_map_found_more_often_2026_11_29.py`. Register:
 4. **Proposal D** (natural length on SpaceX, Tesla and the narrative shows,
    Also Today capped).
 5. **Proposal F** (one lead per story per channel per two days).
+
+## 10. Built (Nov 29, operator: "Do all recommendations please")
+
+All six proposals shipped together in one draft PR, each with a register
+entry in `docs/experiments.yaml` and guards in
+`tests/test_open_names_its_story_2026_11_29.py`.
+
+- **A + B** (`open-names-its-story-2026-11-29`): `_shared/hook_shape.txt`
+  puts the named subject first, keeps every word the source attached to a
+  number, and sends the hook to the lead's primary source (the
+  `[preferred primary source]` tag no prompt had ever explained).
+  `engine/intros.py` now chooses the day's biggest nameable story and the
+  surprising detail within it; a smaller surprise never takes the lead.
+  The title bundle makes every TITLE about the lead story.
+- **C** (`hook-price-move-2026-11-29`): `engine/price_moves.py` reads a
+  one-day share move from a hook or title and checks it against the fresh
+  quote files. 1 of 3,124 committed hooks states such a move (MIT Ep243).
+  The hook lint runs in measure form for a week on MAG 7, AI Chips, MIT,
+  Tesla and SpaceX; a contradicted title candidate is dropped now.
+- **D** (`natural-length-2026-11-29`): expansion floors at the 25th
+  percentile of the last 14 first drafts (SpaceX 640, Tesla 1,000, FPD 700,
+  UC 770; skip floors unchanged). Also Today stops at five. FourWeekMBA,
+  finance.biggo.com, cwibc.co.id and tradersunion.com never reach a prompt.
+- **E** (`mit-disclaimer-2026-11-29`): one reminder sentence after the
+  identity line; the full disclaimer opens the Practice Investment; the
+  three TFSA specimens are gone.
+- **F** (`sibling-lead-2026-11-29`): `hook_led_sibling` regenerates a hook
+  that re-leads a story another EN-channel show led with in the last two
+  days. The story is still told. Replay: 4 of 355 hooks.
+
+Not done: CLAUDE.md is 28 bytes under its cap, so no line was added there;
+the rules live in the register and the guards.

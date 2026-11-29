@@ -144,7 +144,10 @@ class TestLengthFollowsTheBrief:
         llm = _show(slug)["llm"]
         assert llm["min_podcast_words"] == target
         assert llm["min_podcast_publish_words"] == floor
-        assert llm["min_digest_words"] == 900
+        # Nov 29 2026 (natural-length-2026-11-29): 900 still fired on 13 of
+        # 14 first drafts; the tripwire is now the 25th percentile.
+        assert llm["min_digest_words"] == {"first_principles": 700,
+                                           "unintended_consequences": 770}[slug]
         assert not llm.get("podcast_expand_below_target", False)
 
     @pytest.mark.parametrize("name", [

@@ -706,11 +706,15 @@ class TestColdOpenIsCompelling:
         assert "NOT written like one" in spec
         assert "announcer cadence" in spec
 
-    def test_asks_for_the_least_expected_fact(self):
+    def test_asks_for_the_least_expected_fact_of_the_biggest_story(self):
+        # Nov 29 2026: the surprise is chosen WITHIN the day's biggest
+        # nameable story; a smaller surprising item no longer takes the lead
+        # (tests/test_open_names_its_story_2026_11_29.py).
         from engine.intros import build_cold_open_spec
         spec = build_cold_open_spec("tesla")
         assert "least expect" in spec
-        assert "even when it is not the biggest story" in spec
+        assert "biggest story" in spec
+        assert "even when it is not the biggest story" not in spec
 
     def test_requires_stakes_in_the_same_breath(self):
         from engine.intros import build_cold_open_spec

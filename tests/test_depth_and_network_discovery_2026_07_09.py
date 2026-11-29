@@ -23,9 +23,11 @@ _DAY = dt.date(2026, 7, 9)
 # ---------------------------------------------------------------------------
 
 _DEPTH_PILOTS = {
-    "tesla": 1600,
+    # Nov 29 2026: tesla and spacex floors became thin-day tripwires
+    # (tests/test_open_names_its_story_2026_11_29.py, natural-length).
+    "tesla": 1000,
     "fascinating_frontiers": 1400,
-    "spacex": 1200,
+    "spacex": 640,
     "models_agents": 1300,
 }
 

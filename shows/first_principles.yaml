@@ -112,7 +112,11 @@ llm:
   # sources (about 1,000-1,300 words), so this is a thin-brief tripwire. At
   # 1,200 the retry fired on every episode (first drafts ran 650-990 words)
   # and the padding it added is what the audit heard as Repetitive.
-  min_digest_words: 900
+  # Nov 29 2026 (content review for video, natural-length-2026-11-29): the
+  # floor is a thin-day tripwire at about the 25th percentile of the last 14
+  # first drafts (629-933 words, median 770), so it fires on about 3 of 14 days instead of
+  # 13 of 14. The skip floor is unchanged. ⚠️ AUDIO: most days ship shorter.
+  min_digest_words: 700
   digest_expand_below_target: true
   podcast_chain: true
 tts: {}

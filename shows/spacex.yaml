@@ -21,6 +21,14 @@ frame_memory: true
 # Sep 24 2026: a digest whose story items carry no Source: lines regenerates once
 # (PT Ep193 / FF Ep192-195 / Tesla Ep614 shipped source-less items unnoticed).
 digest_lints:
+# Nov 29 2026 (content review for video): a story another show on this
+# YouTube channel led with in the last two days may be told, never led
+# (engine/digest_lint.py hook_led_sibling; replay 4 of 355 hooks).
+- hook_led_sibling
+# Nov 29 2026 (content review for video): a one-day share move the hook
+# states is checked against the fresh quote files (engine/price_moves.py);
+# the measure form records hook_price_move_mismatch and never fires.
+- hook_price_move_measure
 - items_without_source
 # Nov 3 2026 (digest-lints pass): the deep dive is a second STORY, never a
 # second pass. deep_dive_distinct_measure records how much of a body item's
@@ -366,7 +374,11 @@ llm:
   # July 2026 depth pass: Engineering Deep Dive was under-delivering vs
   # its own 3×(4–6 sentence) spec; digest expand lengthens that licensed
   # section first, then deepens Top News from source facts only.
-  min_digest_words: 1200
+  # Nov 29 2026 (content review for video, natural-length-2026-11-29): the
+  # floor is a thin-day tripwire at about the 25th percentile of the last 14
+  # first drafts (616-1,021 words, median 686), so it fires on about 3 of 14 days instead of
+  # 14 of 14. The skip floor is unchanged. ⚠️ AUDIO: most days ship shorter.
+  min_digest_words: 640
   digest_expand_below_target: true
   podcast_chain: true
 

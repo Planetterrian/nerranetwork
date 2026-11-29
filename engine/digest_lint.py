@@ -1400,6 +1400,84 @@ def lint_hook_repeats_past_lead(digest: str, context: Optional[dict] = None) -> 
     )
 
 
+# --- hook_led_sibling (Nov 29 2026) ------------------------------------------
+# One story, three thumbnails: the FCC's satellite licence led SpaceX and
+# Fascinating Frontiers on Nov 26, Google's Mac agent led MAG 7 and
+# Beginners on Nov 20, Starshield's speed limits led SpaceX and Omni View on
+# Nov 12 — the same story heading two videos on one YouTube channel inside
+# two days. A sibling having told a story is never a reason to skip it
+# (Omni View review, Nov 13): the story is still told, it just never LEADS a
+# second show on the same channel. Replayed on 355 English hooks Nov 1-29:
+# fires on those 3 and the Nvidia petition pair (MIT, MAG 7), never on two
+# different stories about the same company.
+
+SIBLING_HOOK_DAYS = 2
+
+
+def sibling_hooks(root, slug: str, channel: str, today, *,
+                  days: int = SIBLING_HOOK_DAYS) -> List[Tuple[str, str]]:
+    """``[("YYYY-MM-DD <slug>", hook), ...]``: the committed hooks, from the
+    last *days* days up to *today*, of every OTHER show whose YouTube
+    channel is *channel*. Never raises."""
+    import datetime as _dt
+    from pathlib import Path
+
+    import yaml
+
+    out: List[Tuple[str, str]] = []
+    try:
+        root = Path(root)
+        earliest = today - _dt.timedelta(days=days)
+        for yml in sorted((root / "shows").glob("*.yaml")):
+            other = yml.stem
+            if other.startswith("_") or other == slug:
+                continue
+            data = yaml.safe_load(yml.read_text(encoding="utf-8")) or {}
+            yt = data.get("youtube") or {}
+            if not isinstance(yt, dict) or not yt.get("enabled"):
+                continue
+            if str(yt.get("channel") or "en") != str(channel or "en"):
+                continue
+            out_dir = (data.get("episode") or {}).get("output_dir")
+            if not out_dir:
+                continue
+            for path in (root / out_dir).glob("*_Ep*_*.md"):
+                m = re.search(r"_Ep\d{3,4}_(\d{4})(\d{2})(\d{2})\.md$", path.name)
+                if not m:
+                    continue
+                d = _dt.date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+                if not (earliest <= d <= today):
+                    continue
+                hook = hook_line(path.read_text(encoding="utf-8"))
+                if hook:
+                    out.append((f"{d.isoformat()} {other}", hook))
+    except Exception:  # noqa: BLE001 — a lint input can never cost an episode
+        return []
+    return out
+
+
+def lint_hook_led_sibling(digest: str, context: Optional[dict] = None) -> Optional[LintFinding]:
+    sib = list((context or {}).get("sibling_hooks") or [])
+    hook = hook_line(digest)
+    if not sib or not hook:
+        return None
+    m = hook_repeat_match(hook, sib, (context or {}).get("beat_terms") or ())
+    metrics = {"hook_led_sibling": 0 if m is None else 1}
+    if m is None:
+        return LintFinding("hook_led_sibling", "", metrics)
+    when, old = m
+    date, _sp, other = when.partition(" ")
+    return LintFinding(
+        "hook_led_sibling",
+        f"the **HOOK:** leads with the story another show on this YouTube "
+        f"channel led with on {date} (“{clip_words(old, 60)}”) — keep that "
+        f"story in the episode if it belongs, never drop it, but lead with "
+        f"the day's next biggest story this show's listener would recognise "
+        f"by name",
+        metrics,
+    )
+
+
 # --- stop_told_as_retirement ------------------------------------------------
 
 #: The item says the competitor is out.
@@ -1965,6 +2043,54 @@ def lint_top_news_on_beat(digest: str) -> Optional[LintFinding]:
     return LintFinding("top_news_on_beat", note, metrics)
 
 
+# --- hook_price_move (Nov 29 2026) -------------------------------------------
+# Modern Investing Ep243 opened and titled its video on Nvidia's "34 percent
+# Monday gain" while the stock had moved a few percent (the claims gate
+# verified the chatter post that said it). ``engine.price_moves`` checks a
+# one-day share move the hook states against the quote files the network
+# already writes; a ticker without a fresh quote is unchecked. Replayed on
+# 3,124 committed hooks: one stated move found, the Ep243 one.
+# ``hook_price_move_measure`` records only (a week of readings first);
+# ``hook_price_move`` rides the structural regeneration.
+
+
+def hook_price_move_findings(digest: str, context: Optional[dict]) -> Tuple[int, List[dict]]:
+    from engine.price_moves import checked_count, mismatches
+
+    quotes = dict((context or {}).get("quotes") or {})
+    hook = hook_line(digest)
+    if not hook or not quotes:
+        return 0, []
+    return checked_count(hook, quotes), mismatches(hook, quotes)
+
+
+def _hook_price_move(digest: str, context: Optional[dict], *, fire: bool,
+                     name: str) -> Optional[LintFinding]:
+    checked, bad = hook_price_move_findings(digest, context)
+    if not checked:
+        return None
+    metrics = {"hook_price_move_checked": checked, "hook_price_move_mismatch": len(bad)}
+    if not bad or not fire:
+        return LintFinding(name, "", metrics)
+    b = bad[0]
+    return LintFinding(
+        name,
+        f"the hook states a one-day move for {b['ticker']} that its quote does "
+        f"not support (the quote moved {b['quote_pct']:+.1f} percent) — open on "
+        f"a figure the day's quote or the company's own release carries, or on "
+        f"another fact of the lead story",
+        metrics,
+    )
+
+
+def lint_hook_price_move(digest: str, context: Optional[dict] = None) -> Optional[LintFinding]:
+    return _hook_price_move(digest, context, fire=True, name="hook_price_move")
+
+
+def lint_hook_price_move_measure(digest: str, context: Optional[dict] = None) -> Optional[LintFinding]:
+    return _hook_price_move(digest, context, fire=False, name="hook_price_move_measure")
+
+
 #: Lints that read the run's article list (``context``) as well as the digest.
 # --- pick_stop_loss (Oct 24 2026) --------------------------------------------
 # Modern Investing's published method says every pick states a stop-loss and
@@ -2008,7 +2134,9 @@ def lint_pick_stop_loss(digest: str) -> Optional[LintFinding]:
 CONTEXT_LINTS = frozenset({"board_venue_mix", "deep_dive_fetched_source", "hook_figure_sourced",
                            "hook_repeats_past_lead", "stop_told_as_retirement",
                            "preview_told_as_result", "item_figures_sourced",
-                           "explainer_distinct", "item_names_sourced_measure"})
+                           "explainer_distinct", "item_names_sourced_measure",
+                           "hook_price_move", "hook_price_move_measure",
+                           "hook_led_sibling"})
 
 LINTS: Dict[str, Callable[..., Optional[LintFinding]]] = {
     "wyntk_hook_match": lint_wyntk_hook_match,
@@ -2036,6 +2164,9 @@ LINTS: Dict[str, Callable[..., Optional[LintFinding]]] = {
     "item_names_sourced_measure": lint_item_names_sourced_measure,
     "explainer_distinct": lint_explainer_distinct,
     "top_news_on_beat": lint_top_news_on_beat,
+    "hook_price_move": lint_hook_price_move,
+    "hook_price_move_measure": lint_hook_price_move_measure,
+    "hook_led_sibling": lint_hook_led_sibling,
 }
 
 

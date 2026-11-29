@@ -52,14 +52,16 @@ def _prompt(name: str) -> str:
 
 
 class TestTheSharedRun:
-    def test_the_section_is_uncapped_and_omitted_under_two(self):
+    def test_the_section_is_capped_at_five_and_omitted_under_two(self):
         text = _prompt("_shared/also_today.txt")
         assert text.startswith("### Also Today\n")
         assert "Every remaining story" in text
         assert "one sentence each" in text
         assert "omitted, header included, when fewer than two qualify" in text
         assert "Source: [EXACT URL]" in text
-        # No cap, no quotable specimen sentence (de-seed by shape).
+        # Nov 29 2026 (natural-length-2026-11-29): capped at five, in words;
+        # no quotable specimen sentence (de-seed by shape).
+        assert "never more than five" in text
         assert not re.search(r"\b(?:at most|up to|no more than) \d+", text, re.I)
         assert '"' not in text.replace('"huh', "")
 
