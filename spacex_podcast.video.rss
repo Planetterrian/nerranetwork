@@ -9,7 +9,7 @@
     <docs>http://www.rssboard.org/rss-specification</docs>
     <generator>python-feedgen</generator>
     <language>en-us</language>
-    <lastBuildDate>Sat, 28 Nov 2026 11:25:01 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 29 Nov 2026 11:18:57 +0000</lastBuildDate>
     <itunes:author>Patrick</itunes:author>
     <itunes:category text="Technology" />
     <itunes:category text="Science">
@@ -23,6 +23,98 @@
     </itunes:owner>
     <itunes:summary>Every SpaceX story of the day with its source, and a public record of every claim we checked. SpaceX as a public company (Nasdaq: SPCX): Starship, Falcon, Starlink, Dragon and Starshield, the SPCX market picture, xAI and Cursor, one honest counterpoint and a daily engineering deep dive. Corrections and the claim record at nerranetwork.com/claims. Not financial advice.</itunes:summary>
     <itunes:type>episodic</itunes:type>
+    <item>
+      <title>Ep 177: Orbital Compute Cleared, Starship Reuse Next</title>
+      <description>SpaceX Daily
+&lt;b&gt;SpaceX engineers have cleared the core technical barriers to orbital compute, leaving Starship reuse as the remaining milestone.&lt;/b&gt;
+
+Top News
+
+&lt;b&gt;Musk backs Gavin Baker on orbital compute progress&lt;/b&gt;
+ Elon Musk stated that SpaceX engineers have solved the main problems of orbital compute. The remaining barrier is Starship reuse. Reports indicate that Musk endorsed comments from investor Gavin Baker, who noted that the company has addressed the primary engineering hurdles for placing data centers in orbit. This assessment comes after earlier discussions on the technical feasibility of maintaining compute hardware in the space environment. The focus now shifts to achieving rapid and reliable reuse of the Starship vehicle to bring launch costs down sufficiently for large-scale deployment. Source: &lt;a href="https://www.tikr.com/blog/musk-backs-gavin-baker-spacex-engineers-have-solved-those-problems-of-orbital-compute-starship-reuse-is-whats-left?ref=yahoofinance&amp;tlnk=yf-261129-28x9xwgh"&gt;tikr.com&lt;/a&gt;
+
+&lt;b&gt;Falcon 9 targets classified USSF-380 mission from Vandenberg&lt;/b&gt;
+ A Falcon 9 will attempt the USSF-380 launch from SLC-4E at Vandenberg Space Force Base during a four-hour window opening at 6:26 pm PT. The booster on this flight is on its 27th mission after previous flights that included USSF-62, OneWeb Launch 20, NROL-145, Transporter-18, and 22 Starlink missions. A backup window exists the following day at 7:57 pm PT. The payload supports the Space Force Space Data Network backbone, described as a constellation that will provide secure, high-speed data transport globally for the Joint Force. SpaceX noted that residents of Santa Barbara, San Luis Obispo, and Ventura counties may hear one or more sonic booms depending on weather and other conditions. The webcast is scheduled to begin about ten minutes before liftoff. Source: &lt;a href="https://starlust.org/u-s-space-forces-secretive-payload-is-launching-on-spacexs-falcon-9-today-livestream-details-here/"&gt;starlust.org&lt;/a&gt;
+
+&lt;b&gt;Report details unauthorized Starlink use by Iran&lt;/b&gt;
+ A Washington Post report states Iranian forces used Starlink terminals for command-and-control and one-way drone operations against US bases in early March. Elon Musk was informed during the first week of the conflict and became angry at both the Iranian misuse and US military use of a lower-cost Starshield plan for drone flights. SpaceX later tightened terminal activation rules and dismissed at least two executives. The service remains unlicensed in Iran, though terminals have reportedly entered the country through unofficial channels. A classified update on the war provided to US Defence Secretary Pete Hegseth this summer described Iran's use of the technology for communication and to oversee one-way attack drone operations. Pentagon spokeswoman Kingsley Wilson told the Post that the department is not aware of the existence of a Central Command report to the war secretary's office pertaining to this subject. SpaceX and the US Department of Defense did not immediately respond to requests for comment. Source: &lt;a href="https://newsukraine.rbc.ua/news/iran-used-musk-s-starlink-to-attack-us-military-1795944810.html"&gt;newsukraine.rbc.ua&lt;/a&gt; Source: &lt;a href="https://www.newindianexpress.com/world/2026/Nov/29/iran-used-elon-musks-starlink-to-support-attacks-on-us-forces-report"&gt;newindianexpress.com&lt;/a&gt;
+
+&lt;b&gt;Elon Musk advises treating Grok like a top employee&lt;/b&gt;
+ Musk posted that users should assign Grok their hardest tasks as though hiring an exceptional employee. The guidance frames the model as capable of handling complex work when given clear direction and high expectations. Source: &lt;a href="https://x.com/elonmusk/status/2126964230603612423"&gt;x.com&lt;/a&gt;
+
+Community Buzz
+&lt;b&gt;&lt;a href="https://x.com/NASASpaceflight"&gt;@NASASpaceflight&lt;/a&gt; notes Mercury-Atlas 5 anniversary with Enos the chimpanzee&lt;/b&gt;
+Sixty-five years ago the flight completed two orbits after a roll thruster and cooling issue forced an early end; Enos splashed down safely after three hours and twenty-one minutes. The mission had been planned for three orbits but was shortened, and the successful recovery cleared the way for John Glenn's orbital flight less than three months later. Source: &lt;a href="https://x.com/NASASpaceflight/status/2126979482179547450"&gt;x.com&lt;/a&gt;
+
+&lt;b&gt;Small rocket firms eye comeback after SpaceX dominance&lt;/b&gt;
+Asiae reports that smaller launch companies sidelined by SpaceX’s cadence may regain opportunities in certain market segments. The piece examines how the current market structure has limited smaller firms and whether conditions are shifting to allow renewed competition. Source: &lt;a href="https://www.asiae.co.kr/en/article/stock-etc/2026112614325625595"&gt;asiae.co.kr&lt;/a&gt;
+
+The Counterpoint
+The Washington Post report raises unresolved questions about how a commercial satellite network can prevent adversary military use while preserving civilian access in sanctioned countries. SpaceX has already fired staff and tightened reseller controls, yet the technical feasibility of selective shutdowns without broad outages remains unproven in the reporting. The situation also highlights internal tensions at the company over how military customers have used Starshield under pricing plans originally intended for ground operations. Source: &lt;a href="https://www.newindianexpress.com/world/2026/Nov/29/iran-used-elon-musks-starlink-to-support-attacks-on-us-forces-report"&gt;newindianexpress.com&lt;/a&gt;
+
+Engineering Deep Dive
+Orbital compute removes two terrestrial constraints that dominate ground data-center economics: continuous access to grid power and the need for active cooling loops sized for peak daytime loads. In vacuum, radiative cooling becomes the only heat rejection path, and the Stefan-Boltzmann law sets a hard limit on how much waste heat a given surface area can shed at a given temperature. Starship reuse directly attacks the cost side of that equation by collapsing the per-kilogram cost of placing the large radiator arrays and solar arrays required to keep the system power-positive. Without reuse, the Idiot Index for each satellite—the ratio of finished satellite cost to the raw silicon, aluminum, and propellant inside it—remains high enough that a million-unit constellation stays uneconomic. With reuse, the same physics that already allows Falcon 9 boosters to fly more than twenty times begins to apply to the much larger Starship stack, lowering the marginal cost per watt delivered to orbit. The remaining engineering variable is how many flights the heat-shield and tanker variants can sustain before refurbishment intervals eat into the economic gain.
+
+Radiative cooling in orbit operates under strict physical limits that ground-based systems avoid through evaporative or forced-air methods. A surface at 300 K radiates roughly 460 watts per square meter, so any orbital data center must carry enough radiator area to reject the heat generated by its processors and power systems while also absorbing solar flux on the sun-facing side. This balance requires precise attitude control and possibly deployable radiator panels whose mass directly affects the payload economics of each launch. Starship’s planned tanker and depot variants are designed to deliver the propellant needed for station-keeping and attitude adjustments, but each additional kilogram of radiator structure reduces the number of compute modules that can ride on the same flight. The engineering trade-off therefore centers on minimizing the mass of the thermal rejection system while maximizing the surface area available for radiation, a classic optimization problem that reuse helps solve by amortizing the cost of the launch vehicle itself.
+
+Power generation adds a second layer of constraint. Solar arrays must supply both the compute load and the energy needed to run any active thermal control elements such as pumps or louvers. In low Earth orbit, the satellite experiences roughly 35 minutes of eclipse per 90-minute orbit, so battery mass or supercapacitor banks become necessary to bridge those periods. The economics improve dramatically once the launch cost per kilogram drops below a threshold that makes the entire assembly competitive with terrestrial facilities that pay ongoing electricity and land costs. Falcon 9’s demonstrated reuse record of more than twenty flights per booster provides the precedent; applying similar turnaround times and inspection intervals to Starship would multiply the effective capacity of each produced vehicle. Until that reuse cadence is achieved, the capital cost of placing and replacing the constellation remains the dominant term in the overall cost model.
+
+Market Watch
+SPCX is at $133.59, +4.8% vs the previous close.
+
+SpaceX stock rose after Elon Musk expanded his pledge to donate shares annually to American children via Trump Accounts. The move builds on earlier commitments and was cited by multiple outlets as a factor in the session’s gain. Source: &lt;a href="https://finance.yahoo.com/technology/article/spacex-stock-rises-after-musk-pledges-annual-share-giveaway-for-kids-140708762.html"&gt;finance.yahoo.com&lt;/a&gt;
+
+Engineering progress on orbital compute now hinges on the same reuse discipline already proven on Falcon.</description>
+      <guid isPermaLink="false">spacex-video-ep177-20261129</guid>
+      <enclosure url="https://audio.nerranetwork.com/video/spacex/SpaceX_Daily_Ep177_20261129.mp4" length="136026332" type="video/mp4" />
+      <pubDate>Sun, 29 Nov 2026 08:00:00 +0000</pubDate>
+      <itunes:image href="https://audio.nerranetwork.com/art/spacex/SpaceX_Daily_Ep177_20261129.jpg" />
+      <itunes:duration>08:08</itunes:duration>
+      <itunes:explicit>no</itunes:explicit>
+      <itunes:summary># SpaceX Daily
+&gt; **SpaceX engineers have cleared the core technical barriers to orbital compute, leaving Starship reuse as the remaining milestone.**
+
+### Top News
+
+1. **Musk backs Gavin Baker on orbital compute progress**
+   Elon Musk stated that SpaceX engineers have solved the main problems of orbital compute. The remaining barrier is Starship reuse. Reports indicate that Musk endorsed comments from investor Gavin Baker, who noted that the company has addressed the primary engineering hurdles for placing data centers in orbit. This assessment comes after earlier discussions on the technical feasibility of maintaining compute hardware in the space environment. The focus now shifts to achieving rapid and reliable reuse of the Starship vehicle to bring launch costs down sufficiently for large-scale deployment. Source: [tikr.com](https://www.tikr.com/blog/musk-backs-gavin-baker-spacex-engineers-have-solved-those-problems-of-orbital-compute-starship-reuse-is-whats-left?ref=yahoofinance&amp;tlnk=yf-261129-28x9xwgh)
+
+2. **Falcon 9 targets classified USSF-380 mission from Vandenberg**
+   A Falcon 9 will attempt the USSF-380 launch from SLC-4E at Vandenberg Space Force Base during a four-hour window opening at 6:26 pm PT. The booster on this flight is on its 27th mission after previous flights that included USSF-62, OneWeb Launch 20, NROL-145, Transporter-18, and 22 Starlink missions. A backup window exists the following day at 7:57 pm PT. The payload supports the Space Force Space Data Network backbone, described as a constellation that will provide secure, high-speed data transport globally for the Joint Force. SpaceX noted that residents of Santa Barbara, San Luis Obispo, and Ventura counties may hear one or more sonic booms depending on weather and other conditions. The webcast is scheduled to begin about ten minutes before liftoff. Source: [starlust.org](https://starlust.org/u-s-space-forces-secretive-payload-is-launching-on-spacexs-falcon-9-today-livestream-details-here/)
+
+3. **Report details unauthorized Starlink use by Iran**
+   A Washington Post report states Iranian forces used Starlink terminals for command-and-control and one-way drone operations against US bases in early March. Elon Musk was informed during the first week of the conflict and became angry at both the Iranian misuse and US military use of a lower-cost Starshield plan for drone flights. SpaceX later tightened terminal activation rules and dismissed at least two executives. The service remains unlicensed in Iran, though terminals have reportedly entered the country through unofficial channels. A classified update on the war provided to US Defence Secretary Pete Hegseth this summer described Iran's use of the technology for communication and to oversee one-way attack drone operations. Pentagon spokeswoman Kingsley Wilson told the Post that the department is not aware of the existence of a Central Command report to the war secretary's office pertaining to this subject. SpaceX and the US Department of Defense did not immediately respond to requests for comment. Source: [newsukraine.rbc.ua](https://newsukraine.rbc.ua/news/iran-used-musk-s-starlink-to-attack-us-military-1795944810.html) Source: [newindianexpress.com](https://www.newindianexpress.com/world/2026/Nov/29/iran-used-elon-musks-starlink-to-support-attacks-on-us-forces-report)
+
+4. **Elon Musk advises treating Grok like a top employee**
+   Musk posted that users should assign Grok their hardest tasks as though hiring an exceptional employee. The guidance frames the model as capable of handling complex work when given clear direction and high expectations. Source: [x.com](https://x.com/elonmusk/status/2126964230603612423)
+
+## Community Buzz
+**[@NASASpaceflight](https://x.com/NASASpaceflight) notes Mercury-Atlas 5 anniversary with Enos the chimpanzee**
+Sixty-five years ago the flight completed two orbits after a roll thruster and cooling issue forced an early end; Enos splashed down safely after three hours and twenty-one minutes. The mission had been planned for three orbits but was shortened, and the successful recovery cleared the way for John Glenn's orbital flight less than three months later. Source: [x.com](https://x.com/NASASpaceflight/status/2126979482179547450)
+
+**Small rocket firms eye comeback after SpaceX dominance**
+Asiae reports that smaller launch companies sidelined by SpaceX’s cadence may regain opportunities in certain market segments. The piece examines how the current market structure has limited smaller firms and whether conditions are shifting to allow renewed competition. Source: [asiae.co.kr](https://www.asiae.co.kr/en/article/stock-etc/2026112614325625595)
+
+## The Counterpoint
+The Washington Post report raises unresolved questions about how a commercial satellite network can prevent adversary military use while preserving civilian access in sanctioned countries. SpaceX has already fired staff and tightened reseller controls, yet the technical feasibility of selective shutdowns without broad outages remains unproven in the reporting. The situation also highlights internal tensions at the company over how military customers have used Starshield under pricing plans originally intended for ground operations. Source: [newindianexpress.com](https://www.newindianexpress.com/world/2026/Nov/29/iran-used-elon-musks-starlink-to-support-attacks-on-us-forces-report)
+
+### Engineering Deep Dive
+Orbital compute removes two terrestrial constraints that dominate ground data-center economics: continuous access to grid power and the need for active cooling loops sized for peak daytime loads. In vacuum, radiative cooling becomes the only heat rejection path, and the Stefan-Boltzmann law sets a hard limit on how much waste heat a given surface area can shed at a given temperature. Starship reuse directly attacks the cost side of that equation by collapsing the per-kilogram cost of placing the large radiator arrays and solar arrays required to keep the system power-positive. Without reuse, the Idiot Index for each satellite—the ratio of finished satellite cost to the raw silicon, aluminum, and propellant inside it—remains high enough that a million-unit constellation stays uneconomic. With reuse, the same physics that already allows Falcon 9 boosters to fly more than twenty times begins to apply to the much larger Starship stack, lowering the marginal cost per watt delivered to orbit. The remaining engineering variable is how many flights the heat-shield and tanker variants can sustain before refurbishment intervals eat into the economic gain.
+
+Radiative cooling in orbit operates under strict physical limits that ground-based systems avoid through evaporative or forced-air methods. A surface at 300 K radiates roughly 460 watts per square meter, so any orbital data center must carry enough radiator area to reject the heat generated by its processors and power systems while also absorbing solar flux on the sun-facing side. This balance requires precise attitude control and possibly deployable radiator panels whose mass directly affects the payload economics of each launch. Starship’s planned tanker and depot variants are designed to deliver the propellant needed for station-keeping and attitude adjustments, but each additional kilogram of radiator structure reduces the number of compute modules that can ride on the same flight. The engineering trade-off therefore centers on minimizing the mass of the thermal rejection system while maximizing the surface area available for radiation, a classic optimization problem that reuse helps solve by amortizing the cost of the launch vehicle itself.
+
+Power generation adds a second layer of constraint. Solar arrays must supply both the compute load and the energy needed to run any active thermal control elements such as pumps or louvers. In low Earth orbit, the satellite experiences roughly 35 minutes of eclipse per 90-minute orbit, so battery mass or supercapacitor banks become necessary to bridge those periods. The economics improve dramatically once the launch cost per kilogram drops below a threshold that makes the entire assembly competitive with terrestrial facilities that pay ongoing electricity and land costs. Falcon 9’s demonstrated reuse record of more than twenty flights per booster provides the precedent; applying similar turnaround times and inspection intervals to Starship would multiply the effective capacity of each produced vehicle. Until that reuse cadence is achieved, the capital cost of placing and replacing the constellation remains the dominant term in the overall cost model.
+
+### Market Watch
+SPCX is at $133.59, +4.8% vs the previous close.
+
+SpaceX stock rose after Elon Musk expanded his pledge to donate shares annually to American children via Trump Accounts. The move builds on earlier commitments and was cited by multiple outlets as a factor in the session’s gain. Source: [finance.yahoo.com](https://finance.yahoo.com/technology/article/spacex-stock-rises-after-musk-pledges-annual-share-giveaway-for-kids-140708762.html)
+
+Engineering progress on orbital compute now hinges on the same reuse discipline already proven on Falcon.</itunes:summary>
+      <itunes:episode>177</itunes:episode>
+      <itunes:title>Ep 177: Orbital Compute Cleared, Starship Reuse Next</itunes:title>
+      <itunes:episodeType>full</itunes:episodeType>
+    <podcast:transcript url="https://nerranetwork.com/digests/spacex/SpaceX_Daily_Ep177_20261129_transcript.json" type="application/json" /><podcast:chapters url="https://nerranetwork.com/digests/spacex/chapters_ep177.json" type="application/json+chapters" /></item>
     <item>
       <title>Ep 176: SpaceX Starbase: Mexico Seeks US Airspace Talks</title>
       <description>&lt;b&gt;Mexico's request for Starbase airspace talks could constrain how fast SpaceX scales to hundreds of annual launches.&lt;/b&gt;
@@ -3237,146 +3329,17 @@ SpaceX is one of the most consequential engineering stories of this era.
     <podcast:transcript url="https://nerranetwork.com/digests/spacex/SpaceX_Daily_Ep148_20261101_transcript.json" type="application/json" /><podcast:chapters url="https://nerranetwork.com/digests/spacex/chapters_ep148.json" type="application/json+chapters" /></item>
     <item>
       <title>Ep 147: SpaceX completed three static fires in three days while rehearsing ship catches at Starbase.</title>
-      <description>SpaceX Daily
-
-&lt;b&gt;SpaceX completed three static fires in three days while rehearsing ship catches at Starbase.&lt;/b&gt;
-
-Top News
-&lt;b&gt;SpaceX completed all engine testing for Flight 15 and catch rehearsals for Flight 16 in eight days at Starbase&lt;/b&gt;
- Booster 22 performed a full-duration 15-second static fire with all 33 Raptor engines on October 25 after rolling out to Pad 2 on October 24. Ship 43 completed both cryo-proof tests on October 23 after rollout to Massey’s on October 22, then rolled back to Mega Bay 2 on October 26 to be swapped to a transport stand before moving to Pad 2 for ship catch testing. The catch rehearsals lifted Ship 43 to catch height, lowered it to connect the Ship Quick Disconnect plate, practiced alignment in the middle of the chopsticks without stabilizers, and used pushers on the landing rails to line up with stabilizers. Booster 23 returned to Massey’s on October 27 for a second visit that included more than two full days at the cryo station before rolling back to Mega Bay 1 early on October 30. The top deck deluge plates were lifted onto Pad 1’s Launch Mount during the same eight-day period. Ship 43 will now receive engines installed on the back left work stand in Mega Bay 2 before its own static-fire campaign begins. Source: &lt;a href="https://www.nasaspaceflight.com/2026/10/spacex-static-fires-flight-15/"&gt;nasaspaceflight.com&lt;/a&gt;
-
-&lt;b&gt;Elon Musk stated orbital compute will exceed terrestrial compute by 2029&lt;/b&gt;
- Musk wrote that terrestrial compute will be peanuts compared with orbital compute. He projected that orbital compute deployed per month will probably exceed terrestrial capacity around the end of 2028 and then far exceed it throughout 2029. Source: &lt;a href="https://x.com/elonmusk/status/2116359819258990946"&gt;x.com&lt;/a&gt;
-
-&lt;b&gt;TIME Magazine examined why Starshield remains critical to Ukraine&lt;/b&gt;
- The article details Starshield’s role in providing secure, high-bandwidth links that support Ukrainian operations where terrestrial infrastructure is damaged or absent. Starshield operates as the government and national-security variant of the Starlink constellation. Source: &lt;a href="https://www.magzter.com/stories/news/TIME-Magazine/WHAT-IS-STARSHIELD-AND-WHY-IS-IT-SO-IMPORTANT-TO-UKRAINE"&gt;magzter.com&lt;/a&gt;
-
-&lt;b&gt;Grok Bot 1.0 reached Cursor’s production servers 77 days after entering beta&lt;/b&gt;
- The release integrates Grok directly into the Cursor IDE environment for developers. It does not affect other extensions downloaded from the Cursor marketplace or other SpaceXSI products. Source: &lt;a href="https://fourweekmba.com/ai-grok-bot-1-0-is-on-cursors-servers-77-days-after-beta/"&gt;fourweekmba.com&lt;/a&gt;
-
-&lt;b&gt;Gwynne Shotwell will gift her 2 million SpaceX shares to children’s Trump Accounts beginning in December&lt;/b&gt;
- The transfers start this December under the new account structure. Shotwell currently holds the shares as SpaceX president. Source: &lt;a href="https://www.teslarati.com/spacexs-gwynne-shotwell-stocks-trump-accounts/"&gt;teslarati.com&lt;/a&gt;
-
-&lt;b&gt;A court denied xAI’s motion to dismiss an air-pollution lawsuit&lt;/b&gt;
- The ruling allows the case against the company’s Mississippi data-center operations to proceed. The lawsuit concerns air pollution claims tied to the facility. Source: &lt;a href="https://earthjustice.org/press/2026/court-denies-xais-motion-to-dismiss-air-pollution-lawsuit-against-elon-musks-company"&gt;earthjustice.org&lt;/a&gt;
-
-&lt;b&gt;Neither Blue Origin nor ULA currently holds spare launch capacity for additional missions&lt;/b&gt;
- The observation was made in the context of upcoming Lane 1 bidding where other providers remain uncertified. Both companies are fully booked on existing manifests. Source: &lt;a href="https://x.com/SciGuySpace/status/2116213111745339653"&gt;x.com&lt;/a&gt;
-
-&lt;b&gt;Commercial Starship satellite launches via Pez dispenser could begin around 2029&lt;/b&gt;
- The timeline reflects expected vehicle maturity and regulatory approvals for rideshare operations. The Pez-dispenser mechanism would allow multiple satellites to be released from a single Starship flight. Source: &lt;a href="https://x.com/SciGuySpace/status/2116292876053418216"&gt;x.com&lt;/a&gt;
-
-&lt;b&gt;NASA’s Artemis program acceleration was discussed live with the Administrator&lt;/b&gt;
- The session focused on schedule and hardware milestones needed to meet agency targets. Participants reviewed progress on lunar lander and supporting infrastructure elements. Source: &lt;a href="https://x.com/NASASpaceflight/status/2116304603260076088"&gt;x.com&lt;/a&gt;
-
-Community Buzz
-&lt;a href="https://x.com/NASASpaceflight"&gt;@NASASpaceflight&lt;/a&gt; posted video of Booster 22’s 15-second static fire on Pad 2, noting the 33-engine ignition sequence and rapid turnaround between tests. Observers highlighted the visible deluge system activation and the booster’s quick rollback to the tower. The account also showed Ship 43 undergoing catch testing on the transport stand, including alignment practice with the chopsticks and stabilizers.
-
-Elon Musk posted that “something seriously wrong with Talarico,” prompting replies speculating on the reference without further context from the account. The post received immediate engagement but offered no additional details on the statement.
-
-&lt;a href="https://x.com/SciGuySpace"&gt;@SciGuySpace&lt;/a&gt; noted that Starship’s first commercial satellite slots would likely use the Pez-dispenser mechanism once the vehicle demonstrates reliable orbital operations. The comment tied the 2029 timeframe to both technical readiness and expected regulatory clearances for rideshare missions.
-
-The Counterpoint
-A Mississippi resident described noise from the nearby data-center plant as “torture” and stated he will not sell his home despite buyout offers tied to lawsuit waivers. The ongoing dispute centers on whether current mitigation measures adequately address low-frequency sound reaching nearby properties. Resolution would require either court-ordered changes to operations or negotiated agreements that satisfy both sides without waiving claims. The resident’s position highlights resistance to the package that links property sales to participation waivers in the air-pollution litigation.
-
-AI &amp; Compute
-Grok Bot 1.0 is now running on Cursor’s production servers, allowing developers to invoke the model inside the IDE for code tasks. The deployment follows 77 days of beta testing and integrates directly with existing Cursor workflows without affecting other marketplace extensions or Grok-related SpaceXSI products.
-
-Musk projected that orbital compute capacity deployed per month will surpass all terrestrial compute by the end of 2028 and far exceed it throughout 2029, driven by Starship-enabled satellite constellations. The forecast positions orbital platforms as the dominant source of new compute capacity within three years.
-
-Engineering Deep Dive
-SpaceX is addressing the thermal rejection problem for orbital data centers by sizing each AI1 satellite with 110 square meters of deployable liquid radiators that radiate from both faces while oriented knife-edge to the Sun. This geometry keeps absorbed solar flux near zero while the ammonia-loop system, backed by redundant pumps, rejects heat at roughly 1,400 W per square meter. The design supports a sustained 120 kW compute load and 150 kW peaks without duty-cycle limits that constrained earlier small prototypes. The satellite carries the equivalent of a single Nvidia GB300 server rack containing 72 GPUs and operates at approximately 600 km altitude with a density of 70 kW per ton.
-
-The approach builds on Starlink V3 thermal architecture but scales radiator area dramatically because Starship can deliver the added mass at low marginal cost. On the ground, equivalent heat rejection would require either massive air-cooled chillers or evaporative towers whose power and water demands grow with load; in orbit the only limit is radiator surface and view factor to deep space. By treating the satellite as a self-contained rack whose waste heat is rejected at the Stefan-Boltzmann limit rather than fought with compressors, the architecture collapses the usual ground-side cooling overhead. That same mass budget also accommodates the 70-meter deployed wingspan needed for both solar arrays at 250 W per square meter and the radiator panels, keeping the entire vehicle within a single Starship payload envelope.
-
-The interchangeable chip payload allows different suppliers to provide processors while the thermal and power subsystems remain fixed. This modularity reduces redesign cycles when GPU generations advance and lets the same satellite bus support multiple compute workloads. Because Starship removes the historical mass penalty on large radiators, the design can maintain continuous operation at power levels that would force terrestrial facilities into aggressive throttling or expensive infrastructure upgrades. The net result is a compute platform whose primary constraints shift from cooling infrastructure to launch cadence and orbital slot availability.
-
-Market Watch
-SPCX is at $134.72, -6.4% vs the previous close.
-
-That's SpaceX Daily for October 31.</description>
+      <description>Ep 147: SpaceX completed three static fires in three days while rehearsing ship catches at Starbase.</description>
       <guid isPermaLink="false">spacex-video-ep147-20261031</guid>
       <enclosure url="https://audio.nerranetwork.com/video/spacex/SpaceX_Daily_Ep147_20261031.mp4" length="211203696" type="video/mp4" />
       <pubDate>Sat, 31 Oct 2026 08:00:00 +0000</pubDate>
       <itunes:image href="https://audio.nerranetwork.com/art/spacex/SpaceX_Daily_Ep147_20261031.jpg" />
       <itunes:duration>09:25</itunes:duration>
       <itunes:explicit>no</itunes:explicit>
-      <itunes:summary># SpaceX Daily
-
-&gt; **SpaceX completed three static fires in three days while rehearsing ship catches at Starbase.**
-
-### Top News
-1. **SpaceX completed all engine testing for Flight 15 and catch rehearsals for Flight 16 in eight days at Starbase**
-   Booster 22 performed a full-duration 15-second static fire with all 33 Raptor engines on October 25 after rolling out to Pad 2 on October 24. Ship 43 completed both cryo-proof tests on October 23 after rollout to Massey’s on October 22, then rolled back to Mega Bay 2 on October 26 to be swapped to a transport stand before moving to Pad 2 for ship catch testing. The catch rehearsals lifted Ship 43 to catch height, lowered it to connect the Ship Quick Disconnect plate, practiced alignment in the middle of the chopsticks without stabilizers, and used pushers on the landing rails to line up with stabilizers. Booster 23 returned to Massey’s on October 27 for a second visit that included more than two full days at the cryo station before rolling back to Mega Bay 1 early on October 30. The top deck deluge plates were lifted onto Pad 1’s Launch Mount during the same eight-day period. Ship 43 will now receive engines installed on the back left work stand in Mega Bay 2 before its own static-fire campaign begins. Source: [nasaspaceflight.com](https://www.nasaspaceflight.com/2026/10/spacex-static-fires-flight-15/)
-
-2. **Elon Musk stated orbital compute will exceed terrestrial compute by 2029**
-   Musk wrote that terrestrial compute will be peanuts compared with orbital compute. He projected that orbital compute deployed per month will probably exceed terrestrial capacity around the end of 2028 and then far exceed it throughout 2029. Source: [x.com](https://x.com/elonmusk/status/2116359819258990946)
-
-3. **TIME Magazine examined why Starshield remains critical to Ukraine**
-   The article details Starshield’s role in providing secure, high-bandwidth links that support Ukrainian operations where terrestrial infrastructure is damaged or absent. Starshield operates as the government and national-security variant of the Starlink constellation. Source: [magzter.com](https://www.magzter.com/stories/news/TIME-Magazine/WHAT-IS-STARSHIELD-AND-WHY-IS-IT-SO-IMPORTANT-TO-UKRAINE)
-
-4. **Grok Bot 1.0 reached Cursor’s production servers 77 days after entering beta**
-   The release integrates Grok directly into the Cursor IDE environment for developers. It does not affect other extensions downloaded from the Cursor marketplace or other SpaceXSI products. Source: [fourweekmba.com](https://fourweekmba.com/ai-grok-bot-1-0-is-on-cursors-servers-77-days-after-beta/)
-
-5. **Gwynne Shotwell will gift her 2 million SpaceX shares to children’s Trump Accounts beginning in December**
-   The transfers start this December under the new account structure. Shotwell currently holds the shares as SpaceX president. Source: [teslarati.com](https://www.teslarati.com/spacexs-gwynne-shotwell-stocks-trump-accounts/)
-
-6. **A court denied xAI’s motion to dismiss an air-pollution lawsuit**
-   The ruling allows the case against the company’s Mississippi data-center operations to proceed. The lawsuit concerns air pollution claims tied to the facility. Source: [earthjustice.org](https://earthjustice.org/press/2026/court-denies-xais-motion-to-dismiss-air-pollution-lawsuit-against-elon-musks-company)
-
-7. **Neither Blue Origin nor ULA currently holds spare launch capacity for additional missions**
-   The observation was made in the context of upcoming Lane 1 bidding where other providers remain uncertified. Both companies are fully booked on existing manifests. Source: [x.com](https://x.com/SciGuySpace/status/2116213111745339653)
-
-8. **Commercial Starship satellite launches via Pez dispenser could begin around 2029**
-   The timeline reflects expected vehicle maturity and regulatory approvals for rideshare operations. The Pez-dispenser mechanism would allow multiple satellites to be released from a single Starship flight. Source: [x.com](https://x.com/SciGuySpace/status/2116292876053418216)
-
-9. **NASA’s Artemis program acceleration was discussed live with the Administrator**
-   The session focused on schedule and hardware milestones needed to meet agency targets. Participants reviewed progress on lunar lander and supporting infrastructure elements. Source: [x.com](https://x.com/NASASpaceflight/status/2116304603260076088)
-
-### Community Buzz
-[@NASASpaceflight](https://x.com/NASASpaceflight) posted video of Booster 22’s 15-second static fire on Pad 2, noting the 33-engine ignition sequence and rapid turnaround between tests. Observers highlighted the visible deluge system activation and the booster’s quick rollback to the tower. The account also showed Ship 43 undergoing catch testing on the transport stand, including alignment practice with the chopsticks and stabilizers.
-
-Elon Musk posted that “something seriously wrong with Talarico,” prompting replies speculating on the reference without further context from the account. The post received immediate engagement but offered no additional details on the statement.
-
-[@SciGuySpace](https://x.com/SciGuySpace) noted that Starship’s first commercial satellite slots would likely use the Pez-dispenser mechanism once the vehicle demonstrates reliable orbital operations. The comment tied the 2029 timeframe to both technical readiness and expected regulatory clearances for rideshare missions.
-
-### The Counterpoint
-A Mississippi resident described noise from the nearby data-center plant as “torture” and stated he will not sell his home despite buyout offers tied to lawsuit waivers. The ongoing dispute centers on whether current mitigation measures adequately address low-frequency sound reaching nearby properties. Resolution would require either court-ordered changes to operations or negotiated agreements that satisfy both sides without waiving claims. The resident’s position highlights resistance to the package that links property sales to participation waivers in the air-pollution litigation.
-
-### AI &amp; Compute
-Grok Bot 1.0 is now running on Cursor’s production servers, allowing developers to invoke the model inside the IDE for code tasks. The deployment follows 77 days of beta testing and integrates directly with existing Cursor workflows without affecting other marketplace extensions or Grok-related SpaceXSI products.
-
-Musk projected that orbital compute capacity deployed per month will surpass all terrestrial compute by the end of 2028 and far exceed it throughout 2029, driven by Starship-enabled satellite constellations. The forecast positions orbital platforms as the dominant source of new compute capacity within three years.
-
-### Engineering Deep Dive
-SpaceX is addressing the thermal rejection problem for orbital data centers by sizing each AI1 satellite with 110 square meters of deployable liquid radiators that radiate from both faces while oriented knife-edge to the Sun. This geometry keeps absorbed solar flux near zero while the ammonia-loop system, backed by redundant pumps, rejects heat at roughly 1,400 W per square meter. The design supports a sustained 120 kW compute load and 150 kW peaks without duty-cycle limits that constrained earlier small prototypes. The satellite carries the equivalent of a single Nvidia GB300 server rack containing 72 GPUs and operates at approximately 600 km altitude with a density of 70 kW per ton.
-
-The approach builds on Starlink V3 thermal architecture but scales radiator area dramatically because Starship can deliver the added mass at low marginal cost. On the ground, equivalent heat rejection would require either massive air-cooled chillers or evaporative towers whose power and water demands grow with load; in orbit the only limit is radiator surface and view factor to deep space. By treating the satellite as a self-contained rack whose waste heat is rejected at the Stefan-Boltzmann limit rather than fought with compressors, the architecture collapses the usual ground-side cooling overhead. That same mass budget also accommodates the 70-meter deployed wingspan needed for both solar arrays at 250 W per square meter and the radiator panels, keeping the entire vehicle within a single Starship payload envelope.
-
-The interchangeable chip payload allows different suppliers to provide processors while the thermal and power subsystems remain fixed. This modularity reduces redesign cycles when GPU generations advance and lets the same satellite bus support multiple compute workloads. Because Starship removes the historical mass penalty on large radiators, the design can maintain continuous operation at power levels that would force terrestrial facilities into aggressive throttling or expensive infrastructure upgrades. The net result is a compute platform whose primary constraints shift from cooling infrastructure to launch cadence and orbital slot availability.
-
-### Market Watch
-SPCX is at $134.72, -6.4% vs the previous close.
-
-That's SpaceX Daily for October 31.
-</itunes:summary>
+      <itunes:summary>Ep 147: SpaceX completed three static fires in three days while rehearsing ship catches at Starbase.</itunes:summary>
       <itunes:episode>147</itunes:episode>
       <itunes:title>Ep 147: SpaceX completed three static fires in three days while rehearsing ship catches at Starbase.</itunes:title>
       <itunes:episodeType>full</itunes:episodeType>
     <podcast:transcript url="https://nerranetwork.com/digests/spacex/SpaceX_Daily_Ep147_20261031_transcript.json" type="application/json" /><podcast:chapters url="https://nerranetwork.com/digests/spacex/chapters_ep147.json" type="application/json+chapters" /></item>
-    <item>
-      <title>Ep 146: The FCC's vote to open 482 MHz of spectrum expands Starlink Mobile's path to compete with…</title>
-      <description>Ep 146: The FCC's vote to open 482 MHz of spectrum expands Starlink Mobile's path to compete with terrestrial carriers on direct-to-phone service.</description>
-      <guid isPermaLink="false">spacex-video-ep146-20261030</guid>
-      <enclosure url="https://audio.nerranetwork.com/video/spacex/SpaceX_Daily_Ep146_20261030.mp4" length="263580470" type="video/mp4" />
-      <pubDate>Fri, 30 Oct 2026 08:00:00 +0000</pubDate>
-      <itunes:image href="https://audio.nerranetwork.com/art/spacex/SpaceX_Daily_Ep146_20261030.jpg" />
-      <itunes:duration>10:21</itunes:duration>
-      <itunes:explicit>no</itunes:explicit>
-      <itunes:summary>Ep 146: The FCC's vote to open 482 MHz of spectrum expands Starlink Mobile's path to compete with terrestrial carriers on direct-to-phone service.</itunes:summary>
-      <itunes:episode>146</itunes:episode>
-      <itunes:title>Ep 146: The FCC's vote to open 482 MHz of spectrum expands Starlink Mobile's path to compete with…</itunes:title>
-      <itunes:episodeType>full</itunes:episodeType>
-    <podcast:transcript url="https://nerranetwork.com/digests/spacex/SpaceX_Daily_Ep146_20261030_transcript.json" type="application/json" /><podcast:chapters url="https://nerranetwork.com/digests/spacex/chapters_ep146.json" type="application/json+chapters" /></item>
   <podcast:locked owner="patrick@planetterrian.com">yes</podcast:locked><itunes:keywords>spacex, spcx, spacex stock, starship, starlink, falcon 9, falcon heavy, dragon, raptor, starbase, xai, grok, cursor, starshield</itunes:keywords></channel>
 </rss>
