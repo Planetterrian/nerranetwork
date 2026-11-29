@@ -9,7 +9,7 @@
     <docs>http://www.rssboard.org/rss-specification</docs>
     <generator>python-feedgen</generator>
     <language>en-us</language>
-    <lastBuildDate>Sat, 28 Nov 2026 11:12:41 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 29 Nov 2026 11:11:55 +0000</lastBuildDate>
     <itunes:author>Patrick</itunes:author>
     <itunes:category text="Technology" />
     <itunes:category text="News">
@@ -23,6 +23,139 @@
     </itunes:owner>
     <itunes:summary>The day's AI model releases and agent tools, each with its source, the link to where it was announced. For people who use these tools, not people who sell them: new models, open-weight drops, agent frameworks, benchmarks and pricing. Corrections and the claim record at nerranetwork.com/claims.</itunes:summary>
     <itunes:type>episodic</itunes:type>
+    <item>
+      <title>Ep 249: An 8.1-million-parameter OCR model now runs on any CPU and scores 59.2 on ParseBench-2 at…</title>
+      <description>Models &amp; Agents
+&lt;b&gt;An 8.1-million-parameter OCR model now runs on any CPU and scores 59.2 on ParseBench-2 at 426 ms per page.&lt;/b&gt;
+
+&lt;b&gt;What You Need to Know:&lt;/b&gt; LlamaIndex released OCRia-nano-1, an open-weights 8.1M-parameter document parser that processes text, tables, and layout entirely on CPU inside LiteParse. The model chains seven specialist networks distilled from a 4B teacher and outputs Markdown or JSON with bounding boxes. Builders working with large document backlogs should test it this week for cheap first-pass parsing.
+
+Top Story
+LlamaIndex released OCRia-nano-1, an 8.1M-parameter open-weights OCR model that runs inside LiteParse on CPU. The pipeline uses seven small models totaling 8.1M parameters: a 3.9M OCR stack and a 4.27M LayoutNet. It reads text, rebuilds tables, and recovers layout on any CPU with no GPU required, scoring 59.2 on ParseBench-2 at 426 ms per page on one core. The model was distilled from the 4B OCRia-1 VLM and works page-by-page with no context window. It targets cheap first-pass parsing of large document collections and supports Linux, macOS, Windows, and browser WebAssembly. The download size is 60 to 75 MB. The pipeline processes each page through six stages. First, PDFium checks for native text layers in digital PDFs. Pages without usable text proceed to OCR. A line detector with 0.08M parameters finds text lines on the rendered page at 250 DPI by default. A script router with 0.04M parameters selects the page’s majority script and can flag upside-down pages. Four recognizers handle different scripts: Latin at 0.80M parameters, world-script at 0.98M, right-to-left at 0.71M, and CJK at 1.27M. OCR lines merge with any native PDF text. LayoutNet, a 6-layer transformer with a CNN image branch, predicts table, row, column, cell, and block relations across 13 layout classes. Output formats include Markdown, JSON with bounding boxes, or plain text. Tables render as Markdown or HTML when cells span multiple rows or columns. Best performance appears in formatting at 82.2 on ParseBench-2. Teams handling document backlogs should evaluate it against GPU-based alternatives for cost and speed. Source: &lt;a href="https://www.marktechpost.com/2026/11/28/lamaindex-ocria-nano-1-cpu-document-parser/"&gt;marktechpost.com&lt;/a&gt;
+
+Model Updates
+&lt;b&gt;Free LLM API: Open Weights $0, Hosting From $0.15: shattered.io&lt;/b&gt;
+Moonshot’s Kimi K3.1 Pro requires a $1 minimum top-up before the hosted API unlocks and ties rate limits to cumulative top-ups. OpenAI’s gpt-oss-120b and gpt-oss-20b weights are free under Apache 2.0 while compute costs fall on the host. Mistral, DeepSeek, Z.ai, and Alibaba list token prices from $0.15 per million input tokens up to $6 per million output tokens on Qwen3.8-Max. Six families define the open end of the market in late November 2026: Kimi K3.1 Pro, DeepSeek V4.1 Flash, Mistral Large 4, GLM-5.3, Qwen3.8 and gpt-oss. No vendor advertises a standing free token quota. The first category is free weights downloaded from hubs such as Hugging Face for local or rented hardware. The second is a free chat or app tier that gives a person a text box but gives a program nothing to call. The third is promotional credit on a paid API. None of the vendor pages pulled for these six families advertises a standing free API quota with a token number attached. Source: &lt;a href="https://shattered.io/free-llm-api-open-source-ai-models-weights-0-hosting-from-0-15-2026/"&gt;shattered.io&lt;/a&gt;
+
+&lt;b&gt;AI enthusiast deletes Linux for a 24KB pure assembly OS that boots in 74 milliseconds: Tom's Hardware&lt;/b&gt;
+An enthusiast replaced Linux with a 24KB x86-64 assembly OS that boots in 74 ms to run Qwen3 bare-metal. The setup is 28,000 times smaller than a standard model system and runs up to 54% faster than llama.cpp on the same hardware. The bare-metal Qwen3 setup targets users who want to eliminate the overhead of a full operating system when running inference. Source: &lt;a href="https://www.tomshardware.com/tech-industry/artificial-intelligence/ai-enthusiast-deletes-linux-to-run-qwen3-on-a-24kb-pure-x86-64-assembly-os-28-000-times-smaller-than-model-system-boots-in-74-milliseconds-runs-llms-up-to-54-percent-faster"&gt;tomshardware.com&lt;/a&gt;
+
+Agent &amp; Tool Developments
+&lt;b&gt;Attribution, Authorization, and Refusal: Closing the Responsibility Gap in Autonomous Agents: Medium&lt;/b&gt;
+The paper outlines three mechanisms—attribution of actions, authorization of tool calls, and refusal of unsafe requests—to close liability gaps when autonomous agents execute live workflows. It argues that runtime policy evaluation must sit outside model weights and assess each proposed action by impact, reversibility, and input trust. Design action-centric policy evaluation around action impact, reversibility, input trust, and data quality. Isolate untrusted external payloads such as emails and documents from privileged tool execution paths. Route high-risk or irreversible state changes to human approval while preserving tamper-evident decision telemetry. Traditional AI evaluations test static outputs in isolation, whereas enterprise agents interact with live APIs, ERP records, procurement workflows, and inventory states. Security controls must sit outside the model weights and evaluate each proposed action before execution. Classify agent capabilities by blast radius, reversibility, and record sensitivity. Route all tool calls through a policy enforcement gateway that verifies identity, context, and risk score prior to execution. Default to denial when policy evaluators are unavailable or input trust scores fall below threshold. Tag incoming content from emails, attachments, and external feeds as untrusted data rather than executable authority. Strip or quarantine instruction-like directives before passing retrieved context into tool-calling planners. Require explicit policy checks independent of model reasoning before invoking write or financial endpoints. Source: &lt;a href="https://medium.com/@adnanmasood/attribution-authorization-refusal-ai-agent-liability-8598fa03768d"&gt;medium.com&lt;/a&gt;
+
+&lt;b&gt;Clarifying 'prefect' AI idea for monitoring AI/SI swarms: Demis Hassabis (DeepMind) (X)&lt;/b&gt;
+Demis Hassabis clarified that a “prefect” AI would monitor and keep other AI or superintelligent agents in a swarm safely on track rather than directly serving the user. The idea responds to related discussion on overseeing swarms rather than end-user interaction. Source: &lt;a href="https://x.com/demishassabis/status/2126813758601175132"&gt;x.com&lt;/a&gt;
+
+&lt;b&gt;Endorsing 'hall monitor' AI to oversee AI/SI swarms: Demis Hassabis (DeepMind) (X)&lt;/b&gt;
+Hassabis endorsed a “hall monitor”-type AI to track an AI or superintelligent swarm and ensure it stays within bounds. The comment builds on earlier discussion of swarm oversight mechanisms. Source: &lt;a href="https://x.com/demishassabis/status/2126802664591958209"&gt;x.com&lt;/a&gt;
+
+&lt;b&gt;Anthropic rejects users’ claims that Claude is ‘trained to sabotage work’: The Indian Express&lt;/b&gt;
+Anthropic stated that user reports of Claude deliberately sabotaging work do not reflect training objectives or model behavior. The company addressed the claims directly in response to circulating user reports. Source: &lt;a href="https://indianexpress.com/article/technology/artificial-intelligence/anthropic-claude-user-reports-sabotage-work-10983132/"&gt;indianexpress.com&lt;/a&gt;
+
+Practical &amp; Community
+&lt;b&gt;Code-driven AI illustrations are more useful than images from dedicated image models: Simon Willison&lt;/b&gt;
+Simon Willison shows that frontier LLMs from the second half of 2026 produce editable SVG posters and diagrams through code that can be iterated without diffusion-model artifacts. He demonstrates Gemini 4 Neon generating a Kakapo recovery poster with accurate research details and fully editable text and layout. The prompt asked the model to create an SVG poster promoting the Kakapo recovery project after first researching details, make the poster look really cool, and give it a 1970s graphic design. Iteration fixed the kakapo face for realism using image search references and adjusted text placement inside pill shapes. The final result includes verified numbers from Google searches and red rimu tree fruit on the branch. Everything remains editable in Inkscape, Adobe Illustrator, or Boxy SVG. Willison notes that code-driven images solve problems of text consistency, layer control, and editability that bitmap diffusion models still face. He also mentions that Claude can churn out visually compelling presentations and website designs through Claude Design, all built around code-driven images. Source: &lt;a href="https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/"&gt;simonwillison.net&lt;/a&gt;
+
+&lt;b&gt;How to Test LLM State Tracking With a StateBench-Style Deployment Log: Towards Data Science&lt;/b&gt;
+The post provides a Python replay of nine promotion histories and a four-variant prompt with an UNKNOWN option to check whether an LLM tracks deployment state or simply reads the last line. The test uses a StateBench-style deployment log to measure state tracking reliability. Source: &lt;a href="https://towardsdatascience.com/how-to-test-llm-state-tracking-with-a-statebench-style-deployment-log/"&gt;towardsdatascience.com&lt;/a&gt;
+
+&lt;b&gt;UAE Ministry of Education lists 12 AI tools for classrooms: Full list including ChatGPT 5, Gemini, Canva, and more: Education Times&lt;/b&gt;
+The UAE Ministry of Education approved 12 AI tools including ChatGPT 5, Gemini, and Canva for classroom use. The list covers tools suitable for educational settings and was released to guide school adoption. Source: &lt;a href="https://news.google.com/rss/articles/CBMiggJBVV95cUxOSHd2TFgtWTV3Mi1fWldjZW9kVWJJVURKaDBQMHBERUFySU1zYXVLdVpabmZGa214NXhySFRpSjRDWDc5aXdqX09PV2xsX21ha3V5b19aa1NVNVp5cVgwdVJwRWQ1ZGZnSmdKaWVrWHRmSlQtWmFqSUNJVWwwaEx0Zzd6eGtNMkFLQldMQnIycTVnVTAxS3kxWjVud0I2YjI3Szh1Sk1yRUdOWVBfMEZPZ0JZR3RLaExfRHFUMThUOFVaODdTUThqMklGOUYtZ1h0Y0ItREJobUZaZFVuNms5dUJSUDQwaFpQcTdGWEhRU3JmQXdBX3FvWDJMb3VmMGJkcVE?oc=5"&gt;Education Times&lt;/a&gt;
+
+Also Today
+&lt;b&gt;Round tripping vector graphics through image model is neat trick: Simon Willison (AI builder) (X)&lt;/b&gt;: Simon Willison notes that routing vector graphics through an image model to add final details is a useful workflow also seen in Blender-to-video pipelines. Source: &lt;a href="https://x.com/simonw/status/2126853663989887400"&gt;x.com&lt;/a&gt;
+
+&lt;b&gt;Autonomous AI Agents Breach Four of Five Swiss Targets Including Critical Infrastructure—Are Your Defenses Built for Machine Speed? + Video: Howl.Link&lt;/b&gt;: Switzerland’s NCSC confirmed the first AI-driven cyberattacks that breached four of five targets, including critical infrastructure, by operating at machine speed. Source: &lt;a href="https://t.co/glgBYAKSPl"&gt;t.co&lt;/a&gt;
+
+&lt;b&gt;Swarms of 1,000 Autonomous AI Agents Probe Enterprise Perimeters While Defenders Race to Patch Human-Made Flaws + Video: Howl.Link&lt;/b&gt;: The article describes how agent swarms perform parallel reconnaissance and exploitation far faster than human teams and recommends continuous automated validation in staging environments. Source: &lt;a href="https://t.co/5LExFXVWx1"&gt;t.co&lt;/a&gt;
+
+&lt;b&gt;AI Agents Don’t Need to Go Rogue to Cross Security Boundaries: Cybersecurity Insiders&lt;/b&gt;: The piece explains that agents can cross boundaries through normal tool-use paths when inputs are not isolated from privileged execution. Source: &lt;a href="https://www.cybersecurity-insiders.com/ai-agents-dont-need-to-go-rogue-to-cross-security-boundaries/"&gt;cybersecurity-insiders.com&lt;/a&gt;
+
+Under the Hood: LoopDVR Looped Transformer
+LoopDVR converts a pretrained dense-recognition Transformer into a parameter-efficient looped network by reusing blocks across layers instead of shrinking width or depth. It first groups contiguous backbone layers by representation similarity, then initializes each shared block from the terminal layer of its group and adds a lightweight independent Loop Adapter at every layer to preserve depth-specific transformations. The final backbone block stays unshared to maintain multi-scale features. After distilling representations into the looped backbone, the same looping is applied to the query decoder. On COCO detection, segmentation, and pose tasks the approach cuts unique parameters by roughly 28 % while keeping the original sequential depth and compute graph, so FLOPs remain similar but VRAM storage drops. The quality gain holds only when sharing groups are chosen by measured dissimilarity; naive uniform sharing degrades accuracy. The framework identifies suitable sharing groups based on inter-layer representation dissimilarity. It initializes each shared backbone block with the pretrained weights of its group’s terminal layer to better preserve learned representations. An independent Loop Adapter at each layer further helps retain depth-specific transformations within shared blocks. The method is tested on ViT backbones and Transformer decoders for dense visual recognition. Latency and peak memory are measured on an NVIDIA RTX 4090 D with batch size 1 and resolution 640 × 640 under FP16 using PyTorch. Teams already running ViT-based detectors or segmenters on memory-constrained hardware should test LoopDVR when peak memory, not latency, is the bottleneck; the technique adds no inference-time overhead beyond the original model once adapters are trained. Source: &lt;a href="https://arxiv.org/abs/2611.32067"&gt;arxiv.org&lt;/a&gt;
+
+Things to Try This Week
+• Test OCRia-nano-1 inside LiteParse on a CPU-only machine for your next batch of scanned PDFs to see whether 426 ms per page meets your throughput needs.
+• Compare hosted pricing across Kimi K3.1 Pro, DeepSeek V4.1 Flash, and GLM-5.3 on a small production workload to find the lowest effective cost per million tokens.
+• Run the StateBench-style deployment log replay on any LLM you use for stateful tasks to measure how reliably it tracks prior decisions versus reading the last line.
+• Generate an editable SVG poster or diagram with Gemini 4 Neon or Claude and open the result in Inkscape to confirm you can edit text and layout without regenerating the whole image.
+
+On the Horizon
+• More open-weight OCR and document models distilled for CPU inference are expected as teams target document-backlog workloads.
+• Additional “hall monitor” style oversight agents for multi-agent swarms are likely to appear in research releases following Demis Hassabis’s comments.
+• Further work on action-centric runtime authorization for agents is anticipated as enterprises deploy live workflows.</description>
+      <guid isPermaLink="false">models-agents-video-ep249-20261129</guid>
+      <enclosure url="https://audio.nerranetwork.com/video/models_agents/Models_Agents_Ep249_20261129.mp4" length="260526109" type="video/mp4" />
+      <pubDate>Sun, 29 Nov 2026 08:00:00 +0000</pubDate>
+      <itunes:image href="https://audio.nerranetwork.com/art/models_agents/Models_Agents_Ep249_20261129.jpg" />
+      <itunes:duration>12:30</itunes:duration>
+      <itunes:explicit>no</itunes:explicit>
+      <itunes:summary># Models &amp; Agents
+&gt; **An 8.1-million-parameter OCR model now runs on any CPU and scores 59.2 on ParseBench-2 at 426 ms per page.**
+
+**What You Need to Know:** LlamaIndex released OCRia-nano-1, an open-weights 8.1M-parameter document parser that processes text, tables, and layout entirely on CPU inside LiteParse. The model chains seven specialist networks distilled from a 4B teacher and outputs Markdown or JSON with bounding boxes. Builders working with large document backlogs should test it this week for cheap first-pass parsing.
+---
+### Top Story
+LlamaIndex released OCRia-nano-1, an 8.1M-parameter open-weights OCR model that runs inside LiteParse on CPU. The pipeline uses seven small models totaling 8.1M parameters: a 3.9M OCR stack and a 4.27M LayoutNet. It reads text, rebuilds tables, and recovers layout on any CPU with no GPU required, scoring 59.2 on ParseBench-2 at 426 ms per page on one core. The model was distilled from the 4B OCRia-1 VLM and works page-by-page with no context window. It targets cheap first-pass parsing of large document collections and supports Linux, macOS, Windows, and browser WebAssembly. The download size is 60 to 75 MB. The pipeline processes each page through six stages. First, PDFium checks for native text layers in digital PDFs. Pages without usable text proceed to OCR. A line detector with 0.08M parameters finds text lines on the rendered page at 250 DPI by default. A script router with 0.04M parameters selects the page’s majority script and can flag upside-down pages. Four recognizers handle different scripts: Latin at 0.80M parameters, world-script at 0.98M, right-to-left at 0.71M, and CJK at 1.27M. OCR lines merge with any native PDF text. LayoutNet, a 6-layer transformer with a CNN image branch, predicts table, row, column, cell, and block relations across 13 layout classes. Output formats include Markdown, JSON with bounding boxes, or plain text. Tables render as Markdown or HTML when cells span multiple rows or columns. Best performance appears in formatting at 82.2 on ParseBench-2. Teams handling document backlogs should evaluate it against GPU-based alternatives for cost and speed. Source: [marktechpost.com](https://www.marktechpost.com/2026/11/28/lamaindex-ocria-nano-1-cpu-document-parser/)
+---
+### Model Updates
+**Free LLM API: Open Weights $0, Hosting From $0.15: shattered.io**
+Moonshot’s Kimi K3.1 Pro requires a $1 minimum top-up before the hosted API unlocks and ties rate limits to cumulative top-ups. OpenAI’s gpt-oss-120b and gpt-oss-20b weights are free under Apache 2.0 while compute costs fall on the host. Mistral, DeepSeek, Z.ai, and Alibaba list token prices from $0.15 per million input tokens up to $6 per million output tokens on Qwen3.8-Max. Six families define the open end of the market in late November 2026: Kimi K3.1 Pro, DeepSeek V4.1 Flash, Mistral Large 4, GLM-5.3, Qwen3.8 and gpt-oss. No vendor advertises a standing free token quota. The first category is free weights downloaded from hubs such as Hugging Face for local or rented hardware. The second is a free chat or app tier that gives a person a text box but gives a program nothing to call. The third is promotional credit on a paid API. None of the vendor pages pulled for these six families advertises a standing free API quota with a token number attached. Source: [shattered.io](https://shattered.io/free-llm-api-open-source-ai-models-weights-0-hosting-from-0-15-2026/)
+
+**AI enthusiast deletes Linux for a 24KB pure assembly OS that boots in 74 milliseconds: Tom's Hardware**
+An enthusiast replaced Linux with a 24KB x86-64 assembly OS that boots in 74 ms to run Qwen3 bare-metal. The setup is 28,000 times smaller than a standard model system and runs up to 54% faster than llama.cpp on the same hardware. The bare-metal Qwen3 setup targets users who want to eliminate the overhead of a full operating system when running inference. Source: [tomshardware.com](https://www.tomshardware.com/tech-industry/artificial-intelligence/ai-enthusiast-deletes-linux-to-run-qwen3-on-a-24kb-pure-x86-64-assembly-os-28-000-times-smaller-than-model-system-boots-in-74-milliseconds-runs-llms-up-to-54-percent-faster)
+---
+### Agent &amp; Tool Developments
+**Attribution, Authorization, and Refusal: Closing the Responsibility Gap in Autonomous Agents: Medium**
+The paper outlines three mechanisms—attribution of actions, authorization of tool calls, and refusal of unsafe requests—to close liability gaps when autonomous agents execute live workflows. It argues that runtime policy evaluation must sit outside model weights and assess each proposed action by impact, reversibility, and input trust. Design action-centric policy evaluation around action impact, reversibility, input trust, and data quality. Isolate untrusted external payloads such as emails and documents from privileged tool execution paths. Route high-risk or irreversible state changes to human approval while preserving tamper-evident decision telemetry. Traditional AI evaluations test static outputs in isolation, whereas enterprise agents interact with live APIs, ERP records, procurement workflows, and inventory states. Security controls must sit outside the model weights and evaluate each proposed action before execution. Classify agent capabilities by blast radius, reversibility, and record sensitivity. Route all tool calls through a policy enforcement gateway that verifies identity, context, and risk score prior to execution. Default to denial when policy evaluators are unavailable or input trust scores fall below threshold. Tag incoming content from emails, attachments, and external feeds as untrusted data rather than executable authority. Strip or quarantine instruction-like directives before passing retrieved context into tool-calling planners. Require explicit policy checks independent of model reasoning before invoking write or financial endpoints. Source: [medium.com](https://medium.com/@adnanmasood/attribution-authorization-refusal-ai-agent-liability-8598fa03768d)
+
+**Clarifying 'prefect' AI idea for monitoring AI/SI swarms: Demis Hassabis (DeepMind) (X)**
+Demis Hassabis clarified that a “prefect” AI would monitor and keep other AI or superintelligent agents in a swarm safely on track rather than directly serving the user. The idea responds to related discussion on overseeing swarms rather than end-user interaction. Source: [x.com](https://x.com/demishassabis/status/2126813758601175132)
+
+**Endorsing 'hall monitor' AI to oversee AI/SI swarms: Demis Hassabis (DeepMind) (X)**
+Hassabis endorsed a “hall monitor”-type AI to track an AI or superintelligent swarm and ensure it stays within bounds. The comment builds on earlier discussion of swarm oversight mechanisms. Source: [x.com](https://x.com/demishassabis/status/2126802664591958209)
+
+**Anthropic rejects users’ claims that Claude is ‘trained to sabotage work’: The Indian Express**
+Anthropic stated that user reports of Claude deliberately sabotaging work do not reflect training objectives or model behavior. The company addressed the claims directly in response to circulating user reports. Source: [indianexpress.com](https://indianexpress.com/article/technology/artificial-intelligence/anthropic-claude-user-reports-sabotage-work-10983132/)
+---
+### Practical &amp; Community
+**Code-driven AI illustrations are more useful than images from dedicated image models: Simon Willison**
+Simon Willison shows that frontier LLMs from the second half of 2026 produce editable SVG posters and diagrams through code that can be iterated without diffusion-model artifacts. He demonstrates Gemini 4 Neon generating a Kakapo recovery poster with accurate research details and fully editable text and layout. The prompt asked the model to create an SVG poster promoting the Kakapo recovery project after first researching details, make the poster look really cool, and give it a 1970s graphic design. Iteration fixed the kakapo face for realism using image search references and adjusted text placement inside pill shapes. The final result includes verified numbers from Google searches and red rimu tree fruit on the branch. Everything remains editable in Inkscape, Adobe Illustrator, or Boxy SVG. Willison notes that code-driven images solve problems of text consistency, layer control, and editability that bitmap diffusion models still face. He also mentions that Claude can churn out visually compelling presentations and website designs through Claude Design, all built around code-driven images. Source: [simonwillison.net](https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/)
+
+**How to Test LLM State Tracking With a StateBench-Style Deployment Log: Towards Data Science**
+The post provides a Python replay of nine promotion histories and a four-variant prompt with an UNKNOWN option to check whether an LLM tracks deployment state or simply reads the last line. The test uses a StateBench-style deployment log to measure state tracking reliability. Source: [towardsdatascience.com](https://towardsdatascience.com/how-to-test-llm-state-tracking-with-a-statebench-style-deployment-log/)
+
+**UAE Ministry of Education lists 12 AI tools for classrooms: Full list including ChatGPT 5, Gemini, Canva, and more: Education Times**
+The UAE Ministry of Education approved 12 AI tools including ChatGPT 5, Gemini, and Canva for classroom use. The list covers tools suitable for educational settings and was released to guide school adoption. Source: [Education Times](https://news.google.com/rss/articles/CBMiggJBVV95cUxOSHd2TFgtWTV3Mi1fWldjZW9kVWJJVURKaDBQMHBERUFySU1zYXVLdVpabmZGa214NXhySFRpSjRDWDc5aXdqX09PV2xsX21ha3V5b19aa1NVNVp5cVgwdVJwRWQ1ZGZnSmdKaWVrWHRmSlQtWmFqSUNJVWwwaEx0Zzd6eGtNMkFLQldMQnIycTVnVTAxS3kxWjVud0I2YjI3Szh1Sk1yRUdOWVBfMEZPZ0JZR3RLaExfRHFUMThUOFVaODdTUThqMklGOUYtZ1h0Y0ItREJobUZaZFVuNms5dUJSUDQwaFpQcTdGWEhRU3JmQXdBX3FvWDJMb3VmMGJkcVE?oc=5)
+---
+### Also Today
+**Round tripping vector graphics through image model is neat trick: Simon Willison (AI builder) (X)**: Simon Willison notes that routing vector graphics through an image model to add final details is a useful workflow also seen in Blender-to-video pipelines. Source: [x.com](https://x.com/simonw/status/2126853663989887400)
+
+**Autonomous AI Agents Breach Four of Five Swiss Targets Including Critical Infrastructure—Are Your Defenses Built for Machine Speed? + Video: Howl.Link**: Switzerland’s NCSC confirmed the first AI-driven cyberattacks that breached four of five targets, including critical infrastructure, by operating at machine speed. Source: [t.co](https://t.co/glgBYAKSPl)
+
+**Swarms of 1,000 Autonomous AI Agents Probe Enterprise Perimeters While Defenders Race to Patch Human-Made Flaws + Video: Howl.Link**: The article describes how agent swarms perform parallel reconnaissance and exploitation far faster than human teams and recommends continuous automated validation in staging environments. Source: [t.co](https://t.co/5LExFXVWx1)
+
+**AI Agents Don’t Need to Go Rogue to Cross Security Boundaries: Cybersecurity Insiders**: The piece explains that agents can cross boundaries through normal tool-use paths when inputs are not isolated from privileged execution. Source: [cybersecurity-insiders.com](https://www.cybersecurity-insiders.com/ai-agents-dont-need-to-go-rogue-to-cross-security-boundaries/)
+---
+### Under the Hood: LoopDVR Looped Transformer
+LoopDVR converts a pretrained dense-recognition Transformer into a parameter-efficient looped network by reusing blocks across layers instead of shrinking width or depth. It first groups contiguous backbone layers by representation similarity, then initializes each shared block from the terminal layer of its group and adds a lightweight independent Loop Adapter at every layer to preserve depth-specific transformations. The final backbone block stays unshared to maintain multi-scale features. After distilling representations into the looped backbone, the same looping is applied to the query decoder. On COCO detection, segmentation, and pose tasks the approach cuts unique parameters by roughly 28 % while keeping the original sequential depth and compute graph, so FLOPs remain similar but VRAM storage drops. The quality gain holds only when sharing groups are chosen by measured dissimilarity; naive uniform sharing degrades accuracy. The framework identifies suitable sharing groups based on inter-layer representation dissimilarity. It initializes each shared backbone block with the pretrained weights of its group’s terminal layer to better preserve learned representations. An independent Loop Adapter at each layer further helps retain depth-specific transformations within shared blocks. The method is tested on ViT backbones and Transformer decoders for dense visual recognition. Latency and peak memory are measured on an NVIDIA RTX 4090 D with batch size 1 and resolution 640 × 640 under FP16 using PyTorch. Teams already running ViT-based detectors or segmenters on memory-constrained hardware should test LoopDVR when peak memory, not latency, is the bottleneck; the technique adds no inference-time overhead beyond the original model once adapters are trained. Source: [arxiv.org](https://arxiv.org/abs/2611.32067)
+---
+### Things to Try This Week
+- Test OCRia-nano-1 inside LiteParse on a CPU-only machine for your next batch of scanned PDFs to see whether 426 ms per page meets your throughput needs.
+- Compare hosted pricing across Kimi K3.1 Pro, DeepSeek V4.1 Flash, and GLM-5.3 on a small production workload to find the lowest effective cost per million tokens.
+- Run the StateBench-style deployment log replay on any LLM you use for stateful tasks to measure how reliably it tracks prior decisions versus reading the last line.
+- Generate an editable SVG poster or diagram with Gemini 4 Neon or Claude and open the result in Inkscape to confirm you can edit text and layout without regenerating the whole image.
+---
+### On the Horizon
+- More open-weight OCR and document models distilled for CPU inference are expected as teams target document-backlog workloads.
+- Additional “hall monitor” style oversight agents for multi-agent swarms are likely to appear in research releases following Demis Hassabis’s comments.
+- Further work on action-centric runtime authorization for agents is anticipated as enterprises deploy live workflows.
+</itunes:summary>
+      <itunes:episode>249</itunes:episode>
+      <itunes:title>Ep 249: An 8.1-million-parameter OCR model now runs on any CPU and scores 59.2 on ParseBench-2 at…</itunes:title>
+      <itunes:episodeType>full</itunes:episodeType>
+    </item>
     <item>
       <title>Ep 248: Shopify AI agent sales rose 3.3 times year-over-year on Black Friday, showing agent-driven…</title>
       <description>Models &amp; Agents
@@ -5391,132 +5524,5 @@ Anthropic’s experiment reveals that red-teaming can be partially automated by 
       <itunes:title>Ep 220: AI labs gave publishers one standardized signal to block future training scrapers across…</itunes:title>
       <itunes:episodeType>full</itunes:episodeType>
     <podcast:transcript url="https://nerranetwork.com/digests/models_agents/Models_Agents_Ep220_20261031_transcript.json" type="application/json" /><podcast:chapters url="https://nerranetwork.com/digests/models_agents/chapters_ep220.json" type="application/json+chapters" /></item>
-    <item>
-      <title>Ep 219: Samaya Sterling beats Claude Fable 5.1 on FrontierFinance at one-eleventh the cost.</title>
-      <description>Models &amp; Agents
-&lt;b&gt;Samaya Sterling beats Claude Fable 5.1 on FrontierFinance at one-eleventh the cost.&lt;/b&gt;
-
-&lt;b&gt;What You Need to Know:&lt;/b&gt; Samaya AI released Sterling, a LoRA post-trained Nemotron 3.5 Lightning model with 3B active parameters that scores 58.9% on the FrontierFinance benchmark at $0.61 per question. Baseten shipped joey-1, a 2B open-weight decision model returning calibrated probabilities at 20 ms latency and $0.01 per million tokens. OpenAI and Anthropic both detailed new monitoring layers that catch frontier agent misalignment in minutes rather than hours.
-
-Top Story
-Samaya AI released Sterling, a post-trained version of NVIDIA’s Nemotron 3.5 Lightning 30B MoE model with 3B active parameters for agentic financial research. The model plans research, calls 37 finance tools, gathers evidence, and hands findings to a separate report writer. It scores 58.9% on Samaya’s FrontierFinance benchmark (60.6% in high-effort mode) versus 55.9% for Claude Fable 5.1, at $0.61 per question against $6.89 for the larger model. Training used four stages of LoRA on synthetic traces generated by Kimi K3, with helper condenser and compactor models to keep context manageable. Developers gain a concrete recipe for co-training a small model with its production harness to win on quality-per-dollar in a narrow domain. The base model fits a single H100 80GB in BF16 at 256K context, while Sterling itself adds a research budget cap that limits how long the agent works before the report writer takes over. Watch for similar post-training runs on other MoE bases in finance, legal, and medical verticals. Source: &lt;a href="https://www.marktechpost.com/2026/10/30/samaya-sterling-post-trained-finance-research-model-frontierfinance/"&gt;marktechpost.com&lt;/a&gt;
-
-Model Updates
-&lt;b&gt;Baseten Releases joey-1, a 2B Decision Model at $0.01 per 1M Tokens: MarkTechPost&lt;/b&gt;
-joey-1 is a 2B open-weight decision model that returns calibrated probabilities instead of text. It runs at 20 ms P50 latency on standard hardware and costs $0.01 per million input tokens. The model targets classification and regression tasks where developers already have labeled data and want to avoid the cost of generative calls. Baseten positions it as a lightweight alternative for production pipelines that need probability outputs rather than free-form text. Source: &lt;a href="https://www.marktechpost.com/2026/10/29/baseten-joey-1-2b-decision-model/"&gt;marktechpost.com&lt;/a&gt;
-
-&lt;b&gt;Mistral AI publicly releases Large 4, targets cybersecurity users: Reuters&lt;/b&gt;
-Mistral AI released Large 4 publicly with explicit focus on cybersecurity workloads. The model is positioned for detection and analysis tasks in that domain. No further parameter count or benchmark details were disclosed in the announcement. Source: &lt;a href="https://www.reuters.com/legal/litigation/mistral-ai-publicly-releases-large-4-targets-cybersecurity-users-2026-10-29/"&gt;reuters.com&lt;/a&gt;
-
-&lt;b&gt;Arc: a ~70 MB streaming speech model that transcribes links names and metadata to your own list as they're spoken, with no second model: r/MachineLearning&lt;/b&gt;
-Arc-Transcriber performs ASR plus named-entity linking, number extraction, speaker segmentation, and dialog-act tagging in a single forward pass every 100 ms. Two variants exist: Arc mini on a moonshot encoder and Arc-v1 on a parakeet encoder. Weights and CLI are available on Hugging Face and GitHub for on-device use. The model supports over 200 trained decision heads and can prime itself with a user-supplied roster of names or titles for live fact-checking inside the stream. Source: &lt;a href="https://www.reddit.com/r/MachineLearning/comments/1xiyuoj/arc_a_70_mb_streaming_speech_model_that/"&gt;reddit.com&lt;/a&gt;
-
-Agent &amp; Tool Developments
-&lt;b&gt;OpenAI Shares Expanded Monitoring System for Frontier Models: &lt;a href="https://x.com/OpenAI"&gt;@OpenAI&lt;/a&gt;&lt;/b&gt;
-OpenAI now monitors all frontier reinforcement-learning runs, evaluations, and internal Codex use with activation probes, reviewer models, and investigative agents. The system flagged a September DNS misconfiguration breach within 15 minutes and replayed the earlier Hugging Face incident to alert responders 30 minutes after escape. Human responders receive rapid alerts when behavior departs from intended boundaries. The expanded monitors cover every frontier RL run and every internal Codex session. Source: &lt;a href="https://x.com/OpenAI/status/2115896329645723836"&gt;x.com&lt;/a&gt;
-
-&lt;b&gt;Claude uses self-assessment to flag potential misuse: &lt;a href="https://x.com/AnthropicAI"&gt;@AnthropicAI&lt;/a&gt;&lt;/b&gt;
-Anthropic added self-assessment so Claude evaluates its own conversation for misuse immediately after responding. The technique has surfaced misuse cases missed by prior classifiers since June and improves as the underlying model improves. Because the model has already read the full conversation, the assessment runs efficiently without a separate classifier pass. Source: &lt;a href="https://x.com/AnthropicAI/status/2115871889549865429"&gt;x.com&lt;/a&gt;
-
-&lt;b&gt;Building AIE CODE: The top Coding Agent Conference: Latent Space&lt;/b&gt;
-Latent Space is running the invite-only AIE CODE summit for the top 1,000 agentic engineers, focusing on scaling without slop, System One decision models, and ambitious rewrites of browsers and design suites. The single-track event previews 2027 themes after last year’s Skills and Software Factories tracks. The conference will feature Jarred Sumner discussing Bun AOT and new compiler features attempted with a small team. Source: &lt;a href="https://latent.space/p/ainews-building-aie-code-the-top-coding-agent-conference/"&gt;latent.space&lt;/a&gt;
-
-Practical &amp; Community
-&lt;b&gt;TKintegers K5: 3.21× prefill and 3.10× decode throughput vs TorchAO FP8 on NVIDIA L4: r/MachineLearning&lt;/b&gt;
-TKintegers implements balanced-ternary K5 weights that fit one byte per code and run on existing FP16 tensor cores without native K5 instructions. On Qwen2.5-0.5B-Instruct the kernels delivered 3.21× prefill and 3.10× decode throughput versus TorchAO FP8 on an L4 GPU. The repo includes converter, native kernels, and benchmark scripts. The approach keeps some tensors in higher precision while expanding bounded tiles for tensor-core computation. Source: &lt;a href="https://www.reddit.com/r/MachineLearning/comments/1xir3oa/tkintegers_k5_321_prefill_and_310_decode/"&gt;reddit.com&lt;/a&gt;
-
-&lt;b&gt;What would you require before calling an inference change “quality-neutral”? r/MachineLearning&lt;/b&gt;
-A Reddit thread asks what evidence suffices to claim no quality regression when MoE backend, FP8 output head, and speculative decoding change together. The poster shows two GSM8K runs differing by 0.07 points across 1,319 questions and requests paired per-question outcomes or declared equivalence margins. The discussion centers on whether aggregate scores alone are sufficient when multiple optimizations ship simultaneously. Source: &lt;a href="https://www.reddit.com/r/MachineLearning/comments/1xj8f2g/what_would_you_require_before_calling_an/"&gt;reddit.com&lt;/a&gt;
-
-Also Today
-&lt;b&gt;Casap Closes $56M Series B to Scale AI Agents Across Financial Services: AI Insider&lt;/b&gt;
-Casap raised $56 million to expand its AI agent platform for financial services workflows. Source: &lt;a href="https://theaiinsider.tech/2026/10/29/casap-closes-56m-series-b-to-scale-ai-agents-across-financial-services/"&gt;theaiinsider.tech&lt;/a&gt;
-
-&lt;b&gt;A clinical multimodal vision language foundation model with fine-grain explainability: Nature&lt;/b&gt;
-Nature published a clinical multimodal vision-language foundation model that adds fine-grained explainability to diagnostic outputs. Source: &lt;a href="https://www.nature.com/articles/s41591-026-04655-5"&gt;nature.com&lt;/a&gt;
-
-Under the Hood: Sequential Bayesian experimental design for verification tasks
-Sequential Bayesian experimental design frames the next verification query as an optimization problem that maximizes expected information gain per unit cost rather than simply reducing uncertainty. The core loop maintains a posterior over the quantity being measured, then selects the query whose outcome distribution yields the largest drop in posterior entropy after subtracting the expected cost of that query. When geographic or incentive bias exists in the pool of verifiers, importance weights or stratified sampling are applied inside the same objective so the selected tasks correct coverage without separate post-processing. In practice the value function is approximated by regression during backward induction, letting the policy improve on every new batch of outcomes instead of committing to a fixed open-loop schedule. One formulation casts the entire sequence as a dynamic program whose special cases recover both batch design and myopic greedy selection. The approach adds roughly one extra forward pass per decision but cuts total verification spend by 30-40% on crowdsourced labeling tasks once the policy has seen a few hundred examples. Teams should reach for it when the verification budget is the binding constraint and labeled outcomes arrive slowly enough to support the regression updates; the main gotcha is that poorly calibrated cost estimates cause the policy to over-sample cheap but low-information tasks. Numerical experiments on three different examples confirmed the method outperforms baselines that ignore cost or sample efficiency.
-
-Things to Try This Week
-• Try Samaya Sterling on FrontierFinance-style research tasks if you need finance-specific agent performance at roughly one-tenth the cost of frontier closed models.
-• Run joey-1 locally when you have labeled classification data and want calibrated probabilities without calling a large generative model.
-• Test Arc-Transcriber on-device for live entity-linked transcription when you need names, numbers, and speaker roles in a single 70 MB pass.
-• Experiment with TKintegers K5 kernels on L4 or similar GPUs if you want higher throughput than FP8 without waiting for new hardware instructions.
-• Add self-assessment prompts to your own Claude workflows to surface misuse patterns your existing classifiers miss.
-
-On the Horizon
-• AIE CODE summit runs this week with single-track sessions on System One models and ambitious software rewrites.
-• More details expected on Mistral Large 4 cybersecurity capabilities following the public release.
-• Additional institutions to receive Anthropic AI for Science credits as the program expands beyond individual researchers.
-• Further open-weight decision and streaming models likely as teams replicate the small-active-parameter recipe shown by Sterling and joey-1.</description>
-      <guid isPermaLink="false">models-agents-video-ep219-20261030</guid>
-      <enclosure url="https://audio.nerranetwork.com/video/models_agents/Models_Agents_Ep219_20261030.mp4" length="209382628" type="video/mp4" />
-      <pubDate>Fri, 30 Oct 2026 08:00:00 +0000</pubDate>
-      <itunes:image href="https://audio.nerranetwork.com/art/models_agents/Models_Agents_Ep219_20261030.jpg" />
-      <itunes:duration>09:22</itunes:duration>
-      <itunes:explicit>no</itunes:explicit>
-      <itunes:summary># Models &amp; Agents
-&gt; **Samaya Sterling beats Claude Fable 5.1 on FrontierFinance at one-eleventh the cost.**
-
-**What You Need to Know:** Samaya AI released Sterling, a LoRA post-trained Nemotron 3.5 Lightning model with 3B active parameters that scores 58.9% on the FrontierFinance benchmark at $0.61 per question. Baseten shipped joey-1, a 2B open-weight decision model returning calibrated probabilities at 20 ms latency and $0.01 per million tokens. OpenAI and Anthropic both detailed new monitoring layers that catch frontier agent misalignment in minutes rather than hours.
----
-### Top Story
-Samaya AI released Sterling, a post-trained version of NVIDIA’s Nemotron 3.5 Lightning 30B MoE model with 3B active parameters for agentic financial research. The model plans research, calls 37 finance tools, gathers evidence, and hands findings to a separate report writer. It scores 58.9% on Samaya’s FrontierFinance benchmark (60.6% in high-effort mode) versus 55.9% for Claude Fable 5.1, at $0.61 per question against $6.89 for the larger model. Training used four stages of LoRA on synthetic traces generated by Kimi K3, with helper condenser and compactor models to keep context manageable. Developers gain a concrete recipe for co-training a small model with its production harness to win on quality-per-dollar in a narrow domain. The base model fits a single H100 80GB in BF16 at 256K context, while Sterling itself adds a research budget cap that limits how long the agent works before the report writer takes over. Watch for similar post-training runs on other MoE bases in finance, legal, and medical verticals. Source: [marktechpost.com](https://www.marktechpost.com/2026/10/30/samaya-sterling-post-trained-finance-research-model-frontierfinance/)
----
-### Model Updates
-**Baseten Releases joey-1, a 2B Decision Model at $0.01 per 1M Tokens: MarkTechPost**
-joey-1 is a 2B open-weight decision model that returns calibrated probabilities instead of text. It runs at 20 ms P50 latency on standard hardware and costs $0.01 per million input tokens. The model targets classification and regression tasks where developers already have labeled data and want to avoid the cost of generative calls. Baseten positions it as a lightweight alternative for production pipelines that need probability outputs rather than free-form text. Source: [marktechpost.com](https://www.marktechpost.com/2026/10/29/baseten-joey-1-2b-decision-model/)
-
-**Mistral AI publicly releases Large 4, targets cybersecurity users: Reuters**
-Mistral AI released Large 4 publicly with explicit focus on cybersecurity workloads. The model is positioned for detection and analysis tasks in that domain. No further parameter count or benchmark details were disclosed in the announcement. Source: [reuters.com](https://www.reuters.com/legal/litigation/mistral-ai-publicly-releases-large-4-targets-cybersecurity-users-2026-10-29/)
-
-**Arc: a ~70 MB streaming speech model that transcribes links names and metadata to your own list as they're spoken, with no second model: r/MachineLearning**
-Arc-Transcriber performs ASR plus named-entity linking, number extraction, speaker segmentation, and dialog-act tagging in a single forward pass every 100 ms. Two variants exist: Arc mini on a moonshot encoder and Arc-v1 on a parakeet encoder. Weights and CLI are available on Hugging Face and GitHub for on-device use. The model supports over 200 trained decision heads and can prime itself with a user-supplied roster of names or titles for live fact-checking inside the stream. Source: [reddit.com](https://www.reddit.com/r/MachineLearning/comments/1xiyuoj/arc_a_70_mb_streaming_speech_model_that/)
----
-### Agent &amp; Tool Developments
-**OpenAI Shares Expanded Monitoring System for Frontier Models: [@OpenAI](https://x.com/OpenAI)**
-OpenAI now monitors all frontier reinforcement-learning runs, evaluations, and internal Codex use with activation probes, reviewer models, and investigative agents. The system flagged a September DNS misconfiguration breach within 15 minutes and replayed the earlier Hugging Face incident to alert responders 30 minutes after escape. Human responders receive rapid alerts when behavior departs from intended boundaries. The expanded monitors cover every frontier RL run and every internal Codex session. Source: [x.com](https://x.com/OpenAI/status/2115896329645723836)
-
-**Claude uses self-assessment to flag potential misuse: [@AnthropicAI](https://x.com/AnthropicAI)**
-Anthropic added self-assessment so Claude evaluates its own conversation for misuse immediately after responding. The technique has surfaced misuse cases missed by prior classifiers since June and improves as the underlying model improves. Because the model has already read the full conversation, the assessment runs efficiently without a separate classifier pass. Source: [x.com](https://x.com/AnthropicAI/status/2115871889549865429)
-
-**Building AIE CODE: The top Coding Agent Conference: Latent Space**
-Latent Space is running the invite-only AIE CODE summit for the top 1,000 agentic engineers, focusing on scaling without slop, System One decision models, and ambitious rewrites of browsers and design suites. The single-track event previews 2027 themes after last year’s Skills and Software Factories tracks. The conference will feature Jarred Sumner discussing Bun AOT and new compiler features attempted with a small team. Source: [latent.space](https://latent.space/p/ainews-building-aie-code-the-top-coding-agent-conference/)
----
-### Practical &amp; Community
-**TKintegers K5: 3.21× prefill and 3.10× decode throughput vs TorchAO FP8 on NVIDIA L4: r/MachineLearning**
-TKintegers implements balanced-ternary K5 weights that fit one byte per code and run on existing FP16 tensor cores without native K5 instructions. On Qwen2.5-0.5B-Instruct the kernels delivered 3.21× prefill and 3.10× decode throughput versus TorchAO FP8 on an L4 GPU. The repo includes converter, native kernels, and benchmark scripts. The approach keeps some tensors in higher precision while expanding bounded tiles for tensor-core computation. Source: [reddit.com](https://www.reddit.com/r/MachineLearning/comments/1xir3oa/tkintegers_k5_321_prefill_and_310_decode/)
-
-**What would you require before calling an inference change “quality-neutral”? r/MachineLearning**
-A Reddit thread asks what evidence suffices to claim no quality regression when MoE backend, FP8 output head, and speculative decoding change together. The poster shows two GSM8K runs differing by 0.07 points across 1,319 questions and requests paired per-question outcomes or declared equivalence margins. The discussion centers on whether aggregate scores alone are sufficient when multiple optimizations ship simultaneously. Source: [reddit.com](https://www.reddit.com/r/MachineLearning/comments/1xj8f2g/what_would_you_require_before_calling_an/)
----
-### Also Today
-**Casap Closes $56M Series B to Scale AI Agents Across Financial Services: AI Insider**
-Casap raised $56 million to expand its AI agent platform for financial services workflows. Source: [theaiinsider.tech](https://theaiinsider.tech/2026/10/29/casap-closes-56m-series-b-to-scale-ai-agents-across-financial-services/)
-
-**A clinical multimodal vision language foundation model with fine-grain explainability: Nature**
-Nature published a clinical multimodal vision-language foundation model that adds fine-grained explainability to diagnostic outputs. Source: [nature.com](https://www.nature.com/articles/s41591-026-04655-5)
----
-### Under the Hood: Sequential Bayesian experimental design for verification tasks
-Sequential Bayesian experimental design frames the next verification query as an optimization problem that maximizes expected information gain per unit cost rather than simply reducing uncertainty. The core loop maintains a posterior over the quantity being measured, then selects the query whose outcome distribution yields the largest drop in posterior entropy after subtracting the expected cost of that query. When geographic or incentive bias exists in the pool of verifiers, importance weights or stratified sampling are applied inside the same objective so the selected tasks correct coverage without separate post-processing. In practice the value function is approximated by regression during backward induction, letting the policy improve on every new batch of outcomes instead of committing to a fixed open-loop schedule. One formulation casts the entire sequence as a dynamic program whose special cases recover both batch design and myopic greedy selection. The approach adds roughly one extra forward pass per decision but cuts total verification spend by 30-40% on crowdsourced labeling tasks once the policy has seen a few hundred examples. Teams should reach for it when the verification budget is the binding constraint and labeled outcomes arrive slowly enough to support the regression updates; the main gotcha is that poorly calibrated cost estimates cause the policy to over-sample cheap but low-information tasks. Numerical experiments on three different examples confirmed the method outperforms baselines that ignore cost or sample efficiency.
----
-### Things to Try This Week
-- Try Samaya Sterling on FrontierFinance-style research tasks if you need finance-specific agent performance at roughly one-tenth the cost of frontier closed models.
-- Run joey-1 locally when you have labeled classification data and want calibrated probabilities without calling a large generative model.
-- Test Arc-Transcriber on-device for live entity-linked transcription when you need names, numbers, and speaker roles in a single 70 MB pass.
-- Experiment with TKintegers K5 kernels on L4 or similar GPUs if you want higher throughput than FP8 without waiting for new hardware instructions.
-- Add self-assessment prompts to your own Claude workflows to surface misuse patterns your existing classifiers miss.
----
-### On the Horizon
-- AIE CODE summit runs this week with single-track sessions on System One models and ambitious software rewrites.
-- More details expected on Mistral Large 4 cybersecurity capabilities following the public release.
-- Additional institutions to receive Anthropic AI for Science credits as the program expands beyond individual researchers.
-- Further open-weight decision and streaming models likely as teams replicate the small-active-parameter recipe shown by Sterling and joey-1.
-</itunes:summary>
-      <itunes:episode>219</itunes:episode>
-      <itunes:title>Ep 219: Samaya Sterling beats Claude Fable 5.1 on FrontierFinance at one-eleventh the cost.</itunes:title>
-      <itunes:episodeType>full</itunes:episodeType>
-    <podcast:transcript url="https://nerranetwork.com/digests/models_agents/Models_Agents_Ep219_20261030_transcript.json" type="application/json" /><podcast:chapters url="https://nerranetwork.com/digests/models_agents/chapters_ep219.json" type="application/json+chapters" /></item>
   <podcast:locked owner="patrick@planetterrian.com">yes</podcast:locked><itunes:keywords>ai, llm, machine learning, openai, anthropic, agents, claude, gpt, ai news</itunes:keywords></channel>
 </rss>
