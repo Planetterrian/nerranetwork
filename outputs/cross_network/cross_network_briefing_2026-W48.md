@@ -1,0 +1,41 @@
+# Nerra Network Weekly Intelligence — Week of 2026-11-29
+
+## The Big Connections
+
+The week’s loudest signal is not a model release. It is **where compute is allowed to live**. SpaceX Daily, Fascinating Frontiers, and both Omni View desks all carried the same regulatory fact: the FCC authorized SpaceX to deploy up to **one million satellites for orbital data centers**. SpaceX Daily stated the purpose in industrial language — constant-solar compute **beyond ground power and water limits**. Nerra Daily put the same pair on Thursday’s rundown: orbital AI satellites **and** shifting water use. That is the tell. On the ground, MAG 7 Daily had Amazon planning a **4.4 GW AI campus on a retired coal plant**, while AI Chips & Data Centres Daily reported nearly twenty fabs still chasing uncut AI tool orders, Helios racks already powered in Azure labs, Samsung plotting fivefold Xi’an V9 NAND growth for AI SSDs, and **144 SSDs** stretching one Nvidia rack past HBM to two trillion vectors. The binding constraints on terrestrial AI are electricity and water; the orbital bid is an attempt to exit both. Iran’s two-hour daily cuts for **92 million people** (Omni View) and India’s record October solar generation (The DP Pod) are the same physics, different grids.
+
+A second thread runs through the wet lab. Models & Agents reported OpenAI’s **GPT-6.2 designing protein shapes and sequences that bound in wet-lab tests across five targets** — Nerra Daily flagged the same protein-design story on Wednesday, next to Iran’s power limits and Japan’s lunar ice rover. That is not a metaphor for “AI in science.” It is a model outputting candidates that survived bench assays in the same week Longevity Weekly covered **nasal mRNA drops restoring youthful memory in aging mice without clearing Alzheimer plaques**, Planetterrian Daily covered a **single AAV shot** improving fatty-liver and diabetes markers for at least two months, and Peptides Weekly reported **62% of women on GLP-1s moving up a breast-density category**. Design, delivery, and downstream screening are arriving as one stack, not three industries.
+
+Regulation is the third cross-cut, and it is not coordinated. The same week the FCC green-lit a million orbital computers, New York banned AI chatbot toys for five years (Models & Agents for Beginners), seventeen no-action letters expired so event-contract venues fall under one reporting rule (Prediction Markets Daily), Kenya’s court froze a 50-bed U.S. Ebola site until the deal is disclosed (Omni View), and SpaceX hit fresh permitting snags on Louisiana and border launch plans (SpaceX Daily, Nerra Daily Friday). TSMC’s Arizona expansion — **more than 10,000 jobs**, groundbreaking **December 4** — is the terrestrial counterweight: chips still pour into the desert even as compute is being licensed into orbit.
+
+## Domain Roundup
+
+**AI chips & infrastructure.** Tool demand has not been cut. AMD’s Helios platform is already racked in Azure; Samsung is scaling Xi’an V9 NAND toward 50,000 wafers for AI SSDs; TSMC Arizona is a December jobs event, not a rumor.
+
+**Models.** Architect Labs’ Frostbite CPU posted 4.59× performance per watt on interaction nets. Z.ai’s GLM-5.4 reuses 28 layers twice via shared weights. Claude Opus 5.5 turned 31 U.S. government datasets into a playable 25 km-hex map. India’s Chariot-1 (11B) cuts Indian-text tokens 2.5× and runs on phones. Beginners coverage translated the same week into a live-browser San Francisco, agent swarms on hard math and a GTA 6 port attempt, chat-to-installable-app demos, the NY toy ban, and a German photonic chip.
+
+**Space.** BepiColombo is in stable Mercury orbit after a shortened insertion burn. NASA’s Arctic laser station is tracking with single-photon precision. Japan showed a lunar water-ice rover. Falcon 9 pad turnaround hit **32 hours** on NROL-136. A Starlink bird dropped 12 km and climbed back. Amazon slipped its next Falcon 9 to December after a Vulcan failure cost 40 satellites. A JWST calibrator star is a binary, which matters for every flux it ever “standardized.”
+
+**Energy, climate, health.** Guelph work says raising entire male pigs could cut Canadian swine GHG **11.2% per kg carcass**. First Principles spent the week on price versus cost: a $4,000 MRI on a $2M scanner, EpiPens over $600, dialysis clinics priced by overhead, tunnel kilns at 650 lb coal per thousand bricks, and Starlink terminals from $3,000 to **under $600**. GLP-1 density shifts and the mRNA/AAV results above are the biomedical half of the same ledger.
+
+**Markets & MAG 7.** Huang’s return produced a “broke the code he wrote” staff note and, on the investing desk, a **34% Monday Nvidia move** treated as policy overriding governance. Amazon/Meta talks on Muse agent access, Franco-Nevada’s raised 2026 guidance, a CSI300 **4.2%** jump on Beijing support, and TFSA volume rules were the allocation layer. HSBC put a SpaceX-takes-Tesla number at **$507/share** (33% premium, majority-of-all-shares problem). Dallas is Tesla’s second public Cybercab city; Semi buyers got private Megacharger access; EU Assisted Driving is calendared for **December 15**.
+
+**World & local.** Ukraine’s naval drones sank Russia’s *Merkury* off Libya — Omni View’s point was geographic, 1,500 miles from the front. NATO is talking space defence after nuclear-satellite launch reports. Iran’s cuts start for millions this winter. Vancouver printed 6,008 net homes (6% over target); Surrey’s 748 non-market units go to hearing; a Falkland fentanyl-lab site (66 ha) passes to the province. Collingwood’s board wants **$200M** for three schools. Prediction markets: 25,000 Kalshi outcomes inside LSEG Workspace, two-year GPU-rental hedges on Polymarket, retail down **$52.5M** in New York Council data, and a 14-day clock to block sports contracts on four New Mexico tribal lands. Unintended Consequences stayed historical: demonetisation notes coming back, Irish conifers draining peat, Kenyan coffee guarantees, Moroccan drip subsidies raising groundwater use, Turkish stork poles concentrating outages.
+
+**One-offs.** Nerra Voices: three decades of lymphatic clinical patterns turned into client-owned movement. Offshore North: Pär Nyman dismasted November 22, jury-rigging in. DP Pod: India solar at an October record. Русский: food lexicon. Финансы Просто: Bank of Canada rate decision and Vancouver mortgages.
+
+## Cross-Domain Watch
+
+1. **Orbital compute vs. coal-to-campus AI.** FCC million-sat approval, Amazon’s 4.4 GW coal-site campus, Nvidia rack-plus-SSD memory, and Nerra’s water-use pairing are one constraint map. Watch whether “beyond water” becomes the official rationale for space-based AI.
+
+2. **Proteins that bind.** GPT-6.2’s five-target wet-lab hits sit beside AAV, nasal mRNA, and GLP-1 imaging callbacks. The risk is not hype; it is clinics and regulators inheriting AI-designed matter before trial infrastructure catches up.
+
+3. **Launch capacity as AI policy.** 32-hour Falcon 9 turns, Amazon’s slipped rideshare, Louisiana permit fights, and the HSBC Tesla/SpaceX premium mean launch cadence is now an input to compute, auto, and equity stories at once.
+
+4. **Event contracts as a chip hedge.** Two-year GPU rentals on Polymarket, Kalshi inside LSEG, and the end of no-action letters pull prediction markets into the same capital stack as TSMC Arizona and Nvidia’s policy bid.
+
+5. **Power politics.** Iran’s rolling blackouts, India’s solar record, pig-GHG work, and orbital “constant solar” are the same resource argument at household, agricultural, and constellation scale.
+
+## The Week Ahead
+
+**December 4:** TSMC Arizona groundbreaking — the on-Earth jobs answer to off-Earth compute. **Fourteen days:** Kalshi must geofence sports contracts on four New Mexico tribal lands as the unified reporting regime beds in. **December:** Amazon’s delayed Falcon 9; SpaceX’s Louisiana file. **December 15:** EU Tesla Assisted Driving. Bank of Canada’s rate call will reprice Vancouver mortgages the same week Iran’s winter cuts are already running. If NATO’s space-defence line hardens around the nuclear-satellite reports, orbital data centers stop being an FCC footnote and become a security story — which is when chips, water, and launch cadence stop living on separate desks.
