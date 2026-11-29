@@ -50,14 +50,35 @@ SPLICE_FADE_S = 0.03
 #: A short follow-on line that finishes the map ("Then first principles.").
 _TAIL_RE = re.compile(r"^\W*(?:then|and then|plus|and)\b", re.IGNORECASE)
 _TAIL_MAX_WORDS = 8
-#: A map is one sentence; a longer line is a story.
-MAP_MAX_WORDS = 45
+#: A map is one sentence; a longer line is a story. Nov 29 2026: 60, because
+#: Omni View's maps ran 38-51 words (9 of 10 list six or more stories) and
+#: every one of them stayed in the Short; ``CUT_MAX_S`` still refuses a cut
+#: longer than 20 s, so a story-length line is never spliced out.
+MAP_MAX_WORDS = 60
+#: Nov 29 2026: sequencing words the episodes' maps use that the chapter
+#: test (``engine.chapters._MAP_CUE_RE``) does not list. They count only for
+#: the line right after the identity line (``map_line_range``), where a
+#: sentence that lists what comes next is the map; the chapter code keeps its
+#: own narrower test. 27 of the 100 latest maps on ten EN video shows were
+#: missed (Tesla Ep672 "... come after", FF Ep264 "... are next", Beginners
+#: Ep236/239/241 "Up next", "Still ahead", "are the later stops"), so those
+#: hook Shorts read a list of other stories before their own.
+_POSITION_MAP_CUE_RE = re.compile(
+    r"\b(?:comes? after|(?:are|is|comes?) up next|up next|(?:are|is) next"
+    r"|still ahead|ahead (?:are|is|comes?)|later stops?|later on)\b",
+    re.IGNORECASE)
+#: Modern Investing speaks its financial disclaimer between the identity line
+#: and the map; the map is then the line after it.
+_DISCLAIMER_RE = re.compile(
+    r"\b(?:not (?:a )?licensed financial advis|isn't financial advice"
+    r"|is not financial advice|education and entertainment)\b",
+    re.IGNORECASE)
 _ATTRIBUTION_RE = re.compile(
     r"\b(?:according to|reports?|reported|said|says|told|announced|wrote)\b",
     re.IGNORECASE)
 
 
-def is_map_line(line: str) -> bool:
+def is_map_line(line: str, *, opening: bool = False) -> bool:
     """A sentence that lists what comes next.
 
     ``engine.chapters._looks_like_map``'s test (a sequencing word — "then",
@@ -68,6 +89,12 @@ def is_map_line(line: str) -> bool:
     and 0 of the 368 lines in the same place in the Oct 1-19 scripts,
     written before maps existed (one, "... says ...", is excluded by the
     attribution rule).
+
+    ``opening=True`` is the line right after the identity line (Nov 29
+    2026): there the sequencing words of ``_POSITION_MAP_CUE_RE`` count too.
+    Measured: 88 of the latest 100 maps on ten EN video shows found (75
+    before), and 0 of 413 opening lines in the Oct 1-19 scripts and the
+    no-map narrative scripts since Nov 13.
     """
     from engine import story_breaks as sb
     from engine.chapters import _MAP_CUE_RE
@@ -75,8 +102,14 @@ def is_map_line(line: str) -> bool:
     text = (line or "").strip()
     if not text or len(text.split()) > MAP_MAX_WORDS or text.count(",") < 1:
         return False
-    if _ATTRIBUTION_RE.search(text) or sb.opens_as_continuation(text):
+    if _ATTRIBUTION_RE.search(text):
         return False
+    # "Still ahead, ..." opens like a continuation ("still") but is a map.
+    if sb.opens_as_continuation(text) and not (
+            opening and re.match(r"^\W*still ahead\b", text, re.IGNORECASE)):
+        return False
+    if opening and _POSITION_MAP_CUE_RE.search(text):
+        return True
     return bool(_MAP_CUE_RE.search(text))
 
 
@@ -96,7 +129,9 @@ def map_line_range(script: str) -> Optional[Tuple[int, int]]:
     if ident is None or ident + 2 >= len(lines):
         return None
     first = ident + 1
-    if not is_map_line(lines[first]):
+    if _DISCLAIMER_RE.search(lines[first]) and first + 2 < len(lines):
+        first += 1
+    if not is_map_line(lines[first], opening=True):
         return None
     after = first + 1
     while after < len(lines) - 1:

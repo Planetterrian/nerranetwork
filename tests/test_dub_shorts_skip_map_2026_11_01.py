@@ -229,14 +229,24 @@ class TestFindingTheMapInTheDub:
     def test_hit_rate_on_the_committed_transcripts(self, lang):
         """Every committed RU/FR VTT since Oct 20 (segment-level, words spread
         over each cue): most mapped openings are found. Measured: RU 39/41,
-        FR 57/58."""
-        from engine.short_furniture import dub_map_cut, map_line_range
+        FR 57/58.
+
+        Nov 29 2026: a map spoken after Modern Investing's disclaimer is found
+        in the English script now, and starts near 30 s, past the dub's
+        ``MAP_START_MAX_S``. Those openings are left out here: MIT's RU and FR
+        YouTube dubs are off (``ru_dub_enabled: false``, ``dub_languages:
+        []``), so no dub Short is cut from them."""
+        from engine import story_breaks as sb
+        from engine.short_furniture import _DISCLAIMER_RE, dub_map_cut, map_line_range
 
         mapped = found = 0
         for date, name, en, dub in _committed_dubs(lang, since="20261020"):
             vtt = (ROOT / "digests").glob(f"*/{name[:-4]}_transcript.vtt")
             vtt = next(vtt, None)
-            if vtt is None or map_line_range(en) is None:
+            rng = map_line_range(en)
+            if vtt is None or rng is None:
+                continue
+            if _DISCLAIMER_RE.search(sb.script_lines(en)[rng[0] - 1]):
                 continue
             mapped += 1
             cut = dub_map_cut(en, dub, _vtt_as_words(vtt))
