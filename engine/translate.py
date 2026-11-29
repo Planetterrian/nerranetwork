@@ -329,6 +329,24 @@ def _retry_correction(lang: str) -> str:
     )
 
 
+def _warn_on_line_count_drift(text: str, lang: str, english_script: str) -> None:
+    """Log when the translation does not keep the English lines one for one.
+
+    The dub hook Short finds the map by line POSITION
+    (``engine.short_furniture.dub_map_line_range``); a split or joined line
+    makes it refuse, and that Short ships with the map (Tesla Ep679 RU,
+    Nov 28 2026). Never a failure: the track itself is still good.
+    """
+    def count(s: str) -> int:
+        return sum(1 for ln in (s or "").split("\n") if ln.strip())
+
+    en, dub = count(english_script), count(text)
+    if en and dub != en:
+        logger.warning(
+            "Translation %s changed the line count (%d English, %d translated); "
+            "the dub hook Short will keep its map", lang, en, dub)
+
+
 def translate_script(
     english_script: str,
     lang: str,
@@ -359,6 +377,7 @@ def translate_script(
         text = _generate(p, model, max_tokens)
         try:
             text = validate_translation(text, lang, english_script)
+            _warn_on_line_count_drift(text, lang, english_script)
             return apply_overrides(text, lang)
         except TranslationError as exc:
             last_err = exc

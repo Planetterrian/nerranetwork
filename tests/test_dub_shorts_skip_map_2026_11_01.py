@@ -100,6 +100,14 @@ def _vtt_as_words(path: Path) -> dict:
     return {"segments": out}
 
 
+#: Committed dubs whose translation split a line before the translation
+#: prompt asked for the English line breaks (Nov 29 2026). Closed: a dub
+#: translated after the rule that changes the line count fails the test.
+_SPLIT_BEFORE_THE_RULE = frozenset({
+    "Tesla_Shorts_Time_Pod_Ep679_20261128.ru.txt",
+})
+
+
 class TestTheDubKeepsTheLines:
     """The positional locator rests on one fact: the translation keeps the
     English script's lines one for one."""
@@ -109,14 +117,27 @@ class TestTheDubKeepsTheLines:
         from engine import story_breaks as sb
         from engine.short_furniture import map_line_range
 
+        from engine.short_furniture import dub_map_line_range
+
         mapped = same = 0
         for date, name, en, dub in _committed_dubs(lang, since="20261020"):
             if map_line_range(en) is None:
                 continue
             mapped += 1
+            if name in _SPLIT_BEFORE_THE_RULE:
+                # Translated before the prompt said to keep the lines: the
+                # locator must refuse it, so its Short kept the map.
+                assert dub_map_line_range(en, dub) is None, name
+                continue
             same += len(sb.script_lines(en)) == len(sb.script_lines(dub))
         assert mapped >= 40
-        assert same == mapped
+        assert same == mapped - sum(
+            1 for n in _SPLIT_BEFORE_THE_RULE if n.endswith(f".{lang}.txt"))
+
+    def test_the_translation_prompt_keeps_the_lines(self):
+        prompt = (ROOT / "shows/prompts/_shared/translation.txt").read_text(
+            encoding="utf-8")
+        assert "Keep the English line breaks" in prompt
 
     def test_the_dub_map_line_is_the_translated_map(self):
         from engine import story_breaks as sb
