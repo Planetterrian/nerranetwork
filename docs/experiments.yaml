@@ -8545,3 +8545,33 @@ experiments:
       (VIDEO_MODEL_COST_USD, image to video). The model is set on the
       flagship YAMLs after the rehearsal (scripts/rehearse_video_builds.py).
       Guards tests/test_video_build_2026_11_29.py.
+  - id: map-found-more-often-2026-11-29
+    title: "The hook Short finds the episode's map on 88 of 100 openings, not 75"
+    area: youtube
+    shipped: 2026-11-29
+    readout: 2026-12-13
+    status: reading
+    baseline: >
+      25 of the latest 100 openings on ten EN video shows carried a map the
+      detector missed ("come after", "are next", "Up next", "Still ahead",
+      Omni View's 38-51 word maps, Modern Investing's map after the
+      disclaimer), so their hook Shorts read other stories before their own.
+      shorts-skip-map-2026-10-30 measured the map at 2.5 s of average view
+      duration. Review: docs/reviews/show_content_for_video_2026_11_29.md.
+    target: >
+      shorts_map_cut_s present on at least 85% of EN hook Shorts on the ten
+      shows over two weeks (about 75% before).
+    criteria: >
+      HIT when 85% or more of the EN hook Shorts published Nov 30 - Dec 13 on
+      the ten shows record shorts_map_cut_s; MISS under 78%; else
+      INCONCLUSIVE.
+    readout_plan: >
+      metrics_ep*.json counters shorts_map_cut_s on episodes whose hook Short
+      published, tesla, spacex, fascinating_frontiers, planetterrian,
+      omni_view, models_agents, models_agents_beginners, modern_investing,
+      ai_chips, mag7.
+    notes: >
+      engine/short_furniture.py (_POSITION_MAP_CUE_RE for the line after the
+      identity line only, MAP_MAX_WORDS 60, the map after a disclaimer). The
+      long-form map-cut A/B reads the same detector; both arms gain the new
+      episodes equally. Guards tests/test_map_found_more_often_2026_11_29.py.
