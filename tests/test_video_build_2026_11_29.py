@@ -208,6 +208,7 @@ class TestHoldoutAndImageToVideo:
     def test_the_text_model_never_sends_the_scene(self, tesla, tmp_path, monkeypatch):
         tesla.youtube.hook_short_motion_holdout_every = 0
         tesla.youtube.hook_short_motion_alternate = False
+        tesla.youtube.hook_short_motion_model = "grok-imagine-video"
         seen = {}
 
         def _gen(**kw):
