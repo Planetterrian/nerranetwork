@@ -44,6 +44,8 @@ jobs:
           R2_ENDPOINT_URL: ${{ secrets.R2_ENDPOINT_URL }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_GALLERY_BUCKET: ${{ secrets.R2_GALLERY_BUCKET }}
+          R2_GALLERY_PUBLIC_BASE_URL: ${{ secrets.R2_GALLERY_PUBLIC_BASE_URL }}
         run: |
           SHOWS=$(grep '^shows:' rehearsals/video_2026_11_29/request.txt | cut -d: -f2)
           python scripts/rehearse_video_builds.py $SHOWS --out rehearsals/video_2026_11_29/out

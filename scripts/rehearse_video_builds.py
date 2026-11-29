@@ -39,10 +39,17 @@ MODELS = ("grok-imagine-video-1.5", "grok-imagine-video-1.5-lite",
 
 
 def _download(url: str, dest: Path) -> Path:
-    from engine.http_download import download_to
+    """A gallery original through the gallery's own fetcher.
 
-    download_to(url, dest, label=dest.name)
-    return dest
+    Originals sit behind the gallery's gate and 403 from a runner; the
+    fetcher reads them from the gallery bucket with the R2 keys.
+    """
+    from engine import gallery_library
+
+    got = gallery_library._download_entry({"original_url": url}, dest.parent)
+    if got is None:
+        raise RuntimeError(f"could not fetch {url}")
+    return Path(got)
 
 
 def _episode_pictures(slug: str):
