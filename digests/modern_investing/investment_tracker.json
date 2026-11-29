@@ -6,7 +6,7 @@
     "position_size": 1000,
     "currency": "USD",
     "created": "2026-03-16",
-    "last_updated": "2026-11-28",
+    "last_updated": "2026-11-29",
     "inception_date": "2026-03-16",
     "benchmark_symbol": "^IXIC",
     "nasdaq_inception_close": 22374.18,
@@ -4885,7 +4885,8 @@
         "sp500": -8.03,
         "tsx": -7.84
       },
-      "reviewed_in_episode": 240
+      "reviewed_in_episode": 240,
+      "callback_in_episode": 246
     },
     {
       "episode_num": 233,
@@ -5376,14 +5377,49 @@
         "LL-028"
       ],
       "resolved_symbol": "MFC.TO",
-      "pick_reference_price": 60.46
+      "pick_reference_price": 60.46,
+      "current_price": 60.46
+    },
+    {
+      "episode_num": 246,
+      "date": "2026-11-29",
+      "symbol": "SHOP",
+      "market": "NASDAQ",
+      "strategy": "Catalyst play on stronger-than-expected Black Friday online spending growth",
+      "confidence": "Medium",
+      "target_range": "+3 percent to +6 percent over the five-session window if spending momentum holds into Cyber Monday data.",
+      "invalidation": "U.S. online retail sales growth for December falls below 8 percent in the next Adobe report",
+      "structure": "long_equity",
+      "sector": "consumer",
+      "strategy_family": "catalyst_event",
+      "trade_type": "weekly",
+      "policy_version": 2,
+      "horizon_sessions": 5,
+      "status": "open",
+      "entry_price": null,
+      "exit_price": null,
+      "pnl_pct": null,
+      "pnl_dollars": null,
+      "lesson": "",
+      "stop_loss": {
+        "pct": 8.0
+      },
+      "rules_in_effect": [
+        "LL-068",
+        "LL-067",
+        "LL-066",
+        "LL-002",
+        "LL-041"
+      ],
+      "resolved_symbol": "SHOP",
+      "pick_reference_price": 141.78
     }
   ],
   "benchmark": {
     "current_close": 24129.5,
     "inception_to_date_pct": 7.85,
     "ytd_pct": 3.85,
-    "last_updated": "2026-11-28"
+    "last_updated": "2026-11-29"
   },
   "alpha": {
     "inception_to_date_pct": -8.58,
@@ -5391,11 +5427,6 @@
     "monthly": {}
   },
   "sectors": {
-    "consumer": {
-      "trade_count": 1,
-      "exposure_pct": 10.0,
-      "cumulative_pnl": -8.13
-    },
     "utilities": {
       "trade_count": 2,
       "exposure_pct": 20.0,
@@ -5419,6 +5450,11 @@
     "energy": {
       "trade_count": 2,
       "exposure_pct": 20.0,
+      "cumulative_pnl": 0.0
+    },
+    "consumer": {
+      "trade_count": 1,
+      "exposure_pct": 10.0,
       "cumulative_pnl": 0.0
     }
   },
@@ -5510,7 +5546,6 @@
     }
   ],
   "used_segment_ids": [
-    "mit_earnings_analysis",
     "mit_crypto_portfolio",
     "mit_asset_allocation",
     "mit_dividend_investing_v2",
@@ -5569,6 +5604,7 @@
     "mit_profile_cathie_wood",
     "mit_risk_management",
     "mit_history_market_crashes",
-    "mit_contrarian_passive_vs_active"
+    "mit_contrarian_passive_vs_active",
+    "mit_tfsa_investing"
   ]
 }
