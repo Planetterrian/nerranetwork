@@ -1888,7 +1888,13 @@ def _draw_bottom_scrim(img, *, start_frac: float = 0.42) -> None:
         # 0 at start_y → ~200 at the bottom (not fully opaque — imagery
         # still peeks through so the frame doesn't read as a black bar).
         t = (y - start_y) / band
-        alpha = int(30 + 170 * (t ** 1.15))
+        # Nov 29 2026: the floor of 30 used to start at full strength on
+        # start_y, which printed a hard horizontal seam across every
+        # thumbnail at 42% of the height (visible on the live SpaceX Ep177
+        # and AI Chips Ep69 thumbnails). The floor now eases in over the
+        # first 15% of the band; below that the curve is unchanged, so the
+        # text bed is exactly as dark as before.
+        alpha = int(30 * min(1.0, t / 0.15) + 170 * (t ** 1.15))
         col_px[0, y] = (0, 0, 0, alpha)
     overlay = col.resize((width, height), Image.BILINEAR)
     base = img.convert("RGBA")

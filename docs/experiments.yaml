@@ -5434,7 +5434,7 @@ experiments:
     area: retention
     shipped: 2026-10-18
     readout: 2026-11-15
-    status: reading
+    status: done
     metric: hook_motion_vs_control_d3
     target_rule: ">= 1.2"
     baseline: >
@@ -5452,6 +5452,17 @@ experiments:
       clip, odd ones are the control (control_stills / control_broll on the
       video index, never hook_stills). youtube.hook_short_motion_alternate
       in _defaults.yaml; false restores the every-day clip.
+    outcome: >
+      READ 2026-11-29 (video review): HIT. From api/youtube_early_reach.json,
+      EN hook Shorts published Oct 18 - Nov 25: motion_open median 23 views at
+      day 3 (n=52) against 11 for control_stills + control_broll (n=53), a
+      ratio of 2.1 (rule >= 1.2). By show: Tesla 41 vs 16.5, SpaceX 29.5 vs
+      17.5, Fascinating Frontiers 9 vs 7 (n=16-18 each). Day 7 28 vs 12.5.
+      Average view percentage is no better (56.3 vs 59.6) and subscribers at
+      day 7 are 0 vs 2, so the clip earns reach, not watch time. Kept; the
+      alternate-day control stays until the operator decides on widening it
+      (docs/reviews/video_review_2026_11_29.md, proposal 2).
+
   - id: video-pass-2026-10-18
     title: "Rehearsal findings: picture holds, fact-card labels, Shorts sentence ends, caption tokens, outro count"
     area: retention
@@ -7932,6 +7943,14 @@ experiments:
       impressions; read at age 7 days only. Same token and scope as the
       Analytics fetch. Consumer: the YouTube review and the Nov 29 readout.
       Guards tests/test_youtube_reach_2026_11_14.py.
+    outcome: >
+      READ 2026-11-29 (video review): HIT. channels.en/fr/ru.status ok,
+      last_report_day 2026-11-26, after the Reporting API was enabled; summary
+      groups.en.long._all reads 215 videos with ctr_week1_pct (target 30).
+      EN long-form week-one CTR 1.3% pooled (median 0.91% per video), Tesla
+      2.01, SpaceX 1.94, Modern Investing 0.54; the RSS copies take 44,633 of
+      the channel's 210,811 long-form impressions (21%) at 0.45%. Findings in
+      docs/reviews/video_review_2026_11_29.md.
 
   - id: remaining-shows-review-2026-11-14
     title: "The remaining shows: SpaceX's market line and deep dive, a word ceiling for the newer shows, one teaser or none, Beginners/Finansy/Env Intel stop restating"
