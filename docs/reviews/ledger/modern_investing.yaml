@@ -1657,6 +1657,92 @@ reviews:
       rationale: 'P1: fact-free script 37–62% with AI Repetitive on Ep241–243. Playbook: length/density via digest substrate only, never podcast expand. A/B-listen resulting episodes for padding vs real claims.'
       status: applied
     agent_cost_usd: 0.2269
+  - date: '2026-11-28'
+    pr: null
+    doc: docs/reviews/modern_investing_review_2026_11_28.md
+    generated_by: grok-4.5
+    summary: Market Pulse chapters hold after the Nov 24 matcher, but EN closes still garble Nerra→Narin/Narrow every episode despite the Nov 28 lock, Invalidation still splits, lifetime March-2026 totals remain daily PP color (operator A/B/C only—do not re-strip), and fact-free/Repetitive pressure stays high on the digest substrate.
+    scored_prior_predictions:
+    - metric: EN close/network mentions written as exact 'Nerra Network' / 'nerranetwork.com' (no Narin/Narrow/naren)
+      verdict: miss
+      evidence: Ep242–245 every close still Narin/Narrow/narennetwork despite 11-28 PRODUCTION NOTES lock (Ep245 also Narrow Daily)
+    - metric: EN _tts.txt incidents of 'In validation' split for Invalidation
+      verdict: miss
+      evidence: Ep242 'In validation is a cut…'; Ep245 'earnings in validation' — split remains
+    - metric: operator decision recorded on daily lifetime PP sentence (accept vs weekly gate vs strip)
+      verdict: miss
+      evidence: No A/B/C in ledger; Ep242–245 still air 111–112-trade / −$8xx cumulative beside era alpha every PP
+    - metric: AI audit Repetitive flag rate last-7
+      verdict: miss
+      evidence: Ep242/243/244 flagged Repetitive; fact-free script still 37–62% in density audit
+    - metric: mit_non_medium_share_10ep sustained on dashboard
+      verdict: partial
+      evidence: Prior hand window had FNV High + CLSK Low; Ep245 MFC Medium — variety alive, full 10-ep dashboard series not in packet
+    - metric: episodes whose chapter JSON includes a Market Pulse (or index-tape) chapter title
+      verdict: hit
+      evidence: 'Ep241–245 chapters all title Market Pulse after Nov 24 #1734 matcher'
+    - metric: Portfolio Performance airings that speak March-2026 lifetime trade count or cumulative P&L as scoreboard color
+      verdict: miss
+      evidence: Ep242–245 every PP still speaks full March-2026 history beside era alpha; operator decision still open
+    shipped: []
+    deferred:
+    - 'OPERATOR DECISION (escalate, fourth miss): daily Portfolio Performance lifetime March-2026 trade count / cumulative $ — (A) accept one labelled history sentence as house style and retire 0/10 predictions, (B) data-side gate to ≤1×/week or when era n changes, (C) strip from on-air prompt context (performance page only). Do not file a fifth identical prompt-only ban.'
+    - 'Operator: run scripts/recompute_mit_benchmarks.py --apply after adjudicating 8 unreconciled pre-era trades (history cleanup; era on-air alpha already isolated)'
+    - 'Operator: significance-qualifier accept-or-abandon (third miss; no fourth mechanism — do_not_retry)'
+    - 'Operator: SnapTrade Phase-0 verification; keep LIVE_TRADING_ENABLED dormant until clean shadow+sim record'
+    - 'Operator decision: volume>20-day multi-segment tic — data-side recent-episode MEMORY vs accept as house style (do not file a third prompt-only de-seed)'
+    - Options cadence / live strike+expiry+mid on air — only if operator still wants post-Ep224; zero estimated premium unchanged
+    - Confidence mechanical grade only if forced High/Low variation carries no information after ~20 post-budget picks
+    - Listener feedback loop (inbox + triage) — product decision from Aug 20
+    - Feed measured shadow slippage into sim cost model once ~20 matched round trips
+    - HPS.A Ep150 flash open with no entry bar since 08-26 — needs void path
+    - Long-form YouTube retention ~8.6% and −42% WoW downloads — network video/discovery problem, not MIT-only prompt tweak
+    - Closing-price lesson family — already filtered as hygiene; leave retired
+    - Podcast-side length expand/retries — permanent do_not_retry network-wide
+    - Ep243-class Strategy-before-Market-Pulse order — monitor one more window before further yaml pattern churn
+    predictions:
+    - metric: EN close/network mentions garbled as Narin/Narrow/naren (or wrong domain) in _tts.txt
+      baseline: 5/5 Ep241–245 closes garbled
+      expected: 0/10 after closing-owned verbatim contract (not production-notes-only)
+      verdict: pending
+      evidence: null
+    - metric: EN _tts.txt incidents of split/hyphenated Invalidation (In validation / in-validation)
+      baseline: 2/4 in Ep242+245 hand window
+      expected: 0/10 after Practice-adjacent one-word reinforcement
+      verdict: pending
+      evidence: null
+    - metric: operator A/B/C decision recorded on daily lifetime PP sentence
+      baseline: fourth miss; still every episode Ep242–245; do_not_retry blocks fifth identical ban
+      expected: explicit accept vs weekly gate vs strip in ledger — no new 0/10 prediction without that choice
+      verdict: pending
+      evidence: null
+    - metric: AI audit Repetitive flags last-7 + fact-free script share median
+      baseline: 3 of Ep242–244 Repetitive; fact-free script 37–62%
+      expected: ≤1/7 Repetitive and fact-free script median ≤35% if digest claim-density tightens; else flags stay substrate-bound
+      verdict: pending
+      evidence: null
+    - metric: mit_non_medium_share_10ep on dashboard
+      baseline: partial (High+Low in prior window; Ep245 Medium)
+      expected: '>=0.2 sustained without calibration redesign'
+      verdict: pending
+      evidence: null
+    proposed_changes_in_pr:
+    - file: shows/prompts/modern_investing_podcast.txt
+      kind: prompt
+      ab_listen_required: true
+      rationale: 'P0: Ep242–245 still garble Nerra every close and still split Invalidation after the 11-28 production-notes lock. Strengthen bans with observed wrong forms (incl. Ep245 Narrow Daily) and keep locks next to fidelity rules; A/B-listen (landmine #17).'
+      status: applied
+    - file: shows/prompts/modern_investing_podcast.txt
+      kind: prompt
+      ab_listen_required: true
+      rationale: ''
+      status: old_not_found
+    - file: shows/prompts/modern_investing_digest.txt
+      kind: prompt
+      ab_listen_required: true
+      rationale: 'P1: fact-free script still 37–62% with Repetitive on Ep242–244 after the first density note. Tighten ownership to claim-sentences in named sections; digest substrate only (podcast expand do_not_retry). A/B-listen for padding vs real claims.'
+      status: applied
+    agent_cost_usd: 0.2288
 do_not_retry:
   - idea: Fourth on-air significance-qualifier mechanism after three misses (operator accept-or-abandon only)
     evidence: flagged 2026-09-25 (Grok review)
