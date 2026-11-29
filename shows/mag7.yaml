@@ -203,6 +203,14 @@ frame_memory: true
 absence_sentence_filter: true
 # Digest lints + X-source policy (Sep 23 2026 launch-cohort review; engine/digest_lint.py).
 digest_lints:
+# Nov 29 2026 (content review for video): a story another show on this
+# YouTube channel led with in the last two days may be told, never led
+# (engine/digest_lint.py hook_led_sibling; replay 4 of 355 hooks).
+- hook_led_sibling
+# Nov 29 2026 (content review for video): a one-day share move the hook
+# states is checked against the fresh quote files (engine/price_moves.py);
+# the measure form records hook_price_move_mismatch and never fires.
+- hook_price_move_measure
 - wyntk_hook_match
 - x_only_lead
 - counterpoint_keyed_to_lead

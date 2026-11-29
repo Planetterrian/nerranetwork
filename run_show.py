@@ -7762,6 +7762,20 @@ def _digest_lint_context(config, articles, template_vars, episode_num) -> dict:
         for key in ("campaign_status", "campaign_freshness", "hook_context"):
             ref.append(str((template_vars or {}).get(key) or ""))
         ctx["reference_text"] = "\n".join(ref)
+        # Nov 29 2026: the fresh quotes ``hook_price_move`` checks a stated
+        # one-day move against (engine/price_moves.py).
+        from engine.price_moves import committed_quotes
+
+        ctx["quotes"] = committed_quotes(Path(__file__).resolve().parent)
+        # Nov 29 2026: the hooks the other shows on this YouTube channel led
+        # with in the last two days (``hook_led_sibling``).
+        if "hook_led_sibling" in (getattr(config, "digest_lints", None) or []):
+            from engine.digest_lint import sibling_hooks
+
+            _yt = getattr(config, "youtube", None)
+            ctx["sibling_hooks"] = sibling_hooks(
+                Path(__file__).resolve().parent, getattr(config, "slug", "") or "",
+                str(getattr(_yt, "channel", "en") or "en"), datetime.date.today())
     except Exception as exc:  # noqa: BLE001 — a lint input never costs a run
         logger.warning("Digest lint context partial (non-fatal): %s", exc)
     return ctx
@@ -8512,6 +8526,19 @@ def _publish_youtube(
                 tracker=tracker,
             )
             yt_title_variants = list(_bundle.get("titles") or [])
+            # Nov 29 2026: a title stating a one-day share move its quote
+            # contradicts is dropped (engine/price_moves.py; MIT Ep243).
+            try:
+                from engine.price_moves import committed_quotes, drop_mismatched_titles
+
+                _kept_titles = drop_mismatched_titles(
+                    yt_title_variants, committed_quotes(Path(__file__).resolve().parent))
+                if len(_kept_titles) < len(yt_title_variants):
+                    result["youtube_title_price_move_dropped"] = (
+                        len(yt_title_variants) - len(_kept_titles))
+                    yt_title_variants = _kept_titles
+            except Exception as _pm_exc:  # noqa: BLE001 — never block a publish
+                logger.warning("Title price-move check skipped: %s", _pm_exc)
             yt_punch_text = (
                 str(_bundle.get("punch_text") or "")
                 if getattr(config.youtube, "thumbnail_punch_text", True)

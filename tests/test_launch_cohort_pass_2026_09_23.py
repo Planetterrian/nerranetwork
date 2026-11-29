@@ -228,7 +228,10 @@ class TestXSourcePolicy:
                 "deep_dive_fetched_source", "top_news_on_beat",
                 # Nov 24 2026: a measure; it judges only items whose source
                 # was read as a page, so a post is never judged.
-                "item_names_sourced_measure"}, slug
+                "item_names_sourced_measure",
+                # Nov 29 2026: hook checks on the quote and on the sibling
+                # shows' leads; neither reads whose posts count.
+                "hook_price_move_measure", "hook_led_sibling"}, slug
         for slug in ("omni_view", "models_agents"):
             data = yaml.safe_load((ROOT / "shows" / f"{slug}.yaml").read_text(encoding="utf-8"))
             assert data["x_posts_as_sources"] == "secondary", slug
@@ -272,7 +275,9 @@ class TestSmallFixes:
         # 2026 deep-dive measures (digest-lints pass) + the firing
         # deep_dive_distinct (Nov 11 2026 Tesla review) + the Nov 24 2026
         # names measure (flagship quality pass; records, never fires).
+        # + Nov 29 2026 hook_led_sibling and hook_price_move_measure.
         assert tesla.digest_lints == [
+            "hook_led_sibling", "hook_price_move_measure",
             "items_without_source", "hook_supported",
             "item_names_sourced_measure",
             "deep_dive_distinct_measure", "deep_dive_distinct",

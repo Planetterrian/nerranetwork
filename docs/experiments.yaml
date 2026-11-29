@@ -8575,3 +8575,165 @@ experiments:
       identity line only, MAP_MAX_WORDS 60, the map after a disclaimer). The
       long-form map-cut A/B reads the same detector; both arms gain the new
       episodes equally. Guards tests/test_map_found_more_often_2026_11_29.py.
+  - id: open-names-its-story-2026-11-29
+    title: "The opening names its subject, keeps its qualifiers, and is the story the title sells"
+    area: shows
+    shipped: 2026-11-29
+    readout: 2026-12-13
+    status: reading
+    baseline: >
+      10 of 45 daily-audit FACTUAL_ERRORS findings Nov 19-28 quoted the hook
+      sentence, most a number moved into the first ten words without its
+      qualifier (a ceiling, a target, whose figure). Number-first hooks:
+      Omni View 10 of 14, AI Chips 8 of 14, MAG 7 6 of 14. The cold open
+      asked for the least-expected item "even when it is not the biggest
+      story" and the title bundle was told not to copy the hook, so titles
+      and openings diverged (Tesla Ep678-680, SpaceX Ep177). Review:
+      docs/reviews/show_content_for_video_2026_11_29.md.
+    target: >
+      Under 5 of the daily audit's FACTUAL_ERRORS findings quote a hook
+      sentence across the ten EN video shows over two weeks, and the first
+      YouTube title names the hook's subject on at least 12 of 14 episodes
+      per show.
+    criteria: >
+      HIT when hook-quoting FACTUAL_ERRORS fall under 5 in Nov 30 - Dec 13
+      (10 in the ten days before) and the first title shares the hook's named
+      subject on 85% or more of episodes; MISS when hook-quoting errors are 8
+      or more; else INCONCLUSIVE.
+    readout_plan: >
+      Daily audit api/daily-review.json at each "Daily audit artifacts"
+      commit (findings whose quote sits in the episode's hook); metrics
+      youtube_title against the digest hook for tesla, spacex,
+      fascinating_frontiers, planetterrian, omni_view, models_agents,
+      models_agents_beginners, modern_investing, ai_chips, mag7.
+    notes: >
+      shows/prompts/_shared/hook_shape.txt (subject first, a number keeps
+      its qualifier, the primary source carries the hook's number),
+      engine/intros.py build_cold_open_spec (CHOOSE THE RIGHT STORY),
+      shows/prompts/_shared/youtube_title_bundle.txt (every title is about
+      the lead story). Prompt change, ⚠️ AUDIO: rehearsed on tesla, spacex
+      and ai_chips before merge. Guards
+      tests/test_open_names_its_story_2026_11_29.py.
+  - id: hook-price-move-2026-11-29
+    title: "A one-day share move in the opening or a title is checked against the quote"
+    area: shows
+    shipped: 2026-11-29
+    readout: 2026-12-06
+    status: reading
+    baseline: >
+      Modern Investing Ep243 opened and titled its video on Nvidia's "34
+      percent Monday gain" from a market-chatter post while the stock moved a
+      few percent; the claims gate verified the post that said it. Replayed
+      on 3,124 committed hooks: one stated move found, that one.
+    target: >
+      Every hook_price_move_mismatch reading of 1 in the first week is a real
+      error; then the firing form replaces the measure form.
+    criteria: >
+      HIT when, over Nov 30 - Dec 6, every hook_price_move_mismatch reading of
+      1 is a real error on reading the quote (no false fires), and then
+      hook_price_move is listed in place of hook_price_move_measure; MISS when
+      a reading of 1 is a correct hook; INCONCLUSIVE when nothing was checked.
+    readout_plan: >
+      metrics_ep*.json counters hook_price_move_checked and
+      hook_price_move_mismatch on mag7, ai_chips, modern_investing, tesla,
+      spacex, and youtube_title_price_move_dropped on every EN video show.
+    notes: >
+      engine/price_moves.py (closed NAME_TICKERS map; the committed quote
+      files api/mag7_quotes.json, api/tsla.json, api/spcx.json, fresh within
+      5 days; an unquoted ticker is unchecked, never a pass or a failure);
+      engine/digest_lint.py hook_price_move / hook_price_move_measure;
+      run_show drops a title candidate stating a contradicted move. Guards
+      tests/test_open_names_its_story_2026_11_29.py.
+  - id: natural-length-2026-11-29
+    title: "SpaceX, Tesla, FPD and UC run at the length the day supports; Also Today stops at five"
+    area: shows
+    shipped: 2026-11-29
+    readout: 2026-12-13
+    status: reading
+    baseline: >
+      digest_expansion_fired on the last 14 episodes: SpaceX 14, Tesla 12,
+      First Principles 13, Unintended Consequences 13. The audit's Repetitive
+      flag sat on the same shows (FPD 14 of 14 audits, Tesla and UC 10).
+      Tesla Ep680's Also Today was fourteen one-line headlines, two of them
+      from content farms; Omni View averaged 15.9 Also Today lines, Models &
+      Agents 10.4, Tesla 7.2 (Nov 10-29).
+    target: >
+      digest_expansion_fired on 5 or fewer of 14 episodes on each of the four
+      shows, the audit's Repetitive count on them down by a third, and the
+      long-form's 30-second retention no lower.
+    criteria: >
+      HIT when the expansion fires on 5 or fewer of the 14 episodes Nov 30 -
+      Dec 13 on each show and Repetitive findings on the four shows fall by a
+      third or more against the 14 days before; MISS when Repetitive does not
+      fall or a show skips on its publish floor; else INCONCLUSIVE.
+    readout_plan: >
+      metrics_ep*.json digest_expansion_fired and podcast_script_word_count
+      (spacex, tesla_shorts_time, first_principles, unintended_consequences);
+      daily audit REPETITIVE findings per show; api/youtube_growth.json
+      30-second retention on spacex and tesla; also_today_items on every
+      show that runs the shared Also Today section.
+    notes: >
+      min_digest_words SpaceX 1200 -> 640, Tesla 1600 -> 1000, FPD 900 ->
+      700, UC 900 -> 770 (about the 25th percentile of the last 14 first
+      drafts); skip floors unchanged. _shared/also_today.txt caps the run at
+      five; engine.utils.NETWORK_EXCLUDE_URL_PATTERNS drops four content-farm
+      hosts. ⚠️ AUDIO: most days ship shorter. Guards
+      tests/test_open_names_its_story_2026_11_29.py.
+  - id: mit-disclaimer-2026-11-29
+    title: "Modern Investing reaches its lead in seconds: one reminder sentence up top, the full disclaimer before the trade"
+    area: shows
+    shipped: 2026-11-29
+    readout: 2026-12-13
+    status: reading
+    baseline: >
+      Modern Investing spent a median 35 s before its lead story's first fact
+      (most shows 18-19 s): hook, identity, a four-sentence disclaimer, then
+      the map. It has the network's lowest long-form CTR (0.54%) and put
+      "TFSA holders" in 10 of 14 titles, seeded by two TFSA specimen lines in
+      its prompts.
+    target: >
+      The lead's first fact under 22 s on the median episode, the full
+      disclaimer spoken in every episode before the Practice Investment, and
+      TFSA in at most 4 of 14 titles.
+    criteria: >
+      HIT when, over Nov 30 - Dec 13, the median time to the lead's first
+      fact is under 22 s, every script carries the full disclaimer, and TFSA
+      appears in 4 or fewer of 14 titles; MISS when any script lacks the full
+      disclaimer or the median is still over 30 s; else INCONCLUSIVE.
+    readout_plan: >
+      digests/modern_investing/*_tts.txt (words before the lead's first fact
+      at 2.7 words a second; the disclaimer sentences present), metrics
+      youtube_title.
+    notes: >
+      shows/prompts/modern_investing_podcast.txt segments 3 and 6; the TFSA
+      specimens removed from the podcast, system and digest prompts.
+      ⚠️ AUDIO. Guards tests/test_open_names_its_story_2026_11_29.py.
+  - id: sibling-lead-2026-11-29
+    title: "A story leads only one show per YouTube channel over two days"
+    area: shows
+    shipped: 2026-11-29
+    readout: 2026-12-13
+    status: reading
+    baseline: >
+      Replayed on 355 English hooks Nov 1-29: 4 hooks led with the story a
+      sibling on the EN channel had led with inside two days (the FCC
+      satellite licence on SpaceX and FF Nov 26; Google's Mac agent on MAG 7
+      and Beginners Nov 20; Starshield speed limits on SpaceX and Omni View
+      Nov 12; the Nvidia petition on MIT and MAG 7 Nov 13-15).
+    target: >
+      hook_led_sibling 1 on at most 1 shipped episode in two weeks (after the
+      regeneration), and no story dropped by it.
+    criteria: >
+      HIT when the shipped digests carry hook_led_sibling 1 at most once Nov
+      30 - Dec 13 and each fired episode still tells the sibling's story;
+      MISS when the regeneration drops the story or the shipped count is 3 or
+      more; else INCONCLUSIVE.
+    readout_plan: >
+      metrics_ep*.json digest_lints_fired and digest_lints_fired_after_retry
+      on the ten EN video news shows; the shipped digest for the sibling's
+      story.
+    notes: >
+      engine/digest_lint.py sibling_hooks / hook_led_sibling (reuses
+      hook_repeat_match). The story is never skipped, only moved out of the
+      lead (the Omni View review rule). Guards
+      tests/test_open_names_its_story_2026_11_29.py.
