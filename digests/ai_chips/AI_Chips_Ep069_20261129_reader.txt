@@ -1,0 +1,79 @@
+Fourteen percent more performance is what A14 offers, so most customers will skip TSMC's A16.
+
+This is AI Chips and Data Centres, episode 69.
+
+Samsung's foundry bid for two cloud CPUs, a softer read on DRAM prices, and Jakarta's answer to the new chip licenses follow, and the dated steps close the hour.
+
+TSMC put that path on the table Tuesday at its Open Innovation Platform forum in Munich, the first time the forum has been held there. gHacks, TechPowerUp, and BigGo Finance all carry the same roadmap. Most customers are expected to stay on N2P, move to N2U, and only then jump. N2U is the last tuning pass on the 2-nanometer family, scheduled for 2028.
+
+Against N2P, TSMC quotes about 4 percent more performance at the same power, or about 10 percent lower power at the same performance, and the designs stay compatible, which matters if wafer prices rise by as much as 20 percent next year. A14 is also scheduled for 2028. The other half of the performance quote is up to 23 percent lower power than N2P.
+
+SRAM density is quoted at 48 megabits per square millimeter, a 1.28 times gain, and AMD is reportedly already looking at A14 for Zen 7 server chips. The node sitting between those two is A16. It is essentially N2P plus Super Power Rail, TSMC's name for moving power wires to the back of the wafer.
+
+The quote there is up to 10 percent more performance or up to 20 percent lower power, and the extra design work pays off mainly in large, power-hungry chips. Nvidia is reportedly first in line, for future Feynman GPUs. Apple is expected to pass.
+
+TSMC has said A16 is ready for production in 2026, but volume starts around the turn of the year so it matches customer plans, and the first chips are expected roughly a year after that. Super Power Rail comes back on the A14 platform as A12 in 2029, quoted at 2.3 times the efficiency of the N3P chips shipping now. A13 is lined up for 2029 as well.
+
+Samsung is the name attached to the next foundry opening. Wccftech, citing Economy Tribune, reports the Korean foundry is in the running to build Amazon's Graviton 6 and Google's Axion 3 on its 2-nanometer process. Both parts are slated to launch in the second half of 2027.
+
+Actual order volume on Samsung's side is expected to start in 2028, once process development is done, so the first wafers are likely still TSMC's. The generation those chips replace is Graviton 5, a 3-nanometer, 192-core CPU quoted at up to 25 percent higher compute performance. Cadence said in September that Annapurna Labs is using its tools on the next Graviton.
+
+TrendForce's hardware read, in the same piece, is that agentic workloads are pulling the usual CPU-to-accelerator ratio down from 1 to 8 toward somewhere between 1 to 1 and 1 to 2. The capacity squeeze behind the second-source talk is numerical.
+
+Unmet 3-nanometer wafer demand at TSMC is put at roughly 600,000 wafers in 2026, even with an anticipated 40 percent expansion in 3-nanometer capacity next year. Nvidia alone is projected to take 55 to 60 percent of total 3-nanometer output, while Vera CPU, Axion 2, and Graviton 5 ramp at the same time.
+
+Wccftech's earlier reporting this year put Samsung's 2-nanometer yields at 60 percent, and it estimates Samsung's 2-nanometer orders in 2026 up 130 percent. This is a bid, not a signed allocation.
+
+NextSilicon put a different CPU on a show floor. ServeTheHome says the Arbel test chip was at SC26, a data-center RISC-V processor spun out of the company's dataflow accelerator platform.
+
+Leipzig has a site in the ground. Data Center Dynamics reports an AI data center for Leipzig University under construction at Alte Messe in Leipzig, Germany.
+
+Phoenix is the larger site, and the new facts sit on the land, not on the job totals from earlier this week. Crypto Briefing says TSMC's fifth-phase south campus is announced, with groundbreaking set for December 4 and President Donald Trump expected to attend. The parcel is 902 acres of state trust land, bought in January 2026 for approximately 197 million dollars.
+
+Plans call for six to more than ten advanced logic wafer fabs, plus advanced packaging and a research and development center, inside a pledged U.S. investment the same piece puts at 265 billion dollars. The first fab has been in high-volume production on N4 since late 2024. A second fab is targeting 3-nanometer volume production by the third quarter of 2027.
+
+A pledge is not spent capital, and a range of six to more than ten fabs is still a range.
+
+TrendForce is the outlier on memory prices. TechPowerUp carries the firm's latest report: contract DRAM prices may start leveling off in the second half of 2027 and might drop in 2028. That sits against SK hynix expecting the shortage through 2030, and against Micron's and Dell's chief executives expecting conditions to get worse in 2027 and 2028.
+
+Since early in the fourth quarter of 2026, supply-chain players have been reworking 2027 and 2028 production and sales plans, and DRAM procurement has slowed. Chinese cloud providers began cutting server DRAM orders early this quarter. That supply was mostly diverted to North American clients.
+
+TrendForce also points to a possible revised U.S. stance on data-center construction since the midterm elections, and to Nvidia possibly scaling back financing for neocloud providers. Its best case is server shipment growth slowing in 2027, while DRAM bit supply grows from new capacity and from process migration.
+
+Indonesia answered the license rule without a fight. Crypto Briefing reports that on November 27, Minister Meutya Hafid's Ministry of Communication and Digital Affairs set out three measures. The trigger is a Bureau of Industry and Security interim final rule issued November 16 and effective November 19.
+
+It requires licenses for certain AI chips and servers headed to Indonesia, Malaysia, Singapore, Thailand, and Brazil, covering advanced computing items in ECCN 3A090 and 4A090. A separate worldwide end-use control hits any data center supplying more than 12 million aggregate TPP of compute to entities in Macau or Country Group D:5.
+
+The rule also rescinds the earlier AI Diffusion Rule, which was never enforced. Hafid's line was, "We understand this rule may create short-term uncertainty for companies building AI infrastructure and data centers." The three measures are one government voice toward Washington, tighter data-center oversight with Know Your Customer checks, and direct talks on how a license actually gets processed.
+
+Nvidia has reportedly paused AI-server shipments to the region for now. Indonesian authorities have not officially confirmed that pause.
+
+Take the feeder apart at the transistor budget, not at the logo on the rack. Shattered.io sets a CPU core against a GPU lane in plain hardware terms. A CPU core spends most of its transistors making one thread fast: big caches, a branch predictor, an out-of-order engine that guesses the next instruction and keeps issuing.
+
+A GPU spends those transistors on arithmetic and hides a stall by swapping in another group of threads. A frame of pixels, all running the same program, fits. A configuration file does not. Amdahl's law is the ceiling on that bargain. Whatever must run serially cannot be sped up by more lanes, and that slice usually lands on the CPU: the scheduler, the branchy control plane, the operating system.
+
+The card only computes what a program hands it. The CPU decides what gets handed over. Jensen Huang, in a 2026 Stratechery interview the piece quotes, put it as wasted time changing address: "When it comes to branch prediction, you worried about wasting CPU time, now you're worried about wasting GPU time."
+
+Memory is where the split becomes a buying error. GPU memory sits on a wide bus next to the arithmetic, so the lanes stay fed, and it costs more per gigabyte, so less of it fits. System memory is slower per pin and much larger, and the operating system parcels it out. A GPU with the math and not enough VRAM fails outright on a large model. A CPU with a big memory pool only runs slowly.
+
+Unified memory tries to delete the copy between those pools. Nvidia's DGX Spark page, as the piece cites it, pairs a 20-core Arm CPU with a Blackwell GPU and 128 gigabytes of coherent memory in one box. The RTX Spark line is described as bringing RTX acceleration and up to 128 gigabytes of unified memory to local work. One pool means the host does not copy the working set onto the card and back.
+
+The invoice still explains why the feeder gets built. Nvidia booked 107.6 billion dollars of Data Center revenue in its fiscal third quarter, up 110 percent from a year earlier, and said Vera Rubin NVL72 racks had shipped. On November 16 it expanded Vera, which it calls its first fully custom data-center CPU, sold next to HPC networking and Rubin GPUs.
+
+It also said its technologies power 81 percent of the TOP500 list. Accelerators dominate that 107.6 billion. They still wait if nothing lines up the next batch. The pairing stops being the right design when the serial slice is the job itself, a compiler or a branch-heavy control plane, because extra GPU lanes only speed the parallel remainder and the revenue share does not move the result.
+
+It also stops being right when the working set does not fit in the GPU pool, because the card does not slow down, it fails, and the 128-gigabyte coherent box only helps if the model and its caches actually live there.
+
+On the horizon, December fourth is the Phoenix groundbreaking, with President Trump expected on the south campus. December third, at 10 a.m. Eastern, Jensen Huang is scheduled as the sole witness before the Senate Banking Committee on export controls, after closed-door House interviews on December first and second.
+
+The second half of 2027 is the slated launch window for Graviton 6 and Axion 3, with Samsung volume, if the orders land, expected from 2028. N2U and A14 are both on the 2028 line, and A12, the second generation of Super Power Rail, is slated for 2029.
+
+The past seven days turned on three builds that were already in motion before today's node map. AMD's Helios racks were powered in Microsoft's Azure labs, a cloud foothold for the next platform rather than a slide. Samsung's plan for Xi'an was a fivefold rise in V9 NAND, to fifty thousand wafers, aimed at AI SSDs.
+
+And an eighty-billion-yen Blackwell lease for Datasection, tied to Tencent, died under U.S. export controls, pulling the company's revenue guide down eighty-nine percent.
+
+That's AI Chips and Data Centres for today. I'm Patrick in Vancouver. Thanks for listening — see you tomorrow. And if you'd rather watch than listen, find us on YouTube at Nerra Network — link's in the show notes. Quick tip from the network: try Fascinating Frontiers next — the most fascinating news from space and science. Every Nerra Network show is free at nerranetwork.com.
+
+Live dashboards — TSLA, SpaceX launches, the investing scoreboard — are all at nerranetwork.com/data.
+
+This episode used AI voice synthesis of my voice — editorial selection and analysis are my own.
