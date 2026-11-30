@@ -69,8 +69,7 @@ jobs:
           BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
           # env-var indirection, not inline '${{ }}' interpolation into
           # shell quotes — an input containing a single quote would break
-          # out of the string (same rationale documented in
-          # backfill-dub-playlists.yml).
+          # out of the string.
           MODE: ${{ github.event.inputs.mode }}
           EMAIL: ${{ github.event.inputs.email }}
           SHOWS: ${{ github.event.inputs.shows }}

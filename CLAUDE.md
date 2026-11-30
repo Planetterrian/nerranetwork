@@ -1038,7 +1038,7 @@ Author **Patrick Novak**; `volume_chapters` never 20; published volumes never ch
 ### Site-showcase video endings (Aug 2026, operator-directed)
 
 [history](docs/claude_md_history/2026_08_site_showcase_video.md); register `site-outro-cards`; guards `tests/test_site_showcase.py`.
-Every long-form video ends on an outro card from committed `assets/site_screens/` (`engine/promo_card.py`, `PLACEMENT_OUTRO`); the render never hits the network; best-effort, outside landmine #17.
+Every long-form video ends on an outro card (`engine/promo_card.py`, `PLACEMENT_OUTRO`) rendered from the covers and `engine.brand` since Nov 3; the screenshots and their capture job were removed Nov 30; the render never hits the network; best-effort, outside landmine #17.
 
 ### Adaptive YouTube publishing policy (July 2026)
 

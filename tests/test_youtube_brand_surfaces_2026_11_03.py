@@ -195,53 +195,6 @@ def _fake_playwright(monkeypatch, *, goto_raises: bool):
     monkeypatch.setitem(sys.modules, "playwright.sync_api", api)
 
 
-class TestTheCaptureFailsLoudly:
-    def _mod(self, monkeypatch):
-        import capture_site_screens as mod
-
-        monkeypatch.setattr(mod.time, "sleep", lambda s: None)
-        return mod
-
-    def test_zero_pages_captured_is_non_zero(self, tmp_path, monkeypatch, capsys):
-        mod = self._mod(monkeypatch)
-        _fake_playwright(monkeypatch, goto_raises=True)
-        assert mod.capture(out_dir=tmp_path) != 0
-        out = capsys.readouterr().out
-        assert "::error::" in out and "::warning::" in out
-        assert not list(tmp_path.glob("*.png"))
-
-    def test_a_captured_page_is_written_and_exits_zero(self, tmp_path, monkeypatch):
-        mod = self._mod(monkeypatch)
-        _fake_playwright(monkeypatch, goto_raises=False)
-        assert mod.capture(only="network_home", out_dir=tmp_path) == 0
-        assert (tmp_path / "network_home.png").exists()
-
-    def test_missing_playwright_is_non_zero(self, tmp_path, monkeypatch, capsys):
-        mod = self._mod(monkeypatch)
-        monkeypatch.setitem(sys.modules, "playwright", None)
-        monkeypatch.setitem(sys.modules, "playwright.sync_api", None)
-        assert mod.capture(out_dir=tmp_path) != 0
-        assert "::error::" in capsys.readouterr().out
-
-    def test_the_workflow_refuses_a_run_that_changed_nothing(self):
-        wf = yaml.safe_load((ROOT / ".github" / "workflows" / "capture-site-screens.yml")
-                            .read_text(encoding="utf-8"))
-        steps = wf["jobs"]["capture"]["steps"]
-        names = [s.get("name", "") for s in steps]
-        i_capture = next(i for i, s in enumerate(steps)
-                         if "capture_site_screens.py" in str(s.get("run", "")))
-        i_refuse = next(i for i, n in enumerate(names) if "changed nothing" in n)
-        i_commit = next(i for i, s in enumerate(steps)
-                        if "safe-commit-push" in str(s.get("uses", "")))
-        assert i_capture < i_refuse < i_commit
-        run = steps[i_refuse]["run"]
-        assert "git status --porcelain -- assets/site_screens" in run
-        assert "::error::" in run and "exit 1" in run
-        # The capture step itself carries no continue-on-error: a non-zero
-        # exit from the script fails the job.
-        assert not steps[i_capture].get("continue-on-error")
-
-
 # ---------------------------------------------------------------------------
 # 4. The banners are engine.brand's lines
 # ---------------------------------------------------------------------------

@@ -58,11 +58,6 @@ class TestPinnedModel:
         assert '? "grok-voice-3.0" : "__GROK_VOICE_MODEL__"' in js
         assert "grok-voice-latest" not in js.split("const GROK_MODEL")[1][:200]
 
-    def test_key_check_probes_pin_alias_and_deprecated(self):
-        wf = (ROOT / ".github/workflows/nerra_voices_xai_key_check.yml").read_text()
-        assert '"grok-voice-3.0"' in wf and '"grok-voice-latest"' in wf and '"grok-voice-2.0"' in wf
-        assert "grok-voice-fast-1.0" not in wf
-
     def test_tts_has_no_model_to_move(self):
         """`/v1/tts` takes text, voice_id, language, output_format,
         text_normalization, speed — no model id. The shows are untouched."""

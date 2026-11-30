@@ -84,8 +84,7 @@ jobs:
           # Bash array, not a quoted string: `"$ARGS"` passed every flag
           # as ONE argv entry (argparse saw `--show tesla --month 7` as a
           # single unknown argument), and the scheduled path passed a
-          # literal empty-string arg. Same pattern as
-          # backfill-dub-playlists.yml.
+          # literal empty-string arg.
           ARGS=()
           if [ "$INPUT_SHOW" != "" ] && [ "$INPUT_SHOW" != "all" ]; then
             ARGS+=(--show "$INPUT_SHOW")
