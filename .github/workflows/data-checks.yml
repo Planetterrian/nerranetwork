@@ -1,0 +1,194 @@
+# Data checks: the tests that read what the pipeline committed (Nov 30 2026).
+#
+# In November 2026 main's Run Tests was red for ~280 hours. Nearly every
+# spell was a test asserting something about live output -- a new episode's
+# chapters, a dub's line count, a Whisper transcript, today's YouTube policy
+# or GA4 snapshot -- which changes ~100 times a day under the tests. Such a
+# test goes red on a new episode, never on the pull request that merges next,
+# and while main is red every PR is red, so red stopped meaning anything.
+#
+# Those tests carry the ``live_data`` marker (tests/live_data_tests.txt) and
+# run HERE, not in the merge gate: twice a day on main, on every pull request
+# as an advisory check, and on demand. A scheduled failure opens or updates
+# ONE issue and closes it when green -- the finding is a content defect for
+# the show, read the next morning, not a reason to block an unrelated merge.
+#
+# Mondays the whole suite also runs under tests/_live_data_probe.py, and
+# scripts/live_data_tests.py --check fails when a test reads pipeline output
+# without the marker -- the list cannot silently go stale.
+name: Data checks
+
+on:
+  schedule:
+    # 06:43 UTC: after the evening slate and nightly maintenance.
+    - cron: '43 6 * * *'
+    # 17:43 UTC: after the morning English slate has published.
+    - cron: '43 17 * * *'
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      probe:
+        description: 'Also run the whole suite under the live-data probe (slow)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: data-checks-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  data:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Setup Python
+        uses: ./.github/actions/setup-python
+        timeout-minutes: 10
+        with:
+          python-version: '3.14'
+          requirements-file: 'requirements.txt'
+          cache-dependency-path: requirements.txt
+          extra-packages: "pytest-xdist"
+          skip-checkout: 'true'
+
+      - name: Setup ffmpeg
+        uses: ./.github/actions/setup-ffmpeg
+
+      - name: Run the live-data tests
+        id: run
+        run: |
+          set -o pipefail
+          python -m pytest tests/ -m live_data -q --tb=short -n auto \
+            -o addopts= 2>&1 | tee "$RUNNER_TEMP/data.log"
+
+      - name: Keep the one issue current (scheduled runs)
+        if: always() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTCOME: ${{ steps.run.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          title="Data checks failing"
+          num=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&labels=data-checks&per_page=5" --jq '.[0].number // empty')
+          if [ "$OUTCOME" = "success" ]; then
+            if [ -n "$num" ]; then
+              gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$num/comments" -f body="Green again: $RUN_URL"
+              gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$num" -f state=closed >/dev/null
+            fi
+            exit 0
+          fi
+          failed=$(grep -E '^(FAILED|ERROR) ' "$RUNNER_TEMP/data.log" | head -40 || true)
+          fence='```'
+          body=$(printf 'These tests read what the pipeline committed. A failure is a content or data defect to fix in the show, not a broken merge gate.\n\nRun: %s\n\n%s\n%s\n%s\n' "$RUN_URL" "$fence" "$failed" "$fence")
+          if [ -n "$num" ]; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$num/comments" -f body="$body" >/dev/null
+          else
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues" -f title="$title" -f body="$body" -f 'labels[]=data-checks' >/dev/null
+          fi
+
+  # The list stays true: Mondays (and on demand) the whole suite runs under
+  # the probe and any test that reads pipeline output without the marker
+  # fails this job. Read its log before adding a test to the list: a test
+  # that only needs a fixture should get one instead.
+  probe:
+    if: (github.event_name == 'schedule' && github.event.schedule == '43 6 * * *') || inputs.probe
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    steps:
+      - name: Weekday gate
+        id: gate
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(date -u +%u)" != "1" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout
+        if: steps.gate.outputs.run == 'true'
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Setup Python
+        if: steps.gate.outputs.run == 'true'
+        uses: ./.github/actions/setup-python
+        timeout-minutes: 10
+        with:
+          python-version: '3.14'
+          requirements-file: 'requirements.txt'
+          cache-dependency-path: requirements.txt
+          extra-packages: "pytest-xdist"
+          skip-checkout: 'true'
+
+      - name: Setup ffmpeg
+        if: steps.gate.outputs.run == 'true'
+        uses: ./.github/actions/setup-ffmpeg
+
+      - name: Run the suite under the probe
+        if: steps.gate.outputs.run == 'true'
+        # The suite's own pass/fail is Run Tests' and this job's data job's
+        # business; here only the probe's report matters.
+        continue-on-error: true
+        run: |
+          python -m pytest tests/ -q --tb=no -n auto -o addopts= \
+            -p tests._live_data_probe --live-data-report="$RUNNER_TEMP/probe/live.json"
+
+      - name: Every reader is on the list
+        if: steps.gate.outputs.run == 'true'
+        run: python scripts/live_data_tests.py --check "$RUNNER_TEMP"/probe/live*.json
+
+  # Staying current, on a schedule: Mondays the code suite also runs on the
+  # NEXT Python (3.15 shipped Oct 2026; production is on 3.14). Advisory
+  # only: a red here is the list of what must move before the network
+  # upgrades, read in the job summary, never a blocked merge.
+  next-python:
+    if: (github.event_name == 'schedule' && github.event.schedule == '43 6 * * *') || inputs.probe
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    continue-on-error: true
+    steps:
+      - name: Weekday gate
+        id: gate
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(date -u +%u)" != "1" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout
+        if: steps.gate.outputs.run == 'true'
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Setup Python 3.15
+        if: steps.gate.outputs.run == 'true'
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.15'
+
+      - name: Install and run the code suite
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          set -o pipefail
+          {
+            echo "## Python 3.15 trial"
+            if ! python -m pip install -q -r requirements.txt pytest-xdist 2>&1 | tail -20; then
+              echo "Dependencies do not install on 3.15 yet (see the log)."
+              exit 1
+            fi
+            python -m pytest tests/ -m "not live_data" -q --tb=line -n auto -o addopts= 2>&1 | tail -40
+          } | tee -a "$GITHUB_STEP_SUMMARY"

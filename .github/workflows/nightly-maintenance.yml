@@ -321,6 +321,23 @@ jobs:
         # nightly; the record goes to api/model_trial.json for the dashboard.
         run: python scripts/model_trial_report.py --timeout-seconds 600 --shows spacex,tesla,models_agents,modern_investing,fascinating_frontiers,planetterrian --out api/model_trial.json || echo "::warning::script-arm latency gate FAIL (api/model_trial.json)"
 
+      - name: Check pinned xAI model ids against what xAI serves
+        # Nov 30 2026: xAI retired grok-imagine-image-quality on Nov 2 and
+        # routed it silently to grok-imagine-image-2.0-low; the thumbnails and
+        # book art pinned to it changed with no error. A warning per unserved
+        # id and a notice per newly served model; never a failed nightly.
+        env:
+          GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
+        run: python scripts/check_model_ids.py --out api/model_currency.json || echo "::warning::model id check failed (non-fatal)"
+
+      - name: List pull requests merged without green checks
+        # Nov 30 2026: 47 of November's 150 merges had a red Run Tests on
+        # their head. Claude threads merge through scripts/merge_gate.py; this
+        # names any merge (by hand or otherwise) that skipped it. Read-only.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/merge_gate.py audit --days 1 || true
+
       - name: Record review PR outcomes
         # A closed-unmerged agent/review-* PR without a label is unknown; the
         # 'rejected' label is the signal. Asks for the label once per PR and
@@ -546,6 +563,7 @@ jobs:
             api/dashboard.json
             api/register_readouts.json
             api/model_trial.json
+            api/model_currency.json
             docs/reviews/ledger/*.yaml
             api/audience_headline.json
             api/audience_contract.json

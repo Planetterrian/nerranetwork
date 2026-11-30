@@ -75,7 +75,12 @@ class TestTheImageIsPinned:
     def test_python_is_3_14_everywhere(self):
         pins = set()
         for wf in WORKFLOWS + [str(ROOT / ".github/actions/setup-python/action.yml")]:
-            pins |= set(re.findall(r"python-version:\s*['\"]([\d.]+)['\"]", Path(wf).read_text(encoding="utf-8")))
+            found = set(re.findall(r"python-version:\s*['\"]([\d.]+)['\"]", Path(wf).read_text(encoding="utf-8")))
+            if Path(wf).name == "data-checks.yml":
+                # Nov 30 2026: the advisory next-Python trial is the one
+                # place a newer version may appear; production stays 3.14.
+                found.discard("3.15")
+            pins |= found
         assert pins == {"3.14"}, pins
         action = (ROOT / ".github/actions/setup-python/action.yml").read_text(encoding="utf-8")
         assert 'default: "3.14"' in action

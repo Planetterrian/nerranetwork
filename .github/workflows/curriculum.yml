@@ -12,6 +12,8 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # Nov 30 2026: dispatched on review-agent branches (show-review.yml).
+  workflow_dispatch:
 
 concurrency:
   group: curriculum-${{ github.event.pull_request.number || github.run_id }}

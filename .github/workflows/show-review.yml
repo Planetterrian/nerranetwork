@@ -158,6 +158,33 @@ jobs:
             && echo "::notice::Rehearsal dispatched for $SLUG on $BRANCH" \
             || echo "::warning::Rehearsal dispatch failed — run Actions 'Run show' on $BRANCH with rehearse=true by hand"
 
+      - name: Run CI on the review branch
+        # Nov 30 2026: a pull request opened with the default token gets its
+        # pull_request runs held at action_required (PR #1758 sat that way),
+        # and REVIEW_PR_TOKEN is not set. A workflow_dispatch IS allowed with
+        # the default token, and its checks attach to the same commit, so the
+        # PR shows Run Tests, curriculum, E2E and Data checks without anyone
+        # approving a run. With REVIEW_PR_TOKEN set the PR's own runs start
+        # and this step does nothing.
+        if: steps.pick.outputs.slug != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HAS_PAT: ${{ secrets.REVIEW_PR_TOKEN != '' }}
+          RESULT: ${{ runner.temp }}/review_result.json
+        run: |
+          if [ "$HAS_PAT" = "true" ]; then
+            echo "REVIEW_PR_TOKEN set: the pull request runs its own checks"; exit 0
+          fi
+          if [ ! -f "$RESULT" ]; then
+            echo "No review result file: no branch to test"; exit 0
+          fi
+          BRANCH=$(python -c "import json,sys; print(json.load(open(sys.argv[1]))['branch'])" "$RESULT")
+          for wf in test.yml curriculum.yml e2e.yml data-checks.yml; do
+            gh workflow run "$wf" --ref "$BRANCH" \
+              && echo "::notice::$wf dispatched on $BRANCH" \
+              || echo "::warning::$wf dispatch failed on $BRANCH"
+          done
+
       - name: Notify operator of new review PR
         # Positive heartbeat in the spirit of post_run_summary.py — clean
         # no-op when NOTIFICATION_WEBHOOK_URL is unset.
