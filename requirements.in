@@ -1,0 +1,77 @@
+# THE FLOORS. Edit this file, never requirements.txt (Nov 30 2026).
+#
+# requirements.txt is the exact lock every workflow installs, compiled from
+# this file on Python 3.14:
+#   pip install pip-tools && pip-compile --strip-extras --no-emit-index-url \
+#       -o requirements.txt requirements.in
+# Before Nov 30 the workflows installed these floors directly, so every run
+# took whatever PyPI published that hour: an unpinned openai release broke
+# Run Tests on Nov 24 and PyAV 19 cost a day of transcripts on Oct 8.
+# Dependabot's weekly grouped pip PR recompiles the lock, so production
+# changes only through a tested pull request.
+# Guard: tests/test_ci_resilience_2026_11_30.py::TestPythonLock.
+#
+# Oct 9 2026: floors raised to the releases current on that date, the day
+# every workflow moved to ubuntu-26.04 / Python 3.14 / ffmpeg 8 — one
+# upgrade, read on one slate. The ``av`` ceiling below is the exception.
+openai>=3.57.0
+xai-sdk>=1.21.0
+yfinance>=1.8.0
+python-dotenv>=1.2.4
+tweepy>=4.17.0
+requests>=2.34.2
+# Oct 16 2026: requests pulls urllib3 unbound; OSV still flags ≤2.6.x.
+# Pin the floor so Dependabot / a fresh venv cannot land a vulnerable
+# transitive. Safe minor — requests 2.34 already needs urllib3 2.x.
+urllib3>=2.8.0
+tenacity>=9.2.1
+feedgen>=1.0.0
+beautifulsoup4>=4.15.0
+feedparser>=6.0.14
+Pillow>=13.0.0
+# QR on the long-form outro card (engine/promo_card.py) — pure-python;
+# the card renders without a QR when this is absent (best-effort).
+qrcode>=8.2
+websockets>=17.4
+pytest>=9.2.0
+pyyaml>=6.0.4
+jinja2>=3.1.6
+boto3>=1.44.9
+faster-whisper>=1.2.1
+# Sep 30 2026: PyAV 19.0.0 (PyPI 2026-09-29) removed the ``metadata_errors``
+# keyword faster-whisper 1.2.1 still passes to ``av.open`` — every episode
+# of 2026-09-30 (23 shows) shipped with NO transcript, the spoken-text gate
+# ran blind ("no_transcript") and Shorts went out without captions.
+# faster-whisper declares ``av>=11`` unbounded, so the runner picked the
+# new release the morning it appeared. Lift the ceiling only after
+# faster-whisper releases against it.
+# Oct 8 2026: Dependabot (#1365) rewrote this pin to ``av>=19.0.1,<20`` and
+# it was merged with a batch of routine bumps; all 21 episodes of 10-08
+# shipped with no transcript again. ``engine.transcripts.load_whisper_audio``
+# now decodes with ffmpeg so Whisper no longer touches ``av.open``; the
+# ceiling stays as the second line of defence, ``.github/dependabot.yml``
+# ignores ``av`` majors, and tests/test_transcripts_pyav_2026_10_08.py
+# fails CI if the ceiling is lifted.
+av>=18.1.1,<19
+google-api-python-client>=2.202.0
+google-auth>=2.63.1
+google-auth-oauthlib>=1.5.0
+google-auth-httplib2>=0.4.4
+# Unofficial Spotify for Podcasters analytics (scripts/fetch_spotify_stats.py)
+spotifyconnector>=0.8.3
+# Unofficial Apple Podcasts Connect analytics (scripts/fetch_apple_stats.py).
+# Reads the same endpoints the Podcasts Connect dashboard uses, via
+# myacinfo/itctx session cookies, which expire in roughly a day.
+#
+# Correction (July 2026): an earlier note here claimed "Apple ships no
+# creator analytics API". That is wrong. Apple's Reporter command-line
+# tool exposes apShowListening / apEpisodeListening / apProviderListening
+# reports against a 180-day access token — no cookies.
+#
+# Tested end to end 27 July 2026: the token authenticates and the service
+# is up, but the podcast provider account has no reporting vendor,
+# because the Apple Podcasters Program agreement reads "Pending User
+# Info". So this cookie scraper stays primary for now. Full findings and
+# the retry procedure are in docs/analytics.md — read that before
+# spending another afternoon on Reporter.
+appleconnector>=0.4.1

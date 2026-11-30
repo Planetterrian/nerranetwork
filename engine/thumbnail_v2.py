@@ -15,8 +15,8 @@ The new design, ``v2``:
   ExtraBold; text on the side of the frame away from the subject;
 - a show-colour edge bar and a white chip with the show's name in DM Sans;
 - no episode number and no date (YouTube prints the age itself);
-- the picture drawn for the HEADLINE (one ``grok-imagine-image-quality``
-  image, $0.05, composed with the subject on the right third), falling back
+- the picture drawn for the HEADLINE (one ``grok-imagine-image-2.0``
+  image, $0.04, composed with the subject on the right third), falling back
   to the episode's first scene.
 
 It ships as an A/B (experiment ``thumbnail-v2-ab-2026-11-29``): the arm is a
@@ -45,8 +45,12 @@ DESIGN_V1 = "v1"
 DESIGN_V2 = "v2"
 MODES = ("v1", "v2", "ab")
 
-#: Pinned, never a floating alias (CLAUDE.md).
-HEADLINE_IMAGE_MODEL = "grok-imagine-image-quality"
+#: Pinned, never a floating alias (CLAUDE.md). Nov 30 2026: was
+#: ``grok-imagine-image-quality``, which xAI retired on Nov 2 and routed,
+#: with no error, to ``grok-imagine-image-2.0-low`` -- every headline
+#: picture from Nov 2 to Nov 30 was drawn by the low tier.
+#: ``scripts/check_model_ids.py`` now flags a retired pin the night after.
+HEADLINE_IMAGE_MODEL = "grok-imagine-image-2.0"
 
 W, H = 1280, 720
 _EDGE = 14

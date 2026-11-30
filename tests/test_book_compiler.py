@@ -437,7 +437,7 @@ class TestSeriesInheritance:
         assert v.author == "Patrick Novak"
         assert v.title == "Unintended Consequences"
         assert v.cover_color == "#B45309"        # show brand amber
-        assert v.image_model == "grok-imagine-image-quality"
+        assert v.image_model == "grok-imagine-image-2.0"
         assert "no text" in v.chapter_art_style.lower()
         assert "no text" in v.cover_art_style.lower()
 

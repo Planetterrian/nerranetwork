@@ -3,8 +3,8 @@ per chapter (embedded in the EPUB and added to the show's image gallery)
 and fresh cover art per volume composited under the series' fixed
 typography, so volumes share branding while each cover is new.
 
-Model: the series config pins ``grok-imagine-image-quality`` — the
-latest released Imagine tier ($0.05/image). Every generated image is
+Model: the series config pins ``grok-imagine-image-2.0`` — the
+latest released Imagine tier ($0.04/image; it replaced ``-quality``, retired Nov 2 2026). Every generated image is
 uploaded to the ``nerra-gallery`` bucket through the existing
 ``gallery_uploader`` with ``intended_use`` values (``book_chapter`` /
 ``book_cover``) the video scene selector does not match, so book art

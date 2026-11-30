@@ -5,6 +5,7 @@ These fixtures provide sample data for testing the pure functions
 that exist across the podcast generation scripts.
 """
 
+import os
 import sys
 import textwrap
 from pathlib import Path
@@ -278,3 +279,34 @@ def pytest_collection_modifyitems(config, items):
         if item.nodeid in exact or base in exact or any(
                 base.startswith(e + "::") for e in exact):
             item.add_marker(pytest.mark.live_data)
+
+
+# Nov 30 2026: Run Tests runs in shards (``NERRA_TEST_SHARD=i/n``, 1-based).
+# Whole FILES go to a shard, so module fixtures stay together, balanced by
+# how many selected tests each file holds (largest first, to the lightest
+# shard). Every shard collects the same tests, so they agree without talking.
+# trylast: runs after ``-m``/``--deselect`` have removed what is not run.
+@pytest.hookimpl(trylast=True, specname="pytest_collection_modifyitems")
+def pytest_collection_modifyitems_shard(config, items):
+    spec = os.environ.get("NERRA_TEST_SHARD", "").strip()
+    if not spec:
+        return
+    index, total = (int(x) for x in spec.split("/", 1))
+    if not 1 <= index <= total:
+        raise pytest.UsageError(f"NERRA_TEST_SHARD={spec!r}: index out of range")
+    by_file: dict[str, int] = {}
+    for item in items:
+        path = item.nodeid.split("::", 1)[0]
+        by_file[path] = by_file.get(path, 0) + 1
+    loads = [0] * total
+    owner: dict[str, int] = {}
+    for path, count in sorted(by_file.items(), key=lambda kv: (-kv[1], kv[0])):
+        shard = loads.index(min(loads))
+        owner[path] = shard
+        loads[shard] += count
+    keep, drop = [], []
+    for item in items:
+        (keep if owner[item.nodeid.split("::", 1)[0]] == index - 1 else drop).append(item)
+    if drop:
+        config.hook.pytest_deselected(items=drop)
+        items[:] = keep

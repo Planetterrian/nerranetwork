@@ -1,0 +1,129 @@
+# Deploy the Cloudflare Workers from main (Nov 30 2026).
+#
+# Before this, every Worker change waited for someone to run `wrangler
+# deploy` by hand, and landmine #24 is what that costs: what FIRES is what
+# was last deployed, not what is committed (Sep 24 2026: nine new shows off
+# the scheduler's live slot table for a day). docs/outstanding.md carried
+# three "deploy the Worker" rows in November alone.
+#
+# Now a push to main that changes a Worker deploys THAT Worker, after its
+# type check and tests pass on the same commit. It needs two repository
+# secrets: CLOUDFLARE_API_TOKEN (a token with "Edit Cloudflare Workers"
+# on the account) and CLOUDFLARE_ACCOUNT_ID. Until both are set every job
+# says so and deploys nothing; the manual `wrangler deploy` still works.
+# The Workers' own secrets (wrangler secret put ...) live in Cloudflare and
+# a deploy never touches them.
+name: Deploy Workers
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'workers/gallery/**'
+      - 'workers/voices/**'
+      - 'workers/scheduler/**'
+  workflow_dispatch:
+    inputs:
+      worker:
+        description: 'Worker to deploy'
+        type: choice
+        options: [gallery, voices, scheduler, all]
+        default: all
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        worker: [gallery, voices, scheduler]
+    # One deploy per Worker at a time, in order; never cancel one mid-flight.
+    concurrency:
+      group: deploy-worker-${{ matrix.worker }}
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: workers/${{ matrix.worker }}
+    steps:
+      - name: Did this push change this Worker?
+        id: changed
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          WANT: ${{ inputs.worker }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          WORKER: ${{ matrix.worker }}
+        run: |
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            if [ "$WANT" = "all" ] || [ "$WANT" = "$WORKER" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
+            exit 0
+          fi
+          files=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE...$AFTER" --jq '.files[].filename' 2>/dev/null || echo "workers/$WORKER/")
+          if echo "$files" | grep -q "^workers/$WORKER/"; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Credentials present?
+        id: creds
+        if: steps.changed.outputs.run == 'true'
+        working-directory: .
+        env:
+          HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+          HAS_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        run: |
+          if [ "$HAS_TOKEN" = "true" ] && [ "$HAS_ACCOUNT" = "true" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::workers/${{ matrix.worker }} changed but CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID are not set: NOT deployed. Run wrangler deploy by hand, or add the two secrets."
+          fi
+
+      - name: Checkout
+        if: steps.creds.outputs.ok == 'true'
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node
+        if: steps.creds.outputs.ok == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: workers/${{ matrix.worker }}/package-lock.json
+
+      - name: Install
+        if: steps.creds.outputs.ok == 'true'
+        run: npm ci
+
+      # The deploy never ships a commit its own checks have not passed.
+      - name: Type check
+        if: steps.creds.outputs.ok == 'true' && hashFiles(format('workers/{0}/tsconfig.json', matrix.worker)) != ''
+        run: npx tsc --noEmit
+
+      - name: Tests
+        if: steps.creds.outputs.ok == 'true' && matrix.worker != 'scheduler'
+        run: npx vitest run
+
+      - name: Deploy
+        if: steps.creds.outputs.ok == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler deploy
+
+      # Landmine #24: read the live slot table back and diff it with the
+      # committed one (the nightly check does the same once
+      # SCHEDULER_STATUS_URL is set).
+      - name: Scheduler slots match the commit
+        if: steps.creds.outputs.ok == 'true' && matrix.worker == 'scheduler' && vars.SCHEDULER_STATUS_URL != ''
+        working-directory: .
+        env:
+          SCHEDULER_STATUS_URL: ${{ vars.SCHEDULER_STATUS_URL }}
+        run: |
+          sleep 20
+          python3 scripts/check_scheduler_deploy.py --strict

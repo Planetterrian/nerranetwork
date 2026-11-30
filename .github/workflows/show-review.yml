@@ -163,7 +163,7 @@ jobs:
         # pull_request runs held at action_required (PR #1758 sat that way),
         # and REVIEW_PR_TOKEN is not set. A workflow_dispatch IS allowed with
         # the default token, and its checks attach to the same commit, so the
-        # PR shows Run Tests, curriculum, E2E and Data checks without anyone
+        # PR shows Run Tests, E2E and Data checks without anyone
         # approving a run. With REVIEW_PR_TOKEN set the PR's own runs start
         # and this step does nothing.
         if: steps.pick.outputs.slug != ''
@@ -179,7 +179,7 @@ jobs:
             echo "No review result file: no branch to test"; exit 0
           fi
           BRANCH=$(python -c "import json,sys; print(json.load(open(sys.argv[1]))['branch'])" "$RESULT")
-          for wf in test.yml curriculum.yml e2e.yml data-checks.yml; do
+          for wf in test.yml e2e.yml data-checks.yml; do
             gh workflow run "$wf" --ref "$BRANCH" \
               && echo "::notice::$wf dispatched on $BRANCH" \
               || echo "::warning::$wf dispatch failed on $BRANCH"

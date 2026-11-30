@@ -69,8 +69,8 @@ scripts/build_book.py --volume <id>            (or Actions: "Build Book";
 ```
 
 Cost per 20-chapter volume: **$0 ebook text** (pure transform of
-committed digests) + **~$1.05 art** (21 images × $0.05 on
-`grok-imagine-image-quality`, gated by `--max-image-cost-usd`, default
+committed digests) + **~$0.84 art** (21 images × $0.04 on
+`grok-imagine-image-2.0` since Nov 30 2026; `-quality` was retired Nov 2), gated by `--max-image-cost-usd`, default
 $5) + **~$2 audiobook** (Grok TTS, gated by `--max-tts-cost-usd`,
 default $10). Chapter images are re-encoded to ~1000px JPEGs so a
 volume's EPUB stays ~2 MB (Amazon charges per-MB delivery on the 70%

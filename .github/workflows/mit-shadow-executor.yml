@@ -8,8 +8,13 @@ name: MIT Shadow Executor
 # dataset (scripts/mit_shadow_report.py).
 
 on:
-  schedule:
-    - cron: '50 13 * * 1-5'   # 13:50 UTC ≈ 9:50 ET, weekdays (post-open)
+  # Nov 30 2026: schedule PAUSED (tests/workflows review, proposal I). Until
+  # the SnapTrade Phase-0 verification (CLAUDE.md, MIT live trading) is done
+  # this ran a clean no-op every weekday: no account is linked and
+  # the shadow ledger had not changed in two weeks. Uncomment the cron line(s) when
+  # Phase 0 passes; workflow_dispatch still runs it by hand.
+  # schedule:
+  #   - cron: '50 13 * * 1-5'   # 13:50 UTC ≈ 9:50 ET, weekdays (post-open)
   workflow_dispatch: {}
 
 permissions:

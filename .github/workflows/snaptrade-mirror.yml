@@ -7,8 +7,13 @@ name: SnapTrade Account Mirror
 # (public repo). Clean no-op until the SNAPTRADE_* secrets are set.
 
 on:
-  schedule:
-    - cron: '40 13 * * 1-5'   # 13:40 UTC ≈ 9:40 ET, weekdays (post-open)
+  # Nov 30 2026: schedule PAUSED (tests/workflows review, proposal I). Until
+  # the SnapTrade Phase-0 verification (CLAUDE.md, MIT live trading) is done
+  # this ran a clean no-op every weekday: no account is linked and
+  # the account mirror had not changed in two weeks. Uncomment the cron line(s) when
+  # Phase 0 passes; workflow_dispatch still runs it by hand.
+  # schedule:
+  #   - cron: '40 13 * * 1-5'   # 13:40 UTC ≈ 9:40 ET, weekdays (post-open)
   workflow_dispatch: {}
 
 permissions:

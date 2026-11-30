@@ -366,7 +366,7 @@ class TestThumbnailRender:
         assert (ROOT / "assets" / "fonts" / "Inter-OFL.txt").exists()
 
     def test_the_headline_picture_is_pinned_and_text_free(self):
-        assert t2.HEADLINE_IMAGE_MODEL == "grok-imagine-image-quality"
+        assert t2.HEADLINE_IMAGE_MODEL == "grok-imagine-image-2.0"
         p = t2.headline_image_prompt("Tesla Starts Optimus Gen 3 Production")
         assert "Optimus Gen 3" in p and "RIGHT third" in p
         assert "ZERO text" in p

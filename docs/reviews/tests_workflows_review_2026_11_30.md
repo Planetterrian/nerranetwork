@@ -196,3 +196,40 @@ What now runs without anyone remembering to:
 
 The latest network review is Nov 5; the weekly quality review's third fix (a
 network review on a schedule) is still open.
+
+## 5. "Do all recommendations" (operator, Nov 30 2026)
+
+Built in the same pull request:
+
+- **C** `requirements.in` holds the floors; `requirements.txt` is the
+  `pip-compile` lock (Python 3.14, 97 exact pins). The whole code suite
+  passed on a fresh 3.14 install of the lock. Guard `TestPythonLock`.
+- **D** `engine/thumbnail_v2.HEADLINE_IMAGE_MODEL` and both book series pin
+  `grok-imagine-image-2.0` ($0.04, "auto" quality). Look at the first week
+  of headline thumbnails; published book volumes keep their art.
+- **E** Run Tests is a `lint` job, three `tests (n/3)` shards (whole files,
+  balanced by test count, `NERRA_TEST_SHARD`) and the `test` job that
+  passes only when all of them did. `test` stays the required check name.
+- **F** The per-show smoke step is advisory (`continue-on-error`) and skips
+  live-data tests; the blocking "Validate config before run" step still
+  checks the show's own config.
+- **G** `curriculum.yml` is gone. Its queue and curriculum assertions are on
+  the live-data list (Data checks, twice a day); its restock code tests run
+  in Run Tests; the 45 `--deselect` lines are gone.
+- **I** The schedules of `mit-live-executor`, `mit-shadow-executor` and
+  `snaptrade-mirror` are commented out until SnapTrade Phase 0; dispatch
+  still works.
+- **J** `deploy-workers.yml` deploys a Worker on a push to main that changes
+  it, after its type check and tests, once `CLOUDFLARE_API_TOKEN` and
+  `CLOUDFLARE_ACCOUNT_ID` are repository secrets (until then it warns and
+  deploys nothing). wrangler is 4.169.1 in all three Workers. The
+  `compatibility_date` bump was NOT made: the Workers' tests run in Node,
+  not workerd, so they cannot vouch for it; it needs a deploy someone
+  watches.
+- **Removals**: in their own pull request. Kept after a second look:
+  `probe-tts-tags.yml` (CLAUDE.md's story-tags rule waits on it),
+  `probe-x-search.yml` (CLAUDE.md: read before changing an x_search
+  request) and `verify-youtube-analytics.yml` (a live guard).
+- **A** GitHub refused a ruleset write from this session; the operator
+  creates it by hand (the required checks are now `test` and `playwright`;
+  `curriculum` no longer exists). **B** and **H** remain open.

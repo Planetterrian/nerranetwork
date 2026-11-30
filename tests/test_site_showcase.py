@@ -335,5 +335,5 @@ class TestConfigAndWiring:
             assert "outro_card_path=outro_card" in src, name
 
     def test_qrcode_in_requirements(self):
-        req = (PROJECT_ROOT / "requirements.txt").read_text(encoding="utf-8")
+        req = (PROJECT_ROOT / "requirements.in").read_text(encoding="utf-8")
         assert "qrcode" in req
