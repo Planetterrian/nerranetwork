@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 4,
+    "claims_anchored": 3,
+    "claims_verified": 2,
+    "shape_errors": [],
+    "dropped_claims": [
+      {
+        "id": "2",
+        "claim": "The Institute for Sustainable Finance examined sustainability disclosures among 212 companies listed on the S&P/TSX Composite Index and found Scope 3 emissions disclosure increased to 56 percent of companies.",
+        "reason": "episode_span not found in final episode text"
+      }
+    ],
+    "failed_verifications": [
+      {
+        "id": "3",
+        "url": "https://www.cbc.ca/news/canada/british-columbia/bc-south-coast-coastal-flooding-statement-9.7441099",
+        "resolved": true,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": false,
+        "reason": "supporting_quote not found in source",
+        "via": "http"
+      }
+    ],
+    "uncovered_shapes": [],
+    "reviewer_notes": [],
+    "verified_from_fetched": 2,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 0,
+    "repair_recovered": 0,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "Environment and Climate Change Canada warned of peak coastal flooding conditions for Metro Vancouver and other South Coast areas on November 30 driven by king tides and storm surge, with water levels expected to rise 30 to 50 centimetres above predicted astronomical tides"
+    ],
+    "flagged_count": 1,
+    "verified_count": 2
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "Eighteen First Nations filed judicial reviews challenging federal handling of the Pacific Link pipeline after the government deferred Indigenous consultations.",
+      "episode_span": "Eighteen First Nations have filed judicial reviews challenging federal handling of the Pacific Link pipeline after the government deferred Indigenous consultations.",
+      "source_url": "https://thetyee.ca/News/2026/11/30/Pacific-Link-Pipeline-Hits-Speed-Bump/",
+      "source_title": "Carney’s Pacific Link Pipeline Hits a Speed Bump",
+      "supporting_quote": "The government pushed off Indigenous consultations. Eighteen First Nations have filed judicial reviews.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "3",
+      "claim": "Environment and Climate Change Canada warned of peak coastal flooding conditions for Metro Vancouver and other South Coast areas on November 30 driven by king tides and storm surge, with water levels expected to rise 30 to 50 centimetres above predicted astronomical tides.",
+      "episode_span": "Environment and Climate Change Canada warned of peak coastal flooding conditions for Metro Vancouver and other South Coast areas on November 30 driven by king tides and storm surge, with water levels expected to rise 30 to 50 centimetres above predicted astronomical tides",
+      "source_url": "https://www.cbc.ca/news/canada/british-columbia/bc-south-coast-coastal-flooding-statement-9.7441099",
+      "source_title": "Coastal flooding possible in parts of B.C.'s South Coast, says Environment Canada",
+      "supporting_quote": "Environment and Climate Change Canada (ECCC) has issued a Yellow Warning for coastal flooding across parts of British Columbia, including Metro Vancouver, as unusually high tides and an approaching storm system threaten waterfront communities on Monday, November 30, 2026. ... Water levels could rise between 30 and 50 centimetres above predicted astronomical tides",
+      "confidence": "high",
+      "status": "unverified_quote_mismatch",
+      "status_reason": "supporting_quote not found in source"
+    },
+    {
+      "id": "cov1",
+      "claim": "The Institute for Sustainable Finance examined sustainability disclosures and net-zero targets among 212 companies listed on the S&P/TSX Composite Index.",
+      "episode_span": "The Institute for Sustainable Finance examined sustainability disclosures and net-zero targets among 212 companies listed on the S&P/TSX Composite Index.",
+      "source_url": "https://sustainabilityonline.net/news/canadian-firms-are-consolidating-sustainability-reporting-around-fewer-frameworks-says-isf/",
+      "supporting_quote": "The institute examined sustainability disclosures and net-zero targets among 212 companies listed on the S&P/TSX Composite Index",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    }
+  ]
+}
