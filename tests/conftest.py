@@ -237,3 +237,44 @@ def unpublished_show(monkeypatch):
     assert not (PROJECT_ROOT / cfg["json_path"]).exists()
     monkeypatch.setitem(G.NETWORK_SHOWS, UNPUBLISHED_SLUG, cfg)
     return UNPUBLISHED_SLUG
+
+
+# ---------------------------------------------------------------------------
+# Tests that read the network's live output (Nov 30 2026)
+# ---------------------------------------------------------------------------
+# A test listed in tests/live_data_tests.txt asserts something about what the
+# pipeline committed (today's digests, dubs, chapters, analytics snapshots).
+# It carries the ``live_data`` marker: Run Tests (the merge gate) deselects it
+# with ``-m "not live_data"`` and the Data checks workflow runs it nightly and
+# after every episode, without blocking a merge. A data test goes red on a new
+# episode, never on the pull request that merges next. The list is kept true
+# by tests/_live_data_probe.py + scripts/live_data_tests.py --check.
+LIVE_DATA_LIST = Path(__file__).resolve().parent / "live_data_tests.txt"
+
+
+def _live_data_entries() -> tuple[str, ...]:
+    try:
+        lines = LIVE_DATA_LIST.read_text(encoding="utf-8").splitlines()
+    except FileNotFoundError:
+        return ()
+    return tuple(line.strip() for line in lines
+                 if line.strip() and not line.lstrip().startswith("#"))
+
+
+def pytest_configure(config):
+    config.addinivalue_line(
+        "markers",
+        "live_data: reads pipeline output that changes daily; runs in Data checks, not the merge gate",
+    )
+
+
+def pytest_collection_modifyitems(config, items):
+    entries = _live_data_entries()
+    if not entries:
+        return
+    exact = set(entries)
+    for item in items:
+        base = item.nodeid.split("[", 1)[0]
+        if item.nodeid in exact or base in exact or any(
+                base.startswith(e + "::") for e in exact):
+            item.add_marker(pytest.mark.live_data)

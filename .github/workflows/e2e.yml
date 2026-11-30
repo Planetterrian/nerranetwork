@@ -28,6 +28,8 @@ on:
       - 'news-sitemap.xml'
   pull_request:
     branches: [main]
+  # Nov 30 2026: dispatched on review-agent branches (show-review.yml).
+  workflow_dispatch:
 
 concurrency:
   group: e2e-${{ github.event.pull_request.number || github.run_id }}
@@ -49,15 +51,35 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "24"
           cache: npm
           cache-dependency-path: e2e/package-lock.json
 
       - name: Install deps
         run: npm ci
 
+      # Nov 30 2026: "Installation process exited with code: 100" (an apt
+      # mirror) failed this step three times in November. The browser is
+      # cached per Playwright version, and the install is retried.
+      - name: Playwright version
+        id: pw
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        timeout-minutes: 10
+        run: |
+          for attempt in 1 2 3; do
+            npx playwright install --with-deps chromium && exit 0
+            echo "::warning::Chromium install attempt $attempt failed; retrying"
+            sleep $((attempt * 20))
+          done
+          exit 1
 
       - name: Run Playwright
         run: npx playwright test

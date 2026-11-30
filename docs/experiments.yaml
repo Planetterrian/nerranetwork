@@ -8737,3 +8737,38 @@ experiments:
       hook_repeat_match). The story is never skipped, only moved out of the
       lead (the Omni View review rule). Guards
       tests/test_open_names_its_story_2026_11_29.py.
+  - id: tests-workflows-review-2026-11-30
+    title: "The merge gate tests code; Data checks test the output; merges only on green"
+    area: reliability
+    shipped: 2026-11-30
+    readout: 2026-12-14
+    status: reading
+    baseline: >
+      November 2026: main's Run Tests red for ~280 hours over 14 spells; 51
+      of 156 main push runs and 96 of 191 pull-request runs failed, nearly
+      all on tests that read committed digests, transcripts, chapters, dubs
+      or analytics snapshots. 47 of 150 merged PRs had a failing `test` check
+      on their head and 11 had none (review-agent PRs held at
+      action_required). Omni View's Nov 25 run died in the smoke step on
+      another show's config test.
+    target: >
+      Run Tests on main red for under 24 hours in total Dec 1-14, with no
+      spell caused by a live-data test; zero PRs merged without green checks
+      (`scripts/merge_gate.py audit --days 14`); every review-agent PR shows
+      a `test` check.
+    criteria: >
+      HIT when all three targets hold; MISS when a live-data test (listed or
+      not) turns Run Tests red on main, or a PR merges on red; else
+      INCONCLUSIVE (say which part).
+    readout_plan: >
+      Actions run list for test.yml on main (conclusion by time), the failed
+      runs' FAILED lines checked against tests/live_data_tests.txt,
+      `python scripts/merge_gate.py audit --days 14`, the check runs on each
+      agent/review-* PR head, and the data-checks issue's history.
+    notes: >
+      tests/_live_data_probe.py, tests/live_data_tests.txt (1,060 functions,
+      1,561 cases), conftest live_data marker, data-checks.yml (twice daily,
+      PR advisory, Monday probe and Python 3.15 lane), scripts/merge_gate.py,
+      show-review.yml dispatching CI on its branch, scripts/check_model_ids.py
+      (api/model_currency.json), actionlint pinned, Node 24, Dependabot on
+      voices/scheduler/e2e. Guards tests/test_ci_resilience_2026_11_30.py.

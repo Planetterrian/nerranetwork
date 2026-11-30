@@ -61,3 +61,54 @@ updates:
     labels:
       - "dependencies"
       - "javascript"
+
+  # Nov 30 2026: the voices and scheduler Workers and the Playwright suite
+  # were on no update schedule (voices/scheduler sat on wrangler 4.151.1
+  # while gallery had 4.166). One grouped PR a week each, like gallery.
+  - package-ecosystem: "npm"
+    directory: "/workers/voices"
+    schedule:
+      interval: "weekly"
+      day: "tuesday"
+      time: "07:00"
+    open-pull-requests-limit: 3
+    groups:
+      voices-tooling:
+        patterns: ["*"]
+    commit-message:
+      prefix: "deps(voices)"
+    labels:
+      - "dependencies"
+      - "javascript"
+
+  - package-ecosystem: "npm"
+    directory: "/workers/scheduler"
+    schedule:
+      interval: "weekly"
+      day: "tuesday"
+      time: "07:00"
+    open-pull-requests-limit: 2
+    groups:
+      scheduler-tooling:
+        patterns: ["*"]
+    commit-message:
+      prefix: "deps(scheduler)"
+    labels:
+      - "dependencies"
+      - "javascript"
+
+  - package-ecosystem: "npm"
+    directory: "/e2e"
+    schedule:
+      interval: "weekly"
+      day: "tuesday"
+      time: "07:00"
+    open-pull-requests-limit: 2
+    groups:
+      e2e-tooling:
+        patterns: ["*"]
+    commit-message:
+      prefix: "deps(e2e)"
+    labels:
+      - "dependencies"
+      - "javascript"
