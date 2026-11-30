@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 4,
+    "claims_anchored": 4,
+    "claims_verified": 3,
+    "shape_errors": [],
+    "dropped_claims": [],
+    "failed_verifications": [
+      {
+        "id": "u1",
+        "url": "https://www.investopedia.com/ask/answers/033015/how-much-us-economy-comprised-consumer-spending.asp",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": true,
+        "reason": "HTTP 403",
+        "via": "http"
+      }
+    ],
+    "uncovered_shapes": [
+      {
+        "pattern": "\\b(?i:tracked|compiled|catalogued|documented|maintained|preserved)\\s+by\\s+the\\s+[A-Z]",
+        "match": "tracked by the C",
+        "sentence": "Consumer spending remains the largest part of US GDP, so a five-year outlook this weak points to caution ahead for retailers and lenders tracked by the Consumer Discretionary Select Sector SPDR Fund."
+      }
+    ],
+    "reviewer_notes": [],
+    "verified_from_fetched": 3,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 0,
+    "repair_recovered": 0,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "Consumer spending remains the largest part of US GDP, so a five-year outlook this weak points to caution ahead for retailers and lenders tracked by the Consumer Discretionary Select Sector SPDR Fund."
+    ],
+    "flagged_count": 2,
+    "verified_count": 3
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "A Bloomberg survey found that 31 percent of Americans expect to be worse off in five years.",
+      "episode_span": "A Bloomberg survey showed 31 percent of Americans expect to be worse off in five years, pointing to reduced discretionary spending that pressures retailers tracked by XLY.",
+      "source_url": "https://unusualwhales.com/news/americans-expect-worse-off-five-years-bloomberg",
+      "source_title": "Bloomberg survey: 31% of Americans expect to be worse off in five years",
+      "supporting_quote": "31% of Americans expect to be worse off in five years, according to a Bloomberg survey.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "2",
+      "claim": "Whitecap Resources on the TSX rose 195 percent yet its current price-to-earnings sits below peers in the energy sector.",
+      "episode_span": "Whitecap Resources on the TSX rose 195 percent yet its current price-to-earnings sits below peers in the energy sector according to the Simply Wall St analysis.",
+      "source_url": "https://simplywall.st/stocks/ca/energy/tsx-wcp/whitecap-resources-shares/news/whitecap-resources-tsxwcp-stock-looks-undervalued-even-after",
+      "source_title": "Whitecap Resources (TSX:WCP) Stock Looks Undervalued Even After A 195% Run",
+      "supporting_quote": "Whitecap Resources (TSX:WCP) Stock Looks Undervalued Even After A 195% Run",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "3",
+      "claim": "The Moreno-Slotkin bill would bar vehicles and connected technology tied to China and other foreign adversaries with a sunset clause added so the prohibition would lapse unless Congress renews it.",
+      "episode_span": "The Moreno-Slotkin bill bars Chinese vehicles and connected technology but adds ownership carve-outs that limit the protection for domestic makers. Sponsors want a Senate vote in December, yet the sunset clause means the prohibition would lapse unless Congress renews it.",
+      "source_url": "https://unusualwhales.com/news/lawmakers-deal-ban-chinese-cars-us",
+      "source_title": "Bipartisan deal to ban Chinese cars from US, but with expiration date",
+      "supporting_quote": "The \"permanent\" ban comes with an expiration date. A sunset clause was added to the bill, so the prohibition would lapse unless Congress renews it.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "u1",
+      "claim": "Consumer spending is the largest component of US GDP.",
+      "episode_span": "Consumer spending remains the largest part of US GDP, so a five-year outlook this weak points to caution ahead for retailers and lenders tracked by the Consumer Discretionary Select Sector SPDR Fund.",
+      "source_url": "https://www.investopedia.com/ask/answers/033015/how-much-us-economy-comprised-consumer-spending.asp",
+      "supporting_quote": "Consumer spending comprises roughly two-thirds of the U.S. economy",
+      "confidence": "medium",
+      "status": "unverified_unreachable",
+      "status_reason": "HTTP 403"
+    },
+    {
+      "id": "u1",
+      "claim": "Consumer spending remains the largest part of US GDP, so a five-year outlook this weak points to caution ahead for retailers and lenders tracked by the Consumer Discretionary Select Sector SPDR Fund.",
+      "episode_span": "Consumer spending remains the largest part of US GDP, so a five-year outlook this weak points to caution ahead for retailers and lenders tracked by the Consumer Discretionary Select Sector SPDR Fund.",
+      "source_url": "",
+      "supporting_quote": "",
+      "status": "unverified_uncovered",
+      "status_reason": "citation shape 'tracked by the C' with no covering verified claim"
+    }
+  ]
+}
