@@ -103,7 +103,7 @@ class TestTheImageIsPinned:
 
 class TestRequirements:
     def test_floors_moved_and_the_pyav_ceiling_did_not(self):
-        req = (ROOT / "requirements.txt").read_text(encoding="utf-8")
+        req = (ROOT / "requirements.in").read_text(encoding="utf-8")
         # Oct 16 2026: the grouped Dependabot PR moved openai to 3.28.0 and
         # this pinned the exact Oct 9 line, so main went red on a floor that
         # went UP. The guard is that no floor falls back below the Oct 9

@@ -30,7 +30,7 @@ REPO = "Planetterrian/nerranetwork"
 # Job names (check-run names) of the merge gate. ``test`` must be present;
 # the others gate when they ran (a paths filter can skip vitest).
 REQUIRED = "test"
-GATING = {"test", "curriculum", "playwright", "vitest"}
+GATING = {"test", "playwright", "vitest"}
 PASSING = {"success", "skipped", "neutral"}
 
 

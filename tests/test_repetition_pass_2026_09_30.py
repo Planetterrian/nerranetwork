@@ -152,7 +152,7 @@ class TestWiring:
 
 class TestWhisperOutageGuards:
     def test_pyav_is_pinned_below_19(self):
-        req = (ROOT / "requirements.txt").read_text(encoding="utf-8")
+        req = (ROOT / "requirements.in").read_text(encoding="utf-8")
         # The CEILING is the guard; the floor rose to 18.1 with the Oct 9
         # 2026 runner upgrade (tests/test_transcripts_pyav_2026_10_08.py).
         m = re.search(r"^av>=[\d.]+,<19\s*$", req, re.M)

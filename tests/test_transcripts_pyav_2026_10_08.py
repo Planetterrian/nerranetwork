@@ -111,7 +111,7 @@ class TestTheBumpIsNotProposedAgain:
         assert m, "Dependabot must not propose PyAV 19 (it proposed #1365)"
 
     def test_the_ceiling_comment_names_both_outages(self):
-        req = (ROOT / "requirements.txt").read_text(encoding="utf-8")
+        req = (ROOT / "requirements.in").read_text(encoding="utf-8")
         assert "Sep 30 2026" in req and "Oct 8 2026" in req
         # The CEILING is the guard; the floor may rise with the routine bumps
         # (Oct 9 2026: ``>=18.1.0`` with the runner upgrade).

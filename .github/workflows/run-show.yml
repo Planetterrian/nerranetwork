@@ -499,8 +499,17 @@ jobs:
         # files, Tesla's newest digests). One bad commit from any show must
         # never stop every later show. tests/test_slate_2026_10_18.py
         # guards this list.
+        # Nov 30 2026: ADVISORY. On Nov 25 Omni View's episode died here on
+        # test_config.py's env_intel test -- another show's YAML, changed by
+        # a PR merged while main was red. Code now reaches main only through
+        # a pull request whose Run Tests passed (the ruleset and
+        # scripts/merge_gate.py), and THIS show's config is checked by the
+        # blocking "Validate config before run" step below, so a red here
+        # is a warning on the run, never a lost episode. The live-data
+        # tests (tests/live_data_tests.txt) are skipped like in Run Tests.
+        continue-on-error: true
         run: |
-          python -m pytest tests/test_config.py tests/test_schedule.py \
+          python -m pytest -m "not live_data" tests/test_config.py tests/test_schedule.py \
             tests/test_tts_grok.py tests/test_tesla_hook.py \
             tests/test_review_remediation.py tests/test_show_scaffold.py \
             tests/test_first_episode.py tests/test_generator.py \

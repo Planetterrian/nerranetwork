@@ -10,9 +10,14 @@ name: MIT Live Executor
 # full ledger is gitignored and uploaded as an artifact.
 
 on:
-  schedule:
-    - cron: '52 13 * * 1-5'   # 13:52 UTC ≈ 9:52 ET — entries
-    - cron: '45 19 * * 1-5'   # 19:45 UTC ≈ 3:45 PM ET — exits
+  # Nov 30 2026: schedule PAUSED (tests/workflows review, proposal I). Until
+  # the SnapTrade Phase-0 verification (CLAUDE.md, MIT live trading) is done
+  # this ran a clean no-op every weekday: no account is linked and
+  # the live ledger had not changed in two weeks. Uncomment the cron line(s) when
+  # Phase 0 passes; workflow_dispatch still runs it by hand.
+  # schedule:
+  #   - cron: '52 13 * * 1-5'   # 13:52 UTC ≈ 9:52 ET — entries
+  #   - cron: '45 19 * * 1-5'   # 19:45 UTC ≈ 3:45 PM ET — exits
   workflow_dispatch: {}
 
 permissions:

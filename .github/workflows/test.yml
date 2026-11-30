@@ -51,7 +51,55 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  test:
+  # Nov 30 2026: the suite runs in three shards (whole files per shard,
+  # balanced by test count -- tests/conftest.py ``NERRA_TEST_SHARD``) beside
+  # one lint job, and the job named ``test`` -- the required check -- passes
+  # only when all of them did. One four-core runner took 10-20 minutes; a
+  # shard takes about a third of that. Public repository: no minutes billed.
+  lint:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      # Lint needs ruff and actionlint only, never the project's packages.
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+
+      - name: Install ruff
+        run: python -m pip install -q ruff
+
+      - name: Lint with ruff (full)
+        run: ruff check . --fix --exit-non-zero-on-fix
+
+      - name: Validate GitHub Actions workflows (actionlint)
+        env:
+          # The ONLY working place to suppress shellcheck codes for
+          # actionlint — the `shellcheck:` block that used to sit in
+          # .github/actionlint.yaml is not part of actionlint's config
+          # schema and silently did nothing. These four are noisy-to-false
+          # in the Actions environment (`${{ }}` expands before the shell
+          # runs); fix the script rather than extend this list.
+          SHELLCHECK_OPTS: "-e SC2086 -e SC2034 -e SC2044 -e SC2035"
+        # Nov 30 2026: a pinned wheel (actionlint-py tracks actionlint's
+        # releases), not `curl .../main/... | bash -s -- latest`: the merge
+        # gate no longer runs whatever an upstream branch holds that minute.
+        # Bump the pin in its own commit.
+        run: |
+          python -m pip install -q "actionlint-py==1.7.12.25"
+          actionlint -color
+
+  tests:
+    name: tests (${{ matrix.shard }}/3)
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     runs-on: ubuntu-26.04
     # Oct 22 2026: main run 39810036245 spent ~15 min in setup-python on a
     # trickle-slow apt ffmpeg mirror (3×300 s → exit 124). Keep a hard job
@@ -76,7 +124,7 @@ jobs:
           requirements-file: 'requirements.txt'
           cache-dependency-path: requirements.txt
           # Oct 9 2026: pytest-xdist runs the suite across the runner's cores.
-          extra-packages: "ruff pytest-xdist"
+          extra-packages: "pytest-xdist"
           skip-checkout: 'true'
 
       # Static ffmpeg via actions/cache (not apt, not FedericoCarboni —
@@ -109,97 +157,31 @@ jobs:
           echo "${{ runner.temp }}/ffmpeg-static" >> "$GITHUB_PATH"
           "${{ runner.temp }}/ffmpeg-static/ffmpeg" -version | head -1
 
-      - name: Lint with ruff (full)
-        run: ruff check . --fix --exit-non-zero-on-fix
-
-      - name: Validate GitHub Actions workflows (actionlint)
+      - name: Run tests (shard ${{ matrix.shard }} of 3)
         env:
-          # The ONLY working place to suppress shellcheck codes for
-          # actionlint — the `shellcheck:` block that used to sit in
-          # .github/actionlint.yaml is not part of actionlint's config
-          # schema and silently did nothing. These four are noisy-to-false
-          # in the Actions environment (`${{ }}` expands before the shell
-          # runs); fix the script rather than extend this list.
-          SHELLCHECK_OPTS: "-e SC2086 -e SC2034 -e SC2044 -e SC2035"
-        # Nov 30 2026: a pinned wheel (actionlint-py tracks actionlint's
-        # releases), not `curl .../main/... | bash -s -- latest`: the merge
-        # gate no longer runs whatever an upstream branch holds that minute.
-        # Bump the pin in its own commit.
-        run: |
-          python -m pip install -q "actionlint-py==1.7.12.25"
-          actionlint -color
-
-      - name: Run tests
-        if: github.event_name != 'schedule'
-        # Nov 30 2026: `-m "not live_data"` — the tests that read what the
+          NERRA_TEST_SHARD: ${{ matrix.shard }}/3
+        # Nov 30 2026: `-m "not live_data"` -- the tests that read what the
         # pipeline committed (tests/live_data_tests.txt) run in Data checks,
         # not here: they went red on new episodes, not on the PR merging.
+        # That includes the queue-runway and curriculum checks that had
+        # their own Curriculum workflow; the restock CODE tests run here.
         # `--maxfail=25` instead of `-x`: one failure no longer hides the
-        # rest, and a broken import still stops the run early.
-        # Oct 9 2026: in parallel across the runner's cores (operator-directed).
-        # Serial, 11,700 tests took 12-20 minutes on the new image; the first
-        # xdist trial locally ran 5,777 of them in six minutes on four
-        # workers, and the clean full run passed.
-        # Curriculum / queue-runway invariants live in curriculum.yml (always
-        # runs, including on generated-only pushes). Deselect exact node ids
-        # here so a curriculum break is red on the curriculum check, never
-        # silently absent from this job. Never use -k for this — a green
-        # check that means less than it looks like is the failure we are
-        # fixing. Single-quote every --deselect value: parametrized node
-        # ids carry [...] which the shell would otherwise treat as a glob.
+        # rest, and a broken import still stops the run early. The Monday
+        # schedule is the full-suite backstop for the push paths filter.
+        run: python -m pytest tests/ -m "not live_data" --maxfail=25 -q --tb=short -n auto
+
+  test:
+    # The required check (merge ruleset, scripts/merge_gate.py). Green only
+    # when lint and every shard succeeded.
+    if: always()
+    needs: [lint, tests]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Lint and every shard passed
+        env:
+          LINT: ${{ needs.lint.result }}
+          TESTS: ${{ needs.tests.result }}
         run: |
-          python -m pytest tests/ -m "not live_data" --maxfail=25 -q --tb=short -n auto \
-            --deselect='tests/test_launch_cohort_formats_2026_09_23.py::TestPredictionMarkets::test_board_week_parses_the_committed_ep1' \
-            --deselect='tests/test_launch_cohort_formats_2026_09_23.py::TestPredictionMarkets::test_week_block_pairs_first_and_latest_readings' \
-            --deselect='tests/test_launch_cohort_formats_2026_09_23.py::TestPredictionMarkets::test_hook_wires_the_friday_block' \
-            --deselect='tests/test_launch_cohort_formats_2026_09_23.py::TestPredictionMarkets::test_prompts_carry_price_not_odds_week_board_and_critic' \
-            --deselect='tests/test_launch_cohort_formats_2026_09_23.py::TestPredictionMarkets::test_validator_board_stops_at_week_board' \
-            --deselect='tests/test_launch_cohort_formats_2026_09_23.py::TestPredictionMarkets::test_curriculum_restocked' \
-            --deselect='tests/test_network_quality_pass.py::TestNarrativeQueueRunway::test_queue_has_runway[unintended_consequences-7-4.0]' \
-            --deselect='tests/test_network_quality_pass.py::TestNarrativeQueueRunway::test_queue_has_runway[first_principles-7-3.0]' \
-            --deselect='tests/test_network_quality_pass.py::TestNarrativeQueueRunway::test_queue_ids_unique' \
-            --deselect='tests/test_network_quality_pass.py::TestNarrativeQueueRunway::test_first_principles_alternation_stocked' \
-            --deselect='tests/test_network_quality_pass.py::TestNarrativeQueueRunway::test_first_principles_unproduced_alternates' \
-            --deselect='tests/test_network_quality_pass.py::TestNarrativeQueueRunway::test_no_duplicate_topics_reintroduced' \
-            --deselect='tests/test_network_quality_pass.py::TestNarrativeQueueRunway::test_uc_biofuels_category_accurate' \
-            --deselect='tests/test_network_quality_pass.py::TestNarrativeQueueRunway::test_uc_unproduced_interleaved_not_clustered' \
-            --deselect='tests/test_queue_restock.py::TestConfigRegistry::test_both_narrative_shows_registered' \
-            --deselect='tests/test_queue_restock.py::TestConfigRegistry::test_age_of_ai_never_registered' \
-            --deselect='tests/test_queue_restock.py::TestConfigRegistry::test_files_exist[first_principles]' \
-            --deselect='tests/test_queue_restock.py::TestConfigRegistry::test_files_exist[unintended_consequences]' \
-            --deselect='tests/test_queue_restock.py::TestConfigRegistry::test_trigger_sits_above_alarm_floor[first_principles]' \
-            --deselect='tests/test_queue_restock.py::TestConfigRegistry::test_trigger_sits_above_alarm_floor[unintended_consequences]' \
-            --deselect='tests/test_queue_restock.py::TestConfigRegistry::test_categories_match_live_queue[first_principles]' \
-            --deselect='tests/test_queue_restock.py::TestConfigRegistry::test_categories_match_live_queue[unintended_consequences]' \
-            --deselect='tests/test_queue_restock.py::TestConfigRegistry::test_prompt_placeholders[first_principles]' \
-            --deselect='tests/test_queue_restock.py::TestConfigRegistry::test_prompt_placeholders[unintended_consequences]' \
-            --deselect='tests/test_queue_restock.py::TestRunwayMath::test_no_restock_above_trigger' \
-            --deselect='tests/test_queue_restock.py::TestRunwayMath::test_restock_fills_to_target' \
-            --deselect='tests/test_queue_restock.py::TestRunwayMath::test_backstop_cap' \
-            --deselect='tests/test_queue_restock.py::TestValidation::test_accepts_valid_novel_topic' \
-            --deselect='tests/test_queue_restock.py::TestValidation::test_rejects_duplicate_and_near_duplicate' \
-            --deselect='tests/test_queue_restock.py::TestValidation::test_rejects_bad_category_and_thin_brief' \
-            --deselect='tests/test_queue_restock.py::TestValidation::test_caps_at_needed' \
-            --deselect='tests/test_queue_restock.py::TestValidation::test_never_mutates_existing_queue' \
-            --deselect='tests/test_queue_restock.py::TestValidation::test_parse_tolerates_fences_and_prose' \
-            --deselect='tests/test_queue_restock.py::TestWorkflowWiring::test_workflow_exists_and_gated' \
-            --deselect='tests/test_queue_restock.py::TestWorkflowWiring::test_runway_alarm_comment_updated' \
-            --deselect='tests/test_queue_restock.py::TestResequenceUnproduced::test_fpd_shape_alternates_within_imbalance_bound' \
-            --deselect='tests/test_queue_restock.py::TestResequenceUnproduced::test_uc_shape_no_adjacent_repeat_before_overflow' \
-            --deselect='tests/test_queue_restock.py::TestResequenceUnproduced::test_produced_entries_and_positions_untouched' \
-            --deselect='tests/test_queue_restock.py::TestResequenceUnproduced::test_restock_flow_calls_resequence' \
-            --deselect='tests/test_queue_restock.py::TestModelFallback::test_primary_success_never_touches_the_fallback' \
-            --deselect='tests/test_queue_restock.py::TestModelFallback::test_transport_failure_falls_back_once' \
-            --deselect='tests/test_queue_restock.py::TestModelFallback::test_unparsable_output_falls_back_too' \
-            --deselect='tests/test_queue_restock.py::TestModelFallback::test_both_failing_raises_the_last_error' \
-            --deselect='tests/test_queue_restock.py::TestModelFallback::test_env_pin_on_the_fallback_model_calls_it_once' \
-            --deselect='tests/test_queue_restock.py::TestResequenceSkipsDeferred::test_deferred_entries_stay_in_place' \
-            --deselect='tests/test_queue_restock.py::TestResequenceSkipsDeferred::test_pickable_sequence_is_interleaved_around_a_parked_entry'
-
-      # Weekly full-suite backstop: no paths filter applies to schedule, and
-      # NO --deselect — the whole code suite including curriculum invariants
-      # runs. The live-data tests are Data checks' (twice a day).
-      - name: Run full suite (weekly backstop)
-        if: github.event_name == 'schedule'
-        run: python -m pytest tests/ -m "not live_data" -q --tb=short -n auto
-
+          echo "lint: $LINT  tests: $TESTS"
+          [ "$LINT" = "success" ] && [ "$TESTS" = "success" ]

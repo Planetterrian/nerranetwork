@@ -64,6 +64,11 @@ MODEL_COST_USD = {
     # Higher-quality tier (released 2026-04-03). xAI made the old
     # "-pro" id an alias of "-quality" and dropped the price 0.07 -> 0.05
     # at the higher 300 req/min rate.
+    # Aug 28 2026 release; the headline thumbnail and the book art since
+    # Nov 30 ("auto" quality). The two ids below were RETIRED Nov 2 2026
+    # and route to grok-imagine-image-2.0-low; kept so an old cost record
+    # still prices.
+    "grok-imagine-image-2.0": 0.04,
     "grok-imagine-image-quality": 0.05,
     "grok-imagine-image-quality-latest": 0.05,
     "grok-imagine-image-pro": 0.05,
