@@ -33,6 +33,14 @@ digest_lints:
 # structural defect — the published method says every pick has one, and the
 # record had enforced a stop on 9 of 41 era picks.
 - pick_stop_loss
+# Nov 30 2026: the pick is a ledger record, never a duplicate story. The pick
+# demonstrates the Strategy Spotlight's technique, so it often cites the
+# Spotlight's own page; the same-URL dedupe then deleted the whole pick card
+# (Ep247 Whitecap, Ep184), the extractor read no pick and no trade was
+# recorded. Guards tests/test_mit_pick_survives_dedupe_2026_11_30.py.
+digest_overlap_exempt_sections:
+- Practice Investment of the Day
+- Yesterday's Trade Review
 preferred_domains:
 - sec.gov
 - sedarplus.ca
