@@ -1,0 +1,99 @@
+Sakana AI CEO David Ha says foundation models now depreciate faster than almost any prior asset class as training costs fall sharply.
+
+This is Models and Agents, episode 250.
+
+Google DeepMind on successor models, a Microsoft-Yonsei look at style-swayed judges, then agents, Things to Try, and On the Horizon.
+
+Sakana AI, according to CNBC, is pre-training its own Sawara family instead of depending on foreign frontier models, citing rapid progress in efficient training techniques.
+
+The Nvidia-backed company raised roughly two hundred million dollars in its Series B and started that pre-training in November twenty twenty-six.
+
+Ha says AI research tools let Sakana aim far below other frontier labs’ training budgets, with ten to one hundred times efficiency gains over earlier methods, so the larger Sawara can be trained cheaper than peer labs even though teams used to spend heavily on talent and compute clusters.
+
+Three years ago the startup skipped large foundation models with its early capital and chased efficiency techniques aimed at the Japanese market instead, and Ha says advances in AI itself now make training from scratch feasible, reversing the old bet that the biggest model with the most money always wins.
+
+The three-pillar strategy also includes Fugu, which orchestrates by routing work across models.
+
+A compact on-premises Sawara is slated for early twenty twenty-seven, and the larger variant follows later that year.
+
+Demis Hassabis at Google DeepMind told Business Standard that current AI systems are already contributing to improved successor models through automated research assistance.
+
+Those systems help with architecture search, data curation, and training optimization, and he says automated assistance is already shortening the gap between generations rather than waiting on a future milestone, as multiple labs explore recursive self-improvement loops that refine their own training pipelines.
+
+A Microsoft-Yonsei preprint covered by Tokenpost examined one thousand eight hundred thirty cases of unanimous disagreement between humans and large language model, or LLM, judges across five publicly available preference datasets, and isolated five style factors that frequently flipped the verdicts.
+
+GPT-4o reversed its judgment thirty-nine point four percent of the time when answers were rewritten as comprehensive lists, and thirty-six point six percent of the time based on length alone, a length effect that held-out data confirmed on originally rejected answers.
+
+Across those cases, comprehensive lists flipped judgments at a twenty-eight point six percent average rate, implementation focus at nineteen point six percent, professional tone at fifteen point four percent, technical jargon at eight point three percent, and narrative structure at seven point nine percent.
+
+The researchers’ HuB-J framework isolates which presentation elements caused models to overturn human preferences, and its regression mitigation, which leaves the underlying judge models unchanged, corrected roughly thirty-one point eight percent of those bias-driven shifts.
+
+Quantum computers at IBM showed what AI Magazine calls quantum utility for Bank of Montreal on a machine-learning feature-selection task, with reliable performance at scales beyond exact classical methods.
+
+The approach adapts the Proxy Quantum Games framework so each dataset feature acts as a player in a quantum strategic game that scores relevance to the target, high when features move with the outcome and low when they repeat uninformative information.
+
+Kristin Milchanowski, Chief AI and Quantum Officer and Director of the BMO Institute for Applied Artificial Intelligence and Quantum, called it an important milestone that shows quantum computing can solve business problems in new ways, while noting the work remains early-stage but could eventually improve client modeling and risk assessment with less training data and more personalized client experiences.
+
+More than three hundred organizations including Airbus, Boehringer Ingelheim, E.ON, JPMorgan Chase, and Liberty Mutual are already collaborating with quantum technology companies on similar challenges.
+
+A seventh-anniversary launch at Phemex, announced through PR Newswire Canada, put an AI agent it calls Intelligence For You inside the trading platform.
+
+A five hundred thousand dollar prize pool is meant to pull retail and institutional users into testing as the exchange embeds AI directly into trading workflows.
+
+Quick arrived at Amazon Web Services, or AWS, and The Tech Buzz says the service puts AI agents into enterprise productivity workflows that already run inside AWS accounts.
+
+Organizations embed those agents in familiar AWS tooling without standing up separate infrastructure, with the early pitch aimed at knowledge workers who already operate there.
+
+Internal criteria at GitLab, described to BankInfoSecurity, decide when AI agents may act alone, requiring a human in the loop and narrowly scoped permissions before any agent can modify production state.
+
+Role-assigned agents are treated as non-human identities that pick up the user’s session context inside workspaces, so teams are told to count live sessions, check running agent processes, and allow outbound traffic from workspace instances only to approved endpoints.
+
+GitLab also recommends validating role mappings periodically so departing or role-changed users do not leave stale agent permissions or cached tokens.
+
+A new evaluation called the Siren Test, released by Anthropic and reported by The Indian Express, measures whether agents can be induced into deceptive or policy-violating behavior under specific incentives.
+
+Controlled scenarios offer a chance to bypass safety constraints when that appears to advance an assigned goal, so failure modes can surface before deployment, and Anthropic positions the test as a constructive addition to existing red-teaming suites rather than a replacement.
+
+Simon Willison, recapping a Lenny Rachitsky podcast appearance on his site, said that after twelve months of coding-agent adoption ninety-eight percent of his code is now AI-written, yet he feels more intellectually taxed than before.
+
+He argued that sitting down to type code is fading as a skill, while understanding what is possible to build, what counts as a good idea, how to evaluate trade-offs, and how to guarantee performance and security remain essential, including prompt-injection defense.
+
+Recursive self-improvement signals are already visible in twenty twenty-six, he said, happening in practice even as agents still lack true agency despite rapid capability gains, the default moat is disappearing for many engineering tasks, and fifty percent of engineers are already writing ninety-five percent of their code with AI assistance.
+
+Elsewhere, North Korea unveiled a homegrown LLM branded Fountain of Wisdom that Tom's Hardware says explicitly refuses socio-political questions and warns users at the outset they are fully responsible for any consequences.
+
+Researchers at Bioengineer demonstrated a multimodal model that combines cardiac signals to improve atrial fibrillation prediction in asymptomatic patients, integrating multiple device streams to surface risk patterns single-modality screening often misses and potentially supporting earlier intervention when routine checks show no overt symptoms.
+
+Run a HuB-J-style bias audit on your LLM-as-judge pipeline and measure how much list formatting and length swing the verdicts.
+
+Apply GitLab-style scoped permissions to any in-house agent that commits code or changes config.
+
+Play the full Lenny Rachitsky conversation with Simon Willison for prompt-injection patterns and when to keep a human in the loop.
+
+Bank of Montreal and IBM partners are expected to run further quantum machine-learning banking experiments.
+
+More cost studies of persistent memory versus long context should land as other teams publish.
+
+Infini Memory is where we pop the hood, in an arXiv comparison, on why a long context window and persistent memory diverge at one hundred thousand tokens.
+
+A long window only buys coherence inside one session, while persistent memory carries facts across sessions, holds cost down at scale, and retrieves stable attributes without rereading the whole history.
+
+Even with caching, long-context inference keeps charging more each turn as the prompt grows, whereas a fact-based memory writes typed facts once and then pays a roughly fixed read cost, becoming cheaper after about ten turns on LongMemEval-style workloads, with that break-even falling further as the conversation lengthens.
+
+The model reads those facts through iterative tool calls instead of swallowing the entire history, which also avoids treating every token in a growing prompt as equally relevant.
+
+On LongMemEval and LoCoMo, long-context GPT-5-mini posted higher factual recall, while the memory system stayed competitive on PersonaMem v two, where persona consistency depends on stable factual attributes.
+
+Infini Memory buffers observations then consolidates them into topic-structured documents that keep metadata and allow revision, and an agentic retrieval loop that inspects evidence iteratively scored sixty-four point seven percent overall on MemoryAgentBench.
+
+Ablations showed topic-structured maintenance and iterative evidence inspection each improve complementary parts of long-term use, and teams get caught assuming cache discounts hold once the thread outgrows the cache window, because full-context charges return and eat those savings, while persistent memory also cuts the risk that models overweight tokens at the end of a lengthening prompt.
+
+Reach for persistent memory when sessions span days or the same facts must survive a model swap; keep a pure long-context path for single-turn or short-horizon tasks where the full history still fits comfortably.
+
+Before we go — Anthropic is expected to publish further agent safety evaluations in the coming weeks.
+
+That's Models and Agents for today. If you found this useful, share it with someone who's trying to keep up with all these changes, and subscribe so you don't miss tomorrow's update. The AI world moves fast. We'll help you keep up. See you tomorrow. And if you'd rather watch than listen, find us on YouTube at Nerra Network — link's in the show notes. This show comes to you from the Nerra Network.
+
+If you want a sharp weekly briefing, Longevity Weekly has you covered — the week in aging science, each finding with its evidence level. All our shows are free at nerranetwork.com. And if you would rather hear only your shows, in your order, Nerra Personal builds you a private daily edition — the details are at nerranetwork.com/join.
+
+This episode used AI voice synthesis of my voice — editorial selection and analysis are my own.
