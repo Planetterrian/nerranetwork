@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="Offshore North Blog RSS" href="https://nerranetwork.com/blog_offshore_north.rss">
@@ -349,7 +349,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=c85b1bb3">
 
 
     
@@ -1112,6 +1112,30 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow Offshore North</span>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="offshore_north"
+                   href="../../offshore_north_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/offshore_north/ep013.html"
+                        data-share-title="Laperche sets Route du Rhum record">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1620,6 +1644,11 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <h3>Economic pressures forced Thomas Ruyant to withdraw from… · Offshore North</h3>
                     </a>
                     
+                    <a href="ep015.html" class="blog-related-card" style="--card-show-color: #0B3C5D">
+                        <span class="blog-related-show" style="color: color-mix(in srgb, #0B3C5D, white 35%)">Ep 15</span>
+                        <h3>Route du Rhum: Horeau wins IMOCA on MACSF · Offshore North</h3>
+                    </a>
+                    
                     <a href="ep011.html" class="blog-related-card" style="--card-show-color: #0B3C5D">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #0B3C5D, white 35%)">Ep 11</span>
                         <h3>Scott Shawyer Lines Up RORC Transatlantic With Alan… · Offshore North</h3>
@@ -1628,11 +1657,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     <a href="ep010.html" class="blog-related-card" style="--card-show-color: #0B3C5D">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #0B3C5D, white 35%)">Ep 10</span>
                         <h3>EMIRA IV has stayed alongside in Gosport, UK, with no… · Offshore North</h3>
-                    </a>
-                    
-                    <a href="ep009.html" class="blog-related-card" style="--card-show-color: #0B3C5D">
-                        <span class="blog-related-show" style="color: color-mix(in srgb, #0B3C5D, white 35%)">Ep 9</span>
-                        <h3>Scott's Route Decision and New IMOCA Projects</h3>
                     </a>
                     
                 </div>
@@ -2120,7 +2144,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=7c005f65" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=445af143" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
