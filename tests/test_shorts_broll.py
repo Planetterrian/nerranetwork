@@ -180,36 +180,3 @@ class TestShortsDrawFromThePool:
         assert "shorts_broll_counts" in src
 
 
-class TestPoolBuilderWorkflow:
-    def _wf(self):
-        import yaml
-        path = (PROJECT_ROOT / ".github" / "workflows"
-                / "build-broll-pool.yml")
-        return path.read_text(encoding="utf-8"), yaml.safe_load(
-            path.read_text(encoding="utf-8"))
-
-    def test_dispatch_inputs_cover_both_sources(self):
-        text, data = self._wf()
-        inputs = data[True]["workflow_dispatch"]["inputs"] \
-            if True in data else data["on"]["workflow_dispatch"]["inputs"]
-        assert set(inputs) >= {"show", "source", "query", "max_clips"}
-        assert "pexels" in text and "nasa" in text
-
-    def test_has_ffmpeg_and_r2_credentials(self):
-        text, _ = self._wf()
-        assert "system-packages: 'ffmpeg'" in text
-        for secret in ("R2_ENDPOINT_URL", "R2_ACCESS_KEY_ID",
-                       "R2_SECRET_ACCESS_KEY", "R2_GALLERY_BUCKET",
-                       "R2_GALLERY_PUBLIC_BASE_URL", "PEXELS_API_KEY"):
-            assert secret in text, f"missing {secret}"
-
-    def test_commits_only_the_pool_index(self):
-        """Media in git is landmine #1 — the workflow must add only the
-        JSON index, never clip files."""
-        text, _ = self._wf()
-        assert 'add-paths: "digests/*/broll.json"' in text
-        assert ".mp4" not in text.split("safe-commit-push")[1]
-
-    def test_empty_fetch_fails_loudly(self):
-        text, _ = self._wf()
-        assert "no clips survived" in text

@@ -67,8 +67,7 @@ jobs:
         run: |
           # Bash array, not a quoted string: `"$ARGS"` passed every flag
           # as ONE argv entry, so any dispatch with a show or min-score
-          # misparsed (Aug 15 2026 audit). Same pattern as
-          # backfill-dub-playlists.yml.
+          # misparsed (Aug 15 2026 audit).
           ARGS=(--report)
           if [ "$INPUT_SHOW" != "" ] && [ "$INPUT_SHOW" != "all" ]; then
             ARGS+=("$INPUT_SHOW")

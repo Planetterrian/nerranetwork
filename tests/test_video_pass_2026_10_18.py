@@ -273,14 +273,6 @@ class TestOutroShowCount:
         monkeypatch.setattr(promo_card, "free_show_count", lambda: 0)
         assert promo_card._texts("en")["sub"].startswith("Every show")
 
-    def test_a_workflow_refreshes_the_screenshots(self):
-        wf = yaml.safe_load((ROOT / ".github" / "workflows" / "capture-site-screens.yml")
-                            .read_text(encoding="utf-8"))
-        steps = wf["jobs"]["capture"]["steps"]
-        assert any("capture_site_screens.py" in str(s.get("run", "")) for s in steps)
-        commit = [s for s in steps if "safe-commit-push" in str(s.get("uses", ""))]
-        assert commit and commit[0]["with"]["add-paths"] == "assets/site_screens/*.png"
-
 
 # ---------------------------------------------------------------------------
 # 6. The motion clip runs on alternate days

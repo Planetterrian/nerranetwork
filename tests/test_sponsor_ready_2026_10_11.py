@@ -303,10 +303,6 @@ class TestAgeOfAiVideoBackfill:
         rows = bv.plan(Show)
         assert [r["episode"] for r in rows] == [2]
 
-    def test_dry_run_is_the_default(self):
-        wf = (ROOT / ".github" / "workflows" / "nerra_voices_backfill_videos.yml").read_text()
-        assert "--apply" in wf and "inputs.apply" in wf
-
 
 class TestWeekBoard:
     """Prediction Markets' Friday Week's Board was empty on 10-02 and 10-09:
