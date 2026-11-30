@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="The DP Pod: The Do Positive Podcast Blog RSS" href="https://nerranetwork.com/blog_dp_pod.rss">
@@ -349,7 +349,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=c85b1bb3">
 
 
     
@@ -1101,6 +1101,38 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow The DP Pod: The Do Positive Podcast</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="dp_pod"
+                   href="https://podcasts.apple.com/us/podcast/id6794047720?utm_source=nerranetwork&utm_medium=blog&utm_campaign=dp_pod"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="spotify" data-show="dp_pod"
+                   href="https://open.spotify.com/show/033UC79Eurv33jiy2ikhgd?utm_source=nerranetwork&utm_medium=blog&utm_campaign=dp_pod"
+                   target="_blank" rel="noopener">Spotify</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="dp_pod"
+                   href="../../dp_pod_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/dp_pod/ep085.html"
+                        data-share-title="India hit its highest-ever solar generation in October, cutting emissions at grid scale.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1605,12 +1637,10 @@ This episode used AI voice synthesis of our voices — the editorial selection a
                 </a>
                 
                 
-                <div class="next nav-next-placeholder" style="text-align:right;color:var(--nn-text-muted);font-family:var(--font-ui);font-size:0.92rem;">
-                    <span class="nav-label">Next episode →</span>
-                    <span class="nav-title">New episode Monday</span>
-                    <a href="#subscribe-cta" style="font-size:0.82rem;color:var(--show-color-text, var(--show-color));text-decoration:none;display:block;margin-top:4px;">Subscribe so you don't miss it &rarr;</a>
-                </div>
-                
+                <a href="ep086.html" rel="next" class="next">
+                    <span class="nav-label">Next &rarr;</span>
+                    <span class="nav-title">Ep 86 · ISRO’s 200-second methane engine test shows reusable rockets can run on cheaper, cleaner fuel than before.</span>
+                </a>
                 
             </nav>
             
@@ -1642,6 +1672,11 @@ This episode used AI voice synthesis of our voices — the editorial selection a
                 <h2>More from The DP Pod: The Do Positive Podcast</h2>
                 <div class="blog-related-grid">
                     
+                    <a href="ep086.html" class="blog-related-card" style="--card-show-color: #0B7A45">
+                        <span class="blog-related-show" style="color: color-mix(in srgb, #0B7A45, white 35%)">Ep 86</span>
+                        <h3>ISRO’s 200-second methane engine test shows reusable… · The DP Pod: The Do Positive Podcast</h3>
+                    </a>
+                    
                     <a href="ep084.html" class="blog-related-card" style="--card-show-color: #0B7A45">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #0B7A45, white 35%)">Ep 84</span>
                         <h3>Fifteen thousand new cosmic magnifying glasses from one… · The DP Pod: The Do Positive Podcast</h3>
@@ -1662,11 +1697,6 @@ This episode used AI voice synthesis of our voices — the editorial selection a
                         <h3>Record-scale Lumina simulation now lets researchers test… · The DP Pod: The Do Positive Podcast</h3>
                     </a>
                     
-                    <a href="ep080.html" class="blog-related-card" style="--card-show-color: #0B7A45">
-                        <span class="blog-related-show" style="color: color-mix(in srgb, #0B7A45, white 35%)">Ep 80</span>
-                        <h3>Green turtle nests have tripled in one Malaysian… · The DP Pod: The Do Positive Podcast</h3>
-                    </a>
-                    
                 </div>
                 <p style="margin:.85rem 0 0;font-size:.9rem;">
                     <a href="../../thedppod.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">The DP Pod: The Do Positive Podcast show page</a><span aria-hidden="true"> · </span>
@@ -1681,24 +1711,24 @@ This episode used AI voice synthesis of our voices — the editorial selection a
                 <h2>You Might Also Like</h2>
                 <div class="blog-related-grid">
                     
-                    <a href="../../blog/fascinating_frontiers/ep261.html" class="blog-related-card" style="--card-show-color: #6B47FF">
+                    <a href="../../blog/fascinating_frontiers/ep262.html" class="blog-related-card" style="--card-show-color: #6B47FF">
                         
                         <span class="blog-related-show" style="color: color-mix(in srgb, #6B47FF, white 35%)">Fascinating Frontiers</span>
-                        <h3>Fermi’s fourteen-year sky map has now catalogued four hundred fifty sources in the hard-to-reach MeV gamma-ray band.</h3>
+                        <h3>NASA's new Arctic laser station tracks satellites with single-photon precision from the northernmost site on Earth.</h3>
                         
                     </a>
                     
-                    <a href="../../blog/planetterrian/ep252.html" class="blog-related-card" style="--card-show-color: #017A99">
+                    <a href="../../blog/finansy_prosto/ep093.html" class="blog-related-card" style="--card-show-color: #BE185D">
                         
-                        <span class="blog-related-show" style="color: color-mix(in srgb, #017A99, white 35%)">Planetterrian Daily</span>
-                        <h3>Disrupting the CASS4 gene in mice impairs microglia containment of amyloid plaques and accelerates Alzheimer's-like pathology.</h3>
+                        <span class="blog-related-show" style="color: color-mix(in srgb, #BE185D, white 35%)">Финансы Просто</span>
+                        <h3>Bank of Canada готовит объявление о ставке — что это значит для ипотеки в Ванкувере</h3>
                         
                     </a>
                     
-                    <a href="../../blog/first_principles/ep169.html" class="blog-related-card" style="--card-show-color: #0F766E">
+                    <a href="../../blog/spacex/ep171.html" class="blog-related-card" style="--card-show-color: #1A5CFF">
                         
-                        <span class="blog-related-show" style="color: color-mix(in srgb, #0F766E, white 35%)">First Principles Daily</span>
-                        <h3>US homeowners pay three times more per watt for rooftop solar than Australians.</h3>
+                        <span class="blog-related-show" style="color: color-mix(in srgb, #1A5CFF, white 35%)">SpaceX Daily</span>
+                        <h3>SpaceX cut Falcon 9 pad turnaround to 32 hours on NROL-136, beating the prior 45-hour record and freeing capacity for more missions.</h3>
                         
                     </a>
                     
@@ -2152,7 +2182,7 @@ This episode used AI voice synthesis of our voices — the editorial selection a
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=7c005f65" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=445af143" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>

@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="The DP Pod: The Do Positive Podcast Blog RSS" href="https://nerranetwork.com/blog_dp_pod.rss">
@@ -349,7 +349,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=c85b1bb3">
 
 
     
@@ -1101,6 +1101,38 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow The DP Pod: The Do Positive Podcast</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="dp_pod"
+                   href="https://podcasts.apple.com/us/podcast/id6794047720?utm_source=nerranetwork&utm_medium=blog&utm_campaign=dp_pod"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="spotify" data-show="dp_pod"
+                   href="https://open.spotify.com/show/033UC79Eurv33jiy2ikhgd?utm_source=nerranetwork&utm_medium=blog&utm_campaign=dp_pod"
+                   target="_blank" rel="noopener">Spotify</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="dp_pod"
+                   href="../../dp_pod_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/dp_pod/ep084.html"
+                        data-share-title="Fifteen thousand new cosmic magnifying glasses from one satellite now sharpen the map of dark matter for researchers worldwide.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1652,6 +1684,11 @@ This episode used AI voice synthesis of our voices — the editorial selection a
                         <h3>JWST doubled the record for tracked magnified stars in… · The DP Pod: The Do Positive Podcast</h3>
                     </a>
                     
+                    <a href="ep086.html" class="blog-related-card" style="--card-show-color: #0B7A45">
+                        <span class="blog-related-show" style="color: color-mix(in srgb, #0B7A45, white 35%)">Ep 86</span>
+                        <h3>ISRO’s 200-second methane engine test shows reusable… · The DP Pod: The Do Positive Podcast</h3>
+                    </a>
+                    
                     <a href="ep082.html" class="blog-related-card" style="--card-show-color: #0B7A45">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #0B7A45, white 35%)">Ep 82</span>
                         <h3>China's clean tech exports could cut 8.4 billion tonnes… · The DP Pod: The Do Positive Podcast</h3>
@@ -1660,11 +1697,6 @@ This episode used AI voice synthesis of our voices — the editorial selection a
                     <a href="ep081.html" class="blog-related-card" style="--card-show-color: #0B7A45">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #0B7A45, white 35%)">Ep 81</span>
                         <h3>Record-scale Lumina simulation now lets researchers test… · The DP Pod: The Do Positive Podcast</h3>
-                    </a>
-                    
-                    <a href="ep080.html" class="blog-related-card" style="--card-show-color: #0B7A45">
-                        <span class="blog-related-show" style="color: color-mix(in srgb, #0B7A45, white 35%)">Ep 80</span>
-                        <h3>Green turtle nests have tripled in one Malaysian… · The DP Pod: The Do Positive Podcast</h3>
                     </a>
                     
                 </div>
@@ -2152,7 +2184,7 @@ This episode used AI voice synthesis of our voices — the editorial selection a
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=7c005f65" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=445af143" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
