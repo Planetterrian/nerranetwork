@@ -89,7 +89,8 @@ jobs:
             exit 0
           fi
           failed=$(grep -E '^(FAILED|ERROR) ' "$RUNNER_TEMP/data.log" | head -40 || true)
-          body=$(printf 'These tests read what the pipeline committed. A failure is a content or data defect to fix in the show, not a broken merge gate.\n\nRun: %s\n\n```\n%s\n```\n' "$RUN_URL" "$failed")
+          fence='```'
+          body=$(printf 'These tests read what the pipeline committed. A failure is a content or data defect to fix in the show, not a broken merge gate.\n\nRun: %s\n\n%s\n%s\n%s\n' "$RUN_URL" "$fence" "$failed" "$fence")
           if [ -n "$num" ]; then
             gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$num/comments" -f body="$body" >/dev/null
           else
