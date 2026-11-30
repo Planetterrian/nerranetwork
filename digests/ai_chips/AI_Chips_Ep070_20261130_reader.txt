@@ -1,0 +1,65 @@
+China Telecom trained on 8,192 Huawei Ascend chips, a full cluster with no Western accelerator.
+
+This is AI Chips and Data Centres, episode 70.
+
+After that, a Chinese edge chip already out in volume, a SpaceX site tying into a federal power grid, and a fresh set of export-control moves, then what's on the horizon.
+
+Xingchen's lab, the South China Morning Post reports, pre-trained Xing four point one Preview on Ascend nine ten C processors, a mixture-of-experts design with two hundred eighty-five billion parameters and seventeen billion of them active, and the Post ranks it among the largest Chinese open-weight models trained fully on Huawei silicon.
+
+Shattered, drawing on The Register, adds a one-million-token context window, Huawei's MindSpore framework, and joint work between the carrier and Huawei. The label does not agree. The Register and Mezha say China Mobile. The Post, and the model card and GitHub page as Shattered reads them, say China Telecom.
+
+Shattered's own arithmetic, not a carrier measurement, puts the active slice at about six percent of the weights. On a rule of thumb of two operations per active parameter per token, that is about thirty-four billion operations a token, against about five hundred seventy billion for a dense model of the same size, a sixteen point eight times gap in arithmetic. Memory does not get that discount.
+
+Every expert still has to sit somewhere, so the storage bill tracks all two hundred eighty-five billion.
+
+Actions Technology has put computing-in-memory into real devices at a scale EE Times calls the first commercial CIM deployment, millions of units out the door. The ATS three six two X, ATS three two three one, and ATW six zero nine five combine a CPU, a DSP, and an AI NPU on mixed-mode SRAM: analog multiply-accumulate inside the memory array, digital circuits for calibration and quantized output.
+
+They debuted in November twenty twenty-four and were inside brand products by April twenty twenty-five, wireless microphones, headsets, party speakers, AI glasses, desktop assistant robots. IDC's first-quarter twenty twenty-six edge report, cited in that piece, had edge AI chip shipments up one hundred ten percent year over year while cloud AI chip growth slowed to twelve percent.
+
+The older architecture's mismatch is the one that CIM is aimed at: processor compute roughly triples every two years, and memory bandwidth grows less than one point five times over the same stretch.
+
+Stanford and TSMC, MLQ reports, have shown six-nanometre niobium phosphide wires that conduct better as they shrink.
+
+Implied rental prices moved apart this week, TokenPost's print as of November thirtieth. The B two hundred rose four point one percent to nine dollars and forty-five cents per GPU-hour. The B three hundred fell seven point two percent to ten dollars and sixty-four cents, and it is still twelve point five nine percent above the B two hundred.
+
+The H one hundred reached three dollars and eleven cents, up six point nine percent. The H two hundred reached six dollars and seventy-three cents, up sixteen point two percent. Those are implied rental rates, not a count of GPUs you can actually book.
+
+SpaceX has energized Colossus two on a reported tie to the Tennessee Valley Authority grid at five hundred kilovolts, which BASENOR describes as a near-gigawatt boost.
+
+CloudPe has launched a cloud region in Noida, India, and Data Center Dynamics says it is hosted in Yotta's data center.
+
+Kevin Hassett, on CNN November twenty-ninth, said the United States would tighten high-end semiconductor export controls if it was confirmed that some of the most advanced chips had reached China, and that next-generation sales procedures would be stricter.
+
+Zaobao quotes him that if the latest chips got into the wrong hands, directly or through data centers, that path has to be tightened up if it is true, and that those chips will soon be outdated and replaced by better ones under closer scrutiny. Asked whether China should get Blackwell, President Trump said no, they shouldn't, not Blackwell.
+
+Bloomingbit adds that the administration has not officially confirmed a diversion, and that Representative Michael McCaul expects a bipartisan export-control push in the next Congress, which takes office in January.
+
+Nvidia has halted orders from buyers in Southeast Asia, including Malaysia and Singapore, TokenPost reports, and it told Dell and Supermicro to pause shipments into those markets while it works through rules meant to keep advanced AI chips from China. That is a stop on orders, on top of the scrutiny that was already on whether restricted parts were reaching Chinese sites.
+
+Gigabyte says the banned Nvidia Blackwell server found in a Shanghai data center was shipped to a Malaysian customer in December twenty twenty-five, Wccftech reports.
+
+Intel's eighteen-A process has hit seventy percent yield, and memory giants have struck multi-year deals, in Digitimes' weekly roundup.
+
+Two shorter notes. HBM manufacturers have begun paying manufacturing capacity reservation fees to TSMC, thirty-six Kr reports. TradingView's weekly recap covers TSMC's October revenue, a fourth-quarter forecast, and a China delivery pause.
+
+Almost half of Nvidia's revenue, in Semiconductor Engineering's breakdown, comes straight from Amazon, Google, Meta, and Microsoft, and that concentration is the mechanism to take apart. Count the neoclouds whose revenue depends on those firms plus Anthropic and OpenAI, and about sixty percent or more of sales sit with six customers. Each of those six is worth a trillion dollars or more.
+
+Two are as big as Nvidia. A buyer at that size can spend five hundred million dollars or more a year on a silicon and software team built for one workload. The merchant GPU is built to do anything. The internal chip only has to win the job that buyer actually runs. Google has been on this path for a decade. TPU eight now comes in an inference version and a training version.
+
+The piece's read is that Google likely runs a majority of its own AI compute, search, ads, and Gemini, on TPUs, and uses Nvidia mainly for Cloud customers who want CUDA. It is selling TPUs directly, and TorchTPU is there so PyTorch users can move. Amazon's Trainium arrived in twenty twenty, is on its third generation, and has a fourth coming next year.
+
+In six years it is probably a third or more of Amazon's AI compute, large quantities for Anthropic and the silicon behind Bedrock, while Nvidia still covers the rest of AWS and is almost certainly still the majority there. Andy Jassy has said Amazon will sell Trainium directly to major customers in twenty twenty-seven. OpenAI has its own chip, Jalapeño. Anthropic is staffing a silicon team.
+
+On those owners' own workloads, TPU eight and Jalapeño look comparable to Nvidia's leading GPUs. Epoch AI's estimate in the same article puts Nvidia's share of global AI compute deployment at sixty-two percent, down from seventy-one percent two years ago.
+
+Seventy-one minus sixty-two is nine points of deployment share gone, while more than half the revenue still comes from the buyers funding the alternatives. CUDA still runs only on Nvidia. The counter in that piece is that coding tools now let a large customer work around it when the business pays for the software, and Anthropic and OpenAI, once Nvidia-only, have adapted to TPU and Trainium.
+
+The general-purpose GPU stops being the default buy when the same customer can fund a five-hundred-million-dollar team, runs a workload unlike everyone else's, and has a software path off CUDA cheap enough that the library no longer forces the purchase. Short of that scale, the merchant rack still wins, because the internal team never earns its cost back.
+
+On the horizon, Nvidia's own post puts GTC in Washington, D.C., on Tuesday. Jensen Huang is set to appear before both houses of Congress this week.
+
+That's AI Chips and Data Centres for today. I'm Patrick in Vancouver. Thanks for listening — see you tomorrow. A rating on Apple Podcasts or Spotify takes ten seconds, and it is how new listeners find this show. And if you'd rather watch than listen, find us on YouTube at Nerra Network — link's in the show notes. This show comes to you from the Nerra Network.
+
+If you want another sharp daily briefing, Planetterrian Daily has you covered — daily breakthroughs in science, health, and longevity. All our shows are free at nerranetwork.com. New to the network? nerranetwork.com/start-here picks the right daily briefing for you in about two minutes.
+
+This episode used AI voice synthesis of my voice — editorial selection and analysis are my own.
