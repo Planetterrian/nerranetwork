@@ -8772,3 +8772,42 @@ experiments:
       show-review.yml dispatching CI on its branch, scripts/check_model_ids.py
       (api/model_currency.json), actionlint pinned, Node 24, Dependabot on
       voices/scheduler/e2e. Guards tests/test_ci_resilience_2026_11_30.py.
+  - id: nerra-daily-ask-everywhere-2026-12-01
+    title: "Every surface asks for the Nerra Daily email, and a signup remembers where the reader first came from"
+    area: growth
+    shipped: 2026-12-01
+    readout: 2026-12-29
+    status: reading
+    baseline: >
+      Dec 1 2026: about 16,400 podcast downloads and 89,000 YouTube views in
+      30 days against 5 email subscribers. The podcast notes asked for the
+      email at the foot of the description (under the sources, every chapter
+      timestamp and the disclosure); no YouTube long-form description, Short
+      or channel comment asked at all; the Nerra Daily feed never asked; both
+      blog-post forms sat under the whole article. A signup carried only the
+      CURRENT page's utm_source, so any click inside the site turned it into
+      src-nerranetwork, and no signup could be traced to a show or episode.
+    target: >
+      At least 30 new Nerra Daily subscribers in four weeks, with at least
+      half carrying a first_touch campaign from engine.funnel.
+    criteria: >
+      HIT when the subscriber count rises by 30 or more Dec 1-29 and
+      first_touch_by_show in api/funnel.json covers at least half of the new
+      ones; MISS when fewer than 10 subscribe; else INCONCLUSIVE (name which
+      surface the new ones came from, or that first touch is missing).
+    readout_plan: >
+      api/buttondown_history.json subscriber rows Dec 1 and Dec 29;
+      api/funnel.json capture.first_touch_by_show / first_touch_by_kind /
+      first_touch_signup_links; GA4 newsletter_signup by sessionCampaignName
+      (variant "email") beside it.
+    notes: >
+      engine.funnel.nerra_daily_signup_link (variant email) and
+      engine.brand.NERRA_DAILY_SIGNUP_LINE own the link and the words;
+      run_show puts the podcast line under the summary; video_metadata
+      email_signup_line on the EN long-form, Shorts and pinned comment;
+      engine.daily_edition.feed_description; blog_post #post-top-signup.
+      First touch follows the Planetterrian attribution convention v1
+      (pv_first_touch, 90 days; Worker sanitizeFirstTouch -> Buttondown
+      metadata on a new subscriber; fetch_buttondown_stats
+      first_touch_counts). Not backfilled: published notes and videos keep
+      their text. Guards tests/test_nerra_daily_ask_2026_12_01.py.

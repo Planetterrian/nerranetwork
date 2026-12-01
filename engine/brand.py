@@ -41,6 +41,21 @@ from __future__ import annotations
 # ``shows/_defaults.yaml`` is a directory-facing field and stays what it is).
 CONTACT_EMAIL = "hello@nerranetwork.com"
 
+
+# ---------------------------------------------------------------------------
+# The one ask for the email (Dec 1 2026)
+# ---------------------------------------------------------------------------
+#
+# Every written surface that asks a listener or viewer for the free email
+# (the podcast notes, the YouTube descriptions and pinned comment, the Nerra
+# Daily feed) says it in these words, so the promise (free, every morning,
+# 7 AM Eastern) is the same wherever it is read and changes in one place.
+# The link is ``engine.funnel.nerra_daily_signup_link``. Plain text: each
+# surface adds its own emoji and link.
+NERRA_DAILY_SIGNUP_LINE = (
+    "Get the free Nerra Daily email, every morning at 7 AM Eastern"
+)
+
 # The three shows Mira hosts, in the order they should be introduced:
 # the free daily anchor, then the two interview shows.
 # --- Sponsorship (Oct 11 2026) -------------------------------------------

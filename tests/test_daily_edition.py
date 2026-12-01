@@ -1129,7 +1129,8 @@ class TestShowNotes:
 
     def test_orchestrator_feeds_chapters_and_host_to_the_feed(self):
         src = (ROOT / "scripts" / "build_daily_edition.py").read_text(encoding="utf-8")
-        assert "feed_description(spec, segments, target_date, chapters, find_text)" in src
+        assert ("feed_description(spec, segments, target_date, chapters, find_text,\n"
+                "                             episode_num=episode_num)") in src
         assert "person_name=spec.host" in src
         # Chapters are built ONCE and shared by the JSON file and the notes.
         assert src.count("build_chapters(chapter_pieces, title)") == 1
