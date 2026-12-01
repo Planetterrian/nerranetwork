@@ -3,8 +3,10 @@ name: Nerra Daily email
 # The network's one daily email (Nov 1 2026, engine/nerra_daily_email.py).
 # The edition workflow (nerra-daily.yml) sends it the moment the edition
 # publishes; this workflow is
-#   * the FALLBACK when that step failed or the edition never built (the
-#     schedule below: after the 06:50 ET hold in both UTC offsets; the
+#   * the FALLBACK when that step failed or the edition never built (since
+#     Dec 1 2026 the scheduler Worker dispatches it at 07:25 ET with mode
+#     send, because GitHub's cron arrived 7-14 h late; the
+#     schedule below stays as a backstop, after the 06:50 ET hold; the
 #     committed digests/nerra_daily/email/<date>.json marker makes a second
 #     send impossible), and
 #   * the operator's PREVIEW: mode "draft" makes a Buttondown draft with the

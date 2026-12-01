@@ -83,7 +83,8 @@ def check(payload: dict, committed: Optional[dict] = None) -> tuple[bool, list[s
 #: Dispatches that are not SLOTS rows and so are invisible to ``check``.
 #: Each is a key the Worker's status page prints once the build that carries
 #: it is deployed (Nov 24 2026: the Daily Audit dispatch).
-EXTRA_DISPATCH_KEYS = {"AUDIT_DISPATCH": "audit_dispatch"}
+EXTRA_DISPATCH_KEYS = {"AUDIT_DISPATCH": "audit_dispatch",
+                       "TIMED_DISPATCHES": "timed_dispatches"}
 
 
 def missing_extra_dispatches(payload: dict, source: Optional[str] = None) -> list[str]:
