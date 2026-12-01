@@ -2138,6 +2138,49 @@ CONTEXT_LINTS = frozenset({"board_venue_mix", "deep_dive_fetched_source", "hook_
                            "hook_price_move", "hook_price_move_measure",
                            "hook_led_sibling"})
 
+# --- day_count_outside_countdown --------------------------------------------
+
+#: Dec 1 2026 (Offshore North Ep014/Ep015): "Today marks 50 days until the
+#: start" was copied from a team post dated nine days earlier, and Ep014's
+#: "fifty days" was two days off as well. A day count is arithmetic from a
+#: date; in a source it is counted from the SOURCE's day. The show's one
+#: computed count lives in The Countdown (engine/offshore_north_status.py),
+#: so every other section gives the DATE and never a count of days.
+_DAY_COUNT_RE = re.compile(
+    r"\b" + _NUM_WORD + r"(?:[\s-]+(?:more|full))?[\s-]+days?\s+"
+    r"(?:until|till|to go|before|left|away|remain|remaining|out from|from now)\b",
+    re.IGNORECASE)
+COUNTDOWN_SECTIONS = ("the countdown", "countdown")
+
+
+def day_counts_outside_countdown(digest: str) -> List[str]:
+    out: List[str] = []
+    for title, body in sections(digest):
+        if title.strip().lower() in COUNTDOWN_SECTIONS:
+            continue
+        for m in _DAY_COUNT_RE.finditer(body):
+            s = " ".join(m.group(0).split())
+            if s not in out:
+                out.append(s)
+    return out
+
+
+def lint_day_count_outside_countdown(digest: str) -> Optional[LintFinding]:
+    bad = day_counts_outside_countdown(digest)
+    metrics = {"day_counts_outside_countdown": len(bad)}
+    if not bad:
+        return LintFinding("day_count_outside_countdown", "", metrics)
+    return LintFinding(
+        "day_count_outside_countdown",
+        "these day counts sit outside The Countdown: "
+        + "; ".join(f"“{s}”" for s in bad)
+        + " — a count copied from a source is counted from the source's own "
+        "date, not today's. Give the event's DATE instead; the one computed "
+        "count belongs in The Countdown",
+        metrics,
+    )
+
+
 LINTS: Dict[str, Callable[..., Optional[LintFinding]]] = {
     "wyntk_hook_match": lint_wyntk_hook_match,
     "x_only_lead": lint_x_only_lead,
@@ -2160,6 +2203,7 @@ LINTS: Dict[str, Callable[..., Optional[LintFinding]]] = {
     "stop_told_as_retirement": lint_stop_told_as_retirement,
     "preview_told_as_result": lint_preview_told_as_result,
     "explainer_figures_sourced": lint_explainer_figures_sourced,
+    "day_count_outside_countdown": lint_day_count_outside_countdown,
     "item_figures_sourced": lint_item_figures_sourced,
     "item_names_sourced_measure": lint_item_names_sourced_measure,
     "explainer_distinct": lint_explainer_distinct,
