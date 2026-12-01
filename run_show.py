@@ -9448,6 +9448,30 @@ def _publish_youtube(
             logger.warning("Long-form visual plan failed: %s — legacy "
                            "visuals", exc)
 
+    # ---- Long-form motion opening (Dec 1 2026, engine/long_form_motion.py) ----
+    # Proposal 6 of the Nov 29 video review: the first seconds of the EN
+    # long-form animate its own first scene. Off unless
+    # youtube.long_form_motion_open is "ab" or "on"; any shortfall ships the
+    # still and records the arm that actually shipped.
+    _long_motion = None
+    if _policy_publish_long or config.video_podcast.enabled:
+        try:
+            from engine import long_form_motion as _lfm
+            if _lfm.mode(config) != "off" and not getattr(args, "test", False):
+                _lfm_src = _lfm.first_scene(_visual_plan, fresh_long_scenes)
+                _lfm_brief = (str(fresh_scene_prompts.get(Path(_lfm_src), "")
+                                  or "") if _lfm_src is not None else "")
+                _long_motion = _lfm.plan(
+                    config, work_dir=work_dir, episode_num=episode_num,
+                    source_image=_lfm_src, scene_brief=_lfm_brief,
+                    hook=hook or "",
+                    pipeline_budget_left_s=_pipeline_budget_remaining(),
+                )
+                result.update(_long_motion.as_metric())
+        except Exception as exc:  # noqa: BLE001 — never block a publish
+            logger.warning("Long-form motion opening skipped: %s", exc)
+            _long_motion = None
+
     # ---- Hybrid short video clips (Phase 4) — motion to complement stills ----
     # Best-effort, gated on youtube.video_clips_enabled (pilot: Tesla + SpaceX).
     # Falls back silently to the all-stills slideshow. Touches only visuals.
@@ -9641,6 +9665,10 @@ def _publish_youtube(
                                and chapters_path.exists() else None),
                 fact_cards=_fact_cards,
                 overlays=_lf_overlays,
+                opening_clip=(_long_motion.clip_path
+                              if _long_motion is not None else None),
+                opening_clip_seconds=(_long_motion.seconds
+                                      if _long_motion is not None else 0.0),
             )
             # What the render actually cost. The budget guard above defaults
             # to a floor rather than a measurement because this number has
@@ -9809,6 +9837,7 @@ def _publish_youtube(
                         variant=str(result.get("long_form_map_arm") or ""),
                         map_cut_s=result.get("long_form_map_cut_s"),
                         thumbnail=str(result.get("thumbnail_design") or ""),
+                        motion=str(result.get("long_form_motion") or ""),
                         index_path=digests_dir / "youtube_videos.json",
                     )
                 except Exception as _exc:

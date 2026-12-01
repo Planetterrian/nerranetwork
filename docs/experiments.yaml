@@ -8772,3 +8772,38 @@ experiments:
       show-review.yml dispatching CI on its branch, scripts/check_model_ids.py
       (api/model_currency.json), actionlint pinned, Node 24, Dependabot on
       voices/scheduler/e2e. Guards tests/test_ci_resilience_2026_11_30.py.
+  - id: long-form-motion-open-2026-12-01
+    title: "The EN long-form opens on its own first scene in motion (image to video), held for the map-cut readout"
+    area: youtube
+    shipped: 2026-12-01
+    readout: 2026-12-29
+    status: decide
+    baseline: >
+      Median of 141 EN long-form retention curves Sep 16 - Nov 21: 0.85 of
+      viewers at 10 s, 0.47 at 30 s (docs/reviews/youtube_growth_review_2026_11_24.md).
+      Every long-form opens on a Ken Burns still. The hook Short's opening
+      clip read HIT at 2.1x day-3 views (hook-short-motion-ab-2026-10-18).
+    target: >
+      Long-forms whose first 6 s animate their first scene hold at least 3
+      points more of their audience at 10 s than those that open on the
+      still, with retention at 30 s and average view duration at age 7 no
+      lower.
+    criteria: >
+      HIT when api/youtube_growth.json long_form_motion_ab.verdict is
+      motion_ahead (20 or more curves an arm) and the motion arm's
+      retention_30s and median_avd_s are not below the control's, in both
+      by_map_arm cells; then set youtube.long_form_motion_open to "on". MISS
+      when still_ahead: "off". No difference: "off" (the clip costs about
+      $0.19 an episode). INCONCLUSIVE under 20 curves an arm.
+    readout_plan: >
+      api/youtube_growth.json long_form_motion_ab (scripts/build_youtube_growth.py,
+      arms from the index's motion field). Ships OFF: Patrick turns on "ab"
+      in shows/_defaults.yaml only after the map-cut verdict
+      (long-form-skip-map-2026-11-24, readout Dec 15), per the Nov 24
+      decision. A clip that fails is long_motion_stills, read by neither arm.
+    notes: >
+      engine/long_form_motion.py; engine/video.py opening_clip (an overlay on
+      the background for the clip's seconds, so the single-pass render, the
+      schedule and every card are unchanged). Rehearsal
+      scripts/rehearse_long_form_motion.py. Guards
+      tests/test_long_form_motion_2026_12_01.py.

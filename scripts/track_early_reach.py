@@ -131,6 +131,8 @@ def merge_snapshot(reach: Dict[str, Any], stats: Dict[str, Any]) -> int:
                 # broll_open | hook_stills, or the A/B's labels) so the
                 # age-matched reach can be sliced by arm at readout.
                 "variant": v.get("variant") or "",
+                # Dec 1 2026: the long-form motion-opening arm.
+                "motion": v.get("motion") or "",
                 "views_by_age": {},
                 "subs_by_age": {},
             })
