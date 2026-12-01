@@ -8829,6 +8829,42 @@ experiments:
       schedule and every card are unchanged). Rehearsal
       scripts/rehearse_long_form_motion.py. Guards
       tests/test_long_form_motion_2026_12_01.py.
+  - id: long-form-story-body-2026-12-01
+    title: "The EN long-form body shows each story its own pictures, sized to its airtime, with a label that names the story"
+    area: youtube
+    shipped: 2026-12-01
+    readout: 2027-01-05
+    status: decide
+    baseline: >
+      AI Chips Ep71 (13:15) watched frame by frame: about seven generic
+      pictures rotate across fourteen chapters, the same construction site at
+      0:20, 3:50 and 8:20, and nothing on screen names a story after its
+      4 s chapter card. Every EN show gets 5-8 fresh 16:9 pictures plus 3-5
+      library pictures for 6-17 minutes of audio.
+    target: >
+      Long-forms in the story arm hold at least 3 points more of their
+      audience at 120 s at age 7 than the control arm, with retention at
+      60 s and median views no lower.
+    criteria: >
+      HIT when api/youtube_growth.json long_form_story_body_ab.verdict is
+      story_ahead (20 or more curves an arm) and the story arm's
+      retention_60s and median_views are not below the control's in both
+      by_map_arm cells; then set youtube.long_form_story_body to "on".
+      MISS when control_ahead: "off". No difference: "off" unless Patrick
+      prefers the look (about $0.26 more an episode in pictures).
+      INCONCLUSIVE under 20 curves an arm.
+    readout_plan: >
+      api/youtube_growth.json long_form_story_body_ab
+      (scripts/build_youtube_growth.py story_body_ab, arms from the index's
+      story_body field, age 7). Ships OFF: Patrick sets "ab" in
+      shows/_defaults.yaml. The arm is a hash of show and episode, so it is
+      independent of the map-cut parity arm and both by_map_arm cells fill.
+      A plan that fails is story_body_fallback, read by neither arm.
+    notes: >
+      engine/story_body.py; run_show._publish_youtube (one extra Grok text
+      call for the shot briefs, pictures fetched four at a time);
+      engine/video.py story_labels. Rehearsal scripts/rehearse_story_body.py.
+      Guards tests/test_story_body_2026_12_01.py.
   - id: x-post-read-2026-12-01
     title: "A nightly read of each X post's own numbers (impressions, video views, link clicks), dormant until the paid read is turned on"
     area: growth
