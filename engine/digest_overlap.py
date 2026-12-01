@@ -72,6 +72,31 @@ BODY_MIN_SHARED_TOKENS = 8
 URL_MATCH_MIN_OVERLAP = 0.2
 URL_MATCH_MIN_TOKENS = 6
 MIN_ITEM_CHARS = 40
+# Dec 1 2026 (content lake + memory review): a section that holds ONE item
+# of two or more sentences is a FEATURE — the item is the section (a
+# Spotlight, a Deep Dive, The Closer Look, Under the Hood, The Lever, Plain
+# Sailing, Tools & Techniques). The URL rule used to remove the feature when
+# it cited a page an earlier list item also cited, which left the header
+# over nothing, or over the essay's first paragraph alone: Fascinating
+# Frontiers Ep270 (Dec 1) shipped "A fresh set of measurements and lab
+# results arrived today…" as its whole Deep Dive. Three shows had been
+# patched one at a time (Tesla's Short Spot, FF and Planetterrian's Spotlight
+# and Deep Dive, MIT's pick); the run annotations for Nov 17-Dec 1 show the
+# same removal on M&A, DP Pod, Offshore North, OV North America and MIT's
+# Tools & Techniques. A feature now claims its story by default.
+FEATURE_MIN_SENTENCES = 2
+_BRIEF_SECTION_RE = re.compile(
+    r"\b(also|quick hits?|in brief|briefly|brief|headlines?|round-?up|"
+    r"by the numbers|calendar|week ahead|sources?|tape)\b", re.IGNORECASE)
+# What was SAID decides whether a feature beside the lead (or beside another
+# feature) is a second telling: the share of the feature's sentences that
+# restate a sentence of the earlier item. Under this share the feature is a
+# different angle on the story — a mechanism, a consequence, a how-to — and
+# both stay. Retellings restate most of what they say (the Nov 24 Short Spot
+# and FF Spotlight cases restate 0.67-1.0 of their sentences).
+CLAIM_RESTATED_SHARE = 0.5
+_CLAIM_SENT_RE = re.compile(r"(?<=[.!?])\s+")
+_CLAIM_NUM_RE = re.compile(r"\d[\d,]*(?:\.\d+)?")
 
 
 @dataclass
@@ -90,6 +115,9 @@ class DuplicateItem:
 class DedupeResult:
     text: str
     removed: List[DuplicateItem] = field(default_factory=list)
+    # Dec 1 2026: features kept beside the lead/another feature because they
+    # say something different (claim-level check). For logs and a metric.
+    kept_angles: List[str] = field(default_factory=list)
 
     @property
     def count(self) -> int:
@@ -206,6 +234,99 @@ def _same_body(tokens_a: frozenset, tokens_b: frozenset) -> Optional[str]:
     if overlap >= BODY_OVERLAP_THRESHOLD:
         return f"body shares {overlap:.0%} of its salient words"
     return None
+
+
+def _claim_sentences(block: str) -> List[Tuple[frozenset, frozenset]]:
+    """(salient tokens, numbers) for each claim-bearing sentence of a block.
+
+    Links, Source tails and the bold headline are removed first; a sentence
+    under five salient words is furniture ("What would reveal its
+    history?") and is not a claim."""
+    text = "\n".join(
+        line for line in block.split("\n")
+        if not re.match(r"\s*(?:#{1,6}\s|Source(?:/Post)?\s*:)", line, re.IGNORECASE)
+    )
+    text = _LINK_RE.sub(lambda m: m.group(1) or " ", text)
+    text = _INLINE_SOURCE_RE.sub(" ", _BOLD_RE.sub(" ", text))
+    out = []
+    for sent in _CLAIM_SENT_RE.split(" ".join(text.split())):
+        toks = _salient_tokens(sent)
+        if len(toks) >= 5:
+            nums = frozenset(n.replace(",", "") for n in _CLAIM_NUM_RE.findall(sent))
+            out.append((toks, nums))
+    return out
+
+
+def restated_share(later: str, earlier: str) -> float:
+    """Share of *later*'s claim sentences that restate a sentence of *earlier*.
+
+    A sentence restates another when half its salient words are in it, or
+    when the two carry the same figure and three salient words. Sentence
+    level on purpose: two items citing one page can say different things,
+    and a dedupe that compares URLs (or whole-item bags of words) cannot
+    tell a second telling from a second angle."""
+    mine = _claim_sentences(later)
+    if not mine:
+        return 0.0
+    theirs = _claim_sentences(earlier)
+    if not theirs:
+        return 0.0
+    hits = 0
+    for toks, nums in mine:
+        for t2, n2 in theirs:
+            shared = len(toks & t2)
+            if shared / len(toks) >= 0.5 or (nums & n2 and shared >= 3):
+                hits += 1
+                break
+    return hits / len(mine)
+
+
+def _feature_sections(blocks: List[str]) -> Tuple[dict, set]:
+    """(block idx -> section id, feature section ids).
+
+    A section id is the index of its header block. A feature is a section
+    with exactly one item block (a bold headline or a Source URL) and at
+    least ``FEATURE_MIN_SENTENCES`` sentences across all its blocks, whose
+    name is not a brief/list section (Also Today, Quick Hits…)."""
+    sec_of: dict = {}
+    names: dict = {}
+    items: dict = {}
+    sents: dict = {}
+    numbered: set = set()
+    current: Optional[int] = None
+    for idx, block in enumerate(blocks):
+        stripped = block.strip()
+        if not stripped:
+            continue
+        first, body = _lead_line(stripped)
+        hm = _HEADER_RE.match(first)
+        if hm and first.lstrip().startswith("##"):
+            current = idx
+            names[idx] = hm.group(1).strip()
+            items[idx] = 0
+            sents[idx] = 0
+            if not body.strip():
+                continue
+        if current is None:
+            continue
+        sec_of[idx] = current
+        if len(stripped) >= MIN_ITEM_CHARS and (
+                _item_title(stripped) is not None or _URL_RE.search(stripped)):
+            items[current] += 1
+            if any(_NUMBERED_RE.match(line) for line in stripped.split("\n")):
+                numbered.add(current)  # a numbered list is never a feature
+        sents[current] += len(_claim_sentences(stripped))
+    features = {
+        sid for sid in names
+        if items.get(sid) == 1 and sents.get(sid, 0) >= FEATURE_MIN_SENTENCES
+        and sid not in numbered
+        and not _BRIEF_SECTION_RE.search(_section_key(names[sid]))
+    }
+    return sec_of, features
+
+
+def _section_text(blocks: List[str], sec_of: dict, sid: Optional[int]) -> str:
+    return "\n\n".join(blocks[i] for i, s in sec_of.items() if s == sid)
 
 
 def _split_blocks(text: str) -> List[str]:
@@ -325,6 +446,8 @@ def dedupe_cross_section_items(
     header_blocks: set = set()
     block_meta: dict = {}     # idx -> (section, title)
     blocks = _split_blocks(digest_text)
+    sec_of, features = _feature_sections(blocks)
+    kept_angles: List[str] = []
     section = ""
     in_sections = False  # items live under a ##/### header, never in the preamble
     seen_urls: dict = {}      # canonical url -> (section, title)
@@ -382,10 +505,32 @@ def dedupe_cross_section_items(
                     kept_section, reason, prior_idx = prior_section, why, p_idx
                     break
 
-        if (reason and claiming and _section_key(section) in claiming
+        is_feature = sec_of.get(idx) in features
+        claims_here = is_feature or (claiming and _section_key(section) in claiming)
+
+        def _claims(p_idx: int) -> bool:
+            return (sec_of.get(p_idx) in features
+                    or _section_key(block_meta[p_idx][0]) in claiming)
+
+        if (reason and claims_here and prior_idx is not None
+                and (prior_idx == lead_idx or _claims(prior_idx))):
+            # Dec 1 2026: a feature beside the lead, or beside another
+            # feature, is judged on what it SAYS. A different angle (the
+            # mechanism behind the lead, a how-to on the screener the
+            # Spotlight used) stays; a second telling goes, as before.
+            share = restated_share(
+                _section_text(blocks, sec_of, sec_of.get(idx)) or stripped,
+                blocks[prior_idx])
+            if share < CLAIM_RESTATED_SHARE:
+                kept_angles.append(
+                    f"{section} beside {block_meta[prior_idx][0]} "
+                    f"({share:.0%} restated)")
+                reason = None
+
+        if (reason and claims_here
                 and prior_idx is not None and prior_idx != lead_idx
                 and prior_idx not in drop and prior_idx not in keep_header
-                and _section_key(block_meta[prior_idx][0]) not in claiming):
+                and not _claims(prior_idx)):
             # The claiming section keeps its item; the earlier telling goes.
             if prior_idx in header_blocks:
                 keep_header[prior_idx] = _header_only(blocks[prior_idx])
@@ -421,8 +566,11 @@ def dedupe_cross_section_items(
             seen_titles.append((section, title, idx))
         seen_bodies.append((section, title or "", body_tokens, idx))
 
+    for note in kept_angles:
+        logger.info("[%s] kept a feature that tells a different angle: %s",
+                    show_name, note)
     if not drop and not keep_header:
-        return DedupeResult(digest_text)
+        return DedupeResult(digest_text, kept_angles=kept_angles)
 
     kept = [keep_header.get(i, b) for i, b in enumerate(blocks) if i not in drop]
     for item in removed:
@@ -431,7 +579,8 @@ def dedupe_cross_section_items(
             "'%s'): %r", show_name, item.section, item.reason,
             item.kept_section, item.title[:80],
         )
-    return DedupeResult("\n\n".join(_renumber(kept)), removed)
+    return DedupeResult("\n\n".join(_renumber(kept)), removed,
+                        kept_angles=kept_angles)
 
 
 def digest_overlap_summary(result: DedupeResult) -> Tuple[int, str]:

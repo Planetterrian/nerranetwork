@@ -1513,6 +1513,10 @@ class ShowConfig:
     # in 5 of 10 Tesla episodes past three existing dedup layers.
     # Default False; the daily news shows opt in per-YAML.
     story_recurrence: bool = False
+    # Dec 1 2026: the recurrence note carries the sentence the show aired
+    # (engine.story_recurrence.ToldLookup, from the content lake). Default on
+    # wherever story_recurrence is on; false gives the headline-only note.
+    story_recurrence_told: bool = True
     # Nov 14 2026: beat names the podcast prompt requires (SpaceX's "name
     # the stage" rule) that the script's phrase-loop detector must not
     # read as a loop (engine.validation.detect_phrase_repetition). An
@@ -1909,6 +1913,7 @@ def load_config(yaml_path: str | Path) -> ShowConfig:
         exclude_betting_lines=bool(data.get("exclude_betting_lines", False)),
         entity_dedup_ignore=[str(w) for w in (data.get("entity_dedup_ignore") or [])],
         story_recurrence=bool(data.get("story_recurrence", False)),
+        story_recurrence_told=bool(data.get("story_recurrence_told", True)),
         repetition_exempt_terms=[str(x) for x in (data.get("repetition_exempt_terms") or [])],
         story_clusters=bool(data.get("story_clusters", False)),
         story_clusters_regen=bool(data.get("story_clusters_regen", False)),
