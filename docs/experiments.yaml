@@ -8834,7 +8834,7 @@ experiments:
     area: youtube
     shipped: 2026-12-01
     readout: 2027-01-05
-    status: decide
+    status: reading
     baseline: >
       AI Chips Ep71 (13:15) watched frame by frame: about seven generic
       pictures rotate across fourteen chapters, the same construction site at
@@ -8856,8 +8856,8 @@ experiments:
     readout_plan: >
       api/youtube_growth.json long_form_story_body_ab
       (scripts/build_youtube_growth.py story_body_ab, arms from the index's
-      story_body field, age 7). Ships OFF: Patrick sets "ab" in
-      shows/_defaults.yaml. The arm is a hash of show and episode, so it is
+      story_body field, age 7). Shipped off; Patrick chose "ab" on Dec 1
+      (shows/_defaults.yaml), live from Dec 2. The arm is a hash of show and episode, so it is
       independent of the map-cut parity arm and both by_map_arm cells fill.
       A plan that fails is story_body_fallback, read by neither arm.
     notes: >
@@ -8905,7 +8905,7 @@ experiments:
     area: youtube
     shipped: 2026-12-01
     readout: 2027-01-05
-    status: decide
+    status: reading
     baseline: >
       Tesla Ep682 showed 7 fact cards, 5 with no label and "25 years" over
       "Celsius and carries a warranty"; SpaceX Ep179 two unlabelled; FF
@@ -8924,8 +8924,9 @@ experiments:
     readout_plan: >
       Episode metrics fact_card_labels_model and fact_card_labels_dropped
       (engine.pipeline.record_youtube_outcomes) for the label share;
-      retention_120s from data/youtube_analytics.json curves at age 7. Ships
-      OFF: Patrick sets youtube.fact_card_labels "model" on the three shows.
+      retention_120s from data/youtube_analytics.json curves at age 7.
+      Shipped off; Patrick chose "model" on tesla, spacex and FF on Dec 1,
+      live from Dec 2.
     notes: >
       engine/fact_labels.py, one grok-4.3 text call per episode (under a
       cent). Rehearsal scripts/rehearse_fact_labels.py. Guards
@@ -8994,11 +8995,11 @@ experiments:
       docs/reviews/video_misses_2026_12_01.md; guards
       tests/test_video_misses_2026_12_01.py, tests/test_hook_short_motion.py.
   - id: youtube-release-ab-2026-12-01
-    title: "Half the EN episodes go public on upload instead of waiting for the morning slot (shipped off)"
+    title: "Half the EN episodes go public on upload instead of waiting for the morning slot"
     area: youtube
     shipped: 2026-12-01
-    readout: 2026-12-29
-    status: decide
+    readout: 2026-12-15
+    status: reading
     baseline: >
       From Oct 19, when EN videos began waiting for the 7:00-9:45 ET slot, the
       EN hook Short's day-3 median fell from 18 to 7 on every arm: flagship
@@ -9018,14 +9019,52 @@ experiments:
     readout_plan: >
       api/youtube_growth.json release_ab (scripts/build_youtube_growth.py,
       arms from the index's release field, written only while the mode is
-      not "slot"). Ships as "slot": the Oct 17 schedule was operator-directed,
-      so Patrick sets shows/_defaults.yaml youtube.youtube_release_mode to
-      "ab" if he wants the test. X, the newsletter and Nerra Daily keep
-      their slots either way.
+      not "slot"). Shipped as "slot"; Patrick chose "ab" for two weeks on
+      Dec 1 (live from Dec 2, readout Dec 15). Two weeks of about twelve EN
+      shows a day gives some 80 hook Shorts an arm. X, the newsletter and
+      Nerra Daily keep their slots either way.
     notes: >
       engine/release_schedule.py youtube_release_for (a hash of show and
       episode with its own salt). Review docs/reviews/video_misses_2026_12_01.md;
       guards tests/test_video_misses_2026_12_01.py.
+  - id: shorts-subscribe-pill-ab-2026-12-01
+    title: "The EN Shorts subscribe pill on half the episodes, read against the same weeks"
+    area: youtube
+    shipped: 2026-12-01
+    readout: 2026-12-29
+    status: reading
+    baseline: >
+      Every EN Short has carried the persistent "Subscribe" pill since
+      Oct 25 (shorts-subscribe-pill-2026-10-25, MISS: EN subscribers per
+      1,000 Short views fell to 0.29). That readout compared weeks before
+      and after, and the release slot, the motion Shorts and the show mix
+      all changed in the same weeks (docs/reviews/video_misses_2026_12_01.md),
+      so the pill's own effect was never measured.
+    target: >
+      The pill arm's hook Shorts gain at least 1.3x the no-pill arm's
+      subscribers per 1,000 views at age 7, with day-3 median views no
+      lower.
+    criteria: >
+      HIT when api/youtube_growth.json shorts_pill_ab.verdict is pill_ahead
+      and arms.pill.median_views_d3 is not below arms.no_pill's: keep the
+      pill and set youtube.shorts_subscribe_pill_ab false. MISS when
+      no_pill_ahead: set youtube.shorts_subscribe_pill false. No difference:
+      take the pill off (a clean frame costs nothing). INCONCLUSIVE when the
+      verdict is null (under 20 Shorts an arm or 10 subscribers in all):
+      run two more weeks.
+    readout_plan: >
+      api/youtube_growth.json shorts_pill_ab (scripts/build_youtube_growth.py
+      pill_ab): EN hook-open Shorts by the index's pill field, subscribers
+      and views pooled at age 7 from api/youtube_early_reach.json, day-3
+      median views. Episode metric shorts_subscribe_pill_arm. The arm is a
+      hash of show and episode, independent of the motion Shorts' date
+      parity, the map cut's episode parity and the release A/B's hash.
+      Patrick chose the test on Dec 1; live from Dec 2.
+    notes: >
+      engine/long_form_cards.py shorts_pill_arm; run_show Shorts loop;
+      switch youtube.shorts_subscribe_pill_ab (true in shows/_defaults.yaml).
+      The X copy of the hook Short never carries the pill either way. Guards
+      tests/test_shorts_pill_ab_2026_12_01.py.
   - id: dub-hook-motion-2026-11-29
     title: "The RU and FR hook Shorts open on the EN hook Short's motion clip, at no model cost"
     area: youtube

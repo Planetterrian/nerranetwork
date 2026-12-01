@@ -110,7 +110,8 @@ class TestSubscribePill:
 
     def test_run_show_wires_the_en_short_with_the_cadence_word(self):
         i = RUN_SHOW.index("# ---- Persistent subscribe pill (Oct 25 2026) ----")
-        block = RUN_SHOW[i:i + 1500]
+        # Dec 1 2026: the pill A/B's arm sits ahead of the render.
+        block = RUN_SHOW[i:i + 2600]
         assert '_yt_channel == "en"' in block
         assert "episodes_phrase" in block
         assert "subscribe_pill=_short_pill," in RUN_SHOW

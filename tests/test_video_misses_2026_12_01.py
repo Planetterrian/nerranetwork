@@ -136,10 +136,12 @@ class TestHookMotionOnEveryEnShortShow:
 
 class TestReleaseAb:
     def test_shipped_on_the_slot(self):
+        # The dataclass stays on the slot; the network runs the A/B from the
+        # defaults (Patrick, Dec 1 2026: two weeks, readout Dec 15).
         from engine.config import YouTubeConfig
         assert YouTubeConfig().youtube_release_mode == "slot"
         defaults = yaml.safe_load((ROOT / "shows" / "_defaults.yaml").read_text(encoding="utf-8"))
-        assert defaults["youtube"]["youtube_release_mode"] == "slot"
+        assert defaults["youtube"]["youtube_release_mode"] == "ab"
         for path in (ROOT / "shows").glob("*.yaml"):
             if path.name.startswith("_"):
                 continue

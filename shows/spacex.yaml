@@ -590,6 +590,11 @@ content_tracking:
   section_patterns: {}
 
 youtube:
+  # Dec 1 2026 (Patrick, 16a): fact-card labels come from one model call
+  # that names what each number counts, in the spoken sentence's words;
+  # a card with no label that passes is dropped (engine/fact_labels.py).
+  # Experiment fact-card-labels-2026-12-01, readout Jan 5 2027.
+  fact_card_labels: model
   # Sep 9 2026 experiment long-form-fact-cards (readout 2026-09-30):
   # spoken figures as timed on-screen cards. M&A/MAB/OV stay control.
   fact_cards_enabled: true

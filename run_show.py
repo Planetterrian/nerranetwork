@@ -10807,7 +10807,25 @@ def _publish_youtube(
                     # the cadence the show keeps; half of a Short's viewers
                     # leave before the end card. Dubs stay the control.
                     _short_pill = None
+                    # Dec 1 2026: as an A/B, half the episodes (a hash
+                    # arm, engine.long_form_cards.shorts_pill_arm) ship
+                    # without it; the arm rides the Short's index row.
+                    _pill_arm = ""
                     if (_yt_channel == "en"
+                            and bool(getattr(config.youtube,
+                                             "shorts_subscribe_pill", False))
+                            and bool(getattr(config.youtube,
+                                             "shorts_subscribe_pill_ab", False))):
+                        try:
+                            from engine.long_form_cards import shorts_pill_arm
+                            _pill_arm = shorts_pill_arm(
+                                getattr(config, "slug", ""), episode_num)
+                        except Exception as exc:  # noqa: BLE001
+                            logger.warning("Shorts pill arm skipped: %s", exc)
+                            _pill_arm = ""
+                        result["shorts_subscribe_pill_arm"] = _pill_arm or None
+                    if (_yt_channel == "en"
+                            and _pill_arm != "no_pill"
                             and bool(getattr(config.youtube,
                                              "shorts_subscribe_pill", False))):
                         try:
@@ -11065,6 +11083,7 @@ def _publish_youtube(
                             window=_fill_mode,
                             preview_url=_preview_url,
                             release=_release_arm,
+                            pill=_pill_arm,
                             index_path=digests_dir / "youtube_videos.json",
                         )
                     except Exception as _exc:
