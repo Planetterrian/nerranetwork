@@ -45,7 +45,7 @@ jobs:
         with:
           python-version: '3.14'
       - name: Install ffmpeg
-        run: sudo apt-get update -qq && sudo timeout 300 apt-get install -y -qq ffmpeg
+        run: sudo apt-get update -qq && sudo timeout 600 apt-get install -y -qq ffmpeg
       - name: Make the pairs
         env:
           EPISODES: ${{ github.event.inputs.episodes }}

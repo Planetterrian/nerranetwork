@@ -9785,3 +9785,34 @@ experiments:
       moved to grok-imagine-video-1.5-lite (Nov 29), and the reviewer model
       stays on grok-4.7 so the audit series is one instrument. Script
       scripts/rehearsal_budget.py; guards tests/test_cost_pass_2026_12_01.py.
+  - id: second-pass-scripts-2026-12-01
+    title: "Unintended Consequences speaks its turn first, Top World's Both Sides is a new question, Modern Investing drops account-holder tails"
+    area: shows
+    shipped: 2026-12-01
+    readout: 2026-12-15
+    status: reading
+    baseline: >
+      Last 14 episodes to Dec 1 2026: Unintended Consequences reached the
+      hook's result past the first quarter in 7 of 14 (the brief's Cold Open
+      never aired); Top World's Both Sides took a Ten story in about 6 of 14,
+      the audit flagging Repetitive on 10 of 18; Modern Investing carried a
+      "Canadian investors can" / "holders should" tail 24 times in 13 of 14.
+    target: >
+      Over the 14 episodes after merge: UC's hook story told within the first
+      quarter in at least 11; Top World's Both Sides never on a Ten story;
+      Modern Investing's tails in at most 4 episodes.
+    criteria: >
+      HIT when all three hold; MISS when UC stays at 5 or more late, Top
+      World's Both Sides takes a Ten story twice or more, or Modern Investing
+      carries tails in 8 or more episodes; else INCONCLUSIVE. Record the
+      audit's Repetitive counts beside it, never as the verdict.
+    readout_plan: >
+      The hook-position measure (first window of three sentences sharing half
+      the hook's words) over UC *_tts.txt; token overlap of each Top World
+      digest's Both Sides header with its Ten headlines; a regex count of
+      account-holder tails over Modern Investing *_tts.txt.
+    notes: >
+      Rehearsed Dec 1: UC hook story at 9% of the script vs 46% on main; Top
+      World main's Both Sides retold the Lebanon lead, the branch omitted it;
+      Modern Investing's Quick Hits ended on facts. ⚠️ AUDIO. Guards
+      tests/test_second_pass_2026_12_01.py.

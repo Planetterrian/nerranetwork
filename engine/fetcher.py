@@ -1702,6 +1702,7 @@ def fetch_topic_research_articles(
     topic_brief: str = "",
     *,
     max_results: int = 8,
+    focus: str = "",
 ) -> List[Dict]:
     """One web search for the sources behind a NARRATIVE topic.
 
@@ -1758,7 +1759,8 @@ def fetch_topic_research_articles(
         "what each did, and, for a topic about what something costs, a source "
         "carrying the prices and quantities themselves (a cost study, a "
         "teardown, a regulator's or agency's breakdown)\n"
-        "- Every URL must be a real page you found, never a guess\n"
+        + (f"- {' '.join(focus.split())}\n" if (focus or "").strip() else "")
+        + "- Every URL must be a real page you found, never a guess\n"
         "- Skip social media posts, forums and video pages\n"
         "- If nothing credible is found, return exactly: NO_SOURCES_FOUND\n"
         "- Do NOT add any commentary — just the structured list\n"

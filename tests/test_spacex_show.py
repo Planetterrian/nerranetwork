@@ -1142,7 +1142,10 @@ class TestSpacexAskAEndSting:
             assert "saves you time" not in variant.lower()
             assert "rating or review" not in variant.lower()
 
-    def test_pipeline_appends_ask_a_before_network_promo(self):
+    def test_pipeline_appends_ask_a_before_network_promo(self, monkeypatch):
+        # The legacy tail (CLOSING_ONE_ASK off); the one-ask tail is
+        # tests/test_second_pass_2026_12_01.py.
+        monkeypatch.setattr("engine.closing_tail.CLOSING_ONE_ASK", False)
         from types import SimpleNamespace
         from engine.pipeline import build_podcast_template_vars
 
@@ -1200,7 +1203,10 @@ class TestSpacexAskAEndSting:
         )
         assert out["closing_block"].count(SPACEX_ASK_A_END_STING) == 1
 
-    def test_pipeline_fills_ask_a_when_hook_omitted_it(self):
+    def test_pipeline_fills_ask_a_when_hook_omitted_it(self, monkeypatch):
+        # The legacy tail (CLOSING_ONE_ASK off); the one-ask tail is
+        # tests/test_second_pass_2026_12_01.py.
+        monkeypatch.setattr("engine.closing_tail.CLOSING_ONE_ASK", False)
         """Defense path: intros/ep1 closings without Ask A still get it."""
         from types import SimpleNamespace
         from engine.pipeline import build_podcast_template_vars
