@@ -54,6 +54,7 @@
 import { corsHeaders, jsonResponse } from "./cors";
 import { signJwt, verifyJwt } from "./jwt";
 import { buildMagicLinkEmail } from "./magic-email";
+import { WELCOME_HTML, WELCOME_SUBJECT, WELCOME_TEXT } from "./welcome-email.generated";
 import type {
   ButtondownClient,
   Env,
@@ -407,6 +408,52 @@ async function isEmailRevoked(env: Env, email: string): Promise<boolean> {
 // Handlers
 // ---------------------------------------------------------------------------
 
+/** What the welcome step did, for the one structured log line. */
+export type WelcomeOutcome = "off" | "no_kv" | "already_sent" | "sent" | "send_failed" | "error";
+
+/** KV key that marks an address as welcomed: a hash, never the address. */
+export async function welcomeKey(email: string): Promise<string> {
+  return `welcome:${await sha256Hex(email.trim().toLowerCase())}`;
+}
+
+/**
+ * Send the Nerra Daily welcome email once to a new subscriber (Dec 1 2026).
+ *
+ * Off unless `WELCOME_EMAIL === "on"`. The address is claimed in KV BEFORE
+ * the send, so two signups racing each other send at most once and a
+ * failed send is never retried into a second email. Without the KV
+ * binding nothing is sent: once-only cannot be promised without it. The
+ * log line carries the outcome only, never the address.
+ */
+export async function sendWelcomeEmail(
+  env: Env,
+  deps: HandlerDeps,
+  email: string,
+): Promise<WelcomeOutcome> {
+  const outcome = await (async (): Promise<WelcomeOutcome> => {
+    if ((env.WELCOME_EMAIL || "").trim() !== "on") return "off";
+    const kv = env.RATE_LIMIT_KV;
+    if (!kv) return "no_kv";
+    const key = await welcomeKey(email);
+    if (await kv.get(key)) return "already_sent";
+    await kv.put(key, new Date().toISOString());
+    const send = await deps.resend.sendEmail(env.RESEND_API_KEY, env.RESEND_FROM_EMAIL, {
+      to: email,
+      subject: WELCOME_SUBJECT,
+      html: WELCOME_HTML,
+      text: WELCOME_TEXT,
+      ...(env.WELCOME_REPLY_TO ? { replyTo: env.WELCOME_REPLY_TO.trim() } : {}),
+    });
+    if (!send.ok) {
+      console.warn("subscribe: welcome send failed", send.error, send.status);
+      return "send_failed";
+    }
+    return "sent";
+  })();
+  console.log(JSON.stringify({ event: "welcome_email", outcome, ts: new Date().toISOString() }));
+  return outcome;
+}
+
 export async function handleSubscribe(
   request: Request,
   env: Env,
@@ -507,6 +554,20 @@ export async function handleSubscribe(
     } else {
       // Unit tests that omit ExecutionContext still exercise the path.
       void bump;
+    }
+  }
+
+  // The welcome email (Dec 1 2026): brand-new subscribers only, off
+  // unless WELCOME_EMAIL is "on". Never blocks or changes the response.
+  if (result.alreadySubscribed !== true) {
+    const welcome = sendWelcomeEmail(env, deps, email).catch((e) => {
+      console.warn("subscribe: welcome email failed", (e as Error).message);
+      return "error" as WelcomeOutcome;
+    });
+    if (ctx) {
+      ctx.waitUntil(welcome);
+    } else {
+      void welcome;
     }
   }
 
