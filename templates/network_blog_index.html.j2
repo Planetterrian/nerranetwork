@@ -280,7 +280,7 @@
             <div class="blog-archive-grid">
                 {% for s in archive %}
                 <a href="{{ s.slug }}/index.html" class="blog-archive-card" style="--card-show-color: {{ s.color }}">
-                    {% if s.podcast_image %}<img src="{{ path_prefix }}{{ s.podcast_image }}" alt="" width="48" height="48" loading="lazy">{% endif %}
+                    {% if s.podcast_image %}<img src="{{ path_prefix }}{{ s.podcast_image }}" srcset="{{ path_prefix }}{{ s.podcast_image[:-4] if s.podcast_image.endswith('.jpg') else s.podcast_image }}-400.webp 400w, {{ path_prefix }}{{ s.podcast_image[:-4] if s.podcast_image.endswith('.jpg') else s.podcast_image }}-800.webp 800w" sizes="48px" alt="" width="48" height="48" loading="lazy">{% endif %}
                     <span class="blog-archive-name">{{ s.name }}</span>
                     <span class="blog-archive-meta">{{ s.count }} article{{ '' if s.count == 1 else 's' }}{% if s.latest_date %} &middot; latest {{ s.latest_date }}{% endif %}</span>
                 </a>

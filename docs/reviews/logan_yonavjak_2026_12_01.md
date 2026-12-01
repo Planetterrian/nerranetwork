@@ -42,8 +42,9 @@ checklist rather than a live exchange."
 - **Keep the server's reply when the room has nothing to add**
   (`adoptServerTurn`). Kept only when the guest's words look finished, no
   shape, plan move, steer, research note, repeat request, hold or closing
-  state is owed, and she is silent. Anything else still cancels it. Off per
-  room: `grok_session_log.adopt_server_turns: false`.
+  state is owed, and she is silent. Anything else still cancels it. **OFF by
+  default since Dec 1** (see "Rehearsals" below); a room opts in with
+  `grok_session_log.adopt_server_turns: true`.
 - **Cut a cancelled reply from her context** (`cutCancelledItem`, xAI's
   documented `conversation.item.truncate`, `audio_end_ms: 0`), once per
   item. Off per room: `grok_session_log.cut_cancelled_items: false`.
@@ -59,3 +60,19 @@ in the room simulator only (the steer suites still pass). A person test room
 (`invite_email`) is the way to check them live.
 
 Rehearsal results are recorded on the PR.
+
+## Rehearsals (Dec 1)
+
+| Run | Fixture / case | Build | Verdict | Restarts (current → proposed) | Notes |
+|---|---|---|---|---|---|
+| 46671140524 | adrian, both arms | #1796 | PASS | 0.3 → 0.0 | self-answers 2 → 0; guest words 36 → 71; closing 8/8; 3 kept, 10 cut |
+| 46679422883 | vincent, both arms | #1796 | FAIL | 0.4 → 0.0 | one self-answer at 03:36, a reply kept 1.0 s after her last word; one-liner rate 0.7 vs 0.3 |
+| 46687799578 | adrian, leaves_early | main | room ran: no (by design) | 0.1 | guest left ~6.8 min; room closed in 45 s; no self-answer |
+| 46688823429 | vincent, both arms | #1808 (floor check) | FAIL | 0.2 → 0.0 | self-answers 2 → 1, the proposed one in the closing thanks; guest words 17 vs 16.5 |
+| 46690563504 | adrian, passes | main + #1808 | FAIL | 0.0 | one self-answer at 02:05, two seconds after a kept reply |
+
+The cut removed restarts in every room. A kept reply sat next to the one
+self-answer in two rooms, and the one-liner rate rose with it. So adoption
+ships OFF and the cut stays on: the build for a booked room is the cut, the
+closing-round fix and the instrument, rehearsed again on both fixtures
+before deploy.

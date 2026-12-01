@@ -9306,8 +9306,8 @@ experiments:
       lines; episode_grades; the rehearsal report's 'Read beside the verdict'
       table for each case before deploy.
     notes: >
-      Room: adoptServerTurn (off per room with grok_session_log
-      adopt_server_turns false), cutCancelledItem
+      Room: adoptServerTurn (OFF by default since Dec 1 rehearsals; a room
+      opts in with grok_session_log adopt_server_turns true), cutCancelledItem
       (conversation.item.truncate; off with cut_cancelled_items false),
       rerouteMediaClearOwed, the closing-round hold exception in remember().
       Instrument: audio_metrics.is_restart / restart_rate. Harness:
@@ -9530,6 +9530,44 @@ experiments:
       change is a lint plus one digest-prompt paragraph; the countdown itself
       was already computed by engine/offshore_north_status.py. Guards
       tests/test_weakest_shows_2026_12_01.py.
+  - id: briefing-sets-length-2026-12-01
+    title: "Tesla, SpaceX, Modern Investing and Planetterrian scripts take their length from the briefing"
+    area: shows
+    shipped: 2026-12-01
+    readout: 2026-12-15
+    status: reading
+    baseline: >
+      Daily-audit Repetitive flags Nov 14 - Dec 1: Modern Investing 16 of
+      18, Planetterrian 15 of 18, Tesla 13 of 17 (ceiling-only shows such as
+      AI Chips, MAG 7, Prediction Markets and Vancouver 5 to 8). Each of the
+      four script prompts demanded a fixed word count ("at least 2,000",
+      "at least 1,800", 1,600-1,900, 1,300-1,700). SpaceX's deep dive took
+      the hook's story in 6 of 14 episodes; First Principles recited its
+      tool definitions in 7 of 14.
+    target: >
+      Repetitive on at most 9 of the 14 audits after merge on each of
+      Modern Investing, Planetterrian and Tesla, with no publish-floor skip
+      on any of the four shows.
+    criteria: >
+      HIT when Repetitive falls to 9 or fewer of 14 on all three shows and
+      no show skips on its publish floor; MISS when any of the three stays
+      at 13 or more, or a show skips on its floor because of this change;
+      else INCONCLUSIVE. natural-length-2026-11-29 overlaps on Tesla and
+      SpaceX: name the confound in the readout.
+    readout_plan: >
+      api/daily-review.json REPETITIVE findings per show for the 14 days
+      after merge against Nov 14 - Dec 1; metrics_ep*.json
+      podcast_script_word_count and skip records for tesla, spacex,
+      modern_investing, planetterrian; grep the SpaceX deep dive's subject
+      against the hook in the last 14 scripts.
+    notes: >
+      Rehearsed before/after on Dec 1 (Actions "Run show", rehearse): MIT
+      2,087 -> 1,447 words, no slogan close, no host anecdote; Planetterrian
+      1,124 -> 1,049, fewer restatements; Tesla no regression; SpaceX deep
+      dive moved off the hook's story onto flight software. MIT
+      min_digest_words 1500 -> 1100; skip floors unchanged.
+      ⚠️ AUDIO. Guards
+      tests/test_briefing_sets_length_2026_12_01.py.
   - id: lake-memory-2026-12-01
     title: "Feature sections keep their story; running-story notes carry what the show said last time"
     area: quality

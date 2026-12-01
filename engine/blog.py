@@ -309,6 +309,62 @@ def _publisher_labels_by_url(md_text: str) -> dict[str, str]:
     return labels
 
 
+#: A narrative show's production label on a heading: "Segment 3 — ".
+_SEGMENT_PREFIX_RE = re.compile(r"^\**\s*Segment\s+\d+\s*[—–:\-]\s*", re.IGNORECASE)
+
+
+def _story_titles_by_url(md_text: str) -> dict[str, str]:
+    """Map each source URL to the headline of the aired item that cites it.
+
+    Dec 1 2026: the Sources list printed a domain per card ("x.com",
+    "x.com", "tikr.com"), so a reader could not tell which link backed
+    which story without opening each one. The digest already pairs every
+    ``Source:`` link with its item (:func:`engine.aired_items.extract_aired_items`,
+    the one reader of "the stories a digest told"); the first item that
+    cites a URL names it. A URL no item cites keeps the bare domain.
+    """
+    from engine.aired_items import extract_aired_items
+    from engine.utils import strip_speech_tags
+
+    titles: dict[str, str] = {}
+    try:
+        items = extract_aired_items(md_text or "")
+    except Exception:  # a malformed digest never costs the page its sources
+        return titles
+    for item in items:
+        title = re.sub(r"\s+", " ", strip_speech_tags(item.title or "")).strip()
+        title = title.strip("*_ ").strip()
+        if not title:
+            continue
+        for url in item.urls:
+            url = url.rstrip(").,;")
+            titles.setdefault(url, title)
+            # The page's source URLs are cleaned of tracking parameters
+            # (``?ref=yahoofinance``): the path alone also names the story.
+            titles.setdefault(_url_without_query(url), title)
+    # Nerra Daily's sources are the segment shows' own episode pages
+    # (``[Full episode notes](/blog/spacex/ep179.html)`` under
+    # ``### SpaceX Daily — <headline>``); its Sources list was eighteen
+    # cards all reading "nerranetwork.com". The heading above the link
+    # names the segment.
+    heading = ""
+    for line in (md_text or "").splitlines():
+        m = re.match(r"^#{2,4}\s+(.+?)\s*$", line)
+        if m:
+            heading = re.sub(r"\s+", " ", strip_speech_tags(m.group(1))).strip("*_ ").strip()
+            continue
+        if not heading:
+            continue
+        for link in _RUNDOWN_EP_LINK_RE.finditer(line):
+            origin = (link.group(1) or "").rstrip("/") or _SITE_ORIGIN
+            titles.setdefault(origin + link.group(2), heading)
+    return titles
+
+
+def _url_without_query(url: str) -> str:
+    return (url or "").split("#", 1)[0].split("?", 1)[0].rstrip("/")
+
+
 #: Nerra Daily rundown links each segment show's episode page
 #: (``[Full episode notes](/blog/spacex/ep131.html)``). Those ARE the
 #: edition's sources — without this, every Nerra Daily page said
@@ -1524,8 +1580,13 @@ def convert_md_to_blog_html(md_text: str) -> tuple[str, list[dict]]:
             level = min(2 + len(_open_levels), 4)
             _open_levels.append(md_level)
             slug = _slugify(text)
-            toc.append({"id": slug, "text": text, "level": level})
-            html_parts.append(f'<h{level} id="{slug}">{_md_inline(text)}</h{level}>')
+            # Dec 1 2026: the narrative shows' headings carry the writer's
+            # running order ("Segment 3 — The Implementation"); a reader
+            # sees the section's name. The anchor keeps the full text so
+            # no link to an old ``#segment-3-…`` id breaks.
+            shown = _SEGMENT_PREFIX_RE.sub("", text) or text
+            toc.append({"id": slug, "text": shown, "level": level})
+            html_parts.append(f'<h{level} id="{slug}">{_md_inline(shown)}</h{level}>')
             continue
 
         # Horizontal rules
@@ -1959,6 +2020,7 @@ def generate_blog_post_html(
     # line, so recover it from there — no network call, and it works
     # retroactively for every already-committed digest.
     publisher_labels = _publisher_labels_by_url(md_text)
+    story_titles = _story_titles_by_url(md_text)
     source_domains = []
     seen_urls = set()
     for url in metadata.get("source_urls", []):
@@ -1966,7 +2028,8 @@ def generate_blog_post_html(
             continue
         seen_urls.add(url)
         domain = _domain_from_url(url)
-        card = {"url": url, "domain": domain, "publisher": "", "aggregator": False}
+        card = {"url": url, "domain": domain, "publisher": "", "aggregator": False,
+                "story": story_titles.get(url) or story_titles.get(_url_without_query(url), "")}
         if _is_aggregator_url(url):
             card["aggregator"] = True
             publisher = publisher_labels.get(url, "")
