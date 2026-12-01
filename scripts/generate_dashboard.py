@@ -2481,6 +2481,20 @@ def _experiment_live_metrics(root: Path) -> Dict[str, Any]:
     # every long-form arm is scored on. Null under 8 longs at age 7.
     out["long_hold5_age7_median_en"] = _long_avp_at_age(
         root, anchor_d, field="hold5_by_age", digits=2)
+    # Dec 1 2026 (docs/reviews/video_misses_2026_12_01.md): the three
+    # network medians above move with the show MIX. November added ~85 EN
+    # longs from shows that hold 5-9% beside the flagships' 15%, so the AVP
+    # median read 10.4 while the median show rose 2 points. These read each
+    # show against ITSELF (its own prior 28 days) and take the median of the
+    # shows: a change in the videos, not in which shows published. None when
+    # fewer than three shows have three videos in both windows, never 0.
+    out["long_avp_age7_same_show_pts_en"] = _same_show_shift(
+        root, anchor_d, kind="long", field="avp_by_age", age=7, digits=1)
+    out["long_hold5_age7_same_show_pts_en"] = _same_show_shift(
+        root, anchor_d, kind="long", field="hold5_by_age", age=7, digits=3)
+    out["short_reach_d3_same_show_ratio_en"] = _same_show_shift(
+        root, anchor_d, kind="short", field="views_by_age", age=3,
+        window_days=7, ratio=True, digits=2)
     # RSS-ingested copies the channel carries beside the rendered long-form
     # (fetch_youtube_analytics ``unindexed_recent``): copies published in the
     # last 14 analytics days. Null when the uploads read is absent — never 0.
@@ -3069,6 +3083,65 @@ def _long_avp_at_age(root: Path, anchor_d, *, age: int = 7, window_days: int = 1
         return None
     vals.sort()
     return round(vals[len(vals) // 2], digits)
+
+
+def _same_show_shift(root: Path, anchor_d, *, kind: str, field: str, age: int,
+                     window_days: int = 14, prior_days: int = 28,
+                     min_per_show: int = 3, min_shows: int = 3,
+                     ratio: bool = False, digits: int = 2):
+    """Median over EN shows of (show's window median vs its own prior one).
+
+    Dec 1 2026. The window is the ``window_days`` of videos that reached
+    ``age`` by ``anchor_d``; the prior is the ``prior_days`` before it. Each
+    show with ``min_per_show`` videos in both contributes the difference
+    (points) or, with ``ratio``, the quotient; the network figure is the
+    median of those, so a show that starts or stops publishing never moves
+    it. ``None`` under ``min_shows`` shows, never 0.
+    """
+    data = _load_json(root / "api" / "youtube_early_reach.json") or {}
+    vids = data.get("videos") if isinstance(data, dict) else None
+    if not isinstance(vids, dict):
+        return None
+    hi = anchor_d - _dt.timedelta(days=age)
+    lo = hi - _dt.timedelta(days=window_days)
+    plo = lo - _dt.timedelta(days=prior_days)
+    cur: Dict[str, List[float]] = {}
+    pre: Dict[str, List[float]] = {}
+    for rec in vids.values():
+        if not isinstance(rec, dict) or rec.get("kind") != kind:
+            continue
+        if (rec.get("channel") or "en") != "en" or not rec.get("show"):
+            continue
+        try:
+            pub = _dt.date.fromisoformat(str(rec.get("published") or "")[:10])
+            val = float((rec.get(field) or {})[str(age)])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if lo < pub <= hi:
+            cur.setdefault(rec["show"], []).append(val)
+        elif plo < pub <= lo:
+            pre.setdefault(rec["show"], []).append(val)
+
+    def _med(xs):
+        xs = sorted(xs)
+        n = len(xs)
+        return xs[n // 2] if n % 2 else (xs[n // 2 - 1] + xs[n // 2]) / 2
+
+    shifts = []
+    for show, vals in cur.items():
+        before = pre.get(show) or []
+        if len(vals) < min_per_show or len(before) < min_per_show:
+            continue
+        a, b = _med(vals), _med(before)
+        if ratio:
+            if b <= 0:
+                continue
+            shifts.append(a / b)
+        else:
+            shifts.append(a - b)
+    if len(shifts) < min_shows:
+        return None
+    return round(_med(shifts), digits)
 
 
 def _open_holds_5pct(stats: dict, *, slugs=None, exclude: bool = False) -> list:

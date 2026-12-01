@@ -8859,6 +8859,70 @@ experiments:
     notes: >
       scripts/fetch_x_metrics.py; guards tests/test_x_metrics_read_2026_12_01.py.
       Proposal 5 of docs/reviews/video_review_2026_11_29.md.
+  - id: hook-short-motion-all-en-2026-12-01
+    title: "The hook-Short motion clip opens the hook Short on every EN show, not only the three flagships"
+    area: youtube
+    shipped: 2026-12-01
+    readout: 2026-12-15
+    status: reading
+    metric: short_reach_d3_same_show_ratio_en
+    baseline: 1.12
+    target: >
+      On the nine EN shows that had no clip (AI Chips, FPD, MAG 7, M&A, MAB,
+      MIT, Omni View, Planetterrian, UC), the hook Short's median day-3 views
+      rise to at least 1.5x each show's own prior four weeks; the network
+      same-show ratio reads 1.5 or more. Since Oct 18, the clip earned 2.2x
+      (spacex 38.5 vs 17.5, tesla 41 vs 16.5) and 1.7x (FF 12 vs 7) on the
+      same show; the nine shows' hook Shorts sat at a median 5 views.
+    target_rule: ">= 1.5"  # Dec 1 2026: restates this entry's own target
+    criteria: >
+      HIT at >= 1.5 with the holdout days (one in five) below the clip days
+      on at least six of the nine shows; MISS under 1.2 (turn the clip off on
+      the shows where the holdout matched it). INCONCLUSIVE under ten clip
+      Shorts a show.
+    readout_plan: >
+      api/dashboard.json short_reach_d3_same_show_ratio_en (each show's last
+      seven publish days at age 3 against its own prior 28, median over
+      shows), and api/youtube_early_reach.json variant motion_open vs
+      hook_stills per show for the holdout split.
+    notes: >
+      Eleven show YAMLs carry hook_short_motion with grok-imagine-video-1.5-lite
+      ($0.13 a clip, about $1.20 a day for the nine). Review
+      docs/reviews/video_misses_2026_12_01.md; guards
+      tests/test_video_misses_2026_12_01.py, tests/test_hook_short_motion.py.
+  - id: youtube-release-ab-2026-12-01
+    title: "Half the EN episodes go public on upload instead of waiting for the morning slot (shipped off)"
+    area: youtube
+    shipped: 2026-12-01
+    readout: 2026-12-29
+    status: decide
+    baseline: >
+      From Oct 19, when EN videos began waiting for the 7:00-9:45 ET slot, the
+      EN hook Short's day-3 median fell from 18 to 7 on every arm: flagship
+      motion Shorts 50 to 21, the other shows 11 to 5. RU (on upload) rose 50
+      to 77 at the same time; FR (on upload) fell 30 to 17. Eleven EN Shorts
+      that went public on upload since then read a median 1.5x their show's
+      scheduled Shorts.
+    target: >
+      The upload arm's hook Shorts reach at least 1.3x the slot arm's day-3
+      views, show against show, with the long-form's day-7 views no lower.
+    criteria: >
+      HIT when api/youtube_growth.json release_ab.verdict is upload_ahead
+      (20 or more hook Shorts an arm) and arms.upload.long_median_views is
+      not below the slot's: set youtube_release_mode to "upload". MISS when
+      slot_ahead: back to "slot". No difference: "slot" (the schedule is the
+      operator's design). INCONCLUSIVE under 20 an arm.
+    readout_plan: >
+      api/youtube_growth.json release_ab (scripts/build_youtube_growth.py,
+      arms from the index's release field, written only while the mode is
+      not "slot"). Ships as "slot": the Oct 17 schedule was operator-directed,
+      so Patrick sets shows/_defaults.yaml youtube.youtube_release_mode to
+      "ab" if he wants the test. X, the newsletter and Nerra Daily keep
+      their slots either way.
+    notes: >
+      engine/release_schedule.py youtube_release_for (a hash of show and
+      episode with its own salt). Review docs/reviews/video_misses_2026_12_01.md;
+      guards tests/test_video_misses_2026_12_01.py.
   - id: dub-hook-motion-2026-11-29
     title: "The RU and FR hook Shorts open on the EN hook Short's motion clip, at no model cost"
     area: youtube

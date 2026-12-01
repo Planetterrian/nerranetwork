@@ -1174,6 +1174,8 @@ def fetch(digests_dir: Path, days: int,
             # Dec 1 2026: the long-form motion-opening arm
             # (engine/long_form_motion.py), read by build_youtube_growth.py.
             "motion": (v.get("motion") or ""),
+            # Dec 1 2026: the YouTube release arm (slot | upload).
+            "release": (v.get("release") or ""),
             "title": v.get("title", ""),
             "hook": v.get("hook", ""),
             "published": v.get("published", ""),

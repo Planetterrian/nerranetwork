@@ -325,6 +325,10 @@ def record_youtube_outcomes(
         if youtube_urls.get("thumbnail_subject_text"):
             metrics.record("thumbnail_subject_text",
                            str(youtube_urls["thumbnail_subject_text"]))
+        # Dec 1 2026: the YouTube release arm (slot | upload) while the A/B
+        # runs (engine.release_schedule.youtube_release_for).
+        if youtube_urls.get("youtube_release_arm"):
+            metrics.record("youtube_release_arm", str(youtube_urls["youtube_release_arm"]))
         if youtube_urls.get("yt_comments_posted"):
             metrics.record("yt_comments_posted", int(youtube_urls["yt_comments_posted"]))
         # Oct 18 2026: a comment on a still-private video is QUEUED for the

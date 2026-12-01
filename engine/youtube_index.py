@@ -107,6 +107,7 @@ def record_video(
     render_duration_s: Optional[float] = None,
     thumbnail: str = "",
     motion: str = "",
+    release: str = "",
     index_path: Optional[Path] = None,
 ) -> bool:
     """Append (or update) one published-video record. Best-effort.
@@ -153,6 +154,11 @@ def record_video(
         # (engine/long_form_motion.py). Only written when set.
         if motion:
             row["motion"] = motion
+        # Dec 1 2026: the YouTube release arm ("slot" | "upload",
+        # engine.release_schedule.youtube_release_for), written only while
+        # the A/B runs. Only written when set.
+        if release:
+            row["release"] = release
         # Oct 18 2026: the exact UTC time a SCHEDULED video goes public
         # (``published`` is the date only). The homepage linked four
         # still-private long-forms for 5-12 hours; a reader skips a row whose

@@ -598,6 +598,11 @@ youtube:
   # is queued to scheduled_comments.json and posted by the half-hourly
   # x-queue sweep. false = publish everything the minute the run ends.
   release_schedule_enabled: true
+  # Dec 1 2026 (docs/reviews/video_misses_2026_12_01.md): slot | upload | ab.
+  # "ab" sends half the episodes (a hash of show and episode) public on
+  # upload, as before Oct 17, to test whether the morning slot cost the EN
+  # hook Short its reach. Readout: api/youtube_growth.json release_ab.
+  youtube_release_mode: slot
   # ---- Site-showcase video endings (Aug 2026, operator-directed) ----
   # Long-form videos fade in a 1920x1080 outro card over their last
   # outro_card_duration_seconds. Nov 3 2026: the card renders from DATA

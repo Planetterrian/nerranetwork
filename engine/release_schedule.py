@@ -45,6 +45,7 @@ is not an experiment.
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 from typing import Iterable, List, Optional
 from zoneinfo import ZoneInfo
 
@@ -131,6 +132,39 @@ def release_rank(slug: str, peers: Optional[Iterable[str]] = None) -> int:
 
 
 # ------------------------------------------------------------------ YouTube --
+#: Dec 1 2026 (docs/reviews/video_misses_2026_12_01.md): whether a show's EN
+#: videos wait for the slot below or go public on upload, as before Oct 17.
+#: ``slot`` is today; ``ab`` splits episodes by a hash of show and episode.
+#: The hook Short's day-3 median halved the week the slot began on EN only
+#: (RU and FR, which publish on upload, held or rose); eleven EN Shorts that
+#: went public on upload since then read a median 1.5x their show's.
+YOUTUBE_RELEASE_MODES = ("slot", "upload", "ab")
+RELEASE_SLOT = "slot"
+RELEASE_UPLOAD = "upload"
+
+
+def youtube_release_arm(slug: str, episode: int) -> str:
+    """``slot`` or ``upload`` for this episode: a stable hash, half and half.
+
+    Its own salt, so it never lines up with the thumbnail, the long-form
+    motion or the map arms.
+    """
+    digest = hashlib.sha256(f"youtube-release:{slug}:{int(episode)}".encode()).digest()
+    return RELEASE_SLOT if digest[-1] % 2 == 0 else RELEASE_UPLOAD
+
+
+def youtube_release_for(config, episode: int) -> str:
+    """The arm this episode's YouTube videos take (``slot`` | ``upload``).
+
+    An unknown mode reads as ``slot``, today's behaviour.
+    """
+    yt = getattr(config, "youtube", None)
+    mode = str(getattr(yt, "youtube_release_mode", RELEASE_SLOT) or RELEASE_SLOT).strip().lower()
+    if mode == "ab":
+        return youtube_release_arm(str(getattr(config, "slug", "") or ""), episode)
+    return mode if mode in (RELEASE_SLOT, RELEASE_UPLOAD) else RELEASE_SLOT
+
+
 def youtube_short_time(slug: str, now: dt.datetime, *,
                        peers: Optional[Iterable[str]] = None) -> Optional[dt.datetime]:
     """When the hook Short (Short #1) goes public, or ``None`` = now.

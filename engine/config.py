@@ -1368,6 +1368,10 @@ class YouTubeConfig:
     # now. Dataclass default False so legacy callers are byte-identical;
     # the network default lives in shows/_defaults.yaml.
     release_schedule_enabled: bool = False
+    # Dec 1 2026 (engine.release_schedule.youtube_release_for): ``slot`` waits
+    # for the slot above; ``upload`` goes public on upload (before Oct 17);
+    # ``ab`` splits episodes by a hash. Off (``slot``) until the operator's go.
+    youtube_release_mode: str = "slot"
 
     # ---- Dub long-form override (Aug 2026, operator-directed) ----
     # Channels whose dub publishes the LONG-FORM video regardless of the
