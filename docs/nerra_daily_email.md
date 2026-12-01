@@ -242,3 +242,16 @@ The same pass let a card's deck come from the item whose own headline and
 opening sentences carry the hook's distinctive words (`_deck_pick_by_body`),
 when the hook does not repeat the headline: 25 of November's cards had no
 deck for that reason. Guards `tests/test_readers_2026_12_01.py`.
+
+## "More in this episode" opens the episode page (Dec 1 2026)
+
+A card's "More in this episode" headlines link the episode's own page, not
+the publisher: tagged `utm_content=more` (`engine.funnel.PLACEMENT_MORE`) so
+GA4 sees the click, with a text fragment (`#:~:text=<first three words>,<last
+three words>`, `story_fragment`) that scrolls to and highlights the headline.
+A browser without text fragments opens the page at the top. The outlet stays
+named beside the headline and the episode page names the article under the
+story. With no episode page in the record the headline links the article as
+before. The links add about 4 KB to the largest copy (68.5 KB against a 74 KB
+budget on Dec 1); the existing size guard still drops these links first on a
+copy that would clip. Guard: `tests/test_email_more_links_2026_12_01.py`.
