@@ -1,0 +1,388 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:29.980
+Anthropic delayed its next model by at least six weeks and shifted 100 staff to safety work. This is Models &amp; Agents, episode 251. NVIDIA's Nemotron 3 Ultra, IBM's Document Convertors, and DoorDash's Search Gateway come next. Then things to try and on the horizon. Anthropic postponed pre-training, business standard reports to improve security and alignment. The lab put out four theoretical papers on lattice cryptography after sharing the drafts with outside
+
+00:00:29.980 --> 00:00:33.440
+cryptographers, and the US government before they went public.
+
+00:00:34.060 --> 00:00:39.240
+One paper offers an algorithm that solves certain post-quantum math problems asymptotically
+
+00:00:39.240 --> 00:00:45.380
+faster on quantum computers once keys get very large, and the other three examine unstructured
+
+00:00:45.380 --> 00:00:45.940
+lattices.
+
+00:00:46.480 --> 00:00:51.220
+At real-world key sizes, that method stays dramatically slower than existing approaches.
+
+00:00:51.820 --> 00:00:59.320
+The speed-up applies only to keys far beyond deployed systems, and current MLKEM and MLDSA deployments
+
+00:00:59.320 --> 00:01:03.480
+are not threatened. The paper's lower long-term confidence in structured
+
+00:01:03.480 --> 00:01:08.480
+lattices and raise it for unstructured ones. Dario Amode outlined five
+
+00:01:08.480 --> 00:01:13.400
+principles for artificial intelligence, or AI legislation, including a speed
+
+00:01:13.400 --> 00:01:17.700
+limit on recursive self-improvement that keeps humans in the loop, and a second
+
+00:01:17.700 --> 00:01:21.740
+post from him issued with that announcement, calls for legislation that would
+
+00:01:21.740 --> 00:01:26.940
+enforce those principles across the industry. Nemotron III Ultra is out from
+
+00:01:26.940 --> 00:01:31.340
+NVIDIA, according to Var India, positioned for autonomous agent workloads.
+
+00:01:31.920 --> 00:01:37.000
+It targets enterprise and robotics cases that need reliable tool use and planning, and
+
+00:01:37.000 --> 00:01:42.100
+early positioning casts it as a base for agents that must keep state across long tool sequences.
+
+00:01:42.780 --> 00:01:47.900
+The release lands alongside separate HPE enterprise announcements that put NVIDIA hardware
+
+00:01:47.900 --> 00:01:49.920
+together with agent governance tooling.
+
+00:01:50.826 --> 00:01:56.546
+Interhuman released Inter2 Deep, and SiliconANGLE's launch coverage says it surfaces explanations
+
+00:01:56.546 --> 00:02:01.986
+for its social signal inferences, built for interpretability in human interaction tasks,
+
+00:02:02.446 --> 00:02:07.246
+it returns a prediction plus a fall-oable rationale for how it parsed tone, gesture,
+
+00:02:07.486 --> 00:02:12.266
+or conversational context, with early descriptions pointing at customer service simulation
+
+00:02:12.266 --> 00:02:18.931
+and social robotics. Granite Dockling V2 from IBM turns any page into structured Docklang
+
+00:02:18.931 --> 00:02:25.471
+in a single pass, the hugging-phase blog details, and both sizes carry an Apache 2.0 license.
+
+00:02:25.471 --> 00:02:32.931
+The two-billion-parameter model sits first on ten document conversion benchmarks covering layout, tables, and formulas,
+
+00:02:33.471 --> 00:02:41.511
+and the 500-million-parameter model processes 18.49 pages per second on a single graphics processing unit, or GPU.
+
+00:02:42.271 --> 00:02:48.311
+Both run on hugging-face transformers, VLLM, MLX, VLM, and Dockling.
+
+00:02:48.311 --> 00:02:54.851
+Doclang stores headings, paragraphs, tables, formulas, and image positions, so later tools
+
+00:02:54.851 --> 00:02:59.311
+can rebuild Markdown, HTML, or JSON, and keep reading order.
+
+00:02:59.831 --> 00:03:05.511
+The 500 million variant applies extra depth only on dense pages, while keeping high throughput
+
+00:03:05.511 --> 00:03:06.651
+on simpler content.
+
+00:03:07.171 --> 00:03:13.571
+And both sizes support the open Doclang schema developed with Nvidia, Red Hat, ABBY, and
+
+00:03:13.571 --> 00:03:15.951
+human signal under LFAI and data.
+
+00:03:15.951 --> 00:03:23.303
+Chihu 360 and Peking University researchers presented tri-play RL, Penn daily reports
+
+00:03:23.303 --> 00:03:27.823
+a reinforcement learning approach to safety alignment at ACL-2026.
+
+00:03:28.183 --> 00:03:34.103
+It was scored on standard safety benchmarks, focuses on multi-turn refusal behavior, and
+
+00:03:34.103 --> 00:03:38.643
+joins the set of techniques labs are testing while frontier training runs sit paused.
+
+00:03:39.636 --> 00:03:44.876
+DoorDash, Mark Tech Post reports, split web search away from model reasoning and put it
+
+00:03:44.876 --> 00:03:51.676
+behind one MCP compatible gateway that supports surpper, bright data, firecrawl, exa, and
+
+00:03:51.676 --> 00:03:53.156
+tavly, plus native search.
+
+00:03:53.776 --> 00:03:58.716
+In production retail queries, it hit native accuracy or a bit better at 11 cents per
+
+00:03:58.716 --> 00:04:07.216
+1000 queries, versus $7.90 for native search, a 98% cut in large language model or LLM search
+
+00:04:07.216 --> 00:04:07.716
+costs.
+
+00:04:08.296 --> 00:04:13.856
+Exact match and semantic caches, with fallback across providers, mean fewer outside calls
+
+00:04:13.856 --> 00:04:18.356
+and YAML adapters at a new HTTP provider with no code change.
+
+00:04:18.796 --> 00:04:21.636
+Queries get normalized, those caches get checked,
+
+00:04:22.096 --> 00:04:24.196
+a miss goes to the first available provider,
+
+00:04:24.696 --> 00:04:29.336
+and results map to a shared title, URL, and snippet schema before they are stored.
+
+00:04:30.016 --> 00:04:33.196
+On hotpot QA, native search with Claude Sonnet4
+
+00:04:33.196 --> 00:04:37.516
+broke answer-only instructions 78.1% of the time,
+
+00:04:37.996 --> 00:04:40.416
+while the split gateway kept format compliance.
+
+00:04:40.416 --> 00:04:46.796
+telemetry records every provider choice, cash outcome, retrieval depth, latency, and cost
+
+00:04:46.796 --> 00:04:50.016
+so operators can audit spend and performance per agent.
+
+00:04:51.057 --> 00:04:56.717
+Joint infrastructure from HPE and NVIDIA landed for regulated industries that need on-premises
+
+00:04:56.717 --> 00:04:58.197
+or private cloud control.
+
+00:04:58.797 --> 00:05:03.777
+Business wire reports so enterprises can run and govern their own agent fleets with visibility
+
+00:05:03.777 --> 00:05:05.937
+into data flows and token spend.
+
+00:05:05.937 --> 00:05:11.877
+The stack combines HPE hardware with Nvidia software layers that expose token accounting
+
+00:05:11.877 --> 00:05:17.957
+per agent and data lineage, and early messaging emphasizes audit logs and spend caps enforced
+
+00:05:17.957 --> 00:05:19.277
+at the infrastructure level.
+
+00:05:20.209 --> 00:05:24.169
+Varun Mohan at Google DeepMind described new anti-gravity features.
+
+00:05:24.669 --> 00:05:31.149
+The Google blog details orchestrator slash swarm and remote agents, which spread planning, execution,
+
+00:05:31.529 --> 00:05:35.029
+and testing across several Gemini form models and repositories.
+
+00:05:35.029 --> 00:05:40.429
+engineers hand multi-step repository work to sub-agents rather than stitching single-turn
+
+00:05:40.429 --> 00:05:46.569
+completions, and the system lives in the anti-gravity desktop app, CLI, and IDE extensions.
+
+00:05:47.349 --> 00:05:52.489
+Orchestrator breaks a high-level goal into sub-tasks and sends them across Gemini 4 Neon,
+
+00:05:53.069 --> 00:05:58.049
+Hydrogen, and Carbon variants, and remote agents run on remote machines while the developer
+
+00:05:58.049 --> 00:05:59.709
+watches from the local IDE.
+
+00:05:59.709 --> 00:06:04.849
+E. Mohan said his own team now iterates on the anti-gravity code base with that tooling.
+
+00:06:06.250 --> 00:06:11.430
+Visium, SiliconANGLE reports, raised capital to expand Sovereign AI agents for bio-farm
+
+00:06:11.430 --> 00:06:11.990
+workflows.
+
+00:06:12.430 --> 00:06:18.130
+The round is $9 million after eight years of bootstrapping, aimed at data residency and
+
+00:06:18.130 --> 00:06:20.450
+regulatory needs in life sciences research.
+
+00:06:20.910 --> 00:06:26.030
+The company has kept full control of its models and data pipelines from day one, and the new
+
+00:06:26.030 --> 00:06:29.890
+new money will support scaling agent fleets under the sovereignty limits that clinical
+
+00:06:29.890 --> 00:06:32.270
+and drug discovery settings usually impose.
+
+00:06:33.387 --> 00:06:38.687
+Claude Bughunter from Elemental Soul, according to Mark Tech Post, landed as an open-source
+
+00:06:38.687 --> 00:06:40.287
+skill bundle for Claude code.
+
+00:06:40.847 --> 00:06:47.207
+It adds 85 bug bounty and red team skills, 16 slash commands, and a 7-question validation
+
+00:06:47.207 --> 00:06:50.767
+gate, with skills drawn from disclosed hacker-1 reports.
+
+00:06:50.767 --> 00:06:55.767
+A scope-enforcing engine keeps agents from operating outside authorized targets.
+
+00:06:56.147 --> 00:07:00.707
+Everything is bundled for use right away in cloud code sessions, and the release is
+
+00:07:00.707 --> 00:07:05.747
+aimed at security researchers already using cloud for code review who want structured bug
+
+00:07:05.747 --> 00:07:06.627
+bounty workflows.
+
+00:07:07.580 --> 00:07:13.300
+Prefect acquired through-wire, city-biz reports, to bolster orchestration and workflow automation
+
+00:07:13.300 --> 00:07:14.540
+for agentic systems.
+
+00:07:15.120 --> 00:07:18.640
+The deal adds ways to run long-lived, stateful agent pipelines.
+
+00:07:18.640 --> 00:07:24.080
+Through wires technology is built for keeping multi-step agent tasks reliable when
+
+00:07:24.080 --> 00:07:29.020
+they last hours or days, and the purchase expands prefix existing workflow engine with
+
+00:07:29.020 --> 00:07:35.303
+built-in agent state persistence and recovery. Elsewhere, TestMoo AI launched Cain Exploration,
+
+00:07:35.923 --> 00:07:41.543
+PR Newswire Reports, an agent that builds a map of a web application from one URL and
+
+00:07:41.543 --> 00:07:46.503
+re-check flows on each release, outputting a structured picture of navigation paths and
+
+00:07:46.503 --> 00:07:48.263
+UI states for regression testing.
+
+00:07:48.923 --> 00:07:52.623
+Try Granite Dockling V2's 500 million or two billion
+
+00:07:52.623 --> 00:07:56.223
+weights on hugging face when your document pipeline needs layout
+
+00:07:56.223 --> 00:07:58.043
+preserving markdown or JSON.
+
+00:07:58.783 --> 00:08:01.403
+If several agents keep hitting the same web sources,
+
+00:08:01.923 --> 00:08:05.443
+test a DoorDash style MCP search gateway, starting
+
+00:08:05.443 --> 00:08:07.623
+with the cache layers and provider fallback.
+
+00:08:08.103 --> 00:08:10.343
+When you need coordinated multi-model coding
+
+00:08:10.343 --> 00:08:14.083
+across a repository, explore anti-gravity's orchestrator
+
+00:08:14.083 --> 00:08:17.983
+and slash swarm commands in the CLI or the IDE extension.
+
+00:08:18.703 --> 00:08:21.423
+If you do security testing on web apps or APIs,
+
+00:08:22.203 --> 00:08:25.623
+load Claude Bug Hunters red team skills inside Claude code.
+
+00:08:26.570 --> 00:08:29.330
+NVIDIA and HPE Enterprise Agent platforms
+
+00:08:29.330 --> 00:08:31.830
+are expected to see early customer deployments
+
+00:08:31.830 --> 00:08:33.950
+in regulated sectors in the coming quarter.
+
+00:08:34.690 --> 00:08:37.690
+More post-quantum cryptography papers from Frontier Labs
+
+00:08:37.690 --> 00:08:40.710
+are likely as the community digest the lattice results.
+
+00:08:41.410 --> 00:08:43.730
+More labs may pick up decoupled retrieval
+
+00:08:43.730 --> 00:08:46.210
+after those production costs and accuracy numbers.
+
+00:08:47.228 --> 00:08:52.508
+Before we go, and drop its next public word on when pre-training resumes, and any extra
+
+00:08:52.508 --> 00:08:55.788
+safety releases that land with it, is the marker to wait on.
+
+00:08:56.308 --> 00:08:58.048
+That's models and agents for today.
+
+00:08:58.548 --> 00:09:02.568
+If you found this useful, share it with someone who's trying to keep up with all these changes,
+
+00:09:03.028 --> 00:09:05.308
+and subscribe so you don't miss tomorrow's update.
+
+00:09:05.848 --> 00:09:07.288
+The AI world moves fast.
+
+00:09:07.648 --> 00:09:08.548
+We'll help you keep up.
+
+00:09:09.008 --> 00:09:13.948
+See you tomorrow, and if you'd rather watch than listen, find us on YouTube at Narin Network
+
+00:09:13.948 --> 00:09:18.468
+links in the show notes, and before you go, this show is part of the Narin Network,
+
+00:09:18.928 --> 00:09:22.268
+a family of daily podcasts on tech, science, and markets.
+
+00:09:22.788 --> 00:09:25.808
+Each one a short, sharp briefing you can finish on the commute.
+
+00:09:26.388 --> 00:09:29.328
+If today earned its place in your feed, here's your next lesson.
+
+00:09:29.868 --> 00:09:34.488
+Prediction Markets Daily, the Prediction Market World Explained Daily, never a bet.
+
+00:09:35.028 --> 00:09:37.848
+Find every show free at Narin Network dot com.
+
+00:09:38.328 --> 00:09:42.048
+The due positive pod is the club for people who do something about it.
+
+00:09:42.048 --> 00:09:46.688
+Episodes and the Dispatch Wall at narennetwork.com, the DP Pod.
+
+00:09:47.068 --> 00:09:52.388
+This episode used AI Voice Synthesis of My Voice, Editorial Selection and Analysis
+
+00:09:52.388 --> 00:09:53.088
+are my own.

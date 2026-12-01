@@ -1,0 +1,129 @@
+Anthropic delayed its next model by at least six weeks and shifted 100 staff to safety work. This is Models & Agents, episode 251. NVIDIA's Nemotron 3 Ultra, IBM's Document Convertors, and DoorDash's Search Gateway come next. Then things to try and on the horizon. Anthropic postponed pre-training, business standard reports to improve security and alignment. The lab put out four theoretical papers on lattice cryptography after sharing the drafts with outside
+cryptographers, and the US government before they went public.
+One paper offers an algorithm that solves certain post-quantum math problems asymptotically
+faster on quantum computers once keys get very large, and the other three examine unstructured
+lattices.
+At real-world key sizes, that method stays dramatically slower than existing approaches.
+The speed-up applies only to keys far beyond deployed systems, and current MLKEM and MLDSA deployments
+are not threatened. The paper's lower long-term confidence in structured
+lattices and raise it for unstructured ones. Dario Amode outlined five
+principles for artificial intelligence, or AI legislation, including a speed
+limit on recursive self-improvement that keeps humans in the loop, and a second
+post from him issued with that announcement, calls for legislation that would
+enforce those principles across the industry. Nemotron III Ultra is out from
+NVIDIA, according to Var India, positioned for autonomous agent workloads.
+It targets enterprise and robotics cases that need reliable tool use and planning, and
+early positioning casts it as a base for agents that must keep state across long tool sequences.
+The release lands alongside separate HPE enterprise announcements that put NVIDIA hardware
+together with agent governance tooling.
+Interhuman released Inter2 Deep, and SiliconANGLE's launch coverage says it surfaces explanations
+for its social signal inferences, built for interpretability in human interaction tasks,
+it returns a prediction plus a fall-oable rationale for how it parsed tone, gesture,
+or conversational context, with early descriptions pointing at customer service simulation
+and social robotics. Granite Dockling V2 from IBM turns any page into structured Docklang
+in a single pass, the hugging-phase blog details, and both sizes carry an Apache 2.0 license.
+The two-billion-parameter model sits first on ten document conversion benchmarks covering layout, tables, and formulas,
+and the 500-million-parameter model processes 18.49 pages per second on a single graphics processing unit, or GPU.
+Both run on hugging-face transformers, VLLM, MLX, VLM, and Dockling.
+Doclang stores headings, paragraphs, tables, formulas, and image positions, so later tools
+can rebuild Markdown, HTML, or JSON, and keep reading order.
+The 500 million variant applies extra depth only on dense pages, while keeping high throughput
+on simpler content.
+And both sizes support the open Doclang schema developed with Nvidia, Red Hat, ABBY, and
+human signal under LFAI and data.
+Chihu 360 and Peking University researchers presented tri-play RL, Penn daily reports
+a reinforcement learning approach to safety alignment at ACL-2026.
+It was scored on standard safety benchmarks, focuses on multi-turn refusal behavior, and
+joins the set of techniques labs are testing while frontier training runs sit paused.
+DoorDash, Mark Tech Post reports, split web search away from model reasoning and put it
+behind one MCP compatible gateway that supports surpper, bright data, firecrawl, exa, and
+tavly, plus native search.
+In production retail queries, it hit native accuracy or a bit better at 11 cents per
+1000 queries, versus $7.90 for native search, a 98% cut in large language model or LLM search
+costs.
+Exact match and semantic caches, with fallback across providers, mean fewer outside calls
+and YAML adapters at a new HTTP provider with no code change.
+Queries get normalized, those caches get checked,
+a miss goes to the first available provider,
+and results map to a shared title, URL, and snippet schema before they are stored.
+On hotpot QA, native search with Claude Sonnet4
+broke answer-only instructions 78.1% of the time,
+while the split gateway kept format compliance.
+telemetry records every provider choice, cash outcome, retrieval depth, latency, and cost
+so operators can audit spend and performance per agent.
+Joint infrastructure from HPE and NVIDIA landed for regulated industries that need on-premises
+or private cloud control.
+Business wire reports so enterprises can run and govern their own agent fleets with visibility
+into data flows and token spend.
+The stack combines HPE hardware with Nvidia software layers that expose token accounting
+per agent and data lineage, and early messaging emphasizes audit logs and spend caps enforced
+at the infrastructure level.
+Varun Mohan at Google DeepMind described new anti-gravity features.
+The Google blog details orchestrator slash swarm and remote agents, which spread planning, execution,
+and testing across several Gemini form models and repositories.
+engineers hand multi-step repository work to sub-agents rather than stitching single-turn
+completions, and the system lives in the anti-gravity desktop app, CLI, and IDE extensions.
+Orchestrator breaks a high-level goal into sub-tasks and sends them across Gemini 4 Neon,
+Hydrogen, and Carbon variants, and remote agents run on remote machines while the developer
+watches from the local IDE.
+E. Mohan said his own team now iterates on the anti-gravity code base with that tooling.
+Visium, SiliconANGLE reports, raised capital to expand Sovereign AI agents for bio-farm
+workflows.
+The round is $9 million after eight years of bootstrapping, aimed at data residency and
+regulatory needs in life sciences research.
+The company has kept full control of its models and data pipelines from day one, and the new
+new money will support scaling agent fleets under the sovereignty limits that clinical
+and drug discovery settings usually impose.
+Claude Bughunter from Elemental Soul, according to Mark Tech Post, landed as an open-source
+skill bundle for Claude code.
+It adds 85 bug bounty and red team skills, 16 slash commands, and a 7-question validation
+gate, with skills drawn from disclosed hacker-1 reports.
+A scope-enforcing engine keeps agents from operating outside authorized targets.
+Everything is bundled for use right away in cloud code sessions, and the release is
+aimed at security researchers already using cloud for code review who want structured bug
+bounty workflows.
+Prefect acquired through-wire, city-biz reports, to bolster orchestration and workflow automation
+for agentic systems.
+The deal adds ways to run long-lived, stateful agent pipelines.
+Through wires technology is built for keeping multi-step agent tasks reliable when
+they last hours or days, and the purchase expands prefix existing workflow engine with
+built-in agent state persistence and recovery. Elsewhere, TestMoo AI launched Cain Exploration,
+PR Newswire Reports, an agent that builds a map of a web application from one URL and
+re-check flows on each release, outputting a structured picture of navigation paths and
+UI states for regression testing.
+Try Granite Dockling V2's 500 million or two billion
+weights on hugging face when your document pipeline needs layout
+preserving markdown or JSON.
+If several agents keep hitting the same web sources,
+test a DoorDash style MCP search gateway, starting
+with the cache layers and provider fallback.
+When you need coordinated multi-model coding
+across a repository, explore anti-gravity's orchestrator
+and slash swarm commands in the CLI or the IDE extension.
+If you do security testing on web apps or APIs,
+load Claude Bug Hunters red team skills inside Claude code.
+NVIDIA and HPE Enterprise Agent platforms
+are expected to see early customer deployments
+in regulated sectors in the coming quarter.
+More post-quantum cryptography papers from Frontier Labs
+are likely as the community digest the lattice results.
+More labs may pick up decoupled retrieval
+after those production costs and accuracy numbers.
+Before we go, and drop its next public word on when pre-training resumes, and any extra
+safety releases that land with it, is the marker to wait on.
+That's models and agents for today.
+If you found this useful, share it with someone who's trying to keep up with all these changes,
+and subscribe so you don't miss tomorrow's update.
+The AI world moves fast.
+We'll help you keep up.
+See you tomorrow, and if you'd rather watch than listen, find us on YouTube at Narin Network
+links in the show notes, and before you go, this show is part of the Narin Network,
+a family of daily podcasts on tech, science, and markets.
+Each one a short, sharp briefing you can finish on the commute.
+If today earned its place in your feed, here's your next lesson.
+Prediction Markets Daily, the Prediction Market World Explained Daily, never a bet.
+Find every show free at Narin Network dot com.
+The due positive pod is the club for people who do something about it.
+Episodes and the Dispatch Wall at narennetwork.com, the DP Pod.
+This episode used AI Voice Synthesis of My Voice, Editorial Selection and Analysis
+are my own.
