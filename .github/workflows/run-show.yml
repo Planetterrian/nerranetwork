@@ -827,6 +827,21 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
+      - name: Print the rehearsal script
+        # Dec 1 2026: the artifact host is not reachable from every reader
+        # (a cloud session's proxy refuses it), so the exact text the
+        # rehearsal synthesized is also printed here, folded, for anyone who
+        # can read the job log. Text only; the MP3 stays in the artifact.
+        if: github.event.inputs.rehearse == 'true' && steps.pipeline.outputs.skipped != 'true'
+        continue-on-error: true
+        run: |
+          find digests -name 'rehearsal_*_tts.txt' | sort | while read -r f; do
+            echo "::group::$f ($(wc -w < "$f") words)"
+            cat "$f"
+            echo
+            echo "::endgroup::"
+          done
+
       - name: Discard the rehearsal's working tree
         # --rehearse writes its rehearsal_* files and the run's tracker /
         # memory updates into digests/. Nothing below commits in a

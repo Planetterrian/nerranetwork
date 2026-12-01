@@ -9394,3 +9394,38 @@ experiments:
       be clipped. AUDIO: the claiming change moves a story from the Top list
       to the Spotlight or Deep Dive on FF and Planetterrian; rehearse both
       before merge. Guards tests/test_readouts_2026_12_01.py.
+  - id: weakest-shows-2026-12-01
+    title: "Modern Investing's seeded recap removed; Offshore North's copied day counts become a lint"
+    area: quality
+    shipped: 2026-12-01
+    readout: 2026-12-22
+    status: reading
+    baseline: >
+      Last 14 daily-audit scores to Dec 1 2026: Modern Investing 6.29 with a
+      Repetitive flag on most episodes; a "Remember:" one-line recap, quoted
+      as a specimen in its system prompt, aired in 13 of its last 14 scripts
+      and was the flagged sentence on Ep244 and Ep245. Offshore North 6.00;
+      its Ep014 and Ep015 FACTUAL_ERRORS were day counts outside The
+      Countdown, copied from a team post dated days earlier (3 of 15 digests
+      carry one, 2 of them wrong).
+    target: >
+      At readout, a "Remember:" recap appears in at most 2 of Modern
+      Investing's last 14 scripts and no Offshore North digest since merge
+      carries a day count outside The Countdown.
+    criteria: >
+      HIT when both hold; MISS when the recap is in 7 or more of the last 14
+      or any post-merge Offshore North digest ships a day count outside The
+      Countdown; else INCONCLUSIVE. The audit means of both shows over the
+      same window are recorded beside it, never used as the verdict (one
+      model reading a dozen episodes).
+    readout_plan: >
+      grep -c -i "remember:" over the last 14 Modern Investing *_tts.txt;
+      engine.digest_lint.day_counts_outside_countdown over every Offshore
+      North digest dated after the merge; the two shows' rows in
+      api/editorial_score_history.json.
+    notes: >
+      ⚠️ AUDIO (prompt context): listen to the first post-merge Modern
+      Investing episode's lesson lines and practice pick. Offshore North's
+      change is a lint plus one digest-prompt paragraph; the countdown itself
+      was already computed by engine/offshore_north_status.py. Guards
+      tests/test_weakest_shows_2026_12_01.py.
