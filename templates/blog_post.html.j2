@@ -614,7 +614,11 @@
                         {%- else %}
                         <img src="https://www.google.com/s2/favicons?domain={{ src.domain }}&sz=32" alt="" class="source-icon" loading="lazy">
                         {%- endif %}
+                        {%- if src.story %}
+                        <span class="source-text"><span class="source-story">{{ src.story }}</span><span class="source-domain source-domain--sub">{{ src.domain }}</span></span>
+                        {%- else %}
                         <span class="source-domain">{{ src.domain }}</span>
+                        {%- endif %}
                     </a>
                     {% endfor %}
                 </div>
