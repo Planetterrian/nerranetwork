@@ -1,6 +1,5 @@
 """The hook Short skips the identity line as well as the map (Dec 1 2026)."""
 
-import json
 from pathlib import Path
 
 import pytest
