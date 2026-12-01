@@ -39,6 +39,25 @@ _STOP = frozenset(
 _DANGLING = frozenset(
     "a an the of to in on for and or by with from at as than per into over "
     "its their his her our".split())
+# Rehearsal (Dec 1): a label held to the sentence's own words came back as a
+# clause fragment on about a third of cards ("took in damage", "TSLA closed
+# up", "pays SpaceX dollars a month"). A label is a noun phrase: it may add
+# ONE generic measuring noun the sentence implies, never ends on a verb, and
+# never repeats the unit the card already prints.
+MEASURE_NOUNS = frozenset(
+    "price cost cap total share odds gain loss rate value revenue capacity "
+    "output size power distance range spend damage premium bill fee change "
+    "count growth stake valuation order orders deliveries sales".split())
+_UNIT_WORDS = frozenset(
+    "dollar dollars percent kilowatt kilowatts kwh megawatt megawatts "
+    "gigawatt gigawatts hour hours kilometer kilometers kilometre kilometres "
+    "mile miles year years month months day days million billion trillion "
+    "thousand".split())
+_VERB_END = frozenset(
+    "up down more less rose fell grew dropped jumped closed sits took pays "
+    "need needs supply supplies allows says said is are was were has have "
+    "had will can could spent spends booked took takes longer shorter wide "
+    "long tall high".split())
 
 Card = Tuple[float, str, str]
 
@@ -82,15 +101,28 @@ def label_ok(label: str, sentence: str, figure: str) -> bool:
     words = lab.split()
     if not 2 <= len(words) <= 6:
         return False
-    if words[-1].lower() in _DANGLING:
+    last = words[-1].lower()
+    if last in _DANGLING:
+        return False
+    if any(w.lower() in _VERB_END or w.lower().endswith("ing") for w in words):
+        return False   # a clause, not a noun phrase
+    if any(w.lower() in _UNIT_WORDS for w in words):
+        return False   # the unit is already on the card
+    fig = set(re.findall(r"[a-z]+", (figure or "").lower()))
+    if any(w.lower()[:5] in {f[:5] for f in fig if len(f) > 2} for w in words):
         return False
     if re.search(r"\d", lab):
         return False   # the figure is already on the card
     said = _content(sentence)
+    added = 0
     for w in _content(lab):
         stem = w[:5]
-        if not any(s == w or (len(w) > 4 and s.startswith(stem)) for s in said):
-            return False
+        if any(s == w or (len(w) > 4 and s.startswith(stem)) for s in said):
+            continue
+        if w in MEASURE_NOUNS and added == 0:
+            added += 1
+            continue
+        return False
     return True
 
 
@@ -132,12 +164,16 @@ def label_cards(
         prompt = (
             f"You label on-screen number cards for the video of "
             f"\"{show_name or 'a news podcast'}\". For each figure, write a "
-            f"2-6 word label naming what the figure measures, so a viewer who "
-            f"only sees the card understands it. Use only words from that "
-            f"figure's sentence; do not repeat the number; no ending on a "
-            f"preposition or article; plain words, no punctuation. If the "
-            f"sentence does not say what the figure measures, return an empty "
-            f"string for it.\n\n{lines}\n\n"
+            f"2-6 word NOUN PHRASE naming what the figure measures, the way a "
+            f"chart axis is titled: the thing measured, with its subject when "
+            f"the sentence names one. Never a clause or a verb phrase, and "
+            f"never end on a verb, preposition or article. Use the words of "
+            f"that figure's sentence; you may add at most one plain measuring "
+            f"noun the sentence implies (price, cost, cap, total, share, odds, "
+            f"gain, damage). Do not repeat the number or its unit (no "
+            f"dollars, percent, years, kilowatts). No punctuation. If no "
+            f"clean noun phrase says what the figure measures, return an "
+            f"empty string for it.\n\n{lines}\n\n"
             f"Return ONLY a JSON array of {len(cards)} strings, in order.")
         from engine.generator import _call_grok
         text, meta = _call_grok(prompt, model=model, temperature=0.2,

@@ -98,3 +98,33 @@ class TestFailureChangesNothing:
         w = _words(SENT)
         cards = [(10.0, "80%", ""), (11.0, "$5", "kept")]
         assert fl.label_cards(cards, w)[0] == cards
+
+
+class TestNounPhraseOnly:
+    """The Dec 1 rehearsal: a third of model labels held to the sentence's
+    words came back as clause fragments. A label is a noun phrase."""
+
+    def test_clause_fragments_are_refused(self):
+        from engine.fact_labels import label_ok
+        sent = "West Cologne chargers took $30,000 in damage from vandals."
+        assert not label_ok("took in damage", sent, "$30,000")
+        sent2 = "TSLA closed Friday at $400, up $19.86, or 5.2%."
+        assert not label_ok("TSLA closed up", sent2, "$19.86")
+        assert not label_ok("TSLA closed Friday", sent2, "$19.86")
+        sent3 = "the company booking a $245 million charge"
+        assert not label_ok("booking a charge", sent3, "$245 million")
+
+    def test_the_unit_on_the_card_is_never_repeated(self):
+        from engine.fact_labels import label_ok
+        sent = "Google already pays SpaceX $920 million a month for compute."
+        assert not label_ok("pays SpaceX dollars a month", sent, "$920 million")
+        sent2 = "a warranty of up to 25 years."
+        assert not label_ok("warranty years", sent2, "25 years")
+
+    def test_one_implied_measuring_noun_is_allowed(self):
+        from engine.fact_labels import label_ok
+        sent = "The FAA is weighing more than 18 times today's 25 launch limit."
+        assert label_ok("FAA launch limit", sent, "25")
+        sent2 = "chargers took $30,000 in damage from vandals."
+        assert label_ok("vandal damage cost", sent2, "$30,000")
+        assert not label_ok("vandal damage cost price", sent2, "$30,000")
