@@ -481,6 +481,8 @@ def story_labels(windows: Sequence[StoryWindow]) -> List[Tuple[float, float, str
     """
     from engine.titles import (
         CHAPTER_CARD_MAX,
+        CLAUSE_BREAK_WORDS,
+        CLAUSE_STUB_TAIL_WORDS,
         ELLIPSIS,
         STORY_LABEL_MAX,
         fit_first_clause,
@@ -495,6 +497,11 @@ def story_labels(windows: Sequence[StoryWindow]) -> List[Tuple[float, float, str
             continue
         text = fit_first_clause(title, STORY_LABEL_MAX, ellipsis=ELLIPSIS)
         if not text or text.endswith(ELLIPSIS):
+            continue
+        # A label that ends on "with" / "the" reads as cut, even when the
+        # chapter title itself was (MAG 7 Ep70): whole or absent.
+        last = text.rstrip(" .,;:").rsplit(" ", 1)[-1].lower()
+        if last in CLAUSE_BREAK_WORDS or last in CLAUSE_STUB_TAIL_WORDS:
             continue
         card = w.start >= 5.0 and fits(title, CHAPTER_CARD_MAX)
         start = w.start + (_CARD_SECONDS if card else 0.0) + _LABEL_GAP_AFTER_CARD_S

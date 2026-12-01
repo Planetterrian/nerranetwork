@@ -168,3 +168,11 @@ class TestSponsoredHeadline:
         assert [a["title"] for a in kept] == [
             "Nvidia ends sponsored research deal: report",
             "Sponsored content rules tighten for influencers"]
+
+
+class TestDanglingLabel:
+    def test_a_title_ending_on_a_preposition_gets_no_label(self):
+        w = sb.StoryWindow(start=100.0, end=200.0,
+                           title="Apple releases a five-product collection for 20 years with",
+                           shots=2, context="")
+        assert sb.story_labels([w]) == []
