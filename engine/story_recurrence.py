@@ -248,6 +248,8 @@ def _outcome_words(text: str) -> set:
 # told you on Tuesday…") were ~0 a week on every show before this.
 TOLD_SENTENCE_MAX_CHARS = 240
 _TOLD_SENT_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9“\"'])")
+_TOLD_POINTER_RE = re.compile(
+    r"(?i)\b(?:at length|in full|in detail)\s+(?:below|above|later)\b|^this item\b")
 _TOLD_LINK_RE = re.compile(r"\[([^\]]*)\]\([^)]*\)|https?://\S+")
 _WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday",
              "Saturday", "Sunday")
@@ -285,6 +287,8 @@ def first_told_sentence(body: str, title: str = "") -> str:
     text = " ".join(text.split())
     for sent in _TOLD_SENT_RE.split(text):
         sent = sent.strip()
+        if _TOLD_POINTER_RE.search(sent):
+            continue  # "This item is developed at length below." is no telling
         if len(salient_tokens(sent)) >= 4:
             if len(sent) > TOLD_SENTENCE_MAX_CHARS:
                 sent = sent[:TOLD_SENTENCE_MAX_CHARS].rsplit(" ", 1)[0].rstrip(",;:") + "…"
@@ -323,6 +327,35 @@ class ToldLookup:
                                    db_path=path))
         except Exception as exc:  # noqa: BLE001 — memory never blocks a run
             logger.warning("told-sentence lookup unavailable: %s", exc)
+            return cls([])
+
+    @classmethod
+    def from_digests(cls, digest_dir, start_date: str, end_date: str) -> "ToldLookup":
+        """The same lookup read from the show's own committed digests.
+
+        The fallback for a show the lake does not hold: the members-only
+        desks write to ``members/``, which the lake skips on purpose (its
+        search docs are public), so their notes carried a headline only.
+        The text never leaves this run's prompt."""
+        import re as _re
+        from pathlib import Path as _P
+        try:
+            from engine.aired_items import extract_aired_items
+            base = _P(digest_dir)
+            items: List[dict] = []
+            for path in sorted(list(base.glob("*_Ep*_*.md")) +
+                               list((base / "members").glob("*_Ep*_*.md"))):
+                m = _re.search(r"_Ep\d+_(\d{4})(\d{2})(\d{2})\.md$", path.name)
+                if not m:
+                    continue
+                date = f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
+                if not (start_date <= date <= end_date):
+                    continue
+                for it in extract_aired_items(path.read_text(encoding="utf-8")):
+                    items.append({"date": date, "title": it.title, "body": it.body})
+            return cls(items)
+        except Exception as exc:  # noqa: BLE001 — memory never blocks a run
+            logger.warning("told-sentence digest lookup unavailable: %s", exc)
             return cls([])
 
     def __len__(self) -> int:

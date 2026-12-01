@@ -265,3 +265,42 @@ class TestRunningStoryNotes:
         from engine.config import load_config
         cfg = load_config(str(ROOT / "shows" / "spacex.yaml"))
         assert cfg.story_recurrence_told is True
+
+
+class TestToldFromDigests:
+    """A members-only desk is not in the lake (its search docs are public),
+    so its notes read the show's own committed digests, members/ included."""
+
+    _MD = ("# Desk\n\n### Top Stories\n\n"
+           "1. **Ford government spent nearly $46M on two ad campaigns: CBC**\n"
+           "   Freedom-of-information documents show Ontario's Ford government spent "
+           "nearly 46 million dollars on two ad campaigns. Source: https://cbc.example/a\n\n"
+           "2. **Quebec MNAs urged to reject oath to King**\n"
+           "   This item is developed at length below.\n")
+
+    def test_members_digest_is_read(self, tmp_path):
+        from engine.story_recurrence import ToldLookup
+        (tmp_path / "members").mkdir()
+        (tmp_path / "members" / "Desk_Ep062_20261129.md").write_text(self._MD)
+        t = ToldLookup.from_digests(tmp_path, "2026-11-01", "2026-11-30")
+        got = t.get("2026-11-29", "Ford government spent nearly $46M on 2 ad campaigns")
+        assert got.startswith("Freedom-of-information documents show")
+
+    def test_window_is_respected(self, tmp_path):
+        from engine.story_recurrence import ToldLookup
+        (tmp_path / "Desk_Ep062_20261129.md").write_text(self._MD)
+        assert len(ToldLookup.from_digests(tmp_path, "2026-11-30", "2026-12-01")) == 0
+
+    def test_a_pointer_is_never_the_told_sentence(self, tmp_path):
+        from engine.story_recurrence import ToldLookup
+        (tmp_path / "Desk_Ep062_20261129.md").write_text(self._MD)
+        t = ToldLookup.from_digests(tmp_path, "2026-11-01", "2026-11-30")
+        assert t.get("2026-11-29", "Quebec MNAs urged to reject oath to King") == ""
+
+    def test_missing_dir_is_empty(self, tmp_path):
+        from engine.story_recurrence import ToldLookup
+        assert len(ToldLookup.from_digests(tmp_path / "nope", "2026-11-01", "2026-11-30")) == 0
+
+    def test_run_show_falls_back_to_digests(self):
+        src = (ROOT / "run_show.py").read_text(encoding="utf-8")
+        assert "ToldLookup.from_digests(" in src
