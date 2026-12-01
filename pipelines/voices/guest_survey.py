@@ -21,7 +21,7 @@ import os
 from typing import Any, Dict, List, Optional
 
 from common import (
-    logger, mira_signature_html, new_review_token, sb_select, sb_update,
+    logger, mask_email, mira_signature_html, new_review_token, sb_select, sb_update,
     send_email, show_for,
 )
 from address import first_name
@@ -133,7 +133,8 @@ def send_due_surveys(now: Optional[dt.datetime] = None, dry_run: bool = False) -
             sb_update("editorial_packages", f"id=eq.{pkg['id']}",
                       {"survey_sent_at": _now().isoformat()})
             sent += 1
-            logger.info("survey sent to %s (package %s)", app.get("email"), pkg["id"])
+            logger.info("survey sent to %s (package %s)", mask_email(app.get("email")),
+                        pkg["id"])
         except Exception:  # noqa: BLE001 — the next tick tries again
             logger.exception("survey for package %s failed (non-fatal)", pkg.get("id"))
     return sent

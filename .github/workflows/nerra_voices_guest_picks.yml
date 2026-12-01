@@ -48,9 +48,10 @@ jobs:
       - name: Picks, referrals and invitations
         run: >-
           python pipelines/voices/referrals.py
-          --limit "${{ github.event.inputs.limit || '6' }}"
+          --limit "${IN_LIMIT}"
           ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && '--dry-run' || '' }}
         env:
+          IN_LIMIT: ${{ github.event.inputs.limit || '6' }}
           GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
           SUPABASE_URL: ${{ secrets.VOICES_SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.VOICES_SUPABASE_SERVICE_KEY }}

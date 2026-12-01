@@ -84,14 +84,14 @@ runs:
 
     - name: Add files
       shell: bash
+      env:
+        ADD_PATHS: ${{ inputs.add-paths }}
       run: |
         # Safely handle multi-line add-paths (the documented usage pattern).
         # Writing to a temp file and reading it line by line prevents shell
         # word-splitting and stops paths from being misinterpreted as
         # executable commands (the cause of "Permission denied" on .json files).
-        cat > /tmp/paths-to-add.txt << 'EOL'
-        ${{ inputs.add-paths }}
-        EOL
+        printf '%s\n' "$ADD_PATHS" > /tmp/paths-to-add.txt
 
         # Drop blank lines, and the leading whitespace the heredoc keeps on
         # the first line of an interpolated block scalar.
@@ -163,10 +163,15 @@ runs:
     - name: Commit
       if: steps.check.outputs.has_changes == 'true'
       shell: bash
+      env:
+        # Through env, never ${{ }} in the script: a caller's message often
+        # carries a workflow_dispatch input, and an expression inside run: is
+        # pasted into the shell before it runs (security audit 2026-12-01).
+        COMMIT_MESSAGE: ${{ inputs.commit-message }}
       run: |
         # Use a temp file for the commit message to safely support
         # multi-line messages and special characters.
-        printf '%s\n' "${{ inputs.commit-message }}" > /tmp/commit-msg.txt
+        printf '%s\n' "$COMMIT_MESSAGE" > /tmp/commit-msg.txt
         git commit -F /tmp/commit-msg.txt
 
     - name: Push to main (with retry)
@@ -174,6 +179,8 @@ runs:
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}
+        RECOVERY_ON_FAILURE: ${{ inputs.recovery-on-failure }}
+        RECOVERY_SHOW: ${{ inputs.recovery-show }}
       run: |
         # Oct 18 2026: a failed `git pull --rebase` leaves the rebase IN
         # PROGRESS (.git/rebase-merge). Every later pull then refuses to
@@ -202,9 +209,9 @@ runs:
         done
         abort_stale_rebase
         echo "All push attempts failed"
-        if [ "${{ inputs.recovery-on-failure }}" = "true" ]; then
+        if [ "$RECOVERY_ON_FAILURE" = "true" ]; then
           echo "::warning::safe-commit-push: opening recovery PR (data preserved)"
-          SHOW="${{ inputs.recovery-show }}" \
+          SHOW="$RECOVERY_SHOW" \
             bash scripts/create_recovery_pr.sh || true
           exit 0
         fi
@@ -213,9 +220,11 @@ runs:
     - name: Create branch + push (for PR workflows)
       if: steps.check.outputs.has_changes == 'true' && inputs.create-branch == 'true'
       shell: bash
+      env:
+        BRANCH_NAME: ${{ inputs.branch-name }}
       run: |
-        if [ -n "${{ inputs.branch-name }}" ]; then
-          BRANCH="${{ inputs.branch-name }}"
+        if [ -n "$BRANCH_NAME" ]; then
+          BRANCH="$BRANCH_NAME"
         else
           BRANCH="automation/update-$(date +%Y%m%d-%H%M%S)"
         fi
@@ -227,12 +236,13 @@ runs:
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}
+        PR_TITLE: ${{ inputs.pr-title }}
+        PR_BODY: ${{ inputs.pr-body }}
+        HEAD_REF: ${{ inputs.branch-name || 'automation/update-*' }}
       run: |
         # Write title and body to files to handle newlines and special characters safely
-        printf '%s\n' "${{ inputs.pr-title }}" > /tmp/pr-title.txt
-        printf '%s\n' "${{ inputs.pr-body }}"  > /tmp/pr-body.txt
-
-        HEAD_REF="${{ inputs.branch-name || 'automation/update-*' }}"
+        printf '%s\n' "$PR_TITLE" > /tmp/pr-title.txt
+        printf '%s\n' "$PR_BODY"  > /tmp/pr-body.txt
 
         gh pr create \
           --title "$(cat /tmp/pr-title.txt)" \

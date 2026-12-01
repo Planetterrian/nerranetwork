@@ -136,7 +136,7 @@ class TestCancelledRunsStillWake:
         assert "is_public_on(config, today)" in script
         # The video job dispatches for its show too (its own "render" step).
         video = _wf("render-video.yml")
-        assert 'followup_dispatch.py multilingual --show "${{ inputs.show }}" --after-video' in video
+        assert 'followup_dispatch.py multilingual --show "${IN_SHOW}" --after-video' in video
 
 
 class TestDuplicateGuard:

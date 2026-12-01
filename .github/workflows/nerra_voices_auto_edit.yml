@@ -30,8 +30,9 @@ jobs:
           requirements-file: 'pipelines/requirements.txt'
           skip-checkout: 'true'
       - name: Cut it
-        run: python pipelines/voices/auto_edit.py "${{ inputs.run_id }}"
+        run: python pipelines/voices/auto_edit.py "${IN_RUN_ID}"
         env:
+          IN_RUN_ID: ${{ inputs.run_id }}
           INTERVIEW_RUN_ID: ${{ github.event.client_payload.run_id || inputs.run_id }}
           # ADMIN_TOKEN derives the per-package gate-1 review token that
           # goes in Patrick's email (must match the Worker's).

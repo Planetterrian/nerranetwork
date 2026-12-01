@@ -48,13 +48,14 @@ jobs:
       - name: Export bundle (sha256 table to the step summary; files to artifacts)
         id: export
         env:
+          IN_VOLUME: ${{ github.event.inputs.volume }}
           R2_ENDPOINT_URL: ${{ secrets.R2_ENDPOINT_URL }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           R2_BOOKS_PRIVATE_BUCKET: ${{ vars.R2_BOOKS_PRIVATE_BUCKET || 'nerra-books' }}
         run: >-
           python scripts/export_audiobook.py
-          --volume "${{ github.event.inputs.volume }}"
+          --volume "${IN_VOLUME}"
           --work-dir "${{ runner.temp }}/export"
 
       # Both files are already compressed (stored zip of MP3s; AAC), so
