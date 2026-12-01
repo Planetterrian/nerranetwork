@@ -139,6 +139,8 @@ def merge_snapshot(reach: Dict[str, Any], stats: Dict[str, Any]) -> int:
                 "release": v.get("release") or "",
                 # Dec 1 2026: the EN Shorts subscribe-pill arm.
                 "pill": v.get("pill") or "",
+                # Dec 1 2026: the hook Short's identity-line arm.
+                "identity": v.get("identity") or "",
                 "views_by_age": {},
                 "subs_by_age": {},
             })

@@ -1314,6 +1314,11 @@ class YouTubeConfig:
     # English opening since Oct 20). The Short is cut from a spliced copy
     # of the mix; the episode is untouched (engine/short_furniture.py).
     shorts_skip_map: bool = False
+    # Dec 1 2026 — the hook Short also skips the identity line ("This is
+    # <Show>, episode N."): off | ab | on (engine.short_furniture
+    # shorts_identity_arm / identity_cut). Experiment
+    # shorts-skip-identity-2026-12-01.
+    shorts_skip_identity: str = "off"
     # Nov 24 2026 — the EN long-form opens on the story: the map sentence is
     # spliced out of the YouTube long-form's source (and its captions,
     # chapters and cards move with it) the same way as the hook Short.

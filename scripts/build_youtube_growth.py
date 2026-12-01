@@ -422,6 +422,53 @@ def pill_ab(reach: Optional[dict], age: int = LONG_AGE,
     return out
 
 
+#: Dec 1 2026: the hook Short's identity-line A/B (engine.short_furniture).
+IDENTITY_ARMS = ("identity_cut", "identity_kept")
+#: The cut arm must hold this many more seconds of average view duration
+#: at day 3 (median, show against show) to be called.
+IDENTITY_MIN_AVD_S = 1.0
+
+
+def identity_ab(reach: Optional[dict], age: int = SHORT_AGE) -> dict:
+    """Dec 1 2026: does the hook Short hold longer without "This is <Show>,
+    episode N."? Each arm's EN hook Shorts at *age*: median views and
+    average view duration; the verdict reads the median over shows of
+    (cut AVD - kept AVD), so one show's mix never decides it. ``None``
+    under ``AB_MIN_N`` Shorts an arm."""
+    vids = list(((reach or {}).get("videos") or {}).values())
+    out: dict = {"age_days": age, "min_n_per_arm": AB_MIN_N, "arms": {}}
+    per_show: Dict[str, dict] = {}
+    for arm in IDENTITY_ARMS:
+        rows = [v for v in vids if v.get("kind") == "short"
+                and (v.get("channel") or "en") == "en"
+                and v.get("window") == "hook_open" and v.get("identity") == arm
+                and _at_age(v, "views_by_age", age) is not None]
+        out["arms"][arm] = {
+            "shorts": len(rows),
+            "median_views": _median(_at_age(v, "views_by_age", age) for v in rows),
+            "median_avd_s": _median(_at_age(v, "avd_by_age", age) for v in rows),
+        }
+        for v in rows:
+            avd = _at_age(v, "avd_by_age", age)
+            if avd is not None:
+                per_show.setdefault(v.get("show") or "", {}).setdefault(arm, []).append(avd)
+    diffs = []
+    for arms in per_show.values():
+        c = _median(arms.get("identity_cut") or [], min_n=2)
+        k = _median(arms.get("identity_kept") or [], min_n=2)
+        if c is not None and k is not None:
+            diffs.append(c - k)
+    _d = _median(diffs, min_n=3)
+    out["avd_gain_s_by_show"] = _d
+    verdict = None
+    if (min(out["arms"]["identity_cut"]["shorts"],
+            out["arms"]["identity_kept"]["shorts"]) >= AB_MIN_N and _d is not None):
+        verdict = ("cut_ahead" if _d >= IDENTITY_MIN_AVD_S
+                   else "kept_ahead" if _d <= -IDENTITY_MIN_AVD_S else "no_difference")
+    out["verdict"] = verdict
+    return out
+
+
 def reach_instrument(reach_file: Optional[dict]) -> dict:
     """Whether impressions and click-through are being read at all."""
     chans = (reach_file or {}).get("channels") or {}
@@ -458,6 +505,7 @@ def build(root: Path = ROOT, today: Optional[_dt.date] = None) -> dict:
         "long_form_story_body_ab": story_body_ab(reach, stats),
         "release_ab": release_ab(reach),
         "shorts_pill_ab": pill_ab(reach),
+        "shorts_identity_ab": identity_ab(reach),
         "reach_instrument": reach_instrument(_load(api / "youtube_reach.json")),
     }
 

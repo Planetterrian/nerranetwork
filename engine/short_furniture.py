@@ -67,6 +67,17 @@ _POSITION_MAP_CUE_RE = re.compile(
     r"\b(?:comes? after|(?:are|is|comes?) up next|up next|(?:are|is) next"
     r"|still ahead|ahead (?:are|is|comes?)|later stops?|later on)\b",
     re.IGNORECASE)
+#: Dec 1 2026: a list that names one of the shows' own SECTIONS is a map in
+#: the opening position, cue word or not ("Kimbal Musk on Tesla and SpaceX
+#: as one company, Tesla's Powercore for data centers, and First
+#: Principles."). Needs two list commas. Measured on the Nov 10 - Dec 1
+#: scripts: 13 more maps found (Tesla, FF, MAB, Planetterrian, SpaceX), and
+#: on the Oct 1-19 opening lines plus every FPD/UC script one hit, itself a
+#: map ("After those design choices, a First Principles Spotlight ...").
+_SECTION_MAP_RE = re.compile(
+    r"\b(?:deep dive|cosmic spotlight|spotlight|first principles|counterpoint"
+    r"|the thread|the calendar|week in review|also today|quick bits?)\b",
+    re.IGNORECASE)
 #: Modern Investing speaks its financial disclaimer between the identity line
 #: and the map; the map is then the line after it.
 _DISCLAIMER_RE = re.compile(
@@ -109,6 +120,8 @@ def is_map_line(line: str, *, opening: bool = False) -> bool:
             opening and re.match(r"^\W*still ahead\b", text, re.IGNORECASE)):
         return False
     if opening and _POSITION_MAP_CUE_RE.search(text):
+        return True
+    if opening and text.count(",") >= 2 and _SECTION_MAP_RE.search(text):
         return True
     return bool(_MAP_CUE_RE.search(text))
 
@@ -265,6 +278,92 @@ def script_for_transcript(transcript_path: Path) -> Optional[Path]:
     return path if path.exists() else None
 
 
+# ---------------------------------------------------------------------------
+# The hook Short also skips the identity line (Dec 1 2026)
+# ---------------------------------------------------------------------------
+#
+# After the map was cut (Oct 30) the hook Short still says "This is <Show>,
+# episode N." about six seconds in: 3.1 s (median of 173 EN episodes, Nov 20
+# - Dec 1) at the moment a Shorts viewer decides whether to stay, naming a
+# show the pill on screen already names and an episode number a Short viewer
+# has no use for. ``youtube.shorts_skip_identity`` (off | ab | on) cuts the
+# identity line together with the map, in one splice, from the hook Short
+# only; ``ab`` takes half the episodes by a hash of show and episode with its
+# own salt (never the date parity of the motion A/B or the episode parity of
+# the long-form map cut). The long-form, the feed audio and every other Short
+# keep the line. A show that speaks a disclaimer after the identity line
+# (Modern Investing) keeps both, and an identity line that discloses the AI
+# host (Mira's shows) is never cut.
+
+#: ``youtube.shorts_skip_identity`` values and the arms recorded on the
+#: hook Short's index row (``identity``).
+IDENTITY_OFF, IDENTITY_AB, IDENTITY_ON = "off", "ab", "on"
+ARM_IDENTITY_CUT, ARM_IDENTITY_KEPT = "identity_cut", "identity_kept"
+#: The identity line plus the map is one cut; never longer than this.
+IDENTITY_CUT_MAX_S = CUT_MAX_S + 6.0
+#: An identity line that also discloses the AI host ("I'm Mira, the Nerra
+#: Network's A I host") is never cut: the disclosure is not furniture.
+_HOST_DISCLOSURE_RE = re.compile(r"\bA\.? ?I\.? host\b|\bI'?m Mira\b|\bMira here\b",
+                                 re.IGNORECASE)
+
+
+def shorts_identity_arm(mode, slug: str, episode_num) -> str:
+    """``identity_cut``, ``identity_kept`` or ``""`` (off) for an episode."""
+    import hashlib
+
+    if mode is True:
+        mode = IDENTITY_ON
+    mode = str(mode or "").strip().lower()
+    if mode == IDENTITY_ON:
+        return ARM_IDENTITY_CUT
+    if mode != IDENTITY_AB:
+        return ""
+    try:
+        digest = hashlib.sha256(
+            f"shorts-skip-identity:{slug}:{int(episode_num)}".encode()).digest()
+    except (TypeError, ValueError):
+        return ""
+    return ARM_IDENTITY_CUT if digest[-1] % 2 == 0 else ARM_IDENTITY_KEPT
+
+
+def identity_cut(script: str, transcript: dict) -> Optional[Tuple[float, float]]:
+    """``(cut_from, cut_to)`` covering the identity line and the map after it
+    (or the identity line alone in an episode without a map), on the voice
+    timeline; ``None`` when there is no hook before the identity line, a
+    disclaimer follows it, or the lines cannot be found."""
+    try:
+        from engine import story_breaks as sb
+
+        lines = sb.script_lines(script)
+        ident = next((i for i, ln in enumerate(lines[:sb.IDENTITY_SEARCH_LINES])
+                      if sb._IDENTITY_RE.search(ln)), None)
+        if ident is None or ident < 1 or ident + 2 >= len(lines):
+            return None
+        if _DISCLAIMER_RE.search(lines[ident + 1]):
+            return None
+        if _HOST_DISCLOSURE_RE.search(lines[ident]):
+            return None   # Mira's AI-host disclosure rides the identity line
+        rng = map_line_range(script)
+        after = rng[1] if rng is not None else ident + 1
+        anchors, unmatched = sb.boundary_anchors(script, [ident], transcript)
+        if unmatched or len(anchors) != 1:
+            return None
+        prev_a, start_a = anchors[0]
+        end = _line_start_after(script, transcript, ident, after, start_a)
+        if end is None:
+            return None
+        prev_b, start_b = end
+        cut_from = (prev_a + start_a) / 2.0
+        cut_to = (prev_b + start_b) / 2.0
+        if (start_a > MAP_START_MAX_S
+                or not (CUT_MIN_S <= cut_to - cut_from <= IDENTITY_CUT_MAX_S)):
+            return None
+        return round(cut_from, 3), round(cut_to, 3)
+    except Exception as exc:  # noqa: BLE001 — never block a render
+        logger.warning("Short identity cut skipped: %s", exc)
+        return None
+
+
 def episode_map_cut(transcript_path: Path) -> Optional[Tuple[float, float]]:
     """``(cut_from, cut_to)`` of the map in a committed episode (voice
     timeline), from its ``*_transcript.json`` and the ``_tts.txt`` beside
@@ -287,7 +386,7 @@ def episode_map_cut(transcript_path: Path) -> Optional[Tuple[float, float]]:
 
 def spliced_short_source(final_mp3: Path, transcript_path: Path, work_dir: Path,
                          *, audio_offset: float = 0.0,
-                         suffix: str = "_short_source"):
+                         suffix: str = "_short_source", identity: bool = False):
     """``(audio, transcript_json, cut_seconds)`` for the hook Short, or
     ``None`` when the episode has no map to remove or anything fails.
 
@@ -295,6 +394,8 @@ def spliced_short_source(final_mp3: Path, transcript_path: Path, work_dir: Path,
     the cut is made on the mix at the voice time plus it, and the spliced
     transcript stays on the voice timeline like the original. *suffix* names
     the two files (the long-form's copy is ``_long_source``, Nov 24 2026).
+    *identity* (Dec 1 2026) cuts the identity line with the map
+    (:func:`identity_cut`); ``None`` when that cut cannot be made.
     """
     try:
         import json
@@ -307,7 +408,7 @@ def spliced_short_source(final_mp3: Path, transcript_path: Path, work_dir: Path,
             return None
         transcript = json.loads(Path(transcript_path).read_text(encoding="utf-8"))
         script = strip_speech_tags(script_path.read_text(encoding="utf-8"))
-        cut = map_cut(script, transcript)
+        cut = identity_cut(script, transcript) if identity else map_cut(script, transcript)
         if cut is None:
             return None
         cut_from, cut_to = cut

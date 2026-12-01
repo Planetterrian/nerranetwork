@@ -1180,6 +1180,8 @@ def fetch(digests_dir: Path, days: int,
             "release": (v.get("release") or ""),
             # Dec 1 2026: the EN Shorts subscribe-pill arm (pill | no_pill).
             "pill": (v.get("pill") or ""),
+            # Dec 1 2026: the hook Short's identity-line arm.
+            "identity": (v.get("identity") or ""),
             "title": v.get("title", ""),
             "hook": v.get("hook", ""),
             "published": v.get("published", ""),
