@@ -8817,9 +8817,9 @@ experiments:
     readout: 2026-12-15
     status: reading
     baseline: >
-      Of the seven review PRs Nov 24 - Dec 1, three had a failing `test`
-      check on their head (#1732, #1760, #1768 merged that way; #1791 open):
-      #1791's applied YAML change removed Finansy Prosto's only length lever
+      Of the seven review PRs Nov 24 - Dec 1, four had a failing `test`
+      check on their head (#1732, #1760, #1768 merged that way while main was
+      also red on live-data tests; #1791 open). #1791's applied YAML change removed Finansy Prosto's only length lever
       and broke two network guards. Replayed on Dec 1 through
       apply_and_guard, that change is put back (breaks_guards, the same two
       test ids CI named) and its chapter-pattern neighbour is kept, in 29 s.
