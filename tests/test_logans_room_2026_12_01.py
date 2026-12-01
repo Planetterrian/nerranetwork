@@ -64,7 +64,8 @@ class TestTheServerReplyIsKept:
 
     @pytest.mark.parametrize("case", ["keep_open_clause", "keep_repeat_request",
                                       "keep_plan_move_due", "keep_shape_turn",
-                                      "keep_off_for_the_room"])
+                                      "keep_off_for_the_room",
+                                      "keep_over_her_ending"])
     def test_anything_the_room_adds_still_cancels(self, case):
         r = sim(case)
         assert r["atStart"]["adopted"] == 0, case
@@ -78,6 +79,12 @@ class TestTheCancelledReplyIsCut:
         r = sim("cut_cancelled_reply")
         assert r["events"] == ["cancel", "clear", "send:conversation.item.truncate"]
         assert r["cut"] == 1
+
+    def test_kept_only_when_the_guest_took_the_floor(self):
+        # Vincent rehearsal 46679422883 (Dec 1): a reply kept 1.0 s after her
+        # last word, the guest's words having come while she was audible.
+        assert "if (!guestTookFloor) return false;" in SCENARIO
+        assert "if (!hostOnly && !miraAudible()) guestTookFloor = true;" in SCENARIO
 
     def test_the_cut_can_be_turned_off_per_room(self):
         assert "cut_cancelled_items === false" in SCENARIO

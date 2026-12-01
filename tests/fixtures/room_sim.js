@@ -1250,6 +1250,8 @@ if (which === "server_turns_advance_the_round") {
   if (which !== "keep_shape_turn") run("turnShapeTurns = 1;");
   roomTurnStarts();
   miraFinishes("Where does that pattern show up first?");
+  // keep_over_her_ending: the guest starts while her audio is still playing.
+  if (which === "keep_over_her_ending") run("miraAudibleUntil = Date.now() + 1500;");
   events.length = 0;
   const said = which === "keep_open_clause" ? "We read the structure of the sentences people use and"
     : which === "keep_repeat_request" ? "Sorry, could you repeat the question?"
