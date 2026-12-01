@@ -438,6 +438,73 @@ jobs:
   # -----------------------------------------------------------------------
   # Run show(s) in parallel via matrix
   # -----------------------------------------------------------------------
+  smoke:
+    # Dec 1 2026: the code guards that used to run inside every show's run
+    # job, before its pipeline, as an advisory step. They cost a median 45 s
+    # (up to 61 s) of every episode's time to audio, once per show, and could
+    # never stop an episode (continue-on-error since Nov 30). They now run
+    # ONCE per workflow run, beside the shows instead of in front of them:
+    # same tests, same advisory result, nothing waits on them.
+    needs: gate
+    if: needs.gate.outputs.shows != '[]'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - uses: ./.github/actions/setup-python
+        timeout-minutes: 15
+        with:
+          python-version: '3.14'
+          requirements-file: 'requirements.txt'
+          system-packages: 'ffmpeg'
+          skip-checkout: 'true'
+
+      - name: Run smoke tests
+        # Code guards only. A test that scans every committed digest of
+        # ANOTHER show (the book-release corpus checks) does not belong
+        # here: on 2026-10-18 one new UC sentence ("Lark et al.,") failed
+        # tests/test_book_release_pass.py and every show after it on the
+        # slate died at this step. Run Tests on push still runs it.
+        # Same class, removed the same day: test_episode_validity.py (every
+        # show's latest digest), test_rss.py (every committed feed),
+        # test_dp_pod_show.py (DP Pod's committed digests and hook memory)
+        # and the two deselected tests below (M&A's committed chapter
+        # files, Tesla's newest digests). One bad commit from any show must
+        # never stop every later show. tests/test_slate_2026_10_18.py
+        # guards this list.
+        # Nov 30 2026: ADVISORY. On Nov 25 Omni View's episode died here on
+        # test_config.py's env_intel test -- another show's YAML, changed by
+        # a PR merged while main was red. Code now reaches main only through
+        # a pull request whose Run Tests passed (the ruleset and
+        # scripts/merge_gate.py), and THIS show's config is checked by the
+        # blocking "Validate config before run" step of the run job, so a red here
+        # is a warning on the run, never a lost episode. The live-data
+        # tests (tests/live_data_tests.txt) are skipped like in Run Tests.
+        continue-on-error: true
+        run: |
+          python -m pytest -m "not live_data" tests/test_config.py tests/test_schedule.py \
+            tests/test_tts_grok.py tests/test_tesla_hook.py \
+            tests/test_review_remediation.py tests/test_show_scaffold.py \
+            tests/test_first_episode.py tests/test_generator.py \
+            tests/test_show_memory.py tests/test_prompt_fidelity.py \
+            tests/test_pipeline_safety.py \
+            tests/test_phase2_growth.py tests/test_phase3_memory.py \
+            tests/test_phase4_repositioning.py tests/test_social_distribution.py \
+            tests/test_chapters.py tests/test_tesla_quality_pass.py \
+            tests/test_four_show_quality_pass.py \
+            tests/test_russian_shows_quality_pass.py \
+            tests/test_tts_dialogue.py \
+            tests/test_source_integrity.py tests/test_citation_shapes.py \
+            tests/test_uc_fact_corrections.py \
+            --deselect tests/test_chapters.py::TestChapterTitlesNeverCarryLinks::test_committed_models_agents_chapters_carry_no_link_fragments \
+            --deselect tests/test_review_remediation.py::TestBlogRssRegeneration::test_collect_posts_from_tesla_digests \
+            -q --tb=short
+
+
   run:
     needs: gate
     if: needs.gate.outputs.shows != '[]'
@@ -485,47 +552,6 @@ jobs:
         with:
           path: ~/.cache/huggingface
           key: whisper-faster-base-v1
-
-      - name: Run smoke tests
-        # Code guards only. A test that scans every committed digest of
-        # ANOTHER show (the book-release corpus checks) does not belong
-        # here: on 2026-10-18 one new UC sentence ("Lark et al.,") failed
-        # tests/test_book_release_pass.py and every show after it on the
-        # slate died at this step. Run Tests on push still runs it.
-        # Same class, removed the same day: test_episode_validity.py (every
-        # show's latest digest), test_rss.py (every committed feed),
-        # test_dp_pod_show.py (DP Pod's committed digests and hook memory)
-        # and the two deselected tests below (M&A's committed chapter
-        # files, Tesla's newest digests). One bad commit from any show must
-        # never stop every later show. tests/test_slate_2026_10_18.py
-        # guards this list.
-        # Nov 30 2026: ADVISORY. On Nov 25 Omni View's episode died here on
-        # test_config.py's env_intel test -- another show's YAML, changed by
-        # a PR merged while main was red. Code now reaches main only through
-        # a pull request whose Run Tests passed (the ruleset and
-        # scripts/merge_gate.py), and THIS show's config is checked by the
-        # blocking "Validate config before run" step below, so a red here
-        # is a warning on the run, never a lost episode. The live-data
-        # tests (tests/live_data_tests.txt) are skipped like in Run Tests.
-        continue-on-error: true
-        run: |
-          python -m pytest -m "not live_data" tests/test_config.py tests/test_schedule.py \
-            tests/test_tts_grok.py tests/test_tesla_hook.py \
-            tests/test_review_remediation.py tests/test_show_scaffold.py \
-            tests/test_first_episode.py tests/test_generator.py \
-            tests/test_show_memory.py tests/test_prompt_fidelity.py \
-            tests/test_pipeline_safety.py \
-            tests/test_phase2_growth.py tests/test_phase3_memory.py \
-            tests/test_phase4_repositioning.py tests/test_social_distribution.py \
-            tests/test_chapters.py tests/test_tesla_quality_pass.py \
-            tests/test_four_show_quality_pass.py \
-            tests/test_russian_shows_quality_pass.py \
-            tests/test_tts_dialogue.py \
-            tests/test_source_integrity.py tests/test_citation_shapes.py \
-            tests/test_uc_fact_corrections.py \
-            --deselect tests/test_chapters.py::TestChapterTitlesNeverCarryLinks::test_committed_models_agents_chapters_carry_no_link_fragments \
-            --deselect tests/test_review_remediation.py::TestBlogRssRegeneration::test_collect_posts_from_tesla_digests \
-            -q --tb=short
 
       - name: Validate config before run
         run: |
