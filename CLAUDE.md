@@ -1964,6 +1964,11 @@ Register `review-loop-automation-2026-11-24`; guards `tests/test_review_loop_aut
 
 `engine/sister_brands.py`; links: `funnel.cross_brand_link`; date-gated; spoken off. Guards `tests/test_sister_brands_2026_12_01.py`.
 
+### A feature keeps its story; a running-story note says what was said (Dec 1 2026)
+
+[review](docs/reviews/lake_memory_review_2026_12_01.md); register `lake-memory-2026-12-01`; guards `tests/test_lake_memory_2026_12_01.py`.
+**A one-item feature section claims its story from an earlier headline item; a different angle on the lead keeps both** (`engine.digest_overlap`; brief sections and numbered lists are never features). **The recurrence note quotes the show's own earlier sentence** (`ToldLookup`: the lake, then the show's digests incl. `members/`; nothing from `members/` enters the lake). ⚠️ AUDIO.
+
 ### Pipeline hardening (Nov 24 2026)
 
 Register `pipeline-hardening-2026-11-24`; guards `tests/test_pipeline_hardening_2026_11_24.py`.

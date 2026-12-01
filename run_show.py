@@ -2312,13 +2312,40 @@ def run(args: argparse.Namespace) -> None:
         if getattr(config, "story_recurrence", False):
             try:
                 from engine.story_recurrence import (
-                    RecurrenceIndex, annotate_articles)
+                    RecurrenceIndex, ToldLookup, annotate_articles, told_share)
                 _recurrence_index = RecurrenceIndex(
                     content_tracker.data.get("episodes", []),
                     exclude_date=datetime.date.today().isoformat(),
                 )
+                # Dec 1 2026: each note carries the sentence the show aired
+                # (content lake, one query). Off: story_recurrence_told: false.
+                _told = None
+                if getattr(config, "story_recurrence_told", True):
+                    _today = datetime.date.today()
+                    # The whole headline window: the Dec 1 rehearsals cited
+                    # days up to 37 back, and a 21-day lookup left those
+                    # notes with a headline only.
+                    _win_dates = [str(e.get("date", ""))[:10] for e in
+                                  content_tracker.data.get("episodes", []) or []
+                                  if e.get("date")]
+                    _told = ToldLookup.from_lake(
+                        config.slug,
+                        min(_win_dates) if _win_dates else
+                        (_today - datetime.timedelta(days=21)).isoformat(),
+                        (_today - datetime.timedelta(days=1)).isoformat())
+                    _told.fill_missing_dates(ToldLookup.from_digests(
+                            PROJECT_ROOT / config.episode.output_dir,
+                            min(_win_dates) if _win_dates else
+                            (_today - datetime.timedelta(days=21)).isoformat(),
+                            (_today - datetime.timedelta(days=1)).isoformat()))
                 _recurrence_notes = annotate_articles(
-                    articles, _recurrence_index)
+                    articles, _recurrence_index, told=_told)
+                _with_told, _ = told_share(_recurrence_notes)
+                metrics.record("story_recurrence_told", _with_told)
+                for _ri, _rn in sorted(_recurrence_notes.items())[:12]:
+                    logger.info("Recurrence note on %r: %s",
+                                (articles[_ri].get("title") or "")[:80],
+                                _rn.strip()[30:330])
                 if _recurrence_notes:
                     logger.info(
                         "Story recurrence: %d of %d articles matched the "
@@ -7936,6 +7963,14 @@ def _dedupe_digest_sections(x_thread, config, metrics):
     except Exception:  # noqa: BLE001
         prior = 0
     metrics.record("digest_cross_section_dupes_removed", prior + result.count)
+    # Dec 1 2026: features kept beside the lead because they say something
+    # different (engine.digest_overlap.restated_share).
+    try:
+        _angles = int(metrics.to_dict().get("digest_feature_angles_kept", 0) or 0)
+    except Exception:  # noqa: BLE001
+        _angles = 0
+    metrics.record("digest_feature_angles_kept",
+                   _angles + len(getattr(result, "kept_angles", []) or []))
     if result.count:
         # Sep 30 2026: combined generation wrote the script from the
         # UN-deduped digest, so the story the digest just lost its second
