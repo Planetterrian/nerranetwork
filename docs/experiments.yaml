@@ -8865,6 +8865,38 @@ experiments:
       call for the shot briefs, pictures fetched four at a time);
       engine/video.py story_labels. Rehearsal scripts/rehearse_story_body.py.
       Guards tests/test_story_body_2026_12_01.py.
+  - id: fact-card-labels-2026-12-01
+    title: "Fact cards name what their number counts, from the spoken sentence, or do not show"
+    area: youtube
+    shipped: 2026-12-01
+    readout: 2027-01-05
+    status: decide
+    baseline: >
+      Tesla Ep682 showed 7 fact cards, 5 with no label and "25 years" over
+      "Celsius and carries a warranty"; SpaceX Ep179 two unlabelled; FF
+      Ep269 "3%" over "Dust figure". The Sep 30 fact-card readout found no
+      effect.
+    target: >
+      With youtube.fact_card_labels "model" on tesla, spacex and FF, at
+      least 90% of shipped cards carry a label and long-form retention at
+      120 s (age 7) is no lower than the four weeks before.
+    criteria: >
+      HIT when fact_card_labels_model over shipped cards is at least 0.9 on
+      the three shows across two weeks and retention_120s at age 7 is not
+      below the prior four weeks; keep "model". MISS when retention falls
+      more than 2 points: back to "transcript". INCONCLUSIVE under 20
+      long-forms read.
+    readout_plan: >
+      Episode metrics fact_card_labels_model and fact_card_labels_dropped
+      (engine.pipeline.record_youtube_outcomes) for the label share;
+      retention_120s from data/youtube_analytics.json curves at age 7. Ships
+      OFF: Patrick sets youtube.fact_card_labels "model" on the three shows.
+    notes: >
+      engine/fact_labels.py, one grok-4.3 text call per episode (under a
+      cent). Rehearsal scripts/rehearse_fact_labels.py. Guards
+      tests/test_fact_labels_2026_12_01.py. Same PR: the picture/story
+      pairing fix (generate_scene_briefs stories_out), a bug fix with no
+      switch; guards tests/test_scene_context_pairing_2026_12_01.py.
   - id: x-post-read-2026-12-01
     title: "A nightly read of each X post's own numbers (impressions, video views, link clicks), dormant until the paid read is turned on"
     area: growth
