@@ -26,7 +26,6 @@ import subprocess
 import sys
 import tempfile
 import time
-import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -77,6 +76,7 @@ def _fetch(url: str, dest: Path) -> Path:
 def _picture(row: dict, dest_dir: Path) -> Path:
     from engine import gallery_library
 
+    dest_dir.mkdir(parents=True, exist_ok=True)
     got = gallery_library._download_entry({"original_url": row["original_url"]}, dest_dir)
     if got is None:
         raise RuntimeError(f"could not fetch {row['original_url']}")
