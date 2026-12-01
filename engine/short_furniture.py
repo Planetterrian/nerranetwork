@@ -67,6 +67,17 @@ _POSITION_MAP_CUE_RE = re.compile(
     r"\b(?:comes? after|(?:are|is|comes?) up next|up next|(?:are|is) next"
     r"|still ahead|ahead (?:are|is|comes?)|later stops?|later on)\b",
     re.IGNORECASE)
+#: Dec 1 2026: a list that names one of the shows' own SECTIONS is a map in
+#: the opening position, cue word or not ("Kimbal Musk on Tesla and SpaceX
+#: as one company, Tesla's Powercore for data centers, and First
+#: Principles."). Needs two list commas. Measured on the Nov 10 - Dec 1
+#: scripts: 13 more maps found (Tesla, FF, MAB, Planetterrian, SpaceX), and
+#: on the Oct 1-19 opening lines plus every FPD/UC script one hit, itself a
+#: map ("After those design choices, a First Principles Spotlight ...").
+_SECTION_MAP_RE = re.compile(
+    r"\b(?:deep dive|cosmic spotlight|spotlight|first principles|counterpoint"
+    r"|the thread|the calendar|week in review|also today|quick bits?)\b",
+    re.IGNORECASE)
 #: Modern Investing speaks its financial disclaimer between the identity line
 #: and the map; the map is then the line after it.
 _DISCLAIMER_RE = re.compile(
@@ -109,6 +120,8 @@ def is_map_line(line: str, *, opening: bool = False) -> bool:
             opening and re.match(r"^\W*still ahead\b", text, re.IGNORECASE)):
         return False
     if opening and _POSITION_MAP_CUE_RE.search(text):
+        return True
+    if opening and text.count(",") >= 2 and _SECTION_MAP_RE.search(text):
         return True
     return bool(_MAP_CUE_RE.search(text))
 
@@ -279,7 +292,8 @@ def script_for_transcript(transcript_path: Path) -> Optional[Path]:
 # own salt (never the date parity of the motion A/B or the episode parity of
 # the long-form map cut). The long-form, the feed audio and every other Short
 # keep the line. A show that speaks a disclaimer after the identity line
-# (Modern Investing) keeps both: that line is never cut.
+# (Modern Investing) keeps both, and an identity line that discloses the AI
+# host (Mira's shows) is never cut.
 
 #: ``youtube.shorts_skip_identity`` values and the arms recorded on the
 #: hook Short's index row (``identity``).
@@ -287,6 +301,10 @@ IDENTITY_OFF, IDENTITY_AB, IDENTITY_ON = "off", "ab", "on"
 ARM_IDENTITY_CUT, ARM_IDENTITY_KEPT = "identity_cut", "identity_kept"
 #: The identity line plus the map is one cut; never longer than this.
 IDENTITY_CUT_MAX_S = CUT_MAX_S + 6.0
+#: An identity line that also discloses the AI host ("I'm Mira, the Nerra
+#: Network's A I host") is never cut: the disclosure is not furniture.
+_HOST_DISCLOSURE_RE = re.compile(r"\bA\.? ?I\.? host\b|\bI'?m Mira\b|\bMira here\b",
+                                 re.IGNORECASE)
 
 
 def shorts_identity_arm(mode, slug: str, episode_num) -> str:
@@ -323,6 +341,8 @@ def identity_cut(script: str, transcript: dict) -> Optional[Tuple[float, float]]
             return None
         if _DISCLAIMER_RE.search(lines[ident + 1]):
             return None
+        if _HOST_DISCLOSURE_RE.search(lines[ident]):
+            return None   # Mira's AI-host disclosure rides the identity line
         rng = map_line_range(script)
         after = rng[1] if rng is not None else ident + 1
         anchors, unmatched = sb.boundary_anchors(script, [ident], transcript)

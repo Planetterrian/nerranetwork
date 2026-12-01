@@ -52,6 +52,16 @@ class TestCut:
         script = "\n".join([HOOK, IDENT, disc, STORY, MORE])
         assert sf.identity_cut(script, _tx(" ".join([HOOK, IDENT, disc, STORY, MORE]))) is None
 
+    def test_the_ai_host_disclosure_is_never_cut(self):
+        ident = "This is Vancouver Daily, episode seventy. I'm Mira, the Nerra Network's A I host."
+        script = "\n".join([HOOK, ident, MAP, STORY, MORE])
+        assert sf.identity_cut(script, _tx(" ".join([HOOK, ident, MAP, STORY, MORE]))) is None
+
+    def test_a_show_named_ai_is_not_a_disclosure(self):
+        ident = "This is AI Chips & Data Centres, episode 71."
+        script = "\n".join([HOOK, ident, MAP, STORY, MORE])
+        assert sf.identity_cut(script, _tx(" ".join([HOOK, ident, MAP, STORY, MORE]))) is not None
+
     def test_no_hook_before_it_is_never_cut(self):
         script = "\n".join([IDENT, STORY, MORE, HOOK])
         assert sf.identity_cut(script, _tx(" ".join([IDENT, STORY, MORE, HOOK]))) is None
@@ -107,3 +117,16 @@ class TestReadout:
 
     def test_on_the_growth_file(self):
         assert "shorts_identity_ab" in g.build(ROOT)
+
+
+class TestSectionListIsAMap:
+    def test_a_list_naming_a_section_is_the_map(self):
+        line = ("Kimbal Musk on Tesla and Space X as one company, Tesla's Powercore "
+                "for data centers, and First Principles.")
+        assert sf.is_map_line(line, opening=True)
+        assert not sf.is_map_line(line)
+
+    def test_one_comma_or_no_section_is_not(self):
+        assert not sf.is_map_line("A Deep Dive on stroke order, and Quick Bits.", opening=True)
+        assert not sf.is_map_line(
+            "Tesla delivered more cars, cut prices in China, and raised output.", opening=True)
