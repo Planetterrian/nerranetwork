@@ -914,6 +914,7 @@
 {#- Oct 28 2026 (later): the page's own player became the site's one
     player (assets/js/nn-player.js, loaded by base.html.j2), so a story
     started here keeps its place on every other page. -#}
+<script src="{{ path_prefix }}assets/js/checkout-touch.js"></script>
 <script>
 var NN = (function () {
   var API = 'https://api.nerranetwork.com';
@@ -1927,9 +1928,13 @@ var NN = (function () {
   // Every checkout link carries an opaque one-hour reference so the Worker
   // attaches the purchase to THIS account, even when the wallet reports a
   // different email (Apple Pay / Link do). No email in the URL.
+  //
+  // Dec 1 2026: the request also carries what brought the visitor
+  // (assets/js/checkout-touch.js), so the membership is credited to it.
   function attachCheckoutRefs() {
     var links = document.querySelectorAll('a[data-checkout]');
     if (!links.length) { return; }
+    if (typeof window.nnCheckoutRefs === 'function') { window.nnCheckoutRefs(links, true); return; }
     fetch(API + '/api/account/checkout-ref', { method: 'POST', credentials: 'include' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {

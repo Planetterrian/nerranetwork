@@ -12,6 +12,7 @@ A Canadian investor holding XLY or individual retail names would have placed a s
 ---
 ### Practice Investment of the Day
 **Disclaimer:** This is a SIMULATED trade for educational purposes only. No real money is involved. This is NOT financial advice.
+**Today's Pick:** None. No simulated trade was opened for this episode (see the correction for this episode).
 ---
 ### Yesterday's Trade Review
 No newly closed trade since the last review. The most recent Practice Investment has already been reviewed; current holdings remain open and pending their scheduled evaluation, so there is no new realized result to report today.

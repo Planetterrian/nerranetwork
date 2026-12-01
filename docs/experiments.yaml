@@ -8491,6 +8491,71 @@ experiments:
       shows/_defaults.yaml youtube.thumbnail_design: ab. The v2 arm costs one
       grok-imagine-image-quality picture ($0.05). Guards
       tests/test_video_build_2026_11_29.py.
+  - id: long-form-motion-open-2026-12-01
+    title: "The EN long-form opens on its own first scene in motion (image to video), held for the map-cut readout"
+    area: youtube
+    shipped: 2026-12-01
+    readout: 2026-12-29
+    status: decide
+    baseline: >
+      Median of 141 EN long-form retention curves Sep 16 - Nov 21: 0.85 of
+      viewers at 10 s, 0.47 at 30 s (docs/reviews/youtube_growth_review_2026_11_24.md).
+      Every long-form opens on a Ken Burns still. The hook Short's opening
+      clip read HIT at 2.1x day-3 views (hook-short-motion-ab-2026-10-18).
+    target: >
+      Long-forms whose first 6 s animate their first scene hold at least 3
+      points more of their audience at 10 s than those that open on the
+      still, with retention at 30 s and average view duration at age 7 no
+      lower.
+    criteria: >
+      HIT when api/youtube_growth.json long_form_motion_ab.verdict is
+      motion_ahead (20 or more curves an arm) and the motion arm's
+      retention_30s and median_avd_s are not below the control's, in both
+      by_map_arm cells; then set youtube.long_form_motion_open to "on". MISS
+      when still_ahead: "off". No difference: "off" (the clip costs about
+      $0.19 an episode). INCONCLUSIVE under 20 curves an arm.
+    readout_plan: >
+      api/youtube_growth.json long_form_motion_ab (scripts/build_youtube_growth.py,
+      arms from the index's motion field). Ships OFF: Patrick turns on "ab"
+      in shows/_defaults.yaml only after the map-cut verdict
+      (long-form-skip-map-2026-11-24, readout Dec 15), per the Nov 24
+      decision. A clip that fails is long_motion_stills, read by neither arm.
+    notes: >
+      engine/long_form_motion.py; engine/video.py opening_clip (an overlay on
+      the background for the clip's seconds, so the single-pass render, the
+      schedule and every card are unchanged). Rehearsal
+      scripts/rehearse_long_form_motion.py. Guards
+      tests/test_long_form_motion_2026_12_01.py.
+  - id: x-post-read-2026-12-01
+    title: "A nightly read of each X post's own numbers (impressions, video views, link clicks), dormant until the paid read is turned on"
+    area: growth
+    shipped: 2026-12-01
+    readout: 2026-12-29
+    status: decide
+    baseline: >
+      Nothing the network posts to X is measured. About 22 posts and replies
+      a day on @nerranetwork and @teslashortstime (x_post_queue and
+      x_post_replies, Nov 18 - Dec 1). The clip without YouTube asks
+      (x-clip-without-youtube-asks-2026-11-08) could never be read.
+    target: >
+      Once on, api/x_posts.json carries a read at 7 days for at least 90% of
+      the posts that went out 7-9 days earlier, with no X lock in the weeks
+      it runs.
+    criteria: >
+      HIT when api/x_posts.json last_run.errors is null on 12 of 14 nights
+      and summary.groups account:NERRANETWORK_X_ prints median_impressions
+      (5 or more posts at age 7); MISS when the read errors most nights or an
+      account is locked in a week the read ran (turn it off). INCONCLUSIVE
+      while X_METRICS_READ is not 1.
+    readout_plan: >
+      api/x_posts.json (scripts/fetch_x_metrics.py, nightly-maintenance step
+      gated on the repo variable X_METRICS_READ). Each post is read at 1, 7
+      and 28 days only, ids batched 100 to a request, at most 150 post reads
+      a night (about 70 a night at the current rate). Turning it on is
+      Patrick's call because the X API read is paid.
+    notes: >
+      scripts/fetch_x_metrics.py; guards tests/test_x_metrics_read_2026_12_01.py.
+      Proposal 5 of docs/reviews/video_review_2026_11_29.md.
   - id: dub-hook-motion-2026-11-29
     title: "The RU and FR hook Shorts open on the EN hook Short's motion clip, at no model cost"
     area: youtube
@@ -8644,6 +8709,38 @@ experiments:
       engine/digest_lint.py hook_price_move / hook_price_move_measure;
       run_show drops a title candidate stating a contradicted move. Guards
       tests/test_open_names_its_story_2026_11_29.py.
+  - id: membership-funnel-2026-12-01
+    title: "Email reader to paying member: credit each membership to its link, a clearer offer, a four-email welcome series"
+    area: funnel
+    shipped: 2026-12-01
+    readout: 2027-01-15
+    status: decide
+    baseline: >
+      2 paying Personal members ($13.98 MRR), 5 email subscribers, join.html
+      2 GA4 sessions in 28 days, begin_checkout 0, play_personal_sample 0,
+      and no record of what brought either member.
+    criteria: >
+      Hit = by 2027-01-15 the pay stage of api/funnel.json credits at least
+      80% of memberships started after the Worker deploy to a first-touch
+      source or campaign (not "(none)"), AND at least one membership has a
+      last touch from the Nerra Daily email or a welcome_d* variant.
+      Miss = memberships keep arriving as "(none)": read the checkout-ref
+      logs before changing anything else. Membership COUNT is not judged
+      here; at this traffic it measures the audience, not the offer.
+    readout_plan: >
+      python scripts/build_member_metrics.py && python scripts/build_funnel.py,
+      then read funnel.json stages.pay (by_first_touch_show,
+      by_last_touch_variant, by_checkout_page) beside GA4 begin_checkout.
+    notes: >
+      Worker sanitizeCheckoutTouch + countAcquisition (needs wrangler deploy
+      of workers/gallery); assets/js/checkout-touch.js on join and account;
+      the join page now gives every non-member a checkout ref (free and
+      just-joined sessions were skipped); the email card names $4.99 and the
+      sample; engine/nerra_welcome_sequence.py days 2/4/7/12, sent only by a
+      Buttondown automation the operator sets up (docs/nerra_welcome_series.md).
+      Guards tests/test_membership_funnel_2026_12_01.py,
+      workers/gallery/test/checkout_attribution.test.ts.
+
   - id: natural-length-2026-11-29
     title: "SpaceX, Tesla, FPD and UC run at the length the day supports; Also Today stops at five"
     area: shows
@@ -8811,68 +8908,42 @@ experiments:
       metadata on a new subscriber; fetch_buttondown_stats
       first_touch_counts). Not backfilled: published notes and videos keep
       their text. Guards tests/test_nerra_daily_ask_2026_12_01.py.
-  - id: long-form-motion-open-2026-12-01
-    title: "The EN long-form opens on its own first scene in motion (image to video), held for the map-cut readout"
-    area: youtube
+  - id: logans-room-2026-12-01
+    title: "The room keeps the server's reply when it has nothing to add, cuts a cancelled reply from her context, and her wait line in the closing round is not a hold"
+    area: voices
     shipped: 2026-12-01
-    readout: 2026-12-29
-    status: decide
+    readout: 2026-12-12
+    status: proposed
     baseline: >
-      Median of 141 EN long-form retention curves Sep 16 - Nov 21: 0.85 of
-      viewers at 10 s, 0.47 at 30 s (docs/reviews/youtube_growth_review_2026_11_24.md).
-      Every long-form opens on a Ken Burns still. The hook Short's opening
-      clip read HIT at 2.1x day-3 views (hook-short-motion-ab-2026-10-18).
+      Logan Yonavjak's room (Nov 30, run 20be5488, graded 4): server_turns 27,
+      all 27 cancelled and re-asked; restart_rate 0.143 (Tahir, Nov 23: 0.2;
+      every room Oct 20-Nov 20 at 0-0.07); turn_gap_ms_median 3720; closing
+      round 8 of 8 never asked (her own "I'll be here when you're ready" read
+      as a hold, round_rehanded 6); the guest said she "would repeat itself a
+      few times".
     target: >
-      Long-forms whose first 6 s animate their first scene hold at least 3
-      points more of their audience at 10 s than those that open on the
-      still, with retention at 30 s and average view duration at age 7 no
-      lower.
+      On the first two real rooms after the scenario deploys (candidate
+      rehearsal PASS plus one operator listen first): restart_rate at or under
+      0.05 in each, closing round complete, no hold entered in the closing
+      round, turn_gap_ms_median not above 4000, and no agent drop traced to
+      a truncate.
     criteria: >
-      HIT when api/youtube_growth.json long_form_motion_ab.verdict is
-      motion_ahead (20 or more curves an arm) and the motion arm's
-      retention_30s and median_avd_s are not below the control's, in both
-      by_map_arm cells; then set youtube.long_form_motion_open to "on". MISS
-      when still_ahead: "off". No difference: "off" (the clip costs about
-      $0.19 an episode). INCONCLUSIVE under 20 curves an arm.
+      HIT when both rooms have restart_rate at or under 0.05 and a complete
+      closing round; MISS when either room has restart_rate at or above 0.1;
+      else INCONCLUSIVE (say which part).
     readout_plan: >
-      api/youtube_growth.json long_form_motion_ab (scripts/build_youtube_growth.py,
-      arms from the index's motion field). Ships OFF: Patrick turns on "ab"
-      in shows/_defaults.yaml only after the map-cut verdict
-      (long-form-skip-map-2026-11-24, readout Dec 15), per the Nov 24
-      decision. A clip that fails is long_motion_stills, read by neither arm.
+      episode_metrics.notes.audio (restart_rate, restart_turns,
+      turn_gap_ms_median); grok_session_log end-of-room record
+      (server_turns_adopted, cancelled_items_cut, closing_round_complete);
+      scenario_trace 'server turn kept' / 'cut a cancelled reply' / 'hold'
+      lines; episode_grades; the rehearsal report's 'Read beside the verdict'
+      table for each case before deploy.
     notes: >
-      engine/long_form_motion.py; engine/video.py opening_clip (an overlay on
-      the background for the clip's seconds, so the single-pass render, the
-      schedule and every card are unchanged). Rehearsal
-      scripts/rehearse_long_form_motion.py. Guards
-      tests/test_long_form_motion_2026_12_01.py.
-  - id: x-post-read-2026-12-01
-    title: "A nightly read of each X post's own numbers (impressions, video views, link clicks), dormant until the paid read is turned on"
-    area: growth
-    shipped: 2026-12-01
-    readout: 2026-12-29
-    status: decide
-    baseline: >
-      Nothing the network posts to X is measured. About 22 posts and replies
-      a day on @nerranetwork and @teslashortstime (x_post_queue and
-      x_post_replies, Nov 18 - Dec 1). The clip without YouTube asks
-      (x-clip-without-youtube-asks-2026-11-08) could never be read.
-    target: >
-      Once on, api/x_posts.json carries a read at 7 days for at least 90% of
-      the posts that went out 7-9 days earlier, with no X lock in the weeks
-      it runs.
-    criteria: >
-      HIT when api/x_posts.json last_run.errors is null on 12 of 14 nights
-      and summary.groups account:NERRANETWORK_X_ prints median_impressions
-      (5 or more posts at age 7); MISS when the read errors most nights or an
-      account is locked in a week the read ran (turn it off). INCONCLUSIVE
-      while X_METRICS_READ is not 1.
-    readout_plan: >
-      api/x_posts.json (scripts/fetch_x_metrics.py, nightly-maintenance step
-      gated on the repo variable X_METRICS_READ). Each post is read at 1, 7
-      and 28 days only, ids batched 100 to a request, at most 150 post reads
-      a night (about 70 a night at the current rate). Turning it on is
-      Patrick's call because the X API read is paid.
-    notes: >
-      scripts/fetch_x_metrics.py; guards tests/test_x_metrics_read_2026_12_01.py.
-      Proposal 5 of docs/reviews/video_review_2026_11_29.md.
+      Room: adoptServerTurn (off per room with grok_session_log
+      adopt_server_turns false), cutCancelledItem
+      (conversation.item.truncate; off with cut_cancelled_items false),
+      rerouteMediaClearOwed, the closing-round hold exception in remember().
+      Instrument: audio_metrics.is_restart / restart_rate. Harness:
+      rehearsal --case leaves_early|passes|short_answers. Review
+      docs/reviews/logan_yonavjak_2026_12_01.md; guards
+      tests/test_logans_room_2026_12_01.py.

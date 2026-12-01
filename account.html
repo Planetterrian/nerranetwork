@@ -2641,7 +2641,8 @@ body.lt-player-open { overflow: hidden; }
     <span>Unsaved changes<span class="me-long">. Saved, they reach tomorrow morning's edition</span>.</span>
     <button type="button" class="lt-btn me-btn-grad" onclick="NN.save()">Save</button>
     <button type="button" class="lt-btn" onclick="NN.load()">Discard</button>
-</div><script>
+</div><script src="assets/js/checkout-touch.js"></script>
+<script>
 var NN = (function () {
   var API = 'https://api.nerranetwork.com';
   var FRONT_URL = 'api/personal_front.json';
@@ -3654,9 +3655,13 @@ var NN = (function () {
   // Every checkout link carries an opaque one-hour reference so the Worker
   // attaches the purchase to THIS account, even when the wallet reports a
   // different email (Apple Pay / Link do). No email in the URL.
+  //
+  // Dec 1 2026: the request also carries what brought the visitor
+  // (assets/js/checkout-touch.js), so the membership is credited to it.
   function attachCheckoutRefs() {
     var links = document.querySelectorAll('a[data-checkout]');
     if (!links.length) { return; }
+    if (typeof window.nnCheckoutRefs === 'function') { window.nnCheckoutRefs(links, true); return; }
     fetch(API + '/api/account/checkout-ref', { method: 'POST', credentials: 'include' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {

@@ -61,6 +61,11 @@ on:
         description: 'The fixture asks to finish at minute six, before the closing round (both arms)'
         type: boolean
         default: false
+      case:
+        description: 'A hard case the fixture plays in both arms (Dec 1 2026): leaves_early (drops at minute 6), passes (declines two questions), short_answers'
+        type: choice
+        options: [none, leaves_early, passes, short_answers]
+        default: none
       invite_email:
         description: 'Email this address a test room for a PERSON instead of running a fixture (the draft room when candidate_scenario is on). The job waits up to 90 min for them to join, then measures the room.'
         type: string
@@ -187,10 +192,12 @@ jobs:
           args=(--arm current --fixture "$FIXTURE" --minutes "$MINUTES" --repeat "$REPEAT" --out-dir "$OUT_DIR")
           [ "$WITH_HOLD" = "true" ] && args+=(--with-hold)
           [ "$EARLY_WRAP" = "true" ] && args+=(--early-wrap)
+          [ -n "$CASE" ] && [ "$CASE" != "none" ] && args+=(--case "$CASE")
           python pipelines/voices/rehearsal.py run "${args[@]}"
         env:
           WITH_HOLD: ${{ inputs.with_hold }}
           EARLY_WRAP: ${{ inputs.early_wrap }}
+          CASE: ${{ inputs.case }}
       - name: Rehearse the proposed configuration
         if: ${{ env.ARMS != 'current' && inputs.remeasure == '' && inputs.invite_email == '' }}
         run: |
@@ -201,8 +208,10 @@ jobs:
           [ "$CANDIDATE" = "true" ] && args+=(--scenario candidate)
           [ "$WITH_HOLD" = "true" ] && args+=(--with-hold)
           [ "$EARLY_WRAP" = "true" ] && args+=(--early-wrap)
+          [ -n "$CASE" ] && [ "$CASE" != "none" ] && args+=(--case "$CASE")
           python pipelines/voices/rehearsal.py run "${args[@]}"
         env:
+          CASE: ${{ inputs.case }}
           CANDIDATE: ${{ inputs.candidate_scenario }}
           WITH_HOLD: ${{ inputs.with_hold }}
           EARLY_WRAP: ${{ inputs.early_wrap }}

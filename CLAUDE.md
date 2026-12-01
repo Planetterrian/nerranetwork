@@ -1361,6 +1361,9 @@ decision); everything else has a live status card.
     maintenance, the topic-queue restock and the multilingual sweep; regenerable
     commits stay fail-visible. [history](docs/claude_md_history/active_issue_23_push_transients.md)
 
+    **Dec 1 2026:** the dub sweep pushes via `push_show_artifacts.sh`, imports
+    parked dub records first (`tests/test_multilingual_push_2026_12_01.py`).
+
 24. **Schedule punctuality: exact-time dispatcher + duplicate guard (June
     2026)** — GitHub delivers cron `schedule` events 1-6 h late (Tesla's
     11:00 slot observed starting 13:54). Fix: run-show crons moved to
