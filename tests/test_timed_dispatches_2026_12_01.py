@@ -1,8 +1,8 @@
-"""Dec 1 2026: two time-sensitive jobs leave GitHub's late cron.
+"""Dec 1 2026: three time-sensitive jobs leave GitHub's late cron.
 
 Over Nov 17 - Dec 1 every daily cron on this repo arrived a median six to
-nine hours late and Nov 30's never came. The Nerra Daily email fallback and
-the interview prep briefs now go out on the scheduler Worker's exact clock
+nine hours late and Nov 30's never came. The Nerra Daily email fallback,
+the interview prep briefs and the producer digest now go out on the scheduler Worker's exact clock
 (``TIMED_DISPATCHES``); their GitHub crons stay as an idempotent fallback.
 """
 
@@ -57,9 +57,21 @@ def test_the_send_fallback_cannot_send_twice():
     assert "digests/nerra_daily/email/{date}.json" in text
 
 
-def test_the_producer_digest_is_not_dispatched():
-    # Its operator email has no once-a-day guard: on time + late cron = two.
-    assert all(e["workflow"] != "nerra_producer_daily.yml" for e in _entries())
+def test_the_producer_digest_is_dispatched_once_a_day():
+    entries = {e["label"]: e for e in _entries()}
+    assert entries["producer-daily"]["workflow"] == "nerra_producer_daily.yml"
+    assert entries["producer-daily"]["time"] == (18, 0)
+    assert entries["producer-daily"]["tz"] == "America/Vancouver"
+    # The late cron must skip itself after an on-time run, or the operator
+    # gets the digest twice.
+    data = yaml.safe_load((ROOT / ".github/workflows/nerra_producer_daily.yml").read_text())
+    steps = data["jobs"]["daily"]["steps"]
+    gate = steps[0]
+    assert gate.get("id") == "once" and gate["if"] == "github.event_name == 'schedule'"
+    assert "status=success" in gate["run"] and "20 hours ago" in gate["run"]
+    assert data["permissions"].get("actions") == "read"
+    for step in steps[1:]:
+        assert "steps.once.outputs.skip != 'true'" in str(step.get("if", "")), step
 
 
 def test_the_handler_runs_them_and_the_status_reports_them():

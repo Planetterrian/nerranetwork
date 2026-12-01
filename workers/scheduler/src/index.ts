@@ -73,7 +73,7 @@ const AUDIT_DISPATCH = {
   workflow: "daily-audit.yml",
 };
 
-// Two time-sensitive jobs that were still left to GitHub's own cron (Dec 1
+// Three time-sensitive jobs that were still left to GitHub's own cron (Dec 1
 // 2026). Over Nov 17 - Dec 1 every daily cron on this repo arrived a median
 // six to nine hours late, and Nov 30's never came: the Nerra Daily email
 // FALLBACK (12:25/13:25 UTC) arrived between 19:27 and 03:58 UTC, after the
@@ -84,8 +84,9 @@ const AUDIT_DISPATCH = {
 // idempotent (the email's per-date marker under the shared nerra-daily
 // concurrency group; a brief marks its interview `briefed`), so GitHub's late
 // cron stays as a harmless fallback. Deliberately OBJECTS, not SLOTS rows.
-// Nerra Producer daily is NOT here: its operator digest has no once-a-day
-// guard, so an on-time dispatch plus the late cron would send it twice.
+// Nerra Producer daily (the operator's 6 PM Vancouver digest, which arrived
+// around midnight) is here too: its late cron skips itself when a run
+// succeeded in the last 20 hours, so the digest is sent once.
 interface TimedDispatch {
   label: string; tz: string; time: [number, number]; workflow: string;
   inputs: Record<string, string>;
@@ -95,6 +96,8 @@ const TIMED_DISPATCHES = <TimedDispatch[]>[
     workflow: "nerra-daily-email.yml", inputs: { mode: "send" } },
   { label: "prep-briefs", tz: "America/Vancouver", time: [9, 0],
     workflow: "nerra_voices_prep_briefs.yml", inputs: {} },
+  { label: "producer-daily", tz: "America/Vancouver", time: [18, 0],
+    workflow: "nerra_producer_daily.yml", inputs: {} },
 ];
 
 function xQueueDue(eh: number, em: number): boolean {
