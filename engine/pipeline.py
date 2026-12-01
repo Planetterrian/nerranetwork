@@ -250,6 +250,9 @@ def record_youtube_outcomes(
                            float(youtube_urls.get("long_form_render_budget_s") or 0.0))
         if youtube_urls.get("fact_cards_rendered") is not None:
             metrics.record("fact_cards_rendered", int(youtube_urls["fact_cards_rendered"]))
+        for _k in ("fact_card_labels_model", "fact_card_labels_dropped"):
+            if youtube_urls.get(_k) is not None:
+                metrics.record(_k, int(youtube_urls[_k]))
         # Sep 22 2026 — Shorts fact cards + punch frame (a result key is
         # not a metric until it is here).
         if youtube_urls.get("shorts_fact_cards_rendered") is not None:

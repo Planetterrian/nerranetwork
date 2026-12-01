@@ -1,0 +1,47 @@
+name: Rehearse fact labels
+
+# Dec 1 2026 (engine/fact_labels.py): today's fact-card labels vs the checked
+# model labels on committed episodes. One Grok text call an episode; commits
+# only the report to rehearsal/fact-labels-2026-12-01, never merged. Publishes
+# nothing. Branch only; delete before merge.
+
+on:
+  push:
+    paths:
+      - 'rehearsals/fact_labels_2026_12_01/request.txt'
+
+permissions:
+  contents: write
+
+jobs:
+  rehearse:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+      - uses: ./.github/actions/setup-python
+        timeout-minutes: 30
+        with:
+          python-version: '3.14'
+          requirements-file: 'requirements.txt'
+          skip-checkout: 'true'
+      - name: Rehearse
+        env:
+          GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
+        run: python scripts/rehearse_fact_labels.py $(cat rehearsals/fact_labels_2026_12_01/request.txt) --out out
+      - name: Commit to the rehearsal branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init -q r && cd r
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -q -b rehearsal/fact-labels-2026-12-01
+          mkdir -p "run_${{ github.run_id }}" && cp -r ../out/. "run_${{ github.run_id }}/"
+          git add -A && git commit -q -m "Fact labels rehearsal ${{ github.run_id }}"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          git push -q -f origin HEAD:rehearsal/fact-labels-2026-12-01

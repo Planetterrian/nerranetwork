@@ -9759,6 +9759,14 @@ def _publish_youtube(
                     transcript_path,
                     chapters_path if chapters_path.exists() else None,
                 )
+                from engine import fact_labels
+                if _fact_cards and fact_labels.mode(config) == "model":
+                    from engine.visual_reuse import load_transcript_words
+                    _fact_cards, _fl_stats = fact_labels.label_cards(
+                        _fact_cards, load_transcript_words(transcript_path),
+                        show_name=config.name, tracker=tracker)
+                    result["fact_card_labels_model"] = _fl_stats["model_labels"]
+                    result["fact_card_labels_dropped"] = _fl_stats["dropped"]
             except Exception as exc:  # noqa: BLE001 — never block a render
                 logger.warning("Fact cards skipped: %s", exc)
                 _fact_cards = None

@@ -1270,6 +1270,10 @@ class YouTubeConfig:
     # cards driven by the Whisper word transcript. Render-only, best-effort;
     # experiment long-form-fact-cards (tesla/spacex/FF on, the rest control).
     fact_cards_enabled: bool = False
+    # Dec 1 2026 (engine/fact_labels.py): "model" names each card's figure
+    # from its spoken sentence (one Grok text call, checked against the
+    # sentence); "transcript" keeps the words-after-the-figure label.
+    fact_card_labels: str = "transcript"
     # Sep 22 2026 — the same cards on the Shorts (clip-relative, ≤2 per
     # Short, never under the hook band or the end card). EN path only;
     # the RU/FR dubs stay the control arm. Experiment shorts-fact-cards.
