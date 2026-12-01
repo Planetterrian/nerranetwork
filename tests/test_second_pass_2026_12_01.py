@@ -118,3 +118,17 @@ def test_fewer_deeper_stories_on_planetterrian_and_ff():
         d = _read(name)
         assert "At most 7 items" in d and "at most nine" in d
     assert "FEWER STORIES, EACH EXPLAINED" in _read("planetterrian_digest.txt")
+
+
+class TestNarrativeRetryFillsFromTheBrief:
+    """9a: the narrative expansion retry adds what the brief carries, with a ceiling."""
+
+    def test_no_sentence_multiplying_and_a_ceiling(self):
+        from engine.generator import (
+            NARRATIVE_RETRY_CEILING_WORDS, _build_expansion_retry_prompt,
+        )
+        p = _build_expansion_retry_prompt(896, 1200, "BRIEF", "SCRIPT", narrative=True)
+        assert "two or three full" not in p and "several minutes" not in p
+        assert f"{NARRATIVE_RETRY_CEILING_WORDS:,} words" in p
+        assert "SAY EACH FACT ONCE" in p
+        assert "skipped or compressed" in p

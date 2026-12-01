@@ -1579,6 +1579,10 @@ def _podcast_expansion_retry_threshold(
     return max(600, int(soft_floor * 1.1))
 
 
+#: The narrative retry's upper bound, the narrative prompts' own ceiling.
+NARRATIVE_RETRY_CEILING_WORDS = 1900
+
+
 def _build_expansion_retry_prompt(
     word_count: int,
     min_words: int,
@@ -1632,15 +1636,25 @@ def _build_expansion_retry_prompt(
     if narrative:
         return (
             f"The script you just wrote is only {word_count} words — too short for "
-            f"a long-form episode. Rewrite it to at least {min_words} words by "
-            f"DEEPENING the reasoning already in the brief below — this episode "
-            f"covers ONE subject, so go deeper, do NOT invent a second topic:\n"
-            f"- For each step in the brief, walk the reasoning out loud: spell the "
-            f"arithmetic out number by number, name the specific parts, materials, "
-            f"and processes, and address the obvious 'but what about...' objection\n"
-            f"- Turn each compressed sentence of the brief into two or three full "
-            f"spoken sentences; every worked example should become several minutes "
-            f"of audio\n"
+            f"a long-form episode. Rewrite it to between {min_words} and "
+            f"{NARRATIVE_RETRY_CEILING_WORDS:,} words by DEEPENING the episode from the "
+            f"brief below — this episode covers ONE subject, so go deeper, do NOT "
+            f"invent a second topic:\n"
+            # Dec 1 2026 (Patrick's pick 9a): this branch used to ask for "two or
+            # three full spoken sentences" per brief sentence, and every First
+            # Principles retry doubled its draft (896 -> 1,971; main rehearsal
+            # 2,438) with the same figure said five times. Length now comes only
+            # from what the brief carries that the draft left out.
+            f"- Find what the brief carries that your script skipped or compressed: "
+            f"each figure, named person, place, date, quoted source and step of the "
+            f"arithmetic. Add those, in the order the story needs them\n"
+            f"- Walk the arithmetic out loud number by number where the brief gives "
+            f"the numbers, and answer the obvious 'but what about...' objection the "
+            f"brief answers\n"
+            f"- SAY EACH FACT ONCE. A sentence that says an earlier point again in "
+            f"new words, or only sums up the paragraph before it, is not depth: "
+            f"leave it out. When the brief has run out, stop — a shorter script "
+            f"beats a padded one\n"
             f"- Preserve the brief's hedging — keep every approximate figure "
             f"approximate, using the brief's own hedge words (never introduce "
             f"a stock hedge phrase of your own; vary hedges naturally)\n"
