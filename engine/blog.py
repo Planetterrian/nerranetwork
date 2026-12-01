@@ -15,6 +15,7 @@ Public API:
 
 from __future__ import annotations
 
+import html as html_lib
 import json
 import logging
 import re
@@ -799,6 +800,110 @@ def key_facts(claims: list[dict], limit: int = KEY_FACTS_MAX) -> list[dict]:
             seen_text.add(c["claim"].lower())
     order = {id(c): i for i, c in enumerate(claims)}
     return sorted(picked, key=lambda c: order.get(id(c), 0))
+
+
+# The stories at the top of an episode post (Dec 1 2026). A phone reader
+# landed on the hook, the player and then the whole digest: Top World's
+# ten stories run twelve screens, and the only list of them ("In this
+# episode", the chapters) sat under the sources and the claims panel. The
+# digest already marks each story with a bold headline, so the list is
+# read from the rendered body (no model, no new data) and each headline
+# gets an anchor the list links to. A bold LABEL ("Market Pulse:",
+# "Action:") is not a story; neither is a named product in a tools
+# section. Fewer than three stories and the box is not shown.
+STORY_INDEX_MIN = 3
+STORY_INDEX_MAX = 15
+STORY_INDEX_OPEN = 5
+_STORY_TITLE_MAX_CHARS = 200
+_STORY_LOOKAHEAD_CHARS = 2500
+_STORY_SCAN_RE = re.compile(
+    r"<h([234])[^>]*>(?P<heading>.*?)</h\1>"
+    r"|<(?P<tag>li|p)><strong>(?P<bold>.*?)</strong>(?P<closed></p>)?",
+    re.S,
+)
+_STORY_SECTION_SKIP_RE = re.compile(
+    r"\b(?:tools?|techniques?|resources?|disclaimer|sources?)\b", re.I)
+
+
+def _story_title(bold_html: str, following: str = "") -> str:
+    """The headline a reader sees in the list: the bold text, minus the
+    outlet the digest appended to it ("Headline — Outlet", "Headline:
+    Outlet"), which the story itself still names.
+
+    A colon tail with no outlet fingerprint ("…: PBS") is cut only when
+    the story's own text (*following*) names it too, or its first word is
+    in the host of a link the story carries ("Global BC" and
+    globalnews.ca), so a subtitle ("Starship Block 3: A New Era") stays
+    whole.
+    """
+    text = html_lib.unescape(re.sub(r"<[^>]+>", "", bold_html)).strip()
+    outlet = _publisher_from_headline(f"**{text}**")
+    if not outlet and ": " in text:
+        tail = _clean_publisher(text.rsplit(": ", 1)[1])
+        plain = html_lib.unescape(re.sub(r"<[^>]+>", " ", following))
+        first = re.sub(r"[^a-z0-9]", "", tail.split()[0].lower()) if tail else ""
+        hosts = [urlparse(u).netloc.lower() for u in
+                 re.findall(r'href="(https?://[^"]+)"', following)]
+        if tail and len(tail.split()) <= 4 and (
+                re.search(r"(?<!\w)" + re.escape(tail) + r"(?!\w)", plain)
+                or (len(first) >= 3 and any(first in h for h in hosts))):
+            outlet = tail
+    if outlet and text.endswith(outlet):
+        head = text[: -len(outlet)].rstrip()
+        head = re.sub(r"\s*[—–:-]\s*$", "", head).strip()
+        if len(head) >= 15:
+            text = head
+    return text
+
+
+def story_index(body_html: str) -> tuple[str, list[dict]]:
+    """``(body_html with an id on each story, [{"id", "title"}])``.
+
+    A story is a list item that opens on a bold headline, or a paragraph
+    that is nothing but one, outside a tools/resources section. The ids
+    are ``story-<slug>``, stable across rebuilds so a shared link keeps
+    working. An empty list when the body has fewer than
+    ``STORY_INDEX_MIN`` stories; the body then comes back unchanged.
+    """
+    if not body_html:
+        return body_html, []
+    stories: list[dict] = []
+    inserts: list[tuple[int, str]] = []
+    used: set = set()
+    skip_section = False
+    matches = list(_STORY_SCAN_RE.finditer(body_html))
+    for idx, m in enumerate(matches):
+        if m.group("heading") is not None:
+            if m.group(1) == "2":
+                skip_section = bool(_STORY_SECTION_SKIP_RE.search(
+                    re.sub(r"<[^>]+>", "", m.group("heading"))))
+            continue
+        if skip_section or len(stories) >= STORY_INDEX_MAX:
+            continue
+        if m.group("tag") == "p" and not m.group("closed"):
+            continue
+        raw = html_lib.unescape(re.sub(r"<[^>]+>", "", m.group("bold"))).strip()
+        if not raw or raw.endswith(":") or len(raw) > _STORY_TITLE_MAX_CHARS:
+            continue
+        # The story's own text: up to the next headline, never into it.
+        end = matches[idx + 1].start() if idx + 1 < len(matches) else len(body_html)
+        title = _story_title(
+            m.group("bold"),
+            body_html[m.end():min(end, m.end() + _STORY_LOOKAHEAD_CHARS)])
+        base = "story-" + (_slugify(title)[:60].strip("-") or str(len(stories) + 1))
+        sid, n = base, 2
+        while sid in used:
+            sid, n = f"{base}-{n}", n + 1
+        used.add(sid)
+        stories.append({"id": sid, "title": title})
+        # ``<li>`` / ``<p>`` is 4 / 3 characters; the id goes before ">".
+        inserts.append((m.start() + len(m.group("tag")) + 1, f' id="{sid}"'))
+    if len(stories) < STORY_INDEX_MIN:
+        return body_html, []
+    out = body_html
+    for pos, attr in reversed(inserts):
+        out = out[:pos] + attr + out[pos:]
+    return out, stories
 
 
 def report_error_mailto(show_name: str, episode_num: int, page_url: str) -> str:
@@ -2034,6 +2139,9 @@ def generate_blog_post_html(
         cleaned = drop_leading_repeats(
             cleaned, show_config["name"], metadata.get("hook", ""))
     body_html, toc = convert_md_to_blog_html(cleaned)
+    stories: list[dict] = []
+    if not is_interview_show(show_slug):
+        body_html, stories = story_index(body_html)
     blog_url = f"https://nerranetwork.com/blog/{show_slug}/ep{ep_num:03d}.html"
 
     # Per-episode title (SEO): digests lead with a "# <Show Name>" heading, so
@@ -2339,6 +2447,8 @@ def generate_blog_post_html(
         # exists at all; ``total`` 0 renders the honest one-liner.
         "verified_claims": verified_claims,
         "key_facts": key_facts(verified_claims),
+        "story_index": stories,
+        "story_index_open": STORY_INDEX_OPEN,
         "claims_summary": claims_summary,
         "claims_page_url": claims_page_url,
         "episode_provenance": episode_provenance,
