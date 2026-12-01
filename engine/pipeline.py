@@ -707,9 +707,10 @@ def build_podcast_template_vars(
     # so a show that has not opted in renders the shared snippets
     # byte-identically. Best-effort — the module never raises.
     if getattr(config, "frame_memory", False):
-        from engine.frame_memory import build_recent_frames_block
+        from engine.frame_memory import build_recent_frames_block, supplied_text_for
         pod_vars["recent_frames_block"] = build_recent_frames_block(
-            config, exclude_contains=f"Ep{int(episode_num):03d}_")
+            config, exclude_contains=f"Ep{int(episode_num):03d}_",
+            supplied_text=supplied_text_for(pod_vars, template_vars))
     pod_vars.setdefault("recent_frames_block", "")
     # Names to keep (Nov 1 2026, engine/names_to_keep.py): filled from the
     # finished digest in run_generation_phase; "" here so the combined path

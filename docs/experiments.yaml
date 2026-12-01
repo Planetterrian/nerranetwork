@@ -8772,3 +8772,40 @@ experiments:
       show-review.yml dispatching CI on its branch, scripts/check_model_ids.py
       (api/model_currency.json), actionlint pinned, Node 24, Dependabot on
       voices/scheduler/e2e. Guards tests/test_ci_resilience_2026_11_30.py.
+  - id: frame-memory-complete-2026-12-01
+    title: "Frame memory on every news show, and the prompt seeds behind six recurring openers removed"
+    area: quality
+    shipped: 2026-12-01
+    readout: 2026-12-22
+    status: reading
+    baseline: >
+      Scripts to Dec 1 2026: Env Intel opened its Compliance Brief with the
+      prompt's own quoted lead-in in 35 of 77 episodes (6 of the last 10);
+      Offshore North opened its quest line with the same four words in 10 of
+      15 (8 of the last 10), the words of a specimen its prompt quoted; Modern
+      Investing "The common misconception is" 27 of 248 (4 of the last 10);
+      DP Pod's prompt-supplied reaction "…the part that gets me" 26 of 67 (4
+      of the last 10); Omni View's quoted mechanism opener 5 of 30. None of
+      the six shows above except Omni View had frame memory.
+    target: >
+      Over the three weeks to Dec 22, each seeded opener above appears in at
+      most 1 of a show's last 6 scripts at readout, and
+      `scripts/audit_prompt_seeds.py` lists none of the five seeds fixed here.
+    criteria: >
+      HIT when every named opener is at or under 1 of the last 6 scripts and
+      the audit no longer lists the fixed seeds; MISS when any named opener
+      still opens a sentence in 3 or more of the last 6; else INCONCLUSIVE.
+      A successor tic (a new opener in 3 of 6) is recorded, not hidden.
+    readout_plan: >
+      `python scripts/audit_prompt_seeds.py --scripts 6`, then the frame
+      memory block each show would get today (engine.frame_memory
+      build_recent_frames_block on the loaded config), and grep counts of the
+      five named openers over each show's last 6 *_tts.txt.
+    notes: >
+      ⚠️ AUDIO (prompt context): A/B-listen the first post-merge episode of
+      Env Intel and Offshore North (Mondays), DP Pod (Monday), Modern
+      Investing (daily). engine/frame_memory.py now exempts the run's own
+      supplied wording (closing, network plug, hook blocks; digits match
+      spelled numbers) and a show's `frame_memory_exempt` list; the prompt
+      template is never read because prompts quote what they ban. Guards
+      tests/test_frame_memory_rollout_2026_12_01.py.

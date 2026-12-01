@@ -166,7 +166,7 @@ the SAME url with a verbatim quote (`source_excerpt_for_claim`;
 ### Freshness, repetition and reproducibility (Sep 30 2026)
 
 [history](docs/claude_md_history/2026_09_30_freshness_repetition_reproducibility.md); register `freshness-dating-2026-09-30`, `frame-memory-2026-09-30`, `whisper-av-pin-2026-09-30`; guards `tests/test_{freshness_pass_2026_09_30,repetition_pass_2026_09_30}.py`.
-**An article's date has ONE owner: `engine/article_dates.py`** — **never write `now` into `published_date`**; the search helper never answers from memory (`SearchUnavailable`). **Repetition is frames and second tellings, never exact duplicates** (`engine/frame_memory.py`, never a prompt-only de-seed). **A guard that reads today's committed data must tolerate today.** `av<19`.
+**An article's date has ONE owner: `engine/article_dates.py`** — **never write `now` into `published_date`**; the search helper never answers from memory (`SearchUnavailable`). **Repetition is frames and second tellings, never exact duplicates** (`engine/frame_memory.py`, never a prompt-only de-seed). Dec 1: run-supplied wording and `frame_memory_exempt` are never frames; `scripts/audit_prompt_seeds.py` finds seeds. **A guard that reads today's committed data must tolerate today.** `av<19`.
 
 ### First post-merge slate, the cohort on every surface, trust surfaces (Oct 1 2026)
 

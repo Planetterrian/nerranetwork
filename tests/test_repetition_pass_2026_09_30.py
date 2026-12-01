@@ -110,20 +110,23 @@ class TestWiring:
                 "models_agents_beginners", "spacex", "tesla", "omni_view_europe",
                 "omni_view_asia_pacific", "omni_view_africa_mideast", "omni_view_latam",
                 "omni_view_north_america", "omni_view_world", "vancouver", "mag7",
-                "ai_chips", "prediction_markets"]
+                "ai_chips", "prediction_markets",
+                # Dec 1 2026: the rollout finished (tests/test_frame_memory_rollout_2026_12_01.py).
+                "modern_investing", "env_intel", "peptides", "longevity", "collingwood",
+                "offshore_north"]
 
     @pytest.mark.parametrize("slug", OPTED_IN)
     def test_the_named_shows_opt_in(self, slug):
         from engine.config import load_config
         assert load_config(ROOT / "shows" / f"{slug}.yaml").frame_memory is True
 
-    def test_modern_investing_and_the_narrative_shows_stay_off(self):
-        """MIT's list was dominated by its ledger-supplied lines ("the
-        position exited at", "average return per trade") — fixed wording
-        the tracker writes, not a habit; it stays off until the memory can
-        see the prompt context. The narrative shows have no news frames."""
+    def test_the_narrative_shows_stay_off(self):
+        """The narrative shows have no news frames (First Principles'
+        recurring opener is the name of its own tool). Modern Investing was
+        off here until Dec 1 2026: its list was dominated by ledger-supplied
+        lines, which are now exempt as runtime text."""
         from engine.config import load_config
-        for slug in ("modern_investing", "unintended_consequences", "first_principles", "dp_pod"):
+        for slug in ("unintended_consequences", "first_principles", "dp_pod"):
             assert load_config(ROOT / "shows" / f"{slug}.yaml").frame_memory is False, slug
 
     def test_the_shared_snippets_render_the_block(self):
