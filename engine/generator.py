@@ -1471,7 +1471,11 @@ def _strip_metadata_from_script(script: str) -> str:
 #: target, never past it by more than this. A FPD rehearsal's 898-word
 #: draft came back 2,436 words (2.0x the 1,200 target) with one figure
 #: looped six times and the story told twice, and "longer wins" took it.
-EXPANSION_MAX_TARGET_RATIO = 1.25
+#: 1.25 was rehearsed first and cost the episode: a clean 836 -> 1,734
+#: expansion (1.45x) was refused and the day skipped at 827 < 840. The
+#: retry only fires near the skip band, so the ceiling stops a balloon,
+#: never an episode.
+EXPANSION_MAX_TARGET_RATIO = 1.5
 
 
 def _expansion_rejection(orig_words: int, new_words: int, target_words: int,
