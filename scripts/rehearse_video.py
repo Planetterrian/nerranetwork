@@ -235,6 +235,14 @@ def main(argv=None) -> int:
     def _noop(*_a, **_k):
         return None
 
+    # A scratch copy of the show's summaries file, so the video-podcast
+    # step runs against the real record and writes only here (Dec 1 2026:
+    # the file did not exist and that step failed in every rehearsal).
+    scratch_summaries = out_dir / "summaries_scratch.json"
+    real_summaries = Path(run_show.PROJECT_ROOT) / config.publishing.summaries_json
+    if real_summaries.exists() and not scratch_summaries.exists():
+        shutil.copyfile(real_summaries, scratch_summaries)
+
     t0 = time.monotonic()
     error = ""
     try:
@@ -242,7 +250,7 @@ def main(argv=None) -> int:
             args=ns, config=config, metrics=metrics, tracker=tracker,
             digests_dir=digests_dir, episode_num=episode_num, extra_context={},
             final_mp3=final_mp3, hook=hook or None, r2_audio_url=handoff["audio_url"],
-            summaries_json=out_dir / "summaries_scratch.json",
+            summaries_json=scratch_summaries,
             today=day, today_str=day.strftime("%B %d, %Y"), x_thread=x_thread,
             _write_blog_post=_noop, _write_rss_feed=_noop,
         )

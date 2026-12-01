@@ -8980,19 +8980,25 @@ def _publish_youtube(
     # are still meaningful on a brand-new show.
     narrative_keywords = None
     try:
+        # Dec 1 2026: the memory tracker has its own name. It was bound to
+        # ``tracker`` and so replaced the run's COST tracker for the rest of
+        # the video stage on every memory show (Tesla, SpaceX, FF, M&A,
+        # Planetterrian): the story-shot briefs and the fact-card labels
+        # then logged "LLM usage accounting failed ... 'services'" and their
+        # model calls were billed and recorded nowhere.
         if args.show == "tesla":
             from engine import tesla_memory
-            tracker = tesla_memory.load_narrative_tracker(Path(config.episode.output_dir))
-            programs = tracker.get("programs", {})
+            _memory = tesla_memory.load_narrative_tracker(Path(config.episode.output_dir))
+            programs = _memory.get("programs", {})
         else:
             from engine import show_memory
             mcfg = show_memory.get_config(args.show)
             programs = {}
             if mcfg is not None:
-                tracker = show_memory.load_narrative_tracker(
+                _memory = show_memory.load_narrative_tracker(
                     Path(config.episode.output_dir), mcfg
                 )
-                programs = tracker.get("programs", {})
+                programs = _memory.get("programs", {})
         narrative_keywords = [
             (p.get("display_name") or k).lower()
             for k, p in programs.items()
