@@ -1,6 +1,9 @@
 # Nerra Voices (The Age of AI) — daily prep-brief generator (spec §5.1).
 # Researches guests interviewing in the next 12-36h, drafts questions +
 # thesis, emails the brief to the guest. Clean no-op with nothing due.
+# Dec 1 2026: the scheduler Worker dispatches it at 09:00 Vancouver time
+# (TIMED_DISPATCHES); GitHub's cron below arrived ~6 h late and stays as the
+# fallback (a briefed interview is never briefed twice).
 name: Generate interview prep briefs
 on:
   schedule:
