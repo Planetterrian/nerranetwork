@@ -249,6 +249,21 @@ def _personal_ask_ok(config) -> bool:
         return False
 
 
+def _nerra_daily_ask_ok(config, show: str) -> bool:
+    """True when the show notes ask for the Nerra Daily email: an English
+    show whose newsletter is a section of the one network email
+    (``newsletter.delivery: nerra_daily``). The Russian shows send their own
+    email and keep their own line. Never raises."""
+    try:
+        if show in _RUSSIAN_SHOWS:
+            return False
+        delivery = str(getattr(getattr(config, "newsletter", None),
+                               "delivery", "") or "").lower()
+        return delivery == "nerra_daily"
+    except Exception:  # noqa: BLE001 — an unreadable setting asks nothing
+        return False
+
+
 def _env_int_or_zero(name: str) -> int:
     try:
         return max(0, int(os.environ.get(name, "") or 0))
@@ -6329,6 +6344,24 @@ def _make_feed_writer(
             episode_desc = x_thread[:_cut + 1] + " ..." if _cut > 100 else x_thread[:_desc_limit] + "..."
         else:
             episode_desc = x_thread
+        # The email ask (Dec 1 2026): directly under the summary, where a
+        # listener in a podcast app reads, instead of at the foot of the
+        # notes under the sources, every chapter and the disclosure (it is
+        # dropped from the footer below). English shows on the one network
+        # email only; never blocks the publish.
+        _email_ask_here = _nerra_daily_ask_ok(config, args.show)
+        if _email_ask_here:
+            try:
+                from engine.publisher import nerra_daily_signup_markdown
+                _email_md = nerra_daily_signup_markdown(
+                    config.publishing.base_url, config.slug, episode_num)
+            except Exception as _email_exc:  # noqa: BLE001
+                logger.warning("Email line for show notes failed (non-fatal): %s", _email_exc)
+                _email_md = ""
+            if _email_md:
+                episode_desc = episode_desc.rstrip() + "\n\n" + _email_md
+            else:
+                _email_ask_here = False
         # Sources line (Sep 24 2026, engine.show_notes): the feed copy had
         # every Source: line scrubbed, so a listener in Apple or Spotify saw
         # no source at all while the blog post listed them. Publisher
@@ -6403,9 +6436,25 @@ def _make_feed_writer(
             channel="ru" if args.show in _RUSSIAN_SHOWS else "en",
             personal_ask=_personal_ask_ok(config),
             personal_trial_days=_env_int_or_zero("STRIPE_TRIAL_DAYS"),
+            email_line=not _email_ask_here,
         )
         if _notes_footer:
             episode_desc += "\n\n" + _notes_footer
+        # Sister brand (Dec 1 2026, engine.sister_brands): one labelled line
+        # for the studio product paired with this show, LAST, after the
+        # network's own links and signup ask. "" for an unpaired show.
+        try:
+            from engine.sister_brands import description_line as _brand_line
+            _brand_md = _brand_line(
+                config.slug, episode_num, surface="podcast", on=today,
+                language=str(getattr(config.publishing, "rss_language", "en") or "en"),
+                markdown=True,
+            )
+        except Exception as _brand_exc:  # noqa: BLE001 — never block publish
+            logger.warning("Sister-brand line failed (non-fatal): %s", _brand_exc)
+            _brand_md = ""
+        if _brand_md:
+            episode_desc += "\n\n" + _brand_md
 
         # If no R2 URL but analytics is enabled, build URL and prefix it
         feed_audio_url = rss_audio_url

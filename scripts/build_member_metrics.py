@@ -150,7 +150,32 @@ def fetch_show_demand(token: str) -> Optional[Dict[str, Any]]:
         return None
     return {"members": members,
             "demand": {str(k): int(v) for k, v in demand.items()
-                       if isinstance(v, (int, float))}}
+                       if isinstance(v, (int, float))},
+            "acquisition": _clean_acquisition(payload.get("acquisition"))}
+
+
+#: The four counts-only breakdowns the Worker's show-demand answers with
+#: since Dec 1 2026 (``countAcquisition`` in workers/gallery/src/personal.ts).
+ACQUISITION_KEYS = ("by_first_touch_source", "by_first_touch_campaign",
+                    "by_last_touch_campaign", "by_checkout_page")
+
+
+def _clean_acquisition(raw: Any) -> Optional[Dict[str, Dict[str, int]]]:
+    """Paying members by what brought them, as integer histograms of tags
+    and paths, or None when the Worker did not say (an older deploy): an
+    unread breakdown is null, never an empty one."""
+    if not isinstance(raw, dict):
+        return None
+    out: Dict[str, Dict[str, int]] = {}
+    for key in ACQUISITION_KEYS:
+        counts = raw.get(key)
+        if not isinstance(counts, dict):
+            return None
+        out[key] = dict(sorted(
+            ((str(k)[:100], int(v)) for k, v in counts.items()
+             if isinstance(v, (int, float)) and "@" not in str(k)),
+            key=lambda kv: (-kv[1], kv[0])))
+    return out
 
 
 def summarise_demand(answer: Dict[str, Any]) -> Dict[str, Any]:
@@ -169,6 +194,8 @@ def summarise_demand(answer: Dict[str, Any]) -> Dict[str, Any]:
         "free_accounts": None,
         "mrr_usd": None,
         "trialing": None,
+        # Dec 1 2026: what brought each paying member (null when unread).
+        "acquisition": answer.get("acquisition"),
     }
 
 
@@ -506,6 +533,8 @@ def summarise(specs: list) -> Dict[str, Any]:
         "free_accounts": None,
         "mrr_usd": None,
         "trialing": None,
+        # The admin specs carry no acquisition (they feed the builder).
+        "acquisition": None,
     }
 
 

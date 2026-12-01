@@ -5283,6 +5283,7 @@ def build_funnel_section(root: Path) -> Dict[str, Any]:
     click = stages.get("click") or {}
     visit = stages.get("visit") or {}
     capture = stages.get("capture") or {}
+    pay = stages.get("pay") or {}
 
     def _stage(key, label, configured, value, unit,
                secondary=None, secondary_unit=""):
@@ -5342,6 +5343,11 @@ def build_funnel_section(root: Path) -> Dict[str, Any]:
                    capture.get("total_subscribers"), "subscribers",
                    capture.get("signup_events_total"),
                    "signup events (window)"),
+            # Dec 1 2026: paying members, with the Payment Link clicks of
+            # the window beside them (intent, never a member).
+            _stage("pay", "Pay", pay.get("configured"),
+                   pay.get("paid_active_total"), "paying members",
+                   pay.get("checkout_starts"), "checkout starts (window)"),
         ],
         "capture_attribution_configured": bool(capture.get("configured")),
         # The site-wide readers' number beside the raw one, with the

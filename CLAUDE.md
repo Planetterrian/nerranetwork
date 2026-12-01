@@ -50,6 +50,8 @@ drift is SILENT (the report just goes to zero).
 `tests/test_funnel.py` round-trips every generated shape and asserts
 each real surface emits a parseable campaign.
 
+**Dec 1: the email ask is `funnel.nerra_daily_signup_link`; first touch is `pv_first_touch`** (`tests/test_nerra_daily_ask_2026_12_01.py`).
+
 Full context — the funnel report's honesty rules (null vs 0, the
 30-denominator floor, `attribution_coverage_pct`), the RU SpaceX pilot,
 and the Shorts motion A/B: [`docs/funnel.md`](docs/funnel.md).
@@ -1359,6 +1361,9 @@ decision); everything else has a live status card.
     maintenance, the topic-queue restock and the multilingual sweep; regenerable
     commits stay fail-visible. [history](docs/claude_md_history/active_issue_23_push_transients.md)
 
+    **Dec 1 2026:** the dub sweep pushes via `push_show_artifacts.sh`, imports
+    parked dub records first (`tests/test_multilingual_push_2026_12_01.py`).
+
 24. **Schedule punctuality: exact-time dispatcher + duplicate guard (June
     2026)** — GitHub delivers cron `schedule` events 1-6 h late (Tesla's
     11:00 slot observed starting 13:54). Fix: run-show crons moved to
@@ -1974,6 +1979,10 @@ Guards `tests/test_handoff_2026_11_04.py`, `tests/test_times_are_pacific.py`.
 Register `review-loop-automation-2026-11-24`; guards `tests/test_review_loop_automation_2026_11_24.py`.
 **A metric entry states its success as a `target_rule`** (`">= 0.9"`, required from Nov 24) and `readout_register.py` writes hit / miss / unmeasured; a rule restates the entry's own number, never a new one. **The review rotation ranks audience share x weeks since review x problems** (`pick_review_target.rank_targets`; `--plain` is the old date rule). **`shows/contracts/must_haves.yaml` is what every episode must carry** (never under `shows/*.yaml`); the Daily Audit pages on a `page` miss the day it ships; calibrate a line on 14 episodes first. **A critical dispatches a review only above the show's own rate.**
 **The review agent applies its own show's changes and rehearses them** (`scripts/review_changes.py`: only `shows/<slug>.yaml` and `shows/prompts/<slug>_*`, `old` text exactly once, the file must still load; everything else stays a proposal); the merge waits for the listen. **Merge tiers: A records (`docs/reviews/**`) merge in the weekly slate (`scripts/review_slate.py`) once the ledger parses; B listen and C operator never merge there.** `REVIEW_PR_TOKEN` makes review PRs run CI. Guards `tests/test_review_apply_and_slate_2026_11_24.py`.
+
+### Sister brands (Dec 1)
+
+`engine/sister_brands.py`; links: `funnel.cross_brand_link`; date-gated; spoken off. Guards `tests/test_sister_brands_2026_12_01.py`.
 
 ### Pipeline hardening (Nov 24 2026)
 
