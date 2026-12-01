@@ -727,19 +727,62 @@ def _sources_line(story: Dict[str, Any]) -> str:
             f'color:#64748b">Sources: {links}</p>')
 
 
-def _reads_html(story: Dict[str, Any], limit: int = READS_PER_CARD) -> str:
-    """"More in this episode": each headline linked to the article it was
-    reported from, the outlet beside it; plain headlines when the record
-    carries no links (a front built before Nov 8 2026)."""
+#: Words at each end of a headline that a "More in this episode" link asks
+#: the browser to find on the episode page (a text fragment,
+#: ``#:~:text=<start>,<end>``, which highlights the whole headline). A browser
+#: that finds no match, or reads no fragments, opens the page at the top.
+STORY_FRAGMENT_EDGE_WORDS = 3
+
+
+def story_fragment(title: str, edge: int = STORY_FRAGMENT_EDGE_WORDS) -> str:
+    """``#:~:text=<first words>,<last words>`` for a headline (the whole
+    headline when it is short), or ``""`` for no title.
+
+    The text-fragment syntax reserves ``-``, ``&`` and ``,``, so each term is
+    percent-encoded in full (``quote`` leaves ``-`` alone)."""
+    from urllib.parse import quote
+
+    def _term(words: List[str]) -> str:
+        return quote(" ".join(words), safe="").replace("-", "%2D")
+
+    words = str(title or "").split()
+    if not words or edge <= 0:
+        return ""
+    if len(words) <= 2 * edge:
+        return "#:~:text=" + _term(words)
+    return "#:~:text=" + _term(words[:edge]) + "," + _term(words[-edge:])
+
+
+def _reads_html(story: Dict[str, Any], limit: int = READS_PER_CARD, *,
+                show_slug: str = "", episode: int = 0) -> str:
+    """"More in this episode": each headline linked to the episode's own page
+    at that story (Dec 1 2026), the outlet named beside it.
+
+    Before Dec 1 each headline went straight to the publisher, so a click
+    left the network and GA4 never saw it; the episode page names the same
+    article under the story (its source cards, PR #1809). The link is
+    funnel-tagged ``utm_content=more`` and carries a text fragment so the
+    browser scrolls to the headline. With no episode page in the record the
+    headline still links the article it was reported from; plain headlines
+    when the record carries no links (a front built before Nov 8 2026)."""
     reads = [r for r in (story.get("reads") or []) if r.get("url") and r.get("title")][:max(0, limit)]
     if limit <= 0:
         return ""
     label = ('<div class="text-muted" style="font-size:11px;font-weight:700;letter-spacing:.08em;'
              'text-transform:uppercase;color:#64748b;margin:2px 0 6px">More in this episode</div>')
     li = f'<li style="margin:0 0 6px"><b style="color:{_ACCENT}">&#9632;</b>&nbsp; '
+    post = _absolute(story.get("post_url") or "")
+
+    def _href(r: Dict[str, Any]) -> str:
+        if post and show_slug:
+            from engine.funnel import PLACEMENT_MORE, newsletter_link
+            return newsletter_link(post + story_fragment(r["title"]), show_slug,
+                                   int(episode or 0), placement=PLACEMENT_MORE)
+        return _clean_url(r["url"])
+
     if reads:
         rows = "".join(
-            li + f'<a href="{_esc(_clean_url(r["url"]))}" style="color:#0f172a;text-decoration:none">'
+            li + f'<a href="{_esc(_href(r))}" style="color:#0f172a;text-decoration:none">'
             f'{_esc(r["title"])}</a> <i class="text-muted" style="color:#64748b">'
             f'{_esc(r.get("outlet") or "")}</i></li>' for r in reads)
     else:
@@ -838,7 +881,7 @@ def card_html(pick: Pick, *, edition_ep: int, now: dt.datetime,
     deck_html = ('<p class="deck" style="margin:10px 0 8px;font-size:16px;line-height:1.6;'
                  f'color:#1f2937">{_esc(deck)}</p>') if deck else '<div style="height:10px;"></div>'
     return ('<div class="story" style="border-top:1px solid #e2e8f0;padding:18px 0 6px">'
-            f"{head}{deck_html}{_sources_line(story)}{_reads_html(story, reads)}"
+            f"{head}{deck_html}{_sources_line(story)}{_reads_html(story, reads, show_slug=show.slug, episode=ep)}"
             f"{_actions_html(pick, now=now, videos=videos)}</div>")
 
 
@@ -867,7 +910,7 @@ def lead_html(pick: Pick, *, now: dt.datetime, videos: Dict[int, dict], day: dt.
                  f'color:#1f2937">{_esc(deck)}</p>') if deck else ""
     return ('<div class="lead" style="padding:4px 0 8px;">'
             + picture + _kicker(show, story, _meta(story, day)) + title + deck_html
-            + _sources_line(story) + _reads_html(story, LEAD_READS)
+            + _sources_line(story) + _reads_html(story, LEAD_READS, show_slug=show.slug, episode=ep)
             + _actions_html(pick, now=now, videos=videos) + "</div>")
 
 

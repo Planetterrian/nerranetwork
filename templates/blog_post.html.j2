@@ -821,15 +821,11 @@
             </p>
             {% endif %}
 
-            {#- Soft Personal ask on episode posts (Oct 2026, plan item E1).
-                English posts only: no Personal offer on RU/FR surfaces
-                until Patrick decides (brand-voice-nerra). FR uses the
-                same page_lang == 'fr' detection as _is_ru; no show
-                returns fr today (engine.show_lang is en/ru only). -#}
-            {% if not _is_ru and not _is_fr %}
-            {% from "_macros.html.j2" import soft_personal_post_band %}
-            {{ soft_personal_post_band(path_prefix, show_slug | default('show'), capture_source_site) }}
-            {% endif %}
+            {#- Two email asks per post (Dec 1 2026): the one at the top and the
+                #subscribe-cta at the foot. The Soft Personal band that sat
+                between them was a third form for the same email, so it is no
+                longer rendered here; its Nerra Personal sample link moved
+                into the foot form's note. The macro itself stays in _macros. -#}
 
             {#- Per-episode feedback surface (Phase 4 of May 2026 audit).
                 The strategic review found NO per-episode listener-voice
@@ -878,6 +874,9 @@
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                {%- if not _is_ru and not _is_fr %}
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="{{ path_prefix }}personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
+                {%- endif %}
             </div>
             {% endif %}
 
