@@ -143,8 +143,8 @@ class TestConfig:
                 assert p.from_date and p.from_date != dt.date.max, slug
 
     def test_held_brands_stay_off(self):
-        # Avvizo is in its early-access hold; Novelky is not measured yet.
-        for bid in ("avvizo", "novelky"):
+        # Avvizo is in its early-access hold.
+        for bid in ("avvizo",):
             if bid in CFG.brands:
                 assert not CFG.brands[bid].enabled
 
@@ -314,3 +314,25 @@ def test_config_is_not_read_as_a_show():
     assert sister_brands.CONFIG_PATH.exists()
     assert sister_brands.CONFIG_PATH.parent.name == "contracts"
     assert not list((ROOT / "shows").glob("*sister_brands*.yaml"))
+
+
+class TestNovelkyWaitlistWave:
+    """Dec 3 2026: the narrative shows carry Novelky's waitlist line."""
+
+    def test_narrative_shows_link_novelky_from_dec_3(self):
+        for slug in ("first_principles", "unintended_consequences"):
+            assert SB.description_line(slug, 200, surface="podcast",
+                                       on=dt.date(2026, 12, 2)) == ""
+            line = SB.description_line(slug, 200, surface="podcast",
+                                       on=AFTER, markdown=True)
+            assert line.startswith(f"🧩 {sister_brand_label('en')}: [Novelky](")
+            q = _query(_url_in(line))
+            assert q == {"utm_source": "nerra", "utm_medium": "show_notes",
+                         "utm_campaign": "nov_x_nerra_launch",
+                         "utm_content": slug}
+            assert urlparse(_url_in(line)).netloc == "novelky.com"
+
+    def test_copy_promises_only_what_exists_before_launch(self):
+        # No App Store yet: the waitlist and the free preview, nothing else.
+        for text in CFG.brands["novelky"].copy["en"].values():
+            assert not re.search(r"audiobook|narrat|download|app store now", text, re.I), text
