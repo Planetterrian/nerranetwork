@@ -599,7 +599,9 @@ class TestWiring:
         assert "pipelines.producer.digest" in dig["run"]
         assert dig["env"]["OPERATOR_EMAIL"] == "patricknovak1@gmail.com"
         assert dig["env"]["RESEND_API_KEY"] == "${{ secrets.RESEND_API_KEY }}"
-        assert dig["if"] == "${{ always() }}"
+        # Runs even when the chase failed; skipped only by the once-a-day
+        # gate on a late cron (Dec 1 2026).
+        assert dig["if"] == "${{ always() && steps.once.outputs.skip != 'true' }}"
         assert wf["concurrency"]["group"] == "nerra-producer-inbox"
 
     def test_policy_gate_lowered(self):

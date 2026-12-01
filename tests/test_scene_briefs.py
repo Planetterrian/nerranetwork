@@ -243,7 +243,10 @@ class TestConfigContract:
     def test_run_show_generates_briefs_once_and_passes_them(self):
         src = (_ROOT / "run_show.py").read_text(encoding="utf-8")
         assert src.count("generate_scene_briefs(") == 1
-        assert "scene_briefs=_scene_briefs or None" in src
+        # Dec 1 2026: the story-body arm may pass its own briefs; without
+        # that override the episode's one set of briefs still goes through.
+        assert ("scene_briefs=(briefs_override if briefs_override is not None\n"
+                "                              else (_scene_briefs or None))") in src
         assert "_fresh_short_scene_count" in src
 
 

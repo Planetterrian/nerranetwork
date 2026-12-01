@@ -73,6 +73,33 @@ const AUDIT_DISPATCH = {
   workflow: "daily-audit.yml",
 };
 
+// Three time-sensitive jobs that were still left to GitHub's own cron (Dec 1
+// 2026). Over Nov 17 - Dec 1 every daily cron on this repo arrived a median
+// six to nine hours late, and Nov 30's never came: the Nerra Daily email
+// FALLBACK (12:25/13:25 UTC) arrived between 19:27 and 03:58 UTC, after the
+// Dec 1 Eastern-window guard had made a late run a no-op, so the fallback
+// never covered a failed morning send; the prep briefs (9 AM Vancouver,
+// "interviews in the next 12-36 h") arrived in the late afternoon, and gaps of
+// 29-32 h between runs could miss an interview's window. Both jobs are
+// idempotent (the email's per-date marker under the shared nerra-daily
+// concurrency group; a brief marks its interview `briefed`), so GitHub's late
+// cron stays as a harmless fallback. Deliberately OBJECTS, not SLOTS rows.
+// Nerra Producer daily (the operator's 6 PM Vancouver digest, which arrived
+// around midnight) is here too: its late cron skips itself when a run
+// succeeded in the last 20 hours, so the digest is sent once.
+interface TimedDispatch {
+  label: string; tz: string; time: [number, number]; workflow: string;
+  inputs: Record<string, string>;
+}
+const TIMED_DISPATCHES = <TimedDispatch[]>[
+  { label: "nerra-daily-email", tz: "America/New_York", time: [7, 25],
+    workflow: "nerra-daily-email.yml", inputs: { mode: "send" } },
+  { label: "prep-briefs", tz: "America/Vancouver", time: [9, 0],
+    workflow: "nerra_voices_prep_briefs.yml", inputs: {} },
+  { label: "producer-daily", tz: "America/Vancouver", time: [18, 0],
+    workflow: "nerra_producer_daily.yml", inputs: {} },
+];
+
 function xQueueDue(eh: number, em: number): boolean {
   if (!X_QUEUE_DISPATCH.minutes.includes(em)) return false;
   const at = eh * 60 + em;
@@ -329,6 +356,7 @@ export default {
       edition_dispatch: EDITION_DISPATCH,
       x_queue_dispatch: X_QUEUE_DISPATCH,
       audit_dispatch: AUDIT_DISPATCH,
+      timed_dispatches: TIMED_DISPATCHES,
       // Eastern wall time, e.g. {"at": "05:45", "tz": "America/New_York"} —
       // engine/scheduler_slots.slots_from_status parses exactly this.
       slots: SLOTS.map(([h, m, show, f]) => ({
@@ -371,6 +399,15 @@ export default {
         await dispatchWorkflow(env, AUDIT_DISPATCH.workflow, {}, "daily-audit");
       } catch (e) {
         console.log(`daily-audit dispatch failed: ${(e as Error).message}`);
+      }
+    }
+    for (const d of TIMED_DISPATCHES) {
+      const local = d.tz === SLOT_TZ ? clock : wallClock(now, d.tz);
+      if (d.time[0] !== local.hour || d.time[1] !== local.minute) continue;
+      try {
+        await dispatchWorkflow(env, d.workflow, d.inputs, d.label);
+      } catch (e) {
+        console.log(`${d.label} dispatch failed: ${(e as Error).message}`);
       }
     }
     const slot = SLOTS.find(([h, m]) => h === clock.hour && m === clock.minute);

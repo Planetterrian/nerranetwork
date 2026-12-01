@@ -19,6 +19,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: nerra-producer-inbox
@@ -29,16 +30,36 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
+      # Dec 1 2026: the scheduler Worker dispatches this at 18:00 Vancouver
+      # time (TIMED_DISPATCHES). GitHub's cron, which arrived 7-9 h late on
+      # every day of the two weeks to Dec 1, stays as the fallback, so a
+      # cron run is skipped when a run already succeeded in the last 20 h:
+      # one digest a day, never two. A dispatch always runs.
+      - name: Already ran today?
+        id: once
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          since=$(date -u -d '20 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          n=$(gh api "repos/${{ github.repository }}/actions/workflows/nerra_producer_daily.yml/runs?status=success&created=>=${since}&per_page=5" \
+                --jq '.total_count' 2>/dev/null || echo 0)
+          if [ "${n:-0}" -gt 0 ]; then
+            echo "A run succeeded since $since; the late cron has nothing to do."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v7
+        if: steps.once.outputs.skip != 'true'
         with:
           fetch-depth: 1
       - uses: ./.github/actions/setup-python
+        if: steps.once.outputs.skip != 'true'
         with:
           python-version: '3.14'
           requirements-file: 'pipelines/requirements.txt'
           skip-checkout: 'true'
       - name: Chase invites with no reply
-        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_chase) }}
+        if: ${{ steps.once.outputs.skip != 'true' && !(github.event_name == 'workflow_dispatch' && inputs.skip_chase) }}
         run: >-
           python -m pipelines.producer.chase
           ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && '--dry-run' || '' }}
@@ -59,7 +80,7 @@ jobs:
           CALCOM_BOOKING_URL: ${{ secrets.CALCOM_BOOKING_URL }}
           CALCOM_BOOKING_URL_NERRA_VOICES: ${{ secrets.CALCOM_BOOKING_URL_NERRA_VOICES }}
       - name: Daily summary email
-        if: ${{ always() }}
+        if: ${{ always() && steps.once.outputs.skip != 'true' }}
         run: >-
           python -m pipelines.producer.digest
           ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && '--dry-run' || '' }}

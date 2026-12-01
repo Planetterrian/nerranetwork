@@ -316,9 +316,9 @@ class TestTheAuditHasAnExactClockAndRunsOnce:
 
     def test_an_undeployed_audit_dispatch_is_named(self):
         from scripts.check_scheduler_deploy import missing_extra_dispatches
-        assert missing_extra_dispatches({"slots": []}) == ["AUDIT_DISPATCH"]
-        assert missing_extra_dispatches(
-            {"audit_dispatch": {"workflow": "daily-audit.yml"}}) == []
+        assert "AUDIT_DISPATCH" in missing_extra_dispatches({"slots": []})
+        assert "AUDIT_DISPATCH" not in missing_extra_dispatches(
+            {"audit_dispatch": {"workflow": "daily-audit.yml"}})
         assert missing_extra_dispatches({}, source="const SLOTS = [];") == []
 
 

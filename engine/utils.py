@@ -374,6 +374,13 @@ NETWORK_EXCLUDE_TITLE_PATTERNS = (
     r"(?:\S+\s+){0,4}shares\b",
     r"\b(?:LLC|L\.L\.C\.|Inc\.?|Ltd\.?|Advisors?|Wealth|Asset Management|Capital Management)\b"
     r".*\b(?:opens|takes|initiates|establishes|builds)\s+(?:a\s+)?new\s+(?:position|stake)\b",
+    # Dec 1 2026: a headline the publisher labels as paid. AI Chips Ep064 and
+    # Ep071 aired "Sponsored: Data centers turn to sustainability…" (Data
+    # Center Dynamics files it under /product-news/, which the URL list
+    # cannot tell from news), and on the long-form it became a three-minute
+    # chapter. Only a LEADING label: a story about sponsorship still passes.
+    r"^\s*(?:sponsored|advertorial|paid\s+(?:post|content|partnership)|partner\s+content|"
+    r"promoted|brand\s*voice)\s*[:|–—-]",
 )
 
 

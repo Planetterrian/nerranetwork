@@ -1933,13 +1933,15 @@ _RUNDOWN_ITEM_FONTSIZE = 44
 _RUNDOWN_LINE_H = 68
 _RUNDOWN_X = 120
 _LONG_SUBSCRIBE_FONTSIZE = 34
+_STORY_LABEL_FONTSIZE = 30
 
 
 def _has_overlays(overlays: Optional[dict]) -> bool:
     if not overlays:
         return False
-    return bool(overlays.get("rundown")) or bool(overlays.get("subscribe_windows")
-                                                and overlays.get("subscribe_text"))
+    return (bool(overlays.get("rundown"))
+            or bool(overlays.get("story_labels"))
+            or bool(overlays.get("subscribe_windows") and overlays.get("subscribe_text")))
 
 
 def _long_form_overlays_stage(
@@ -1999,6 +2001,26 @@ def _long_form_overlays_stage(
                     f"enable='between(t,{at:.2f},{end + 0.05:.2f})'{out}"
                 )
                 label = out
+
+    # Story labels (Dec 1 2026, engine/story_body.py): the chapter title,
+    # small, where its card was, for the whole of its story. The text was
+    # fitted whole by engine.titles before it got here.
+    for s0, e0, ltext in overlays.get("story_labels") or []:
+        s0, e0 = float(s0), float(e0)
+        ltext = " ".join(str(ltext or "").split())
+        if not ltext or e0 - s0 < 2.0:
+            continue
+        out = _next()
+        chain += (
+            f";{label}drawtext=fontfile='{font_path}':"
+            f"text='{_drawtext_escape(ltext)}':"
+            f"fontsize={_STORY_LABEL_FONTSIZE}:fontcolor=white:"
+            f"x=24:y=112:"
+            f"box=1:boxcolor=black@0.5:boxborderw=12:"
+            f"alpha='clip((t-{s0:.2f})/0.4,0,1)*clip(({e0:.2f}-t)/0.4,0,1)':"
+            f"enable='between(t,{s0:.2f},{e0 + 0.05:.2f})'{out}"
+        )
+        label = out
 
     text = " ".join(str(overlays.get("subscribe_text") or "").split())
     if text and len(text) <= _SUBSCRIBE_PILL_MAX_CHARS:
