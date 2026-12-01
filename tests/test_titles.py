@@ -344,7 +344,7 @@ class TestWebPageTitle:
             assert lead.endswith(WEB_TITLE_SEPARATOR), out
             lead = lead[: -len(WEB_TITLE_SEPARATOR)]
             assert len(lead) <= WEB_TITLE_LEAD_MAX, (lead, len(lead))
-            assert lead == clip_words(hook, WEB_TITLE_LEAD_MAX)
+            assert lead == fit_first_clause(hook, WEB_TITLE_LEAD_MAX)
             assert not _splits_a_word(hook, lead), (hook, lead)
         assert " — Ep" not in out and "| " not in out
 
@@ -362,6 +362,15 @@ class TestWebPageTitle:
 
     def test_short_lead_is_untouched(self):
         assert web_page_title("Short one", "Omni View") == "Short one · Omni View"
+
+    def test_a_long_lead_ends_on_a_clause_not_mid_sentence(self):
+        # Dec 1 2026: 144 of the 155 newest posts' titles ended in "…".
+        out = web_page_title(
+            "OpenAI countersued Apple on Friday over supplier threats and "
+            "stolen device secrets.", "Models & Agents")
+        assert out == ("OpenAI countersued Apple on Friday over supplier threats"
+                       " · Models & Agents")
+        assert "…" not in out
 
 
 class TestProperties:
