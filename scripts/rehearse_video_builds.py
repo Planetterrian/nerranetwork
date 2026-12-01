@@ -134,13 +134,12 @@ def _sheet(title: str, thumbs, clip_rows, out: Path) -> None:
     sheet.save(out, "JPEG", quality=86)
 
 
-def rehearse(slug: str, out: Path, work: Path) -> dict:
+def rehearse(slug: str, out: Path, work: Path, *, models=MODELS,
+             clips_only: bool = False) -> dict:
     from PIL import Image
 
-    from engine import hook_short_motion as hm
     from engine import thumbnail_v2 as t2
     from engine.config import load_config
-    from engine.grok_video_clips import generate_short_clips
     from engine.publisher import generate_episode_thumbnail
     from engine.youtube_titles import generate_title_bundle
 
@@ -160,6 +159,10 @@ def rehearse(slug: str, out: Path, work: Path) -> dict:
               "subject": subject, "punch": punch, "clips": {}}
 
     thumbs = []
+    if clips_only:
+        # Dec 1 2026: the hook-Short clip alone (the thumbnails are live).
+        return _clip_rows_and_sheet(slug, config, episode, title, hook, tall,
+                                    out, work, report, thumbs, models)
     v1 = work / f"{slug}_v1.jpg"
     generate_episode_thumbnail(wide, episode_num=episode, date_str="",
                                output_path=v1, hook=hook, show_name=config.name,
@@ -183,9 +186,20 @@ def rehearse(slug: str, out: Path, work: Path) -> dict:
         if p.exists():
             Image.open(p).save(out / p.name, "JPEG", quality=90)
 
+    return _clip_rows_and_sheet(slug, config, episode, title, hook, tall,
+                                out, work, report, thumbs, models)
+
+
+def _clip_rows_and_sheet(slug, config, episode, title, hook, tall, out, work,
+                         report, thumbs, models):
+    from PIL import Image
+
+    from engine import hook_short_motion as hm
+    from engine.grok_video_clips import generate_short_clips
+
     brief = hook
-    clip_rows = [("The Short's first scene (still)", [Image.open(tall).convert("RGB")])]
-    for model in MODELS:
+    clip_rows = [("Today: the Short's first scene (still)", [Image.open(tall).convert("RGB")])]
+    for model in models:
         i2v = model != "grok-imagine-video"
         clips = generate_short_clips(
             work_dir=work / model, episode_num=episode, contexts=[brief], hook=hook,
@@ -206,6 +220,9 @@ def rehearse(slug: str, out: Path, work: Path) -> dict:
             if url:
                 entry["url"] = url
         report["clips"][model] = entry
+        if clips.paths:
+            import shutil
+            shutil.copy(clip, out / f"{slug}_ep{episode:03d}_{model}.mp4")
 
     _sheet(f"{config.name} — Ep {episode}: {title}", thumbs, clip_rows,
            out / f"{slug}_sheet.jpg")
@@ -235,14 +252,20 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("shows", nargs="+")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--models", default=",".join(MODELS),
+                    help="comma-separated clip models (default: all three)")
+    ap.add_argument("--clips-only", action="store_true",
+                    help="only the hook-Short clip, no thumbnails")
     args = ap.parse_args(argv)
+    models = tuple(m.strip() for m in args.models.split(",") if m.strip())
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     reports = []
     with tempfile.TemporaryDirectory() as td:
         for slug in args.shows:
             try:
-                reports.append(rehearse(slug, out, Path(td)))
+                reports.append(rehearse(slug, out, Path(td), models=models,
+                                       clips_only=args.clips_only))
             except Exception as exc:  # noqa: BLE001 — one show never stops the rest
                 reports.append({"show": slug, "error": repr(exc)})
                 print(f"{slug}: {exc!r}", file=sys.stderr)

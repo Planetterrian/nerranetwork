@@ -20,6 +20,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from engine import hook_short_motion as hm  # noqa: E402
+from engine.grok_video import IMAGE_TO_VIDEO_MODELS  # noqa: E402
 from engine import shorts_ab  # noqa: E402
 from engine.config import YouTubeConfig, load_config  # noqa: E402
 
@@ -31,7 +32,11 @@ def tesla():
 
 @pytest.fixture()
 def off():
-    return load_config(ROOT / "shows" / "omni_view.yaml")
+    # A show with the clip switched off. Dec 1 2026: every EN hook-Short show
+    # runs it now, so the state is set here, never read off a real show.
+    cfg = load_config(ROOT / "shows" / "omni_view.yaml")
+    cfg.youtube.hook_short_motion = False
+    return cfg
 
 
 class _ClipSet:
@@ -309,12 +314,17 @@ class TestWiring:
         assert cfg.hook_short_motion is False
         defaults = yaml.safe_load((ROOT / "shows" / "_defaults.yaml").read_text(encoding="utf-8"))
         assert defaults["youtube"]["hook_short_motion"] is False
-        for slug in ("tesla", "spacex", "fascinating_frontiers"):
+        # Dec 1 2026: every EN show that uploads a hook Short runs the clip
+        # (docs/reviews/video_misses_2026_12_01.md); the 1-in-5 holdout in
+        # _defaults.yaml is the same-show control on every one of them.
+        for slug in ("tesla", "spacex", "fascinating_frontiers", "ai_chips",
+                     "first_principles", "mag7", "models_agents",
+                     "models_agents_beginners", "modern_investing",
+                     "omni_view", "planetterrian", "unintended_consequences"):
             data = yaml.safe_load((ROOT / "shows" / f"{slug}.yaml").read_text(encoding="utf-8"))
             assert data["youtube"]["hook_short_motion"] is True, slug
-        for slug in ("models_agents", "omni_view", "modern_investing"):
-            data = yaml.safe_load((ROOT / "shows" / f"{slug}.yaml").read_text(encoding="utf-8"))
-            assert "hook_short_motion" not in (data.get("youtube") or {}), slug
+            assert data["youtube"]["hook_short_motion_model"] in IMAGE_TO_VIDEO_MODELS, slug
+        assert int(defaults["youtube"]["hook_short_motion_holdout_every"]) > 1
 
     def test_dub_paths_take_the_clip_only_through_the_share(self):
         # Nov 29 2026: the dub hook Short reuses the EN clip, and only via
