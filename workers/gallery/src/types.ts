@@ -16,6 +16,16 @@ export interface Env {
   RESEND_API_KEY: string;
   RESEND_FROM_EMAIL: string;
 
+  // The Nerra Daily welcome email (Dec 1 2026). OFF unless this var is
+  // exactly "on" (wrangler.toml [vars] or the dashboard). Sent once per
+  // address, only to a brand-new subscriber, and only when RATE_LIMIT_KV
+  // is bound (the once-only key lives there). Content is generated:
+  // src/welcome-email.generated.ts from engine/nerra_welcome_email.py.
+  WELCOME_EMAIL?: string;
+  // Optional reply-to for the welcome ("Reply to this email ... I read
+  // every reply"); without it replies go to RESEND_FROM_EMAIL.
+  WELCOME_REPLY_TO?: string;
+
   // KV binding for rate limiting, revocation, AND (Aug 2026) member
   // accounts — one namespace, prefix-separated (rl:/revoke:/member:/
   // feedtok:/sub:). Every consumer degrades gracefully when absent.
@@ -90,7 +100,7 @@ export interface ResendClient {
   sendEmail(
     apiKey: string,
     fromAddress: string,
-    params: { to: string; subject: string; html: string; text?: string },
+    params: { to: string; subject: string; html: string; text?: string; replyTo?: string },
   ): Promise<{ ok: boolean; id?: string; error?: string; status?: number }>;
 }
 
