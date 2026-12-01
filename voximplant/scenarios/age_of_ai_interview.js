@@ -753,6 +753,11 @@ let cancelledLinePending = false; // the next line of hers is from a cancelled t
 // cancelled and decided as before. Off for one room:
 // grok_session_log.adopt_server_turns = false on the run row.
 let serverTurnsAdopted = 0;
+// Dec 1 2026 (vincent rehearsal 46679422883, 03:36): a reply was kept 1.0 s
+// after her last word, the guest's words having come while she was still
+// audible. A server reply is kept only when the guest took the floor after
+// she had finished; anything spoken over her ending is the room's to weigh.
+let guestTookFloor = false;
 let cancelledItemIds = {};        // the item of a cancelled reply, cut from her context once known
 let cancelledTruncates = 0;
 let rerouteMediaClearOwed = false; // clear her outbound audio again when the cancelled reply is done
@@ -2388,6 +2393,7 @@ function noteInboundStart() {
   turnWaitedToThink = false;
   const hostOnly = micStatusSeen && guestMicActive === 0 && hostMicActive > 0;
   if (hostOnly) hostSpokeSinceMira = true; else guestSpokeSinceMira = true;
+  if (!hostOnly && !miraAudible()) guestTookFloor = true;
   return hostOnly;
 }
 
@@ -2706,6 +2712,7 @@ function adoptServerTurn() {
   if (config && config.grok_session_log && config.grok_session_log.adopt_server_turns === false) return false;
   if (roomEnded || rotating || rotationDue || inboundSpeaking || !guestInRoom()) return false;
   if (!guestSpokeSinceMira || hostSpokeSinceMira) return false;       // a co-host's words are the room's to weigh
+  if (!guestTookFloor) return false;                                    // spoken over her ending: the room weighs it
   if (holdMode || holdResumeOwed || holdCheckInRequested) return false;
   if (roundActive || roundPendingStart || closingRequired || closingThanksQueued || closingThanksSent) return false;
   if (signedOffAt || guestAskedToStop || isHelloSession() || isClosingSession()) return false;
@@ -2829,6 +2836,7 @@ function markTurnStarted(agent) {
   roundTurnInFlight = turnRoundLabel;
   turnRoundLabel = "";
   guestSpokeSinceMira = false;
+  guestTookFloor = false;
   hostSpokeSinceMira = false;
   speechSinceMiraMs = 0;
   turnWaitedForWords = false;
