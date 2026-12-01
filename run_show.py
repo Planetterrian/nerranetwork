@@ -8417,6 +8417,24 @@ def _publish_youtube(
         getattr(config.youtube, "release_schedule_enabled", False)
     ) and str(getattr(config.youtube, "privacy_status", "public")
               or "public").lower() == "public"
+    # Dec 1 2026 (docs/reviews/video_misses_2026_12_01.md): the release
+    # A/B. The "upload" arm publishes on upload, as before Oct 17. Recorded
+    # only while the A/B (or "upload") is set, so today's rows keep their shape.
+    _release_arm = ""
+    try:
+        from engine.release_schedule import (
+            RELEASE_SLOT as _RELEASE_SLOT,
+            youtube_release_for as _youtube_release_for,
+        )
+        _release_mode = str(getattr(config.youtube, "youtube_release_mode",
+                                    "slot") or "slot").strip().lower()
+        if _release_on and _release_mode != _RELEASE_SLOT:
+            _release_arm = _youtube_release_for(config, episode_num)
+            _release_on = _release_arm == _RELEASE_SLOT
+            result["youtube_release_arm"] = _release_arm
+    except Exception as _ra_exc:  # noqa: BLE001 — the slot, as today
+        logger.warning("release arm unavailable (%s) — using the slot", _ra_exc)
+        _release_arm = ""
     _release_peers: "list[str] | None" = None
     _long_publish_at = None   # set when the long-form is scheduled
     _short1_at = None         # set when the hook Short is scheduled
@@ -9887,6 +9905,7 @@ def _publish_youtube(
                         map_cut_s=result.get("long_form_map_cut_s"),
                         thumbnail=str(result.get("thumbnail_design") or ""),
                         motion=str(result.get("long_form_motion") or ""),
+                        release=_release_arm,
                         index_path=digests_dir / "youtube_videos.json",
                     )
                 except Exception as _exc:
@@ -10885,6 +10904,7 @@ def _publish_youtube(
                             # filled | legacy_fallback.
                             window=_fill_mode,
                             preview_url=_preview_url,
+                            release=_release_arm,
                             index_path=digests_dir / "youtube_videos.json",
                         )
                     except Exception as _exc:

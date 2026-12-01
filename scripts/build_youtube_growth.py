@@ -258,6 +258,60 @@ def motion_ab(reach: Optional[dict], stats: Optional[dict], age: int = LONG_AGE)
             "by_map_arm": by_map, "verdict": verdict}
 
 
+RELEASE_ARMS = ("slot", "upload")
+#: The upload arm must earn this much more (or less) than the slot, as the
+#: median over shows of each show's arm ratio, before a verdict is printed.
+RELEASE_MIN_RATIO = 1.3
+
+
+def release_ab(reach: Optional[dict], age_short: int = SHORT_AGE,
+               age_long: int = LONG_AGE) -> dict:
+    """Dec 1 2026: the EN release A/B (engine.release_schedule).
+
+    Rows carry ``release`` only while the A/B runs. Each arm's hook-Short
+    views at day 3 and long views at day 7; the verdict reads the median over
+    shows of (upload median / slot median), so a show that publishes more on
+    one arm never decides it. ``None`` under ``AB_MIN_N`` Shorts an arm.
+    """
+    vids = list(((reach or {}).get("videos") or {}).values())
+    out: dict = {"short_age_days": age_short, "long_age_days": age_long,
+                 "min_n_per_arm": AB_MIN_N, "arms": {}}
+    per_show: Dict[str, dict] = {}
+    for arm in RELEASE_ARMS:
+        shorts = [v for v in vids if v.get("kind") == "short"
+                  and (v.get("channel") or "en") == "en"
+                  and v.get("window") == "hook_open" and v.get("release") == arm
+                  and _at_age(v, "views_by_age", age_short) is not None]
+        longs = [v for v in vids if v.get("kind") == "long"
+                 and (v.get("channel") or "en") == "en" and v.get("release") == arm
+                 and _at_age(v, "views_by_age", age_long) is not None]
+        out["arms"][arm] = {
+            "shorts": len(shorts),
+            "short_median_views": _median(_at_age(v, "views_by_age", age_short) for v in shorts),
+            "longs": len(longs),
+            "long_median_views": _median(_at_age(v, "views_by_age", age_long) for v in longs),
+        }
+        for v in shorts:
+            per_show.setdefault(v.get("show") or "", {}).setdefault(arm, []).append(
+                _at_age(v, "views_by_age", age_short))
+    ratios = []
+    for arms in per_show.values():
+        s = _median(arms.get("slot") or [], min_n=2)
+        u = _median(arms.get("upload") or [], min_n=2)
+        if s and u is not None:
+            ratios.append(u / s)
+    _r = _median(ratios, min_n=3)
+    out["upload_over_slot_by_show"] = round(_r, 2) if _r is not None else None
+    verdict = None
+    if (min(out["arms"]["slot"]["shorts"], out["arms"]["upload"]["shorts"]) >= AB_MIN_N
+            and out["upload_over_slot_by_show"] is not None):
+        r = out["upload_over_slot_by_show"]
+        verdict = ("upload_ahead" if r >= RELEASE_MIN_RATIO
+                   else "slot_ahead" if r <= 1 / RELEASE_MIN_RATIO else "no_difference")
+    out["verdict"] = verdict
+    return out
+
+
 def reach_instrument(reach_file: Optional[dict]) -> dict:
     """Whether impressions and click-through are being read at all."""
     chans = (reach_file or {}).get("channels") or {}
@@ -291,6 +345,7 @@ def build(root: Path = ROOT, today: Optional[_dt.date] = None) -> dict:
         },
         "long_form_map_ab": map_ab(reach, stats),
         "long_form_motion_ab": motion_ab(reach, stats),
+        "release_ab": release_ab(reach),
         "reach_instrument": reach_instrument(_load(api / "youtube_reach.json")),
     }
 

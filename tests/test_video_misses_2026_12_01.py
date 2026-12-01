@@ -132,3 +132,77 @@ class TestHookMotionOnEveryEnShortShow:
             if not cfg.youtube.hook_short_motion:
                 missing.append(cfg.slug)
         assert missing == []
+
+
+class TestReleaseAb:
+    def test_shipped_on_the_slot(self):
+        from engine.config import YouTubeConfig
+        assert YouTubeConfig().youtube_release_mode == "slot"
+        defaults = yaml.safe_load((ROOT / "shows" / "_defaults.yaml").read_text(encoding="utf-8"))
+        assert defaults["youtube"]["youtube_release_mode"] == "slot"
+        for path in (ROOT / "shows").glob("*.yaml"):
+            if path.name.startswith("_"):
+                continue
+            yt = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("youtube") or {}
+            assert "youtube_release_mode" not in yt, path.name
+
+    def test_the_arm_is_a_hash_half_and_half_with_its_own_salt(self):
+        from engine.long_form_motion import arm_for as motion_arm
+        from engine.release_schedule import youtube_release_arm
+        from engine.thumbnail_v2 import arm_for as thumb_arm
+        arms = [youtube_release_arm("tesla", ep) for ep in range(600, 800)]
+        assert set(arms) == {"slot", "upload"}
+        assert 80 <= arms.count("upload") <= 120
+        assert youtube_release_arm("tesla", 683) == youtube_release_arm("tesla", 683)
+        # Not the thumbnail's or the motion's split.
+        same_t = sum((youtube_release_arm("tesla", e) == "upload")
+                     == (thumb_arm("tesla", e) == "v2") for e in range(600, 800))
+        same_m = sum((youtube_release_arm("tesla", e) == "upload")
+                     == (motion_arm("tesla", e) == "long_motion_open") for e in range(600, 800))
+        assert same_t < 140 and same_m < 140
+
+    def test_modes(self):
+        from types import SimpleNamespace as NS
+
+        from engine.release_schedule import youtube_release_arm, youtube_release_for
+        def cfg(mode):
+            return NS(slug="spacex", youtube=NS(youtube_release_mode=mode))
+        assert youtube_release_for(cfg("slot"), 180) == "slot"
+        assert youtube_release_for(cfg("upload"), 180) == "upload"
+        assert youtube_release_for(cfg("bogus"), 180) == "slot"
+        assert youtube_release_for(cfg("ab"), 180) == youtube_release_arm("spacex", 180)
+
+    def test_run_show_turns_the_slot_off_only_on_the_upload_arm(self):
+        src = (ROOT / "run_show.py").read_text(encoding="utf-8")
+        assert "_release_on = _release_arm == _RELEASE_SLOT" in src
+        assert src.count("release=_release_arm,") == 2
+        pipe = (ROOT / "engine" / "pipeline.py").read_text(encoding="utf-8")
+        assert 'metrics.record("youtube_release_arm"' in pipe
+
+    def test_the_arm_rides_to_the_readout(self):
+        for rel in ("scripts/fetch_youtube_analytics.py", "scripts/track_early_reach.py"):
+            assert '"release"' in (ROOT / rel).read_text(encoding="utf-8"), rel
+        from engine.youtube_index import record_video
+        import inspect
+        assert "release" in inspect.signature(record_video).parameters
+
+    def test_readout_reads_each_show_against_itself(self):
+        from scripts.build_youtube_growth import release_ab
+        vids = {}
+        k = 0
+        for show, base in (("a", 40), ("b", 10), ("c", 6)):
+            for arm, mult in (("slot", 1), ("upload", 2)):
+                for _ in range(8):
+                    k += 1
+                    vids[f"s{k}"] = {"kind": "short", "channel": "en", "window": "hook_open",
+                                     "show": show, "release": arm,
+                                     "views_by_age": {"3": base * mult}}
+        out = release_ab({"videos": vids})
+        assert out["upload_over_slot_by_show"] == 2.0
+        assert out["verdict"] == "upload_ahead"
+        assert out["arms"]["slot"]["shorts"] == 24
+
+    def test_readout_is_none_until_both_arms_have_enough(self):
+        from scripts.build_youtube_growth import release_ab
+        out = release_ab({"videos": {}})
+        assert out["verdict"] is None and out["upload_over_slot_by_show"] is None
