@@ -15,6 +15,8 @@ must name ``old`` text that occurs EXACTLY ONCE, and the edited file must
 still load (YAML through ``engine.config.load_config``; a prompt must render
 through ``str.format_map`` and every ``<<include:>>`` must exist), or the
 file is left as it was and the change stays a proposal with its reason.
+Since Dec 1 2026 each applied change must also leave green every test file
+that names what it touched (``apply_and_guard``; ``BREAKS_GUARDS``).
 Applying is not shipping: the PR is a draft, a rehearsal runs on its branch,
 and the merge waits for a listen (landmine #17).
 
@@ -189,3 +191,133 @@ def apply_proposals(slug: str, changes: List[Dict[str, Any]],
     apply one after another, so a later ``old`` is matched against the file
     as the earlier change left it."""
     return [apply_change(slug, c, root) for c in changes or []]
+
+
+# --- Guards (Dec 1 2026) -------------------------------------------------
+# The first week of applied changes showed the one hole the load check
+# cannot see: the Dec 1 Finansy Prosto review set
+# ``llm.podcast_expand_below_target: false`` — a valid YAML that loads —
+# and removed the show's only length lever, which two network guards pin
+# (tests/test_cost_efficiency_pass.py, tests/test_network_quality_pass.py;
+# CLAUDE.md: finansy_prosto is the only sanctioned holdout). The PR opened
+# red and the agent never knew. Now each applied change is run against the
+# guard tests that name what it touched; a change that turns a passing
+# guard red is put back and stays a proposal with the failing test names.
+
+BREAKS_GUARDS = "breaks_guards"
+
+#: Keys too common to select tests by (every chapter map has them).
+_GENERIC_KEYS = frozenset({
+    "pattern", "title", "name", "id", "text", "enabled", "model", "url",
+    "where", "label", "value", "mode", "type", "slug", "source", "sources"})
+_KEY_RE = re.compile(r"^\s*-?\s*([A-Za-z_][A-Za-z0-9_]*)\s*:")
+_FAILED_RE = re.compile(r"^(?:FAILED|ERROR) (\S+)")
+GUARD_TIMEOUT_S = 600
+
+
+def touched_keys(old: str, new: str) -> List[str]:
+    """The YAML keys named on the lines a change rewrites (old or new side)."""
+    keys = set()
+    for line in (old + "\n" + new).splitlines():
+        m = _KEY_RE.match(line)
+        if m and m.group(1) not in _GENERIC_KEYS and len(m.group(1)) >= 4:
+            keys.add(m.group(1))
+    return sorted(keys)
+
+
+def guard_tests_for(change: Dict[str, Any], root: Path = ROOT) -> List[str]:
+    """Test files that name what *change* touched: a YAML key it rewrote, or
+    the prompt file's own name. Never the whole suite (a review run must
+    stay minutes), never a test that names neither."""
+    rel = str(change.get("file") or "")
+    needles = (touched_keys(str(change.get("old") or ""), str(change.get("new") or ""))
+               if rel.endswith(".yaml") else [Path(rel).name])
+    out = []
+    for path in sorted((root / "tests").glob("test_*.py")):
+        try:
+            text = path.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        if any(n and n in text for n in needles):
+            out.append(str(path.relative_to(root)))
+    return out
+
+
+def run_guards(tests: List[str], root: Path = ROOT) -> set:
+    """Node ids that fail among *tests* (live-data tests excluded: they read
+    what the pipeline committed, not what this change did)."""
+    if not tests:
+        return set()
+    import subprocess
+    import sys
+    try:
+        proc = subprocess.run(
+            [sys.executable, "-m", "pytest", "-q", "--no-header", "-rfE",
+             "-p", "no:cacheprovider", "-m", "not live_data", *tests],
+            cwd=root, capture_output=True, text=True, timeout=GUARD_TIMEOUT_S)
+    except Exception as exc:  # noqa: BLE001 — an unrunnable guard is reported, never a pass
+        return {f"(guards did not run: {type(exc).__name__})"}
+    return {m.group(1) for line in proc.stdout.splitlines()
+            if (m := _FAILED_RE.match(line))}
+
+
+def guard_applied(results: List[Dict[str, Any]], changes: List[Dict[str, Any]],
+                  originals: Dict[str, str], root: Path = ROOT,
+                  runner=run_guards) -> List[Dict[str, Any]]:
+    """Keep each applied change only if it turns no passing guard red.
+
+    *originals* maps each changed file to its text before any change. The
+    baseline is the guards' failures on the original tree, so a test that
+    was already red on main is never blamed on the review. Changes are
+    re-applied one at a time, in order, from the original text: a change
+    that breaks a guard is skipped and the next one is matched against the
+    file as the kept changes left it (one bad edit never costs its
+    neighbours in the same file).
+    """
+    pairs = [(c, r) for c, r in zip(changes, results) if r["status"] == APPLIED]
+    if not pairs:
+        return results
+    tests_for = [guard_tests_for(c, root) for c, _ in pairs]
+    all_tests = sorted({t for ts in tests_for for t in ts})
+    if not all_tests:
+        return results
+    edited = {r["file"]: (root / r["file"]).read_text(encoding="utf-8") for _, r in pairs}
+    current = {f: originals[f] for f in edited}
+    for f, text in current.items():
+        (root / f).write_text(text, encoding="utf-8")
+    baseline = runner(all_tests, root)
+    for (c, r), tests in zip(pairs, tests_for):
+        f = r["file"]
+        old, new = str(c.get("old") or ""), str(c.get("new") or "")
+        if current[f].count(old) != 1:
+            r.update(status=OLD_NOT_FOUND,
+                     reason="the old text no longer matches once an earlier change was put back")
+            continue
+        candidate = current[f].replace(old, new, 1)
+        if not tests:
+            current[f] = candidate
+            continue
+        (root / f).write_text(candidate, encoding="utf-8")
+        broken = runner(tests, root) - baseline
+        if broken:
+            (root / f).write_text(current[f], encoding="utf-8")
+            r.update(status=BREAKS_GUARDS, reason="not applied: turns these guards red: "
+                     + ", ".join(sorted(broken))[:400])
+        else:
+            current[f] = candidate
+    for f, text in current.items():
+        (root / f).write_text(text, encoding="utf-8")
+    return results
+
+
+def apply_and_guard(slug: str, changes: List[Dict[str, Any]],
+                    root: Path = ROOT, runner=run_guards) -> List[Dict[str, Any]]:
+    """``apply_proposals`` then ``guard_applied``: what the agent runs."""
+    originals: Dict[str, str] = {}
+    for c in changes or []:
+        rel = str(c.get("file") or "").strip().lstrip("./")
+        p = root / rel
+        if rel and rel not in originals and may_apply(slug, rel) and p.is_file():
+            originals[rel] = p.read_text(encoding="utf-8")
+    results = apply_proposals(slug, changes, root)
+    return guard_applied(results, list(changes or []), originals, root, runner)

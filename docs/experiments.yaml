@@ -8810,3 +8810,34 @@ experiments:
       age 7, flag_for), wired into scripts/readout_register.py,
       scripts/review_slate.py and scripts/review_snapshot.py. Fix 7 of the
       Nov 24 review-loop review. Guards tests/test_readout_audience_2026_12_01.py.
+  - id: review-guards-2026-12-01
+    title: "The review agent's applied change must leave the guards that name it green"
+    area: quality
+    shipped: 2026-12-01
+    readout: 2026-12-15
+    status: reading
+    baseline: >
+      Of the seven review PRs Nov 24 - Dec 1, three had a failing `test`
+      check on their head (#1732, #1760, #1768 merged that way; #1791 open):
+      #1791's applied YAML change removed Finansy Prosto's only length lever
+      and broke two network guards. Replayed on Dec 1 through
+      apply_and_guard, that change is put back (breaks_guards, the same two
+      test ids CI named) and its chapter-pattern neighbour is kept, in 29 s.
+    target: >
+      No review PR opened Dec 2 - 15 has a `test` failure caused by its own
+      applied change; every put-back change appears in its PR body with the
+      failing test ids.
+    criteria: >
+      HIT when the target holds. MISS when a review PR's applied change
+      turns Run Tests red (a guard that names nothing the change touched:
+      widen guard_tests_for's needles, never drop the baseline comparison).
+      INCONCLUSIVE when no review proposed a change a guard covers.
+    readout_plan: >
+      The check runs on each agent/review-* PR head (`gh api
+      repos/.../commits/<sha>/check-runs`), the FAILED lines checked against
+      the PR's diff, and the ledger entries' `breaks_guards` statuses.
+    notes: >
+      scripts/review_changes.py (touched_keys, guard_tests_for, run_guards,
+      guard_applied, apply_and_guard); scripts/run_show_review.py calls
+      apply_and_guard. docs/REVIEW_AGENT.md "Applied changes". Guards
+      tests/test_review_guards_2026_12_01.py.
