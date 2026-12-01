@@ -1229,3 +1229,33 @@ def sponsor_policy() -> dict:
         "rules": [{"title": t, "body": b} for t, b in SPONSOR_POLICY_RULES],
         "email": SPONSOR_EMAIL,
     }
+
+
+# --- Sister brands (Dec 1 2026) -------------------------------------------
+#
+# Nerra and the products it cross-promotes are made by one studio,
+# Planetterrian. A promotion for one of them is the studio's own, not a
+# sponsor's, and it says so every time it appears: the label below opens
+# every description line and blog panel ``engine.sister_brands`` renders.
+# Which brand appears on which show, and its copy, is configuration
+# (``shows/_sister_brands.yaml``); the claim about who made it lives here.
+
+STUDIO_NAME = "Planetterrian"
+
+#: Opens every sister-brand line, per language. A language without an entry
+#: uses English.
+SISTER_BRAND_LABEL = {
+    "en": "From Planetterrian, the studio behind Nerra",
+    "ru": "От Planetterrian, студии, которая делает Nerra",
+}
+
+#: Heading of the blog panel, per language.
+SISTER_BRAND_HEADING = {
+    "en": "Also from the studio behind Nerra",
+    "ru": "Ещё от студии, которая делает Nerra",
+}
+
+
+def sister_brand_label(language: str = "en", *, heading: bool = False) -> str:
+    table = SISTER_BRAND_HEADING if heading else SISTER_BRAND_LABEL
+    return table.get((language or "en").lower()[:2]) or table["en"]

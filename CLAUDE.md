@@ -1975,6 +1975,11 @@ Register `review-loop-automation-2026-11-24`; guards `tests/test_review_loop_aut
 **A metric entry states its success as a `target_rule`** (`">= 0.9"`, required from Nov 24) and `readout_register.py` writes hit / miss / unmeasured; a rule restates the entry's own number, never a new one. **The review rotation ranks audience share x weeks since review x problems** (`pick_review_target.rank_targets`; `--plain` is the old date rule). **`shows/contracts/must_haves.yaml` is what every episode must carry** (never under `shows/*.yaml`); the Daily Audit pages on a `page` miss the day it ships; calibrate a line on 14 episodes first. **A critical dispatches a review only above the show's own rate.**
 **The review agent applies its own show's changes and rehearses them** (`scripts/review_changes.py`: only `shows/<slug>.yaml` and `shows/prompts/<slug>_*`, `old` text exactly once, the file must still load; everything else stays a proposal); the merge waits for the listen. **Merge tiers: A records (`docs/reviews/**`) merge in the weekly slate (`scripts/review_slate.py`) once the ledger parses; B listen and C operator never merge there.** `REVIEW_PR_TOKEN` makes review PRs run CI. Guards `tests/test_review_apply_and_slate_2026_11_24.py`.
 
+### Sister brands on Nerra (Dec 1 2026)
+
+Guards `tests/test_sister_brands_2026_12_01.py`.
+**`engine/sister_brands.py` + `shows/_sister_brands.yaml` own which show carries which studio product** (one labelled line per surface: show notes, EN YouTube, the RU dub channel, the blog panel). **Every link is `engine.funnel.cross_brand_link`**, the studio's attribution convention v1 (`<dest>_x_nerra[_<push>]`, never `nn-`); keep placements in step with planetterrian.com `src/config/crosspromo.ts`. **Nothing published changes**: a line exists only from the pairing's `from` date, the blog panel reads the EPISODE's date. **The label is `engine.brand.sister_brand_label`**; no wagering words. **`spoken_every` stays 0 until a rehearsal listen** (⚠️ AUDIO). Never on The Age of AI or Nerra Daily.
+
 ### Pipeline hardening (Nov 24 2026)
 
 Register `pipeline-hardening-2026-11-24`; guards `tests/test_pipeline_hardening_2026_11_24.py`.

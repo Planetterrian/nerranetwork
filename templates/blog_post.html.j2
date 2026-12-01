@@ -919,6 +919,16 @@
                 </div>
             </section>
             {% endif %}
+            {#- Sister brand (Dec 1 2026, engine.sister_brands): the studio's own
+                product paired with this show, labelled as the studio's, from
+                the pairing's start date only. Empty for every other post. -#}
+            {% if sister_brand and sister_brand.href %}
+            <section class="blog-related" style="margin-top:1.4rem;" data-sister-brand="{{ sister_brand.brand | e }}">
+                <h2>{{ sister_brand.heading | e }}</h2>
+                <p style="color:var(--nn-text-muted);font-size:.95rem;line-height:1.55;margin:0 0 .8rem;"><strong>{{ sister_brand.name | e }}.</strong> {{ sister_brand.blurb | e }}</p>
+                <a href="{{ sister_brand.href | e }}" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;padding:.5rem .9rem;border-radius:10px;border:1px solid var(--nn-border);color:var(--nn-text);text-decoration:none;font-weight:600;font-size:.9rem;">{{ sister_brand.button | e }} &rarr;</a>
+            </section>
+            {% endif %}
             {# Subject links (Sep 2026, phase 4). A dated article cannot rank
                for "AI podcast"; the evergreen hub can, and it only gets there
                if the archive points at it. A hub the generator skipped for

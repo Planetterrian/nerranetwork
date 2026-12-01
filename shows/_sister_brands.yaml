@@ -1,0 +1,167 @@
+# Sister-brand cross-promotion (Dec 1 2026).
+#
+# Nerra's reach is the studio's largest; the other products (Super Pools,
+# Lil Words ...) each keep their own marketing channels. This file is the
+# ONE shared layer on top: which show, or which publishing channel, carries
+# a line for which sister brand, on which surfaces, from which date.
+# ``engine/sister_brands.py`` reads it; ``engine/funnel.py``
+# (``cross_brand_link``) tags every link to the studio's attribution
+# convention v1 (planetterrian.com docs/attribution-convention.md):
+# utm_source=nerra, utm_medium show_notes | video | referral by surface,
+# utm_campaign=<dest prefix>_x_nerra[_<push>], utm_content=<show slug>.
+# Brand ids below are the convention's keys (engine.funnel.CROSS_BRANDS).
+# An optional per-pairing ``push`` names a season or offer (nfl_playoffs).
+#
+# Rules that bind:
+# - Nothing published before a pairing's ``from`` date ever changes: show
+#   notes and YouTube descriptions are written once, at publish, and the blog
+#   panel renders only on episodes dated on or after ``from``.
+# - Every line opens with ``engine.brand.sister_brand_label`` (the studio's own
+#   promotion, never a sponsor's) and states only what the product does today.
+# - ``spoken_every`` is 0 everywhere: a spoken read changes shipped audio
+#   (landmine #17). Set it per pairing only after one rehearsal listen.
+# - Copy never uses wagering words (odds, bet, wager, gamble, pay out) and
+#   never names a show's own subject as the brand's (Prediction Markets Daily
+#   reports markets; Super Pools is a game for friends, never money).
+# - The Age of AI and Nerra Daily are never paired (``EXCLUDED_SHOWS``).
+#
+# surfaces: podcast (RSS show notes), youtube (EN long-form description),
+#           youtube_ru (RU dub long-form description), blog (episode page).
+
+brands:
+  superpools:
+    name: Super Pools
+    enabled: true
+    url: https://www.superpoolsai.com/
+    copy:
+      en:
+        line: >-
+          Super Pools, free prediction pools for your group chat, played in
+          Supercoins, never money.
+        blurb: >-
+          Super Pools runs prediction pools and fantasy leagues for any group:
+          friends call the playoffs, a season or a reality show, and the table
+          keeps score. It is free to start and played in Supercoins, never money.
+        button: Start a pool
+        spoken: >-
+          From the studio behind Nerra: if you like thinking in probabilities,
+          Super Pools runs free prediction pools for your group chat, in
+          Supercoins, never money. It's at superpools A I dot com.
+
+  lil_words:
+    name: Lil Words
+    enabled: true
+    url: https://www.lilwords.com/play
+    copy:
+      en:
+        line: >-
+          Lil Words, free daily word games and picture lessons in six
+          languages, Russian included.
+        blurb: >-
+          Lil Words is a family word game with daily puzzles and short picture
+          lessons in English, French, Spanish, Russian, Czech and Greek. Play
+          free in the browser, no account needed to start.
+        button: Play free
+        spoken: >-
+          From the studio behind Nerra: Lil Words has free daily word games
+          and picture lessons in Russian and five other languages, at lil
+          words dot com.
+      ru:
+        line: >-
+          Lil Words: бесплатные словесные игры и уроки с картинками на шести
+          языках, в том числе на русском, французском и английском.
+        blurb: >-
+          Lil Words: семейная игра в слова с ежедневными головоломками и
+          короткими уроками с картинками на английском, французском,
+          испанском, русском, чешском и греческом. Играть можно бесплатно в
+          браузере, без регистрации.
+        button: Играть бесплатно
+        spoken: >-
+          От студии, которая делает Nerra: в Lil Words есть бесплатные игры в
+          слова и уроки с картинками на русском и ещё пяти языках. Адрес:
+          лил вордс точка ком.
+
+  # Parked or held: kept here so a pairing is one flag away, never live.
+  avvizo:
+    name: Avvizo
+    enabled: false   # early-access hold: no marketing before the real-family call drills pass
+    url: https://www.avvizo.com/
+    copy: {}
+  novelky:
+    name: Novelky
+    enabled: false   # not measured in Mission Control yet; no live product page to send to
+    url: https://novelky.com/
+    copy: {}
+
+# A show pairing. ``language`` picks the copy (default: the show's feed
+# language when the brand has copy in it, else English). Optional: ``url``
+# (landing page), ``push`` (campaign tail, a season or offer), ``until``
+# (last day the offer is true; the next pairing in file order takes over),
+# ``placement`` (utm_content; default the show slug) and ``copy`` (per-language
+# overrides of the brand's copy for this pairing only).
+#
+# Placements, pushes and offers follow the studio's cross-promotion registry
+# (planetterrian.com src/config/crosspromo.ts, api/crosspromo.json): keep the
+# two in step, and keep a placement only if it shows sign-ups after 30 days.
+
+_superpools_nfl: &superpools_nfl
+  brand: superpools
+  url: https://www.superpoolsai.com/nfl-playoff-pools.html
+  push: nfl_playoffs
+  from: "2026-12-02"
+  until: "2027-02-14"
+  spoken_every: 0
+  copy:
+    en:
+      line: >-
+        Super Pools, free pools for your group: NFL playoff pick'em, Super Bowl
+        squares, March Madness brackets. Supercoins, never money.
+      button: Start an NFL playoff pool
+
+_superpools_standing: &superpools_standing
+  brand: superpools
+  from: "2027-02-15"
+  spoken_every: 0
+
+pairings:
+  - show: prediction_markets
+    <<: *superpools_nfl
+    surfaces: [podcast, youtube, blog]
+  - show: prediction_markets
+    <<: *superpools_standing
+    surfaces: [podcast, youtube, blog]
+
+  - show: mag7
+    <<: *superpools_nfl
+    surfaces: [podcast]
+  - show: mag7
+    <<: *superpools_standing
+    surfaces: [podcast]
+
+  - show: privet_russian          # English speakers learning Russian
+    brand: lil_words
+    url: https://www.lilwords.com/learn/russian
+    language: en
+    from: "2026-12-02"
+    surfaces: [podcast, blog]
+    spoken_every: 0
+
+  - show: finansy_prosto           # Russian-speaking families in Canada
+    brand: lil_words
+    url: https://www.lilwords.com/play?lang=ru
+    language: ru
+    from: "2026-12-02"
+    surfaces: [podcast, blog]
+    spoken_every: 0
+
+# A channel pairing covers every show published on that channel: the Russian
+# dub descriptions on @NerraRU, the network's highest-reach surface. Its
+# placement is the channel, as in the registry.
+channel_pairings:
+  - channel: ru
+    brand: lil_words
+    url: https://www.lilwords.com/play?lang=ru
+    language: ru
+    placement: youtube_ru
+    from: "2026-12-02"
+    surfaces: [youtube_ru]

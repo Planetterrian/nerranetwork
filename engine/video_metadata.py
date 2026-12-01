@@ -764,6 +764,22 @@ def build_long_form_metadata(
             tail_pieces.append(_strip_markdown(_src_line))
     except Exception:  # noqa: BLE001 — never block an upload on a footer
         pass
+    # Sister brand (Dec 1 2026, engine.sister_brands): one labelled line for
+    # the studio product paired with this show, dated by the EPISODE so a
+    # re-render of an older episode never gains it. English long-forms only;
+    # the Russian dubs carry their channel's line in engine.ru_dub.
+    if (channel or "en") == "en":
+        try:
+            from engine.sister_brands import description_line as _brand_line
+            _bl = _brand_line(
+                getattr(config, "slug", "") or "", episode_num,
+                surface="youtube", on=_episode_date(today_str),
+                language=getattr(config.youtube, "default_language", "en") or "en",
+            )
+            if _bl:
+                tail_pieces.append(_bl)
+        except Exception:  # noqa: BLE001 — never block an upload on a footer
+            pass
     disclosure = video_disclosure_for(config)
     if disclosure:
         tail_pieces.append(disclosure)
