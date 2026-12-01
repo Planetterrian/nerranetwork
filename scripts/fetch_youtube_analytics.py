@@ -1171,6 +1171,9 @@ def fetch(digests_dir: Path, days: int,
             # Nov 29 2026: the long-form thumbnail arm (engine/thumbnail_v2.py),
             # read by fetch_youtube_reach.py's CTR split. Absent before then.
             "thumbnail": (v.get("thumbnail") or ""),
+            # Dec 1 2026: the long-form motion-opening arm
+            # (engine/long_form_motion.py), read by build_youtube_growth.py.
+            "motion": (v.get("motion") or ""),
             "title": v.get("title", ""),
             "hook": v.get("hook", ""),
             "published": v.get("published", ""),

@@ -2205,6 +2205,34 @@ def _long_form_subtitles_stage(post_label: str,
     )
 
 
+#: Dec 1 2026 (engine/long_form_motion.py): the opening clip fades into the
+#: still it animates over this many seconds.
+_OPENING_CLIP_FADE_S = 0.6
+
+
+def _opening_clip_stage(clip_index: int, seconds: float, *,
+                        width: int = 1920, height: int = 1080,
+                        fps: int = 30) -> str:
+    """Filter fragment: the opening clip over ``[bg0]`` for its first seconds.
+
+    Consumes ``[bg0]`` and emits ``[bg]``, so every stage after the
+    background (pills, hook, cards, captions, outro) is untouched. The clip
+    gets the network grade like the stills, and fades out into the still it
+    was animated from; after it ends the slideshow passes through.
+    """
+    dur = max(1.0, float(seconds))
+    fade = min(_OPENING_CLIP_FADE_S, dur / 2)
+    return (
+        f";[{int(clip_index)}:v]"
+        f"scale={width}:{height}:force_original_aspect_ratio=increase"
+        f":{_SCALE_FLAGS},crop={width}:{height},setsar=1,fps={fps},"
+        f"trim=duration={dur:.2f},setpts=PTS-STARTPTS,{_GRADE_CHAIN},"
+        f"format=yuva420p,fade=t=out:st={dur - fade:.2f}:d={fade:.2f}:alpha=1"
+        f"[oclip];[bg0][oclip]overlay=x=0:y=0:eof_action=pass,"
+        f"format=yuv420p[bg]"
+    )
+
+
 def _long_form_filter_graph(*, width: int = 1920, height: int = 1080,
                             fps: int = 30,
                             bg_is_video: bool = False,
@@ -2213,7 +2241,8 @@ def _long_form_filter_graph(*, width: int = 1920, height: int = 1080,
                             hook: Optional[str] = None,
                             chapter_cards: Optional[Sequence[Tuple[float, str]]] = None,
                             fact_cards: Optional[Sequence[Tuple[float, str, str]]] = None,
-                            overlays: Optional[dict] = None) -> str:
+                            overlays: Optional[dict] = None,
+                            opening_clip: Optional[Tuple[int, float]] = None) -> str:
     """filter_complex for stage 2.
 
     Inputs:
@@ -2268,6 +2297,12 @@ def _long_form_filter_graph(*, width: int = 1920, height: int = 1080,
             f"{_GRADE_CHAIN}"
             f"[bg]"
         )
+
+    if opening_clip:
+        assert bg_chain.endswith("[bg]")
+        bg_chain = bg_chain[: -len("[bg]")] + "[bg0]" + _opening_clip_stage(
+            opening_clip[0], opening_clip[1], width=width, height=height,
+            fps=fps)
 
     # No centered disclosure burn-in: compliance is covered by
     # status.containsSyntheticMedia=True on the API upload (renders
@@ -2819,6 +2854,7 @@ def _single_pass_long_form_filter_graph(
     chapter_cards: Optional[Sequence[Tuple[float, str]]] = None,
     fact_cards: Optional[Sequence[Tuple[float, str, str]]] = None,
     overlays: Optional[dict] = None,
+    opening_clip: Optional[Tuple[int, float]] = None,
 ) -> str:
     """One filter graph for slideshow + overlays + captions (P1-2).
 
@@ -2865,6 +2901,10 @@ def _single_pass_long_form_filter_graph(
     # composite (a full-frame colorspace round-trip per frame, and
     # different chroma handling on overlay edges vs the two-stage path).
     graph = slideshow[: -len("[v]")] + f",{_GRADE_CHAIN},format=yuv420p[bg]"
+    if opening_clip:
+        graph = graph[: -len("[bg]")] + "[bg0]" + _opening_clip_stage(
+            opening_clip[0], opening_clip[1], width=width, height=height,
+            fps=fps)
 
     # Scene inputs occupy 0..n_inputs-1 (deduped when input_map is
     # given — a cycled plan's audio/brand/pill sit right after the
@@ -2978,6 +3018,8 @@ def _single_pass_long_form_cmd(
     outro_card_in: Optional[str] = None,
     total_duration: float = 0.0,
     outro_duration: float = 6.0,
+    opening_clip_in: Optional[str] = None,
+    opening_clip_seconds: float = 0.0,
 ) -> List[str]:
     """Full ffmpeg command for the fused single-pass long-form render.
 
@@ -3031,6 +3073,14 @@ def _single_pass_long_form_cmd(
         outro_label = f"[{next_index}:v]"
         next_index += 1
 
+    # Dec 1 2026: the opening clip (engine/long_form_motion.py), one plain
+    # video input, never looped.
+    opening = None
+    if opening_clip_in and opening_clip_seconds > 0:
+        inputs.extend(["-i", opening_clip_in])
+        opening = (next_index, float(opening_clip_seconds))
+        next_index += 1
+
     meta_inputs: List[str] = []
     meta_map: List[str] = []
     if chapter_metadata_in:
@@ -3051,6 +3101,7 @@ def _single_pass_long_form_cmd(
         fact_cards=fact_cards,
         overlays=overlays,
         kb_seed=kb_seed, kb_extended=kb_extended,
+        opening_clip=opening,
     )
     map_label = "[v]"
     if outro_active and outro_label:
@@ -3091,7 +3142,9 @@ def _long_form_cmd(audio_in: str, bg_in: str, brand_in: str,
                    overlays: Optional[dict] = None,
                    outro_card_in: Optional[str] = None,
                    total_duration: float = 0.0,
-                   outro_duration: float = 6.0) -> List[str]:
+                   outro_duration: float = 6.0,
+                   opening_clip_in: Optional[str] = None,
+                   opening_clip_seconds: float = 0.0) -> List[str]:
     """Full ffmpeg command for stage 2.
 
     When *bg_is_video* is True, *bg_in* is a pre-rendered slideshow
@@ -3135,6 +3188,12 @@ def _long_form_cmd(audio_in: str, bg_in: str, brand_in: str,
         outro_label = f"[{next_index}:v]"
         next_index += 1
 
+    opening = None
+    if opening_clip_in and opening_clip_seconds > 0:
+        extra_inputs.extend(["-i", opening_clip_in])
+        opening = (next_index, float(opening_clip_seconds))
+        next_index += 1
+
     meta_inputs: List[str] = []
     meta_map: List[str] = []
     if chapter_metadata_in:
@@ -3150,6 +3209,7 @@ def _long_form_cmd(audio_in: str, bg_in: str, brand_in: str,
         chapter_cards=chapter_cards,
         fact_cards=fact_cards,
         overlays=overlays,
+        opening_clip=opening,
     )
     map_label = "[v]"
     if outro_active and outro_label:
@@ -3307,6 +3367,8 @@ def build_long_form_video(
     overlays: Optional[dict] = None,
     outro_card_path: Optional[Path] = None,
     outro_card_duration: float = 6.0,
+    opening_clip: Optional[Path] = None,
+    opening_clip_seconds: float = 0.0,
 ) -> Path:
     """Render a 1920x1080 long-form podcast video.
 
@@ -3371,6 +3433,12 @@ def build_long_form_video(
         failure to read the episode's duration — keeps the legacy
         ending byte-for-byte.
 
+    opening_clip, opening_clip_seconds:
+        Optional silent MP4 (Dec 1 2026, ``engine.long_form_motion``) drawn
+        over the background for its first *opening_clip_seconds*, fading
+        into the still it animates. ``None`` keeps every render path
+        byte-for-byte.
+
     Returns
     -------
     Path
@@ -3378,6 +3446,11 @@ def build_long_form_video(
     """
     if not audio_path.exists():
         raise FileNotFoundError(f"audio not found: {audio_path}")
+    _oc_in: Optional[str] = None
+    _oc_s = 0.0
+    if (opening_clip is not None and Path(opening_clip).exists()
+            and float(opening_clip_seconds or 0.0) > 0):
+        _oc_in, _oc_s = str(opening_clip), float(opening_clip_seconds)
 
     # Built before the render branches so both the hybrid and the
     # pure-slideshow paths get the same chapter track.
@@ -3556,6 +3629,7 @@ def build_long_form_video(
                 outro_card_in=outro_in,
                 total_duration=outro_total,
                 outro_duration=outro_card_duration,
+                opening_clip_in=_oc_in, opening_clip_seconds=_oc_s,
             )
             logger.info(
                 "Building long-form video → %s (hybrid clips=%d, captions=%s)",
@@ -3597,6 +3671,7 @@ def build_long_form_video(
                         outro_card_in=outro_in,
                         total_duration=outro_total,
                         outro_duration=outro_card_duration,
+                opening_clip_in=_oc_in, opening_clip_seconds=_oc_s,
                     )
                     logger.info(
                         "Building long-form video → %s (SINGLE-PASS, "
@@ -3682,6 +3757,7 @@ def build_long_form_video(
         outro_card_in=outro_in,
         total_duration=outro_total,
         outro_duration=outro_card_duration,
+                opening_clip_in=_oc_in, opening_clip_seconds=_oc_s,
     )
     logger.info("Building long-form video → %s (slideshow=%s, captions=%s)",
                 output_path.name, bg_is_video, bool(subtitles_path))

@@ -201,6 +201,63 @@ def map_ab(reach: Optional[dict], stats: Optional[dict], age: int = LONG_AGE) ->
     return {"age_days": age, "min_n_per_arm": AB_MIN_N, "arms": arms, "verdict": verdict}
 
 
+#: Dec 1 2026 — the long-form motion opening (engine/long_form_motion.py).
+#: A clip that fails ships the still and is labelled long_motion_stills,
+#: which neither arm reads.
+MOTION_ARMS = ("long_motion_open", "long_motion_control")
+#: The motion arm must hold this much more of its audience at 10 s.
+MOTION_MIN_POINTS = 0.03
+
+
+def _arm_cell(rows, curves, age: int) -> dict:
+    views = [_at_age(v, "views_by_age", age) for _, v in rows]
+    r10 = [_retention_at(curves[vid], 10) for vid, _ in rows if vid in curves]
+    r30 = [_retention_at(curves[vid], 30) for vid, _ in rows if vid in curves]
+    return {
+        "n": len(rows),
+        "median_views": _median(views),
+        "median_avd_s": _median(_at_age(v, "avd_by_age", age) for _, v in rows),
+        "curves": len([x for x in r10 if x is not None]),
+        "retention_10s": _median(r10),
+        "retention_30s": _median(r30),
+    }
+
+
+def motion_ab(reach: Optional[dict], stats: Optional[dict], age: int = LONG_AGE) -> dict:
+    """The long-form motion opening A/B, crossed with the map arms.
+
+    The motion arm is a hash of show and episode, so it falls on both map
+    arms; each map arm is also read on its own so one experiment is never
+    credited with the other's effect.
+    """
+    curves = {}
+    for show in ((stats or {}).get("shows") or {}).values():
+        for v in show.get("videos") or []:
+            if v.get("retention_curve"):
+                curves[v.get("video_id")] = v
+    longs = [(vid, v) for vid, v in ((reach or {}).get("videos") or {}).items()
+             if v.get("kind") == "long" and (v.get("channel") or "en") == "en"
+             and v.get("motion") in MOTION_ARMS
+             and _at_age(v, "views_by_age", age) is not None]
+    arms = {arm: _arm_cell([r for r in longs if r[1].get("motion") == arm], curves, age)
+            for arm in MOTION_ARMS}
+    by_map = {}
+    for map_arm in ARMS:
+        by_map[map_arm] = {
+            arm: _arm_cell([r for r in longs if r[1].get("motion") == arm
+                            and r[1].get("variant") == map_arm], curves, age)
+            for arm in MOTION_ARMS}
+    mo, co = arms["long_motion_open"], arms["long_motion_control"]
+    verdict = None
+    if (min(mo["curves"], co["curves"]) >= AB_MIN_N
+            and mo["retention_10s"] is not None and co["retention_10s"] is not None):
+        diff = mo["retention_10s"] - co["retention_10s"]
+        verdict = ("motion_ahead" if diff >= MOTION_MIN_POINTS
+                   else "still_ahead" if diff <= -MOTION_MIN_POINTS else "no_difference")
+    return {"age_days": age, "min_n_per_arm": AB_MIN_N, "arms": arms,
+            "by_map_arm": by_map, "verdict": verdict}
+
+
 def reach_instrument(reach_file: Optional[dict]) -> dict:
     """Whether impressions and click-through are being read at all."""
     chans = (reach_file or {}).get("channels") or {}
@@ -233,6 +290,7 @@ def build(root: Path = ROOT, today: Optional[_dt.date] = None) -> dict:
             "shows": same_episode(reach, today),
         },
         "long_form_map_ab": map_ab(reach, stats),
+        "long_form_motion_ab": motion_ab(reach, stats),
         "reach_instrument": reach_instrument(_load(api / "youtube_reach.json")),
     }
 
