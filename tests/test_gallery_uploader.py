@@ -375,3 +375,21 @@ def test_r2_layout_matches_spec(sample_jpeg_bytes, configured_gallery):
     assert captured[0].endswith(".jpeg")
     assert captured[1].endswith(".thumb.webp")
     assert captured[2].endswith(".json")
+
+
+def test_upload_image_returns_none_when_r2_returns_no_url(sample_jpeg_bytes, configured_gallery):
+    """Dec 1 2026: ``upload_to_r2`` reports failure by returning "" after its
+    retries, not by raising; that object is not uploaded and the image is
+    a failure, never counted as uploaded."""
+    def _empty_for_thumb(local_path, remote_key, **kwargs):
+        return "" if remote_key.endswith(".thumb.webp") else f"https://example.com/{remote_key}"
+
+    meta = gu.ImageMetadata(
+        image_id="", show_slug="tesla", show_name="Tesla Shorts Time",
+        episode_id="ep001", episode_title="Ep 1", episode_date="2026-05-24",
+    )
+    with patch.object(gu, "upload_to_r2", side_effect=_empty_for_thumb):
+        result = gu.upload_image(
+            sample_jpeg_bytes, meta, gallery_config=configured_gallery,
+        )
+    assert result is None

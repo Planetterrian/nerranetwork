@@ -435,6 +435,15 @@ def upload_image(
                 public_base_url=config.public_base_url,
                 content_type="application/json",
             )
+            # Dec 1 2026: ``upload_to_r2`` reports a failed upload by
+            # returning "" (after its own retries), not by raising, so a
+            # refused or failed object was counted as uploaded and the
+            # summary line read "uploaded=N first_failure=None".
+            _missing = [k for k, u in ((original_key, original_url),
+                                       (thumbnail_key, thumbnail_url),
+                                       (sidecar_key, sidecar_url)) if not u]
+            if _missing:
+                raise RuntimeError(f"upload returned no URL for {', '.join(_missing)}")
         except Exception as exc:  # noqa: BLE001 — log + soft-fail
             # WARNING-level per-image: gallery upload is soft-fail by
             # design (the audio pipeline doesn't depend on it), and
