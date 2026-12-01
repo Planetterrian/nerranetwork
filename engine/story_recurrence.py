@@ -282,8 +282,9 @@ def first_told_sentence(body: str, title: str = "") -> str:
     if title and lines and not labelled:
         head_toks = salient_tokens(title)
         first = lines[0]
+        rest = "\n".join(lines[1:])
         if head_toks and len(salient_tokens(first) & head_toks) >= max(2, int(0.8 * len(head_toks))) \
-                and len(lines) > 1:
+                and len(salient_tokens(re.sub(r"(?im)^\s*Source.*$|https?://\S+", " ", rest))) >= 4:
             lines = lines[1:]
     text = re.sub(r"(?im)^\s*Source(?:/Post)?\s*:.*$", " ", "\n".join(lines))
     text = re.sub(r"\(?\bSource(?:/Post)?\s*:\s*\S+\)?", " ", text)
@@ -383,13 +384,28 @@ class ToldLookup:
         probe = salient_tokens(headline)
         if not cands or not probe:
             return ""
-        best = max(cands, key=lambda c: len(probe & c[0]))
-        if len(probe & best[0]) < max(2, len(probe) // 2):
+        ranked = sorted(cands, key=lambda c: len(probe & c[0]), reverse=True)
+        best = ranked[0]
+        ov = len(probe & best[0])
+        second = len(probe & ranked[1][0]) if len(ranked) > 1 else 0
+        # Dec 1 2026: the digest rewrites the article's headline ("Europa
+        # Clipper Swings Past Earth" for "NASA's Europa Clipper zooming by
+        # Earth on way to Jupiter's icy moon"), so a third of the words is
+        # enough when no other item that day comes within two words of it.
+        if ov < max(2, len(probe) // 2) and not (
+                ov >= 3 and 3 * ov >= len(probe) and ov - second >= 2):
             return ""
         return first_told_sentence(best[1], best[2])
 
 
-def annotation_for(match: dict, told: str = "") -> str:
+#: Time words in a quoted earlier sentence: they meant the day it aired.
+_TOLD_TIME_WORD_RE = re.compile(
+    r"\b(?:today|yesterday|tonight|tomorrow|this (?:week|morning|afternoon|evening)"
+    r"|last night|next week|on (?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday))\b",
+    re.I)
+
+
+def annotation_for(match: dict, told: str = "", latest: str = "") -> str:
     """The inline note rendered under a matched article in news_section.
 
     Instruction-shaped, not content-shaped: nothing here should be
@@ -414,13 +430,26 @@ def annotation_for(match: dict, told: str = "") -> str:
     when = speakable_date(match.get("best_date") or match["date"])
     headline = match.get("best_headline") or match["headline"]
     also = (f" (stories like it ran on {times} recent days)" if times > 1 else "")
+    # Dec 1 2026, round two: a running story's thread. When it ran again
+    # after the closest telling, the newest sentence is quoted too and the
+    # update is measured from that day, not the older one.
+    since = when
+    thread = ""
+    if latest:
+        since = speakable_date(match["date"])
+        thread = f" Most recently, on {since}: “{latest}”"
+    timed = ""
+    if _TOLD_TIME_WORD_RE.search(told + " " + latest):
+        timed = (" Time words in those sentences (“today”, “on Monday”) "
+                 "meant the day each one aired, not today.")
     return (
         f"   [ALREADY-COVERED NOTE — instruction, not content: a story that may "
         f"be this one was covered on {when} (“{headline[:90]}”){also}; "
-        f"what the show said then: “{told}” If today's article is a different "
-        f"story, ignore this note. If it is the same story, include it ONLY "
-        f"if today's item adds a genuinely NEW development: cover it as a "
-        f"short UPDATE that leads with what changed since {when.split(',')[0]} "
+        f"what the show said then: “{told}”{thread}{timed} If today's article "
+        f"is a different story, ignore this note. If it is the same story, "
+        f"include it ONLY if today's item adds a genuinely NEW development: "
+        f"cover it as a short UPDATE that leads with what changed since "
+        f"{since.split(',')[0]} "
         f"— the earlier sentence is at most one clause of context, never "
         f"re-tell it, and do not make it the hook again. If nothing is new, "
         f"pick a different story.]"
@@ -445,7 +474,13 @@ def annotate_articles(articles: List[dict],
             said = (told.get(m.get("best_date") or m["date"],
                              m.get("best_headline") or m["headline"])
                     if told is not None else "")
-            notes[i] = annotation_for(m, said)
+            latest = ""
+            if said and told is not None and m.get("best_date") \
+                    and m["date"] > m["best_date"]:
+                latest = told.get(m["date"], m["headline"])
+                if latest == said:
+                    latest = ""
+            notes[i] = annotation_for(m, said, latest=latest)
     return notes
 
 
