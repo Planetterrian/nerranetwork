@@ -9,8 +9,13 @@ This module only COMPOSES the email: subject, preheader and a body in the
 same branding wrapper as Nerra Daily, every site link through
 :func:`engine.funnel.newsletter_link` (show ``nerra_daily``, episode 0,
 variant ``welcome``). Where it is sent from is the operator's decision
-(a Buttondown automation on subscriber confirmation, or the account Worker)
-and is not wired here. Deterministic; no model call; no template condition,
+(a Buttondown automation on subscriber confirmation, or the account Worker).
+Since Dec 1 2026 :func:`write_worker_module` renders it into
+``workers/gallery/src/welcome-email.generated.ts`` for the gallery Worker,
+which sends it once to a brand-new subscriber only while its
+``WELCOME_EMAIL`` variable is ``on`` (off until Patrick deploys and turns
+it on; ``tests/test_welcome_email_worker_2026_12_01.py`` fails when the
+committed module drifts from this composer). Deterministic; no model call; no template condition,
 so the copy reads the same in Buttondown's automation editor and in the
 archive.
 
@@ -114,20 +119,100 @@ def compose_welcome() -> Welcome:
         _P + "Patrick</p>",
     ]
     body = "\n".join(lines)
+    from engine.nerra_daily_email import masthead_html
+    # Dec 1 2026: the same navy masthead as the morning edition, so the
+    # first email looks like the ones that follow it.
+    masthead = masthead_html(None, kicker="Welcome",
+                             subline="One email each morning at 7 AM Eastern, "
+                                     "with the shows you choose")
     wrapped = wrap_with_branding(
         EMAIL_SLUG,
         body,
         preheader=WELCOME_PREHEADER,
         show_reply_share=False,
-        hero="compact",
-        masthead_lead_html=('<p style="margin:6px 0 2px;font-size:13px;line-height:1.5;'
-                            'color:#ffffff;">One email each morning at 7 AM Eastern, '
-                            'with the shows you choose</p>'),
-        pill_text="Welcome",
+        hero="custom",
+        masthead_html=masthead,
     )
     links = [choose, sunday, listen, claims, disclosure, personal]
     return Welcome(subject=WELCOME_SUBJECT, preheader=WELCOME_PREHEADER,
                    body=wrapped, links=links)
+
+
+#: Where the gallery Worker reads the welcome email from (generated, committed).
+WORKER_MODULE = "workers/gallery/src/welcome-email.generated.ts"
+
+#: The last paragraph of the Worker's copy: the welcome goes out through
+#: Resend, not Buttondown, so it carries no Buttondown footer; this line is
+#: the reader's way out until the first edition (which has one) arrives.
+WORKER_FOOTER = ("Did not sign up, or changed your mind? You can change or stop "
+                 "the email on My Nerra, and every edition has an unsubscribe link.")
+
+
+def plain_text(body_html: str) -> str:
+    """A plain-text alternative of *body_html*'s paragraphs: tags dropped,
+    each link written as ``text (url)``, the style block and the
+    preheader left out. Deterministic."""
+    import re
+    text = re.sub(r"<(style|title)\b.*?</\1>", "", body_html, flags=re.S | re.I)
+    # The preheader is a hidden block: the inbox shows it, a reader does not.
+    text = re.sub(r'<(div|span)\b[^>]*display:\s*none[^>]*>.*?</\1>', "", text,
+                  flags=re.S | re.I)
+    text = re.sub(r'<a [^>]*href="([^"]+)"[^>]*>(.*?)</a>',
+                  lambda m: f"{re.sub(r'<[^>]+>', '', m.group(2))} ({html.unescape(m.group(1))})",
+                  text, flags=re.S)
+    text = re.sub(r"</(p|tr|td|h[1-6]|div)>", "\n\n", text, flags=re.I)
+    text = re.sub(r"<br\s*/?>", "\n", text, flags=re.I)
+    text = re.sub(r"<[^>]+>", "", text)
+    text = html.unescape(text)
+    lines = [ln.strip() for ln in text.splitlines()]
+    out: List[str] = []
+    for ln in lines:
+        if not ln and (not out or not out[-1]):
+            continue
+        out.append(ln)
+    return "\n".join(out).strip() + "\n"
+
+
+def worker_email() -> Welcome:
+    """The welcome as the Worker sends it: a whole HTML document (Resend
+    sends what it is given, with no wrapper) and the manage-or-stop line."""
+    w = compose_welcome()
+    manage = _link("account.html#email")
+    footer = ('<p style="margin:18px 0 0;font-size:13px;line-height:1.5;color:#64748b;'
+              'font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;">'
+              + _esc(WORKER_FOOTER).replace("My Nerra", _a(manage, "My Nerra")) + "</p>")
+    doc = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
+           '<meta name="viewport" content="width=device-width,initial-scale=1">'
+           f"<title>{_esc(w.subject)}</title></head>"
+           '<body style="margin:0;padding:12px;background:#ffffff;">'
+           + w.body + footer + "</body></html>")
+    return Welcome(subject=w.subject, preheader=w.preheader, body=doc,
+                   links=w.links + [manage])
+
+
+def worker_module_source() -> str:
+    """The TypeScript module the gallery Worker imports. JSON string
+    literals are valid TypeScript, so the content is escaped by
+    :func:`json.dumps` and never by hand."""
+    import json
+    w = worker_email()
+    return (
+        "// GENERATED by engine/nerra_welcome_email.py (write_worker_module).\n"
+        "// Do not edit by hand: change the composer and run\n"
+        "//   python -m engine.nerra_welcome_email --worker\n"
+        "// tests/test_welcome_email_worker_2026_12_01.py fails on drift.\n\n"
+        f"export const WELCOME_SUBJECT = {json.dumps(w.subject)};\n\n"
+        f"export const WELCOME_HTML = {json.dumps(w.body)};\n\n"
+        f"export const WELCOME_TEXT = {json.dumps(plain_text(w.body))};\n"
+    )
+
+
+def write_worker_module(root=None) -> str:
+    from pathlib import Path
+    base = Path(root) if root else Path(__file__).resolve().parent.parent
+    out = base / WORKER_MODULE
+    out.write_text(worker_module_source(), encoding="utf-8")
+    return str(out)
 
 
 def main(argv=None) -> int:
@@ -137,8 +222,16 @@ def main(argv=None) -> int:
     from pathlib import Path
 
     ap = argparse.ArgumentParser(description="Write the Nerra Daily welcome email")
-    ap.add_argument("out", help="output .html path")
+    ap.add_argument("out", nargs="?", help="output .html path")
+    ap.add_argument("--worker", action="store_true",
+                    help=f"regenerate {WORKER_MODULE} for the gallery Worker")
     args = ap.parse_args(argv)
+    if args.worker:
+        print(f"wrote {write_worker_module()}")
+        if not args.out:
+            return 0
+    if not args.out:
+        ap.error("an output path or --worker is required")
     w = compose_welcome()
     Path(args.out).write_text(w.body, encoding="utf-8")
     print(f"subject: {w.subject}\npreheader: {w.preheader}\nwrote {args.out}")

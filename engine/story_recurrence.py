@@ -88,6 +88,33 @@ def salient_tokens(title: str) -> frozenset:
     )
 
 
+_OUTLET_TAIL_RE = re.compile(
+    r"\s*(?::|\s[—–-])\s*(?:[A-Z@][\w.&'’@-]*\s?){1,6}(?:\([^)]*\))?\s*$")
+_DIGIT_GROUP_RE = re.compile(r"(?<=\d)[,.](?=\d)")
+
+
+def headline_tokens(headline: str) -> frozenset:
+    """``salient_tokens`` of a headline with its outlet tail removed and
+    digit groups joined.
+
+    Dec 1 2026: Vancouver's window matched "Fencing World Cup moved out of
+    Vancouver…: CBC British Columbia" against a pedestrian crash "…: CBC
+    British Columbia" on 25 days, and "200,000 GPUs" matched every
+    "50,000 cores" through the token "000". An outlet name and a thousands
+    separator say nothing about which story a headline tells."""
+    text = headline or ""
+    head = _OUTLET_TAIL_RE.sub("", text)
+    if len(head.split()) >= 3:
+        text = head
+    return salient_tokens(_DIGIT_GROUP_RE.sub("", text))
+
+
+def _is_label_headline(headline: str) -> bool:
+    """A section field label stored as a headline ("What happened (neutral):")."""
+    h = (headline or "").strip().strip("*").strip()
+    return h.endswith(":") and len(h.rstrip(":").split()) <= 4
+
+
 class RecurrenceIndex:
     """Token index over the tracker's recent-episode headline window."""
 
@@ -103,7 +130,12 @@ class RecurrenceIndex:
             if exclude_date and date == exclude_date:
                 continue
             for headline in ep.get("headlines", []) or []:
-                toks = salient_tokens(headline)
+                if _is_label_headline(headline):
+                    # Dec 1 2026: "What happened (neutral):", "Context &
+                    # perspectives:" and "Read more (sources):" were stored as
+                    # Omni View headlines and matched each other daily.
+                    continue
+                toks = headline_tokens(headline)
                 if not toks:
                     continue
                 self._entries.append((date, headline, toks))
@@ -136,7 +168,7 @@ class RecurrenceIndex:
         outcome = _outcome_words(hook)
         if not outcome:
             return m
-        probe = salient_tokens(hook) - self.common - HOOK_GENERIC
+        probe = headline_tokens(hook) - self.common - HOOK_GENERIC
         for _date, headline, toks in self._entries:
             cand = toks - self.common - HOOK_GENERIC
             overlap = len(probe & cand)
@@ -156,7 +188,7 @@ class RecurrenceIndex:
         4 days reads differently than one that ran once; counting raw
         headline matches would inflate multi-section coverage).
         """
-        probe = salient_tokens(title) - self.common - ignore
+        probe = headline_tokens(title) - self.common - ignore
         if len(probe) < 2:
             return None
         matches: List[Tuple[str, str, int]] = []
@@ -179,8 +211,13 @@ class RecurrenceIndex:
         latest = max(d for d, _h, _o in matches)
         quote = max((m for m in matches if m[0] == latest),
                     key=lambda m: m[2])[1]
+        # Dec 1 2026: the CLOSEST telling (highest overlap, newest on a tie)
+        # is what the told-sentence note quotes; the newest day's quote can
+        # be a weak match while a strong one ran two days earlier.
+        best = max(matches, key=lambda m: (m[2], m[0]))
         return {"date": latest, "headline": quote,
-                "times": len({d for d, _h, _o in matches})}
+                "times": len({d for d, _h, _o in matches}),
+                "best_date": best[0], "best_headline": best[1]}
 
 
 #: Words that report an OUTCOME — the event the earlier coverage was
@@ -199,30 +236,200 @@ def _outcome_words(text: str) -> set:
     return set(re.findall(r"[a-z]+(?:-[a-z]+)*", (text or "").lower())) & OUTCOME_WORDS
 
 
-def annotation_for(match: dict) -> str:
+# Dec 1 2026 (content lake + memory review): the note now carries WHAT THE
+# SHOW SAID, from the content lake's aired items. Measured on the Nov 24-30
+# record: a sample of 60 matched headlines on seven shows was the same story
+# 24 times (40%) — "Nvidia unveils Nemotron 4" matched "NVIDIA unveils
+# architecture for secure enterprise AI agents" on {nvidia, unveils,
+# agents} — and a headline alone gave the model no way to tell. With the
+# earlier sentence in front of it the model can see a different story and
+# ignore the note, and for the same story it can say what changed against
+# what listeners already heard. Callbacks to the show's own coverage ("we
+# told you on Tuesday…") were ~0 a week on every show before this.
+TOLD_SENTENCE_MAX_CHARS = 240
+_TOLD_SENT_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9“\"'])")
+_TOLD_POINTER_RE = re.compile(
+    r"(?i)\b(?:at length|in full|in detail)\s+(?:below|above|later)\b|^this item\b")
+_TOLD_LINK_RE = re.compile(r"\[([^\]]*)\]\([^)]*\)|https?://\S+")
+_WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday",
+             "Saturday", "Sunday")
+_MONTHS = ("January", "February", "March", "April", "May", "June", "July",
+           "August", "September", "October", "November", "December")
+
+
+def speakable_date(iso: str) -> str:
+    """``2026-11-24`` -> ``Tuesday, November 24`` (unchanged when unparseable)."""
+    import datetime as _dt
+    try:
+        d = _dt.date.fromisoformat((iso or "")[:10])
+    except ValueError:
+        return iso or ""
+    return f"{_WEEKDAYS[d.weekday()]}, {_MONTHS[d.month - 1]} {d.day}"
+
+
+def first_told_sentence(body: str, title: str = "") -> str:
+    """The first claim sentence of an aired item's body, plain text.
+
+    The headline line, Source tails, links and markdown are removed; a
+    sentence is cut at a word boundary when longer than
+    ``TOLD_SENTENCE_MAX_CHARS``."""
+    # "**Headline:** text" on one line: the bold label goes, the text stays.
+    m = re.match(r"\s*(?:\d+\.\s*)?\*\*[^*\n]+\*\*[:\s—–-]*([^\n]*)", body or "")
+    labelled = bool(m and len(m.group(1).split()) >= 8)
+    if labelled:
+        body = m.group(1) + (body or "")[m.end():]
+    lines = (body or "").split("\n")
+    if title and lines and not labelled:
+        head_toks = salient_tokens(title)
+        first = lines[0]
+        if head_toks and len(salient_tokens(first) & head_toks) >= max(2, int(0.8 * len(head_toks))) \
+                and len(lines) > 1:
+            lines = lines[1:]
+    text = re.sub(r"(?im)^\s*Source(?:/Post)?\s*:.*$", " ", "\n".join(lines))
+    text = re.sub(r"\(?\bSource(?:/Post)?\s*:\s*\S+\)?", " ", text)
+    text = _TOLD_LINK_RE.sub(lambda m: m.group(1) or " ", text)
+    text = re.sub(r"(?m)^\s*-{3,}\s*$", " ", text)
+    text = re.sub(r"[*_#>`]+", "", text)
+    text = " ".join(text.split())
+    for sent in _TOLD_SENT_RE.split(text):
+        sent = sent.strip()
+        if _TOLD_POINTER_RE.search(sent):
+            continue  # "This item is developed at length below." is no telling
+        if len(salient_tokens(sent)) >= 4:
+            if len(sent) > TOLD_SENTENCE_MAX_CHARS:
+                sent = sent[:TOLD_SENTENCE_MAX_CHARS].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+            return sent
+    return ""
+
+
+class ToldLookup:
+    """What a show said about a headline it aired, from the content lake.
+
+    Loads the show's aired items for the window once (one query). ``get``
+    returns the first claim sentence of the item whose title best matches
+    the headline on that date, or "" when the lake has no such item (an
+    empty or missing lake leaves every note exactly as before)."""
+
+    def __init__(self, items: List[dict]):
+        self._by_date: Dict[str, List[Tuple[frozenset, str, str]]] = {}
+        for it in items or []:
+            body = it.get("body") or ""
+            title = it.get("title") or ""
+            if not body:
+                continue
+            # The tracker keeps the ARTICLE's headline and the lake the
+            # digest's rewritten title ("starts build-out of its launch site"
+            # vs "Begins Construction"), so the body's opening is matched too.
+            self._by_date.setdefault(str(it.get("date", ""))[:10], []).append(
+                (salient_tokens(title) | salient_tokens(body[:400]), body, title))
+
+    @classmethod
+    def from_lake(cls, show_slug: str, start_date: str, end_date: str,
+                  db_path=None) -> "ToldLookup":
+        try:
+            from engine.content_lake import DB_PATH, query_items
+            path = db_path or DB_PATH
+            from pathlib import Path as _P
+            if not _P(path).exists():
+                return cls([])
+            return cls(query_items(start_date, end_date, show_slug=show_slug,
+                                   db_path=path))
+        except Exception as exc:  # noqa: BLE001 — memory never blocks a run
+            logger.warning("told-sentence lookup unavailable: %s", exc)
+            return cls([])
+
+    @classmethod
+    def from_digests(cls, digest_dir, start_date: str, end_date: str) -> "ToldLookup":
+        """The same lookup read from the show's own committed digests.
+
+        The fallback for a show the lake does not hold: the members-only
+        desks write to ``members/``, which the lake skips on purpose (its
+        search docs are public), so their notes carried a headline only.
+        The text never leaves this run's prompt."""
+        import re as _re
+        from pathlib import Path as _P
+        try:
+            from engine.aired_items import extract_aired_items
+            base = _P(digest_dir)
+            items: List[dict] = []
+            for path in sorted(list(base.glob("*_Ep*_*.md")) +
+                               list((base / "members").glob("*_Ep*_*.md"))):
+                m = _re.search(r"_Ep\d+_(\d{4})(\d{2})(\d{2})\.md$", path.name)
+                if not m:
+                    continue
+                date = f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
+                if not (start_date <= date <= end_date):
+                    continue
+                for it in extract_aired_items(path.read_text(encoding="utf-8")):
+                    items.append({"date": date, "title": it.title, "body": it.body})
+            return cls(items)
+        except Exception as exc:  # noqa: BLE001 — memory never blocks a run
+            logger.warning("told-sentence digest lookup unavailable: %s", exc)
+            return cls([])
+
+    def fill_missing_dates(self, other: "ToldLookup") -> "ToldLookup":
+        """Adds *other*'s days this lookup has none of (the desks' lake rows
+        stop on Oct 15, the day they went members-only)."""
+        for date, rows in other._by_date.items():
+            if not self._by_date.get(date):
+                self._by_date[date] = list(rows)
+        return self
+
+    def __len__(self) -> int:
+        return sum(len(v) for v in self._by_date.values())
+
+    def get(self, date: str, headline: str) -> str:
+        cands = self._by_date.get((date or "")[:10]) or []
+        probe = salient_tokens(headline)
+        if not cands or not probe:
+            return ""
+        best = max(cands, key=lambda c: len(probe & c[0]))
+        if len(probe & best[0]) < max(2, len(probe) // 2):
+            return ""
+        return first_told_sentence(best[1], best[2])
+
+
+def annotation_for(match: dict, told: str = "") -> str:
     """The inline note rendered under a matched article in news_section.
 
     Instruction-shaped, not content-shaped: nothing here should be
     quotable as digest prose (de-seed rule), and a scrub guard in
     ``engine.newsletter_sanitizer`` removes the marker if the model ever
-    echoes it.
+    echoes it. ``told`` is the sentence the show aired that day (Dec 1
+    2026); with it the note says what listeners already heard.
     """
     times = match.get("times", 1)
     seen = (f"covered on {times} recent days, most recently "
             if times > 1 else "covered ")
+    if not told:
+        return (
+            f"   [ALREADY-COVERED NOTE — instruction, not content: this story was "
+            f"{seen}on {match['date']} "
+            f"(“{match['headline'][:90]}”). Include it ONLY if today's "
+            f"item adds a genuinely NEW development beyond that coverage; if so, "
+            f"cover it as a short UPDATE — one clause of recap at most, lead with "
+            f"what changed — never re-tell the story from scratch, and do not "
+            f"make it the hook again. If nothing is new, pick a different story.]"
+        )
+    when = speakable_date(match.get("best_date") or match["date"])
+    headline = match.get("best_headline") or match["headline"]
+    also = (f" (stories like it ran on {times} recent days)" if times > 1 else "")
     return (
-        f"   [ALREADY-COVERED NOTE — instruction, not content: this story was "
-        f"{seen}on {match['date']} "
-        f"(“{match['headline'][:90]}”). Include it ONLY if today's "
-        f"item adds a genuinely NEW development beyond that coverage; if so, "
-        f"cover it as a short UPDATE — one clause of recap at most, lead with "
-        f"what changed — never re-tell the story from scratch, and do not "
-        f"make it the hook again. If nothing is new, pick a different story.]"
+        f"   [ALREADY-COVERED NOTE — instruction, not content: a story that may "
+        f"be this one was covered on {when} (“{headline[:90]}”){also}; "
+        f"what the show said then: “{told}” If today's article is a different "
+        f"story, ignore this note. If it is the same story, include it ONLY "
+        f"if today's item adds a genuinely NEW development: cover it as a "
+        f"short UPDATE that leads with what changed since {when.split(',')[0]} "
+        f"— the earlier sentence is at most one clause of context, never "
+        f"re-tell it, and do not make it the hook again. If nothing is new, "
+        f"pick a different story.]"
     )
 
 
 def annotate_articles(articles: List[dict],
-                      index: "RecurrenceIndex") -> Dict[int, str]:
+                      index: "RecurrenceIndex",
+                      told: Optional["ToldLookup"] = None) -> Dict[int, str]:
     """Map article-list index -> annotation line for matched articles."""
     notes: Dict[int, str] = {}
     if not len(index):
@@ -235,8 +442,17 @@ def annotate_articles(articles: List[dict],
             continue
         m = index.match(title)
         if m:
-            notes[i] = annotation_for(m)
+            said = (told.get(m.get("best_date") or m["date"],
+                             m.get("best_headline") or m["headline"])
+                    if told is not None else "")
+            notes[i] = annotation_for(m, said)
     return notes
+
+
+def told_share(notes: Dict[int, str]) -> Tuple[int, int]:
+    """(notes carrying what the show said, all notes) — for the metric."""
+    with_told = sum(1 for n in notes.values() if "what the show said then" in n)
+    return with_told, len(notes)
 
 
 def recurrence_in_digest(digest_text: str,

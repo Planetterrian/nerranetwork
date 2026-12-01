@@ -710,9 +710,14 @@ def fetch_scene_images_grok(
     model: str = DEFAULT_MODEL,
     api_key: Optional[str] = None,
     resolution: str = DEFAULT_RESOLUTION,
+    max_workers: int = 1,
 ) -> GrokSceneResult:
     """Generate one image per prompt and persist to the per-episode
     scenes directory.
+
+    ``max_workers`` (Dec 1 2026, engine/story_body.py): above 1 the requests
+    run that many at a time; the files, order, cost and failures are the
+    same as the sequential loop's. 1 (the default) is the loop unchanged.
 
     ``label_suffix`` differentiates the cache directory between the
     long-form set and the Shorts set so they don't clobber each other:
@@ -779,7 +784,7 @@ def fetch_scene_images_grok(
         except Exception as exc:  # noqa: BLE001 — reported per prompt below
             return idx, None, exc
 
-    workers = min(_image_concurrency(), len(prompts))
+    workers = min(max(_image_concurrency(), int(max_workers or 1)), len(prompts))
     if workers > 1:
         from concurrent.futures import ThreadPoolExecutor
         with ThreadPoolExecutor(max_workers=workers) as pool:

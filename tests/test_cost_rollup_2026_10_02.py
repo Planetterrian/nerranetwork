@@ -351,7 +351,9 @@ class TestYouTubeStageLlmUsage:
             hook="Two launches", show_name="Tesla Shorts Time",
             show_descriptor="photo", tracker=tracker,
         )
-        assert len(out) == 2
+        # Three stories (hook + two headlines); the model answered two and
+        # the third story is padded with its own fallback (Dec 1 2026).
+        assert len(out) == 3
         step = tracker["services"]["grok_api"]["scene_briefs"]
         assert step["prompt_tokens"] == 900 and step["completion_tokens"] == 120
 

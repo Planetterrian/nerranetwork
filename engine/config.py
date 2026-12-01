@@ -1270,6 +1270,10 @@ class YouTubeConfig:
     # cards driven by the Whisper word transcript. Render-only, best-effort;
     # experiment long-form-fact-cards (tesla/spacex/FF on, the rest control).
     fact_cards_enabled: bool = False
+    # Dec 1 2026 (engine/fact_labels.py): "model" names each card's figure
+    # from its spoken sentence (one Grok text call, checked against the
+    # sentence); "transcript" keeps the words-after-the-figure label.
+    fact_card_labels: str = "transcript"
     # Sep 22 2026 — the same cards on the Shorts (clip-relative, ≤2 per
     # Short, never under the hook band or the end card). EN path only;
     # the RU/FR dubs stay the control arm. Experiment shorts-fact-cards.
@@ -1316,6 +1320,15 @@ class YouTubeConfig:
     long_form_motion_resolution: str = "720p"
     long_form_motion_max_cost_usd: float = 0.30
     long_form_motion_budget_seconds: float = 180.0
+    # Dec 1 2026 — the long-form's body follows its stories
+    # (engine/story_body.py): pictures in proportion to each story's
+    # airtime, only its own inside its chapter, and its title on screen for
+    # the whole story. "off" | "ab" (hash of show and episode, own salt) |
+    # "on". Experiment long-form-story-body-2026-12-01.
+    long_form_story_body: str = "off"
+    long_form_story_seconds_per_shot: float = 30.0
+    long_form_story_max_shots_per_story: int = 4
+    long_form_story_max_shots: int = 24
 
     # End-screen CTA card on Shorts (May 2026). When enabled, the last
     # ``shorts_end_card_duration_seconds`` of the Shorts MP4 overlay a
@@ -1513,6 +1526,10 @@ class ShowConfig:
     # in 5 of 10 Tesla episodes past three existing dedup layers.
     # Default False; the daily news shows opt in per-YAML.
     story_recurrence: bool = False
+    # Dec 1 2026: the recurrence note carries the sentence the show aired
+    # (engine.story_recurrence.ToldLookup, from the content lake). Default on
+    # wherever story_recurrence is on; false gives the headline-only note.
+    story_recurrence_told: bool = True
     # Nov 14 2026: beat names the podcast prompt requires (SpaceX's "name
     # the stage" rule) that the script's phrase-loop detector must not
     # read as a loop (engine.validation.detect_phrase_repetition). An
@@ -1914,6 +1931,7 @@ def load_config(yaml_path: str | Path) -> ShowConfig:
         exclude_betting_lines=bool(data.get("exclude_betting_lines", False)),
         entity_dedup_ignore=[str(w) for w in (data.get("entity_dedup_ignore") or [])],
         story_recurrence=bool(data.get("story_recurrence", False)),
+        story_recurrence_told=bool(data.get("story_recurrence_told", True)),
         repetition_exempt_terms=[str(x) for x in (data.get("repetition_exempt_terms") or [])],
         story_clusters=bool(data.get("story_clusters", False)),
         story_clusters_regen=bool(data.get("story_clusters_regen", False)),

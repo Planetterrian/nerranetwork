@@ -108,6 +108,7 @@ def record_video(
     thumbnail: str = "",
     motion: str = "",
     release: str = "",
+    story_body: str = "",
     index_path: Optional[Path] = None,
 ) -> bool:
     """Append (or update) one published-video record. Best-effort.
@@ -154,6 +155,10 @@ def record_video(
         # (engine/long_form_motion.py). Only written when set.
         if motion:
             row["motion"] = motion
+        # Dec 1 2026: the long-form story-body arm (engine/story_body.py).
+        # Only written when set.
+        if story_body:
+            row["story_body"] = story_body
         # Dec 1 2026: the YouTube release arm ("slot" | "upload",
         # engine.release_schedule.youtube_release_for), written only while
         # the A/B runs. Only written when set.

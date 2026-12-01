@@ -898,7 +898,9 @@ class TestFrenchPrimaryFeeds:
 
     def test_feeds_wired(self):
         urls = " ".join(s.url for s in _cfg().sources)
-        assert "courseaularge.com/feed" in urls
+        # Dec 1 2026: Course au Large answered 403 to the runners in all four
+        # November audits and a live probe; it was removed, Sailorz stays.
+        assert "courseaularge.com/feed" not in urls
         assert 'sailorz.com/feed/' in urls          # French root edition
         assert "sailorz.com/en/feed/" in urls       # English edition kept
         assert "voilesetvoiliers.ouest-france.fr" in urls  # via GN site query

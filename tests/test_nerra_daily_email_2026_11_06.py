@@ -123,7 +123,8 @@ class TestWelcomeEmail:
     def test_no_template_condition_and_a_named_pill(self):
         w = welcome.compose_welcome()
         assert "{%" not in w.body
-        assert ">Welcome</td>" in w.body
+        # Dec 1 2026: the navy masthead names it in its kicker line.
+        assert ">Welcome</div>" in w.body
         assert "Weekly digest" not in w.body and "WEEKLY DIGEST" not in w.body
         assert w.subject == "Welcome to Nerra Daily"
         assert w.preheader and w.preheader in w.body

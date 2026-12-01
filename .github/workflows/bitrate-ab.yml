@@ -1,0 +1,63 @@
+name: Bitrate A/B sample
+
+# Dec 1 2026: a blind A/B pair (192 kbps as shipped vs 128 kbps) cut from
+# published episodes, so the bitrate decision is one quick listen
+# (landmine #17). Reads public audio only; commits and uploads nothing
+# outside the run's own artifact. Runs on a push to a claude/ branch that
+# changes the tool, the same way "Probe audio chain" does.
+on:
+  workflow_dispatch:
+    inputs:
+      episodes:
+        description: 'Space-separated R2 keys of published episodes (empty = a Patrick show and a Mira show from Dec 1)'
+        required: false
+        type: string
+        default: ''
+      start:
+        description: 'Window start in seconds (0 = the music-bed opening)'
+        required: false
+        type: string
+        default: '0'
+      seconds:
+        description: 'Window length in seconds'
+        required: false
+        type: string
+        default: '60'
+  push:
+    branches: ['claude/**']
+    paths:
+      - scripts/bitrate_ab.py
+      - .github/workflows/bitrate-ab.yml
+
+permissions:
+  contents: read
+
+jobs:
+  pair:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo timeout 300 apt-get install -y -qq ffmpeg
+      - name: Make the pairs
+        env:
+          EPISODES: ${{ github.event.inputs.episodes }}
+          START: ${{ github.event.inputs.start || '0' }}
+          SECONDS_LEN: ${{ github.event.inputs.seconds || '60' }}
+        run: |
+          EPISODES="${EPISODES:-tesla/Tesla_Shorts_Time_Pod_Ep682_20261201.mp3 omni_view_world/Omni_View_World_Ep070_20261201.mp3}"
+          ARGS=()
+          for e in $EPISODES; do ARGS+=(--episode "$e"); done
+          python3 scripts/bitrate_ab.py "${ARGS[@]}" --start "$START" --seconds "$SECONDS_LEN" --out bitrate_ab_out
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bitrate-ab
+          path: bitrate_ab_out/
+          retention-days: 14

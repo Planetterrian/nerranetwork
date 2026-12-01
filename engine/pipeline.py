@@ -250,6 +250,9 @@ def record_youtube_outcomes(
                            float(youtube_urls.get("long_form_render_budget_s") or 0.0))
         if youtube_urls.get("fact_cards_rendered") is not None:
             metrics.record("fact_cards_rendered", int(youtube_urls["fact_cards_rendered"]))
+        for _k in ("fact_card_labels_model", "fact_card_labels_dropped"):
+            if youtube_urls.get(_k) is not None:
+                metrics.record(_k, int(youtube_urls[_k]))
         # Sep 22 2026 — Shorts fact cards + punch frame (a result key is
         # not a metric until it is here).
         if youtube_urls.get("shorts_fact_cards_rendered") is not None:
@@ -320,6 +323,13 @@ def record_youtube_outcomes(
             metrics.record("thumbnail_punch_text", str(youtube_urls["thumbnail_punch_text"]))
         # Nov 29 2026: the thumbnail A/B arm and its subject line
         # (engine/thumbnail_v2.py).
+        # Dec 1 2026 — the long-form story-body arm (engine/story_body.py).
+        for key in ("long_form_story_body", "long_form_story_body_reason",
+                    "long_form_story_shots", "long_form_story_stories",
+                    "long_form_story_briefs_model", "long_form_story_slots",
+                    "long_form_story_labels"):
+            if youtube_urls.get(key) is not None:
+                metrics.record(key, youtube_urls[key])
         if youtube_urls.get("thumbnail_design"):
             metrics.record("thumbnail_design", str(youtube_urls["thumbnail_design"]))
         if youtube_urls.get("thumbnail_subject_text"):

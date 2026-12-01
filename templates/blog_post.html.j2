@@ -588,6 +588,21 @@
                 <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
             </aside>
             {% endif %}
+            {#- Key facts (Dec 1 2026): up to three verified claims with a
+                number, each linked to the source it was checked against
+                (engine.blog.key_facts). Never a flagged claim; the full
+                panel below keeps every entry and its badge. -#}
+            {% if key_facts and not interview and not _is_ru and not _is_fr %}
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    {%- for c in key_facts %}
+                    <li>{{ c.claim }} <a href="{{ c.source_url }}" target="_blank" rel="noopener" class="blog-key-facts-src">{{ c.source_domain }}</a></li>
+                    {%- endfor %}
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            {% endif %}
             {# Per-language body blocks. English is the default/visible one;
                translated bodies (reused from the episode's translated audio
                script) are hidden until the language switcher selects them.
@@ -806,15 +821,11 @@
             </p>
             {% endif %}
 
-            {#- Soft Personal ask on episode posts (Oct 2026, plan item E1).
-                English posts only: no Personal offer on RU/FR surfaces
-                until Patrick decides (brand-voice-nerra). FR uses the
-                same page_lang == 'fr' detection as _is_ru; no show
-                returns fr today (engine.show_lang is en/ru only). -#}
-            {% if not _is_ru and not _is_fr %}
-            {% from "_macros.html.j2" import soft_personal_post_band %}
-            {{ soft_personal_post_band(path_prefix, show_slug | default('show'), capture_source_site) }}
-            {% endif %}
+            {#- Two email asks per post (Dec 1 2026): the one at the top and the
+                #subscribe-cta at the foot. The Soft Personal band that sat
+                between them was a third form for the same email, so it is no
+                longer rendered here; its Nerra Personal sample link moved
+                into the foot form's note. The macro itself stays in _macros. -#}
 
             {#- Per-episode feedback surface (Phase 4 of May 2026 audit).
                 The strategic review found NO per-episode listener-voice
@@ -863,6 +874,9 @@
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                {%- if not _is_ru and not _is_fr %}
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="{{ path_prefix }}personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
+                {%- endif %}
             </div>
             {% endif %}
 

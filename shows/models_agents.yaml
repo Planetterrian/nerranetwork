@@ -73,7 +73,10 @@ sources:
 # Nov 22) and a connection failure in all three Nov 22-24 runs.
 # - url: https://www.artificialintelligence-news.com/feed/
 #   label: AI News
-- url: https://arxiv.org/rss/cs.CL
+# Dec 1 2026: arxiv.org/rss/cs.CL now redirects to export.arxiv.org, which
+# answers an empty channel (892 bytes, 0 entries, in all four November audits
+# and a live probe); rss.arxiv.org serves the full listing.
+- url: https://rss.arxiv.org/rss/cs.CL
   label: arXiv NLP
 - url: https://github.blog/feed/
   label: GitHub Blog
@@ -102,8 +105,10 @@ sources:
 # as "arXiv NLP" (https://arxiv.org/rss/cs.CL). Subscribing the same feed
 # twice double-weighted arXiv preprints in the pool (root cause of the
 # arXiv flood that crowded out Codex Record Replay / Gemini Computer Use).
-- url: https://venturebeat.com/feed/
-  label: VentureBeat
+# Dec 1 2026: VentureBeat answered 429 to the runners in all four November
+# audits and a live probe; The Decoder covers the same model-release beat.
+- url: https://the-decoder.com/feed/
+  label: The Decoder
 - url: https://arstechnica.com/feed/
   label: Ars Technica
 web_search_queries:
