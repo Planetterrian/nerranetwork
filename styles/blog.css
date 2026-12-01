@@ -860,6 +860,51 @@
 .blog-follow-chip:hover { border-color: var(--show-color); color: var(--show-color-text, var(--show-color)); }
 .blog-follow-chip[hidden] { display: none; }
 
+/* The stories in this episode (Dec 1 2026): the digest's headlines, each a
+   jump to its story. Five open, the rest one tap away. */
+.blog-stories {
+    margin: 0 0 var(--sp-6);
+    padding: var(--sp-4) var(--sp-5);
+    background: var(--nn-card);
+    border: 1px solid var(--nn-border);
+    border-radius: 12px;
+    font-family: var(--font-ui);
+}
+.blog-article .blog-stories .blog-stories-title {
+    margin: 0 0 var(--sp-3);
+    padding: 0;
+    border: none;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--nn-text-muted);
+}
+.blog-article .blog-stories ol {
+    margin: 0;
+    padding-left: 1.4rem;
+}
+.blog-article .blog-stories li {
+    margin: 0 0 var(--sp-2);
+    font-size: 0.95rem;
+    line-height: 1.45;
+}
+.blog-stories li::marker { color: var(--nn-text-muted); }
+.blog-stories a {
+    color: var(--nn-text);
+    text-decoration: none;
+    border-bottom: 1px solid var(--nn-border);
+}
+.blog-stories a:hover { color: var(--show-color-text, var(--show-color)); border-bottom-color: var(--show-color); }
+.blog-stories-more summary {
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--show-color-text, var(--show-color));
+    margin: var(--sp-1) 0 var(--sp-2);
+}
+.blog-stories-more[open] summary { margin-bottom: var(--sp-2); }
+[id^="story-"] { scroll-margin-top: calc(var(--nav-height, 72px) + 12px); }
+
 /* Key facts (Dec 1 2026): verified claims with a number, under the player. */
 .blog-key-facts {
     margin: 0 0 var(--sp-6);

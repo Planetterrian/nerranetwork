@@ -608,6 +608,31 @@
                script) are hidden until the language switcher selects them.
                Sources + transcript below stay shared. #}
             <div class="blog-body-lang" data-lang="en">
+            {#- The stories in this post (Dec 1 2026): the digest's own bold
+                headlines, each linking to its story below
+                (engine.blog.story_index). Inside the English body so a
+                language switch hides it with the stories it links to. -#}
+            {% if story_index and not interview and not _is_ru and not _is_fr %}
+            {%- set _open = story_index | length if story_index | length <= (story_index_open | default(5)) + 2 else story_index_open | default(5) %}
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">{{ story_index | length }} stories in this episode</h2>
+                <ol>
+                    {%- for s in story_index[:_open] %}
+                    <li><a href="#{{ s.id }}">{{ s.title }}</a></li>
+                    {%- endfor %}
+                </ol>
+                {%- if story_index | length > _open %}
+                <details class="blog-stories-more">
+                    <summary>All {{ story_index | length }} stories</summary>
+                    <ol start="{{ _open + 1 }}">
+                        {%- for s in story_index[_open:] %}
+                        <li><a href="#{{ s.id }}">{{ s.title }}</a></li>
+                        {%- endfor %}
+                    </ol>
+                </details>
+                {%- endif %}
+            </nav>
+            {% endif %}
             {{ blog_body }}
             </div>
             {% for code, body in (translation_bodies or {}).items() %}
