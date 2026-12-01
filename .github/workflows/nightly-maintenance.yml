@@ -175,6 +175,15 @@ jobs:
           # sweeps run too early for. Same tokens as the fetch above.
           python scripts/post_scheduled_short_comments.py || true
 
+      - name: Update adaptive YouTube publishing policy
+        # Velocity-gated per-channel publish tiers (long-form on/off +
+        # Shorts count) in api/youtube_policy.json, consumed by run_show +
+        # the RU-dub sweep via engine.youtube_policy. Reads the committed
+        # api/youtube_stats.json + the previous policy (hysteresis) — no
+        # secrets needed. Never edits show YAMLs; opt out per show via
+        # youtube.adaptive_publishing: false. Best-effort, non-fatal.
+        run: python scripts/update_youtube_policy.py || echo "::warning::YouTube policy update failed (non-fatal)"
+
       - name: Read X post metrics (dormant until X_METRICS_READ is 1)
         # Dec 1 2026 (scripts/fetch_x_metrics.py): each X post's own numbers
         # at 1, 7 and 28 days into api/x_posts.json. The X API read is paid,
@@ -195,15 +204,6 @@ jobs:
           X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
           X_ACCESS_TOKEN_SECRET: ${{ secrets.X_ACCESS_TOKEN_SECRET }}
         run: python scripts/fetch_x_metrics.py
-
-      - name: Update adaptive YouTube publishing policy
-        # Velocity-gated per-channel publish tiers (long-form on/off +
-        # Shorts count) in api/youtube_policy.json, consumed by run_show +
-        # the RU-dub sweep via engine.youtube_policy. Reads the committed
-        # api/youtube_stats.json + the previous policy (hysteresis) — no
-        # secrets needed. Never edits show YAMLs; opt out per show via
-        # youtube.adaptive_publishing: false. Best-effort, non-fatal.
-        run: python scripts/update_youtube_policy.py || echo "::warning::YouTube policy update failed (non-fatal)"
 
       - name: Refresh SpaceX launch dashboard data
         # Next/previous launch, 12-month cadence, and stats for
