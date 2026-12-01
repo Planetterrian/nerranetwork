@@ -51,6 +51,7 @@ const agent = {
     instructions.push((body && body.response && body.response.instructions) || "");
   },
   responseCancel() { events.push("cancel"); },
+  send(msg) { try { events.push("send:" + JSON.parse(msg).type); } catch (e) { events.push("send:?"); } },
   clearMediaBuffer() { events.push("clear"); },
   addEventListener() {},
   sessionUpdate() {},
@@ -1226,6 +1227,76 @@ if (which === "server_turns_advance_the_round") {
   out.handed = handed();
   out.state = state();
   out.trace = trace.filter(function (x) { return x.e === "round"; }).map(function (x) { return x.d; });
+} else if (which.indexOf("keep_") === 0) {
+  // Dec 1 2026 (Logan Yonavjak's room): the server's own reply is kept when
+  // the room would only have asked for a plain turn; anything the room has to
+  // add (a shape, a plan move, an open clause, a repeat) still cancels it.
+  const ANSWER = "We read the structure of the sentences people use, because how someone speaks" +
+    " is a proxy for how they think, and that tells an investor more than a resume does.";
+  if (which === "keep_off_for_the_room") {
+    run(`config.grok_session_log = { adopt_server_turns: false };`);
+  }
+  if (which === "keep_plan_move_due") {
+    ctx.__plan = [
+      { question: "What first pulled you toward this work?", curious: "", section: "opening" },
+      { question: "What does the method miss?", curious: "", section: "core" },
+    ];
+    run(`config.grok_session_log = { interview_plan: __plan }; planCache = null;
+         planDone[0] = true; planIndex = 0; planThreadTurns = 4;
+         planThreadStartedAt = Date.now() - 6 * 60 * 1000;`);
+  }
+  // The shape rotation owes the first eligible turn a shape; spend it so the
+  // first turn under test is a plain one, except where the case is the shape.
+  if (which !== "keep_shape_turn") run("turnShapeTurns = 1;");
+  roomTurnStarts();
+  miraFinishes("Where does that pattern show up first?");
+  events.length = 0;
+  const said = which === "keep_open_clause" ? "We read the structure of the sentences people use and"
+    : which === "keep_repeat_request" ? "Sorry, could you repeat the question?"
+    : ANSWER;
+  guestSaysLive(said, 4000);
+  serverStartsATurn();
+  out.atStart = { events: events.slice(), state: state(),
+    adopted: run("serverTurnsAdopted"), rerouted: run("serverTurnsRerouted") };
+  advance(4000);
+  out.after = { events: events.slice(), instructions: instructions.slice(-1)[0] || "" };
+  if (which === "keep_plain_turn") {
+    // Her kept reply ends, the guest answers again: the next eligible turn
+    // owes a shape, so that one is the room's.
+    miraFinishes("Which phrase gives that away first?");
+    events.length = 0;
+    guestSaysLive(ANSWER, 4000);
+    serverStartsATurn();
+    advance(4000);
+    out.second = { events: events.slice(), instructions: instructions.slice(-1)[0] || "",
+      adopted: run("serverTurnsAdopted"), rerouted: run("serverTurnsRerouted") };
+  }
+} else if (which === "cut_cancelled_reply") {
+  run("closingPermitted = true; startRound('test', -1);");
+  roomTurnStarts();
+  miraFinishes("What is the one bet you are making for the next five years?");
+  events.length = 0;
+  guestSaysLive("My bet is that small teams will run on agents within three years.", 4000);
+  serverStartsATurn();                     // the round's turn: cancelled
+  run(`noteMiraDelta({ payload: { item_id: "item_cancelled", delta: "Small teams" } });
+       noteMiraDelta({ payload: { item_id: "item_cancelled", delta: " on agents." } });`);
+  out.events = events.slice();
+  out.cut = run("cancelledTruncates");
+} else if (which === "round_her_wait_line") {
+  // Logan Yonavjak, closing question 8 of 8: she thanked him and said she
+  // would be here when he was ready; the room went on hold with him present.
+  run("closingPermitted = true; startRound('test', -1);");
+  roomTurnStarts();
+  miraFinishes("Would you like to come back for a follow-up interview in six months?");
+  guestSaysLive("Sure, absolutely.", 2000);
+  advance(3000);
+  roomTurnStarts();
+  miraFinishes("Well, thank you Logan for the hour. You decide what happens with any of it and I'll be here when you're ready.");
+  out.afterHerLine = state();
+  events.length = 0;
+  guestSaysLive("I decided with any of it, so are we ending the interview?", 3000);
+  advance(5000);
+  out.afterGuest = { events: events.slice(), state: state(), handed: handed() };
 } else if (which === "question_lines_for_the_ear") {
   ctx.__plan = [
     { question: "What made you start building boats in your garage?", curious: "how it began", section: "opening" },

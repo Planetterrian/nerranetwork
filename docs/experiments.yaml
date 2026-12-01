@@ -8843,3 +8843,42 @@ experiments:
       metadata on a new subscriber; fetch_buttondown_stats
       first_touch_counts). Not backfilled: published notes and videos keep
       their text. Guards tests/test_nerra_daily_ask_2026_12_01.py.
+  - id: logans-room-2026-12-01
+    title: "The room keeps the server's reply when it has nothing to add, cuts a cancelled reply from her context, and her wait line in the closing round is not a hold"
+    area: voices
+    shipped: 2026-12-01
+    readout: 2026-12-12
+    status: proposed
+    baseline: >
+      Logan Yonavjak's room (Nov 30, run 20be5488, graded 4): server_turns 27,
+      all 27 cancelled and re-asked; restart_rate 0.143 (Tahir, Nov 23: 0.2;
+      every room Oct 20-Nov 20 at 0-0.07); turn_gap_ms_median 3720; closing
+      round 8 of 8 never asked (her own "I'll be here when you're ready" read
+      as a hold, round_rehanded 6); the guest said she "would repeat itself a
+      few times".
+    target: >
+      On the first two real rooms after the scenario deploys (candidate
+      rehearsal PASS plus one operator listen first): restart_rate at or under
+      0.05 in each, closing round complete, no hold entered in the closing
+      round, turn_gap_ms_median not above 4000, and no agent drop traced to
+      a truncate.
+    criteria: >
+      HIT when both rooms have restart_rate at or under 0.05 and a complete
+      closing round; MISS when either room has restart_rate at or above 0.1;
+      else INCONCLUSIVE (say which part).
+    readout_plan: >
+      episode_metrics.notes.audio (restart_rate, restart_turns,
+      turn_gap_ms_median); grok_session_log end-of-room record
+      (server_turns_adopted, cancelled_items_cut, closing_round_complete);
+      scenario_trace 'server turn kept' / 'cut a cancelled reply' / 'hold'
+      lines; episode_grades; the rehearsal report's 'Read beside the verdict'
+      table for each case before deploy.
+    notes: >
+      Room: adoptServerTurn (off per room with grok_session_log
+      adopt_server_turns false), cutCancelledItem
+      (conversation.item.truncate; off with cut_cancelled_items false),
+      rerouteMediaClearOwed, the closing-round hold exception in remember().
+      Instrument: audio_metrics.is_restart / restart_rate. Harness:
+      rehearsal --case leaves_early|passes|short_answers. Review
+      docs/reviews/logan_yonavjak_2026_12_01.md; guards
+      tests/test_logans_room_2026_12_01.py.
