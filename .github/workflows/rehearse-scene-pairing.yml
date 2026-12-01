@@ -1,0 +1,89 @@
+name: Rehearse scene pairing
+
+# Dec 1 2026 (engine/scene_briefs.py stories_out): the long-form picture plan as
+# shipped vs keyed on each brief's own story. Commits only contact sheets and
+# reports to rehearsal/scene-pairing-2026-12-01, never merged. Publishes nothing.
+# About $0.16 of Grok images per show. Branch only; delete before merge.
+
+on:
+  push:
+    paths:
+      - 'rehearsals/scene_pairing_2026_12_01/request.txt'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rehearse-scene-pairing-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  rehearse:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        show: [tesla, fascinating_frontiers, first_principles, spacex]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - uses: ./.github/actions/setup-python
+        timeout-minutes: 30
+        with:
+          python-version: '3.14'
+          requirements-file: 'requirements.txt'
+          system-packages: 'ffmpeg'
+          skip-checkout: 'true'
+
+      - name: Rehearse
+        env:
+          GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
+          R2_ENDPOINT_URL: ${{ secrets.R2_ENDPOINT_URL }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_GALLERY_BUCKET: ${{ secrets.R2_GALLERY_BUCKET }}
+          R2_GALLERY_PUBLIC_BASE_URL: ${{ secrets.R2_GALLERY_PUBLIC_BASE_URL }}
+        run: |
+          REQ=rehearsals/scene_pairing_2026_12_01/request.txt
+          SPEC=$(grep "^${{ matrix.show }}" "$REQ" | head -1 | tr -d ' ')
+          python scripts/rehearse_scene_pairing.py "${SPEC:-${{ matrix.show }}}" --out rehearsal_out
+
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: scene-pairing-${{ matrix.show }}
+          path: rehearsal_out
+          retention-days: 7
+
+  collect:
+    needs: rehearse
+    if: always() && github.ref != 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          path: out
+          merge-multiple: true
+      - name: Commit to the rehearsal branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init -q r && cd r
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -q -b rehearsal/scene-pairing-2026-12-01
+          mkdir -p "run_${{ github.run_id }}"
+          cp -r ../out/. "run_${{ github.run_id }}/"
+          git add -A
+          git commit -q -m "Scene pairing rehearsal ${{ github.run_id }}"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          git fetch -q origin rehearsal/scene-pairing-2026-12-01 && \
+            git rebase -q FETCH_HEAD || true
+          git push -q origin HEAD:rehearsal/scene-pairing-2026-12-01

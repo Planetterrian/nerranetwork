@@ -69,9 +69,17 @@ def dedupe_briefs(briefs: Sequence[str], *, threshold: float = 0.8) -> List[str]
     humanoid robots — two stories about one event become two copies of one
     picture. Order is kept; the first telling wins.
     """
-    out: List[str] = []
+    seq = list(briefs or [])
+    return [seq[i].strip() for i in dedupe_brief_indices(seq, threshold=threshold)]
+
+
+def dedupe_brief_indices(briefs: Sequence[str], *,
+                         threshold: float = 0.8) -> List[int]:
+    """The indices :func:`dedupe_briefs` keeps, in order (Dec 1 2026), so a
+    caller can keep each kept brief paired with the story it was written for."""
+    out: List[int] = []
     kept: List[set] = []
-    for raw in briefs or []:
+    for i, raw in enumerate(briefs or []):
         t = (raw or "").strip()
         if not t:
             continue
@@ -83,7 +91,7 @@ def dedupe_briefs(briefs: Sequence[str], *, threshold: float = 0.8) -> List[str]
                 dup = True
                 break
         if not dup:
-            out.append(t)
+            out.append(i)
             kept.append(toks)
     return out
 
@@ -186,6 +194,31 @@ def _style_feedback_line(feedback: Optional[dict]) -> str:
     return " Audience note: " + "; ".join(parts) + "."
 
 
+_STORY_STOP = frozenset(
+    "the a an and or of to in on for with from by at as is are was were be "
+    "its it this that than more over after into about new says said".split())
+
+
+def _story_tokens(text: str) -> set:
+    return {w for w in re.findall(r"[a-z0-9]+", (text or "").lower().replace("’", "'"))
+            if len(w) > 2 and w not in _STORY_STOP}
+
+
+def _distinct_stories(stories: Sequence[str], *, threshold: float = 0.6) -> List[str]:
+    """Drop a story line that retells an earlier one (>= *threshold* of the
+    shorter line's content words shared); order kept, the first wins."""
+    out: List[str] = []
+    kept: List[set] = []
+    for st in stories:
+        toks = _story_tokens(st)
+        if toks and any(len(toks & k) / (min(len(toks), len(k)) or 1) >= threshold
+                        for k in kept):
+            continue
+        out.append(st)
+        kept.append(toks)
+    return out
+
+
 def generate_scene_briefs(
     headlines: Sequence[str],
     *,
@@ -197,8 +230,15 @@ def generate_scene_briefs(
     enabled: bool = True,
     style_feedback: Optional[dict] = None,
     tracker: Optional[dict] = None,
+    stories_out: Optional[List[str]] = None,
 ) -> List[str]:
     """One concrete visual scene brief per story, in story order.
+
+    *stories_out* (Dec 1 2026): when given, it is filled with the story
+    line each returned brief was written FOR, index for index. The hook
+    leads the story list and a repeated brief is dropped, so brief ``i`` is
+    not ``headlines[i]``; pairing them put each picture's chapter context
+    one story late.
 
     *tracker* (Oct 2 2026): the episode's credit tracker; when given, the
     one Grok call is recorded as the ``scene_briefs`` step. ``None`` is
@@ -217,12 +257,25 @@ def generate_scene_briefs(
     stories = [str(h).strip() for h in (headlines or []) if str(h).strip()]
     if hook and hook.strip() and hook.strip() not in stories:
         stories = [hook.strip()] + stories
+    # Dec 1 2026: one story, one brief. The hook, the digest's hook line and
+    # the lead item's own headline are often the same story in three
+    # wordings (Tesla Ep679: three of eight pictures were one boardroom).
+    stories = _distinct_stories(stories)
     stories = stories[:max(1, min(int(max_n), _MAX_BRIEFS))]
     if not stories:
         return []
-    fallback = deterministic_briefs(stories, max_n=len(stories))
+    # One fallback per story, aligned by index ("" where the headline has
+    # no usable subject), so a fallback brief keeps its own story.
+    fallback = [(deterministic_briefs([st], max_n=1) or [""])[0] for st in stories]
+
+    def _kept(seq: List[str]) -> List[str]:
+        idx = dedupe_brief_indices(seq)
+        if stories_out is not None:
+            stories_out[:] = [stories[i] if i < len(stories) else "" for i in idx]
+        return [seq[i].strip() for i in idx]
+
     if not enabled:
-        return dedupe_briefs(fallback)
+        return _kept(fallback)
 
     numbered = "\n".join(f"{i + 1}. {s}" for i, s in enumerate(stories))
     prompt = (
@@ -261,18 +314,19 @@ def generate_scene_briefs(
             t = _clean_brief(item if isinstance(item, str) else "")
             if _brief_ok(t):
                 briefs.append(t)
-            elif i < len(fallback):
+            else:
                 briefs.append(fallback[i])   # per-slot fallback keeps order
         # Pad with deterministic briefs if the model returned fewer.
-        while len(briefs) < len(stories) and len(briefs) < len(fallback):
+        while len(briefs) < len(stories):
             briefs.append(fallback[len(briefs)])
-        if len(briefs) < max(2, len(stories) // 2):
+        if sum(1 for b in briefs if b) < max(2, len(stories) // 2):
             raise ValueError("too few usable briefs")
-        briefs = dedupe_briefs(briefs)
+        briefs = _kept(briefs)
         logger.info("scene briefs: %d model-written for %s", len(briefs),
                     show_name or "show")
         return briefs
     except Exception as exc:  # noqa: BLE001 — briefs are best-effort
         logger.warning("scene briefs: model path failed (%s) — "
-                       "deterministic fallback (%d)", exc, len(fallback))
-        return dedupe_briefs(fallback)
+                       "deterministic fallback (%d)", exc,
+                       sum(1 for b in fallback if b))
+        return _kept(fallback)

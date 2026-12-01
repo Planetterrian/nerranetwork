@@ -8876,6 +8876,10 @@ def _publish_youtube(
     # 16:9 and 9:16 sets so the pictures follow the narration instead
     # of the show's static keyword list.
     _scene_briefs: list = []
+    # Dec 1 2026: the story each brief was written for, index for index
+    # (the hook leads and a repeated brief drops, so brief i is not
+    # _scene_contexts[i]).
+    _brief_stories: list = []
     try:
         if str(getattr(yt, "image_provider", "pexels")) in ("grok", "hybrid"):
             from engine.scene_briefs import generate_scene_briefs
@@ -8890,6 +8894,7 @@ def _publish_youtube(
                 logger.debug("style feedback skipped: %s", exc)
             _scene_briefs = generate_scene_briefs(
                 _scene_contexts,
+                stories_out=_brief_stories,
                 hook=hook or "",
                 show_name=config.name,
                 show_descriptor=getattr(
@@ -9018,8 +9023,8 @@ def _publish_youtube(
                             if _idx < len(contexts_override):
                                 _ctx = f"{contexts_override[_idx]} {_ctx}"
                         elif _scene_briefs and _idx < len(_scene_briefs):
-                            _story = (_scene_contexts[_idx]
-                                      if _idx < len(_scene_contexts) else "")
+                            _story = (_brief_stories[_idx]
+                                      if _idx < len(_brief_stories) else "")
                             _ctx = f"{_story} {_scene_briefs[_idx]} {_ctx}"
                         fresh_scene_prompts[Path(_sp)] = _ctx
                 return result.scene_set.paths()
