@@ -43,6 +43,21 @@ _audio_duration_cache: Dict[Path, float] = {}
 
 _ENCODE_ARGS = ["-ar", "44100", "-c:a", "libmp3lame", "-b:a", "192k", "-preset", "fast"]
 
+#: The encode of the MP3 a run_show episode publishes, and only that one:
+#: the music shows' final mix (:func:`_final_mix_cmd`), the voice-only
+#: master (:func:`master_voice_track`, also the translated tracks) and the
+#: debut-song append. Dec 1 2026 (operator decision after the blind A/B,
+#: Actions "Bitrate A/B", Tesla Ep682 and Top World Ep070): 128 kbps CBR
+#: instead of ``-q:a 0`` VBR, which shipped at a measured 175-190 kbps on
+#: the music shows and 140-150 on the voice-only ones. Each download is
+#: about a third smaller (Tesla Ep682 13.4 MB -> 8.9 MB) and CBR gives
+#: podcast apps an exact seek map. Intermediate pieces stay at their
+#: higher settings so the published file is the only lossy step at 128,
+#: and every join of already-published audio (Nerra Daily, Nerra
+#: Personal, the back-catalogue re-master) keeps ``JOIN_MP3_ENCODE_ARGS``
+#: so a 128 kbps segment is never encoded at 128 a second time.
+PUBLISHED_MP3_ENCODE_ARGS = ["-c:a", "libmp3lame", "-b:a", "128k"]
+
 
 # ---------------------------------------------------------------------------
 # Duration helpers
@@ -420,11 +435,12 @@ def master_voice_track(input_path: Path, output_path: Path, *,
     -26 LUFS against the English episodes' -16, so every per-language feed
     and every @NerraRU / @NerraFR dub played 10 dB quiet (YouTube turns a
     quiet video down never up), with no declick or denoise. A ``.mp3``
-    output is encoded once at ``-q:a 0``; a ``.wav`` stays PCM.
+    output is encoded once at ``PUBLISHED_MP3_ENCODE_ARGS``; a ``.wav``
+    stays PCM.
     """
     out = str(output_path)
     codec = (["-c:a", "pcm_s16le"] if out.lower().endswith(".wav")
-             else ["-c:a", "libmp3lame", "-q:a", "0"])
+             else list(PUBLISHED_MP3_ENCODE_ARGS))
     duration = get_audio_duration(Path(input_path)) or 0.0
     subprocess.run(
         ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", str(input_path),
@@ -991,8 +1007,8 @@ def _final_mix_cmd(
          ``LRA=11`` preserves natural dynamics (a denser LRA
          flatlines the audio).
 
-    Final encode is libmp3lame -q:a 0 (~245 kbps VBR — archival
-    quality spoken-word + music; ~6.5 MB per 30-min episode).
+    Final encode is ``PUBLISHED_MP3_ENCODE_ARGS`` (128 kbps CBR since
+    Dec 1 2026; ``-q:a 0`` VBR before, which shipped at 175-190 kbps).
     """
     return [
         "ffmpeg", "-y", "-threads", "0",
@@ -1013,7 +1029,7 @@ def _final_mix_cmd(
         "[mixed]loudnorm=I=-16:TP=-1.5:LRA=11[out]",
         "-map", "[out]",
         "-ar", "44100", "-ac", "2",
-        "-c:a", "libmp3lame", "-q:a", "0",
+        *PUBLISHED_MP3_ENCODE_ARGS,
         final_out,
     ]
 
@@ -1494,7 +1510,7 @@ def _append_song_cmd(
             "[ep][song]concat=n=2:v=0:a=1[out]"
         ),
         "-map", "[out]",
-        "-c:a", "libmp3lame", "-q:a", "0",
+        *PUBLISHED_MP3_ENCODE_ARGS,
         out_path,
     ]
 
@@ -1511,8 +1527,8 @@ def append_full_song(
     Debut-episode outro (July 2026, The DP Pod Ep1): the closing introduces
     the show's theme song on air and the full track plays the episode out.
     A short silence gap separates the outro's fade from the song's first
-    beat; one re-encode at the archival ``-q:a 0`` setting used everywhere
-    else in the pipeline.
+    beat; one re-encode at ``PUBLISHED_MP3_ENCODE_ARGS``, the setting the
+    episode itself was published at.
     """
     episode_mp3 = Path(episode_mp3)
     song_path = Path(song_path)
