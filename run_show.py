@@ -2322,8 +2322,15 @@ def run(args: argparse.Namespace) -> None:
                 _told = None
                 if getattr(config, "story_recurrence_told", True):
                     _today = datetime.date.today()
+                    # The whole headline window: the Dec 1 rehearsals cited
+                    # days up to 37 back, and a 21-day lookup left those
+                    # notes with a headline only.
+                    _win_dates = [str(e.get("date", ""))[:10] for e in
+                                  content_tracker.data.get("episodes", []) or []
+                                  if e.get("date")]
                     _told = ToldLookup.from_lake(
                         config.slug,
+                        min(_win_dates) if _win_dates else
                         (_today - datetime.timedelta(days=21)).isoformat(),
                         (_today - datetime.timedelta(days=1)).isoformat())
                 _recurrence_notes = annotate_articles(

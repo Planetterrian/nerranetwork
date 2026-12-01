@@ -9530,3 +9530,40 @@ experiments:
       change is a lint plus one digest-prompt paragraph; the countdown itself
       was already computed by engine/offshore_north_status.py. Guards
       tests/test_weakest_shows_2026_12_01.py.
+  - id: lake-memory-2026-12-01
+    title: "Feature sections keep their story; running-story notes carry what the show said last time"
+    area: quality
+    shipped: 2026-12-01
+    readout: 2026-12-15
+    status: reading
+    baseline: >
+      Dedupe annotations over four days to Dec 1 2026: about 20 of about 50
+      cross-section removals emptied a one-item feature section (Planetterrian
+      Spotlight x4, MIT Tools & Techniques x4, FF Spotlight x3 and Deep Dive
+      x2, Omni View North America Closer Look x2, SpaceX AI & Compute vs Top
+      News x6). FF Ep270 shipped a one-sentence Deep Dive. Committed digests
+      with a stub feature: FF Deep Dive 4 of 17, Planetterrian Deep Dive 1 of
+      17, Tesla Short Spot 2 of 14. Recurrence-note precision on a hand-labelled
+      sample of 60 matches: 24 truly the same story (40%); callbacks to the
+      show's own earlier coverage about 0 per episode.
+    target: >
+      At readout, no committed digest since merge carries a feature section of
+      one sentence or fewer because the dedupe emptied it, and the recurrence
+      notes that fire carry a told sentence on at least 80% of notes.
+    criteria: >
+      HIT when both hold; MISS when any post-merge run's dedupe annotation
+      removes the only item of a feature section that restated under half of
+      the earlier item, or told share is under 50%; else INCONCLUSIVE.
+    readout_plan: >
+      The digest_feature_angles_kept and story_recurrence_told metrics in
+      every post-merge digests/<show>/metrics_ep*.json against
+      story_recurrence_notes; the run-show dedupe annotations
+      ("::warning::" lines) for the readout fortnight; a stub-section count
+      over the post-merge FF, Planetterrian and Tesla digests.
+    notes: >
+      ⚠️ AUDIO (prompt context and digest shape): listen to the first
+      post-merge FF and SpaceX episodes. The told sentence is data from the
+      content lake; with no lake the note is byte-identical to before
+      (story_recurrence_told: false also restores it). Review
+      docs/reviews/lake_memory_review_2026_12_01.md. Guards
+      tests/test_lake_memory_2026_12_01.py.
