@@ -446,6 +446,51 @@ def newsletter_link(
     )
 
 
+#: The Nerra Daily signup: the page every "get the email" line points at,
+#: opened on its hero form (the id ``templates/_macros.html.j2``'s
+#: ``hero_email_signup`` renders). One path for every surface, so a renamed
+#: page or anchor is a one-line change here.
+NERRA_DAILY_SIGNUP_PATH = "nerra-daily.html"
+NERRA_DAILY_SIGNUP_ANCHOR = "show-nerra_daily-hero-newsletter"
+#: The campaign variant of every signup link. The RSS notes have used
+#: ``email`` since Nov 10 2026, so the GA4 rows already collected keep
+#: their meaning.
+SIGNUP_VARIANT = "email"
+
+
+def nerra_daily_signup_link(
+    show_slug: str,
+    episode: int,
+    *,
+    channel: str = "en",
+    kind: str = "episode",
+    source: str = "",
+    medium: str = "",
+    placement: str = PLACEMENT_DESCRIPTION,
+    base_url: str = NETWORK_BASE_URL,
+) -> str:
+    """The tagged link to the Nerra Daily signup for one episode's asset
+    (Dec 1 2026).
+
+    The network had ~16,400 downloads and ~89,000 YouTube views a month and
+    five email subscribers. The RSS notes asked for the email at the very
+    bottom; no YouTube description, Short or pinned comment asked at all.
+    Every surface that asks now builds its link here, credited to the
+    episode that carried it (``variant="email"``), so a signup can be traced
+    back to the show, the episode and the surface.
+
+    >>> nerra_daily_signup_link("tesla", 700, kind="long", placement="description")
+    'https://nerranetwork.com/nerra-daily.html?utm_source=youtube&utm_medium=long&utm_campaign=nn-tesla-en-long-ep700-email&utm_content=description#show-nerra_daily-hero-newsletter'
+    """
+    dest = (f"{(base_url or NETWORK_BASE_URL).rstrip('/')}/"
+            f"{NERRA_DAILY_SIGNUP_PATH}#{NERRA_DAILY_SIGNUP_ANCHOR}")
+    return episode_link(
+        dest, show_slug or "network", episode, channel=channel, kind=kind,
+        placement=placement, variant=SIGNUP_VARIANT, source=source,
+        medium=medium,
+    )
+
+
 def network_link(
     path: str,
     show_slug: str,

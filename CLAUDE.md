@@ -50,6 +50,8 @@ drift is SILENT (the report just goes to zero).
 `tests/test_funnel.py` round-trips every generated shape and asserts
 each real surface emits a parseable campaign.
 
+**Dec 1: the email ask is `funnel.nerra_daily_signup_link`; first touch is `pv_first_touch`** (`tests/test_nerra_daily_ask_2026_12_01.py`).
+
 Full context — the funnel report's honesty rules (null vs 0, the
 30-denominator floor, `attribution_coverage_pct`), the RU SpaceX pilot,
 and the Shorts motion A/B: [`docs/funnel.md`](docs/funnel.md).

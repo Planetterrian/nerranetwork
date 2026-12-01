@@ -463,6 +463,45 @@ def _checkout_starts(ga4: Optional[dict]) -> Dict[str, Any]:
 # Stage 4 — CAPTURE
 # ---------------------------------------------------------------------------
 
+def _first_touch_breakdown(ft: Optional[dict]) -> Dict[str, Any]:
+    """Subscribers by the FIRST visit that brought them (Dec 1 2026).
+
+    ``api/buttondown_stats.json``'s ``first_touch_counts`` holds raw
+    first-touch campaign and source strings per subscriber. Here each
+    ``nn-...`` campaign is parsed (``engine.funnel.parse_campaign_id``, the
+    same inverse the GA4 rows use) into the show and the kind of asset
+    (``short`` / ``long`` / ``episode`` ...) that earned the subscriber, and
+    a Nerra Daily signup link (variant ``email``) is counted on its own.
+    ``None`` (unread), never ``{}``, when the stats carry no first touch, so
+    an unread night is not a night with no signups. Subscribers from before
+    first touch existed are ``(none)``.
+    """
+    if not isinstance(ft, dict):
+        return {"first_touch_by_source": None, "first_touch_by_show": None,
+                "first_touch_by_kind": None, "first_touch_signup_links": None}
+    by_show: Dict[str, int] = {}
+    by_kind: Dict[str, int] = {}
+    signup_links = 0
+    for camp, n in (ft.get("campaign") or {}).items():
+        n = int(n or 0)
+        parsed = F.parse_campaign_id(camp)
+        if parsed is None:
+            key = "(none)" if camp == "(none)" else "other"
+            by_show[key] = by_show.get(key, 0) + n
+            by_kind[key] = by_kind.get(key, 0) + n
+            continue
+        by_show[parsed.show] = by_show.get(parsed.show, 0) + n
+        by_kind[parsed.kind] = by_kind.get(parsed.kind, 0) + n
+        if parsed.variant == F.SIGNUP_VARIANT:
+            signup_links += n
+    return {
+        "first_touch_by_source": dict(ft.get("source") or {}),
+        "first_touch_by_show": dict(sorted(by_show.items(), key=lambda kv: -kv[1])),
+        "first_touch_by_kind": dict(sorted(by_kind.items(), key=lambda kv: -kv[1])),
+        "first_touch_signup_links": signup_links,
+    }
+
+
 def _captures(bd: Optional[dict], ga4: Optional[dict]) -> Dict[str, Any]:
     """Subscribers, split by the list they joined and the surface that
     sent them."""
@@ -485,6 +524,7 @@ def _captures(bd: Optional[dict], ga4: Optional[dict]) -> Dict[str, Any]:
         source = F.source_from_tag(tag)
         if source:
             out["by_source"][source] = count
+    out.update(_first_touch_breakdown((bd or {}).get("first_touch_counts")))
 
     events: Dict[str, int] = {}
     total = 0
