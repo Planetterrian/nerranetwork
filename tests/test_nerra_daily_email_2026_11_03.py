@@ -165,27 +165,43 @@ class TestEveryCardCarriesADeck:
         assert deck in ("", long_sentence) and "…" not in deck
 
     def test_replay_over_the_committed_nov_2_records(self):
-        """The records of the Nov 2 send (every one older than a day) give
-        at least 15 decks; a data guard reads committed data and tolerates
-        today's by judging only the marker's episodes."""
+        """The committed send records give a deck under almost every card.
+
+        Dec 1 2026: this replayed the Nov 2 marker alone and asserted 18
+        records, but a show's summaries file keeps its last 30 episodes, so
+        SpaceX Ep149 and Vancouver Ep40 rolled off and the data check went
+        red with nothing wrong in the email. It now reads the last 14
+        markers older than a day (a guard that reads committed data must
+        tolerate today), judges only the cards whose record is still
+        committed, and asks for a deck on 85% of them; the body fallback
+        (``_deck_pick_by_body``) took the rate from 154 of 163 to 179 of 186
+        over November's sends."""
         from generate_html import NETWORK_SHOWS
-        marker = json.loads((ROOT / "digests" / "nerra_daily" / "email" / "2026-11-02.json").read_text())
+        cutoff = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=1)).date()
+        markers = sorted(
+            p for p in (ROOT / "digests" / "nerra_daily" / "email").glob("20*.json")
+            if dt.date.fromisoformat(p.stem) < cutoff)[-14:]
         decks = []
-        for slug, eps in marker["included"].items():
-            cfg = NETWORK_SHOWS.get(slug) or {}
-            if slug == "nerra_daily" or not cfg.get("json_path"):
-                continue
-            rec = lt.record_by_number(ROOT / cfg["json_path"], max(eps))
-            if not rec:
-                continue
-            content = rec.get("content") or rec.get("summary") or ""
-            hook = lt.hook_from_markdown(content) or (rec.get("hook") or "")
-            deck = lt.story_deck(content, hook, flagged=lt.flagged_sentences_for(
-                ROOT / Path(cfg["json_path"]).parent, rec))
-            for token in ("###", ">", "**", "Source:", "["):
-                assert token not in deck, (slug, deck)
-            decks.append(deck)
-        assert len(decks) >= 18 and sum(1 for d in decks if d) >= 15
+        for path in markers:
+            marker = json.loads(path.read_text())
+            for slug, eps in marker["included"].items():
+                cfg = NETWORK_SHOWS.get(slug) or {}
+                if slug == "nerra_daily" or not cfg.get("json_path"):
+                    continue
+                rec = lt.record_by_number(ROOT / cfg["json_path"], max(eps))
+                if not rec:
+                    continue
+                content = rec.get("content") or rec.get("summary") or ""
+                hook = lt.hook_from_markdown(content) or (rec.get("hook") or "")
+                deck = lt.story_deck(content, hook, flagged=lt.flagged_sentences_for(
+                    ROOT / Path(cfg["json_path"]).parent, rec))
+                for token in ("###", ">", "**", "Source:", "["):
+                    assert token not in deck, (slug, deck)
+                decks.append(deck)
+        if len(decks) < 40:
+            pytest.skip(f"only {len(decks)} committed records behind the last markers")
+        assert sum(1 for d in decks if d) >= 0.85 * len(decks), (
+            sum(1 for d in decks if d), len(decks))
 
     def test_the_card_renders_the_deck_under_the_hook_and_two_headlines(self, composed):
         copy = nde.render_for(composed.body, ["nerra-member", "Tesla Shorts Time"])

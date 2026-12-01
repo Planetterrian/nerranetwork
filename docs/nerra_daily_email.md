@@ -225,3 +225,20 @@ them. Guards: `tests/test_nerra_daily_email_2026_11_08.py`.
   or a line above.
 - **Pictures in the email are the episode's own** (gallery thumbnails),
   with alt text "AI-generated scene illustrating <show> episode <n>".
+
+## Dec 1 2026: the fallback sends only on its own Eastern morning
+
+GitHub delivered the fallback workflow's 12:25 UTC cron about fourteen hours
+late on Nov 23 and Nov 30. The run took "today" in UTC, which was already the
+next day, composed that date from the two evening shows that had published,
+and sent them at 7 PM and 9:35 PM Eastern. Its marker then told the next
+morning's edition run that the email had gone, so subscribers got no morning
+email on Nov 24 and Dec 1. The workflow now takes the Eastern date, and a cron
+run passes `--scheduled`, which sends only between the edition's hold (06:50
+ET) and 18:00 ET on that date (`engine.nerra_daily_email.fallback_send_refusal`).
+An operator's dispatch is never held to the window.
+
+The same pass let a card's deck come from the item whose own headline and
+opening sentences carry the hook's distinctive words (`_deck_pick_by_body`),
+when the hook does not repeat the headline: 25 of November's cards had no
+deck for that reason. Guards `tests/test_readers_2026_12_01.py`.

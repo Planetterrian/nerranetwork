@@ -633,6 +633,43 @@ def _deck_pick(items: list, hook: str):
             return item
     if items and len(_salient(items[0].title) & _salient(hook)) >= 2:
         return items[0]
+    return _deck_pick_by_body(items, hook)
+
+
+#: Dec 1 2026: a hook is written for the ear ("Tesla charges $0.22 per kWh
+#: at Megachargers…") and rarely repeats its item's headline ("Tesla
+#: Megacharger rates exceed typical business electricity…"), so five of 16
+#: cards on Nov 29 printed no deck at all. The last resort reads the item's
+#: opening prose too: the item sharing at least this many DISTINCTIVE salient
+#: words with the hook wins, and only by :data:`_DECK_BODY_MARGIN` over the runner-up —
+#: a tie is two stories and prints nothing rather than the wrong one's prose.
+_DECK_BODY_MIN_SHARED = 3
+_DECK_BODY_MARGIN = 2
+_DECK_BODY_MAX_ITEMS = 2
+_DECK_BODY_LINES = 2
+
+
+def _deck_pick_by_body(items: list, hook: str):
+    hook_words = _salient(hook)
+    if not items or not hook_words:
+        return None
+    words = [_salient(" ".join([item.title or ""] + _deck_body_lines(item)[:_DECK_BODY_LINES]))
+             for item in items]
+    # A word most items share ("investors", "TFSA" on Modern Investing) names
+    # the show, not the story: only a hook word found in at most
+    # _DECK_BODY_MAX_ITEMS items counts.
+    distinctive = {w for w in hook_words
+                   if sum(1 for ws in words if w in ws) <= _DECK_BODY_MAX_ITEMS}
+    # The item's own headline must carry one of them too: a tools or
+    # explainer item whose prose merely MENTIONS the day's story ("ahead of
+    # headline events such as the Nvidia reinstatement") is not that story.
+    scored = [(len(distinctive & ws) if distinctive & _salient(item.title) else 0, item)
+              for ws, item in zip(words, items)]
+    scored.sort(key=lambda pair: pair[0], reverse=True)
+    best, pick = scored[0]
+    runner_up = scored[1][0] if len(scored) > 1 else 0
+    if best >= _DECK_BODY_MIN_SHARED and best - runner_up >= _DECK_BODY_MARGIN:
+        return pick
     return None
 
 

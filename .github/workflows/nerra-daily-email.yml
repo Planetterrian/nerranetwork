@@ -62,8 +62,11 @@ jobs:
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import datetime, os
+          from zoneinfo import ZoneInfo
+          # The EASTERN date (Dec 1 2026): a cron GitHub delivers late in
+          # the evening must never take tomorrow's UTC date.
           date = (os.environ.get("EMAIL_DATE") or "").strip() or \
-              datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+              datetime.datetime.now(ZoneInfo("America/New_York")).date().isoformat()
           sent = os.path.exists(f"digests/nerra_daily/email/{date}.json")
           mode = os.environ.get("MODE") or "send"
           print(f"date={date}")
@@ -85,6 +88,7 @@ jobs:
           EMAIL_DATE: ${{ steps.gate.outputs.date }}
           MODE: ${{ github.event.inputs.mode || 'send' }}
           TEST_TO: ${{ github.event.inputs.test_to }}
+          EVENT: ${{ github.event_name }}
         run: |
           if [ -n "$TEST_TO" ]; then
             IFS=',' read -ra ADDRS <<< "$TEST_TO"
@@ -94,6 +98,9 @@ jobs:
           # The scheduled fallback sends even when the edition never built:
           # the readers still get the morning's shows.
           if [ "$MODE" = "send" ]; then ARGS="$ARGS --allow-no-edition"; fi
+          # A cron run sends only inside the Eastern window (Dec 1 2026:
+          # two crons delivered 14 h late sent the next day's email at night).
+          if [ "$EVENT" = "schedule" ]; then ARGS="$ARGS --scheduled"; fi
           if [ "$MODE" = "draft" ] && [ -n "$TEST_TO" ]; then
             python scripts/send_nerra_daily_email.py $ARGS --test-to "$TEST_TO"
           else
