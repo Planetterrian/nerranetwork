@@ -37,6 +37,12 @@ The eight measures and what each answers:
 * ``one_liner_rate`` (Nov 4 2026, a note) — the share of her question
   turns with exactly one short sentence of her own before the question:
   the same shape on every turn, which a listener hears as a formula.
+* ``restart_rate`` (Dec 1 2026, a note) — the share of her turns that say
+  the same opening words twice ("Durham makes sense. Durham makes sense.",
+  "Dropping the word score. Dropping the word score for a range..."): the
+  restart a guest hears as "it repeats itself" (Logan Yonavjak's
+  improvement, Nov 30). Read beside ``label_open_rate``: a restart usually
+  doubles a label.
 * ``closing_round_complete`` — from the scenario trace: every round
   question asked, one per turn, each followed by the guest.
 * ``seams`` — session rotations and drops with guest speech within two
@@ -585,6 +591,43 @@ def seams(trace: Optional[Sequence[dict]], guest_turns: Sequence[dict],
 # Everything at once
 # ---------------------------------------------------------------------------
 
+#: A restart: her turn says a run of this many words, then says it again
+#: within ``RESTART_WINDOW_WORDS`` (Dec 1 2026).
+RESTART_MIN_RUN = 3
+RESTART_WINDOW_WORDS = 30
+
+
+def is_restart(text: str) -> bool:
+    """Does this turn say its opening (or a run near it) twice? Read in the
+    first ``RESTART_WINDOW_WORDS`` words, where a cancelled reply that was
+    re-asked puts its second copy; a phrase repeated for emphasis later in a
+    turn is not this."""
+    words = _norm_words(str(text or "").replace("\u2019", "'"))[:RESTART_WINDOW_WORDS]
+    n = RESTART_MIN_RUN
+    seen: Dict[tuple, int] = {}
+    for i in range(len(words) - n + 1):
+        gram = tuple(words[i:i + n])
+        j = seen.get(gram)
+        # The second copy must start where the first one has ended: "the
+        # word the word the" is a stammer, not a restart.
+        if j is not None and i >= j + n:
+            return True
+        seen.setdefault(gram, i)
+    return False
+
+
+def restart_rate(mira_turns: Sequence[dict]) -> Optional[float]:
+    """Share of Mira's turns (of ``RESTART_MIN_RUN`` * 2 words or more) that
+    restart: the same words twice at the top of one turn."""
+    judged = hits = 0
+    for m in mira_turns:
+        if len(m["words"]) < RESTART_MIN_RUN * 2:
+            continue
+        judged += 1
+        hits += 1 if is_restart(" ".join(m["words"])) else 0
+    return round(hits / judged, 3) if judged else None
+
+
 def measure_audio(words_by_role: Dict[str, List[dict]],
                   trace: Optional[List[dict]] = None,
                   round_questions: Optional[List[str]] = None,
@@ -619,6 +662,10 @@ def measure_audio(words_by_role: Dict[str, List[dict]],
         lengths = [t["end"] - t["start"] for t in mira_turns]
         out["mira_turn_sec_median"] = _median(lengths)
         out["mira_turn_sec_p90"] = _percentile(lengths, 0.9)
+        out["restart_rate"] = restart_rate(mira_turns)
+        out["restart_turns"] = sum(1 for m in mira_turns
+                                   if len(m["words"]) >= RESTART_MIN_RUN * 2
+                                   and is_restart(" ".join(m["words"])))
     if guest_turns:
         median, trend = guest_words_per_answer(guest_turns)
         out["guest_words_per_answer_median"] = median
