@@ -152,10 +152,15 @@ PLACEMENT_REPLY = "reply"
 # is distinguishable from a click on today's.
 PLACEMENT_WEEK = "week"
 
+# A card's "More in this episode" headlines in the Nerra Daily email (Dec 1
+# 2026): they open the episode page at that story, kept apart from ``body``
+# (the card's own headline) so the two kinds of click read separately.
+PLACEMENT_MORE = "more"
+
 PLACEMENTS = frozenset({
     PLACEMENT_DESCRIPTION, PLACEMENT_COMMENT, PLACEMENT_ENDCARD,
     PLACEMENT_SHOWNOTES, PLACEMENT_BODY, PLACEMENT_OUTRO,
-    PLACEMENT_REPLY, PLACEMENT_WEEK,
+    PLACEMENT_REPLY, PLACEMENT_WEEK, PLACEMENT_MORE,
 })
 
 # The ``kind`` component of a campaign id — the asset that carried the link.
