@@ -87,3 +87,14 @@ def test_spacex_deep_dive_is_never_the_hook_story():
     assert "never the story the HOOK and the first Top News item tell" in text
     assert "Top News when it is the HOOK's story" in text
     assert "(Top News OR Engineering Deep Dive OR AI & Compute" not in text
+
+
+def test_fpd_tools_are_not_recited():
+    """The system prompt's definitions aired near verbatim in 7 of 14
+    First Principles episodes to Dec 1 ("A ratio near one means ...",
+    "It is not a verdict on the people who ...")."""
+    sysp = (PROMPTS / "first_principles_system.txt").read_text(encoding="utf-8")
+    pod = (PROMPTS / "first_principles_podcast.txt").read_text(encoding="utf-8")
+    for gone in ("A ratio near one means", "A large ratio means", "never a verdict on the people"):
+        assert gone not in sysp + pod, gone
+    assert "HOW THE TOOLS ARE SAID ON AIR" in sysp
