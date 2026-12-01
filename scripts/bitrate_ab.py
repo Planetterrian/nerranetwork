@@ -61,7 +61,10 @@ def make_pair(key: str, out_dir: Path, *, start: float, seconds: float,
     url = episode_url(key)
     stem = Path(url).stem
     src = out_dir / f"{stem}.source.mp3"
-    urllib.request.urlretrieve(url, src)  # noqa: S310 — our own public host
+    # The CDN refuses Python's default user agent (403).
+    req = urllib.request.Request(url, headers={"User-Agent": "nerra-bitrate-ab/1.0"})
+    with urllib.request.urlopen(req, timeout=120) as resp:  # noqa: S310 — our own host
+        src.write_bytes(resp.read())
     total = _duration(src)
     start = max(0.0, min(start, total - seconds))
     shipped = out_dir / f"{stem}.192.mp3"
