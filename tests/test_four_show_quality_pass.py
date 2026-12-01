@@ -89,7 +89,9 @@ class TestUnifiedLengthTargets:
     """One stated target per prompt; YAML floor sits under its low end."""
 
     EXPECTED = {
-        "modern_investing": (1800, "2,000–2,200 words"),
+        # Dec 1 2026 (script-quality pass): the briefing sets the length
+        # under a 2,200-word ceiling (tests/test_briefing_sets_length_2026_12_01.py).
+        "modern_investing": (1800, "THE BRIEFING SETS THE LENGTH"),
         "models_agents": (1200, "1,200–1,500 words"),
         # Nov 14 2026 (remaining-shows review): the briefing's facts set
         # the length; no sentence quotas (tests/test_remaining_shows_review_2026_11_14.py).

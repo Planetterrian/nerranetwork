@@ -1518,7 +1518,7 @@ class TestArticleCollapseAlarm:
         import yaml as _yaml
         y = _yaml.safe_load((_ROOT / "shows/modern_investing.yaml").read_text())
         assert y["llm"]["digest_expand_below_target"] is True
-        assert y["llm"]["min_digest_words"] == 1500
+        assert y["llm"]["min_digest_words"] == 1100  # Dec 1 2026 natural length
 
 
 # ---------------------------------------------------------------------------

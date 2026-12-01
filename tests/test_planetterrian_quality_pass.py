@@ -198,7 +198,9 @@ class TestUnifiedLength:
         cfg = yaml.safe_load((_ROOT / "shows/planetterrian.yaml").read_text(encoding="utf-8"))
         assert cfg["llm"]["min_podcast_words"] == 1600
         prompt = (_ROOT / "shows/prompts/planetterrian_podcast.txt").read_text(encoding="utf-8")
-        assert "1,800–2,100 words" in prompt
+        # Dec 1 2026: the digest sets the length under a 2,100-word ceiling
+        # (tests/test_briefing_sets_length_2026_12_01.py).
+        assert "never runs past 2,100 spoken words" in prompt
         assert "at least 2400 words" not in prompt
         assert "12-15 minute" not in prompt
 

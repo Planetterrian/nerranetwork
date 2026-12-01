@@ -243,7 +243,13 @@ llm:
   # first slate (Ep634 1,231 / 1,600; Ep222 1,159 / 1,400); a second pass
   # runs only while it is still under 90% of the floor.
   digest_expansion_attempts: 2
-  min_digest_words: 1500
+  # Dec 1 2026 (script-quality pass): 1500 fired the retry on 13 of 14
+  # episodes from a ~1,190-word first draft, the script prompt asked for
+  # at least 2,000 words on top, and the daily audit flagged REPETITIVE on
+  # 16 of 18 (Nov 14-Dec 1). The floor is now the first-draft median's
+  # low edge, as SpaceX/Tesla/FPD/UC did Nov 29 (natural-length); the skip
+  # floor (60% of min_podcast_words) is unchanged.
+  min_digest_words: 1100
   podcast_chain: true
 tts: {}
 audio:
