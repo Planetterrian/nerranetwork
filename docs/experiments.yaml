@@ -9673,3 +9673,41 @@ experiments:
       (story_recurrence_told: false also restores it). Review
       docs/reviews/lake_memory_review_2026_12_01.md. Guards
       tests/test_lake_memory_2026_12_01.py.
+  - id: cost-pass-2026-12-01
+    title: "Three cost cuts from the Dec 1 audit: unmeasured language tracks off, fewer images on low-view shows, a rehearsal budget"
+    area: efficiency
+    shipped: 2026-12-01
+    readout: 2027-01-05
+    status: reading
+    baseline: >
+      November 2026 at list price (credit_usage_*.json): MIT RU/FR tracks
+      $0.48 an episode, about $15.55 a month for 208 downloads; FR tracks on
+      Models & Agents $6.47, First Principles $5.70, Env Intel $0.61, none of
+      the three feeds in OP3. Grok Imagine on MIT, UC, Planetterrian, FPD,
+      Omni View, Beginners and MAG 7: 1,791 images over their last 30
+      episodes ($35.82). Age of AI rehearsals: 20 rooms, $30.43, against $11
+      for the five real interviews.
+    target: >
+      December's spend on the three lines falls by $40 or more against
+      November with no new show added: multilingual on the four shows to $0,
+      images on the seven shows to about 1,000 a month, rehearsals at or under
+      the $15 budget unless over_budget runs are recorded.
+    criteria: >
+      HIT when the summed December spend on the three lines is at least $40
+      under November's; MISS when it is under $20 lower; else INCONCLUSIVE.
+      A month with an over_budget rehearsal batch before a booked interview
+      is read with that batch named, never as a miss.
+    readout_plan: >
+      Sum digests/<show>/credit_usage_2026-12-*_multilingual.json on the four
+      shows, image_api in the seven shows' December credit files, and
+      digests/age_of_ai/credit_usage_2026-12-*_rehearsal_*.json, against the
+      November baseline above. Check the seven shows' hook-Short and long-form
+      day-3 views in api/youtube_early_reach.json for a drop.
+    notes: >
+      Operator-directed (Patrick, Dec 1, answer 24a). Render and feed changes
+      only, no audio on any English episode. The four shows' language feeds
+      are frozen, not deleted, and leave the RU/FR hubs and the OP3 fetch;
+      re-enabling is one line per show. The hook motion clip had already
+      moved to grok-imagine-video-1.5-lite (Nov 29), and the reviewer model
+      stays on grok-4.7 so the audit series is one instrument. Script
+      scripts/rehearsal_budget.py; guards tests/test_cost_pass_2026_12_01.py.

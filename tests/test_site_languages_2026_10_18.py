@@ -211,9 +211,11 @@ class TestHubs:
         assert 'href="../ru/finansy-prosto.html" class="show-card' in body
         assert 'href="../ru/privet-russian.html" class="show-card' in body
         assert body.count("По понедельникам") >= 2
-        for feed in ("spacex_podcast.ru.rss", "podcast.ru.rss", "fascinating_frontiers_podcast.ru.rss",
-                     "modern_investing_podcast.ru.rss"):
+        for feed in ("spacex_podcast.ru.rss", "podcast.ru.rss", "fascinating_frontiers_podcast.ru.rss"):
             assert f'href="../{feed}"' in body, feed
+        # Dec 1 2026 cost pass: MIT's RU track is off, so the hub stops
+        # offering its frozen feed.
+        assert 'href="../modern_investing_podcast.ru.rss"' not in body
         assert 'href="../ru/spacex.html"' in body and 'href="../ru/tesla.html"' in body
         assert "https://www.youtube.com/@NerraRU" in body
         assert "ai-disclosure.html" in body  # the AI note, in Russian
@@ -226,7 +228,9 @@ class TestHubs:
         producing = [s for s in G._english_shows(G._public_shows())
                      if "fr" in (L.track_languages(s["slug"]) or ())
                      and (ROOT / f"{Path(s['rss_file']).stem}.fr.rss").exists()]
-        assert len(producing) >= 5
+        # Dec 1 2026 cost pass: MIT, M&A, FPD and Env Intel's FR tracks are
+        # off, leaving the three flagships' feeds.
+        assert len(producing) >= 3
         for s in producing:
             assert f'href="../{Path(s["rss_file"]).stem}.fr.rss"' in body, s["slug"]
         assert "https://www.youtube.com/@NerraFR" in body

@@ -81,6 +81,8 @@ rehearsal plus one operator listen, per CLAUDE.md "The Age of AI").
 
 | Item | Closed | Evidence |
 |---|---|---|
+| Revoke the old Cartesia API key (committed Dec 2025 in `LUBECHANGE_SETUP.md`, removed in a later commit, still in git history) | 2026-12-01 | Patrick confirms the key is already dead (Dec 1, answer 2b). Cartesia is unused. |
+| Delete the public Actions log that printed the Buttondown roster | 2026-12-01 | Run 37142889050 (Buttondown tag subscriber, Oct 3) held 12 subscriber addresses; its logs were deleted Dec 1 and now return 404. The four April/May runs' logs had already expired. No artifacts. |
 | Deploy `workers/scheduler` (Daily Audit dispatch) | 2026-11-25 | Patrick reports the Workers deployed (Nov 25). |
 | Deploy `workers/voices` and `workers/gallery` | 2026-11-25 | Patrick reports the Workers deployed (Nov 25). |
 | Rotate `PERSONAL_ADMIN_TOKEN` | 2026-11-08 | `api/personal_feed_health.json` read 2 of 2 members built. |
