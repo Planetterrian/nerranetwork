@@ -44,6 +44,7 @@ either and are the control.
 
 from __future__ import annotations
 
+import hashlib
 import logging
 import re
 from dataclasses import dataclass
@@ -333,3 +334,21 @@ def subscribe_windows(episode_s: float, *,
             continue
         out.append((round(s, 2), round(e, 2)))
     return out
+
+
+#: The two arms of the EN Shorts subscribe-pill A/B (Dec 1 2026).
+PILL_ARMS = ("pill", "no_pill")
+
+
+def shorts_pill_arm(slug: str, episode: int) -> str:
+    """``"pill"`` or ``"no_pill"`` for this episode's EN Shorts (Dec 1 2026).
+
+    A hash of show and episode with its own salt, half and half. Never the
+    episode's parity (the long-form map cut) or the date's (the hook-motion
+    clip), so the pill's arms carry both of those evenly and its readout
+    (``scripts/build_youtube_growth.py`` ``pill_ab``) compares Shorts of the
+    same weeks rather than the weeks before and after.
+    """
+    digest = hashlib.sha256(
+        f"shorts-subscribe-pill:{slug}:{int(episode)}".encode()).digest()
+    return PILL_ARMS[digest[-1] % 2]

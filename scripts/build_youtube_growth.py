@@ -366,6 +366,62 @@ def release_ab(reach: Optional[dict], age_short: int = SHORT_AGE,
     return out
 
 
+#: Dec 1 2026: the EN Shorts subscribe-pill A/B (engine.long_form_cards).
+PILL_ARMS = ("pill", "no_pill")
+#: The pill arm must gain this many times the no-pill arm's subscribers per
+#: 1,000 views to be called; under this, either way, is "no difference".
+PILL_MIN_RATIO = 1.3
+#: Subscribers both arms must have gained between them before a ratio of
+#: rare events is read at all.
+PILL_MIN_SUBS = 10
+
+
+def pill_ab(reach: Optional[dict], age: int = LONG_AGE,
+            age_views: int = SHORT_AGE) -> dict:
+    """Dec 1 2026: the EN Shorts subscribe-pill A/B.
+
+    Rows carry ``pill`` only while the A/B runs. Each arm's hook Shorts:
+    subscribers per 1,000 views pooled at *age* (the pill's job) and the
+    day-3 median views (the pill must not cost reach). ``None`` under
+    ``AB_MIN_N`` Shorts an arm or ``PILL_MIN_SUBS`` subscribers in all.
+    """
+    vids = list(((reach or {}).get("videos") or {}).values())
+    out: dict = {"age_days": age, "views_age_days": age_views,
+                 "min_n_per_arm": AB_MIN_N, "min_subs": PILL_MIN_SUBS, "arms": {}}
+    for arm in PILL_ARMS:
+        rows = [v for v in vids if v.get("kind") == "short"
+                and (v.get("channel") or "en") == "en"
+                and v.get("window") == "hook_open" and v.get("pill") == arm
+                and _at_age(v, "views_by_age", age) is not None]
+        views = sum(_at_age(v, "views_by_age", age) for v in rows)
+        subs = sum(_at_age(v, "subs_by_age", age) or 0.0 for v in rows)
+        out["arms"][arm] = {
+            "shorts": len(rows),
+            "views": int(views),
+            "subs": int(subs),
+            "subs_per_1000_views": (round(1000.0 * subs / views, 2)
+                                    if len(rows) >= MIN_N and views else None),
+            "median_views_d3": _median(_at_age(v, "views_by_age", age_views)
+                                       for v in rows),
+        }
+    p, n = out["arms"]["pill"], out["arms"]["no_pill"]
+    verdict = None
+    if (min(p["shorts"], n["shorts"]) >= AB_MIN_N
+            and p["subs"] + n["subs"] >= PILL_MIN_SUBS
+            and p["subs_per_1000_views"] is not None
+            and n["subs_per_1000_views"] is not None):
+        a, b = p["subs_per_1000_views"], n["subs_per_1000_views"]
+        if b == 0:
+            verdict = "pill_ahead" if a > 0 else "no_difference"
+        else:
+            r = a / b
+            verdict = ("pill_ahead" if r >= PILL_MIN_RATIO
+                       else "no_pill_ahead" if r <= 1 / PILL_MIN_RATIO
+                       else "no_difference")
+    out["verdict"] = verdict
+    return out
+
+
 def reach_instrument(reach_file: Optional[dict]) -> dict:
     """Whether impressions and click-through are being read at all."""
     chans = (reach_file or {}).get("channels") or {}
@@ -401,6 +457,7 @@ def build(root: Path = ROOT, today: Optional[_dt.date] = None) -> dict:
         "long_form_motion_ab": motion_ab(reach, stats),
         "long_form_story_body_ab": story_body_ab(reach, stats),
         "release_ab": release_ab(reach),
+        "shorts_pill_ab": pill_ab(reach),
         "reach_instrument": reach_instrument(_load(api / "youtube_reach.json")),
     }
 

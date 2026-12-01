@@ -945,6 +945,10 @@ class YouTubeConfig:
     # Shorts are unaffected (they have no caption UI). Set True only for a
     # surface that will not render a sidecar track.
     long_form_burn_in_captions: bool = False
+    # Dec 1 2026 (engine/caption_text.py): the caption track takes the
+    # reader script's spelling of names Whisper misheard. False = Whisper's
+    # words exactly, as before.
+    caption_script_text: bool = True
     short_duration_seconds: float = 35.0
     # Seconds into the final mixed MP3 where the Shorts clip begins.
     # When unset, ``shorts_start_mode`` picks the offset (default ``voice``
@@ -1288,6 +1292,13 @@ class YouTubeConfig:
     # half of a Short's viewers leave before the end card asks). EN path
     # only — the RU/FR dubs render their own Shorts and are the control.
     shorts_subscribe_pill: bool = False
+    # Dec 1 2026 — the pill as an every-other-episode A/B: with this on,
+    # only the episodes engine.long_form_cards.shorts_pill_arm picks carry
+    # it (a hash of show and episode, so it never lines up with the motion
+    # Shorts' date parity or the map cut's episode parity). The Oct 25
+    # readout could only compare weeks, and subscribers fell for other
+    # reasons. Experiment shorts-subscribe-pill-ab-2026-12-01.
+    shorts_subscribe_pill_ab: bool = False
     # Nov 8 2026 — the long-form's "Coming up" card (the spoken map's
     # stories on screen while the map is spoken) and a subscribe pill at
     # 45 s and the midpoint (engine/long_form_cards.py). Render-only; the
