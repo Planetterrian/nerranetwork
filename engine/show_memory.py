@@ -634,9 +634,22 @@ def find_episode_ledger(output_dir: Path, episode_num: int) -> Path | None:
     """The claims sidecar for episode *episode_num* in *output_dir* (or its
     ``members/`` folder), newest first; ``None`` when there is none."""
     output_dir = Path(output_dir)
-    pattern = f"*_Ep{int(episode_num)}_*_claims.json"
-    hits = sorted(output_dir.glob(pattern)) + sorted(
-        (output_dir / "members").glob(pattern))
+    # Dec 1 2026 (readout of memory-statuses-from-claims-2026-11-13): the
+    # episode files are written ``Ep{num:03d}`` and this glob asked for the
+    # bare number, so on every show still under episode 100 (AI Chips, MAG 7,
+    # Prediction Markets, Vancouver, the five desks, Longevity, Peptides,
+    # Collingwood, Env Intel, Offshore North, DP Pod) no ledger was ever found
+    # and no status was ever written: 20 of 95 programs on the daily memory
+    # shows carried one at the readout, all of them on shows past Ep100.
+    # Both spellings are read; for 100 and above they are the same name.
+    names = {f"*_Ep{int(episode_num):03d}_*_claims.json",
+             f"*_Ep{int(episode_num)}_*_claims.json"}
+    hits: List[Path] = []
+    for folder in (output_dir, output_dir / "members"):
+        found = set()
+        for pattern in names:
+            found.update(folder.glob(pattern))
+        hits.extend(sorted(found))
     return hits[-1] if hits else None
 
 
