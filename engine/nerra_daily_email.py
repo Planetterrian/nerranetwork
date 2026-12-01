@@ -105,6 +105,54 @@ SIZE_MARGIN_BYTES = 2_000
 BUTTONDOWN_WRAPPER_BYTES = 26_039
 BUTTONDOWN_WRAPPER_MEASURED = "2026-11-03, archive page of the Nov 2 send (upper bound)"
 
+# --- The scheduled fallback's window (Dec 1 2026) -------------------------
+#: GitHub delivered the fallback's 12:25 UTC cron FOURTEEN hours late on
+#: Nov 23 and Nov 30. The run took "today" in UTC, which was already the
+#: next day, composed that date from the two evening shows that had
+#: published (Offshore North / Vancouver and Top World) and sent them at
+#: 7-9:35 PM Eastern. Its marker then told the edition run the next
+#: morning that the email had gone, so subscribers got a two-show evening
+#: email instead of the morning's. The day is the EASTERN date and a
+#: scheduled fallback sends only inside this Eastern window: from the
+#: edition's hold (06:50, :data:`engine.daily_edition.HOLD_UNTIL_EASTERN`)
+#: until the evening, never for a day that has not started its morning.
+FALLBACK_CLOSES_EASTERN = (18, 0)
+
+
+def eastern_today(now: dt.datetime) -> dt.date:
+    """The edition date at *now*: the Eastern calendar date, never UTC's."""
+    from zoneinfo import ZoneInfo
+    from engine.daily_edition import EDITION_TZ
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=dt.timezone.utc)
+    return now.astimezone(ZoneInfo(EDITION_TZ)).date()
+
+
+def fallback_send_refusal(day: dt.date, now: dt.datetime) -> str:
+    """Why a SCHEDULED fallback must not send *day*'s email at *now*, or ``""``.
+
+    Refused when *now* is not on *day* in Eastern time, before the
+    edition's hold (the edition run sends first), or after
+    :data:`FALLBACK_CLOSES_EASTERN` (a morning email at night is a
+    different email). An operator's dispatch never passes through here.
+    """
+    from zoneinfo import ZoneInfo
+    from engine.daily_edition import EDITION_TZ, HOLD_UNTIL_EASTERN
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=dt.timezone.utc)
+    local = now.astimezone(ZoneInfo(EDITION_TZ))
+    if local.date() != day:
+        return (f"it is {local:%Y-%m-%d %H:%M} Eastern, not {day.isoformat()}: "
+                "a late cron never sends another day's email")
+    wall = (local.hour, local.minute)
+    if wall < tuple(HOLD_UNTIL_EASTERN):
+        return (f"it is {local:%H:%M} Eastern, before the edition's hold "
+                f"{HOLD_UNTIL_EASTERN[0]:02d}:{HOLD_UNTIL_EASTERN[1]:02d}")
+    if wall >= FALLBACK_CLOSES_EASTERN:
+        return (f"it is {local:%H:%M} Eastern, after the fallback closes at "
+                f"{FALLBACK_CLOSES_EASTERN[0]:02d}:{FALLBACK_CLOSES_EASTERN[1]:02d}")
+    return ""
+
 
 def size_warning_bytes() -> int:
     """The largest copy of OUR body that still clears Gmail's clip with the

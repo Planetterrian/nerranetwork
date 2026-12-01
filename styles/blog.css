@@ -185,6 +185,31 @@
     color: var(--nn-text);
     font-weight: 500;
 }
+/* Dec 1 2026: a card names the story it backs, the outlet under it. */
+.blog-source-card .source-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+.blog-source-card .source-story {
+    font-family: var(--font-ui);
+    font-size: 0.9rem;
+    line-height: 1.35;
+    color: var(--nn-text);
+    font-weight: 600;
+}
+.blog-source-card .source-domain--sub {
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: var(--nn-text-muted);
+}
+.blog-source-card:has(.source-text) {
+    align-items: flex-start;
+}
+.blog-source-card:has(.source-text) .source-icon {
+    margin-top: 2px;
+}
 .blog-source-card .source-icon {
     width: 20px;
     height: 20px;

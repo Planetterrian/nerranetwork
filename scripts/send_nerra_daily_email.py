@@ -54,18 +54,26 @@ def _mask(addresses):
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--date", default="", help="Edition date YYYY-MM-DD (default: today UTC)")
+    ap.add_argument("--date", default="", help="Edition date YYYY-MM-DD (default: today, Eastern)")
     ap.add_argument("--mode", choices=("send", "draft", "preview"), default="send")
     ap.add_argument("--test-to", default="", help="draft mode: send the draft to these addresses only")
     ap.add_argument("--allow-no-edition", action="store_true",
                     help="send even when the edition did not publish (the fallback run)")
+    ap.add_argument("--scheduled", action="store_true",
+                    help="a cron run: send only inside the Eastern fallback window "
+                         "(engine.nerra_daily_email.fallback_send_refusal)")
     ap.add_argument("--out", default="", help="preview mode: directory for the HTML files")
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
-    day = (dt.date.fromisoformat(args.date) if args.date
-           else dt.datetime.now(dt.timezone.utc).date())
     now = dt.datetime.now(dt.timezone.utc)
+    day = dt.date.fromisoformat(args.date) if args.date else nde.eastern_today(now)
+
+    if args.mode == "send" and args.scheduled:
+        refusal = nde.fallback_send_refusal(day, now)
+        if refusal:
+            logger.info("Scheduled Nerra Daily email for %s not sent: %s.", day, refusal)
+            return 0
 
     if args.mode == "send" and nde.read_marker(day, ROOT):
         logger.info("Nerra Daily email for %s already sent; nothing to do.", day)
