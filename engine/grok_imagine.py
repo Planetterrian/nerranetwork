@@ -540,6 +540,27 @@ def _post_image_request(
     )
 
 
+class ImageThrottledError(requests.exceptions.RequestException):
+    """The image endpoint answered 429/503: retried like a network error."""
+
+
+# Dec 1 2026: scene images are requested this many at a time. Serially, an
+# episode's 5-8 long-form and 5 Shorts images took a median 124 s of every
+# video job (about 11 s each across 69 render logs). Results are collected
+# by prompt index, so the files, their order and the log lines are exactly
+# what the serial loop produced. NERRA_IMAGE_CONCURRENCY=1 restores it.
+DEFAULT_IMAGE_CONCURRENCY = 3
+
+
+def _image_concurrency() -> int:
+    raw = os.getenv("NERRA_IMAGE_CONCURRENCY", "").strip()
+    try:
+        value = int(raw) if raw else DEFAULT_IMAGE_CONCURRENCY
+    except ValueError:
+        value = DEFAULT_IMAGE_CONCURRENCY
+    return max(1, min(value, 6))
+
+
 @retry(
     retry=retry_if_exception_type(requests.exceptions.RequestException),
     stop=stop_after_attempt(3),
@@ -617,6 +638,13 @@ def _request_one_image(
                 payload.pop("size", None)
                 resp = _post_image_request(payload, api_key, timeout_s)
 
+    if resp.status_code in (429, 503):
+        # Dec 1 2026: requests now go out a few at a time, so a throttle is
+        # asked again after a backoff (tenacity retries RequestException)
+        # instead of costing the episode that image.
+        raise ImageThrottledError(
+            f"Grok Imagine HTTP {resp.status_code} (throttled)"
+        )
     if resp.status_code >= 400:
         # Surface the API error message; HTTP 4xx isn't retried by
         # tenacity (only RequestException) so a bad prompt fails fast.
@@ -741,13 +769,29 @@ def fetch_scene_images_grok(
     images_generated = 0
     cost_usd = 0.0
 
-    for idx, prompt in enumerate(prompts):
-        out_path = out_dir / f"grok_{idx:02d}.jpeg"
+    def _generate(idx_prompt):
+        idx, prompt = idx_prompt
         try:
-            img_bytes = _request_one_image(
+            return idx, _request_one_image(
                 prompt, api_key=api_key, model=model, size=size,
                 aspect_ratio=aspect_ratio, resolution=resolution or None,
-            )
+            ), None
+        except Exception as exc:  # noqa: BLE001 — reported per prompt below
+            return idx, None, exc
+
+    workers = min(_image_concurrency(), len(prompts))
+    if workers > 1:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            outcomes = list(pool.map(_generate, enumerate(prompts)))
+    else:
+        outcomes = [_generate(item) for item in enumerate(prompts)]
+
+    for idx, img_bytes, error in outcomes:
+        out_path = out_dir / f"grok_{idx:02d}.jpeg"
+        try:
+            if error is not None:
+                raise error
             out_path.write_bytes(img_bytes)
             w, h = probe_image_size(img_bytes)
             if w:
