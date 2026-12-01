@@ -1685,6 +1685,11 @@ class ShowConfig:
     # topic under the floor is skipped for today (recorded as a gate block,
     # so it defers after two) and the next one is tried.
     narrative_research_min: int = 0
+    # Dec 1 2026: one extra line for the topic-research search's rules
+    # (e.g. First Principles asks for the raw inputs' prices, which its
+    # magic-wand floor needs and the general search seldom returned).
+    # Empty = the search prompt is byte-identical. Still ONE search call.
+    narrative_research_focus: str = ""
     # Oct 9 2026: read at most this many of ``x_accounts`` per run, on a
     # date-seeded rotation so the whole list is still read over the week.
     # Every X account is ONE xAI search call (~$0.02 + tokens); the
@@ -1980,6 +1985,7 @@ def load_config(yaml_path: str | Path) -> ShowConfig:
         topic_queue_file=str(data.get("topic_queue_file", "") or ""),
         narrative_research=int(data.get("narrative_research", 0) or 0),
         narrative_research_min=int(data.get("narrative_research_min", 0) or 0),
+        narrative_research_focus=str(data.get("narrative_research_focus", "") or "").strip(),
         x_accounts_per_run=int(data.get("x_accounts_per_run", 0) or 0),
         deep_dive=_build_nested(DeepDiveConfig, data.get("deep_dive")),
         memory_enabled=bool(data.get("memory_enabled", False)),

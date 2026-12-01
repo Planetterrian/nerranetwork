@@ -38,3 +38,20 @@ def test_uc_brief_quotes_no_frame():
 def test_top_world_both_sides_is_never_a_ten_story():
     text = _read("omni_view_world_digest.txt")
     assert "The question is never one an item in The Ten already told" in text
+
+
+def test_fpd_research_asks_for_input_prices_in_the_one_search():
+    import sys
+    root = PROMPTS.parent.parent
+    sys.path.insert(0, str(root))
+    from engine.config import load_config
+    fpd = load_config(root / "shows" / "first_principles.yaml")
+    assert fpd.narrative_research == 12 and fpd.fetch_full_text >= 10
+    assert "PRICES of the raw inputs" in fpd.narrative_research_focus
+    uc = load_config(root / "shows" / "unintended_consequences.yaml")
+    assert uc.narrative_research_focus == ""
+    src = (root / "engine" / "fetcher.py").read_text()
+    body = src[src.index("def fetch_topic_research_articles"):]
+    body = body[:body.find("\ndef ", 10)]
+    assert body.count("grok_generate_text(") == 1
+    assert "focus" in body

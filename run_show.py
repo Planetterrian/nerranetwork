@@ -1474,6 +1474,7 @@ def run(args: argparse.Namespace) -> None:
                             narrative_topic.get("title", ""),
                             narrative_topic.get("brief", ""),
                             max_results=_research_cap,
+                            focus=str(getattr(config, "narrative_research_focus", "") or ""),
                         )
                     _found = normalize_hook_articles(_raw, slug=config.slug)
                     if len(_found) >= _research_floor:
@@ -1821,6 +1822,7 @@ def run(args: argparse.Namespace) -> None:
                     _research_raw = fetch_topic_research_articles(
                         narrative_topic.get("title", ""), narrative_topic.get("brief", ""),
                         max_results=_research_max,
+                        focus=str(getattr(config, "narrative_research_focus", "") or ""),
                     )
                 _research = normalize_hook_articles(_research_raw, slug=config.slug)
             for _ra in _research:  # the gate must know these are the search model's

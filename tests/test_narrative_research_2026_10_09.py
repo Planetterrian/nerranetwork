@@ -117,7 +117,7 @@ class TestWiring:
         for slug in SHOWS:
             cfg = load_config(ROOT / "shows" / f"{slug}.yaml")
             assert cfg.narrative_mode is True
-            assert cfg.narrative_research == 8, slug
+            assert cfg.narrative_research == {"first_principles": 12}.get(slug, 8), slug
             assert cfg.fetch_full_text >= 6, slug
 
     def test_off_everywhere_else(self):
