@@ -41,6 +41,17 @@ def _no_real_mail(monkeypatch):
         monkeypatch.delenv(key, raising=False)
 
 
+@pytest.fixture(autouse=True)
+def _fresh_host_breaker():
+    """The fetcher's paced-host circuit breaker is process state (Dec 1 2026):
+    one test's refused Reddit feeds must never skip another test's request."""
+    import sys
+    fetcher = sys.modules.get("engine.fetcher")
+    if fetcher is not None and hasattr(fetcher, "_host_refusals"):
+        fetcher._host_refusals.clear()
+    yield
+
+
 # ---------------------------------------------------------------------------
 # Sample digest / transcript text
 # ---------------------------------------------------------------------------
