@@ -32,6 +32,17 @@ Rules that keep it honest:
   tics came from prompts supplying the line they wanted).
 * Fewer than three prior scripts, or nothing recurring: an empty string,
   so a young show's prompt is byte-identical to before.
+* Supplied text is not a frame (Dec 1 2026). An opener that appears in
+  the text the run itself hands the model today — the closing block with
+  its network plug, a hook's ledger and record lines — is wording the
+  PIPELINE asked for, so banning it would set the prompt against itself
+  (Offshore North's compact plug is the same frame every week by
+  design). Wording a prompt TEMPLATE requires is listed by name in the
+  show's ``frame_memory_exempt`` (Modern Investing's "this is a simulated
+  trade" disclosure); the template itself is never read, because
+  prompts quote the phrases they ban. This is what kept Modern Investing
+  off on Sep 30: its list was dominated by ledger-supplied lines because
+  the memory could not see the prompt context.
 """
 from __future__ import annotations
 
@@ -71,6 +82,20 @@ def _sentences(text: str) -> List[str]:
 
 def _norm(text: str) -> str:
     return " ".join(w.lower() for w in _WORD_RE.findall(text or ""))
+
+
+_NUMBER_WORDS = frozenset(
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen "
+    "fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty "
+    "sixty seventy eighty ninety hundred thousand million billion".split())
+
+
+def _numless(normed: str) -> str:
+    """A normalised string with every number — digits or spelled out —
+    as ``#``: the hook hands the model "About 14 days ago" and the script
+    speaks "About fourteen days ago"; the two are the same wording."""
+    return " ".join("#" if (any(c.isdigit() for c in w) or w in _NUMBER_WORDS) else w
+                    for w in normed.split())
 
 
 def _opener(sentence: str, words: int = FRAME_WORDS) -> str:
@@ -115,11 +140,13 @@ def recurring_frames(
     min_recurrence: int = MIN_RECURRENCE,
     exempt_patterns: Iterable[str] = (),
     max_frames: int = MAX_FRAMES,
+    supplied_text: str = "",
 ) -> List[Tuple[str, int, str]]:
     """``[(opener, scripts_it_opened_a_sentence_in, example_sentence)]``
     for the openers that recur across *scripts* with DIFFERENT tails,
-    most frequent first. Furniture (verbatim-recurring sentences) and
-    chapter anchors (*exempt_patterns*) are left out."""
+    most frequent first. Furniture (verbatim-recurring sentences), chapter
+    anchors (*exempt_patterns*) and openers the run itself supplies
+    (*supplied_text*: prompt, closing, hook context) are left out."""
     if len(scripts) < MIN_SCRIPTS:
         return []
     n = len(scripts)
@@ -146,11 +173,14 @@ def recurring_frames(
             opener_tails[op].add(_norm(s))
             example[op] = s  # the most recent script's sentence wins
     exempt = [re.compile(p, re.I) for p in exempt_patterns if p]
+    supplied = f" {_numless(_norm(supplied_text))} " if supplied_text else ""
     found: List[Tuple[str, int, str]] = []
     for op, idxs in opener_scripts.items():
         if len(idxs) < min_recurrence or len(opener_tails[op]) < 2:
             continue
         if any(rx.search(op) or rx.search(example[op]) for rx in exempt):
+            continue
+        if supplied and f" {_numless(op)} " in supplied:
             continue
         found.append((op, len(idxs), example[op]))
     found.sort(key=lambda t: (-t[1], t[0]))
@@ -158,14 +188,39 @@ def recurring_frames(
 
 
 def _exempt_patterns_for(config: Any) -> List[str]:
+    """Chapter-anchor patterns plus the show's own ``frame_memory_exempt``
+    list (wording its prompt requires, e.g. a disclosure)."""
     chapters = getattr(config, "chapters", None)
     markers = getattr(chapters, "section_markers", None) or []
-    out: List[str] = []
+    out: List[str] = [str(p) for p in (getattr(config, "frame_memory_exempt", None) or []) if p]
     for m in markers:
         pat = getattr(m, "pattern", None) or (m.get("pattern") if isinstance(m, dict) else None)
         if pat:
             out.append(str(pat))
     return out
+
+
+def supplied_text_for(*var_maps: Any) -> str:
+    """Every string value in *var_maps* (pod_vars / template_vars): the
+    intro line, the closing block and its network plug, a hook's ledger
+    and record blocks — the wording the run hands the model TODAY.
+
+    The prompt TEMPLATE is deliberately not read: prompts quote the
+    phrases they ban ("everything turns on whether…" in Omni View's
+    rotate-the-structures rule, Offshore North's Ep1 quest-line specimen),
+    so reading them would exempt exactly the seeds this memory exists to
+    rotate out. Wording a template REQUIRES goes in the show's
+    ``frame_memory_exempt`` list, by name."""
+    parts: List[str] = []
+    for mapping in var_maps:
+        if not isinstance(mapping, dict):
+            continue
+        for key, value in mapping.items():
+            if key in ("recent_frames_block", "digest"):
+                continue
+            if isinstance(value, str) and value:
+                parts.append(value)
+    return "\n".join(parts)
 
 
 def _config_output_dir(config: Any) -> str:
@@ -182,8 +237,11 @@ def build_recent_frames_block(
     output_dir: Optional[Path] = None,
     window: int = DEFAULT_WINDOW,
     exclude_contains: str = "",
+    supplied_text: str = "",
 ) -> str:
     """The prompt block for today, or ``""`` when there is nothing to ban.
+    *supplied_text* (``supplied_text_for``) exempts the wording the run
+    itself asks for.
 
     Best-effort: any failure returns ``""`` (the prompt is then what it
     was before this module existed)."""
@@ -197,7 +255,8 @@ def build_recent_frames_block(
             return ""
         paths = script_paths(out_dir, window=window, exclude_contains=exclude_contains)
         scripts = [p.read_text(encoding="utf-8", errors="ignore") for p in paths]
-        frames = recurring_frames(scripts, exempt_patterns=_exempt_patterns_for(config))
+        frames = recurring_frames(scripts, exempt_patterns=_exempt_patterns_for(config),
+                                  supplied_text=supplied_text)
         if not frames:
             return ""
         lines = [
@@ -216,5 +275,5 @@ def build_recent_frames_block(
 
 __all__ = [
     "DEFAULT_WINDOW", "MIN_SCRIPTS", "MIN_RECURRENCE", "FRAME_WORDS", "MAX_FRAMES",
-    "script_paths", "recurring_frames", "build_recent_frames_block",
+    "script_paths", "recurring_frames", "build_recent_frames_block", "supplied_text_for",
 ]
