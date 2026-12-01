@@ -132,3 +132,12 @@ class TestNarrativeRetryFillsFromTheBrief:
         assert f"{NARRATIVE_RETRY_CEILING_WORDS:,} words" in p
         assert "SAY EACH FACT ONCE" in p
         assert "skipped or compressed" in p
+
+
+class TestNewsRetryNeverNamesTheOutletAlone:
+    def test_no_sentence_quota_and_no_outlet_sentence(self):
+        from engine.generator import _build_expansion_retry_prompt
+        p = _build_expansion_retry_prompt(834, 1600, "DIGEST", "SCRIPT")
+        assert "5-7 fact-bearing" not in p
+        assert "only content is which outlet" in p
+        assert "MORE STORIES AT FULL DEPTH" in p

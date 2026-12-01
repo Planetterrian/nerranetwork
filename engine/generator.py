@@ -1669,8 +1669,15 @@ def _build_expansion_retry_prompt(
         f"the day's news. Rewrite it to at least {min_words} words by COVERING "
         f"MORE STORIES AT FULL DEPTH, using the complete digest below:\n"
         f"- Find every story in the digest that your script skipped or compressed "
-        f"into one or two sentences, and cover it at 5-7 fact-bearing sentences "
-        f"(numbers, names, quotes, sources) drawn from the digest\n"
+        f"into one or two sentences, and cover it with every fact the digest "
+        f"gives it (numbers, names, quotes); when the digest has no more facts "
+        f"for a story, that story is done\n"
+        # Dec 1 2026: "5-7 fact-bearing sentences (... sources)" on a story
+        # the digest gave two facts made the retry write outlet sentences —
+        # "Phys dot org is the outlet that described Wolbachia…", six of them
+        # in one Planetterrian rehearsal and thirteen in a Tesla one.
+        f"- Name the outlet once, inside a fact sentence; never write a sentence "
+        f"whose only content is which outlet, journal or site carried a story\n"
         f"- Keep the stories you already covered well as they are — do NOT pad "
         f"them with extra commentary, implications, or rephrased points\n"
         f"- Do NOT invent facts that are not in the digest, and do not repeat "
