@@ -1148,6 +1148,7 @@ body.lt-player-open { overflow: hidden; }
         .nn-tier li::before { content: '✓'; position: absolute; left: 0; color: var(--lt-cyan); font-weight: 700; }
         .nn-tier .cta { display: block; text-align: center; padding: 0.85rem 1rem; border-radius: 999px; font-weight: 700; text-decoration: none; background: var(--nn-gradient); color: #fff; }
         .nn-tier .cta.secondary { background: transparent; border: 1px solid var(--lt-rule-strong); color: inherit; }
+        .jn-plans-note { margin: var(--sp-5) auto 0; max-width: 680px; text-align: center; font-size: 0.9rem; color: var(--lt-muted); line-height: 1.55; }
         .nn-tier .cta small { display: block; font-weight: 400; font-size: 0.78rem; opacity: 0.85; margin-top: 0.2rem; }
 
         /* ---------- Steps, listen anywhere, products, FAQ ---------- */
@@ -2451,6 +2452,10 @@ body.lt-player-open { overflow: hidden; }
             
         </div>
     </div>
+    <p class="jn-plans-note" data-jn-signin-note>Already get the Nerra Daily email? You have a free account:
+       <a href="account.html#nn-membership">sign in first</a> and your plan joins the
+       lineup and email you already have.</p>
+    
 </section>
 
 <section class="jn-sec" aria-labelledby="jn-how-h">
@@ -2524,7 +2529,7 @@ body.lt-player-open { overflow: hidden; }
     </div>
     <div class="nn-products">
         <div class="nn-product">
-            <h3>🎧 Nerra Daily</h3>
+            <h3>🎧 Nerra Daily podcast</h3>
             <p>Not ready to customize? The whole English network in one free
                ~2-hour daily edition, anchored by Mira.</p>
             <a href="nerra-daily.html">Try Nerra Daily free →</a>
@@ -2537,7 +2542,7 @@ body.lt-player-open { overflow: hidden; }
             <a href="books.html">Browse the books →</a>
         </div>
         <div class="nn-product">
-            <h3>✉️ Nerra Daily</h3>
+            <h3>✉️ Nerra Daily email</h3>
             <p>One email a morning at 7 AM Eastern: today's edition, a card for each
                show you choose, and a line on everything else. Daily or Sundays only.</p>
             <a href="#join-free">Included with your account →</a>
@@ -2553,7 +2558,16 @@ body.lt-player-open { overflow: hidden; }
 
 <section class="jn-sec" aria-labelledby="jn-faq-h">
     <div class="jn-sec-head"><div><h2 class="jn-h" id="jn-faq-h">Honest answers</h2></div></div>
-    <div class="nn-faq">
+    <div class="nn-faq"><details>
+            <summary>How is Personal different from the free Nerra Daily?</summary>
+            <p>Nerra Daily is the same edition for everyone: every English
+               show, one after another, about two hours a morning. Personal
+               is yours alone: only the shows you pick, in your order, with
+               Mira greeting you by name and opening with your city. You can
+               give it a length, have it skip a story you already heard
+               today, and add the members-only shows. Nerra Daily stays free
+               either way.</p>
+        </details>
         <details>
             <summary>What exactly arrives in my Personal feed?</summary>
             <p>One episode each morning: the day's real episodes of the shows
@@ -2573,7 +2587,7 @@ body.lt-player-open { overflow: hidden; }
                your subscription.</p>
         </details>
         <details>
-            <summary>How does the Local morning brief stay honest?</summary>
+            <summary>How does the city brief stay honest?</summary>
             <p>Weather comes from measured forecast data for your city. The
                local story is found with a live web search and Mira names the
                source out loud. On a day with nothing verifiable worth your
@@ -2962,6 +2976,7 @@ body.lt-player-open { overflow: hidden; }
     });
     </script>
     
+<script src="assets/js/checkout-touch.js"></script>
 <script>
 (function () {
   'use strict';
@@ -3073,12 +3088,24 @@ body.lt-player-open { overflow: hidden; }
   // wallet-email mismatch of Sep 6), and an active member is never offered
   // a second subscription.
   // window.nnAccount is set by the base template after this script.
+  //
+  // Dec 1 2026: every checkout also carries what brought the visitor
+  // (assets/js/checkout-touch.js), so a membership can be credited to a
+  // show, an email or a page. Before this a visitor who had just joined
+  // (a form-signed session, verify_required) or had no member record got
+  // no reference at all, and their purchase attached to the wallet's email.
   document.addEventListener('DOMContentLoaded', function () {
-    if (!window.nnAccount) { return; }
+    var links = document.querySelectorAll('a[data-checkout]');
+    var attach = function (signedIn) {
+      if (typeof window.nnCheckoutRefs === 'function') { window.nnCheckoutRefs(links, signedIn); }
+    };
+    if (!window.nnAccount) { attach(false); return; }
     window.nnAccount.then(function (acct) {
       var m = acct && acct.member;
-      if (!m || acct.verify_required) { return; }
-      var links = document.querySelectorAll('a[data-checkout]');
+      if (!acct) { attach(false); return; }
+      var note = document.querySelector('[data-jn-signin-note]');
+      if (note) { note.hidden = true; }
+      if (!m || acct.verify_required) { attach(true); return; }
       if (m.status === 'active') {
         links.forEach(function (a) {
           var mine = a.getAttribute('data-plan') === m.tier;
@@ -3089,14 +3116,7 @@ body.lt-player-open { overflow: hidden; }
         });
         return;
       }
-      if (!links.length) { return; }
-      fetch('https://api.nerranetwork.com/api/account/checkout-ref', { method: 'POST', credentials: 'include' })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (d) {
-          if (!d || !d.ref) { return; }
-          links.forEach(function (a) { a.href = a.getAttribute('href').split('?')[0] + '?client_reference_id=' + encodeURIComponent(d.ref); });
-        })
-        .catch(function () {});
+      attach(true);
     });
   });
 })();
