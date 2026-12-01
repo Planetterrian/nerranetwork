@@ -1058,7 +1058,39 @@ function noteOrdinaryTurn(delta) {
   const text = String(delta || "").trim();
   if (text.split(/\s+/).length < TURN_SHAPE_MIN_WORDS || /\?\s*$/.test(text)) return;
   turnShapeTurns += 1;
-  turnShapeOwed = turnShapeTurns % 2 === 1;
+  turnShapeOwed = turnShapeTurns % 2 === 1 || shapeAfterOneLiner();
+}
+
+// Dec 1 2026 (vincent rehearsals 46708804285, 46726307694): with a cancelled
+// reply cut from her context she no longer restarts, and her own habit shows:
+// one short line folded from the answer, then the question (one-liner rate
+// 0.68 in both rooms, against 0.45-0.55 in the deployed room once its
+// restarts are read as one line). The restart had been lengthening her lead
+// by accident. So a turn whose LAST line of hers put one short line before
+// its question is shaped too, not only every second turn. Off for one room:
+// grok_session_log.shape_after_one_liner = false.
+const ONE_LINER_MAX_WORDS = 14;    // audio_metrics.ONE_LINER_MAX_WORDS
+const LEAD_GREETING_RE = /^(?:yes|yeah|right|okay|ok|so|well|and|oh|hmm|mm|wow|ah)\b[\s,.!-]*/i;
+
+/** Did her last line put one short sentence in front of its question? */
+function lastLineWasOneLiner() {
+  const entry = miraLineIndex >= 0 ? String(transcript[miraLineIndex] || "") : "";
+  if (entry.indexOf("Mira: ") !== 0) return false;
+  const text = entry.slice(6).trim();
+  if (text.indexOf("?") < 0) return false;
+  const lead = [];
+  const sentences = text.match(/[^.!?]+[.!?]*/g) || [];
+  for (let i = 0; i < sentences.length; i++) {
+    if (sentences[i].indexOf("?") >= 0) break;
+    const words = sentences[i].replace(LEAD_GREETING_RE, "").trim();
+    if (words) lead.push(words);
+  }
+  return lead.length === 1 && lead[0].split(/\s+/).length <= ONE_LINER_MAX_WORDS;
+}
+
+function shapeAfterOneLiner() {
+  if (config && config.grok_session_log && config.grok_session_log.shape_after_one_liner === false) return false;
+  return lastLineWasOneLiner();
 }
 
 /** The shape of this turn, as this response's instructions (or ""). */
@@ -2736,7 +2768,7 @@ function turnShapeWouldBeOwed(delta) {
   if (minutesIn() < PLAN_OPEN_MIN) return false;
   const text = String(delta || "").trim();
   if (text.split(/\s+/).length < TURN_SHAPE_MIN_WORDS || /\?\s*$/.test(text)) return false;
-  return (turnShapeTurns + 1) % 2 === 1;
+  return (turnShapeTurns + 1) % 2 === 1 || shapeAfterOneLiner();
 }
 
 /** A turn of hers has begun, whoever asked for it (Oct 19 2026). */

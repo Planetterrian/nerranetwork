@@ -1157,10 +1157,12 @@ if (which === "server_turns_advance_the_round") {
     advance(4000);
     out.press = { instructions: instructions[instructions.length - 1] || "", plan: plan() };
   }
-} else if (which === "spoken_repeat" || which === "turn_shapes" || which === "turn_shapes_off") {
+} else if (which === "spoken_repeat" || which === "turn_shapes" || which === "turn_shapes_off" ||
+           which === "shape_after_one_liner" || which === "shape_after_one_liner_off") {
   // Nov 12 2026 (Rania Esmael's room): a guest who asks aloud to hear the
   // question again, and the shape of her ordinary turns, rotated by the room.
-  ctx.__log = which === "turn_shapes_off" ? { turn_shapes: false } : {};
+  ctx.__log = which === "turn_shapes_off" ? { turn_shapes: false }
+    : which === "shape_after_one_liner_off" ? { shape_after_one_liner: false } : {};
   run(`config = { planned_minutes: 45, mira_system_prompt: "BRIEF: the guest builds boats.",
     grok_session_log: __log }; planCache = null; firstJoinAt = Date.now() - 10 * 60 * 1000;
     closingPermitted = false; turnRequested = true;`);
@@ -1183,6 +1185,15 @@ if (which === "server_turns_advance_the_round") {
       " I say come and see the shed, because nothing in it is finished and nothing in it is for sale.");
     out.count = run("guestRepeatAsks");
     out.trace = trace.filter(function (x) { return x.e === "repeat"; }).map(function (x) { return x.d; });
+  } else if (which.indexOf("shape_after_one_liner") === 0) {
+    // Dec 1 2026: her last line put one short line before its question, so
+    // the next ordinary turn is shaped too; a line that builds is left alone.
+    out.turns = [];
+    for (let i = 0; i < 4; i++) out.turns.push(turn("The keel, again. What did the lake teach you " + i + "?", LONG));
+    out.built = turn("The keel cracking in October is the part I keep coming back to, because it" +
+      " means the lake was the easy test. What did the shed teach you?", LONG);
+    out.bare = turn("What did the shed teach you?", LONG);
+    out.shapes = trace.filter(function (x) { return x.e === "shape"; }).map(function (x) { return x.d; });
   } else {
     out.turns = [];
     for (let i = 0; i < 6; i++) out.turns.push(turn("And question number " + i + " on the lake?", LONG));
