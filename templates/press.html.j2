@@ -189,7 +189,7 @@
         <p>The network's two interview shows are hosted by Mira, an AI, in a live and unscripted conversation of about 45 minutes. Every episode says plainly that the host is an AI, and every guest decides whether their conversation is published.</p>
         {% for s in interview_shows %}
         <div class="mk-card mk-show">
-            <img src="{{ path_prefix }}{{ s.podcast_image }}" alt="{{ s.name }} cover art" width="96" height="96" loading="lazy">
+            <img src="{{ path_prefix }}{{ s.podcast_image }}" srcset="{{ path_prefix }}{{ s.podcast_image[:-4] if s.podcast_image.endswith('.jpg') else s.podcast_image }}-400.webp 400w, {{ path_prefix }}{{ s.podcast_image[:-4] if s.podcast_image.endswith('.jpg') else s.podcast_image }}-800.webp 800w" sizes="96px" alt="{{ s.name }} cover art" width="96" height="96" loading="lazy">
             <div>
                 <h3>{{ s.name }}</h3>
                 <p style="margin-bottom:.4rem">{{ s.description }}</p>
@@ -250,7 +250,7 @@
         <div class="mk-grid" style="margin-bottom:var(--sp-4)">
             {% for show in mira_shows %}
             <a class="mk-tile" href="{{ path_prefix }}{{ show.show_page }}">
-                <img src="{{ path_prefix }}{{ show.podcast_image }}" alt="" width="52" height="52" loading="lazy">
+                <img src="{{ path_prefix }}{{ show.podcast_image }}" srcset="{{ path_prefix }}{{ show.podcast_image[:-4] if show.podcast_image.endswith('.jpg') else show.podcast_image }}-400.webp 400w, {{ path_prefix }}{{ show.podcast_image[:-4] if show.podcast_image.endswith('.jpg') else show.podcast_image }}-800.webp 800w" sizes="52px" alt="" width="52" height="52" loading="lazy">
                 <div><b>{{ show.name }}</b><span>{{ show.episode_label }} · {{ show.schedule }}</span></div>
             </a>
             {% endfor %}
@@ -264,7 +264,7 @@
         <div class="mk-grid">
             {% for s in flagship_shows + kit_shows %}
             <a class="mk-tile" href="{{ path_prefix }}{{ s.show_page }}">
-                <img src="{{ path_prefix }}{{ s.podcast_image }}" alt="" width="52" height="52" loading="lazy">
+                <img src="{{ path_prefix }}{{ s.podcast_image }}" srcset="{{ path_prefix }}{{ s.podcast_image[:-4] if s.podcast_image.endswith('.jpg') else s.podcast_image }}-400.webp 400w, {{ path_prefix }}{{ s.podcast_image[:-4] if s.podcast_image.endswith('.jpg') else s.podcast_image }}-800.webp 800w" sizes="52px" alt="" width="52" height="52" loading="lazy">
                 <div><b>{{ s.name }}</b><span>{{ s.schedule }}{% if s.episode_length %} · {{ s.episode_length }}{% endif %}</span></div>
             </a>
             {% endfor %}
