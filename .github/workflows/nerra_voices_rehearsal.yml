@@ -263,6 +263,17 @@ jobs:
           python pipelines/voices/rehearsal.py report "$OUT_DIR" \
             --summary-file "$OUT_DIR/report.md" --json-out "$OUT_DIR/report.json" || true
           cat "$OUT_DIR/report.md" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || echo "no rooms measured" >> "$GITHUB_STEP_SUMMARY"
+      # Dec 1 2026 (temporary, remeasure only): print each room's transcript to
+      # the log, the one place a reader outside GitHub's artifact store can
+      # see it. Fixture guests only; a person's room is never remeasured here.
+      - name: Print the rooms' transcripts
+        if: ${{ inputs.remeasure != '' }}
+        run: |
+          for f in "$OUT_DIR"/*.json; do
+            [ "$(basename "$f")" = report.json ] && continue
+            echo "=== $(basename "$f")"
+            python -c 'import json,sys; print(json.load(open(sys.argv[1])).get("transcript",""))' "$f"
+          done
       - name: Attach the rooms and the report
         if: ${{ always() }}
         uses: actions/upload-artifact@v7
