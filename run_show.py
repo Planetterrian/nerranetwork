@@ -3502,8 +3502,8 @@ def run(args: argparse.Namespace) -> None:
             # failure keeps the hook, exactly as before. Display surfaces
             # only: the spoken hook and the script are untouched.
             try:
-                from engine.app_title import followup_app_title, wants_app_title
-                if wants_app_title(config):
+                from engine.app_title import followup_app_title, hook_needs_title
+                if hook_needs_title(config, hook, episode_num):
                     title_hook = followup_app_title(
                         config, x_thread, hook, tracker=tracker,
                         budget_left_s=_pipeline_budget_remaining(),

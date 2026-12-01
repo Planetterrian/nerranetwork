@@ -202,6 +202,13 @@ tts:
 # it's a top-level ShowConfig field — AudioConfig silently dropped it,
 # so the 180 s guard was dead for every show that didn't also set it
 # top-level (only Tesla did, at 300).
+# Dec 1 2026 (readout of ff-followup-2026-11-13): when "Ep N: <hook>" will
+# not fit the 100-character feed title, ONE small call writes a short app
+# title (engine.app_title.hook_needs_title). 13 English feeds clipped 5 or
+# more of their last 14 titles; Tesla and SpaceX, on the same call since
+# Nov 25, read 0 hook fallbacks since. Display surfaces only: the spoken hook
+# and the script are untouched. The Russian shows opt out (English rule).
+app_title_followup: true
 min_audio_duration: 180
 
 audio:

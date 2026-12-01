@@ -73,10 +73,14 @@ class TestTheMissingAppTitleIsAskedForOnce:
         return load_config(str(ROOT / "shows" / f"{slug}.yaml"))
 
     def test_only_shows_whose_prompt_asks_for_the_line(self):
-        from engine.app_title import wants_app_title
-        assert wants_app_title(self._cfg("tesla"))
-        assert wants_app_title(self._cfg("spacex"))
-        assert not wants_app_title(self._cfg("omni_view"))
+        # Dec 1 2026: every English show sets app_title_followup now
+        # (tests/test_readouts_2026_12_01.py); the prompt test is separate.
+        from engine.app_title import prompt_asks_for_title, wants_app_title
+        assert prompt_asks_for_title(self._cfg("tesla"))
+        assert prompt_asks_for_title(self._cfg("spacex"))
+        assert not prompt_asks_for_title(self._cfg("omni_view"))
+        assert wants_app_title(self._cfg("omni_view"))
+        assert not wants_app_title(self._cfg("finansy_prosto"))
         assert not wants_app_title(SimpleNamespace(llm=SimpleNamespace(digest_prompt_file="")))
 
     def test_a_fitting_answer_is_the_title(self):
