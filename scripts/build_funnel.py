@@ -615,6 +615,68 @@ def _pilots(show_funnels: Dict[str, Any], reach: Dict[str, Any],
 
 
 # ---------------------------------------------------------------------------
+# Stage 5 — PAY (Dec 1 2026)
+# ---------------------------------------------------------------------------
+
+def _pay(members: Optional[dict], ga4: Optional[dict]) -> Dict[str, Any]:
+    """Paying members and what brought them (Planetterrian convention
+    lifecycle stage ``pay``).
+
+    Read from ``api/member_metrics.json`` (``scripts/build_member_metrics.py``,
+    counts only). ``by_first_touch_show`` parses each first-touch campaign
+    with :func:`engine.funnel.parse_campaign_id`, the same inverse the click
+    stage uses, so a membership is credited to the show and asset that first
+    brought the member; ``by_last_touch_variant`` names the link that opened
+    the checkout page (``personal`` = the Nerra Daily email's card,
+    ``welcome_d7`` = the welcome series). Members who paid before checkout
+    attribution existed are ``(before capture)``, never direct. Null, never
+    0, when the file or the breakdown was not read.
+    """
+    out: Dict[str, Any] = {
+        "configured": False,
+        "paid_active_total": None,
+        "mrr_usd": None,
+        "trialing": None,
+        "acquisition_configured": False,
+        "by_first_touch_source": None,
+        "by_first_touch_show": None,
+        "by_last_touch_variant": None,
+        "by_checkout_page": None,
+        # Intent beside the outcome: Payment Link clicks in the GA4 window.
+        "checkout_starts": _checkout_starts(ga4).get("total"),
+    }
+    if not isinstance(members, dict) or not members.get("configured"):
+        return out
+    out["configured"] = members.get("paid_active_total") is not None
+    out["paid_active_total"] = members.get("paid_active_total")
+    out["mrr_usd"] = members.get("mrr_usd")
+    out["trialing"] = members.get("trialing")
+    acq = members.get("acquisition")
+    if not isinstance(acq, dict):
+        return out
+    out["acquisition_configured"] = True
+    out["by_first_touch_source"] = dict(acq.get("by_first_touch_source") or {})
+    out["by_checkout_page"] = dict(acq.get("by_checkout_page") or {})
+
+    def _by(counts: Dict[str, Any], field: str) -> Dict[str, int]:
+        agg: Dict[str, int] = {}
+        for camp, n in (counts or {}).items():
+            parsed = F.parse_campaign_id(str(camp))
+            if parsed is not None:
+                key = getattr(parsed, field) or "(no variant)"
+            elif camp in ("(none)", "(before capture)"):
+                key = camp
+            else:
+                key = "other"
+            agg[key] = agg.get(key, 0) + int(n or 0)
+        return dict(sorted(agg.items(), key=lambda kv: (-kv[1], kv[0])))
+
+    out["by_first_touch_show"] = _by(acq.get("by_first_touch_campaign") or {}, "show")
+    out["by_last_touch_variant"] = _by(acq.get("by_last_touch_campaign") or {}, "variant")
+    return out
+
+
+# ---------------------------------------------------------------------------
 
 def build(window_days: int = 30) -> Dict[str, Any]:
     yt = _read_json(_API / "youtube_stats.json")
@@ -632,6 +694,7 @@ def build(window_days: int = 30) -> Dict[str, Any]:
     clicks = _clicks(ga4)
     visits = _visits(ga4, destinations)
     captures = _captures(bd, ga4)
+    pay = _pay(_read_json(_API / "member_metrics.json"), ga4)
 
     # Null-vs-0 rule applied precisely: only an UNMEASURED input (or a
     # denominator below the floor) yields null — a measured zero in the
@@ -671,6 +734,7 @@ def build(window_days: int = 30) -> Dict[str, Any]:
             "click": clicks,
             "visit": visits,
             "capture": captures,
+            "pay": pay,
         },
         "network_rates": network_rates,
         "pilots": _pilots(show_funnels, reach, clicks, visits, captures),

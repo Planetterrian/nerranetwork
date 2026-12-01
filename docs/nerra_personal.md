@@ -592,3 +592,21 @@ and go to the model that writes Mira's lines, as city and profile do (the
 privacy policy says so). They are never logged: the builder logs counts and the
 token prefix only (guarded). A trip that has ended is dropped on the next save
 and is filtered out of the spec export the day after it ends.
+
+## What brought each member (Dec 2026)
+
+Each checkout now credits the membership to the link behind it. `assets/js/checkout-touch.js` runs on `join.html`
+and `account.html`. It sends the visitor's first touch (`pv_first_touch`, the
+Planetterrian attribution convention) and the last touch (the utm values the
+checkout page was opened with) to `POST /api/account/checkout-ref`. The
+Worker cleans each value (`sanitizeCheckoutTouch`: short slugs, a referrer
+host, a path, never an email or a full URL). An anonymous visitor gets a
+reference only when there is a source to credit, at most 12 an hour per
+address. The webhook copies the touch onto the member record once
+(`acquisition`, never rewritten by a later plan). `/api/admin/show-demand`
+returns counts by source, campaign and checkout page
+(`countAcquisition`); a member from before the capture is counted as
+"(before capture)". `scripts/build_member_metrics.py` keeps those counts in
+`api/member_metrics.json`, and `scripts/build_funnel.py` reads them into the
+`pay` stage. **The Worker change needs `wrangler deploy` in
+`workers/gallery`.**

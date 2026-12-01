@@ -8644,6 +8644,38 @@ experiments:
       engine/digest_lint.py hook_price_move / hook_price_move_measure;
       run_show drops a title candidate stating a contradicted move. Guards
       tests/test_open_names_its_story_2026_11_29.py.
+  - id: membership-funnel-2026-12-01
+    title: "Email reader to paying member: credit each membership to its link, a clearer offer, a four-email welcome series"
+    area: funnel
+    shipped: 2026-12-01
+    readout: 2027-01-15
+    status: decide
+    baseline: >
+      2 paying Personal members ($13.98 MRR), 5 email subscribers, join.html
+      2 GA4 sessions in 28 days, begin_checkout 0, play_personal_sample 0,
+      and no record of what brought either member.
+    criteria: >
+      Hit = by 2027-01-15 the pay stage of api/funnel.json credits at least
+      80% of memberships started after the Worker deploy to a first-touch
+      source or campaign (not "(none)"), AND at least one membership has a
+      last touch from the Nerra Daily email or a welcome_d* variant.
+      Miss = memberships keep arriving as "(none)": read the checkout-ref
+      logs before changing anything else. Membership COUNT is not judged
+      here; at this traffic it measures the audience, not the offer.
+    readout_plan: >
+      python scripts/build_member_metrics.py && python scripts/build_funnel.py,
+      then read funnel.json stages.pay (by_first_touch_show,
+      by_last_touch_variant, by_checkout_page) beside GA4 begin_checkout.
+    notes: >
+      Worker sanitizeCheckoutTouch + countAcquisition (needs wrangler deploy
+      of workers/gallery); assets/js/checkout-touch.js on join and account;
+      the join page now gives every non-member a checkout ref (free and
+      just-joined sessions were skipped); the email card names $4.99 and the
+      sample; engine/nerra_welcome_sequence.py days 2/4/7/12, sent only by a
+      Buttondown automation the operator sets up (docs/nerra_welcome_series.md).
+      Guards tests/test_membership_funnel_2026_12_01.py,
+      workers/gallery/test/checkout_attribution.test.ts.
+
   - id: natural-length-2026-11-29
     title: "SpaceX, Tesla, FPD and UC run at the length the day supports; Also Today stops at five"
     area: shows
