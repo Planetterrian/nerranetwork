@@ -2333,12 +2333,11 @@ def run(args: argparse.Namespace) -> None:
                         min(_win_dates) if _win_dates else
                         (_today - datetime.timedelta(days=21)).isoformat(),
                         (_today - datetime.timedelta(days=1)).isoformat())
-                    if not len(_told):
-                        _told = ToldLookup.from_digests(
+                    _told.fill_missing_dates(ToldLookup.from_digests(
                             PROJECT_ROOT / config.episode.output_dir,
                             min(_win_dates) if _win_dates else
                             (_today - datetime.timedelta(days=21)).isoformat(),
-                            (_today - datetime.timedelta(days=1)).isoformat())
+                            (_today - datetime.timedelta(days=1)).isoformat()))
                 _recurrence_notes = annotate_articles(
                     articles, _recurrence_index, told=_told)
                 _with_told, _ = told_share(_recurrence_notes)

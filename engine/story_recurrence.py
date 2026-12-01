@@ -273,8 +273,13 @@ def first_told_sentence(body: str, title: str = "") -> str:
     The headline line, Source tails, links and markdown are removed; a
     sentence is cut at a word boundary when longer than
     ``TOLD_SENTENCE_MAX_CHARS``."""
+    # "**Headline:** text" on one line: the bold label goes, the text stays.
+    m = re.match(r"\s*(?:\d+\.\s*)?\*\*[^*\n]+\*\*[:\s—–-]*([^\n]*)", body or "")
+    labelled = bool(m and len(m.group(1).split()) >= 8)
+    if labelled:
+        body = m.group(1) + (body or "")[m.end():]
     lines = (body or "").split("\n")
-    if title and lines:
+    if title and lines and not labelled:
         head_toks = salient_tokens(title)
         first = lines[0]
         if head_toks and len(salient_tokens(first) & head_toks) >= max(2, int(0.8 * len(head_toks))) \
@@ -283,6 +288,7 @@ def first_told_sentence(body: str, title: str = "") -> str:
     text = re.sub(r"(?im)^\s*Source(?:/Post)?\s*:.*$", " ", "\n".join(lines))
     text = re.sub(r"\(?\bSource(?:/Post)?\s*:\s*\S+\)?", " ", text)
     text = _TOLD_LINK_RE.sub(lambda m: m.group(1) or " ", text)
+    text = re.sub(r"(?m)^\s*-{3,}\s*$", " ", text)
     text = re.sub(r"[*_#>`]+", "", text)
     text = " ".join(text.split())
     for sent in _TOLD_SENT_RE.split(text):
@@ -311,8 +317,11 @@ class ToldLookup:
             title = it.get("title") or ""
             if not body:
                 continue
+            # The tracker keeps the ARTICLE's headline and the lake the
+            # digest's rewritten title ("starts build-out of its launch site"
+            # vs "Begins Construction"), so the body's opening is matched too.
             self._by_date.setdefault(str(it.get("date", ""))[:10], []).append(
-                (salient_tokens(title), body, title))
+                (salient_tokens(title) | salient_tokens(body[:400]), body, title))
 
     @classmethod
     def from_lake(cls, show_slug: str, start_date: str, end_date: str,
@@ -357,6 +366,14 @@ class ToldLookup:
         except Exception as exc:  # noqa: BLE001 — memory never blocks a run
             logger.warning("told-sentence digest lookup unavailable: %s", exc)
             return cls([])
+
+    def fill_missing_dates(self, other: "ToldLookup") -> "ToldLookup":
+        """Adds *other*'s days this lookup has none of (the desks' lake rows
+        stop on Oct 15, the day they went members-only)."""
+        for date, rows in other._by_date.items():
+            if not self._by_date.get(date):
+                self._by_date[date] = list(rows)
+        return self
 
     def __len__(self) -> int:
         return sum(len(v) for v in self._by_date.values())

@@ -304,3 +304,42 @@ class TestToldFromDigests:
     def test_run_show_falls_back_to_digests(self):
         src = (ROOT / "run_show.py").read_text(encoding="utf-8")
         assert "ToldLookup.from_digests(" in src
+
+
+class TestToldSentenceShapes:
+    def test_bold_label_line_keeps_its_text(self):
+        from engine.story_recurrence import first_told_sentence
+        body = ("**Hera captures solar eclipse on Didymos asteroid:** Phys.org Space shows the "
+                "smaller Dimorphos casting its shadow across the parent body one kilometer away. "
+                "Source: [phys.org](https://phys.org/x)\n---")
+        got = first_told_sentence(body, "Hera captures solar eclipse on Didymos asteroid: Phys.org "
+                                        "Space shows the smaller Dimorphos")
+        assert got.startswith("Phys.org Space shows the smaller Dimorphos")
+        assert "---" not in got
+
+    def test_numbered_headline_line_still_dropped(self):
+        from engine.story_recurrence import first_told_sentence
+        body = ("2. **NASA awards $10 billion lunar cargo contract** — NASA JPL\n"
+                "   Eight companies are eligible to compete for future lunar surface deliveries.")
+        assert first_told_sentence(body, "NASA awards $10 billion lunar cargo contract").startswith(
+            "Eight companies")
+
+    def test_rewritten_title_matches_on_the_body(self):
+        # The tracker keeps the article's headline, the lake the digest's title.
+        from engine.story_recurrence import ToldLookup
+        t = ToldLookup([{"date": "2026-11-22",
+                         "title": "Isar Aerospace Begins Construction at Spaceport Nova Scotia",
+                         "body": "Isar Aerospace has taken operational control of a dedicated launch "
+                                 "complex at Spaceport Nova Scotia and started building its own pad "
+                                 "for a launch site build-out."}])
+        assert t.get("2026-11-22", "Isar Aerospace starts build-out of its launch site at "
+                                   "Spaceport Nova Scotia, advancing Canada").startswith("Isar Aerospace")
+
+    def test_fill_missing_dates_only_adds_days(self):
+        from engine.story_recurrence import ToldLookup
+        a = ToldLookup([{"date": "2026-11-01", "title": "A b c", "body": "lake text here now"}])
+        b = ToldLookup([{"date": "2026-11-01", "title": "A b c", "body": "digest text"},
+                        {"date": "2026-11-02", "title": "D e f", "body": "digest two"}])
+        a.fill_missing_dates(b)
+        assert len(a) == 2
+        assert a._by_date["2026-11-01"][0][1] == "lake text here now"
