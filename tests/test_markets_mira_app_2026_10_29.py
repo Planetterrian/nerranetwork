@@ -246,7 +246,10 @@ class TestJoinPage:
     def test_checkout_carries_the_account_and_members_manage(self):
         src = _read("templates/join_page.html.j2")
         assert src.count("data-checkout data-plan=") == 2
-        assert "api/account/checkout-ref" in src
+        # Dec 1 2026: the checkout-ref call moved to the shared
+        # checkout-touch.js (it carries the attribution touch too).
+        assert "assets/js/checkout-touch.js" in src and "nnCheckoutRefs(" in src
+        assert "api/account/checkout-ref" in _read("assets/js/checkout-touch.js")
         assert "account.html#nn-membership" in src
 
 

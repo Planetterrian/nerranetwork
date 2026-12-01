@@ -15,6 +15,7 @@ rehearsal plus one operator listen, per CLAUDE.md "The Age of AI").
 
 | Item | Status | Checked | Evidence / next step |
 |---|---|---|---|
+| Dec 1 duplicate RU/FR dubs: delete the 10 recovery-run copies, then close #1792 and #1794 unmerged and delete their branches | open | 2026-12-01 | SpaceX Ep179 and Tesla Ep682 were uploaded twice to @NerraRU and @NerraFR (07:29/07:36 runs parked, 08:28 sweep re-uploaded). Main already carries both episodes, their feeds and its own upload rows, so the recovery PRs add nothing but a second set of records. Delete (the copies main does NOT record): RU SpaceX `2dpZmWpxDX0` `x8jf4NfMOSI` `Gm0H8G3Siho`; FR SpaceX `HjWvMXatAz8` (long) `dBZ6g7KP5mE` `zFmNotrPqPY`; RU Tesla `gttVJFrySu0` `7rQfkB0sVHg`; FR Tesla `8iBZML7XtrY` (long) `TyCWQJAHBsA`. Keep main's set. Cause and guard: PR for thread "Fix rejected episode pushes". |
 | `nerra-personal-batch`: set `NOTIFICATION_WEBHOOK_URL` | open | 2026-11-06 | Its failure alert step has printed "no NOTIFICATION_WEBHOOK_URL set" on every failed run. The daily audit now pages on stale private feeds too (`scripts/check_personal_feeds.py`). |
 | Apple stats cookies expired | open | 2026-11-25 | `api/apple_stats.json` last fetched 2026-07-25. Refresh the Apple Podcasts Connect cookies secret (Patrick only; the built-in browser is not signed in to Apple). |
 | `REVIEW_PR_TOKEN` repo secret | done | 2026-12-01 | Review-agent PR #1791 (Dec 1) ran Run Tests, lint and Data checks on its own; #1758 (Nov 26) still had none, so it was set between the two. |

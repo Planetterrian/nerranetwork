@@ -609,7 +609,8 @@ def build_edition(
                 "links_source": links_source,
                 "field_note": find_text,
                 "show_notes": feed_description(spec, segments, target_date,
-                                               chapters, find_text),
+                                               chapters, find_text,
+                                               episode_num=episode_num),
             }
             print(json.dumps(plan, indent=2, ensure_ascii=False))
             return 0
@@ -643,7 +644,8 @@ def build_edition(
             feed_path, episode_num, title,
             # Show notes carry every chapter's start time (apps linkify
             # H:MM:SS) and Mira's field note in full — Sep 3 2026 review.
-            feed_description(spec, segments, target_date, chapters, find_text),
+            feed_description(spec, segments, target_date, chapters, find_text,
+                             episode_num=episode_num),
             target_date, mp3_name, duration, final_mp3,
             audio_url=apply_op3_prefix(r2_url),
             audio_subdir=spec.digest_dir,

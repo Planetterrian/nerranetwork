@@ -356,4 +356,78 @@ reviews:
     ab_listen_required: false
     rationale: Every behavioral fix needs a drift-guard per playbook.
   agent_cost_usd: 0.1124
+- date: '2026-12-01'
+  pr: null
+  doc: docs/reviews/finansy_prosto_review_2026_12_01.md
+  generated_by: grok-4.5
+  summary: FP still ships 10/10 under-length scripts, live Russian source-scaffold and broken section chapters across ep85–94, with high fact-free density driving Repetitive/Incoherent flags—propose cost-flag off + chapter-pattern broaden only; length stays an escalated operator product decision.
+  scored_prior_predictions:
+  - metric: spoken Russian source-scaffold lines in FP _tts.txt (Источник… / Информация размещена|доступна|поступила|опубликована… / Подробности доступны на / История опубликована на / bare outlet hosts in Коротко)
+    verdict: miss
+    evidence: Scrub never shipped; ep85/87/89/93 still speak Информация взята/По данным/Сорс/outlet.com hosts in Коротко
+  - metric: FP episodes whose chapters omit Практические советы or Коротко when those segments exist in transcript
+    verdict: miss
+    evidence: ep85/88/92/93 collapses or missing sections; ep86/87/94 body-sentence titles; YAML patterns never broadened
+  - metric: podcast_expand_below_target true and expand-retry cost spikes on FP
+    verdict: miss
+    evidence: YAML still true; avg $0.211/ep on ep85–94 window
+  - metric: episodes using «а теперь моя любимая часть» OR «Подруга спросила меня вчера» OR «не так уж и сложно, правда?» shapes
+    verdict: partial
+    evidence: Old three-shape cluster largely absent in ep85–94; fixed closer chrome still 8/10
+  - metric: Коротко и ясно items with no household-finance hook in sentence one
+    verdict: miss
+    evidence: ep87 Ontario UVIP; ep93 robots + Newfoundland toy charity; ep92 ECB conference still shipped
+  - metric: successor deep-dive/transition tic after de-seed (bank-counter «стоите в банке» / «по шагам» / next cute rhetorical Q)
+    verdict: hit
+    evidence: Bank-counter/kitchen-table scene ep87/88/91/93; под капотом ep85/91; step-stack openers ep87/90
+  - metric: median FP _tts.txt words after operator length decision
+    verdict: miss
+    evidence: 'n/a-lever-not-shipped: operator never chose; median ~751w ep90–94; 10/10 still under 1000w — not a prompt miss'
+  - metric: spoken source-scaffold lines («Сорс …» / «Source …») in _tts.txt
+    verdict: miss
+    evidence: ep87 still speaks «Сорс – калькинный точка ЦА»; Russian equivalents remain network-open
+  - metric: source_integrity_claims median
+    verdict: miss
+    evidence: No integrity-claims metric in snapshot; cannot confirm ≥2 — treat as unscored/pending infrastructure not a show hit
+  shipped: []
+  deferred:
+  - 'OPERATOR PRODUCT DECISION on length (escalated Sep-14 — identical digest-side lever proposed Aug-6 and Sep-7, never merged; June-16 digest-depth miss; ep85–94 still 10/10 <1000w, median ~751w): (A) ship min_digest_words ~950 + digest expand-below-target with podcast_expand false, or (B) accept ~5–6 min product and lower honest floor/metadata, or (C) restructure segments. Do not re-file podcast word-floor/expand/«пиши длиннее».'
+  predictions:
+  - metric: podcast_expand_below_target flag on finansy_prosto.yaml
+    baseline: true (expand-burn path live; avg $0.211/ep)
+    expected: false post-merge; no podcast-expand retry cost signature on FP
+    verdict: pending
+    evidence: null
+  - metric: FP episodes whose chapters omit Практические советы or Коротко when those segments exist in transcript
+    baseline: majority of ep85–94 missing or mis-titled practical/коротко chapters
+    expected: 0 collapses on full five-segment scripts after pattern broaden; titles match section names not body clauses
+    verdict: pending
+    evidence: null
+  - metric: spoken Russian source-scaffold lines in FP _tts.txt (track-only until code scrub ships)
+    baseline: ≥4/10 in ep85–94 with Источник/Информация/По данным/Сорс/outlet hosts
+    expected: unchanged until engine scrub merges; score n/a-lever-not-shipped if scrub still absent next pass
+    verdict: pending
+    evidence: null
+  - metric: median FP _tts.txt words after operator length decision
+    baseline: median ~751w (ep90–94); 10/10 below 1000w
+    expected: n/a-lever-not-shipped unless operator ships digest floor or accepts lower honest target
+    verdict: pending
+    evidence: null
+  - metric: successor scene/transition tic rate (bank-counter / kitchen-table / под капотом openers)
+    baseline: ≥4/10 ep85–94 carry one of these shapes
+    expected: track only — if prompt de-seed ships, 0/10 for banned shapes; else unchanged
+    verdict: pending
+    evidence: null
+  proposed_changes_in_pr:
+  - file: shows/finansy_prosto.yaml
+    kind: config
+    ab_listen_required: false
+    rationale: 'Cost-only: FP is last podcast-expand holdout; network policy forbids podcast-side length levers; flag burns money without clearing 1000w. NOT a length claim — length stays escalated operator digest-floor / accept-short / restructure decision.'
+    status: applied
+  - file: shows/finansy_prosto.yaml
+    kind: config
+    ab_listen_required: false
+    rationale: ep85–94 still omit or mis-title Практические/Коротко because body uses «практическим шагам» / «Практически шаг» / «коротко о других новостях» which current regex misses. Metadata-only chapter fix; no audio change.
+    status: applied
+  agent_cost_usd: 0.114
 do_not_retry: []
