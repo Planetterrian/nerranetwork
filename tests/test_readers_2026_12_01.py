@@ -140,3 +140,39 @@ class TestNarrativeHeadings:
         from engine.blog import convert_md_to_blog_html
         body, _ = convert_md_to_blog_html("### Top News\n\nText.\n")
         assert ">Top News<" in body
+
+
+class TestKeyFacts:
+    """The box under the player: verified claims with a number, one per
+    source first, never a flagged claim or a stock quote."""
+
+    @staticmethod
+    def _c(text, dom, ok=True):
+        return {"claim": text, "is_verified": ok, "source_url": f"https://{dom}/a",
+                "source_domain": dom}
+
+    def test_it_picks_checked_numbers_one_source_first(self):
+        from engine.blog import key_facts
+        claims = [
+            self._c("Philippine agencies acknowledged 6,252 deaths in the drug war campaign.", "a.com"),
+            self._c("ICC prosecutors said as many as 30,000 people were killed in the campaign.", "a.com"),
+            self._c("Hormuz oil traffic has gone down by 40 percent in the past couple of weeks.", "b.com"),
+            self._c("A flagged sentence that carries 12 numbers and was not verified.", "c.com", ok=False),
+            self._c("Musk posted that users should hire Grok like an exceptional employee.", "d.com"),
+            self._c("SPCX is at $133.59, +4.8% vs the previous close.", "e.com"),
+            self._c("Inbound Gulf transits reached 237 in October despite 50 attacks reported.", "f.com"),
+        ]
+        picked = [c["source_domain"] for c in key_facts(claims)]
+        assert picked == ["a.com", "b.com", "f.com"]
+
+    def test_the_template_renders_it_above_the_body_with_a_link_to_the_panel(self):
+        tpl = (ROOT / "templates" / "blog_post.html.j2").read_text()
+        box = tpl.index('class="blog-key-facts"')
+        assert box < tpl.index('<div class="blog-body-lang" data-lang="en">')
+        # The Dec 1 email ask keeps the top of the article (#1788's guard).
+        assert tpl.index('class="nn-post-top-signup"') < box
+        assert 'href="#verified-claims"' in tpl[box:box + 2000]
+
+    def test_no_claims_no_box(self):
+        from engine.blog import key_facts
+        assert key_facts([]) == []

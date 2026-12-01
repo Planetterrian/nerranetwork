@@ -750,6 +750,57 @@ def load_verified_claims(md_path) -> tuple[list[dict], dict]:
     return claims, summary
 
 
+#: How many checked facts the box at the top of an episode post carries.
+KEY_FACTS_MAX = 3
+_KEY_FACT_MIN_CHARS = 40
+_KEY_FACT_MAX_CHARS = 240
+
+
+def key_facts(claims: list[dict], limit: int = KEY_FACTS_MAX) -> list[dict]:
+    """The checked facts a reader sees first on an episode post (Dec 1 2026).
+
+    A phone reader met the H1, a row of buttons and then the whole digest;
+    the claims the gate had verified against their sources sat collapsed
+    nine screens down. This picks up to *limit* of them for a box under the
+    player: VERIFIED entries only (a flagged claim keeps its badge in the
+    panel and is never promoted), each carrying a number (the facts a
+    reader came for: counts, money, dates), never a stock quote (it is
+    stale by the time anyone reads it), one per source first so the box
+    is not one article's, in the digest's order. Deterministic, no model.
+    """
+    from engine.shorts_selector import is_price_line
+
+    def usable(c: dict) -> bool:
+        text = c.get("claim") or ""
+        return (c.get("is_verified") and bool(c.get("source_url"))
+                and _KEY_FACT_MIN_CHARS <= len(text) <= _KEY_FACT_MAX_CHARS
+                and bool(re.search(r"\d", text))
+                and not is_price_line(text)
+                and not re.search(r"previous close|\bvs\.? the prior close", text, re.I))
+
+    pool = [c for c in claims or [] if isinstance(c, dict) and usable(c)]
+    picked: list[dict] = []
+    seen_domains: set = set()
+    seen_text: set = set()
+    for c in pool:  # first pass: one per source
+        key = c["claim"].lower()
+        if c.get("source_domain") in seen_domains or key in seen_text:
+            continue
+        picked.append(c)
+        seen_domains.add(c.get("source_domain"))
+        seen_text.add(key)
+        if len(picked) >= limit:
+            break
+    for c in pool:  # then fill from the rest
+        if len(picked) >= limit:
+            break
+        if c["claim"].lower() not in seen_text:
+            picked.append(c)
+            seen_text.add(c["claim"].lower())
+    order = {id(c): i for i, c in enumerate(claims)}
+    return sorted(picked, key=lambda c: order.get(id(c), 0))
+
+
 def report_error_mailto(show_name: str, episode_num: int, page_url: str) -> str:
     """The "Report an error" link on a post: the ONE contact address from
     ``engine.brand``, subject prefilled with show + episode, body with the
@@ -2287,6 +2338,7 @@ def generate_blog_post_html(
         # ``claims_summary.present`` tells the template whether a ledger
         # exists at all; ``total`` 0 renders the honest one-liner.
         "verified_claims": verified_claims,
+        "key_facts": key_facts(verified_claims),
         "claims_summary": claims_summary,
         "claims_page_url": claims_page_url,
         "episode_provenance": episode_provenance,

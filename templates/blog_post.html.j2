@@ -588,6 +588,21 @@
                 <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
             </aside>
             {% endif %}
+            {#- Key facts (Dec 1 2026): up to three verified claims with a
+                number, each linked to the source it was checked against
+                (engine.blog.key_facts). Never a flagged claim; the full
+                panel below keeps every entry and its badge. -#}
+            {% if key_facts and not interview and not _is_ru and not _is_fr %}
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    {%- for c in key_facts %}
+                    <li>{{ c.claim }} <a href="{{ c.source_url }}" target="_blank" rel="noopener" class="blog-key-facts-src">{{ c.source_domain }}</a></li>
+                    {%- endfor %}
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            {% endif %}
             {# Per-language body blocks. English is the default/visible one;
                translated bodies (reused from the episode's translated audio
                script) are hidden until the language switcher selects them.
