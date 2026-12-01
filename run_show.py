@@ -6406,6 +6406,21 @@ def _make_feed_writer(
         )
         if _notes_footer:
             episode_desc += "\n\n" + _notes_footer
+        # Sister brand (Dec 1 2026, engine.sister_brands): one labelled line
+        # for the studio product paired with this show, LAST, after the
+        # network's own links and signup ask. "" for an unpaired show.
+        try:
+            from engine.sister_brands import description_line as _brand_line
+            _brand_md = _brand_line(
+                config.slug, episode_num, surface="podcast", on=today,
+                language=str(getattr(config.publishing, "rss_language", "en") or "en"),
+                markdown=True,
+            )
+        except Exception as _brand_exc:  # noqa: BLE001 — never block publish
+            logger.warning("Sister-brand line failed (non-fatal): %s", _brand_exc)
+            _brand_md = ""
+        if _brand_md:
+            episode_desc += "\n\n" + _brand_md
 
         # If no R2 URL but analytics is enabled, build URL and prefix it
         feed_audio_url = rss_audio_url
