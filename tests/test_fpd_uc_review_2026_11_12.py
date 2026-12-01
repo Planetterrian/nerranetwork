@@ -50,7 +50,10 @@ class TestTheToolsName:
     def test_system_prompt_defines_it_as_a_measurement(self):
         text = (PROMPTS / "first_principles_system.txt").read_text()
         assert "First Principles Ratio" in text
-        assert "a measurement, never a verdict" in text
+        # Dec 1 2026: the "never a verdict" sentence was recited on air in
+        # 7 of 14 episodes; the measurement framing stays, said without it
+        # (tests/test_briefing_sets_length_2026_12_01.py).
+        assert "The ratio is a measurement of where the price sits" in text
 
     def test_unproduced_topics_use_the_new_name(self):
         for entry in _queue("first_principles"):

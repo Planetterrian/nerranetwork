@@ -337,4 +337,7 @@ class TestDeSeeds:
 
     def test_tesla_has_one_length_target(self):
         text = (PROMPTS / "tesla_podcast.txt").read_text(encoding="utf-8")
-        assert len(re.findall(r"\d+–\d+ minute", text)) == 1
+        # Dec 1 2026: one length rule, a ceiling, no fixed floor
+        # (tests/test_briefing_sets_length_2026_12_01.py).
+        assert len(re.findall(r"\d+–\d+ minute", text)) == 0
+        assert text.count("never runs past") == 1

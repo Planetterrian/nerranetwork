@@ -361,6 +361,40 @@ class ThrottledError(Exception):
     """A feed answered 429/503 — retryable, unlike other HTTP errors."""
 
 
+class HostRefusedError(requests.RequestException):
+    """A paced host has refused enough feeds this run to stop asking it."""
+
+
+# Host circuit breaker (Dec 1 2026). Pacing did not get Reddit to answer the
+# runners: across 60 show runs from Nov 24 to Dec 1, every one of the 51
+# Reddit feed requests that reached a verdict ended in a 429 or a 404, and
+# not one returned an article. Each refused feed still cost three paced
+# attempts with backoff, and the fetch ladder asked again on every widening
+# pass (Modern Investing's r/CanadianInvestor was refused three times in one
+# run; that show's fetch took 134 s). Once a paced host has REFUSED
+# ``_HOST_REFUSAL_LIMIT`` feeds in this process, its remaining feeds are
+# skipped at once, logged, and counted as failed like any other dead feed.
+# One answer from the host resets the count, so a host that comes back is
+# read in full. Refusal = a throttle or an HTTP error status, never a
+# timeout or a connection error.
+_HOST_REFUSAL_LIMIT = 2
+_host_refusals: Dict[str, int] = {}
+_host_refusals_lock = Lock()
+
+
+def _host_refused(host: str) -> bool:
+    with _host_refusals_lock:
+        return _host_refusals.get(host, 0) >= _HOST_REFUSAL_LIMIT
+
+
+def _record_host_answer(host: str, *, refused: bool) -> None:
+    with _host_refusals_lock:
+        if refused:
+            _host_refusals[host] = _host_refusals.get(host, 0) + 1
+        else:
+            _host_refusals[host] = 0
+
+
 # Statuses that mean "ask again shortly", as opposed to "this feed is
 # broken". Retrying a 404 or 403 is pointless; retrying a 429 usually
 # works, and until July 28 2026 we did not try at all.
@@ -387,6 +421,11 @@ def _fetch_url_with_retry(url: str) -> requests.Response:
     timeouts, so a throttled feed was dropped on the first refusal with no
     second attempt. Backing off and asking again recovers most of them.
     """
+    host = _paced_host(url)
+    if host is not None and _host_refused(host):
+        raise HostRefusedError(
+            f"skipped: {host} refused {_HOST_REFUSAL_LIMIT} feeds this run"
+        )
     _pace_request(url)
     response = requests.get(url, headers=_headers_for_url(url), timeout=HTTP_TIMEOUT_SECONDS)
     if response.status_code in _RETRYABLE_STATUSES:
@@ -394,6 +433,26 @@ def _fetch_url_with_retry(url: str) -> requests.Response:
             f"HTTP {response.status_code} (throttled) for {url}"
         )
     response.raise_for_status()
+    return response
+
+
+def _fetch_feed_url(url: str) -> requests.Response:
+    """``_fetch_url_with_retry`` plus the paced-host circuit breaker.
+
+    The breaker counts a feed once, after its retries are spent, so one
+    refused feed is one refusal however many attempts it took.
+    """
+    host = _paced_host(url)
+    try:
+        response = _fetch_url_with_retry(url)
+    except HostRefusedError:
+        raise
+    except (ThrottledError, requests.HTTPError):
+        if host is not None:
+            _record_host_answer(host, refused=True)
+        raise
+    if host is not None:
+        _record_host_answer(host, refused=False)
     return response
 
 
@@ -419,7 +478,7 @@ def _fetch_single_feed(
     import feedparser
 
     try:
-        response = _fetch_url_with_retry(feed_url)
+        response = _fetch_feed_url(feed_url)
         feed = feedparser.parse(response.content)
 
         if feed.bozo and feed.bozo_exception:

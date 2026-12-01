@@ -3016,6 +3016,28 @@ def _outro_overlay_tail(input_label: str, *, start: float,
 
 
 
+def _outro_card_input(outro_card_in: str, *, fps: int, start: float,
+                      end: float) -> List[str]:
+    """Input arguments for the outro card, present only in its own window.
+
+    Dec 1 2026: the card used to be a ``-loop 1`` input from t=0, so ffmpeg
+    decoded the full-frame PNG, converted it to RGBA and ran the alpha fade
+    on EVERY frame of the episode only to have ``overlay``'s enable window
+    drop it until the last few seconds: about a fifth of a long-form render
+    (profiled on a 60 s single-pass render, 103 s with the card from t=0
+    and 82 s without it). ``-itsoffset`` starts the stream at the window's
+    first frame and ``-t`` ends it a second past the window, so the same
+    frames are composited at the same timestamps (framemd5-identical on the
+    test render) and nothing is decoded before the card is due.
+    """
+    return [
+        "-itsoffset", f"{start:.2f}",
+        "-loop", "1", "-framerate", str(fps),
+        "-t", f"{max(0.0, end - start) + 1.0:.2f}",
+        "-i", outro_card_in,
+    ]
+
+
 def _output_bound(total_duration: float) -> List[str]:
     """``-shortest`` plus an explicit ``-t`` when the episode length is known.
 
@@ -3102,9 +3124,11 @@ def _single_pass_long_form_cmd(
     )
     outro_label = None
     if outro_active:
-        inputs.extend([
-            "-loop", "1", "-framerate", str(fps), "-i", outro_card_in,
-        ])
+        inputs.extend(_outro_card_input(
+            outro_card_in, fps=fps,
+            start=max(0.0, total_duration - outro_duration),
+            end=total_duration,
+        ))
         outro_label = f"[{next_index}:v]"
         next_index += 1
 
@@ -3217,9 +3241,11 @@ def _long_form_cmd(audio_in: str, bg_in: str, brand_in: str,
     )
     outro_label = None
     if outro_active:
-        extra_inputs.extend([
-            "-loop", "1", "-framerate", str(fps), "-i", outro_card_in,
-        ])
+        extra_inputs.extend(_outro_card_input(
+            outro_card_in, fps=fps,
+            start=max(0.0, total_duration - outro_duration),
+            end=total_duration,
+        ))
         outro_label = f"[{next_index}:v]"
         next_index += 1
 
