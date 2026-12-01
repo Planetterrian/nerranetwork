@@ -750,8 +750,10 @@ let cancelledLinePending = false; // the next line of hers is from a cancelled t
 // So when the room would only have asked for a plain turn (nothing to carry:
 // no plan move, no shape, no steer, no repeat, no round, no hold, the last
 // clause finished), the server's own reply is KEPT. Every other turn is
-// cancelled and decided as before. Off for one room:
-// grok_session_log.adopt_server_turns = false on the run row.
+// cancelled and decided as before. OFF by default since Dec 1 (rehearsals
+// 46679422883 and 46690563504: a kept reply was the one self-answer in both
+// rooms); a room opts in with grok_session_log.adopt_server_turns = true.
+// The cut below (cancelled_items) stays on: it alone took restarts to 0.
 let serverTurnsAdopted = 0;
 // Dec 1 2026 (vincent rehearsal 46679422883, 03:36): a reply was kept 1.0 s
 // after her last word, the guest's words having come while she was still
@@ -2709,7 +2711,7 @@ async function createAgent(note) {
  * doubt means "no" (the reply is cancelled and decided as before).
  */
 function adoptServerTurn() {
-  if (config && config.grok_session_log && config.grok_session_log.adopt_server_turns === false) return false;
+  if (!(config && config.grok_session_log && config.grok_session_log.adopt_server_turns === true)) return false;
   if (roomEnded || rotating || rotationDue || inboundSpeaking || !guestInRoom()) return false;
   if (!guestSpokeSinceMira || hostSpokeSinceMira) return false;       // a co-host's words are the room's to weigh
   if (!guestTookFloor) return false;                                    // spoken over her ending: the room weighs it
