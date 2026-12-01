@@ -242,3 +242,13 @@ The same pass let a card's deck come from the item whose own headline and
 opening sentences carry the hook's distinctive words (`_deck_pick_by_body`),
 when the hook does not repeat the headline: 25 of November's cards had no
 deck for that reason. Guards `tests/test_readers_2026_12_01.py`.
+
+## Two small reader fixes (Dec 1 2026)
+
+When a card's long-form and Short go public in the same slot (the usual
+case since the long-form takes the hook Short's slot), the release time is
+said once, after both links. Pictures carry a small grey alt-text style
+(`_ALT_TEXT`, #64748b so the contrast gate passes), so a client that blocks
+images (Outlook, some Gmail accounts) shows a short grey caption instead of
+six lines of blue link text beside each headline. Guard:
+`tests/test_email_polish_2026_12_01.py`.

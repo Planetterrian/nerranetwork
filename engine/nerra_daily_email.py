@@ -188,6 +188,10 @@ _NAVY = "#0b1220"
 _ACCENT = "#6B47FF"
 _KICKER = ("font-size:12px;font-weight:700;letter-spacing:.08em;"
            "text-transform:uppercase;line-height:1.4;margin:0 0 6px")
+#: How a picture's alt text reads when the client blocks images (Outlook and
+#: some Gmail accounts by default): small and grey, so "AI-generated scene
+#: illustrating ..." does not fill the headline's column in link blue.
+_ALT_TEXT = "font-size:11px;line-height:1.3;color:#64748b;font-family:Arial,sans-serif;"
 #: Width of a story's picture beside its headline, and of the lead picture.
 THUMB_PX = 96
 LEAD_IMAGE_PX = 552
@@ -766,11 +770,16 @@ def _actions_html(pick: "Pick", *, now: dt.datetime, videos: Dict[int, dict]) ->
     # page, as on the front page, and a card has ~200 bytes to spare.
     links = []
     vids = videos.get(ep) or {}
+    long_note = _release_note(vids.get("long_at", ""), now) if vids.get("long") else ""
+    short_note = _release_note(vids.get("short_at", ""), now) if vids.get("short") else ""
+    # Dec 1 2026: the long-form goes public in the hook Short's slot, so the
+    # two notes are usually the same time; say it once, after both links.
+    shared = long_note if (vids.get("long") and vids.get("short")
+                           and long_note and long_note == short_note) else ""
     if vids.get("long"):
-        links.append(_a(vids["long"], "Watch") + _esc(_release_note(vids.get("long_at", ""), now)))
+        links.append(_a(vids["long"], "Watch") + ("" if shared else _esc(long_note)))
     if vids.get("short"):
-        links.append(_a(vids["short"], "Short")
-                     + _esc(_release_note(vids.get("short_at", ""), now)))
+        links.append(_a(vids["short"], "Short") + _esc(short_note))
     return ('<div style="font-size:14px;line-height:2.2;color:#334155">'
             + _pill(listen, "▶ Listen") + (" &nbsp; " if links else "")
             + " &nbsp;·&nbsp; ".join(links) + "</div>")
@@ -820,7 +829,7 @@ def card_html(pick: Pick, *, edition_ep: int, now: dt.datetime,
         # second tracked URL per card are what kept a Sunday copy clipped.
         thumb = (f'<img src="{_esc(image)}" width="{THUMB_PX}" '
                  f'alt="{_esc(_image_alt(show, ep))}" style="display:block;width:{THUMB_PX}px;'
-                 f'max-width:{THUMB_PX}px;height:auto;border-radius:8px;border:0">')
+                 f'max-width:{THUMB_PX}px;height:auto;border-radius:8px;border:0;{_ALT_TEXT}">')
         head = ('<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">'
                 f'<tr><td valign="top" style="padding:0 14px 0 0">{head}</td>'
                 f'<td valign="top" width="{THUMB_PX}" style="width:{THUMB_PX}px">'
@@ -849,7 +858,7 @@ def lead_html(pick: Pick, *, now: dt.datetime, videos: Dict[int, dict], day: dt.
         picture = (f'<a href="{_esc(read)}"><img src="{_esc(image)}" width="{LEAD_IMAGE_PX}" '
                    f'alt="{_esc(_image_alt(show, ep))}" style="display:block;width:100%;'
                    f'max-width:{LEAD_IMAGE_PX}px;height:auto;border:0;border-radius:10px;'
-                   f'border-bottom:4px solid {show.brand};margin:0 0 14px;"></a>')
+                   f'border-bottom:4px solid {show.brand};margin:0 0 14px;{_ALT_TEXT}"></a>')
     title = (f'<h2 class="card-title" style="margin:0 0 10px;padding:0;border:0;{_SERIF}font-size:27px;'
              f'line-height:1.22;font-weight:700;letter-spacing:-0.01em;color:#0f172a;text-transform:none;">'
              f'<a href="{_esc(read)}" style="color:#0f172a;text-decoration:none;">{_hook_text(story)}</a></h2>')
