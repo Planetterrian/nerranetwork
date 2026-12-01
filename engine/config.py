@@ -945,6 +945,10 @@ class YouTubeConfig:
     # Shorts are unaffected (they have no caption UI). Set True only for a
     # surface that will not render a sidecar track.
     long_form_burn_in_captions: bool = False
+    # Dec 1 2026 (engine/caption_text.py): the caption track takes the
+    # reader script's spelling of names Whisper misheard. False = Whisper's
+    # words exactly, as before.
+    caption_script_text: bool = True
     short_duration_seconds: float = 35.0
     # Seconds into the final mixed MP3 where the Shorts clip begins.
     # When unset, ``shorts_start_mode`` picks the offset (default ``voice``

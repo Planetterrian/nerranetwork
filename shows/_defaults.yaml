@@ -729,6 +729,10 @@ youtube:
   # long_form_captions_path metric records ass vs srt_fallback when a
   # show opts back in per-show.
   long_form_burn_in_captions: false
+  # Dec 1 2026 (engine/caption_text.py): captions spell names the way the
+  # reader script does (Nerra, Teslarati, Cybertruck, Chilliwack), never
+  # Whisper's mishearing; timings unchanged. false = Whisper's words.
+  caption_script_text: true
   # Sep 9 2026 — EN "filled" Shorts are off. July 18 made the selector
   # fill to the policy's requested count with sub-threshold windows so a
   # tier-A show never shipped 1-of-2. Seven weeks of Analytics say the EN

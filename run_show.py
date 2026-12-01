@@ -8550,6 +8550,29 @@ def _publish_youtube(
     final_mp3, transcript_path, chapters_path = _long_form_source(
         config, episode_num, final_mp3, transcript_path, chapters_path,
         digests_dir / "youtube_tmp", result)
+    # Dec 1 2026: the caption track spells names as the script does
+    # (engine/caption_text.py; youtube.caption_script_text). Whisper wrote the
+    # network's own name "Narin" and Teslarati "Tesla Roddy" on the track.
+    _caption_script = None
+    if bool(getattr(config.youtube, "caption_script_text", True)):
+        try:
+            _reader_txt = digests_dir / (
+                f"{config.episode.prefix}_Ep{episode_num:03d}_{today:%Y%m%d}_reader.txt")
+            if _reader_txt.exists():
+                _caption_script = _reader_txt.read_text(encoding="utf-8")
+        except OSError:
+            _caption_script = None
+
+    def _caption_tx(path):
+        if not _caption_script or path is None:
+            return path
+        from engine.caption_text import captioned_transcript
+        out, n = captioned_transcript(path, _caption_script,
+                                      digests_dir / "youtube_tmp")
+        if n:
+            result["caption_names_respelled"] = max(
+                int(result.get("caption_names_respelled", 0) or 0), int(n))
+        return out
     if (_policy_shorts_count > 1
             and (getattr(config.youtube, "shorts_start_mode", None) or "voice") == "smart"
             and getattr(config.youtube, "shorts_start_offset", None) is None
@@ -8704,7 +8727,7 @@ def _publish_youtube(
                 getattr(config.audio, "voice_intro_delay", 0.0) or 0.0
             )
             transcript_to_srt(
-                transcript_path,
+                _caption_tx(transcript_path),
                 srt_candidate,
                 audio_offset_seconds=_caption_offset,
             )
@@ -8723,7 +8746,7 @@ def _publish_youtube(
                 )
                 ass_candidate = work_dir / f"{base_name}.ass"
                 transcript_to_ass_full(
-                    transcript_path,
+                    _caption_tx(transcript_path),
                     ass_candidate,
                     audio_offset_seconds=_lf_offset,
                 )
@@ -10551,7 +10574,7 @@ def _publish_youtube(
                                 work_dir / f"{base_name}_short{suffix}.ass"
                             )
                             transcript_to_ass_window(
-                                _src_tx,
+                                _caption_tx(_src_tx),
                                 ass_candidate,
                                 window_start_seconds=this_offset,
                                 window_duration_seconds=duration,
@@ -10585,7 +10608,7 @@ def _publish_youtube(
                                     work_dir / f"{base_name}_short{suffix}.srt"
                                 )
                                 transcript_to_srt_window(
-                                    _src_tx,
+                                    _caption_tx(_src_tx),
                                     srt_candidate,
                                     window_start_seconds=this_offset,
                                     window_duration_seconds=duration,

@@ -8865,6 +8865,41 @@ experiments:
       call for the shot briefs, pictures fetched four at a time);
       engine/video.py story_labels. Rehearsal scripts/rehearse_story_body.py.
       Guards tests/test_story_body_2026_12_01.py.
+  - id: caption-names-2026-12-01
+    title: "Captions spell names the way the script does, never Whisper's mishearing"
+    area: youtube
+    shipped: 2026-12-01
+    readout: 2026-12-15
+    status: decide
+    baseline: >
+      The long-form caption track and the Shorts' burned-in captions were
+      Whisper's words verbatim. Across 317 recent English episodes the
+      captions carried 3,726 misspelled name runs (11.8 an episode): the
+      network's own name as Narin / Narra / Narrow 313 times, Teslarati as
+      Tesla Roddy 97, Lorne Doerkson as Lauren Dorksen, Chilliwack as
+      Chilawak, Optimus as optimist.
+    target: >
+      Every English long-form ships its caption track with names in the
+      script's spelling: caption_names_respelled recorded on at least 90% of
+      English long-form episodes in the two weeks after merge, and no
+      caption track refused or rejected for it.
+    criteria: >
+      HIT when caption_names_respelled is present on at least 90% of English
+      YouTube episodes from Dec 2 to Dec 15 and caption_track_uploaded stays
+      True at its pre-merge rate. MISS when a spot read of three after-SRTs
+      finds a wrong word the script did not contain: then set
+      youtube.caption_script_text false and narrow the rule.
+    readout_plan: >
+      Episode metrics caption_names_respelled and caption_track_uploaded in
+      digests/<show>/metrics_ep*.json; three after-SRTs read by hand against
+      the reader script. Before/after SRTs for four episodes in the project
+      folder caption-names-2026-12-01.
+    notes: >
+      engine/caption_text.py (difflib alignment of Whisper words with the
+      reader script; a run swaps only when the script side is a name, no
+      digits, no spelled letters, at most four words). Switch
+      youtube.caption_script_text (default true). Guards
+      tests/test_caption_script_text_2026_12_01.py.
   - id: fact-card-labels-2026-12-01
     title: "Fact cards name what their number counts, from the spoken sentence, or do not show"
     area: youtube
