@@ -89,9 +89,48 @@ Guards: `tests/test_lake_memory_2026_12_01.py`. Register
 
 ## 3. Rehearsal evidence
 
-See the PR body: before (main) and after (branch) rehearsals on the same
-day's data for the shows listed there, with the scripts, the notes and
-the dedupe lines.
+Rehearsals (Actions "Run show", `rehearse: true`, nothing committed) on
+Dec 1, main against this branch on the same day's fetch:
+
+| Show | Notes with what the show said, main | Branch, first cut | Branch, final |
+|---|---|---|---|
+| SpaceX | 0 of 19 (no told sentence on main) | 8 of 12 | 12 of 12 |
+| Models & Agents | 0 of 18 | 8 of 12 | not re-run |
+| Omni View North America | 0 of 15 | 0 of 12 (desk not in the lake) | 9 of 12 |
+| Vancouver | 0 of 25 | 7 of 12 | not re-run |
+| Fascinating Frontiers | 0 of 11 | 4 of 12 | 11 of 12 |
+| Planetterrian | 0 of 8 | 2 of 8 | not re-run |
+
+(The log prints the first 12 notes; the counts above are of those.) The
+first cut's gaps came from three causes, all fixed on the branch and
+replayed offline: the lookup covered 21 days while the headline window
+runs about 40; the desks write to `members/`, which the lake skips; and
+the tracker keeps the article's headline while the lake keeps the
+digest's rewritten title. Replayed over the last five days of every
+recurrence show, 585 of 645 notes on the running shows now carry the
+sentence (the four dormant desks stop on Oct 15 and are excluded).
+
+What it changes on air, one example: SpaceX's first-cut rehearsal retold
+the Mexico airspace story ("Mexico has requested formal talks...") under
+a headline-only note; the note now quotes the Nov 28 sentence ("Mexican
+President Claudia Sheinbaum said her government has asked the US Embassy
+for talks..."), so the model sees it is the same story and needs a new
+development. A false match is visible too: "Mark Carney warns of AI-based
+cyberattacks" matched an unrelated Carney auto-workers headline on main
+and branch alike (the North America branch rehearsal then left the
+cyberattack story out, main kept one sentence); with the told sentence
+the model can see the earlier story was about auto workers.
+
+The dedupe: no rehearsal emptied a feature. FF and Planetterrian dropped
+an Also Today line that repeated the Spotlight, as configured. SpaceX's
+AI & Compute lost one item that repeated a Top News item and kept its
+Cursor item (a section with two items is not a feature, so a repeat in
+it still goes). The deterministic case is the FF Ep270 reconstruction in
+the guards: the old code leaves a one-sentence Deep Dive, the new code
+keeps the essay and drops the Also Today line.
+
+All rehearsals finished green. Scripts are in the run logs ("Print the
+rehearsal script").
 
 ## 4. Decisions for Patrick
 
@@ -104,5 +143,8 @@ the dedupe lines.
    fewer misses), if the told share and listens show the note still
    misleads.
 5. A "due today" block from the shows' own dated promises.
-6. Nov 13 decision C (windowed theme block): not needed; the measured
+6. The four dormant desks (Europe, Asia Pacific, Africa & Middle East,
+   Latin America) have not run since Oct 15; their recurrence notes are
+   untested on members-only output until they run again.
+7. Nov 13 decision C (windowed theme block): not needed; the measured
    retelling is low and the told sentence covers the callback gap.
