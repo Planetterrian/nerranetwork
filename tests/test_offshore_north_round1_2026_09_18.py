@@ -70,7 +70,9 @@ class TestCampaignWindow:
     # Sep 2026: the weekly health shows read a week of each feed — a
     # deliberate, named opt-in (docs/new_shows_plan_2026_09_22.md §4.3),
     # not a silent network-wide change, which is what this guard catches.
-    WINDOW_HOURS_OPT_IN = {"offshore_north", "peptides", "longevity", "collingwood"}
+    # Dec 1 2026: Env Intel (weekly) reads a week of the regulators' feeds
+    # only (Patrick's decision 6a, PR #1832); its other feeds keep the ladder.
+    WINDOW_HOURS_OPT_IN = {"offshore_north", "peptides", "longevity", "collingwood", "env_intel"}
 
     def test_no_other_show_uses_window_hours(self):
         offenders = []
