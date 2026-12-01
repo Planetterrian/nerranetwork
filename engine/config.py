@@ -1601,6 +1601,10 @@ class ShowConfig:
     # list for today (engine/frame_memory.py, rendered through the shared
     # snippets' {recent_frames_block}). Prompt context changes: A/B-listen.
     frame_memory: bool = False
+    # Dec 1 2026: regexes for openers the show's prompt REQUIRES (a
+    # disclosure, a mandated label) — never banned by frame memory. Runtime
+    # wording (closing, network plug, hook blocks) is exempted automatically.
+    frame_memory_exempt: List[str] = field(default_factory=list)
     # Nov 1 2026 (operator decision on the Models & Agents review): opt-in
     # data-side name list — the two-pass script prompt gets the names the
     # digest carries ({names_to_keep_block}, engine/names_to_keep.py). ""
@@ -1925,6 +1929,7 @@ def load_config(yaml_path: str | Path) -> ShowConfig:
         stale_article_days=int(data.get("stale_article_days", 0) or 0),
         date_probe_max=int(data.get("date_probe_max", 40) if data.get("date_probe_max") is not None else 40),
         frame_memory=bool(data.get("frame_memory", False)),
+        frame_memory_exempt=[str(x) for x in (data.get("frame_memory_exempt") or []) if str(x).strip()],
         names_to_keep=bool(data.get("names_to_keep", False)),
         min_articles=data.get("min_articles", 3),
         min_articles_skip=data.get("min_articles_skip", 3),
