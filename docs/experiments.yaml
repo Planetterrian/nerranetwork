@@ -9065,6 +9065,45 @@ experiments:
       switch youtube.shorts_subscribe_pill_ab (true in shows/_defaults.yaml).
       The X copy of the hook Short never carries the pill either way. Guards
       tests/test_shorts_pill_ab_2026_12_01.py.
+  - id: shorts-skip-identity-2026-12-01
+    title: "The hook Short skips \"This is <Show>, episode N.\" as well as the map (shipped off)"
+    area: youtube
+    shipped: 2026-12-01
+    readout: 2026-12-22
+    status: decide
+    baseline: >
+      Since the map was cut from the hook Short (Oct 30) the Short still
+      says "This is <Show>, episode N." at about 5.8 s, for 3.1 s (median of
+      173 EN episodes, Nov 20 - Dec 1), while the show pill already names the
+      show. The map cut alone moved EN hook-Short average view duration back
+      from 13.5 s toward 16 s. EN hook Shorts read a day-3 median of 9 views
+      over 390 Shorts since Sep 22.
+    target: >
+      The cut arm's hook Shorts hold at least 1 s more average view duration
+      at day 3 than the kept arm, show against show, with median views no
+      lower.
+    criteria: >
+      HIT when api/youtube_growth.json shorts_identity_ab.verdict is
+      cut_ahead and arms.identity_cut.median_views is not below
+      identity_kept's: set youtube.shorts_skip_identity "on". MISS when
+      kept_ahead: "off". No difference: "on" (shorter Short, same reach).
+      INCONCLUSIVE under 20 Shorts an arm.
+    readout_plan: >
+      api/youtube_growth.json shorts_identity_ab (scripts/build_youtube_growth.py
+      identity_ab, arms from the index's identity field on the hook Short,
+      AVD and views at age 3 from api/youtube_early_reach.json). Episode
+      metrics shorts_identity_arm and shorts_identity_cut_s. Ships "off";
+      Patrick sets shows/_defaults.yaml youtube.shorts_skip_identity to "ab".
+      The arm is a hash of show and episode with its own salt, independent
+      of the motion Shorts' date parity, the long-form map cut's episode
+      parity and the pill and release hashes.
+    notes: >
+      engine/short_furniture.py identity_cut / shorts_identity_arm (one
+      splice covering the identity line and the map, from the episode's own
+      mix; never when a disclaimer follows the identity line, so Modern
+      Investing keeps it); run_show._short_source. Checked on 105 committed
+      episodes Nov 25 - Dec 1: the cut found on all but Modern Investing's
+      disclaimer episodes. Guards tests/test_shorts_skip_identity_2026_12_01.py.
   - id: dub-hook-motion-2026-11-29
     title: "The RU and FR hook Shorts open on the EN hook Short's motion clip, at no model cost"
     area: youtube

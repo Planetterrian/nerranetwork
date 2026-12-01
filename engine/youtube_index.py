@@ -110,6 +110,7 @@ def record_video(
     release: str = "",
     story_body: str = "",
     pill: str = "",
+    identity: str = "",
     index_path: Optional[Path] = None,
 ) -> bool:
     """Append (or update) one published-video record. Best-effort.
@@ -164,6 +165,10 @@ def record_video(
         # engine.long_form_cards.shorts_pill_arm). Only written when set.
         if pill:
             row["pill"] = pill
+        # Dec 1 2026: the hook Short's identity-line arm ("identity_cut" |
+        # "identity_kept", engine.short_furniture). Only written when set.
+        if identity:
+            row["identity"] = identity
         # Dec 1 2026: the YouTube release arm ("slot" | "upload",
         # engine.release_schedule.youtube_release_for), written only while
         # the A/B runs. Only written when set.

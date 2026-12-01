@@ -8203,7 +8203,8 @@ def _break_long_paragraphs(text: str, max_chars: int = 400) -> str:
 
 
 def _short_source(yt, short_idx, fill_mode, final_mp3, transcript_path,
-                  transcript_words, work_dir, caption_offset, result):
+                  transcript_words, work_dir, caption_offset, result,
+                  episode_source=None, slug="", episode_num=None):
     """``(audio, transcript, words)`` a Short is cut from (Oct 30 2026).
 
     The hook Short (Short #1, ``hook_open``) renders from a copy of the mix
@@ -8213,6 +8214,35 @@ def _short_source(yt, short_idx, fill_mode, final_mp3, transcript_path,
     failure, renders from the episode itself.
     """
     source = (final_mp3, transcript_path, transcript_words)
+    # Dec 1 2026: the identity line goes with the map, from the EPISODE's own
+    # mix and transcript (the long-form's cut copy no longer has the map to
+    # find), in the hook Short only (engine.short_furniture.identity_cut).
+    if short_idx == 0 and fill_mode == "hook_open":
+        from engine.short_furniture import ARM_IDENTITY_CUT, shorts_identity_arm
+        _id_arm = shorts_identity_arm(getattr(yt, "shorts_skip_identity", "off"),
+                                      slug, episode_num)
+        if _id_arm:
+            result["shorts_identity_arm"] = _id_arm
+        _ep_mp3, _ep_tx = episode_source or (final_mp3, transcript_path)
+        if _id_arm == ARM_IDENTITY_CUT and _ep_tx is not None:
+            from engine.short_furniture import spliced_short_source
+            spliced = spliced_short_source(Path(_ep_mp3), Path(_ep_tx), work_dir,
+                                           audio_offset=caption_offset,
+                                           suffix="_short_identity", identity=True)
+            if spliced is not None:
+                audio, tx, cut_s = spliced
+                result["shorts_identity_cut_s"] = cut_s
+                logger.info("Hook Short: the identity line and map (%.1f s) are cut", cut_s)
+                words: list = []
+                if transcript_words:
+                    try:
+                        from engine.visual_reuse import load_transcript_words
+                        words = load_transcript_words(tx)
+                    except Exception:  # noqa: BLE001 — cuts fall back to the grid
+                        words = []
+                return audio, tx, words
+            # No identity cut possible: the arm is recorded as kept.
+            result["shorts_identity_arm"] = "identity_kept"
     # Nov 24 2026: in the long-form's cut arm the whole stage already reads
     # a source without the map, so the hook Short is cut from it as it is.
     if (short_idx == 0 and fill_mode == "hook_open"
@@ -8547,6 +8577,7 @@ def _publish_youtube(
     # YouTube stage reads ONE spliced timeline (mix, transcript, chapters)
     # with the map sentence removed; the episode's own files are untouched.
     _episode_stem = final_mp3.stem
+    _episode_source = (final_mp3, transcript_path)
     final_mp3, transcript_path, chapters_path = _long_form_source(
         config, episode_num, final_mp3, transcript_path, chapters_path,
         digests_dir / "youtube_tmp", result)
@@ -10509,7 +10540,9 @@ def _publish_youtube(
                 # short_furniture.py); every other Short reads the episode.
                 _src_audio, _src_tx, _src_words = _short_source(
                     _yt, short_idx, _fill_mode, final_mp3, transcript_path,
-                    _transcript_words, work_dir, _caption_offset, result)
+                    _transcript_words, work_dir, _caption_offset, result,
+                    episode_source=_episode_source,
+                    slug=getattr(config, "slug", ""), episode_num=episode_num)
                 # Oct 18 2026: each Short ends on its last full sentence
                 # inside the final few seconds (it used to stop mid-word at
                 # 35 s on four Shorts in five).
@@ -11084,6 +11117,8 @@ def _publish_youtube(
                             preview_url=_preview_url,
                             release=_release_arm,
                             pill=_pill_arm,
+                            identity=((result.get("shorts_identity_arm") or "")
+                                      if short_idx == 0 else ""),
                             index_path=digests_dir / "youtube_videos.json",
                         )
                     except Exception as _exc:
