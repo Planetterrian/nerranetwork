@@ -76,23 +76,20 @@ class TestLengthLeverPolicy:
         assert llm.get("min_digest_words", 0) > 0
         assert not llm.get("podcast_expand_below_target")
 
-    def test_the_show_without_a_digest_lever_keeps_theirs(self):
-        """finansy_prosto still has no digest-side lever (its digest .md
-        is a ~200-word structured brief — a words floor needs its own
-        design), so switching the podcast retry off would leave it no
-        length mechanism at all. Deliberately untouched — revisit only by
-        giving it the digest lever first."""
-        for slug in ("finansy_prosto",):
-            data = yaml.safe_load(
-                (REPO_ROOT / "shows" / f"{slug}.yaml").read_text(
-                    encoding="utf-8")) or {}
-            llm = data.get("llm") or {}
-            assert llm.get("podcast_expand_below_target") is True, slug
-            assert not llm.get("digest_expand_below_target"), (
-                f"{slug} gained a digest lever — now switch its podcast "
-                "retry off and move it to the guarded set above"
-            )
-
+    def test_finansy_prosto_switched_to_the_digest_lever(self):
+        """Dec 1 2026: finansy_prosto's digests measured 543-819 prose words
+        (the old "~200-word brief" reading was a byte-locale ``wc -w``), so it
+        gets the digest lever and its podcast retry goes off, like env_intel.
+        Its skip floors are pinned to the show's real 5-7 minute shape."""
+        data = yaml.safe_load(
+            (REPO_ROOT / "shows" / "finansy_prosto.yaml").read_text(
+                encoding="utf-8")) or {}
+        llm = data.get("llm") or {}
+        assert llm.get("digest_expand_below_target") is True
+        assert llm.get("min_digest_words") == 800
+        assert not llm.get("podcast_expand_below_target")
+        assert llm.get("min_podcast_publish_words") == 500
+        assert llm.get("min_podcast_word_floor") == 450
 
 class TestSceneGenerationFollowsTheRender:
     """16:9 scenes feed only the long-form video, its thumbnail, and the
