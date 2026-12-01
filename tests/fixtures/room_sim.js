@@ -1233,15 +1233,17 @@ if (which === "server_turns_advance_the_round") {
   // add (a shape, a plan move, an open clause, a repeat) still cancels it.
   const ANSWER = "We read the structure of the sentences people use, because how someone speaks" +
     " is a proxy for how they think, and that tells an investor more than a resume does.";
-  if (which === "keep_off_for_the_room") {
-    run(`config.grok_session_log = { adopt_server_turns: false };`);
+  // Adoption is opt-in since Dec 1: every keep_ case opts in except the
+  // off-for-the-room case, which checks the default.
+  if (which !== "keep_off_for_the_room") {
+    run(`config.grok_session_log = { adopt_server_turns: true };`);
   }
   if (which === "keep_plan_move_due") {
     ctx.__plan = [
       { question: "What first pulled you toward this work?", curious: "", section: "opening" },
       { question: "What does the method miss?", curious: "", section: "core" },
     ];
-    run(`config.grok_session_log = { interview_plan: __plan }; planCache = null;
+    run(`config.grok_session_log = { adopt_server_turns: true, interview_plan: __plan }; planCache = null;
          planDone[0] = true; planIndex = 0; planThreadTurns = 4;
          planThreadStartedAt = Date.now() - 6 * 60 * 1000;`);
   }

@@ -11,7 +11,9 @@ the room, so the last question was never asked and he left.
 These guards hold:
   * a server reply the room would only have re-asked as a plain turn is KEPT
     (no cancel, no restart); a shape, a plan move, an open clause or a repeat
-    request still cancels it, and ``adopt_server_turns: false`` turns it off;
+    request still cancels it; adoption is OFF unless the room sets
+    ``adopt_server_turns: true`` (Dec 1 rehearsals: a kept reply was the one
+    self-answer in two rooms);
   * a cancelled reply is cut from her context (``conversation.item.truncate``);
   * her own wait line in the closing round, with the guest answering, is not a
     hold;
@@ -88,7 +90,7 @@ class TestTheCancelledReplyIsCut:
 
     def test_the_cut_can_be_turned_off_per_room(self):
         assert "cut_cancelled_items === false" in SCENARIO
-        assert "adopt_server_turns === false" in SCENARIO
+        assert "adopt_server_turns === true" in SCENARIO
 
     def test_the_end_of_room_log_carries_both_counts(self):
         assert "server_turns_adopted: serverTurnsAdopted" in SCENARIO
