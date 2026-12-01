@@ -35,3 +35,5 @@ audio.story_break_seconds — listened by the operator on 2026-10-14, episode te
 tts.story_tag_open — listened by the operator on 2026-10-20, episode tesla Ep640 (the Oct 20 slate: the `[breath]` tag "way too prominent" on this voice; off, and every breath-family tag stripped before synthesis; the 14 episodes that aired with it were re-synthesized)
 
 engine/audio.py voice_chain_filters for Mira — listened by the operator on 2026-10-29, episode nerra_daily Ep070 ("hisses and clicks" on Mira's introduction and the first show: the joins, Mira's chain and the room-tone pauses that followed)
+
+engine/audio.py PUBLISHED_MP3_ENCODE_ARGS (128 kbps) — listened by the operator on 2026-12-01, episode tesla Ep682 (blind A/B, Actions "Bitrate A/B" run 46716180538, with omni_view_world Ep070; the operator chose 128 kbps, and merging this PR is the confirmation that the pair was heard)

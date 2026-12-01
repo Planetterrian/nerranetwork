@@ -602,7 +602,8 @@ youtube:
   # "ab" sends half the episodes (a hash of show and episode) public on
   # upload, as before Oct 17, to test whether the morning slot cost the EN
   # hook Short its reach. Readout: api/youtube_growth.json release_ab.
-  youtube_release_mode: slot
+  # Patrick, Dec 1 2026 (17a): "ab" for two weeks, readout Dec 15.
+  youtube_release_mode: ab
   # ---- Site-showcase video endings (Aug 2026, operator-directed) ----
   # Long-form videos fade in a 1920x1080 outro card over their last
   # outro_card_duration_seconds. Nov 3 2026: the card renders from DATA
@@ -641,6 +642,10 @@ youtube:
   # Oct 25 2026: persistent subscribe pill on the EN Shorts (~3 s to the
   # end card). Render-only. Experiment shorts-subscribe-pill-2026-10-25.
   shorts_subscribe_pill: true
+  # Dec 1 2026 (Patrick, 18a): the pill on half the EN episodes (a hash
+  # arm) so its subscribers per 1,000 views can be read against the same
+  # weeks. Experiment shorts-subscribe-pill-ab-2026-12-01, readout Dec 29.
+  shorts_subscribe_pill_ab: true
   # Nov 8 2026: the long-form shows the spoken map's stories as a
   # "Coming up" card while the map is spoken, and the subscribe pill at
   # 45 s and the midpoint. Render-only (engine/long_form_cards.py).
@@ -657,6 +662,11 @@ youtube:
   # keeps it on even ones (the A/B; render-only, the episode keeps it).
   # Experiment long-form-skip-map-2026-11-24. "on" after a HIT, "off" to stop.
   long_form_skip_map: ab
+  # Dec 1 2026 (engine/story_body.py): each story its own pictures and a
+  # story label on half the EN long-forms (a hash arm, independent of the
+  # map cut). Patrick, Dec 1 (15a). Experiment long-form-story-body-2026-12-01,
+  # readout Jan 5 2027.
+  long_form_story_body: ab
   description_prompt_file: shows/prompts/youtube_description_intro.txt
   pinned_comment_template: |
     🎧 Full episode + show notes: {show_page_url}
@@ -729,6 +739,10 @@ youtube:
   # long_form_captions_path metric records ass vs srt_fallback when a
   # show opts back in per-show.
   long_form_burn_in_captions: false
+  # Dec 1 2026 (engine/caption_text.py): captions spell names the way the
+  # reader script does (Nerra, Teslarati, Cybertruck, Chilliwack), never
+  # Whisper's mishearing; timings unchanged. false = Whisper's words.
+  caption_script_text: true
   # Sep 9 2026 — EN "filled" Shorts are off. July 18 made the selector
   # fill to the policy's requested count with sub-threshold windows so a
   # tier-A show never shipped 1-of-2. Seven weeks of Analytics say the EN

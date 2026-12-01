@@ -215,8 +215,13 @@ class TestLanguageFeedMeasurement:
         # fetching a feed nothing generates is the stub class below).
         assert "tesla:ru" in keys
         assert "spacex:ru" in keys
-        assert "env_intel:fr" in keys
+        assert "fascinating_frontiers:fr" in keys
         assert not any(k.endswith(":zh") for k in keys)
+        # Dec 1 2026: the unmeasured FR/RU tracks on MIT, M&A, FPD and Env
+        # Intel are off, so their frozen feeds are not fetched either.
+        assert not any(k.startswith(("env_intel:", "modern_investing:",
+                                     "models_agents:", "first_principles:"))
+                       for k in keys)
         # And nothing for a show that never opted in.
         assert not any(k.startswith("privet_russian:") for k in keys)
 

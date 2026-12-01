@@ -276,3 +276,13 @@ To turn it on: deploy the gallery Worker, check `RESEND_API_KEY` and
 `wrangler secret put WELCOME_REPLY_TO`, then set `WELCOME_EMAIL = "on"`
 under `[vars]` in the dashboard or `wrangler.toml`. Guards: the Python test
 above and `workers/gallery/test/welcome_email.test.ts`.
+
+## Two small reader fixes (Dec 1 2026)
+
+When a card's long-form and Short go public in the same slot (the usual
+case since the long-form takes the hook Short's slot), the release time is
+said once, after both links. Pictures carry a small grey alt-text style
+(`_ALT_TEXT`, #64748b so the contrast gate passes), so a client that blocks
+images (Outlook, some Gmail accounts) shows a short grey caption instead of
+six lines of blue link text beside each headline. Guard:
+`tests/test_email_polish_2026_12_01.py`.

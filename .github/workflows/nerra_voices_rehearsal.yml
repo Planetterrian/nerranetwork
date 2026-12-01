@@ -74,6 +74,10 @@ on:
         description: 'Measure rooms that already ran instead of running new ones: current:<run id>,proposed:<run id>'
         type: string
         default: ''
+      over_budget:
+        description: 'Go ahead past this month''s rehearsal budget (repo variable VOICES_REHEARSAL_BUDGET_USD, default $15). Set it for a rehearsal before a booked interview'
+        type: boolean
+        default: false
   # Nightly only when the operator turns it on: repo variable
   # VOICES_REHEARSAL_NIGHTLY=true. Each room costs a Voice Agent session on
   # both sides.
@@ -124,6 +128,16 @@ jobs:
       # probes were placed that morning on an account out of credit, and every
       # Voice Agent session was refused at start. A 401/403 (or a credit 429)
       # stops the run here; anything else goes ahead.
+      # Dec 1 2026 (operator-directed cost pass): November's 20 rehearsal
+      # rooms cost $30, more than the five real interviews. Past the month's
+      # budget a run stops here unless over_budget is set; nothing is ever
+      # blocked before a booked interview, it is only made deliberate.
+      - name: Check this month's rehearsal budget
+        if: ${{ inputs.remeasure == '' }}
+        env:
+          VOICES_REHEARSAL_BUDGET_USD: ${{ vars.VOICES_REHEARSAL_BUDGET_USD }}
+          OVER_BUDGET: ${{ inputs.over_budget }}
+        run: python scripts/rehearsal_budget.py --over-budget "${OVER_BUDGET:-false}"
       - name: Check xAI accepts requests
         if: ${{ inputs.remeasure == '' }}
         run: python pipelines/voices/rehearsal.py preflight

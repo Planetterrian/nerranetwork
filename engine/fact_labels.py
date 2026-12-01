@@ -51,8 +51,10 @@ MEASURE_NOUNS = frozenset(
 _UNIT_WORDS = frozenset(
     "dollar dollars percent kilowatt kilowatts kwh megawatt megawatts "
     "gigawatt gigawatts hour hours kilometer kilometers kilometre kilometres "
-    "mile miles year years month months day days million billion trillion "
-    "thousand".split())
+    "mile miles million billion trillion thousand".split())
+# Time words are left to the figure check: "units a year" names a rate, while
+# "warranty years" under "25 years" repeats the card.
+_TIME_UNITS = frozenset("year years month months week weeks day days".split())
 _VERB_END = frozenset(
     "up down more less rose fell grew dropped jumped closed sits took pays "
     "need needs supply supplies allows says said is are was were has have "
@@ -102,14 +104,16 @@ def label_ok(label: str, sentence: str, figure: str) -> bool:
     if not 2 <= len(words) <= 6:
         return False
     last = words[-1].lower()
-    if last in _DANGLING:
+    if last in _DANGLING or words[0].lower() in _DANGLING:
         return False
     if any(w.lower() in _VERB_END or w.lower().endswith("ing") for w in words):
         return False   # a clause, not a noun phrase
     if any(w.lower() in _UNIT_WORDS for w in words):
         return False   # the unit is already on the card
-    fig = set(re.findall(r"[a-z]+", (figure or "").lower()))
-    if any(w.lower()[:5] in {f[:5] for f in fig if len(f) > 2} for w in words):
+    # A word of the figure's own unit ("25 years" over "warranty years").
+    fig = {f[:5] for f in re.findall(r"[a-z]+", (figure or "").lower()) if len(f) > 2}
+    fig |= {u[:5] for u in _TIME_UNITS if u[:5] in fig}
+    if any(w.lower()[:5] in fig for w in words):
         return False
     if re.search(r"\d", lab):
         return False   # the figure is already on the card
@@ -194,7 +198,9 @@ def label_cards(
         if new and label_ok(new, sent, f):
             out.append((s, f, new))
             stats["model_labels"] += 1
-        elif old:
+        elif old and (not answered or label_ok(old, sent, f)):
+            # After an answered call the transcript label must pass the same
+            # check ("On a Falcon Heavy" under "2028 launch" does not).
             out.append((s, f, old))
             stats["kept_transcript"] += 1
         elif drop_unlabelled and answered:

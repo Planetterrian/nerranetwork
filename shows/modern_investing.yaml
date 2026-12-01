@@ -113,12 +113,6 @@ sources:
   label: Google News TSX
 - url: https://news.google.com/rss/search?q=ETF+index+fund+investing+when%3A1d&hl=en-CA&gl=CA&ceid=CA:en
   label: Google News ETF
-- url: https://www.reddit.com/r/CanadianInvestor/.rss
-  label: r/CanadianInvestor
-- url: https://www.reddit.com/r/investing/.rss
-  label: r/investing
-- url: https://www.reddit.com/r/stocks/.rss
-  label: r/stocks
 - url: https://www.cbc.ca/cmlink/rss-business
   label: CBC Business
 web_search_queries:
@@ -189,10 +183,14 @@ multilingual:
   # Enabled June 2026 for the Russian YouTube dub (@NerraRU) — MIT was the
   # one ru_dub show without a Russian audio track. Scoped to `ru` only (MIT
   # never carried FR/ZH); this generates the RU track engine.ru_dub needs.
-  enabled: true
+  # Dec 1 2026 (operator-directed cost pass, security-cost audit): OFF.
+  # The RU/FR dubs that needed these tracks were culled on Sep 2
+  # (ru_dub_enabled: false, dub_languages: []), so the tracks fed only the
+  # two language feeds: $0.48 an episode ($14-16 a month) for 208 November
+  # downloads. The ru/fr feeds are frozen, not deleted (the ZH precedent,
+  # Oct 9). Turning it back on is this one line.
+  enabled: false
   auto: true
-  # fr added July 18 2026 for the @NerraFR dub (the FR audio track is
-  # the dub's input; ~$0.05/episode extra translation+TTS).
   languages: [ru, fr]
 llm:
   provider: xai
@@ -384,6 +382,12 @@ youtube:
   # scene ($0.13 a clip); one day in five stays the control.
   hook_short_motion: true
   hook_short_motion_model: grok-imagine-video-1.5-lite
+  # Dec 1 2026 (operator-directed cost pass, security-cost audit): a show
+  # under 1,000 YouTube views a month makes 4 fresh 16:9 scenes (the
+  # long-form's floor) and 2 portrait scenes, not 8 and 5. Saves about $16 a
+  # month across the seven shows at $0.02 an image; render-only, no audio.
+  scenes_per_episode: 4
+  short_scenes_per_episode: 2
   podcast_playlist_id: PLRHMnzNNXPYCnD0HJiNss4SZPLBsH7z6v
   enabled: true
   publish_long_form: true       # Flipped on with the 200k quota grant (June 2026)

@@ -244,7 +244,7 @@ class TestTranslatedTracksAreMastered:
         af = seen["cmd"][seen["cmd"].index("-af") + 1]
         assert af == audio.voice_chain_filters() + "," + audio.PUBLISHED_LOUDNESS
         assert "loudnorm=I=-16" in audio.PUBLISHED_LOUDNESS
-        assert seen["cmd"][-3:] == ["-q:a", "0", str(tmp_path / "out.mp3")]
+        assert seen["cmd"][-3:] == [*audio.PUBLISHED_MP3_ENCODE_ARGS[-2:], str(tmp_path / "out.mp3")]
 
     @needs_ffmpeg
     def test_a_quiet_track_comes_out_at_the_network_loudness(self, tmp_path):

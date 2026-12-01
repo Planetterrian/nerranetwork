@@ -109,6 +109,7 @@ def record_video(
     motion: str = "",
     release: str = "",
     story_body: str = "",
+    pill: str = "",
     index_path: Optional[Path] = None,
 ) -> bool:
     """Append (or update) one published-video record. Best-effort.
@@ -159,6 +160,10 @@ def record_video(
         # Only written when set.
         if story_body:
             row["story_body"] = story_body
+        # Dec 1 2026: the EN Shorts subscribe-pill arm ("pill" | "no_pill",
+        # engine.long_form_cards.shorts_pill_arm). Only written when set.
+        if pill:
+            row["pill"] = pill
         # Dec 1 2026: the YouTube release arm ("slot" | "upload",
         # engine.release_schedule.youtube_release_for), written only while
         # the A/B runs. Only written when set.

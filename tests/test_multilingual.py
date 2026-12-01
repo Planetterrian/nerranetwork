@@ -37,9 +37,6 @@ class TestMultilingualConfig:
             "tesla": ["fr", "ru"],
             "spacex": ["fr", "ru"],
             "fascinating_frontiers": ["fr", "ru"],
-            "first_principles": ["fr"],
-            "models_agents": ["fr"],
-            "env_intel": ["fr"],
         }
         for slug, langs in expected.items():
             cfg = load_config(f"shows/{slug}.yaml")
@@ -77,14 +74,21 @@ class TestMultilingualConfig:
         # modern_investing was enabled June 2026 (ru-only) for the @NerraRU
         # YouTube dub — it's the one ru_dub show that needs a Russian track.
         from engine.config import load_config
+        # Dec 1 2026 (operator-directed cost pass): the FR tracks on M&A,
+        # FPD and Env Intel and MIT's RU/FR tracks are off; their feeds are
+        # frozen (tests/test_cost_pass_2026_12_01.py).
         for slug in ("planetterrian", "omni_view",
-                     "models_agents_beginners", "unintended_consequences"):
+                     "models_agents_beginners", "unintended_consequences",
+                     "first_principles", "models_agents", "env_intel",
+                     "modern_investing"):
             assert load_config(f"shows/{slug}.yaml").multilingual.enabled is False, slug
 
     def test_modern_investing_languages(self):
         from engine.config import load_config
         ml = load_config("shows/modern_investing.yaml").multilingual
-        assert ml.enabled is True
+        # Dec 1 2026: off (the dubs these fed were culled Sep 2); the list
+        # stays so turning it back on is one line.
+        assert ml.enabled is False
         # July 18 2026: fr added as the @NerraFR dub's input track
         # (engine.lang_dub). Still no zh (never carried it).
         assert ml.languages == ["ru", "fr"]

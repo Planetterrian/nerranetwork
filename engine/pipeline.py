@@ -267,6 +267,9 @@ def record_youtube_outcomes(
         if youtube_urls.get("long_form_map_cut_s") is not None:
             metrics.record("long_form_map_cut_s",
                            float(youtube_urls["long_form_map_cut_s"]))
+        if youtube_urls.get("shorts_subscribe_pill_arm"):
+            metrics.record("shorts_subscribe_pill_arm",
+                           str(youtube_urls["shorts_subscribe_pill_arm"]))
         if youtube_urls.get("shorts_subscribe_pill_rendered") is not None:
             metrics.record("shorts_subscribe_pill_rendered",
                            bool(youtube_urls["shorts_subscribe_pill_rendered"]))
@@ -327,7 +330,7 @@ def record_youtube_outcomes(
         for key in ("long_form_story_body", "long_form_story_body_reason",
                     "long_form_story_shots", "long_form_story_stories",
                     "long_form_story_briefs_model", "long_form_story_slots",
-                    "long_form_story_labels"):
+                    "long_form_story_labels", "caption_names_respelled"):
             if youtube_urls.get(key) is not None:
                 metrics.record(key, youtube_urls[key])
         if youtube_urls.get("thumbnail_design"):

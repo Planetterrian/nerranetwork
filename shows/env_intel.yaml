@@ -78,22 +78,52 @@ sources:
     label: BC Environmental Protection and Sustainability
   - url: https://news.gov.bc.ca/ministries/energy-mines-and-petroleum-resources/feed
     label: BC Energy, Mines and Petroleum Resources
-  - url: https://news.gov.bc.ca/ministries/water-land-and-natural-resource-operations/feed
-    label: BC Water, Land and Natural Resource Operations
-  - url: https://news.gov.bc.ca/news-subscribe/cleanbc/feed
-    label: CleanBC
+  # Dec 1 2026 (awaiting Patrick): the Water, Land feed's newest item was
+  # Sep 21 in the Nov 29 audit and the Dec 1 probe, and CleanBC answered 404
+  # in all four November audits; both left the list.
   # The ministry feeds above answer but carried nothing newer than Sep 21
   # on Nov 25; this one and the theme feed are the two that are current.
   - url: https://news.gov.bc.ca/news-subscribe/natural-resources/feed
     label: BC Natural Resources
+  # Dec 1 2026: the Environmental Assessment Office has no feed (EPIC is an
+  # app); a dated news search names it.
+  - url: "https://news.google.com/rss/search?q=%22Environmental+Assessment+Office%22+B.C.+when:7d&hl=en-CA&gl=CA&ceid=CA:en"
+    label: Google News BC Environmental Assessment Office
+    window_hours: 168
 
-  # Alberta — note: alberta.ca and aer.ca no longer offer standard RSS feeds.
-  # Coverage sourced via Canadian Geographic, The Narwhal, and CBC Canada feeds.
+  # Alberta — note: alberta.ca and aer.ca no longer offer standard RSS feeds
+  # (aer.ca/rss 403, aer.ca/rss.xml and alberta.ca/rss/news.xml 404 on the
+  # Dec 1 probe). Dec 1 2026: a dated news search names the regulator.
+  - url: "https://news.google.com/rss/search?q=%22Alberta+Energy+Regulator%22+when:7d&hl=en-CA&gl=CA&ceid=CA:en"
+    label: Google News Alberta Energy Regulator
+    window_hours: 168
 
-  # Ontario — note: news.ontario.ca/en/rss returns HTML/JS, not RSS.
-  # Coverage sourced via CBC Canada, National Observer, and general feeds.
+  # Ontario — Dec 1 2026: news.ontario.ca/en/rss returns HTML, but the older
+  # newsroom address serves the province's whole news feed (15 items, newest
+  # Dec 1 on the probe). The show's keywords filter it to the environment.
+  # The Environmental Registry (ero.ontario.ca) has no feed (404).
+  - url: https://news.ontario.ca/newsroom/en/rss/allnews.rss
+    label: Ontario Newsroom
+    window_hours: 168
 
   # Federal Canada
+  # Dec 1 2026 (awaiting Patrick): the federal regulators' own releases, from
+  # the Government of Canada news API (read live on Dec 1: ECCC newest Nov 23,
+  # 50 items; the Impact Assessment Agency newest Oct 9). Before this the
+  # show had no federal environment department source but the Gazette.
+  # The show is weekly and its ladder reads 72 hours, so a regulator's
+  # Tuesday release never reached a Monday episode: these feeds read the
+  # whole week (window_hours: 168; the Dec 1 rehearsal at 72 hours took
+  # nothing from ECCC, whose newest release was Nov 23).
+  - url: "https://api.io.canada.ca/io-server/gc/news/en/v2?dept=departmentoftheenvironment&sort=publishedDate&orderBy=desc&pick=50&format=atom"
+    label: Environment and Climate Change Canada
+    window_hours: 168
+  - url: "https://api.io.canada.ca/io-server/gc/news/en/v2?dept=impactassessmentagency&sort=publishedDate&orderBy=desc&pick=50&format=atom"
+    label: Impact Assessment Agency of Canada
+    window_hours: 168
+  - url: "https://news.google.com/rss/search?q=%22Impact+Assessment+Agency%22+OR+%22impact+assessment%22+Canada+project+when:7d&hl=en-CA&gl=CA&ceid=CA:en"
+    label: Google News federal impact assessment
+    window_hours: 168
   - url: https://www.gazette.gc.ca/rss/p1-eng.xml
     label: Canada Gazette Part I
   - url: https://www.gazette.gc.ca/rss/p2-eng.xml
@@ -267,7 +297,11 @@ story_clusters: true
 # French only, NOT the inherited _defaults [fr, ru, es, zh]. Without this
 # override it silently inherited the stale default (incl. the dropped Spanish).
 multilingual:
-  enabled: true
+  # Dec 1 2026 (operator-directed cost pass, security-cost audit): OFF.
+  # The FR feed was never in OP3, so no listen was ever measured against
+  # its $0.61 a month. The feed is frozen, not deleted (the ZH precedent,
+  # Oct 9). Turning it back on is this one line.
+  enabled: false
   auto: true
   languages:
   - fr

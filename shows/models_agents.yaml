@@ -94,10 +94,6 @@ sources:
   label: Google News LLM
 - url: https://news.google.com/rss/search?q=AI+agent+autonomous+agent&hl=en-US&gl=US&ceid=US:en
   label: Google News AI Agents
-- url: https://www.reddit.com/r/MachineLearning/.rss
-  label: r/MachineLearning
-- url: https://www.reddit.com/r/LocalLLaMA/.rss
-  label: r/LocalLLaMA
 - url: https://research.google/blog/rss/
   label: Google Research Blog
 # July 2 2026: removed the duplicate arXiv cs.CL feed
@@ -214,7 +210,11 @@ keywords:
 - alignment
 - guardrails
 multilingual:
-  enabled: true
+  # Dec 1 2026 (operator-directed cost pass, security-cost audit): OFF.
+  # The FR feed was never in OP3, so no listen was ever measured against
+  # its $6.47 a month. The feed is frozen, not deleted (the ZH precedent,
+  # Oct 9). Turning it back on is this one line.
+  enabled: false
   auto: true
   languages:
   - fr

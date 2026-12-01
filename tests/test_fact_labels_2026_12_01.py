@@ -64,8 +64,15 @@ class TestLabelCards:
         w = _words(SENT)
         t = next(x["start"] for x in w if x["word"] == "80%")
         self._model(monkeypatch, ["Record Megapack profit"])
-        cards, _ = fl.label_cards([(t, "80%", "in the quarter")], w)
-        assert cards == [(t, "80%", "in the quarter")]
+        cards, _ = fl.label_cards([(t, "80%", "energy storage deployments")], w)
+        assert cards == [(t, "80%", "energy storage deployments")]
+
+    def test_a_transcript_fragment_does_not_survive_an_answered_call(self, monkeypatch):
+        w = _words(SENT)
+        t = next(x["start"] for x in w if x["word"] == "80%")
+        self._model(monkeypatch, ["Record Megapack profit"])
+        cards, stats = fl.label_cards([(t, "80%", "in the quarter")], w)
+        assert cards == [] and stats["dropped"] == 1
 
     def test_a_failed_call_never_raises(self, monkeypatch):
         def boom(p, **k):

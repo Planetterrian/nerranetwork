@@ -172,7 +172,7 @@ def final_mix(
         "[mixed]loudnorm=I=-16:TP=-1.5:LRA=11[out]",
         "-map", "[out]",
         "-ar", "44100", "-ac", "2",
-        "-c:a", "libmp3lame", "-q:a", "0",
+        "-c:a", "libmp3lame", "-b:a", "128k",
         final_out,
     ]
 
@@ -399,9 +399,9 @@ class TestFinalMix:
 
     def test_final_mix_encoding(self):
         cmd = final_mix("/v.mp3", "/m.mp3", "/f.mp3")
-        # Bumped from CBR 192k to VBR -q:a 0 (~245 kbps) for archival-quality
-        # spoken-word + music in May 2026.
-        assert "-q:a" in cmd and cmd[cmd.index("-q:a") + 1] == "0"
+        # CBR 192k -> VBR -q:a 0 in May 2026; 128 kbps CBR from Dec 1 2026
+        # (engine.audio.PUBLISHED_MP3_ENCODE_ARGS, after the blind A/B).
+        assert cmd[cmd.index("-b:a") + 1] == "128k" and "-q:a" not in cmd
         assert cmd[cmd.index("-ar") + 1] == "44100"
 
 

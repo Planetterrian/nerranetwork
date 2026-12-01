@@ -343,3 +343,85 @@ class TestToldSentenceShapes:
         a.fill_missing_dates(b)
         assert len(a) == 2
         assert a._by_date["2026-11-01"][0][1] == "lake text here now"
+
+
+class TestToldRewrittenHeadlines:
+    """Dec 1, round two: 42 of the last 60 unquoted notes were headlines the
+    digest had rewritten; a third of the words is enough when it is clear."""
+
+    def _lookup(self):
+        from engine.story_recurrence import ToldLookup
+        return ToldLookup([
+            {"date": "2026-11-26", "title": "Europa Clipper Swings Past Earth Toward Jupiter",
+             "body": "Europa Clipper flew 3,000 kilometres above Earth for a gravity assist toward Jupiter."},
+            {"date": "2026-11-26", "title": "Comet Lemmon brightens past magnitude four",
+             "body": "Observers on three continents saw the comet pass magnitude four this week."},
+        ])
+
+    def test_a_clear_rewrite_is_found(self):
+        got = self._lookup().get(
+            "2026-11-26", "NASA's Europa Clipper zooming by Earth on way to Jupiter's icy moon")
+        assert got.startswith("Europa Clipper flew")
+
+    def test_an_unclear_one_stays_unquoted(self):
+        from engine.story_recurrence import ToldLookup
+        t = ToldLookup([
+            {"date": "2026-11-22", "title": "AI visual models fail a reverse prediction test",
+             "body": "Scientists found AI visual models fail against brain data in a new test."},
+            {"date": "2026-11-22", "title": "New pancreatic cancer mechanisms mapped",
+             "body": "Scientists discover how pancreatic cancer begins, mapped before tumors form."},
+        ])
+        assert t.get("2026-11-22",
+                     "AI may not work like the human brain after all, scientists discover") == ""
+
+    def test_a_title_that_is_the_whole_item_is_still_quoted(self):
+        from engine.story_recurrence import first_told_sentence
+        body = ("A team at the Trottier Institute discovered an unusual triple-star system "
+                "twenty-eight light-years away.\nSource: [x](https://x.example/a)")
+        title = ("A team at the Trottier Institute discovered an unusual triple-star system "
+                 "twenty-eight light-years away")
+        assert first_told_sentence(body, title).startswith("A team at the Trottier")
+
+
+class TestRunningStoryThread:
+    """Round two: the note measures the update from the newest telling."""
+
+    def test_latest_telling_is_quoted_and_anchors_the_update(self):
+        from engine.story_recurrence import annotation_for
+        m = {"date": "2026-11-28", "headline": "Mexico seeks talks", "times": 2,
+             "best_date": "2026-11-24", "best_headline": "Mexico seeks US talks on airspace"}
+        note = annotation_for(m, "Mexico asked for talks on airspace use.",
+                              latest="Mexico named three officials to lead the talks.")
+        assert "Most recently, on Saturday, November 28: “Mexico named three" in note
+        assert "what changed since Saturday" in note
+
+    def test_without_a_later_telling_the_note_is_unchanged(self):
+        from engine.story_recurrence import annotation_for
+        m = {"date": "2026-11-24", "headline": "h", "times": 1,
+             "best_date": "2026-11-24", "best_headline": "h"}
+        assert annotation_for(m, "Said once.") == annotation_for(m, "Said once.", latest="")
+        assert "Most recently" not in annotation_for(m, "Said once.")
+
+    def test_time_words_are_anchored(self):
+        from engine.story_recurrence import annotation_for
+        m = {"date": "2026-11-24", "headline": "h", "times": 1,
+             "best_date": "2026-11-24", "best_headline": "h"}
+        assert "meant the day each one aired" in annotation_for(
+            m, "Nvidia announced Rubin HPC on Monday at SC26.")
+        assert "meant the day" not in annotation_for(m, "Nvidia announced Rubin HPC at SC26.")
+
+    def test_annotate_articles_threads_from_the_lookup(self):
+        from engine.story_recurrence import RecurrenceIndex, ToldLookup, annotate_articles
+        idx = RecurrenceIndex([
+            {"date": "2026-11-24", "headlines": ["Mexico seeks US talks on SpaceX airspace use"]},
+            {"date": "2026-11-28", "headlines": ["Mexico airspace talks with SpaceX begin"]},
+        ])
+        told = ToldLookup([
+            {"date": "2026-11-24", "title": "Mexico seeks US talks on SpaceX airspace use",
+             "body": "Mexico asked the US for talks on SpaceX use of its airspace for launches."},
+            {"date": "2026-11-28", "title": "Mexico airspace talks with SpaceX begin",
+             "body": "Talks between Mexico and US officials on SpaceX airspace use began in Mexico City."},
+        ])
+        notes = annotate_articles([{"title": "Mexico seeks US talks on SpaceX airspace use again"}],
+                                  idx, told=told)
+        assert "Most recently, on Saturday, November 28" in notes[0]
