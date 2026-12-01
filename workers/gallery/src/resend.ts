@@ -18,6 +18,8 @@ export interface SendEmailParams {
   subject: string;
   html: string;
   text?: string;
+  /** Where a reply goes when it should not go to the sending address. */
+  replyTo?: string;
 }
 
 export interface SendEmailResult {
@@ -49,6 +51,7 @@ export async function sendEmail(
         subject: params.subject,
         html: params.html,
         text: params.text,
+        ...(params.replyTo ? { reply_to: params.replyTo } : {}),
       }),
     });
   } catch (e) {

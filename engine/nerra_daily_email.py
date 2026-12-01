@@ -926,16 +926,19 @@ def choose_lead(picks: Sequence[Pick], day: dt.date) -> Optional[Pick]:
     return pool[day.toordinal() % len(pool)]
 
 
-def masthead_html(day: dt.date, *, shows_today: int, listen_url: str = "",
-                  duration: str = "") -> str:
+def masthead_html(day: Optional[dt.date], *, shows_today: int = 0, listen_url: str = "",
+                  duration: str = "", kicker: str = "", subline: str = "") -> str:
     """The landing page's masthead in an email: the date line, "Nerra
     Daily" in serif with the network tagline under it, and the whole
-    morning in one listen. Navy in light and dark mode alike."""
+    morning in one listen. Navy in light and dark mode alike. *kicker* and
+    *subline* replace the date and the count (the welcome email, Dec 1
+    2026, which has no edition to date)."""
     from engine.brand import NETWORK_TAGLINE
 
-    date_line = day.strftime("%A, %B ") + str(day.day) + day.strftime(", %Y")
-    count = (f"{shows_today} shows published this morning" if shows_today > 1
-             else "Stories from across the network")
+    date_line = kicker or (day.strftime("%A, %B ") + str(day.day) + day.strftime(", %Y")
+                           if day else "")
+    count = subline or (f"{shows_today} shows published this morning" if shows_today > 1
+                        else "Stories from across the network")
     listen = ""
     if listen_url:
         label = "▶ Hear all of it" + (f" · {duration}" if duration else "")

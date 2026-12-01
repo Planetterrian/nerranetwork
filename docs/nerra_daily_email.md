@@ -256,6 +256,27 @@ before. The links add about 4 KB to the largest copy (68.5 KB against a 74 KB
 budget on Dec 1); the existing size guard still drops these links first on a
 copy that would clip. Guard: `tests/test_email_more_links_2026_12_01.py`.
 
+## The welcome email path (Dec 1 2026, switched off)
+
+Buttondown's Basic plan has no automations, so the welcome goes out from the
+gallery Worker through Resend. `python -m engine.nerra_welcome_email --worker`
+renders the composer into `workers/gallery/src/welcome-email.generated.ts`
+(HTML document, plain text, subject); `tests/test_welcome_email_worker_2026_12_01.py`
+fails when the committed module drifts. `handleSubscribe` calls
+`sendWelcomeEmail` for a brand-new subscriber only (never `alreadySubscribed`),
+in `waitUntil`, so it can never slow or fail a signup. It sends nothing unless
+the Worker variable `WELCOME_EMAIL` is exactly `on`, and nothing without
+`RATE_LIMIT_KV`: the key `welcome:<sha256(address)>` is claimed before the
+send, so an address is welcomed at most once and a failed send is not
+retried. `WELCOME_REPLY_TO` (optional) sets where "Reply to this email" goes.
+The welcome has the morning edition's navy masthead and a closing line
+pointing to My Nerra to change or stop the email.
+To turn it on: deploy the gallery Worker, check `RESEND_API_KEY` and
+`RESEND_FROM_EMAIL` are set (the magic-link email uses them), optionally
+`wrangler secret put WELCOME_REPLY_TO`, then set `WELCOME_EMAIL = "on"`
+under `[vars]` in the dashboard or `wrangler.toml`. Guards: the Python test
+above and `workers/gallery/test/welcome_email.test.ts`.
+
 ## Two small reader fixes (Dec 1 2026)
 
 When a card's long-form and Short go public in the same slot (the usual
