@@ -182,8 +182,14 @@ class TestTheItemSpecs:
     @pytest.mark.parametrize("name", SPECS)
     def test_each_spec_says_as_many_as_the_facts_and_where_the_outlet_lives(self, name):
         d = _prompt(name)
-        assert "as many sentences as the source gives distinct facts, at most six" in d
-        assert "a one-fact story is one sentence, or goes to Also Today" in d
+        # Dec 1 2026 (operator pick 11a): FF and Planetterrian carry fewer,
+        # deeper items — at most nine sentences, three facts or Also Today.
+        if name in ("fascinating_frontiers_digest.txt", "planetterrian_digest.txt"):
+            assert "as many sentences as the source gives distinct facts, at most nine" in d
+            assert "a story with fewer than three facts goes to Also Today" in d
+        else:
+            assert "as many sentences as the source gives distinct facts, at most six" in d
+            assert "a one-fact story is one sentence, or goes to Also Today" in d
         assert "no body sentence ends on the outlet's name" in d
 
     def test_models_agents_applies_it_to_all_three_item_sections(self):

@@ -786,11 +786,26 @@ def build_podcast_template_vars(
         getattr(args, "show", "") if args is not None else ""
     )
 
+    # Dec 1 2026 (Patrick's pick 10a): ONE ask after the last story.
+    # engine.closing_tail strips the closing's own asks and adds one that
+    # rotates by date; None keeps the old tail (Russian, dialogue, off-roster).
+    _one_ask = None
+    if _show_slug:
+        try:
+            from engine.closing_tail import one_ask_closing
+            _one_ask = one_ask_closing(
+                str(pod_vars.get("closing_block", "")), _show_slug, _promo_date)
+        except Exception as exc:  # noqa: BLE001 — never break a run
+            logger.warning("One-ask closing failed (non-fatal): %s", exc)
+            _one_ask = None
+    if _one_ask is not None:
+        pod_vars["closing_block"] = _one_ask
+
     # SpaceX Daily Ask A end-sting (CMO-approved 2026-09-19). After the
     # main close, before sister-show / network promo. Exact copy lives in
     # ``engine.intros.SPACEX_ASK_A_END_STING`` — do not paraphrase. SpaceX
     # only; other shows keep their existing embedded rating CTAs.
-    if _show_slug == "spacex":
+    if _show_slug == "spacex" and _one_ask is None:
         try:
             from engine.intros import SPACEX_ASK_A_END_STING
             _close = str(pod_vars.get("closing_block", "")).rstrip()
@@ -807,7 +822,7 @@ def build_podcast_template_vars(
     # pre-fetch hook supplied closing_block via extra_context (e.g. Tesla). The
     # promo is English-only and varies by day + show so every English sibling
     # eventually gets advertised. Russian shows get "" → no change.
-    if _show_slug:
+    if _show_slug and _one_ask is None:
         try:
             from engine.network_promo import build_network_promo
             _promo = build_network_promo(_show_slug, _promo_date, episode_num)

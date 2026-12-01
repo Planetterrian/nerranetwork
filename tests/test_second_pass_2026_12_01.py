@@ -55,3 +55,66 @@ def test_fpd_research_asks_for_input_prices_in_the_one_search():
     body = body[:body.find("\ndef ", 10)]
     assert body.count("grok_generate_text(") == 1
     assert "focus" in body
+
+
+class TestOneAskAfterTheLastStory:
+    """Dec 1 2026, operator pick 10a: about 20 seconds after the last story."""
+
+    def _closings(self):
+        import datetime
+        import sys
+        sys.path.insert(0, str(PROMPTS.parent.parent))
+        from engine.closing_tail import one_ask_closing
+        from engine.intros import build_closing_block
+        for day in range(1, 8):
+            d = datetime.date(2026, 12, day)
+            for slug in ("tesla", "first_principles", "planetterrian",
+                         "omni_view_world", "models_agents", "vancouver",
+                         "unintended_consequences", "modern_investing"):
+                closing = build_closing_block(slug, episode_num=1, today_str="x", date=d)
+                yield slug, closing, one_ask_closing(closing, slug, d)
+
+    def test_one_ask_and_a_short_tail(self):
+        from engine.closing_tail import ASK_SENTENCE_RE
+        for slug, _, out in self._closings():
+            assert out is not None, slug
+            assert len(out.split()) <= 50, (slug, out)
+            sentences = [s for s in out.split(". ") if ASK_SENTENCE_RE.search(s)]
+            assert len(sentences) <= 2, (slug, out)  # one ask, maybe two sentences
+
+    def test_the_price_line_is_never_stripped(self):
+        from engine.closing_tail import strip_asks
+        close = ("Patrick: That's your Tesla news for today. T S L A is trading at "
+                 "four hundred dollars, up two percent. A quick rating on Apple "
+                 "Podcasts helps. I'm Patrick in Vancouver.")
+        out = strip_asks(close)
+        assert "trading at four hundred dollars" in out and "rating" not in out
+
+    def test_russian_and_dialogue_shows_keep_their_tail(self):
+        import datetime
+        from engine.closing_tail import one_ask_closing
+        d = datetime.date(2026, 12, 2)
+        assert one_ask_closing("Олья: Спасибо.", "finansy_prosto", d) is None
+        assert one_ask_closing("PATRICK: Bye.\nDAN: Bye.", "dp_pod", d) is None
+
+    def test_spacex_keeps_ask_a_as_its_one_ask(self):
+        import datetime
+        from engine.closing_tail import one_ask_closing
+        from engine.intros import SPACEX_ASK_A_END_STING
+        close = ("Patrick: That's your SpaceX news for today. I'm Patrick in "
+                 "Vancouver. " + SPACEX_ASK_A_END_STING)
+        out = one_ask_closing(close, "spacex", datetime.date(2026, 12, 2))
+        assert out.count(SPACEX_ASK_A_END_STING) == 1
+        assert "nerranetwork" not in out.lower()
+
+    def test_the_pipeline_uses_it(self):
+        src = (PROMPTS.parent.parent / "engine" / "pipeline.py").read_text()
+        assert "one_ask_closing(" in src
+        assert '_show_slug and _one_ask is None' in src
+
+
+def test_fewer_deeper_stories_on_planetterrian_and_ff():
+    for name in ("planetterrian_digest.txt", "fascinating_frontiers_digest.txt"):
+        d = _read(name)
+        assert "At most 7 items" in d and "at most nine" in d
+    assert "FEWER STORIES, EACH EXPLAINED" in _read("planetterrian_digest.txt")

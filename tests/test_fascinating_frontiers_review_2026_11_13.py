@@ -173,7 +173,7 @@ class TestFewerStoriesEachExplained:
         p = DIGEST_PROMPT.read_text(encoding="utf-8")
         assert "FEWER STORIES, EACH EXPLAINED" in p
         assert "carries at least three distinct facts" in p
-        assert "At most 10 items" in p
+        assert "At most 7 items" in p  # Dec 1 2026: fewer, deeper (operator pick 11a)
 
     def test_wonder_ranks_the_list(self):
         p = DIGEST_PROMPT.read_text(encoding="utf-8")
