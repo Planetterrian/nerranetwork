@@ -204,7 +204,7 @@ class TestShippedMITDeepDive:
         2026-08-05) because the operator had no way to pass the flag."""
         wf = Path(".github/workflows/run-show.yml").read_text()
         assert "deep_dive:" in wf, "run-show.yml lost the deep_dive dispatch input"
-        assert "--deep-dive ${{ github.event.inputs.deep_dive }}" in wf, (
+        assert "--deep-dive ${IN_DEEP_DIVE}" in wf, (
             "run-show.yml must append --deep-dive <id> to EXTRA_FLAGS when "
             "the deep_dive dispatch input is set."
         )

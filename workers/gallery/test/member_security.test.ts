@@ -210,17 +210,17 @@ describe("a form-signed cookie never opens a paid record", () => {
     const mine = await cookie("new@example.com", { now: t0 });
     const first = await handlePreferences(req("/api/account/preferences", {
       method: "POST", body: JSON.stringify({ shows: ["spacex", "tesla"] }),
-      headers: { Cookie: mine } }), env);
+      headers: { Cookie: mine, "Content-Type": "application/json" } }), env);
     expect(first.status).toBe(200);
     const again = await handlePreferences(req("/api/account/preferences", {
       method: "POST", body: JSON.stringify({ shows: ["spacex", "mag7"] }),
-      headers: { Cookie: mine } }), env);
+      headers: { Cookie: mine, "Content-Type": "application/json" } }), env);
     expect(again.status).toBe(200);
     // Another form cookie for the same address (another visitor) is refused.
     const other = await cookie("new@example.com", { now: t0 + 300 });
     const theirs = await handlePreferences(req("/api/account/preferences", {
       method: "POST", body: JSON.stringify({ shows: ["dp_pod", "mag7"] }),
-      headers: { Cookie: other } }), env);
+      headers: { Cookie: other, "Content-Type": "application/json" } }), env);
     expect(theirs.status).toBe(403);
   });
 

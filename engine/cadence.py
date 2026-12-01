@@ -69,11 +69,18 @@ LENGTH_WINDOW_EPISODES = 14
 LENGTH_MIN_EPISODES = 5
 #: A stated length further than this from the median is drift.
 LENGTH_DRIFT_TOLERANCE = 0.25
-#: Shows whose published ``episode_length`` is the computed string. Ships
-#: EMPTY on purpose: Tesla's "~15 min" is a standing ledger decision and the
-#: Russian shows wait on the operator's Russian decision — a show joins this
-#: set on the operator's yes, and its pages then state what it delivers.
-COMPUTED_LENGTH_SHOWS: frozenset = frozenset()
+#: Shows whose published ``episode_length`` is the computed string. A show
+#: joins this set on the operator's yes, and its pages then state what it
+#: delivers. Dec 1 2026 (proposed in a draft PR, the merge is the yes): every
+#: show the drift check flagged, 26% to 110% off, except Tesla (its "~15 min"
+#: is a standing ledger decision) and the two Russian shows (they wait on the
+#: operator's Russian decision).
+COMPUTED_LENGTH_SHOWS: frozenset = frozenset({
+    "env_intel", "fascinating_frontiers", "models_agents_beginners", "offshore_north",
+    "omni_view", "omni_view_africa_mideast", "omni_view_asia_pacific", "omni_view_europe",
+    "omni_view_latam", "omni_view_north_america", "planetterrian", "spacex",
+    "unintended_consequences",
+})
 #: The public strings the drift check reads (plus ``episode_length`` for a
 #: show still on its typed string).
 LENGTH_STRING_FIELDS = ("rss_description", "description_long", "about_text")

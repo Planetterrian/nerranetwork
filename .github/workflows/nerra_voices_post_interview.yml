@@ -82,9 +82,10 @@ jobs:
         # the parse failed, which killed the job after the episode had been
         # cut and before Mira recorded a word (Sept 15 2026).
         run: |
-          python pipelines/voices/auto_edit.py "${{ github.event.client_payload.run_id || inputs.run_id }}"
+          python pipelines/voices/auto_edit.py "${IN_RUN_ID}"
           echo "slug=$(python -c 'import json;print(json.load(open("/tmp/cut.json"))["slug"])')" >> "$GITHUB_OUTPUT"
         env:
+          IN_RUN_ID: ${{ github.event.client_payload.run_id || inputs.run_id }}
           AUTO_EDIT_RESULT: /tmp/cut.json
           INTERVIEW_RUN_ID: ${{ github.event.client_payload.run_id || inputs.run_id }}
           # ADMIN_TOKEN derives the per-package gate-1 review token that

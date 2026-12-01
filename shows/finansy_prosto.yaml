@@ -184,7 +184,11 @@ llm:
   max_tokens: 5000
   podcast_max_tokens: 6000
   min_podcast_words: 1000
-  podcast_expand_below_target: false
+  # Dec 1 2026: restored. The Dec 1 review-agent pass turned this off; it is
+  # the network's one sanctioned podcast-side length lever (CLAUDE.md, the
+  # June 2026 quality pass), and two guards pin it. Turning it off is a
+  # decision that changes those guards on purpose.
+  podcast_expand_below_target: true
 tts:
   provider: grok
   voice_id: 0b875ae2
@@ -342,3 +346,5 @@ spotify_show_id: 35jCJTVe3ITGah3ryeKzzM
 # Apple Podcasts show IDs (podcastsconnect.apple.com) — enables nightly Apple
 # engagement analytics (followers/plays/listeners/time-listened)
 apple_show_id: 1885235226
+# Dec 1 2026: the app-title follow-up writes English titles; this show opts out.
+app_title_followup: false

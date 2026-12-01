@@ -597,7 +597,7 @@ jobs:
           RECHECK="false"
           if [ "${{ github.event_name }}" = "schedule" ]; then
             RECHECK="true"
-          elif [ "${{ github.event_name }}" = "workflow_dispatch" ] &&                [ "${{ github.event.inputs.force_rerun }}" != "true" ] &&                [ -z "${{ github.event.inputs.deep_dive }}" ] &&                [ "${{ github.event.inputs.rehearse }}" != "true" ]; then
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ] &&                [ "${{ github.event.inputs.force_rerun }}" != "true" ] &&                [ -z "${IN_DEEP_DIVE}" ] &&                [ "${{ github.event.inputs.rehearse }}" != "true" ]; then
             RECHECK="true"
           fi
           if [ "$RECHECK" = "true" ]; then
@@ -643,9 +643,9 @@ jobs:
           # a plain daily because dispatch had no way to pass this flag).
           # Single-show dispatches only: with show=all every other show would
           # graceful-skip on deep_dive_unconfigured.
-          if [ -n "${{ github.event.inputs.deep_dive }}" ] && [ "${{ github.event.inputs.show }}" != "all" ]; then
-            EXTRA_FLAGS="$EXTRA_FLAGS --deep-dive ${{ github.event.inputs.deep_dive }}"
-            echo "::notice::deep_dive=${{ github.event.inputs.deep_dive }} — forcing a standalone deep-dive special"
+          if [ -n "${IN_DEEP_DIVE}" ] && [ "${{ github.event.inputs.show }}" != "all" ]; then
+            EXTRA_FLAGS="$EXTRA_FLAGS --deep-dive ${IN_DEEP_DIVE}"
+            echo "::notice::deep_dive=${IN_DEEP_DIVE} — forcing a standalone deep-dive special"
           fi
           python run_show.py ${{ matrix.show }} $EXTRA_FLAGS 2>&1
           EXIT_CODE=$?
@@ -688,6 +688,7 @@ jobs:
         # one an 11-13 minute episode the Oct 14 length pass asked for.
         timeout-minutes: 80
         env:
+          IN_DEEP_DIVE: ${{ github.event.inputs.deep_dive }}
           # Oct 17 2026: run_show pushes the audio episode (feed, summaries,
           # blog post, transcript) before the video renders, through
           # scripts/checkpoint_publish.sh. Off in test_mode, which never

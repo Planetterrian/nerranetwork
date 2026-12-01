@@ -55,6 +55,12 @@ class XAccountConfig:
     # subjects; True keeps only posts whose headline or text names one of the
     # show's ``keywords``. False (default) = every post, as before.
     on_topic_only: bool = False
+    # Dec 1 2026: words that ALSO count as on topic for this one account,
+    # beside the show's ``keywords``. A space reporter on SpaceX Daily posts
+    # about competitors the show covers as context (Blue Origin, ULA, NASA)
+    # and about his own car; the show's keywords alone would drop both, so
+    # his account adds the industry's words and only the car goes.
+    topic_keywords: List[str] = field(default_factory=list)
 
 
 @dataclass
@@ -1468,6 +1474,10 @@ class ShowConfig:
     # earlier item; the earlier item is removed instead (never the lead).
     # Tesla's Short Spot shipped empty on 19 of 30 digests without it.
     digest_overlap_claiming_sections: List[str] = field(default_factory=list)
+    # Dec 1 2026: ask once for a short podcast-app title when the hook will
+    # not fit the feed title whole (engine.app_title). Display surfaces only.
+    # Tesla and SpaceX get the same call through their prompt's TITLE line.
+    app_title_followup: bool = False
     # Lints that BLOCK when they still fire after the one-shot structural
     # regeneration (Sep 24 2026): the episode is skipped with a marker, never
     # stripped. Opt-in per show; Peptides Ep2 shipped "Doses of 7 mg and
@@ -1591,6 +1601,10 @@ class ShowConfig:
     # list for today (engine/frame_memory.py, rendered through the shared
     # snippets' {recent_frames_block}). Prompt context changes: A/B-listen.
     frame_memory: bool = False
+    # Dec 1 2026: regexes for openers the show's prompt REQUIRES (a
+    # disclosure, a mandated label) — never banned by frame memory. Runtime
+    # wording (closing, network plug, hook blocks) is exempted automatically.
+    frame_memory_exempt: List[str] = field(default_factory=list)
     # Nov 1 2026 (operator decision on the Models & Agents review): opt-in
     # data-side name list — the two-pass script prompt gets the names the
     # digest carries ({names_to_keep_block}, engine/names_to_keep.py). ""
@@ -1718,6 +1732,7 @@ def _build_x_accounts(raw: list) -> List[XAccountConfig]:
                     label=item.get("label", f"@{handle}"),
                     max_posts=item.get("max_posts", 5),
                     on_topic_only=bool(item.get("on_topic_only", False)),
+                    topic_keywords=[str(k) for k in (item.get("topic_keywords") or []) if str(k).strip()],
                 ))
     return accounts
 
@@ -1905,6 +1920,7 @@ def load_config(yaml_path: str | Path) -> ShowConfig:
         digest_lints=[str(x) for x in (data.get("digest_lints") or [])],
         digest_overlap_exempt_sections=[str(x) for x in (data.get("digest_overlap_exempt_sections") or [])],
         digest_overlap_claiming_sections=[str(x) for x in (data.get("digest_overlap_claiming_sections") or [])],
+        app_title_followup=bool(data.get("app_title_followup", False)),
         digest_lints_blocking=[str(x) for x in (data.get("digest_lints_blocking") or [])],
         x_posts_as_sources=str(data.get("x_posts_as_sources", "any") or "any"),
         region_allowlist=[str(x) for x in (data.get("region_allowlist") or [])],
@@ -1913,6 +1929,7 @@ def load_config(yaml_path: str | Path) -> ShowConfig:
         stale_article_days=int(data.get("stale_article_days", 0) or 0),
         date_probe_max=int(data.get("date_probe_max", 40) if data.get("date_probe_max") is not None else 40),
         frame_memory=bool(data.get("frame_memory", False)),
+        frame_memory_exempt=[str(x) for x in (data.get("frame_memory_exempt") or []) if str(x).strip()],
         names_to_keep=bool(data.get("names_to_keep", False)),
         min_articles=data.get("min_articles", 3),
         min_articles_skip=data.get("min_articles_skip", 3),

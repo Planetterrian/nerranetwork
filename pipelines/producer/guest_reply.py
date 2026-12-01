@@ -38,8 +38,8 @@ from typing import Any, Dict, List, Optional
 from urllib.parse import quote
 
 from pipelines.voices.common import (
-    GUEST_CC, OPERATOR_CC, OPERATOR_EMAIL, mira_signature_text, sb_select, sb_update,
-    send_email,
+    GUEST_CC, OPERATOR_CC, OPERATOR_EMAIL, mask_email, mira_signature_text, sb_select,
+    sb_update, send_email,
 )
 from pipelines.voices.shows import get_show
 from pipelines.producer import classify as _classify
@@ -513,7 +513,8 @@ def introductions(app: Dict[str, Any], inbound: Dict[str, Any], *,
                 "contact_email": addr, "contact_via": None,
                 "contact_source": f"introduced by {app.get('name') or 'the guest'}",
                 "updated_at": now})
-        logger.info("%s introduced %s (%s)", app.get("name"), ref.get("name"), addr)
+        logger.info("%s introduced %s (%s)", app.get("name"), ref.get("name"),
+                    mask_email(addr))
     return [ref.get("name") or "" for ref, _ in pairs]
 
 

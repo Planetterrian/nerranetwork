@@ -86,7 +86,7 @@ class TestPatrickHearsAboutAStuckGuest:
 
     def test_text_guest_confirms_before_sending(self):
         h = _body(WORKER, "async function handleTextGuest(", "async function archivePackage(")
-        assert "sig !== await textGuestSig(env, interviewId)" in h
+        assert "tokenEquals(sig, await textGuestSig(env, interviewId))" in h
         assert 'if (req.method !== "POST")' in h
         assert '<form method="post">' in h
         assert "handleStudioText(" in h

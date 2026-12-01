@@ -394,6 +394,19 @@ def email_safe_html(html: str) -> str:
     return _URL_IN_HTML.sub(lambda m: m.group(0).replace("=", "&#61;"), html or "")
 
 
+def mask_email(addr: Any) -> str:
+    """An address as it may appear in a log: first letter, stars, the domain.
+
+    The repo is public, so its Actions logs are public; a guest's or a
+    publicist's full address never goes into one (security audit 2026-12-01).
+    """
+    text = str(addr or "")
+    if "@" not in text:
+        return "***" if text else ""
+    local, _, domain = text.rpartition("@")
+    return local[:1] + "***@" + domain
+
+
 def send_email(to: str, subject: str, html_body: str,
                cc_operator: bool = False, cc: Optional[List[str]] = None,
                *, text_body: Optional[str] = None,
@@ -462,10 +475,10 @@ def send_email(to: str, subject: str, html_body: str,
     else:
         raise RuntimeError(
             "Neither RESEND_API_KEY nor POSTMARK_TOKEN is set — cannot send "
-            f"email to {to!r} ({subject!r})"
+            f"email to {mask_email(to)!r} ({subject!r})"
         )
     resp.raise_for_status()
-    logger.info("Email sent to %s: %s", to, subject)
+    logger.info("Email sent to %s: %s", mask_email(to), subject)
 
 
 # Sept 30 2026: every time Patrick or a guest reads is in the network's zone

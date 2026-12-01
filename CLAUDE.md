@@ -9,7 +9,7 @@ the link); its narrative goes to `docs/reviews/` or
 `clip_words()` / `episode_title()` from it. A new surface adds its limit
 to that module; it does not write its own slice.
 
-This is not style preference. The same bug shipped three times
+The same bug shipped three times
 independently — `engine.blog` sliced `hook[:100]`,
 `video_metadata._truncate` sliced `text[:max_len - 3]`, and `run_show`
 built `f"Ep {n}: {hook}"` with no cap at all — and the consequence was
@@ -20,8 +20,7 @@ YouTube ingests the feed), web `<title>` lead 62, newsletter subject 78.
 `tests/test_titles.py` enforces the property against ~4,500 generated
 hooks in English and Russian.
 
-Full context, including the Search Console work, the verified state of
-each subsystem and the traps found along the way:
+Full context:
 [`docs/session_2026-07-28.md`](docs/session_2026-07-28.md).
 
 ## Funnel links: one module owns every campaign id
@@ -52,9 +51,7 @@ each real surface emits a parseable campaign.
 
 **Dec 1: the email ask is `funnel.nerra_daily_signup_link`; first touch is `pv_first_touch`** (`tests/test_nerra_daily_ask_2026_12_01.py`).
 
-Full context — the funnel report's honesty rules (null vs 0, the
-30-denominator floor, `attribution_coverage_pct`), the RU SpaceX pilot,
-and the Shorts motion A/B: [`docs/funnel.md`](docs/funnel.md).
+Full context: [`docs/funnel.md`](docs/funnel.md).
 
 ## Provenance: one module owns the claim ledger
 
@@ -168,7 +165,7 @@ the SAME url with a verbatim quote (`source_excerpt_for_claim`;
 ### Freshness, repetition and reproducibility (Sep 30 2026)
 
 [history](docs/claude_md_history/2026_09_30_freshness_repetition_reproducibility.md); register `freshness-dating-2026-09-30`, `frame-memory-2026-09-30`, `whisper-av-pin-2026-09-30`; guards `tests/test_{freshness_pass_2026_09_30,repetition_pass_2026_09_30}.py`.
-**An article's date has ONE owner: `engine/article_dates.py`** — **never write `now` into `published_date`**; the search helper never answers from memory (`SearchUnavailable`). **Repetition is frames and second tellings, never exact duplicates** (`engine/frame_memory.py`, never a prompt-only de-seed). **A guard that reads today's committed data must tolerate today.** `av<19`.
+**An article's date has ONE owner: `engine/article_dates.py`** — **never write `now` into `published_date`**; the search helper never answers from memory (`SearchUnavailable`). **Repetition is frames and second tellings, never exact duplicates** (`engine/frame_memory.py`, never a prompt-only de-seed). Dec 1: run-supplied wording and `frame_memory_exempt` are never frames; `scripts/audit_prompt_seeds.py` finds seeds. **A guard that reads today's committed data must tolerate today.** `av<19`.
 
 ### First post-merge slate, the cohort on every surface, trust surfaces (Oct 1 2026)
 
@@ -253,10 +250,7 @@ assets/music/      # Intro/outro themes;  assets/pronunciation.py  shared TTS fi
 
 
 > **Per-show review history lives in**
-> [`docs/show_review_history.md`](docs/show_review_history.md) — every
-> dated quality-pass narrative (root causes, what was fixed, what was
-> deferred), moved out of this file on 2026-07-29 so a session does not
-> pay to load ~60 KB of history it rarely needs. The entries below keep
+> [`docs/show_review_history.md`](docs/show_review_history.md). The entries below keep
 > each show's structural facts. Canonical write-ups:
 > [`docs/reviews/`](docs/reviews/); scored predictions +
 > `do_not_retry`: [`docs/reviews/ledger/`](docs/reviews/ledger/).

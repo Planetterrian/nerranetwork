@@ -248,7 +248,7 @@ class TestTheIncrementalRender:
 
     @pytest.mark.parametrize("workflow, show_expr", [
         ("run-show.yml", r"\$\{\{ matrix\.show \}\}"),
-        ("render-video.yml", r'"\$\{\{ inputs\.show \}\}"'),
+        ("render-video.yml", r'"\$\{IN_SHOW\}"'),
         ("multilingual.yml", r'"\$\{\{ matrix\.show \}\}"'),
     ])
     def test_the_per_episode_regens_render_the_latest_three(self, workflow, show_expr):

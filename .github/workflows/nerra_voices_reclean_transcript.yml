@@ -28,8 +28,9 @@ jobs:
           python-version: '3.14'
           requirements-file: 'pipelines/requirements.txt'
           skip-checkout: 'true'
-      - run: python pipelines/voices/reclean_transcript.py "${{ inputs.package_id }}"
+      - run: python pipelines/voices/reclean_transcript.py "${IN_PACKAGE_ID}"
         env:
+          IN_PACKAGE_ID: ${{ inputs.package_id }}
           GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
           SUPABASE_URL: ${{ secrets.VOICES_SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.VOICES_SUPABASE_SERVICE_KEY }}
