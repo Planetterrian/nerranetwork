@@ -446,6 +446,51 @@ def newsletter_link(
     )
 
 
+#: The Nerra Daily signup: the page every "get the email" line points at,
+#: opened on its hero form (the id ``templates/_macros.html.j2``'s
+#: ``hero_email_signup`` renders). One path for every surface, so a renamed
+#: page or anchor is a one-line change here.
+NERRA_DAILY_SIGNUP_PATH = "nerra-daily.html"
+NERRA_DAILY_SIGNUP_ANCHOR = "show-nerra_daily-hero-newsletter"
+#: The campaign variant of every signup link. The RSS notes have used
+#: ``email`` since Nov 10 2026, so the GA4 rows already collected keep
+#: their meaning.
+SIGNUP_VARIANT = "email"
+
+
+def nerra_daily_signup_link(
+    show_slug: str,
+    episode: int,
+    *,
+    channel: str = "en",
+    kind: str = "episode",
+    source: str = "",
+    medium: str = "",
+    placement: str = PLACEMENT_DESCRIPTION,
+    base_url: str = NETWORK_BASE_URL,
+) -> str:
+    """The tagged link to the Nerra Daily signup for one episode's asset
+    (Dec 1 2026).
+
+    The network had ~16,400 downloads and ~89,000 YouTube views a month and
+    five email subscribers. The RSS notes asked for the email at the very
+    bottom; no YouTube description, Short or pinned comment asked at all.
+    Every surface that asks now builds its link here, credited to the
+    episode that carried it (``variant="email"``), so a signup can be traced
+    back to the show, the episode and the surface.
+
+    >>> nerra_daily_signup_link("tesla", 700, kind="long", placement="description")
+    'https://nerranetwork.com/nerra-daily.html?utm_source=youtube&utm_medium=long&utm_campaign=nn-tesla-en-long-ep700-email&utm_content=description#show-nerra_daily-hero-newsletter'
+    """
+    dest = (f"{(base_url or NETWORK_BASE_URL).rstrip('/')}/"
+            f"{NERRA_DAILY_SIGNUP_PATH}#{NERRA_DAILY_SIGNUP_ANCHOR}")
+    return episode_link(
+        dest, show_slug or "network", episode, channel=channel, kind=kind,
+        placement=placement, variant=SIGNUP_VARIANT, source=source,
+        medium=medium,
+    )
+
+
 def network_link(
     path: str,
     show_slug: str,
@@ -655,3 +700,117 @@ def source_from_tag(tag: str) -> str:
     if not tag.startswith(SOURCE_TAG_PREFIX):
         return ""
     return tag[len(SOURCE_TAG_PREFIX):].replace("-", "_")
+
+
+# ---------------------------------------------------------------------------
+# Links OUT to the studio's sister brands (Dec 2026)
+# ---------------------------------------------------------------------------
+#
+# Every link above points at nerranetwork.com and is read back by
+# ``scripts/build_funnel.py`` through ``parse_campaign_id``. A link to a
+# sister brand (Super Pools, Lil Words ...) lands on ANOTHER site and is
+# scored by Portfolio Mission Control, so it follows the studio's shared
+# attribution convention v1 (planetterrian.com
+# ``docs/attribution-convention.md``, machine copy ``api/attribution.json``),
+# never the ``nn-`` shape:
+#
+#     utm_source=nerra
+#     utm_medium=show_notes | video | referral   (closed list below)
+#     utm_campaign=<dest prefix>_x_nerra[_<push>]   e.g. sp_x_nerra
+#     utm_content=<show slug>                       e.g. prediction_markets
+#
+# Destination prefix first, so Mission Control scores the visit under the
+# destination brand with no extra configuration; the show slug in
+# ``utm_content`` tells the brand which show sent it. ``parse_cross_campaign``
+# is the exact inverse of the campaign; ``tests/test_sister_brands_2026_12_01.py``
+# round-trips it. Change the convention there first, then here.
+
+#: Convention v1 brand keys: id -> (campaign prefix, utm_source when it sends).
+CROSS_BRANDS: Dict[str, tuple] = {
+    "nerra": ("nerra", "nerra"),
+    "lil_words": ("lw", "lilwords"),
+    "avvizo": ("avz", "avvizo"),
+    "bill_saved": ("bs", "billsaved"),
+    "relationship_copilot": ("rc", "relcopilot"),
+    "superpools": ("sp", "superpools"),
+    "novelky": ("nov", "novelky"),
+    "vleagues": ("vl", "vleagues"),
+    "planetterrian": ("pv", "planetterrian"),
+}
+CROSS_SENDER = "nerra"
+
+#: Convention v1 media (closed). Nerra uses the first three.
+CROSS_MEDIUM_SHOW_NOTES = "show_notes"
+CROSS_MEDIUM_VIDEO = "video"
+CROSS_MEDIUM_REFERRAL = "referral"
+CROSS_MEDIA = frozenset({
+    "house_ad", CROSS_MEDIUM_SHOW_NOTES, CROSS_MEDIUM_VIDEO, "newsletter",
+    "email", CROSS_MEDIUM_REFERRAL, "social",
+})
+
+_CROSS_RE = re.compile(r"^([a-z0-9]+)_x_([a-z0-9]+)(?:_([a-z0-9_]+))?$")
+
+
+def _cross_slug(token: str) -> str:
+    """``[a-z0-9_]`` only: no dash, ever, in a cross-brand value."""
+    return _norm(token)
+
+
+def cross_campaign(dest_brand: str, push: str = "") -> str:
+    """``("superpools", "nfl_playoffs")`` -> ``"sp_x_nerra_nfl_playoffs"``.
+    ``""`` for a brand outside the convention."""
+    entry = CROSS_BRANDS.get(dest_brand)
+    if not entry or dest_brand == CROSS_SENDER:
+        return ""
+    sender = CROSS_BRANDS[CROSS_SENDER][0]
+    campaign = f"{entry[0]}_x_{sender}"
+    slug = _cross_slug(push)
+    return f"{campaign}_{slug}" if slug else campaign
+
+
+def parse_cross_campaign(campaign: str) -> Optional[Dict[str, str]]:
+    """Inverse of :func:`cross_campaign` for any convention v1 campaign:
+    ``{"dest": prefix, "sender": prefix, "push": str}``, or ``None``."""
+    m = _CROSS_RE.match((campaign or "").strip())
+    if not m:
+        return None
+    return {"dest": m.group(1), "sender": m.group(2), "push": m.group(3) or ""}
+
+
+def cross_brand_link(
+    url: str,
+    dest_brand: str,
+    *,
+    medium: str,
+    placement: str,
+    push: str = "",
+) -> str:
+    """The tagged URL for a Nerra link to a sister brand (convention v1).
+
+    *url* is the brand's landing page (an existing query is kept);
+    *placement* is where on Nerra the link sat (the show slug). Idempotent
+    like :func:`funnel_link`. An unknown brand or medium returns ``""`` so
+    the caller ships no line rather than an unscoreable one.
+    """
+    dest = (url or "").strip()
+    campaign = cross_campaign(dest_brand, push)
+    med = _cross_slug(medium)
+    if not dest or not campaign:
+        return ""
+    if med not in CROSS_MEDIA:
+        logger.warning("funnel: cross-brand medium %r is not one of %s — no link",
+                       medium, sorted(CROSS_MEDIA))
+        return ""
+    if "utm_source=" in dest:
+        return dest
+    parts = [
+        f"utm_source={CROSS_BRANDS[CROSS_SENDER][1]}",
+        f"utm_medium={med}",
+        f"utm_campaign={campaign}",
+    ]
+    content = _cross_slug(placement)
+    if content:
+        parts.append(f"utm_content={content}")
+    scheme, netloc, path, params, query, fragment = urlparse(dest)
+    query = "&".join([q for q in (query, "&".join(parts)) if q])
+    return urlunparse((scheme, netloc, path, params, query, fragment))

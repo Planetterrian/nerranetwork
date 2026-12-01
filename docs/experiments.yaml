@@ -3775,6 +3775,7 @@ experiments:
     readout: 2026-10-24
     status: reading
     metric: long_form_median_avp_en_14d
+    target_rule: ">= 12"  # Dec 1 2026: restates this entry's own target
     baseline: 10.3
     target: >
       EN long-form average view duration at a matched age of ~7 days fell
@@ -6269,6 +6270,7 @@ experiments:
     readout: 2026-11-29
     status: reading
     metric: email_click_sessions_28d
+    target_rule: "> 30"  # Dec 1 2026: restates this entry's own target
     baseline: >
       Oct 31 2026: 14 Buttondown subscribers (2 paid), email 3 sessions to the
       site in 28 days, about 19 per-show daily sends attempted a morning (ten
@@ -6778,6 +6780,7 @@ experiments:
     readout: 2026-11-30
     status: reading
     metric: youtube_rss_copies_14d_en
+    target_rule: "<= 0"  # Dec 1 2026: restates this entry's own target
     baseline: >
       Of the 80 newest EN videos on the Videos tab, 40 were "Ep N: <hook>"
       uploads at the rendered long's duration with the square cover as the
@@ -7472,6 +7475,7 @@ experiments:
     readout: 2026-11-29
     status: reading
     metric: long_hold5_age7_median_en
+    target_rule: ">= 0.50"  # Dec 1 2026: restates this entry's own target
     baseline: >
       74 EN long-forms with a retention curve on the Nov 7 snapshot: median
       share still watching 91% at 6 s, 82% at 10 s, 57% at 20 s, 42% at 30 s;
@@ -7698,6 +7702,7 @@ experiments:
     readout: 2026-11-27
     status: reading
     metric: editorial_score_14d_omni_view
+    target_rule: ">= 7.0"  # Dec 1 2026: restates this entry's own target
     baseline: >
       Daily audit Oct 30-Nov 12: mean 5.7/10, the lowest daily show,
       Repetitive on 12 of 14 episodes and Incoherent on the last two; Top
@@ -8491,6 +8496,71 @@ experiments:
       shows/_defaults.yaml youtube.thumbnail_design: ab. The v2 arm costs one
       grok-imagine-image-quality picture ($0.05). Guards
       tests/test_video_build_2026_11_29.py.
+  - id: long-form-motion-open-2026-12-01
+    title: "The EN long-form opens on its own first scene in motion (image to video), held for the map-cut readout"
+    area: youtube
+    shipped: 2026-12-01
+    readout: 2026-12-29
+    status: decide
+    baseline: >
+      Median of 141 EN long-form retention curves Sep 16 - Nov 21: 0.85 of
+      viewers at 10 s, 0.47 at 30 s (docs/reviews/youtube_growth_review_2026_11_24.md).
+      Every long-form opens on a Ken Burns still. The hook Short's opening
+      clip read HIT at 2.1x day-3 views (hook-short-motion-ab-2026-10-18).
+    target: >
+      Long-forms whose first 6 s animate their first scene hold at least 3
+      points more of their audience at 10 s than those that open on the
+      still, with retention at 30 s and average view duration at age 7 no
+      lower.
+    criteria: >
+      HIT when api/youtube_growth.json long_form_motion_ab.verdict is
+      motion_ahead (20 or more curves an arm) and the motion arm's
+      retention_30s and median_avd_s are not below the control's, in both
+      by_map_arm cells; then set youtube.long_form_motion_open to "on". MISS
+      when still_ahead: "off". No difference: "off" (the clip costs about
+      $0.19 an episode). INCONCLUSIVE under 20 curves an arm.
+    readout_plan: >
+      api/youtube_growth.json long_form_motion_ab (scripts/build_youtube_growth.py,
+      arms from the index's motion field). Ships OFF: Patrick turns on "ab"
+      in shows/_defaults.yaml only after the map-cut verdict
+      (long-form-skip-map-2026-11-24, readout Dec 15), per the Nov 24
+      decision. A clip that fails is long_motion_stills, read by neither arm.
+    notes: >
+      engine/long_form_motion.py; engine/video.py opening_clip (an overlay on
+      the background for the clip's seconds, so the single-pass render, the
+      schedule and every card are unchanged). Rehearsal
+      scripts/rehearse_long_form_motion.py. Guards
+      tests/test_long_form_motion_2026_12_01.py.
+  - id: x-post-read-2026-12-01
+    title: "A nightly read of each X post's own numbers (impressions, video views, link clicks), dormant until the paid read is turned on"
+    area: growth
+    shipped: 2026-12-01
+    readout: 2026-12-29
+    status: decide
+    baseline: >
+      Nothing the network posts to X is measured. About 22 posts and replies
+      a day on @nerranetwork and @teslashortstime (x_post_queue and
+      x_post_replies, Nov 18 - Dec 1). The clip without YouTube asks
+      (x-clip-without-youtube-asks-2026-11-08) could never be read.
+    target: >
+      Once on, api/x_posts.json carries a read at 7 days for at least 90% of
+      the posts that went out 7-9 days earlier, with no X lock in the weeks
+      it runs.
+    criteria: >
+      HIT when api/x_posts.json last_run.errors is null on 12 of 14 nights
+      and summary.groups account:NERRANETWORK_X_ prints median_impressions
+      (5 or more posts at age 7); MISS when the read errors most nights or an
+      account is locked in a week the read ran (turn it off). INCONCLUSIVE
+      while X_METRICS_READ is not 1.
+    readout_plan: >
+      api/x_posts.json (scripts/fetch_x_metrics.py, nightly-maintenance step
+      gated on the repo variable X_METRICS_READ). Each post is read at 1, 7
+      and 28 days only, ids batched 100 to a request, at most 150 post reads
+      a night (about 70 a night at the current rate). Turning it on is
+      Patrick's call because the X API read is paid.
+    notes: >
+      scripts/fetch_x_metrics.py; guards tests/test_x_metrics_read_2026_12_01.py.
+      Proposal 5 of docs/reviews/video_review_2026_11_29.md.
   - id: dub-hook-motion-2026-11-29
     title: "The RU and FR hook Shorts open on the EN hook Short's motion clip, at no model cost"
     area: youtube
@@ -8644,6 +8714,38 @@ experiments:
       engine/digest_lint.py hook_price_move / hook_price_move_measure;
       run_show drops a title candidate stating a contradicted move. Guards
       tests/test_open_names_its_story_2026_11_29.py.
+  - id: membership-funnel-2026-12-01
+    title: "Email reader to paying member: credit each membership to its link, a clearer offer, a four-email welcome series"
+    area: funnel
+    shipped: 2026-12-01
+    readout: 2027-01-15
+    status: decide
+    baseline: >
+      2 paying Personal members ($13.98 MRR), 5 email subscribers, join.html
+      2 GA4 sessions in 28 days, begin_checkout 0, play_personal_sample 0,
+      and no record of what brought either member.
+    criteria: >
+      Hit = by 2027-01-15 the pay stage of api/funnel.json credits at least
+      80% of memberships started after the Worker deploy to a first-touch
+      source or campaign (not "(none)"), AND at least one membership has a
+      last touch from the Nerra Daily email or a welcome_d* variant.
+      Miss = memberships keep arriving as "(none)": read the checkout-ref
+      logs before changing anything else. Membership COUNT is not judged
+      here; at this traffic it measures the audience, not the offer.
+    readout_plan: >
+      python scripts/build_member_metrics.py && python scripts/build_funnel.py,
+      then read funnel.json stages.pay (by_first_touch_show,
+      by_last_touch_variant, by_checkout_page) beside GA4 begin_checkout.
+    notes: >
+      Worker sanitizeCheckoutTouch + countAcquisition (needs wrangler deploy
+      of workers/gallery); assets/js/checkout-touch.js on join and account;
+      the join page now gives every non-member a checkout ref (free and
+      just-joined sessions were skipped); the email card names $4.99 and the
+      sample; engine/nerra_welcome_sequence.py days 2/4/7/12, sent only by a
+      Buttondown automation the operator sets up (docs/nerra_welcome_series.md).
+      Guards tests/test_membership_funnel_2026_12_01.py,
+      workers/gallery/test/checkout_attribution.test.ts.
+
   - id: natural-length-2026-11-29
     title: "SpaceX, Tesla, FPD and UC run at the length the day supports; Also Today stops at five"
     area: shows
@@ -8772,6 +8874,184 @@ experiments:
       show-review.yml dispatching CI on its branch, scripts/check_model_ids.py
       (api/model_currency.json), actionlint pinned, Node 24, Dependabot on
       voices/scheduler/e2e. Guards tests/test_ci_resilience_2026_11_30.py.
+  - id: nerra-daily-ask-everywhere-2026-12-01
+    title: "Every surface asks for the Nerra Daily email, and a signup remembers where the reader first came from"
+    area: growth
+    shipped: 2026-12-01
+    readout: 2026-12-29
+    status: reading
+    baseline: >
+      Dec 1 2026: about 16,400 podcast downloads and 89,000 YouTube views in
+      30 days against 5 email subscribers. The podcast notes asked for the
+      email at the foot of the description (under the sources, every chapter
+      timestamp and the disclosure); no YouTube long-form description, Short
+      or channel comment asked at all; the Nerra Daily feed never asked; both
+      blog-post forms sat under the whole article. A signup carried only the
+      CURRENT page's utm_source, so any click inside the site turned it into
+      src-nerranetwork, and no signup could be traced to a show or episode.
+    target: >
+      At least 30 new Nerra Daily subscribers in four weeks, with at least
+      half carrying a first_touch campaign from engine.funnel.
+    criteria: >
+      HIT when the subscriber count rises by 30 or more Dec 1-29 and
+      first_touch_by_show in api/funnel.json covers at least half of the new
+      ones; MISS when fewer than 10 subscribe; else INCONCLUSIVE (name which
+      surface the new ones came from, or that first touch is missing).
+    readout_plan: >
+      api/buttondown_history.json subscriber rows Dec 1 and Dec 29;
+      api/funnel.json capture.first_touch_by_show / first_touch_by_kind /
+      first_touch_signup_links; GA4 newsletter_signup by sessionCampaignName
+      (variant "email") beside it.
+    notes: >
+      engine.funnel.nerra_daily_signup_link (variant email) and
+      engine.brand.NERRA_DAILY_SIGNUP_LINE own the link and the words;
+      run_show puts the podcast line under the summary; video_metadata
+      email_signup_line on the EN long-form, Shorts and pinned comment;
+      engine.daily_edition.feed_description; blog_post #post-top-signup.
+      First touch follows the Planetterrian attribution convention v1
+      (pv_first_touch, 90 days; Worker sanitizeFirstTouch -> Buttondown
+      metadata on a new subscriber; fetch_buttondown_stats
+      first_touch_counts). Not backfilled: published notes and videos keep
+      their text. Guards tests/test_nerra_daily_ask_2026_12_01.py.
+  - id: logans-room-2026-12-01
+    title: "The room keeps the server's reply when it has nothing to add, cuts a cancelled reply from her context, and her wait line in the closing round is not a hold"
+    area: voices
+    shipped: 2026-12-01
+    readout: 2026-12-12
+    status: proposed
+    baseline: >
+      Logan Yonavjak's room (Nov 30, run 20be5488, graded 4): server_turns 27,
+      all 27 cancelled and re-asked; restart_rate 0.143 (Tahir, Nov 23: 0.2;
+      every room Oct 20-Nov 20 at 0-0.07); turn_gap_ms_median 3720; closing
+      round 8 of 8 never asked (her own "I'll be here when you're ready" read
+      as a hold, round_rehanded 6); the guest said she "would repeat itself a
+      few times".
+    target: >
+      On the first two real rooms after the scenario deploys (candidate
+      rehearsal PASS plus one operator listen first): restart_rate at or under
+      0.05 in each, closing round complete, no hold entered in the closing
+      round, turn_gap_ms_median not above 4000, and no agent drop traced to
+      a truncate.
+    criteria: >
+      HIT when both rooms have restart_rate at or under 0.05 and a complete
+      closing round; MISS when either room has restart_rate at or above 0.1;
+      else INCONCLUSIVE (say which part).
+    readout_plan: >
+      episode_metrics.notes.audio (restart_rate, restart_turns,
+      turn_gap_ms_median); grok_session_log end-of-room record
+      (server_turns_adopted, cancelled_items_cut, closing_round_complete);
+      scenario_trace 'server turn kept' / 'cut a cancelled reply' / 'hold'
+      lines; episode_grades; the rehearsal report's 'Read beside the verdict'
+      table for each case before deploy.
+    notes: >
+      Room: adoptServerTurn (off per room with grok_session_log
+      adopt_server_turns false), cutCancelledItem
+      (conversation.item.truncate; off with cut_cancelled_items false),
+      rerouteMediaClearOwed, the closing-round hold exception in remember().
+      Instrument: audio_metrics.is_restart / restart_rate. Harness:
+      rehearsal --case leaves_early|passes|short_answers. Review
+      docs/reviews/logan_yonavjak_2026_12_01.md; guards
+      tests/test_logans_room_2026_12_01.py.
+  - id: readout-audience-2026-12-01
+    title: "Every readout carries what the audience did: downloads against the rest of the network, the audit score, retention at age 7"
+    area: quality
+    shipped: 2026-12-01
+    readout: 2026-12-29
+    status: reading
+    baseline: >
+      Dec 1 2026: 133 readouts due, each read against its own metric only.
+      None carried downloads or retention, so a change that raised the Grok
+      audit score while its show lost listeners read as a hit. On the Dec 1
+      dry run two due readouts already meet the flag (SpaceX story chapters
+      Oct 12: audit +1.04, downloads 26 pts under the established network;
+      X on SpaceX Daily Oct 9: audit +0.96, 69 pts under) and two will reach
+      four weeks inside the window (Models & Agents natural length Nov 1:
+      audit +1.23, -34 pts at two weeks; Omni View review Nov 13: audit
+      +1.35, -66 pts at one week).
+    target: >
+      Every due row in api/register_readouts.json carries an `audience`
+      block; each `audience_flags` entry is read in the weekly slate and gets
+      a one-line note in its register entry (kept, reverted, or confounded
+      with the reason) within a week of first appearing.
+    criteria: >
+      HIT when both hold through Dec 29. MISS when a flagged entry is
+      written up as a hit with no note on the audience, or a flag turns out
+      to come from a misattributed show (fix SHOW_ALIASES or add `shows:`,
+      never widen the thresholds). INCONCLUSIVE while api/op3_history.json
+      has not taken a new week (the after side cannot fill).
+    readout_plan: >
+      api/register_readouts.json (audience on each row, audience_flags), the
+      Weekly Review Slate issue's "Audit up, audience down" section, and
+      `python scripts/readout_register.py --dry-run`.
+    notes: >
+      scripts/readout_audience.py (shows_for_entry with a closed alias table
+      and an explicit `shows:` override, download_windows against the
+      established rest of the network, audit_windows, retention_windows at
+      age 7, flag_for), wired into scripts/readout_register.py,
+      scripts/review_slate.py and scripts/review_snapshot.py. Fix 7 of the
+      Nov 24 review-loop review. Guards tests/test_readout_audience_2026_12_01.py.
+  - id: review-guards-2026-12-01
+    title: "The review agent's applied change must leave the guards that name it green"
+    area: quality
+    shipped: 2026-12-01
+    readout: 2026-12-15
+    status: reading
+    baseline: >
+      Of the seven review PRs Nov 24 - Dec 1, four had a failing `test`
+      check on their head (#1732, #1760, #1768 merged that way while main was
+      also red on live-data tests; #1791 open). #1791's applied YAML change removed Finansy Prosto's only length lever
+      and broke two network guards. Replayed on Dec 1 through
+      apply_and_guard, that change is put back (breaks_guards, the same two
+      test ids CI named) and its chapter-pattern neighbour is kept, in 29 s.
+    target: >
+      No review PR opened Dec 2 - 15 has a `test` failure caused by its own
+      applied change; every put-back change appears in its PR body with the
+      failing test ids.
+    criteria: >
+      HIT when the target holds. MISS when a review PR's applied change
+      turns Run Tests red (a guard that names nothing the change touched:
+      widen guard_tests_for's needles, never drop the baseline comparison).
+      INCONCLUSIVE when no review proposed a change a guard covers.
+    readout_plan: >
+      The check runs on each agent/review-* PR head (`gh api
+      repos/.../commits/<sha>/check-runs`), the FAILED lines checked against
+      the PR's diff, and the ledger entries' `breaks_guards` statuses.
+    notes: >
+      scripts/review_changes.py (touched_keys, guard_tests_for, run_guards,
+      guard_applied, apply_and_guard); scripts/run_show_review.py calls
+      apply_and_guard. docs/REVIEW_AGENT.md "Applied changes". Guards
+      tests/test_review_guards_2026_12_01.py.
+  - id: audit-day-2026-12-01
+    title: "The day under audit turns over at the audit's own slot (11:15 Eastern), not at midnight"
+    area: reliability
+    shipped: 2026-12-01
+    readout: 2026-12-15
+    status: reading
+    baseline: >
+      Dec 1 2026: GitHub delivered the Nov 30 16:15 UTC fallback cron at
+      06:46 UTC (01:46 Eastern). The audit read Dec 1, paged "Missed episode"
+      on Tesla, SpaceX, Unintended Consequences and five Omni View desks,
+      and the run went red; Nov 30 got no audit run of its own. The last 30
+      runs were all GitHub's cron (the Worker's 11:15 dispatch has not fired
+      once). Replayed: at that moment audit_day reads Nov 30, whose
+      20 episodes carry 0 missed criticals.
+    target: >
+      No Daily Audit run Dec 2-15 pages "Missed episode" for a show whose
+      slot had not passed when the run started, and every network day in the
+      window has a report dated to it.
+    criteria: >
+      HIT when both hold. MISS when a run before 11:15 Eastern pages a show
+      as missed for the Eastern date, or a day goes unreported because the
+      gate skipped it. INCONCLUSIVE if no run started before 11:15 Eastern.
+    readout_plan: >
+      The Daily Audit runs' start times against the "Missed episode" lines
+      in their logs; api/daily-review.json's `date` in each day's commit.
+    notes: >
+      review_episodes.AUDIT_DAY_STARTS / audit_day (the --date default),
+      scripts/audit_gate.py, scripts/dispatch_audit_retries.py (a previous-day
+      report before 11:15 is "late": never retried, never paged stale),
+      scripts/check_show_contracts.py. The constant is pinned to the
+      scheduler Worker's AUDIT_DISPATCH. Guards tests/test_audit_day_2026_12_01.py.
   - id: frame-memory-complete-2026-12-01
     title: "Frame memory on every news show, and the prompt seeds behind six recurring openers removed"
     area: quality

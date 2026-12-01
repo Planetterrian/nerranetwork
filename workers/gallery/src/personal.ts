@@ -264,6 +264,12 @@ export interface MemberRecord {
   customer_id?: string;  // Stripe customer — needed to open the billing portal
   ends_at?: string;      // ISO date when a cancel-at-period-end takes effect
   trial_ends_at?: string; // ISO date the free trial converts (Sep 17 2026)
+  /** Where the paying member came from (Dec 1 2026, checkout attribution):
+   *  the browser's first touch (Planetterrian attribution convention v1)
+   *  plus the page that started the checkout. Written once, on the first
+   *  activation, never overwritten. Tags, a host, a path and times; never a
+   *  person. Absent for members who paid before it existed. */
+  acquisition?: CheckoutTouch;
   /** Issued-at of the UNVERIFIED session that created this free record
    *  (Oct 28 2026, mayUseRecord). Absent when a verified session or the
    *  webhook made it. */
@@ -290,6 +296,84 @@ function isoDate(unixSeconds: unknown): string | undefined {
 // membership landed on another. Never the email itself in a URL.
 const CREF_TTL_SECONDS = 60 * 60;
 const CREF_RE = /^[a-f0-9]{32}$/;
+
+// Checkout attribution (Dec 1 2026). Two paying members and no record of
+// what brought either of them: the funnel could count signups by source,
+// but "pay" was a bare total, so no surface, show or email could ever be
+// credited with a membership. The page that opens a Payment Link now sends
+// the visitor's first touch (localStorage pv_first_touch, the Planetterrian
+// attribution convention v1) and the page's own tagged link, if any, with
+// its checkout-ref request. They ride a `creft:<ref>` key for the ref's
+// hour and land on the member record at activation as `acquisition`.
+// Everything is re-cleaned here (the same shapes handlers.ts's
+// sanitizeFirstTouch accepts for a signup): slugs, a referrer HOST, a
+// landing PATH, ISO times. Never an email, a name or a full URL.
+export interface CheckoutTouch {
+  first_touch_source?: string;
+  first_touch_medium?: string;
+  first_touch_campaign?: string;
+  first_touch_content?: string;
+  first_touch_referrer?: string;
+  first_touch_landing?: string;
+  first_touch_at?: string;
+  /** The tagged link the checkout page itself was opened with (an email's
+   *  "See Personal", a show-notes line). Null when it was untagged. */
+  last_touch_source?: string;
+  last_touch_medium?: string;
+  last_touch_campaign?: string;
+  last_touch_content?: string;
+  /** The page whose button opened Stripe, e.g. /join.html. */
+  checkout_page?: string;
+  /** When the activation recorded this. */
+  paid_at?: string;
+}
+
+const TOUCH_SLUG_KEYS = [
+  "first_touch_source", "first_touch_medium", "first_touch_campaign",
+  "first_touch_content", "last_touch_source", "last_touch_medium",
+  "last_touch_campaign", "last_touch_content",
+] as const;
+
+function cleanPath(v: string): string {
+  const path = v.split(/[?#]/)[0];
+  return path.startsWith("/") && /^[A-Za-z0-9/_.~%-]{1,200}$/.test(path)
+    ? path.slice(0, 80) : "";
+}
+
+/** Clean a client-sent checkout touch. Unknown keys are dropped and every
+ *  value is rebuilt, never trusted as sent. */
+export function sanitizeCheckoutTouch(raw: unknown): CheckoutTouch {
+  const out: Record<string, string> = {};
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+  const r = raw as Record<string, unknown>;
+  const str = (k: string): string =>
+    typeof r[k] === "string" ? (r[k] as string).trim() : "";
+  for (const k of TOUCH_SLUG_KEYS) {
+    const v = str(k).toLowerCase().replace(/[^a-z0-9_.()-]+/g, "_").slice(0, 80);
+    if (v && v !== "_") out[k] = v;
+  }
+  const ref = str("first_touch_referrer").toLowerCase();
+  if (/^[a-z0-9.-]{1,80}$/.test(ref)) out.first_touch_referrer = ref;
+  const landing = cleanPath(str("first_touch_landing"));
+  if (landing) out.first_touch_landing = landing;
+  const page = cleanPath(str("checkout_page"));
+  if (page) out.checkout_page = page;
+  const at = str("first_touch_at");
+  const t = Date.parse(at);
+  if (at && Number.isFinite(t)) out.first_touch_at = new Date(t).toISOString();
+  return out as CheckoutTouch;
+}
+
+/** True when a touch says anything beyond the page (an anonymous visitor
+ *  with nothing to credit gets no ref: the wallet email is enough). */
+function touchHasSource(t: CheckoutTouch): boolean {
+  return !!(t.first_touch_source || t.first_touch_campaign ||
+    t.first_touch_referrer || t.last_touch_source || t.last_touch_campaign);
+}
+
+// An anonymous visitor may mint a ref only to carry a touch, and only a few
+// an hour from one address: each one is a KV write.
+const ANON_REF_PER_HOUR = 12;
 
 function notConfigured(request: Request): Response {
   return jsonResponse(request, 503, {
@@ -523,13 +607,40 @@ export async function handleCheckoutRef(
   // An unverified session may start a checkout: paying for an address you
   // typed can only give that address a membership, never read its record.
   const sess = await sessionFromCookie(request, env);
-  if (!sess) {
-    return jsonResponse(request, 401, { ok: false, error: "auth required" });
+  // Dec 1 2026: an optional JSON body carries the checkout touch. A missing
+  // or unreadable body is the old request and behaves exactly as before.
+  let touch: CheckoutTouch = {};
+  try {
+    const text = await request.text();
+    if (text) touch = sanitizeCheckoutTouch(JSON.parse(text)?.touch);
+  } catch {
+    touch = {};
   }
-  const email = sess.email;
+  if (!sess) {
+    // A visitor without an account may still be credited: the ref then
+    // carries only the touch, and the webhook falls back to the wallet
+    // email for the membership itself.
+    if (!touchHasSource(touch)) {
+      return jsonResponse(request, 401, { ok: false, error: "auth required" });
+    }
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    const hour = Math.floor(Date.now() / 3_600_000);
+    const rlKey = `rl:checkout-ref:${ip}:${hour}`;
+    const used = parseInt((await env.RATE_LIMIT_KV.get(rlKey)) || "0", 10) || 0;
+    if (used >= ANON_REF_PER_HOUR) {
+      return jsonResponse(request, 429, { ok: false, error: "rate limited" });
+    }
+    await env.RATE_LIMIT_KV.put(rlKey, String(used + 1), { expirationTtl: 3700 });
+  }
   const ref = randomToken();
-  await env.RATE_LIMIT_KV.put(`cref:${ref}`, email,
-    { expirationTtl: CREF_TTL_SECONDS });
+  if (sess) {
+    await env.RATE_LIMIT_KV.put(`cref:${ref}`, sess.email,
+      { expirationTtl: CREF_TTL_SECONDS });
+  }
+  if (Object.keys(touch).length > 0) {
+    await env.RATE_LIMIT_KV.put(`creft:${ref}`, JSON.stringify(touch),
+      { expirationTtl: CREF_TTL_SECONDS });
+  }
   return jsonResponse(request, 200, { ok: true, ref });
 }
 
@@ -1060,10 +1171,20 @@ export async function handleStripeWebhook(
     // Prefer the signed-in account the page attached (client_reference_id
     // → cref:… → email) over whatever email the wallet reported.
     let email = "";
+    let touch: CheckoutTouch | undefined;
     const cref = String(session.client_reference_id || "");
     if (CREF_RE.test(cref)) {
       email = (await env.RATE_LIMIT_KV.get(`cref:${cref}`)) || "";
       if (email) await env.RATE_LIMIT_KV.delete(`cref:${cref}`);
+      const rawTouch = await env.RATE_LIMIT_KV.get(`creft:${cref}`);
+      if (rawTouch) {
+        try {
+          touch = sanitizeCheckoutTouch(JSON.parse(rawTouch));
+        } catch {
+          touch = undefined;
+        }
+        await env.RATE_LIMIT_KV.delete(`creft:${cref}`);
+      }
     }
     if (!email) {
       email = String(
@@ -1103,6 +1224,10 @@ export async function handleStripeWebhook(
       trial_ends_at: trialEndsAt,
       // A paid record is never tied to an unverified session (mayUseRecord).
       created_iat: undefined,
+      // Dec 1 2026: the first activation keeps what brought them; a
+      // restart or a second plan never rewrites it.
+      acquisition: existing.acquisition ??
+        { ...(touch ?? {}), paid_at: new Date().toISOString() },
       updated_at: new Date().toISOString(),
     };
     await saveMember(env, email, rec);
@@ -1110,7 +1235,9 @@ export async function handleStripeWebhook(
     if (rec.sub_id) {
       await env.RATE_LIMIT_KV.put(`sub:${rec.sub_id}`, email);
     }
-    console.log("stripe: activated", tier, "token", token.slice(0, 8));
+    console.log("stripe: activated", tier, "token", token.slice(0, 8),
+      "first_touch", rec.acquisition?.first_touch_campaign
+        ?? rec.acquisition?.first_touch_source ?? "(none)");
     // Nov 1 2026: the Nerra Daily email stops pitching Personal to a member.
     await applyEmailChange(env, email, { paid: true });
     if (existing.status !== "active") {
@@ -1492,6 +1619,39 @@ export function countShowDemand(records: MemberRecord[]): Record<string, number>
   return demand;
 }
 
+/** Paying members by what brought them (Dec 1 2026) — COUNTS of tags and
+ *  page paths, the same no-person rule as the demand above. A member who
+ *  paid before checkout attribution existed is `(before capture)`, never
+ *  direct; one whose checkout carried no source is `(none)`. */
+export function countAcquisition(records: MemberRecord[]): {
+  by_first_touch_source: Record<string, number>;
+  by_first_touch_campaign: Record<string, number>;
+  by_last_touch_campaign: Record<string, number>;
+  by_checkout_page: Record<string, number>;
+} {
+  const out = {
+    by_first_touch_source: {} as Record<string, number>,
+    by_first_touch_campaign: {} as Record<string, number>,
+    by_last_touch_campaign: {} as Record<string, number>,
+    by_checkout_page: {} as Record<string, number>,
+  };
+  const bump = (m: Record<string, number>, k: string) => { m[k] = (m[k] || 0) + 1; };
+  for (const rec of records) {
+    if (rec.status !== "active" || !rec.feed_token) continue;
+    const a = rec.acquisition;
+    if (!a) {
+      for (const m of Object.values(out)) bump(m, "(before capture)");
+      continue;
+    }
+    bump(out.by_first_touch_source,
+      a.first_touch_source || a.first_touch_referrer || "(none)");
+    bump(out.by_first_touch_campaign, a.first_touch_campaign || "(none)");
+    bump(out.by_last_touch_campaign, a.last_touch_campaign || "(none)");
+    bump(out.by_checkout_page, a.checkout_page || "(none)");
+  }
+  return out;
+}
+
 export async function handleShowDemand(
   request: Request,
   env: Env,
@@ -1523,7 +1683,8 @@ export async function handleShowDemand(
   } while (cursor);
   const demand = countShowDemand(records);
   const members = records.filter((r) => r.status === "active" && r.feed_token).length;
-  return jsonResponse(request, 200, { ok: true, members, demand });
+  const acquisition = countAcquisition(records);
+  return jsonResponse(request, 200, { ok: true, members, demand, acquisition });
 }
 
 // ---------------------------------------------------------------------------

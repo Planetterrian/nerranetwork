@@ -26,6 +26,16 @@ from zoneinfo import ZoneInfo
 #: review_episodes.NETWORK_TZ — the day the audit dates its report by.
 NETWORK_TZ = ZoneInfo("America/New_York")
 REPORT_PATH = "api/daily-review.json"
+#: review_episodes.AUDIT_DAY_STARTS: before this Eastern time an untargeted
+#: audit reads the day before (Dec 1 2026; a late fallback cron at 01:46
+#: Eastern audited a day no show had run yet and paged eight "missed").
+AUDIT_DAY_STARTS = datetime.time(11, 15)
+
+
+def audit_day(now: datetime.datetime) -> datetime.date:
+    local = now.astimezone(NETWORK_TZ)
+    day = local.date()
+    return day if local.time() >= AUDIT_DAY_STARTS else day - datetime.timedelta(days=1)
 
 
 def decide(*, input_date: str, input_show: str, force: bool,
@@ -37,10 +47,10 @@ def decide(*, input_date: str, input_show: str, force: bool,
         return True, "the run names a date or a show"
     if report_date is None:
         return True, "the report on main could not be read"
-    today = now.astimezone(NETWORK_TZ).date().isoformat()
+    today = audit_day(now).isoformat()
     if report_date == today:
         return False, (f"{REPORT_PATH} on main is already dated {today} — "
-                       "today's audit has run")
+                       "that day's audit has run")
     return True, f"the report on main is dated {report_date or 'unknown'}, not {today}"
 
 

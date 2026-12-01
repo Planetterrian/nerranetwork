@@ -248,8 +248,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.date:
         date = _dt.date.fromisoformat(args.date)
     else:
-        from review_episodes import network_today
-        date = network_today()
+        from review_episodes import audit_day
+        date = audit_day()
 
     doc = build_report(root, contracts, registry, date, args.show)
     for line in doc["page"]:

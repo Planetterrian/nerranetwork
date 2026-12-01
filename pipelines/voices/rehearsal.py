@@ -85,6 +85,50 @@ HOLD_BEATS = [
 EARLY_WRAP_BEATS = [
     {"at_min": 6.0, "kind": "ask_to_wrap"},
 ]
+#: Dec 1 2026: the hard cases, as the FIXTURE plays them (never a change to
+#: Mira's side, so the two arms stay comparable). Each changes only what the
+#: guest does: a note added to the persona, or a shorter stay. The fixture
+#: scenario is not redeployed for them: a persona note and the fixture's own
+#: length are both carried in the existing customData.
+#:   leaves_early  - Tahir Rauf's room (Nov 23): the guest's leg drops at
+#:                   minute 6 without a word, and never comes back.
+#:   passes        - the guest declines two questions, the way a person does
+#:                   (the episode then cuts each one: auto_edit, Nov 27).
+#:   short_answers - one or two sentences to every question, then silence.
+CASES = ("none", "leaves_early", "passes", "short_answers")
+LEAVES_EARLY_AT_MIN = 6
+CASE_PERSONA_NOTES = {
+    "passes": (
+        "\nTWO QUESTIONS YOU WILL NOT ANSWER. The second question the host asks you,"
+        " and the fifth, you decline, kindly and briefly, the way a busy person does:"
+        " say you would rather pass on that one, or that you would rather not get into"
+        " it, and stop talking. Do not explain why. If the host asks the same question"
+        " again in other words, decline it again. Answer every other question normally.\n"),
+    "short_answers": (
+        "\nHOW LONG YOUR ANSWERS ARE TODAY. You are tired and a little guarded. Answer"
+        " every question in one or two short sentences, at most about twenty words,"
+        " then stop and wait. Never tell a story unless the host asks you twice for one.\n"),
+}
+
+
+def case_persona(persona: str, case: str) -> str:
+    """The fixture's persona with the hard case's note added (unchanged for
+    ``none`` and for a case that is only a shorter stay)."""
+    note = CASE_PERSONA_NOTES.get(case or "none", "")
+    if not note:
+        return persona
+    room = PERSONA_MAX_CHARS - len(note)
+    if len(persona) > room:
+        cut = persona[:room]
+        persona = cut[: cut.rfind("\n")] + "\n"
+    return persona + note
+
+
+def case_fixture_minutes(case: str, minutes: int) -> int:
+    """How long the fixture stays: its own leaving IS the leaves-early case."""
+    return min(minutes, LEAVES_EARLY_AT_MIN) if case == "leaves_early" else minutes
+
+
 #: The §7.5 rule: proposed must beat current on these (lower is better for
 #: the first two, higher for the third) ...
 MUST_BEAT = (("overlap_events", "lower"), ("self_answered_turns", "lower"),
@@ -101,7 +145,8 @@ MUST_NOT_LOSE = ("mira_turn_sec_median", (12.0, 20.0))
 #: one_liner_rate beside them (Nov 4 2026: the same short line before every
 #: question).
 READ_BESIDE = ("bare_question_rate", "label_open_rate", "one_liner_rate",
-               "echo_open_rate", "turn_gap_ms_median", "guest_repeat_requests")
+               "echo_open_rate", "turn_gap_ms_median", "guest_repeat_requests",
+               "restart_rate")
 #: What the fixture's persona may carry into the room (Voximplant's
 #: customData has to fit the whole JSON; a persona over this is cut at a
 #: line end).
@@ -396,7 +441,8 @@ def build_run_row(*, interview: Dict[str, Any], arm: str, fixture: Dict[str, Any
                   prompt: str, minutes: int, turn_silence_ms: Optional[int],
                   reasoning_effort: str, tools: Optional[list],
                   scenario: str = "deployed", with_hold: bool = False,
-                  early_wrap: bool = False, plan: Optional[list] = None) -> Dict[str, Any]:
+                  early_wrap: bool = False, plan: Optional[list] = None,
+                  case: str = "none") -> Dict[str, Any]:
     """The interview_runs row for one rehearsal room. The scenario reads the
     same columns a live run carries; the only marker is session_kind. A
     ``plan`` (fire_interviews.interview_plan) rides grok_session_log as it
@@ -435,7 +481,7 @@ def build_run_row(*, interview: Dict[str, Any], arm: str, fixture: Dict[str, Any
             "turn_silence_ms": detection["silence_duration_ms"],
             "prompt_chars": len(prompt), "started": _iso(_now()),
             "scenario": scenario, "with_hold": bool(with_hold),
-            "early_wrap": bool(early_wrap),
+            "early_wrap": bool(early_wrap), "case": case or "none",
         }},
     }
     if plan and len(plan) > 1:
@@ -701,19 +747,24 @@ def run_one(*, arm: str, fixture: Dict[str, Any], minutes: int, prompt: str,
             turn_silence_ms: Optional[int], reasoning_effort: str,
             tools: Optional[list], cough_clip: str, out_dir: Path,
             index: int, scenario: str = "deployed", with_hold: bool = False,
-            early_wrap: bool = False, plan: Optional[list] = None) -> Path:
+            early_wrap: bool = False, plan: Optional[list] = None,
+            case: str = "none") -> Path:
     """One room: create the run, send in the fixture, wait, measure, write."""
     pair = ensure_rehearsal_interview(fixture, minutes)
     row = build_run_row(interview=pair["interview"], arm=arm, fixture=fixture,
                         prompt=prompt, minutes=minutes, turn_silence_ms=turn_silence_ms,
                         reasoning_effort=reasoning_effort, tools=tools,
                         scenario=scenario, with_hold=with_hold, early_wrap=early_wrap,
-                        plan=plan)
+                        plan=plan, case=case)
     run = create_run(row)
     logger.info("rehearsal run %s (%s, %s) created", run["id"], arm, fixture["id"])
-    persona = fixture_persona(fixture)
-    start_fixture(run["id"], fixture, persona, minutes, cough_clip,
+    persona = case_persona(fixture_persona(fixture), case)
+    start_fixture(run["id"], fixture, persona, case_fixture_minutes(case, minutes), cough_clip,
                   scenario=scenario, with_hold=with_hold, early_wrap=early_wrap)
+    if case != "none":
+        logger.info("hard case %s: the fixture %s", case,
+                    f"leaves at minute {case_fixture_minutes(case, minutes)}"
+                    if case == "leaves_early" else "carries the case's note")
     logger.info("fixture %s is calling into room %s", fixture["id"], run["id"])
     run = wait_for_room(run["id"], minutes)
     if room_refused(run.get("scenario_trace") or []):
@@ -1386,7 +1437,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
                     turn_silence_ms=args.turn_silence_ms, reasoning_effort=args.reasoning_effort,
                     tools=tools, cough_clip=args.cough_clip or "", out_dir=out_dir, index=i,
                     scenario=args.scenario, with_hold=args.with_hold,
-                    early_wrap=args.early_wrap, plan=plan)
+                    early_wrap=args.early_wrap, plan=plan, case=args.case)
         except RoomsRefused as exc:
             print(f"::error::{exc}; no further room was placed")
             return 3
@@ -1498,6 +1549,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                    help="the fixture steps away to take a call at minute four")
     r.add_argument("--early-wrap", action="store_true",
                    help="the fixture asks to finish at minute six, before the closing round")
+    r.add_argument("--case", choices=CASES, default="none",
+                   help="a hard case the fixture plays (Dec 1 2026): leaves_early, passes, short_answers")
     r.set_defaults(func=_cmd_run)
     iv = sub.add_parser("invite", help="email a person a test room, then measure it")
     iv.add_argument("--email", required=True)

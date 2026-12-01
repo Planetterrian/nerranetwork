@@ -971,13 +971,25 @@ def week_list_html(show: EmailShow, rows: List[Dict[str, Any]]) -> str:
             + "".join(items) + "</ul>")
 
 
+#: Nerra Personal's list price, as join.html prints it. Prices are set in
+#: Stripe by the operator; change this line in the same pull request.
+PERSONAL_PRICE = "$4.99"
+
+
 def personal_block(*, edition_ep: int, trial_days: int) -> str:
     """Members see their own edition; everyone else, one honest line."""
     from engine.funnel import newsletter_link
 
     join = newsletter_link(f"{SITE}/join.html#plans", EMAIL_SLUG, edition_ep, variant="personal")
+    sample = newsletter_link(f"{SITE}/join.html#sample", EMAIL_SLUG, edition_ep,
+                             variant="personal_sample")
     account = newsletter_link(f"{SITE}/account.html", EMAIL_SLUG, edition_ep, variant="account")
-    trial = (f" Try it free for {trial_days} days." if trial_days > 0 else "")
+    # Dec 1 2026: the card named no price, so the only way to learn what
+    # Personal costs was to leave the email; the sample (the product's
+    # five-minute demo) was not linked at all. The price is the published
+    # list price (join.html), never a promise the Payment Link can break.
+    trial = (f" Try it free for {trial_days} days, then {PERSONAL_PRICE} a month."
+             if trial_days > 0 else f" From {PERSONAL_PRICE} a month.")
     card = ('<table role="presentation" width="100%" cellpadding="0" cellspacing="0" '
             'border="0" class="card" style="background:#f8fafc;border-radius:10px;'
             'margin:18px 0 14px;"><tr><td class="card" style="padding:16px 18px;'
@@ -992,7 +1004,8 @@ def personal_block(*, edition_ep: int, trial_days: int) -> str:
         '<strong style="color:#0f172a;">Hear this as your own daily episode.</strong> '
         "Nerra Personal turns your shows into one private audio edition in your "
         "podcast app, in your order, introduced by Mira, our AI host, by name."
-        + _esc(trial) + " " + _a(join, "See Personal", bold=True)))
+        + _esc(trial) + " " + _a(join, "See Personal", bold=True)
+        + " or " + _a(sample, "hear a five-minute sample") + "."))
     return ("<div>" + tag_in(PAID_TAG) + member + "{% else %}" + upsell + ENDIF + "</div>")
 
 

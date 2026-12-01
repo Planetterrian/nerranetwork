@@ -814,6 +814,20 @@ def build_podcast_template_vars(
                     pod_vars["closing_block"] = f"{_close} {_promo}".strip()
         except Exception as exc:  # noqa: BLE001 — promo must never break a run
             logger.warning("Network promo append failed (non-fatal): %s", exc)
+        # Sister-brand read (Dec 1 2026, engine.sister_brands). Ships OFF:
+        # "" unless a pairing sets spoken_every > 0, which changes the audio
+        # and so waits for a rehearsal listen (landmine #17).
+        try:
+            from engine.sister_brands import spoken_read
+            _lang = str(getattr(getattr(config, "tts", None), "language_code", "") or "en")
+            _read = spoken_read(_show_slug, int(episode_num or 0),
+                                on=_promo_date, language=_lang)
+            if _read:
+                _close = str(pod_vars.get("closing_block", "")).rstrip()
+                if _read not in _close:
+                    pod_vars["closing_block"] = f"{_close} {_read}".strip()
+        except Exception as exc:  # noqa: BLE001 — a read never breaks a run
+            logger.warning("Sister-brand read append failed (non-fatal): %s", exc)
 
     # Merge pod_vars into the main template_vars for the podcast prompt
     # (the podcast prompt expects many of the same keys + digest, etc.)

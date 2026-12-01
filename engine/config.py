@@ -1300,6 +1300,16 @@ class YouTubeConfig:
     # The episode, its feed audio and the podcast chapters keep the map.
     # Experiment long-form-skip-map-2026-11-24.
     long_form_skip_map: str = "off"
+    # Dec 1 2026 — a motion opening on the EN long-form (engine/long_form_motion.py):
+    # the first seconds animate the long-form's own first scene (image to
+    # video). "off" | "ab" (a hash of show and episode, independent of the
+    # map A/B's parity) | "on". Held until the map-cut readout (Dec 15).
+    long_form_motion_open: str = "off"
+    long_form_motion_seconds: int = 6
+    long_form_motion_model: str = "grok-imagine-video-1.5-lite"
+    long_form_motion_resolution: str = "720p"
+    long_form_motion_max_cost_usd: float = 0.30
+    long_form_motion_budget_seconds: float = 180.0
 
     # End-screen CTA card on Shorts (May 2026). When enabled, the last
     # ``shorts_end_card_duration_seconds`` of the Shorts MP4 overlay a
