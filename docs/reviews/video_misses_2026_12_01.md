@@ -132,8 +132,13 @@ FPD, MAG 7, M&A, MAB, MIT, Omni View, Planetterrian and UC get
 `hook_short_motion: true` on `grok-imagine-video-1.5-lite`. The clip
 animates the Short's own first scene, at $0.13 a clip and about $1.20 a day.
 The 1-in-5 holdout in `_defaults.yaml` keeps a same-show control on each.
-Register `hook-short-motion-all-en-2026-12-01`, readout Dec 15. Rehearsal:
-`rehearsals/hook_motion_2026_12_01/out` (branch only).
+Register `hook-short-motion-all-en-2026-12-01`, readout Dec 15. Rehearsal
+(Dec 1, `scripts/rehearse_video_builds.py --clips-only`): the clip landed
+first time on all six shows tried (M&A Ep251, Omni View Ep247, AI Chips
+Ep71, UC Ep190, FPD Ep178, Planetterrian Ep260), $0.13 each, 4.0 s, and
+each one moves the Short's own first picture (a push-in on the server racks,
+the beetles crawling on the branch, the night city's windows) without
+inventing a new scene.
 
 **b. The release A/B** (shipped off). `youtube.youtube_release_mode`: `slot`
 (today), `upload` (before Oct 17) or `ab`, a hash of show and episode with
