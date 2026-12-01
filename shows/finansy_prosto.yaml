@@ -180,11 +180,21 @@ llm:
   max_tokens: 5000
   podcast_max_tokens: 6000
   min_podcast_words: 1000
-  # Dec 1 2026: restored. The Dec 1 review-agent pass turned this off; it is
-  # the network's one sanctioned podcast-side length lever (CLAUDE.md, the
-  # June 2026 quality pass), and two guards pin it. Turning it off is a
-  # decision that changes those guards on purpose.
-  podcast_expand_below_target: true
+  # Dec 1 2026: the length lever moves to the digest, like every other
+  # chronically short show. The script follows its digest (the prompt says a
+  # short digest makes a short episode), and the digests ran 543-819 prose
+  # words against the digest prompt's own 800-1200 for three months, so the
+  # podcast-side retry had nothing to add: the Dec 1 rehearsal went 584 ->
+  # 585 words and the re-roll 488. The earlier "a ~200-word brief" note was
+  # a byte-locale `wc -w` reading Cyrillic as one word per line.
+  podcast_expand_below_target: false
+  digest_expand_below_target: true
+  min_digest_words: 800
+  # The skip floors, pinned for the show's real shape: a Russian lesson of
+  # 5-7 minutes. Ep86 shipped at 590 spoken words (4:57); the 600 hard floor
+  # skipped the Dec 1 rehearsal at 584. Thin weeks ship short, never silent.
+  min_podcast_word_floor: 450
+  min_podcast_publish_words: 500
 tts:
   provider: grok
   voice_id: 0b875ae2
