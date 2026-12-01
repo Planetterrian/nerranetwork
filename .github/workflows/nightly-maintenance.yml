@@ -175,6 +175,27 @@ jobs:
           # sweeps run too early for. Same tokens as the fetch above.
           python scripts/post_scheduled_short_comments.py || true
 
+      - name: Read X post metrics (dormant until X_METRICS_READ is 1)
+        # Dec 1 2026 (scripts/fetch_x_metrics.py): each X post's own numbers
+        # at 1, 7 and 28 days into api/x_posts.json. The X API read is paid,
+        # so this runs only when the repo variable X_METRICS_READ is '1'
+        # (Patrick's call). About 70 post reads a night; never fatal.
+        if: ${{ vars.X_METRICS_READ == '1' }}
+        continue-on-error: true
+        env:
+          X_METRICS_READ: ${{ vars.X_METRICS_READ }}
+          X_QUEUE_SUPABASE_URL: ${{ secrets.VOICES_SUPABASE_URL }}
+          X_QUEUE_SUPABASE_KEY: ${{ secrets.VOICES_SUPABASE_SERVICE_KEY }}
+          NERRANETWORK_X_CONSUMER_KEY: ${{ secrets.NERRANETWORK_X_CONSUMER_KEY }}
+          NERRANETWORK_X_CONSUMER_SECRET: ${{ secrets.NERRANETWORK_X_CONSUMER_SECRET }}
+          NERRANETWORK_X_ACCESS_TOKEN: ${{ secrets.NERRANETWORK_X_ACCESS_TOKEN }}
+          NERRANETWORK_X_ACCESS_TOKEN_SECRET: ${{ secrets.NERRANETWORK_X_ACCESS_TOKEN_SECRET }}
+          X_CONSUMER_KEY: ${{ secrets.X_CONSUMER_KEY }}
+          X_CONSUMER_SECRET: ${{ secrets.X_CONSUMER_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_TOKEN_SECRET: ${{ secrets.X_ACCESS_TOKEN_SECRET }}
+        run: python scripts/fetch_x_metrics.py
+
       - name: Update adaptive YouTube publishing policy
         # Velocity-gated per-channel publish tiers (long-form on/off +
         # Shorts count) in api/youtube_policy.json, consumed by run_show +
@@ -574,6 +595,7 @@ jobs:
             api/youtube_early_reach.json
             api/youtube_reach.json
             api/youtube_growth.json
+            api/x_posts.json
             api/gallery_retention.json
             api/funnel.json
             api/mit_trade_ledger.json

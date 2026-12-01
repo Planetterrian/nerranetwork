@@ -8807,3 +8807,33 @@ experiments:
       schedule and every card are unchanged). Rehearsal
       scripts/rehearse_long_form_motion.py. Guards
       tests/test_long_form_motion_2026_12_01.py.
+  - id: x-post-read-2026-12-01
+    title: "A nightly read of each X post's own numbers (impressions, video views, link clicks), dormant until the paid read is turned on"
+    area: growth
+    shipped: 2026-12-01
+    readout: 2026-12-29
+    status: decide
+    baseline: >
+      Nothing the network posts to X is measured. About 22 posts and replies
+      a day on @nerranetwork and @teslashortstime (x_post_queue and
+      x_post_replies, Nov 18 - Dec 1). The clip without YouTube asks
+      (x-clip-without-youtube-asks-2026-11-08) could never be read.
+    target: >
+      Once on, api/x_posts.json carries a read at 7 days for at least 90% of
+      the posts that went out 7-9 days earlier, with no X lock in the weeks
+      it runs.
+    criteria: >
+      HIT when api/x_posts.json last_run.errors is null on 12 of 14 nights
+      and summary.groups account:NERRANETWORK_X_ prints median_impressions
+      (5 or more posts at age 7); MISS when the read errors most nights or an
+      account is locked in a week the read ran (turn it off). INCONCLUSIVE
+      while X_METRICS_READ is not 1.
+    readout_plan: >
+      api/x_posts.json (scripts/fetch_x_metrics.py, nightly-maintenance step
+      gated on the repo variable X_METRICS_READ). Each post is read at 1, 7
+      and 28 days only, ids batched 100 to a request, at most 150 post reads
+      a night (about 70 a night at the current rate). Turning it on is
+      Patrick's call because the X API read is paid.
+    notes: >
+      scripts/fetch_x_metrics.py; guards tests/test_x_metrics_read_2026_12_01.py.
+      Proposal 5 of docs/reviews/video_review_2026_11_29.md.
