@@ -204,7 +204,7 @@ class TestDescriptionLine:
         line = SB.description_line("finansy_prosto", 40, surface="podcast",
                                    on=AFTER, language="ru", markdown=True)
         assert line.startswith(f"🧩 {sister_brand_label('ru')}:")
-        assert "lang=ru" in line and "utm_campaign=lw_x_nerra" in line
+        assert "lang=ru&ui=ru" in line and "utm_campaign=lw_x_nerra" in line
 
     def test_unpaired_show_and_surface_get_nothing(self):
         assert SB.description_line("tesla", 700, surface="podcast", on=AFTER) == ""
