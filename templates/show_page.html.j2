@@ -456,8 +456,11 @@
                 {% if _es.era_trades %}
                 <div class="glass-card" style="padding:var(--sp-4);">
                     <div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--nn-text-muted);">The record · alpha vs NASDAQ</div>
-                    <div style="font-size:1.3rem;font-weight:700;margin-top:var(--sp-1);font-variant-numeric:tabular-nums;white-space:nowrap;color:{% if (_es.era_alpha_pct or 0) >= 0 %}#10b981{% else %}#ef4444{% endif %};">
-                        {{ "{:+.2f}".format(_es.era_alpha_pct or 0) }}% per trade
+                    {#- Dec 1 2026: the figure stays on one line, "per trade" goes
+                        under it; the whole phrase nowrap made this card 7 px wider
+                        than a 390 px phone and the page scrolled sideways. #}
+                    <div style="font-size:1.3rem;font-weight:700;margin-top:var(--sp-1);font-variant-numeric:tabular-nums;color:{% if (_es.era_alpha_pct or 0) >= 0 %}#10b981{% else %}#ef4444{% endif %};">
+                        <span style="white-space:nowrap;">{{ "{:+.2f}".format(_es.era_alpha_pct or 0) }}%</span><span style="display:block;font-size:0.85rem;font-weight:600;margin-top:2px;">per trade</span>
                     </div>
                     <div style="font-size:0.85rem;color:var(--nn-text-muted);margin-top:var(--sp-1);">
                         {{ _es.era_trades }} rules-based trades since {{ _es.era_inception }}
