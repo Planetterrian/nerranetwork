@@ -70,9 +70,19 @@ Rehearsal results are recorded on the PR.
 | 46687799578 | adrian, leaves_early | main | room ran: no (by design) | 0.1 | guest left ~6.8 min; room closed in 45 s; no self-answer |
 | 46688823429 | vincent, both arms | #1808 (floor check) | FAIL | 0.2 → 0.0 | self-answers 2 → 1, the proposed one in the closing thanks; guest words 17 vs 16.5 |
 | 46690563504 | adrian, passes | main + #1808 | FAIL | 0.0 | one self-answer at 02:05, two seconds after a kept reply |
+| 46699207466 | vincent, short_answers | main + #1808 | FAIL | 0.0 | three self-answers (08:55, 08:59, 11:02) among ~35 kept replies; one-liner rate 0.8 |
+| 46705563848 | adrian, both arms | #1810 (adoption off) | FAIL | 0.2 → 0.0 | one self-answer at 01:11, right after a cut and re-request; guest words 34.5 → 45.5 |
+| 46708804285 | vincent, both arms | #1810 | FAIL | 0.3 → 0.0 | one self-answer at 13:08, in the goodbye after the closing thanks; one-liner 0.3 → 0.7 |
+| 46726307694 | vincent, both arms | #1810 | FAIL | 0.2 → 0.0 | no self-answer; one talk-over at 10:20; one closing question re-handed; one-liner 0.5 → 0.7 |
 
 The cut removed restarts in every room. A kept reply sat next to the one
 self-answer in two rooms, and the one-liner rate rose with it. So adoption
 ships OFF and the cut stays on: the build for a booked room is the cut, the
 closing-round fix and the instrument, rehearsed again on both fixtures
 before deploy.
+
+After #1810 the build fails the gate on a different single event in each
+room (a self-answer after a cut, one in the goodbye, one talk-over), while
+restarts stay at 0.0 and guest words rise. Vincent's one-liner rate is
+higher with the cut in all three rooms (0.7 against 0.3-0.5): the one
+consistent cost, and the thing to listen for before deploy.
