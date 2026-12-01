@@ -183,3 +183,19 @@ class TestRecorded:
         assert out["arms"]["long_motion_control"]["n"] == 17
         assert out["verdict"] is None  # under 20 curves an arm
         assert set(out["by_map_arm"]) == {"map_cut", "map_kept"}
+
+
+class TestNoDoubleExposure:
+    """Rehearsal Dec 1: the clip faded over its own source still (ghosting)."""
+
+    def test_first_scene_ends_under_the_clip(self):
+        sched = [(Path("a"), 12.0), (Path("b"), 10.0), (Path("c"), 8.0)]
+        got = video._schedule_under_opening_clip(sched, 6.0)
+        assert abs(got[0][1] - 4.8) < 1e-9
+        assert got[1][0] == Path("b") and abs(got[1][1] - 17.2) < 1e-9
+        assert abs(sum(d for _, d in got) - sum(d for _, d in sched)) < 1e-9
+        assert got[2] == sched[2]
+
+    def test_short_first_scene_is_left_alone(self):
+        sched = [(Path("a"), 4.0), (Path("b"), 10.0)]
+        assert video._schedule_under_opening_clip(sched, 6.0) == sched
