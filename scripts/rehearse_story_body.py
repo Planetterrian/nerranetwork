@@ -189,9 +189,10 @@ def rehearse(spec: str, out: Path, work: Path, every: float) -> dict:
     dur = float(get_audio_duration(str(audio)) or 0.0)
     offset = float(getattr(config.audio, "voice_intro_delay", 0.0) or 0.0)
     words = _shift_words(load_transcript_words(transcript), offset)
-    cover = next((c for c in (ROOT / "assets" / "covers" / f"{slug.replace('_', '-')}.jpg",
-                              ROOT / "assets" / "covers" / f"{slug}.jpg") if c.exists()),
-                 ROOT / "missing-cover.jpg")
+    import run_show  # the production cover lookup
+    cover = Path(run_show._show_cover_path(config) or ROOT / "missing-cover.jpg")
+    for sub in ("today", "story", "library"):
+        (ew / sub).mkdir(parents=True, exist_ok=True)
     report = {"show": slug, "episode": episode, "hook": hook, "audio_s": round(dur, 1)}
 
     # ---- today: the episode's own pictures + the library, planned as production
@@ -202,6 +203,8 @@ def rehearse(spec: str, out: Path, work: Path, every: float) -> dict:
         if got:
             fresh.append(Path(got))
             ctx[Path(got)] = str(r.get("prompt") or "")
+    if not fresh:
+        raise RuntimeError("no gallery pictures downloaded for the today arm")
     if not cover.exists():
         cover = fresh[0]
     plan_today = long_form_visual_plan(

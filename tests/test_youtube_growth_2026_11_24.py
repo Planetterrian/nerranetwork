@@ -150,5 +150,6 @@ class TestWiring:
         # Dec 1 2026: the long-form motion and release A/Bs joined the file.
         assert set(data) == {"schema_version", "generated", "channels",
                              "same_episode_hook_short", "long_form_map_ab", "reach_instrument",
-                             "long_form_motion_ab", "release_ab"}
+                             "long_form_motion_ab", "release_ab",
+                             "long_form_story_body_ab"}
         assert data["long_form_map_ab"]["min_n_per_arm"] == g.AB_MIN_N

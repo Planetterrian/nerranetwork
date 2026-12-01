@@ -133,6 +133,8 @@ def merge_snapshot(reach: Dict[str, Any], stats: Dict[str, Any]) -> int:
                 "variant": v.get("variant") or "",
                 # Dec 1 2026: the long-form motion-opening arm.
                 "motion": v.get("motion") or "",
+                # Dec 1 2026: the long-form story-body arm.
+                "story_body": v.get("story_body") or "",
                 # Dec 1 2026: the YouTube release arm (slot | upload).
                 "release": v.get("release") or "",
                 "views_by_age": {},

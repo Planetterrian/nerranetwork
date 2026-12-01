@@ -258,6 +258,60 @@ def motion_ab(reach: Optional[dict], stats: Optional[dict], age: int = LONG_AGE)
             "by_map_arm": by_map, "verdict": verdict}
 
 
+#: Dec 1 2026 — the story-led long-form body (engine/story_body.py). A
+#: shortfall ships today's plan and is labelled story_body_fallback, which
+#: neither arm reads.
+STORY_ARMS = ("story_body", "story_body_control")
+#: The body is past the opening: read the curve at 60 s and 120 s and the
+#: average view percentage. The story arm must hold this much more at 120 s.
+STORY_MIN_POINTS = 0.03
+
+
+def story_body_ab(reach: Optional[dict], stats: Optional[dict],
+                  age: int = LONG_AGE) -> dict:
+    """The story-body A/B: retention at 60 s and 120 s and AVP, per arm.
+
+    The arm is a hash of show and episode with its own salt, so it crosses
+    the map (parity) and motion (hash) arms; ``by_map_arm`` reads it inside
+    each map arm so one experiment is never credited with another's effect.
+    """
+    curves = {}
+    for show in ((stats or {}).get("shows") or {}).values():
+        for v in show.get("videos") or []:
+            if v.get("retention_curve"):
+                curves[v.get("video_id")] = v
+    longs = [(vid, v) for vid, v in ((reach or {}).get("videos") or {}).items()
+             if v.get("kind") == "long" and (v.get("channel") or "en") == "en"
+             and v.get("story_body") in STORY_ARMS
+             and _at_age(v, "views_by_age", age) is not None]
+
+    def cell(rows):
+        have = [curves[vid] for vid, _ in rows if vid in curves]
+        return {
+            "n": len(rows),
+            "median_views": _median(_at_age(v, "views_by_age", age) for _, v in rows),
+            "curves": len(have),
+            "retention_60s": _median(_retention_at(c, 60) for c in have),
+            "retention_120s": _median(_retention_at(c, 120) for c in have),
+            # AVP at the fixed age, never the current snapshot (Oct 24 2026).
+            "median_avp": _median(_at_age(v, "avp_by_age", age) for _, v in rows),
+        }
+
+    arms = {a: cell([r for r in longs if r[1].get("story_body") == a]) for a in STORY_ARMS}
+    by_map = {m: {a: cell([r for r in longs if r[1].get("story_body") == a
+                           and r[1].get("variant") == m]) for a in STORY_ARMS}
+              for m in ARMS}
+    sb, co = arms["story_body"], arms["story_body_control"]
+    verdict = None
+    if (min(sb["curves"], co["curves"]) >= AB_MIN_N
+            and sb["retention_120s"] is not None and co["retention_120s"] is not None):
+        diff = sb["retention_120s"] - co["retention_120s"]
+        verdict = ("story_ahead" if diff >= STORY_MIN_POINTS
+                   else "control_ahead" if diff <= -STORY_MIN_POINTS else "no_difference")
+    return {"age_days": age, "min_n_per_arm": AB_MIN_N, "arms": arms,
+            "by_map_arm": by_map, "verdict": verdict}
+
+
 RELEASE_ARMS = ("slot", "upload")
 #: The upload arm must earn this much more (or less) than the slot, as the
 #: median over shows of each show's arm ratio, before a verdict is printed.
@@ -345,6 +399,7 @@ def build(root: Path = ROOT, today: Optional[_dt.date] = None) -> dict:
         },
         "long_form_map_ab": map_ab(reach, stats),
         "long_form_motion_ab": motion_ab(reach, stats),
+        "long_form_story_body_ab": story_body_ab(reach, stats),
         "release_ab": release_ab(reach),
         "reach_instrument": reach_instrument(_load(api / "youtube_reach.json")),
     }

@@ -150,3 +150,21 @@ class TestRender:
     def test_no_labels_is_unchanged(self):
         from engine.video import _has_overlays
         assert not _has_overlays({"story_labels": []})
+
+
+class TestSponsoredHeadline:
+    """AI Chips Ep064/Ep071 aired a publisher-labelled sponsored article."""
+
+    def test_a_leading_paid_label_is_dropped_a_story_about_it_is_not(self):
+        from engine.utils import NETWORK_EXCLUDE_TITLE_PATTERNS, drop_excluded_titles
+        arts = [
+            {"title": "Sponsored: Data centers turn to sustainability to unlock faster delivery",
+             "url": "https://www.datacenterdynamics.com/en/product-news/x/"},
+            {"title": "Nvidia ends sponsored research deal: report", "url": "https://a.example/1"},
+            {"title": "Sponsored content rules tighten for influencers", "url": "https://a.example/2"},
+        ]
+        kept, n = drop_excluded_titles(arts, list(NETWORK_EXCLUDE_TITLE_PATTERNS))
+        assert n == 1
+        assert [a["title"] for a in kept] == [
+            "Nvidia ends sponsored research deal: report",
+            "Sponsored content rules tighten for influencers"]
