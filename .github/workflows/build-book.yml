@@ -57,6 +57,10 @@ jobs:
     permissions:
       contents: write
       pull-requests: write  # recovery PR if push to main exhausts
+    # Free-text dispatch inputs reach run: blocks through env only, never
+    # pasted in as ${{ }} (security audit 2026-12-01).
+    env:
+      IN_VOLUME: ${{ github.event.inputs.volume }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -75,6 +79,7 @@ jobs:
 
       - name: Build volume(s)
         env:
+          IN_MAX_TTS_COST_USD: ${{ github.event.inputs.max_tts_cost_usd || '10' }}
           GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
           XAI_API_KEY: ${{ secrets.GROK_API_KEY }}
           R2_ENDPOINT_URL: ${{ secrets.R2_ENDPOINT_URL }}
@@ -85,14 +90,14 @@ jobs:
           R2_GALLERY_BUCKET: ${{ vars.R2_GALLERY_BUCKET || 'nerra-gallery' }}
           R2_GALLERY_PUBLIC_BASE_URL: ${{ vars.R2_GALLERY_PUBLIC_BASE_URL }}
         run: |
-          FLAGS="--max-tts-cost-usd ${{ github.event.inputs.max_tts_cost_usd || '10' }}"
+          FLAGS="--max-tts-cost-usd ${IN_MAX_TTS_COST_USD}"
           if [ "${{ github.event.inputs.skip_audio }}" = "true" ]; then
             FLAGS="$FLAGS --skip-audio"
           fi
           if [ "${{ github.event.inputs.skip_images }}" = "true" ]; then
             FLAGS="$FLAGS --skip-images"
           fi
-          VOLUME="${{ github.event.inputs.volume }}"
+          VOLUME="${IN_VOLUME}"
           if [ -n "$VOLUME" ]; then
             python scripts/build_book.py --volume "$VOLUME" $FLAGS
           else
@@ -126,7 +131,7 @@ jobs:
           if [ "${{ github.event.inputs.skip_audio }}" = "true" ]; then
             NOAUDIO="--no-audio"
           fi
-          VOLUME="${{ github.event.inputs.volume }}"
+          VOLUME="${IN_VOLUME}"
           if [ -n "$VOLUME" ]; then
             python scripts/verify_book_catalog.py --volume "$VOLUME" $NOAUDIO
           else
@@ -153,11 +158,12 @@ jobs:
       - name: Notify operator
         if: success()
         env:
+          IN_VOLUME: ${{ github.event.inputs.volume }}
           NOTIFICATION_WEBHOOK_URL: ${{ secrets.NOTIFICATION_WEBHOOK_URL }}
         run: |
           if [ -n "$NOTIFICATION_WEBHOOK_URL" ]; then
             printf '{"text":"Book built: %s — artifacts on R2 under books/%s/. Store checklist: docs/books.md"}' \
-              "${{ github.event.inputs.volume }}" "${{ github.event.inputs.volume }}" \
+              "${IN_VOLUME}" "${IN_VOLUME}" \
               | curl -sf -X POST -H "Content-Type: application/json" -d @- \
                   "$NOTIFICATION_WEBHOOK_URL" || true
           fi

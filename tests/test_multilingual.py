@@ -746,7 +746,7 @@ class TestMultilingualDecoupled:
         assert 'followup_dispatch.py multilingual --show "${{ matrix.show }}"' in run_show
         video = (PROJECT_ROOT / ".github" / "workflows" / "render-video.yml").read_text(
             encoding="utf-8")
-        assert 'followup_dispatch.py multilingual --show "${{ inputs.show }}" --after-video' in video
+        assert 'followup_dispatch.py multilingual --show "${IN_SHOW}" --after-video' in video
 
     def test_push_exhaustion_preserves_commit_via_recovery_pr(self):
         # RU-dub uploads' only dedupe record (youtube_videos.ru.json) lives in

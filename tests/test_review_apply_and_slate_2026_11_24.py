@@ -240,7 +240,7 @@ def _pr(n, paths, branch=None, checks=None, created="2026-11-20"):
             "headRefName": branch or f"agent/review-show{n}-20261120",
             "isDraft": True, "createdAt": created + "T07:00:00Z",
             "files": [{"path": p} for p in paths],
-            "statusCheckRollup": checks or []}
+            "statusCheckRollup": checks or [], "isCrossRepository": False}
 
 
 GREEN = [{"status": "COMPLETED", "conclusion": "SUCCESS"}]
@@ -313,6 +313,25 @@ class TestSlate:
         gh = FakeGh([_pr(2, ["shows/prompts/show2_digest.txt"])])
         doc = slate.build(gh, apply=True, today=TODAY, root=tmp_path, read_at=_reader())
         assert doc["items"][0]["bucket"] == "rehearsal" and gh.merged() == []
+
+    def test_a_fork_pr_is_never_slated_or_merged(self, tmp_path):
+        # Security audit 2026-12-01: the repo is public, so a fork PR can name
+        # its branch agent/review-* and touch only docs/reviews/.
+        fork = _pr(1, ["docs/reviews/a.md"], checks=GREEN)
+        fork["isCrossRepository"] = True
+        unknown = _pr(2, ["docs/reviews/b.md"], checks=GREEN)
+        del unknown["isCrossRepository"]
+        gh = FakeGh([fork, unknown])
+        doc = slate.build(gh, apply=True, today=TODAY, root=tmp_path, read_at=_reader())
+        assert gh.merged() == [] and doc["items"] == []
+
+    def test_a_records_pr_with_a_page_or_script_goes_to_the_operator(self, tmp_path):
+        # docs/ is served on the network's domain; .html/.js never merge unattended.
+        gh = FakeGh([_pr(1, ["docs/reviews/a.md", "docs/reviews/x.html"], checks=GREEN),
+                     _pr(2, ["docs/reviews/y.js"], checks=GREEN)])
+        doc = slate.build(gh, apply=True, today=TODAY, root=tmp_path, read_at=_reader())
+        assert gh.merged() == []
+        assert {i["bucket"] for i in doc["items"]} == {"operator"}
 
     def test_stale_is_flagged_never_closed(self, tmp_path):
         gh = FakeGh([_pr(3, ["engine/blog.py"], created="2026-10-01")])

@@ -263,7 +263,7 @@ class TestTheWorkflows:
     def test_the_video_job_has_every_credential_the_show_run_has(self):
         show = set(_step_env(RUN_WF, "Run show pipeline"))
         video = set(_step_env(VIDEO_WF, "Render and publish the video"))
-        assert show - {"NERRA_AUDIO_FIRST_PUSH", "NERRA_VIDEO_JOB"} == video
+        assert show - {"NERRA_AUDIO_FIRST_PUSH", "NERRA_VIDEO_JOB", "IN_DEEP_DIVE"} == video
 
     def test_its_own_time_limit_sits_above_its_watchdog(self):
         doc = yaml.safe_load(VIDEO_WF)
@@ -286,7 +286,7 @@ class TestTheWorkflows:
         assert doc["jobs"]["homepage"]["concurrency"]["group"] != "finalize-shared-pages"
 
     def test_its_commit_counts_as_the_shows_and_names_the_video(self):
-        assert 'git commit -m "Auto-generated: ${{ inputs.show }} ${{ inputs.date }} (video)"' in VIDEO_WF
+        assert 'git commit -m "Auto-generated: ${IN_SHOW} ${IN_DATE} (video)"' in VIDEO_WF
         assert "scripts/create_recovery_pr.sh" in VIDEO_WF
 
     def test_the_show_run_switches_it_on_and_starts_it(self):

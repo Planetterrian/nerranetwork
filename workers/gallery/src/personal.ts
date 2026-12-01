@@ -41,6 +41,7 @@ import {
   todayStatus,
 } from "./build";
 import { corsHeaders, jsonResponse } from "./cors";
+import { requireJsonBody } from "./handlers";
 import { signJwt, verifyJwt } from "./jwt";
 import { buildWelcomeEmail } from "./magic-email";
 import type { Env, HandlerDeps } from "./types";
@@ -408,8 +409,12 @@ async function sessionFromCookie(
     expectedScope: "gallery-subscriber",
   });
   if (!verify.ok || !verify.claims?.sub) return null;
+  const email = (verify.claims.sub as string).toLowerCase();
+  // Dec 1 2026: an operator revocation ("revoke:<email>", see handlers.ts)
+  // ends the account session too, not only downloads and sign-in.
+  if (env.RATE_LIMIT_KV && await env.RATE_LIMIT_KV.get(`revoke:${email}`)) return null;
   return {
-    email: (verify.claims.sub as string).toLowerCase(),
+    email,
     verified: verify.claims.v === 1,
     iat: verify.claims.iat,
   };
@@ -632,6 +637,13 @@ export async function handleCheckoutRef(
     }
     await env.RATE_LIMIT_KV.put(rlKey, String(used + 1), { expirationTtl: 3700 });
   }
+  // Dec 1 2026: a ref attaches the checkout to this account, and a ref for
+  // a PAID account lets that checkout supersede its subscription. Only a
+  // verified session (the emailed link) may do that.
+  if (sess && !sess.verified) {
+    const stored = await loadMember(env, sess.email);
+    if (stored && stored.status === "active") return verifyRequired(request);
+  }
   const ref = randomToken();
   if (sess) {
     await env.RATE_LIMIT_KV.put(`cref:${ref}`, sess.email,
@@ -753,6 +765,8 @@ export async function handlePreferences(
   const email = sess.email;
   const stored = await loadMember(env, email);
   if (!mayUseRecord(sess, stored)) return verifyRequired(request);
+  const notJson = requireJsonBody(request);
+  if (notJson) return notJson;
   let body: any;
   try {
     body = await request.json();
@@ -885,6 +899,8 @@ export async function handleEmailPrefs(request: Request, env: Env): Promise<Resp
     }
     return jsonResponse(request, 200, { ok: true, email: state });
   }
+  const notJson = requireJsonBody(request);
+  if (notJson) return notJson;
   let body: any;
   try {
     body = await request.json();
@@ -1171,11 +1187,15 @@ export async function handleStripeWebhook(
     // Prefer the signed-in account the page attached (client_reference_id
     // → cref:… → email) over whatever email the wallet reported.
     let email = "";
+    let fromAccount = false;
     let touch: CheckoutTouch | undefined;
     const cref = String(session.client_reference_id || "");
     if (CREF_RE.test(cref)) {
       email = (await env.RATE_LIMIT_KV.get(`cref:${cref}`)) || "";
-      if (email) await env.RATE_LIMIT_KV.delete(`cref:${cref}`);
+      if (email) {
+        fromAccount = true;
+        await env.RATE_LIMIT_KV.delete(`cref:${cref}`);
+      }
       const rawTouch = await env.RATE_LIMIT_KV.get(`creft:${cref}`);
       if (rawTouch) {
         try {
@@ -1199,12 +1219,24 @@ export async function handleStripeWebhook(
       shows: [], first_name: "", city: "", tier: "none", status: "none",
       updated_at: "",
     };
+    const subId = String(session.subscription || "");
+    // Dec 1 2026 (security review): the checkout's own email is whatever
+    // the payer typed. It may start a membership, but it never replaces an
+    // ACTIVE member's subscription: that member's feed would then follow a
+    // stranger's subscription, and its cancellation would end it. A plan
+    // change by fresh checkout still works from the account page, whose
+    // ref needs a verified session (handleCheckoutRef).
+    if (!fromAccount && existing.status === "active" && existing.sub_id
+        && subId && subId !== existing.sub_id) {
+      console.warn("stripe: checkout by email for an active member; kept",
+        existing.sub_id.slice(0, 12), "ignored", subId.slice(0, 12));
+      return jsonResponse(request, 200, { ok: true });
+    }
     const token = existing.feed_token || randomToken();
     // Free trial (Sep 17 2026): the session doesn't say when a trial
     // converts; the subscription does. One read, best-effort — without
     // the key (or on any error) the member is simply "active".
     let trialEndsAt: string | undefined;
-    const subId = String(session.subscription || "");
     if (subId && env.STRIPE_SECRET_KEY) {
       try {
         const sub = await stripeGet(env, `/subscriptions/${subId}`);

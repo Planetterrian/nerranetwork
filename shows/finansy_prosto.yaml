@@ -184,7 +184,11 @@ llm:
   max_tokens: 5000
   podcast_max_tokens: 6000
   min_podcast_words: 1000
-  podcast_expand_below_target: false
+  # Dec 1 2026: restored. The Dec 1 review-agent pass turned this off; it is
+  # the network's one sanctioned podcast-side length lever (CLAUDE.md, the
+  # June 2026 quality pass), and two guards pin it. Turning it off is a
+  # decision that changes those guards on purpose.
+  podcast_expand_below_target: true
 tts:
   provider: grok
   voice_id: 0b875ae2

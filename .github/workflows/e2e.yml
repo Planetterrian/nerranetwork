@@ -35,6 +35,11 @@ concurrency:
   group: e2e-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# Read-only token by default (security audit 2026-12-01): a push or schedule
+# run of this workflow never needs to write.
+permissions:
+  contents: read
+
 jobs:
   playwright:
     runs-on: ubuntu-26.04

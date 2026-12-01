@@ -322,7 +322,7 @@ async function checkRateLimit(
     return { allowed: true };
   }
 
-  const key = `rl:${route}:${ip}`;
+  const key = `rl:${route}:${rateLimitSubject(ip)}`;
   const now = Math.floor(Date.now() / 1000);
   const windowStart = now - (now % RATE_LIMIT_WINDOW_SECONDS);
 
@@ -342,6 +342,56 @@ async function checkRateLimit(
   return { allowed: true };
 }
 
+
+/** Dec 1 2026: the per-IP limit keys an IPv6 client on its /64. One
+ *  subscriber line is handed a whole /64, so keying on the full address
+ *  let a single client rotate through 2^64 fresh buckets. IPv4 is as is. */
+export function rateLimitSubject(ip: string): string {
+  if (!ip.includes(":")) return ip;
+  const bare = ip.replace(/^\[|\]$/g, "").split("%")[0].toLowerCase();
+  const [head, tail = ""] = bare.split("::");
+  const left = head ? head.split(":") : [];
+  const right = bare.includes("::") && tail ? tail.split(":") : [];
+  if (right.some((h) => h.includes(".")) || left.some((h) => h.includes("."))) {
+    // An IPv4-mapped / embedded form: the trailing dotted quad is the client.
+    return bare;
+  }
+  const fill = bare.includes("::") ? Math.max(0, 8 - left.length - right.length) : 0;
+  const groups = [...left, ...Array(fill).fill("0"), ...right];
+  if (groups.length !== 8 || !groups.every((g) => /^[0-9a-f]{1,4}$/.test(g))) return bare;
+  return groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":") + "::/64";
+}
+
+/** Dec 1 2026: per-ADDRESS limits beside the per-IP one, so rotating IPs
+ *  cannot mail one inbox without end or keep guessing its six-digit code
+ *  across reissued codes. A fixed one-hour count under one KV key. With no
+ *  RATE_LIMIT_KV binding these fail open, like checkRateLimit. */
+export const LOGIN_SENDS_PER_EMAIL_HOUR = 5;
+export const LOGIN_CODE_FAILURES_PER_EMAIL_HOUR = 10;
+const EMAIL_LIMIT_TTL_SECONDS = 60 * 60;
+
+async function emailCount(env: Env, key: string): Promise<number> {
+  if (!env.RATE_LIMIT_KV) return 0;
+  const raw = await env.RATE_LIMIT_KV.get(key);
+  const n = raw ? parseInt(raw, 10) : 0;
+  return Number.isFinite(n) ? n : 0;
+}
+
+async function bumpEmailCount(env: Env, key: string, current: number): Promise<void> {
+  if (!env.RATE_LIMIT_KV) return;
+  await env.RATE_LIMIT_KV.put(key, String(current + 1), { expirationTtl: EMAIL_LIMIT_TTL_SECONDS });
+}
+
+/** Dec 1 2026: state-changing JSON routes take only a JSON body. A
+ *  cross-site form can post text/plain or urlencoded without a CORS
+ *  preflight; it cannot post application/json. Every caller on the site
+ *  (gallery.js, footer-subscribe.js, the account and interest pages) sends
+ *  Content-Type: application/json; none uses sendBeacon or a form post. */
+export function requireJsonBody(request: Request): Response | null {
+  const type = (request.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
+  if (type === "application/json") return null;
+  return jsonResponse(request, 415, { ok: false, error: "content-type must be application/json" });
+}
 
 async function isEmailRevoked(env: Env, email: string): Promise<boolean> {
   if (!env.RATE_LIMIT_KV) {
@@ -375,6 +425,8 @@ export async function handleSubscribe(
     );
   }
 
+  const notJson = requireJsonBody(request);
+  if (notJson) return notJson;
   let body: any;
   try {
     body = await request.json();
@@ -619,6 +671,16 @@ export async function handleLogin(
   // Always-200 contract: don't disclose whether the address is in
   // the list. Internal failures still 200 — the operator can spot
   // them in Worker logs / Resend dashboard.
+  // Dec 1 2026: at most LOGIN_SENDS_PER_EMAIL_HOUR requests per address
+  // an hour, counted whether or not it is on the list (so the cap says
+  // nothing about membership); past it the answer is still 200.
+  const sendKey = `rl:login-email:${email}`;
+  const sends = await emailCount(env, sendKey);
+  if (sends >= LOGIN_SENDS_PER_EMAIL_HOUR) {
+    console.warn("login: per-address send limit reached");
+    return jsonResponse(request, 200, { ok: true });
+  }
+  await bumpEmailCount(env, sendKey, sends);
   try {
     const check = await deps.buttondown.isSubscribed(
       env.BUTTONDOWN_API_KEY,
@@ -705,12 +767,22 @@ export async function handleLoginCode(
     return jsonResponse(request, 429, { ok: false, error: "rate limited", retryAfter: rate.retryAfter },
       { "Retry-After": String(rate.retryAfter || 600) });
   }
+  const notJson = requireJsonBody(request);
+  if (notJson) return notJson;
   let body: any;
   try { body = await request.json(); } catch { body = null; }
   const email = normaliseEmail(body?.email);
   const code = String(body?.code ?? "").replace(/\D/g, "");
   if (!email || code.length !== 6) {
     return jsonResponse(request, 400, { ok: false, error: "email and six-digit code required" });
+  }
+  // Dec 1 2026: wrong codes are also counted per address across reissued
+  // codes, so a fresh email does not hand out five more guesses for ever.
+  const failKey = `rl:login-code-fail:${email}`;
+  const failures = await emailCount(env, failKey);
+  if (failures >= LOGIN_CODE_FAILURES_PER_EMAIL_HOUR) {
+    return jsonResponse(request, 429, { ok: false, error: "too many wrong codes; try again in an hour",
+      retryAfter: EMAIL_LIMIT_TTL_SECONDS }, { "Retry-After": String(EMAIL_LIMIT_TTL_SECONDS) });
   }
   const key = LOGIN_CODE_PREFIX + email;
   const raw = await env.RATE_LIMIT_KV.get(key);
@@ -721,6 +793,7 @@ export async function handleLoginCode(
   }
   const hash = await sha256Hex(`${env.JWT_SECRET}:${email}:${code}`);
   if (hash !== rec.hash) {
+    await bumpEmailCount(env, failKey, failures);
     const tries = (rec.tries || 0) + 1;
     if (tries >= LOGIN_CODE_TRIES) {
       await env.RATE_LIMIT_KV.delete(key);

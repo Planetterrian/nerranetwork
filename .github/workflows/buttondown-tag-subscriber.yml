@@ -81,11 +81,9 @@ jobs:
 
           case "$MODE" in
             list-all)
-              ARGS+=(--list-all)
-              if [ "$CSV" = "true" ]; then
-                ARGS+=(--csv)
-                OUTPUT_FILE='subscribers.csv'
-              fi
+              # A roster always goes to the artifact, never the public log.
+              ARGS+=(--list-all --csv)
+              OUTPUT_FILE='subscribers.csv'
               ;;
             list-show)
               if [ -z "$SHOWS" ]; then
@@ -94,11 +92,8 @@ jobs:
               fi
               # list-show takes exactly one slug — pass as --show <slug>.
               SLUG="$(echo "$SHOWS" | cut -d',' -f1 | xargs)"
-              ARGS+=(--list-all --show "$SLUG")
-              if [ "$CSV" = "true" ]; then
-                ARGS+=(--csv)
-                OUTPUT_FILE="subscribers-${SLUG}.csv"
-              fi
+              ARGS+=(--list-all --show "$SLUG" --csv)
+              OUTPUT_FILE="subscribers-${SLUG}.csv"
               ;;
             add-all)
               if [ -z "$EMAIL" ]; then
@@ -144,10 +139,11 @@ jobs:
           esac
 
           if [ -n "$OUTPUT_FILE" ]; then
-            # CSV path: write to file AND echo to log so the run is
-            # self-documenting even if the artifact upload step is
-            # skipped on failure.
-            python scripts/buttondown_tag_subscriber.py "${ARGS[@]}" | tee "$OUTPUT_FILE"
+            # CSV path: write to the file only. The repo is public, so its run
+            # logs are public: a subscriber roster (emails and tags) never goes
+            # into the log (security audit 2026-12-01). Only the row count does.
+            python scripts/buttondown_tag_subscriber.py "${ARGS[@]}" > "$OUTPUT_FILE"
+            echo "Wrote $(wc -l < "$OUTPUT_FILE") lines to the CSV artifact."
             echo "output_file=$OUTPUT_FILE" >> "$GITHUB_OUTPUT"
           else
             python scripts/buttondown_tag_subscriber.py "${ARGS[@]}"
