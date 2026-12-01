@@ -489,7 +489,7 @@ class TestLoadConfigRealFiles:
         cfg = load_config(SHOWS_DIR / "planetterrian.yaml")
         assert cfg.name == "Planetterrian Daily"
         assert cfg.slug == "planetterrian"
-        assert len(cfg.sources) == 26
+        assert len(cfg.sources) == 23  # Dec 1 2026: the three Reddit feeds removed
         assert cfg.sources[0].label == "Nature"
         assert "longevity" in cfg.keywords
         assert cfg.audio.music_file == "assets/music/oilers-pride.mp3"
