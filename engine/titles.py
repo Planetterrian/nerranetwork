@@ -111,6 +111,12 @@ HEADLINE_CHAPTER_TITLE_MAX = 80
 # Ep592 rendered "Several projects pair storage with solar to").
 CHAPTER_CARD_MAX = 48
 
+#: Long-form story label (Dec 1 2026, ``engine.story_body``): the chapter
+#: title that stays on screen, small, for the whole of its story. A fit
+#: gate like the chapter card: a longer title gives its first clause whole
+#: (``fit_first_clause``) or no label, never a cut sentence.
+STORY_LABEL_MAX = 64
+
 #: Offshore North glossary page (Sep 19 2026): a Plain Sailing archive entry
 #: is titled from the segment's FIRST SENTENCE (the digest has no segment
 #: title), clipped word-safe to this many characters for the card heading.

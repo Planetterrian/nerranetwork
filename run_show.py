@@ -8937,6 +8937,9 @@ def _publish_youtube(
 
     def _run_grok_path(
         *, aspect: str, label_suffix: str, count: int = 4,
+        briefs_override: "list | None" = None,
+        contexts_override: "list | None" = None,
+        max_workers: int = 1,
     ) -> "list[Path]":
         from engine.grok_imagine import (
             build_image_prompts,
@@ -8967,7 +8970,8 @@ def _publish_youtube(
                 ),
                 per_scene_contexts=_scene_contexts,
                 narrative_keywords=narrative_keywords if 'narrative_keywords' in locals() else None,
-                scene_briefs=_scene_briefs or None,
+                scene_briefs=(briefs_override if briefs_override is not None
+                              else (_scene_briefs or None)),
             )
             result = fetch_scene_images_grok(
                 work_dir=work_dir,
@@ -8977,6 +8981,7 @@ def _publish_youtube(
                 aspect=aspect,
                 label_suffix=label_suffix,
                 model=getattr(yt, "grok_image_model", "grok-imagine-image"),
+                max_workers=max_workers,
             )
             grok_image_cost += result.cost_usd
             grok_images_generated += result.images_generated
@@ -9007,7 +9012,12 @@ def _publish_youtube(
                         # on the right chapter (chapter titles derive from
                         # the same headlines).
                         _ctx = prompts[_idx]
-                        if _scene_briefs and _idx < len(_scene_briefs):
+                        if contexts_override is not None:
+                            # Story body (Dec 1 2026): the shot belongs to
+                            # one chapter; its context is that title + brief.
+                            if _idx < len(contexts_override):
+                                _ctx = f"{contexts_override[_idx]} {_ctx}"
+                        elif _scene_briefs and _idx < len(_scene_briefs):
                             _story = (_scene_contexts[_idx]
                                       if _idx < len(_scene_contexts) else "")
                             _ctx = f"{_story} {_scene_briefs[_idx]} {_ctx}"
@@ -9185,6 +9195,35 @@ def _publish_youtube(
         max(4, min(_scene_cap, len(_scene_briefs) or _scene_cap))
         if _long_form_produced else 1
     )
+    # ---- Story body (Dec 1 2026, engine/story_body.py) ----
+    # In the story arm the 16:9 set is one picture per ~30 s of each
+    # story's airtime, written as different shots of that story, and the
+    # long-form shows each story only its own. Off / control / any
+    # shortfall keeps everything above exactly as it was.
+    _story_body = None
+    if (_long_form_produced and _policy_publish_long
+            and image_provider == "grok" and video_provider != "grok"
+            and not recap_pool_used):
+        try:
+            from engine import story_body as _sb
+            if _sb.mode(config) != "off":
+                _sb_chapters = None
+                if chapters_path is not None and Path(chapters_path).exists():
+                    _sb_chapters = json.loads(
+                        Path(chapters_path).read_text(encoding="utf-8"))
+                from engine.audio import get_audio_duration as _sb_dur
+                _story_body = _sb.plan(
+                    config, episode_num=episode_num, chapters=_sb_chapters,
+                    audio_duration_s=float(_sb_dur(str(final_mp3)) or 0.0),
+                    headlines=list(_scene_contexts or []),
+                    digest_text=digest_text or "", tracker=tracker,
+                )
+                result.update(_story_body.as_metric())
+                if _story_body.active:
+                    _fresh_long_scene_count = len(_story_body.briefs)
+        except Exception as exc:  # noqa: BLE001 — never block a publish
+            logger.warning("Story body skipped: %s", exc)
+            _story_body = None
     # Oct 2 2026: the 9:16 set follows its consumers — this channel's
     # Shorts (the plan's count, 0 on a dead-Shorts probe day), a dub
     # channel's Shorts, or the multi-platform cuts. None of them = 0
@@ -9211,10 +9250,19 @@ def _publish_youtube(
                     "podcast) — generating %d fresh 16:9 scene(s) instead of 4.",
                     config.slug, _fresh_long_scene_count,
                 )
-            long_scene_paths = _run_grok_path(
-                aspect="16:9", label_suffix="",
-                count=_fresh_long_scene_count,
-            )
+            if _story_body is not None and _story_body.active:
+                long_scene_paths = _run_grok_path(
+                    aspect="16:9", label_suffix="",
+                    count=_fresh_long_scene_count,
+                    briefs_override=list(_story_body.briefs),
+                    contexts_override=list(_story_body.contexts),
+                    max_workers=4,
+                )
+            else:
+                long_scene_paths = _run_grok_path(
+                    aspect="16:9", label_suffix="",
+                    count=_fresh_long_scene_count,
+                )
             if _portrait_consumers:
                 short_scene_paths = _run_grok_path(
                     aspect="9:16", label_suffix="_short",
@@ -9515,6 +9563,43 @@ def _publish_youtube(
             logger.warning("Long-form visual plan failed: %s — legacy "
                            "visuals", exc)
 
+    # ---- Story body schedule (Dec 1 2026, engine/story_body.py) ----
+    # Each story shows only its own shots; the plan replaces the chapter
+    # planner's only when at least two stories got pictures. Anything less
+    # ships the chapter plan and records the fallback.
+    _story_labels = None
+    if _story_body is not None and _story_body.active:
+        try:
+            from engine import story_body as _sb
+            _sb_shots = _sb.shot_owner_map(fresh_long_scenes, _story_body.owners)
+            _sb_fresh = {Path(p) for p in fresh_long_scenes}
+            _sb_filler = [Path(p) for p in (_visual_plan.get("scene_paths") or [])
+                          if Path(p) not in _sb_fresh]
+            _sb_words = None
+            if transcript_path is not None and getattr(
+                    config.youtube, "long_form_sentence_cuts", True):
+                from engine.visual_reuse import _shift_words, load_transcript_words
+                _sb_words = _shift_words(
+                    load_transcript_words(transcript_path),
+                    float(getattr(config.audio, "voice_intro_delay", 0.0) or 0.0))
+            _sb_sched = (_sb.plan_story_schedule(
+                _story_body.windows, _sb_shots, _sb_filler, _ep_duration,
+                transcript_words=_sb_words) if len(_sb_shots) >= 2 else [])
+            if len(_sb_sched) >= 2:
+                _visual_plan["scene_schedule"] = _sb_sched
+                _visual_plan["mode"] = "story_schedule"
+                _story_labels = _sb.story_labels(_story_body.windows) or None
+                result["long_form_story_slots"] = len(_sb_sched)
+                result["long_form_story_labels"] = len(_story_labels or [])
+            else:
+                result["long_form_story_body"] = _sb.VARIANT_FALLBACK
+                result["long_form_story_body_reason"] = (
+                    f"{len(_sb_shots)} stories got pictures")
+        except Exception as exc:  # noqa: BLE001 — never block a publish
+            logger.warning("Story body schedule skipped: %s", exc)
+            result["long_form_story_body"] = "story_body_fallback"
+            result["long_form_story_body_reason"] = f"schedule raised: {exc}"
+
     # ---- Long-form motion opening (Dec 1 2026, engine/long_form_motion.py) ----
     # Proposal 6 of the Nov 29 video review: the first seconds of the EN
     # long-form animate its own first scene. Off unless
@@ -9682,6 +9767,9 @@ def _publish_youtube(
             config, transcript_path=transcript_path,
             episode_s=_ep_duration,
             result=result)
+        if _story_labels:
+            _lf_overlays = dict(_lf_overlays or {})
+            _lf_overlays["story_labels"] = list(_story_labels)
         try:
             _long_render_started = time.monotonic()
             build_long_form_video(
@@ -9905,6 +9993,7 @@ def _publish_youtube(
                         map_cut_s=result.get("long_form_map_cut_s"),
                         thumbnail=str(result.get("thumbnail_design") or ""),
                         motion=str(result.get("long_form_motion") or ""),
+                        story_body=str(result.get("long_form_story_body") or ""),
                         release=_release_arm,
                         index_path=digests_dir / "youtube_videos.json",
                     )

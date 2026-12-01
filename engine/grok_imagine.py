@@ -682,9 +682,14 @@ def fetch_scene_images_grok(
     model: str = DEFAULT_MODEL,
     api_key: Optional[str] = None,
     resolution: str = DEFAULT_RESOLUTION,
+    max_workers: int = 1,
 ) -> GrokSceneResult:
     """Generate one image per prompt and persist to the per-episode
     scenes directory.
+
+    ``max_workers`` (Dec 1 2026, engine/story_body.py): above 1 the requests
+    run that many at a time; the files, order, cost and failures are the
+    same as the sequential loop's. 1 (the default) is the loop unchanged.
 
     ``label_suffix`` differentiates the cache directory between the
     long-form set and the Shorts set so they don't clobber each other:
@@ -741,13 +746,35 @@ def fetch_scene_images_grok(
     images_generated = 0
     cost_usd = 0.0
 
+    prefetched: dict = {}
+    if int(max_workers or 1) > 1 and len(prompts) > 1:
+        from concurrent.futures import ThreadPoolExecutor
+
+        def _one(prompt_text):
+            try:
+                return _request_one_image(
+                    prompt_text, api_key=api_key, model=model, size=size,
+                    aspect_ratio=aspect_ratio, resolution=resolution or None,
+                ), None
+            except Exception as exc:  # noqa: BLE001 — reported in order below
+                return None, exc
+
+        with ThreadPoolExecutor(max_workers=min(int(max_workers), len(prompts))) as pool:
+            for idx, res in enumerate(pool.map(_one, prompts)):
+                prefetched[idx] = res
+
     for idx, prompt in enumerate(prompts):
         out_path = out_dir / f"grok_{idx:02d}.jpeg"
         try:
-            img_bytes = _request_one_image(
-                prompt, api_key=api_key, model=model, size=size,
-                aspect_ratio=aspect_ratio, resolution=resolution or None,
-            )
+            if idx in prefetched:
+                img_bytes, err = prefetched[idx]
+                if err is not None:
+                    raise err
+            else:
+                img_bytes = _request_one_image(
+                    prompt, api_key=api_key, model=model, size=size,
+                    aspect_ratio=aspect_ratio, resolution=resolution or None,
+                )
             out_path.write_bytes(img_bytes)
             w, h = probe_image_size(img_bytes)
             if w:

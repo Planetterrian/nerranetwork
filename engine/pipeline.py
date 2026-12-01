@@ -320,6 +320,13 @@ def record_youtube_outcomes(
             metrics.record("thumbnail_punch_text", str(youtube_urls["thumbnail_punch_text"]))
         # Nov 29 2026: the thumbnail A/B arm and its subject line
         # (engine/thumbnail_v2.py).
+        # Dec 1 2026 — the long-form story-body arm (engine/story_body.py).
+        for key in ("long_form_story_body", "long_form_story_body_reason",
+                    "long_form_story_shots", "long_form_story_stories",
+                    "long_form_story_briefs_model", "long_form_story_slots",
+                    "long_form_story_labels"):
+            if youtube_urls.get(key) is not None:
+                metrics.record(key, youtube_urls[key])
         if youtube_urls.get("thumbnail_design"):
             metrics.record("thumbnail_design", str(youtube_urls["thumbnail_design"]))
         if youtube_urls.get("thumbnail_subject_text"):
