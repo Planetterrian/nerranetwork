@@ -1,16 +1,32 @@
 # URLs for Actions "Probe URLs" (scripts/probe_urls.py). One per line:
 #   <url> [regex to list matches of]
 # Read-only; a change to this file on a pull request runs the probe.
-https://news.gov.bc.ca/themes/environmental-protection-and-sustainability/feed
+# Dec 1 2026: Env Intel source candidates, round two.
+https://api.io.canada.ca/io-server/gc/news/en/v2?dept=departmentoftheenvironment&sort=publishedDate&orderBy=desc&pick=50&format=atom
+https://api.io.canada.ca/io-server/gc/news/en/v2?dept=impactassessmentagency&sort=publishedDate&orderBy=desc&pick=50&format=atom
+https://api.io.canada.ca/io-server/gc/news/en/v2?dept=impactassessmentagencyofcanada&type=newsreleases&sort=publishedDate&orderBy=desc&pick=50&format=atom
+https://api.io.canada.ca/io-server/gc/news/en/v2?dept=canadianenvironmentalassessmentagency&sort=publishedDate&orderBy=desc&pick=50&format=atom
+https://api.io.canada.ca/io-server/gc/news/en/v2?dept=naturalresourcescanada&sort=publishedDate&orderBy=desc&pick=50&format=atom
+https://api.io.canada.ca/io-server/gc/news/en/v2?dept=canadaenergyregulator&sort=publishedDate&orderBy=desc&pick=50&format=atom
+https://api.io.canada.ca/io-server/gc/news/en/v2?dept=fisheriesandoceanscanada&sort=publishedDate&orderBy=desc&pick=50&format=atom
+https://api.io.canada.ca/io-server/gc/news/en/v2?dept=parkscanada&sort=publishedDate&orderBy=desc&pick=50&format=atom
+https://www.canada.ca/en/impact-assessment-agency/news.html href="([^"]*(?:api\.io|rss|atom|feed)[^"]*)"
+https://www.canada.ca/en/environment-climate-change/news.html href="([^"]*(?:api\.io|rss|atom|feed)[^"]*)"
+https://news.gov.bc.ca/feed
+https://news.gov.bc.ca/ministries/environment-and-parks
 https://news.gov.bc.ca/ministries/environment/feed
+https://news.gov.bc.ca/themes/environmental-protection-and-sustainability/feed
 https://news.gov.bc.ca/ministries/energy-mines-and-petroleum-resources/feed
 https://news.gov.bc.ca/ministries/water-land-and-natural-resource-operations/feed
-https://news.gov.bc.ca/news-subscribe/cleanbc/feed
 https://news.gov.bc.ca/news-subscribe/natural-resources/feed
-https://www.imoca.org/en/boats href="(/en/boats/[^"#?]+)"
-https://www.imoca.org/en/skippers href="(/en/skippers/[^"#?]+)"
-https://www.imoca.org/en/boats/charal <t[hd][^>]*>[^<]{1,60}</t[hd]>
-https://www.hpcwire.com/feed/
-https://www.positive.news/feed/
-https://venturebeat.com/feed/
-https://www.reddit.com/r/PersonalFinanceCanada/.rss
+https://www.projects.eao.gov.bc.ca/api/public/search?dataset=Project&pageSize=5
+https://news.google.com/rss/search?q=%22Environmental+Assessment+Office%22+B.C.+when:7d&hl=en-CA&gl=CA&ceid=CA:en
+https://news.google.com/rss/search?q=%22Alberta+Energy+Regulator%22+when:7d&hl=en-CA&gl=CA&ceid=CA:en
+https://news.google.com/rss/search?q=%22Impact+Assessment+Agency%22+OR+%22impact+assessment%22+Canada+project+when:7d&hl=en-CA&gl=CA&ceid=CA:en
+https://news.google.com/rss/search?q=%22Environmental+Registry+of+Ontario%22+OR+%22Ontario+environment+ministry%22+when:7d&hl=en-CA&gl=CA&ceid=CA:en
+https://www.aer.ca/rss.xml
+https://www.alberta.ca/rss/news.xml
+https://news.ontario.ca/newsroom/en/rss/allnews.rss
+https://news.ontario.ca/en/rss/allnews.rss
+https://ero.ontario.ca/feed
+https://www.gazette.gc.ca/rss/p2-eng.xml
