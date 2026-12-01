@@ -2210,6 +2210,19 @@ def _long_form_subtitles_stage(post_label: str,
 _OPENING_CLIP_FADE_S = 0.6
 
 
+def _schedule_under_opening_clip(schedule, clip_seconds: float,
+                                 crossfade: float = _SLIDESHOW_XFADE_S):
+    """Shorten the first scene so it is gone before the opening clip fades."""
+    if not schedule or len(schedule) < 2:
+        return schedule
+    fade = min(_OPENING_CLIP_FADE_S, max(1.0, float(clip_seconds)) / 2)
+    target = max(1.0, float(clip_seconds) - fade - crossfade)
+    (p0, d0), (p1, d1) = schedule[0], schedule[1]
+    if d0 <= target:
+        return schedule
+    return [(p0, target), (p1, d1 + (d0 - target))] + list(schedule[2:])
+
+
 def _opening_clip_stage(clip_index: int, seconds: float, *,
                         width: int = 1920, height: int = 1080,
                         fps: int = 30) -> str:
@@ -3539,6 +3552,16 @@ def build_long_form_video(
     schedule: Optional[List[Tuple[Path, float]]] = None
     if scene_schedule and len(scene_schedule) >= 2:
         schedule = [(Path(p), float(d)) for p, d in scene_schedule]
+        # Dec 1 2026 (engine/long_form_motion.py rehearsal): the opening
+        # clip animates the FIRST scene, so fading it out over that same
+        # still showed the pushed-in frame and the still at once (a double
+        # exposure at 5.6 s on all four rehearsed episodes). The first
+        # still now ends, and its crossfade to the second scene finishes,
+        # under the opaque clip; the clip then dissolves into the second
+        # scene like any other scene change. The time moves to the second
+        # scene, so the total and every later cut are unchanged.
+        if _oc_in:
+            schedule = _schedule_under_opening_clip(schedule, _oc_s)
 
     bg_path: Path = cover_path
     bg_is_video = False
