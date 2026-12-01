@@ -89,9 +89,25 @@ brands:
     copy: {}
   novelky:
     name: Novelky
-    enabled: false   # not measured in Mission Control yet; no live product page to send to
+    # Waitlist wave (Dec 2026): first touch is live on novelky.com, so every
+    # visit is scored. The app is not on the App Store yet, so the copy
+    # promises only the waitlist and the free preview.
+    enabled: true
     url: https://novelky.com/
-    copy: {}
+    copy:
+      en:
+        line: >-
+          Novelky, a new app that writes a book from one sentence. Join the
+          waitlist and read your first opening free.
+        blurb: >-
+          Novelky turns a story idea into a book: describe it in a sentence,
+          and the opening arrives in about a minute, free. It opens on the
+          App Store soon; the waitlist hears first.
+        button: Join the waitlist
+        spoken: >-
+          From the studio behind Nerra: Novelky writes a book from one
+          sentence, and the opening is free. Join the waitlist at novelky dot
+          com.
 
 # A show pairing. ``language`` picks the copy (default: the show's feed
 # language when the brand has copy in it, else English). Optional: ``url``
@@ -152,6 +168,21 @@ pairings:
     language: ru
     from: "2026-12-02"
     surfaces: [podcast, blog]
+    spoken_every: 0
+
+  # Novelky's waitlist wave: the narrative shows' listeners like a story.
+  - show: first_principles
+    brand: novelky
+    push: launch
+    from: "2026-12-03"
+    surfaces: [podcast, youtube, blog]
+    spoken_every: 0
+
+  - show: unintended_consequences
+    brand: novelky
+    push: launch
+    from: "2026-12-03"
+    surfaces: [podcast, youtube, blog]
     spoken_every: 0
 
 # A channel pairing covers every show published on that channel: the Russian
