@@ -41,6 +41,21 @@ from __future__ import annotations
 # ``shows/_defaults.yaml`` is a directory-facing field and stays what it is).
 CONTACT_EMAIL = "hello@nerranetwork.com"
 
+
+# ---------------------------------------------------------------------------
+# The one ask for the email (Dec 1 2026)
+# ---------------------------------------------------------------------------
+#
+# Every written surface that asks a listener or viewer for the free email
+# (the podcast notes, the YouTube descriptions and pinned comment, the Nerra
+# Daily feed) says it in these words, so the promise (free, every morning,
+# 7 AM Eastern) is the same wherever it is read and changes in one place.
+# The link is ``engine.funnel.nerra_daily_signup_link``. Plain text: each
+# surface adds its own emoji and link.
+NERRA_DAILY_SIGNUP_LINE = (
+    "Get the free Nerra Daily email, every morning at 7 AM Eastern"
+)
+
 # The three shows Mira hosts, in the order they should be introduced:
 # the free daily anchor, then the two interview shows.
 # --- Sponsorship (Oct 11 2026) -------------------------------------------
@@ -1229,3 +1244,33 @@ def sponsor_policy() -> dict:
         "rules": [{"title": t, "body": b} for t, b in SPONSOR_POLICY_RULES],
         "email": SPONSOR_EMAIL,
     }
+
+
+# --- Sister brands (Dec 1 2026) -------------------------------------------
+#
+# Nerra and the products it cross-promotes are made by one studio,
+# Planetterrian. A promotion for one of them is the studio's own, not a
+# sponsor's, and it says so every time it appears: the label below opens
+# every description line and blog panel ``engine.sister_brands`` renders.
+# Which brand appears on which show, and its copy, is configuration
+# (``shows/contracts/sister_brands.yaml``); the claim about who made it lives here.
+
+STUDIO_NAME = "Planetterrian"
+
+#: Opens every sister-brand line, per language. A language without an entry
+#: uses English.
+SISTER_BRAND_LABEL = {
+    "en": "From Planetterrian, the studio behind Nerra",
+    "ru": "От Planetterrian, студии, которая делает Nerra",
+}
+
+#: Heading of the blog panel, per language.
+SISTER_BRAND_HEADING = {
+    "en": "Also from the studio behind Nerra",
+    "ru": "Ещё от студии, которая делает Nerra",
+}
+
+
+def sister_brand_label(language: str = "en", *, heading: bool = False) -> str:
+    table = SISTER_BRAND_HEADING if heading else SISTER_BRAND_LABEL
+    return table.get((language or "en").lower()[:2]) or table["en"]

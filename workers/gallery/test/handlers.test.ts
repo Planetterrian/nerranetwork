@@ -416,7 +416,7 @@ describe("POST /api/subscribe subscribe_ok log (N-PR0)", () => {
     expect(lines[0]).not.toMatch(/@/);
     expect(lines[0]).not.toContain("first_name");
     expect(Object.keys(payload).sort()).toEqual(
-      ["already", "event", "list", "source", "ts"],
+      ["already", "event", "first_touch_campaign", "list", "source", "ts"],
     );
   });
 

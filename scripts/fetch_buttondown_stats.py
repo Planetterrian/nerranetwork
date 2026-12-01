@@ -176,6 +176,51 @@ def count_tags_from_subscribers(api_key: str) -> Optional[dict]:
     return counts
 
 
+def count_first_touch(api_key: str) -> Optional[dict]:
+    """``{"source": {...}, "campaign": {...}}`` subscriber counts from each
+    subscriber's first-touch metadata, or None when the walk fails.
+
+    Dec 1 2026 (Planetterrian attribution convention v1): the Worker keeps
+    the first visit's ``first_touch_*`` fields as Buttondown metadata on a
+    new subscriber, so a signup can be traced past the page it happened on
+    to the episode and surface that first brought the reader in (the
+    ``nn-...`` campaign names a show, an episode and a surface). Only the
+    source and campaign strings and integers leave this function; no
+    address is stored or logged. Subscribers without the metadata (everyone
+    before Dec 2026) are counted under ``(none)``, never dropped, so the
+    shares add up to the list.
+    """
+    sources: dict = {}
+    campaigns: dict = {}
+    seen = 0
+    url: Optional[str] = f"{BUTTONDOWN_API_BASE}/subscribers"
+    params: Optional[dict] = {"page_size": "100", "type": "regular"}
+    try:
+        while url and seen < SUBSCRIBER_WALK_MAX:
+            resp = requests.get(url, headers={"Authorization": f"Token {api_key}"},
+                                params=params, timeout=HTTP_TIMEOUT)
+            if resp.status_code != 200:
+                log.warning("buttondown: HTTP %s reading first touch", resp.status_code)
+                return None
+            data = resp.json() or {}
+            for row in data.get("results") or []:
+                seen += 1
+                meta = (row or {}).get("metadata") or {}
+                if not isinstance(meta, dict):
+                    meta = {}
+                src = str(meta.get("first_touch_source") or "").strip()[:80] or "(none)"
+                camp = str(meta.get("first_touch_campaign") or "").strip()[:80] or "(none)"
+                sources[src] = sources.get(src, 0) + 1
+                campaigns[camp] = campaigns.get(camp, 0) + 1
+            url = data.get("next") or None
+            params = None
+    except Exception as exc:  # noqa: BLE001
+        log.warning("buttondown: first-touch walk failed: %s", exc)
+        return None
+    return {"source": dict(sorted(sources.items())),
+            "campaign": dict(sorted(campaigns.items()))}
+
+
 #: A rate is reported only over at least this many recipients (the funnel's
 #: honesty floor); below it the counts are the honest number.
 RATE_FLOOR = 30
@@ -554,6 +599,12 @@ def main(argv: Optional[List[str]] = None) -> int:
                 "are src-* — captures can be traced to a LIST but not to the "
                 "surface that earned them."
             )
+
+    # Omitted (never zeroed) when the walk fails, like tag_counts.
+    if count > 0:
+        first_touch = count_first_touch(api_key)
+        if first_touch is not None:
+            stats["first_touch_counts"] = first_touch
 
     emails = fetch_recent_emails(api_key)
     if emails is not None:
