@@ -8846,3 +8846,34 @@ experiments:
       guard_applied, apply_and_guard); scripts/run_show_review.py calls
       apply_and_guard. docs/REVIEW_AGENT.md "Applied changes". Guards
       tests/test_review_guards_2026_12_01.py.
+  - id: audit-day-2026-12-01
+    title: "The day under audit turns over at the audit's own slot (11:15 Eastern), not at midnight"
+    area: reliability
+    shipped: 2026-12-01
+    readout: 2026-12-15
+    status: reading
+    baseline: >
+      Dec 1 2026: GitHub delivered the Nov 30 16:15 UTC fallback cron at
+      06:46 UTC (01:46 Eastern). The audit read Dec 1, paged "Missed episode"
+      on Tesla, SpaceX, Unintended Consequences and five Omni View desks,
+      and the run went red; Nov 30 was read only by the catch-up pass. All
+      30 runs since Nov 1 were GitHub's cron (the Worker's 11:15 dispatch has
+      never fired). Replayed: at that moment audit_day reads Nov 30, whose
+      20 episodes carry 0 missed criticals.
+    target: >
+      No Daily Audit run Dec 2-15 pages "Missed episode" for a show whose
+      slot had not passed when the run started, and every network day in the
+      window has a report dated to it.
+    criteria: >
+      HIT when both hold. MISS when a run before 11:15 Eastern pages a show
+      as missed for the Eastern date, or a day goes unreported because the
+      gate skipped it. INCONCLUSIVE if no run started before 11:15 Eastern.
+    readout_plan: >
+      The Daily Audit runs' start times against the "Missed episode" lines
+      in their logs; api/daily-review.json's `date` in each day's commit.
+    notes: >
+      review_episodes.AUDIT_DAY_STARTS / audit_day (the --date default),
+      scripts/audit_gate.py, scripts/dispatch_audit_retries.py (a previous-day
+      report before 11:15 is "late": never retried, never paged stale),
+      scripts/check_show_contracts.py. The constant is pinned to the
+      scheduler Worker's AUDIT_DISPATCH. Guards tests/test_audit_day_2026_12_01.py.
