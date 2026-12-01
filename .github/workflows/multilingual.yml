@@ -219,6 +219,19 @@ jobs:
           path: ~/.cache/huggingface
           key: whisper-faster-base-v1
 
+      - name: Import dub records parked on recovery branches
+        # Dec 1 2026: the 07:29 and 07:36 runs uploaded SpaceX Ep179's and
+        # Tesla Ep682's RU and FR dubs, could not push, and parked the only
+        # record of those uploads (youtube_videos.<lang>.json) on recovery
+        # branches. The 08:28 sweep checked out main, saw no record, and
+        # uploaded all ten videos a second time. Before anything uploads,
+        # copy every video row a recovery branch holds for an episode main
+        # has no row for, so the publish steps' "already recorded" check
+        # sees it. Best-effort: a failure here warns and uploads as before.
+        run: |
+          python scripts/import_recovery_dub_records.py "${{ matrix.show }}" \
+            || echo "::warning::Could not read recovery branches for ${{ matrix.show }}; dub uploads proceed without that check"
+
       - name: Translate ${{ matrix.show }}
         env:
           GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
@@ -355,6 +368,11 @@ jobs:
           # Secrets through env, never pasted into the script text.
           RECOVERY_GH_TOKEN: ${{ github.token }}
           RECOVERY_WEBHOOK_URL: ${{ secrets.NOTIFICATION_WEBHOOK_URL }}
+          # A resolved language-feed conflict rebuilds the feed; the rebuild
+          # reads the cached channel_i18n.json and only needs the key when
+          # a show is missing it.
+          GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
+          XAI_API_KEY: ${{ secrets.GROK_API_KEY }}
         run: |
           git config --local user.name "github-actions[bot]"
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
@@ -371,14 +389,16 @@ jobs:
 
           # More attempts than the single-job path: up to 3 shows push
           # concurrently, so ref-update collisions are expected and retried.
-          for attempt in 1 2 3 4 5 6 7 8; do
-            if git pull --rebase origin main && git push origin main; then
-              echo "Push succeeded on attempt $attempt"
-              exit 0
-            fi
-            git rebase --abort 2>/dev/null || true
-            [ $attempt -lt 8 ] && sleep $((attempt * 4))
-          done
+          # Dec 1 2026: the bare `pull --rebase && push` loop retried a
+          # CONTENT conflict eight times — the nightly had rewritten the
+          # language feeds — and parked SpaceX Ep179 and Tesla Ep682 in
+          # recovery PRs #1792/#1794. push_show_artifacts.sh resolves a
+          # conflict in a regenerable file (language feeds, blog posts) by
+          # rebuilding it, and still falls through to the recovery PR on
+          # anything else. Guard: tests/test_multilingual_push_2026_12_01.py.
+          if SHOW="${{ matrix.show }}" PUSH_ATTEMPTS=8 scripts/push_show_artifacts.sh; then
+            exit 0
+          fi
 
           # NOT safe to drop this commit: the RU-dub YouTube uploads already
           # happened and their only dedupe record (youtube_videos.ru.json) is

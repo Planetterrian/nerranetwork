@@ -41,6 +41,14 @@ set -uo pipefail
 
 SHOW="${SHOW:-}"
 ATTEMPTS="${PUSH_ATTEMPTS:-4}"
+LANG_FEED_RESOLVED=0
+# What stopped the push, for scripts/create_recovery_pr.sh to put in the
+# PR body. Dec 1 2026: both recovery PRs said "a GitHub server-side error"
+# when the cause was a content conflict in two language feeds, and the
+# misdiagnosis sent the search to a branch ruleset that did not exist.
+FAILURE_FILE="${PUSH_FAILURE_FILE:-${RUNNER_TEMP:-/tmp}/push_failure.txt}"
+: > "$FAILURE_FILE" 2>/dev/null || FAILURE_FILE=/dev/null
+note_failure() { echo "$1" >> "$FAILURE_FILE" 2>/dev/null || true; }
 
 # Files git cannot three-way merge but this repo can rebuild from
 # committed state. Keep this list tight: anything listed here has its
@@ -72,6 +80,17 @@ is_regenerable() {
     # post after it translates this episode. blog/index.html (the network
     # hub) is not matched: it is restored to HEAD before the commit.
     blog/*/*.html) return 0 ;;
+    # The per-language podcast feeds (spacex_podcast.fr.rss, and Tesla's
+    # root podcast.ru.rss) are rebuilt from digests/<slug>/summaries_*.json
+    # by scripts/build_language_feeds.py, and they have two writers: the
+    # multilingual sweep after it translates an episode, and the nightly
+    # "safety net" rebuild, whose 30-day window drops the oldest item each
+    # morning. On 2026-12-01 the nightly committed all eight language feeds
+    # at 07:44 UTC while the SpaceX and Tesla translations were in flight;
+    # both rebases stopped on spacex_podcast.fr.rss / .ru.rss and podcast.fr.rss
+    # eight times running and the episodes went to recovery PRs #1792 and
+    # #1794. Resolved by regeneration below, never by picking a side.
+    *_podcast.??.rss|podcast.??.rss) LANG_FEED_RESOLVED=1; return 0 ;;
     *) return 1 ;;
   esac
 }
@@ -83,6 +102,18 @@ regenerate_feeds() {
   if [ -f scripts/build_video_feeds.py ]; then
     python scripts/build_video_feeds.py "$SHOW" >/dev/null 2>&1 || true
     git add -- '*.video.rss' 2>/dev/null || true
+  fi
+  # Only when a language feed was actually resolved: the show run's path
+  # never writes these, so it never pays for the rebuild. The rebuild reads
+  # the summaries JSON as merged by this rebase, so the feed carries both
+  # this run's new episode and whatever the other writer changed.
+  if [ "$LANG_FEED_RESOLVED" = "1" ] && [ -f scripts/build_language_feeds.py ]; then
+    python scripts/build_language_feeds.py "$SHOW" >/dev/null 2>&1 \
+      || echo "::warning::Language-feed rebuild after a resolved conflict failed for $SHOW; the side carrying this run's episode was kept"
+    # One pathspec per add: git refuses the WHOLE add when any pathspec
+    # matches nothing, and only Tesla has a root podcast.<lang>.rss.
+    git add -- '*_podcast.??.rss' 2>/dev/null || true
+    git add -- 'podcast.??.rss' 2>/dev/null || true
   fi
 }
 
@@ -107,6 +138,7 @@ resolve_conflicts() {
       echo "  resolved regenerable conflict: $f"
     else
       echo "  UNRESOLVABLE conflict: $f"
+      note_failure "conflict: $f"
       unresolved=1
     fi
   done <<< "$conflicted"
@@ -134,6 +166,7 @@ for attempt in $(seq 1 "$ATTEMPTS"); do
       echo "Push succeeded on attempt $attempt (rebase)"
       exit 0
     fi
+    note_failure "push refused after a clean rebase (attempt $attempt)"
   else
     echo "Rebase hit a conflict on attempt $attempt — inspecting..."
     if resolve_conflicts; then

@@ -580,6 +580,26 @@ def build_snapshot(slug: str, episodes: int = 10) -> str:
         lines.append(f"- (must-haves unavailable: {_mh_exc})")
     lines.append("")
 
+    # --- Readouts for this show (Dec 1 2026, fix 7): what each shipped
+    # change scored on its own metric, beside what the show's audience did
+    # around it. The register's readout file carries both; the agent
+    # scores its predictions against this instead of "not in this snapshot".
+    lines.append("## Readouts for this show (api/register_readouts.json)")
+    try:
+        from scripts.readout_audience import summary_line as _aud_line
+        _ro = json.loads((ROOT / "api" / "register_readouts.json").read_text(encoding="utf-8"))
+        _rows = [r for r in (_ro.get("with_metric") or []) + (_ro.get("needs_human_read") or [])
+                 if slug in ((r.get("audience") or {}).get("shows") or [])]
+        for _r in _rows[:8]:
+            _v = _r.get("verdict") or ("outcome written" if _r.get("outcome") else "needs a read")
+            lines.append(f"- `{_r['id']}` (+{_r.get('days_overdue')}d, {_v}): "
+                         + _aud_line(_r.get("audience")))
+        if not _rows:
+            lines.append("- (no due readout names this show)")
+    except Exception as _ro_exc:  # noqa: BLE001 — the snapshot must always render
+        lines.append(f"- (readouts unavailable: {_ro_exc})")
+    lines.append("")
+
     # --- Script length per episode ---
     tts_files = _latest(out_dir.glob("*_tts.txt"), episodes)
     lines.append(f"## Script length (last {len(tts_files)} `_tts.txt`)")

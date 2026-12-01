@@ -106,6 +106,7 @@ def record_video(
     map_cut_s: Optional[float] = None,
     render_duration_s: Optional[float] = None,
     thumbnail: str = "",
+    motion: str = "",
     index_path: Optional[Path] = None,
 ) -> bool:
     """Append (or update) one published-video record. Best-effort.
@@ -148,6 +149,10 @@ def record_video(
         # Only written when set.
         if thumbnail:
             row["thumbnail"] = thumbnail
+        # Dec 1 2026: the long-form motion-opening arm
+        # (engine/long_form_motion.py). Only written when set.
+        if motion:
+            row["motion"] = motion
         # Oct 18 2026: the exact UTC time a SCHEDULED video goes public
         # (``published`` is the date only). The homepage linked four
         # still-private long-forms for 5-12 hours; a reader skips a row whose

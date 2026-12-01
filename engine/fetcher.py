@@ -947,7 +947,8 @@ def fetch_x_posts(
 
         posts = posts[:max_posts]
         if getattr(account, "on_topic_only", False):
-            kept = filter_x_posts_on_topic(posts, keywords)
+            kept = filter_x_posts_on_topic(
+                posts, list(keywords or []) + list(getattr(account, "topic_keywords", []) or []))
             if len(kept) < len(posts):
                 logger.info(
                     "X @%s: dropped %d of %d post(s) naming none of the show's "

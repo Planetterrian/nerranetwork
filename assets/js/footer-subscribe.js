@@ -42,6 +42,86 @@
     google_ads: 'src-google-ads',
   };
 
+  // ---------------------------------------------------------------------
+  // First touch (Dec 1 2026): Planetterrian attribution convention v1
+  // (planetterrian.com docs/attribution-convention.md, snippets/
+  // first-touch.js; keep this copy identical in behaviour). On a visitor's
+  // FIRST visit, keep where they came from in localStorage under
+  // "pv_first_touch" for 90 days, never overwritten: the utm_* values, the
+  // referrer HOST, the landing PATH and a time. No cookie, no identifier, no
+  // full URL. Sent only with a signup, so a listener who arrives from a
+  // YouTube description, reads two episode pages and signs up on
+  // nerra-daily.html is still credited to that video. Before this the
+  // source came from the CURRENT page's query string only, and any click
+  // inside the site turned the signup into src-nerranetwork.
+  // ---------------------------------------------------------------------
+  var FT_KEY = 'pv_first_touch';
+  var FT_TTL_MS = 90 * 24 * 3600 * 1000;
+  var FT_SLUG = /[^a-z0-9_.-]+/g;
+
+  function ftClean(v, max) {
+    if (!v) return null;
+    var s = String(v).trim().toLowerCase().replace(FT_SLUG, '_').slice(0, max || 100);
+    return s || null;
+  }
+
+  function ftSiteOf(host) {
+    return String(host || '').toLowerCase().split('.').slice(-2).join('.');
+  }
+
+  function firstTouchGet() {
+    try {
+      var raw = window.localStorage.getItem(FT_KEY);
+      if (!raw) return null;
+      var v = JSON.parse(raw);
+      if (!v || !v.first_touch_at) return null;
+      if (Date.now() - Date.parse(v.first_touch_at) > FT_TTL_MS) return null;
+      return v;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function firstTouchCapture() {
+    if (window.pvFirstTouch && typeof window.pvFirstTouch.get === 'function' &&
+        window.pvFirstTouch.get()) return;
+    if (firstTouchGet()) return;
+    var q;
+    try {
+      q = new URLSearchParams(window.location.search);
+    } catch (e) {
+      return;
+    }
+    var refHost = null;
+    try {
+      if (document.referrer) {
+        var h = new URL(document.referrer).hostname.toLowerCase();
+        if (ftSiteOf(h) !== ftSiteOf(window.location.hostname)) refHost = h;
+      }
+    } catch (e) {
+      refHost = null;
+    }
+    var source = ftClean(q.get('utm_source'));
+    var medium = ftClean(q.get('utm_medium'));
+    var record = {
+      first_touch_source: source || refHost || '(direct)',
+      first_touch_medium: medium || (source ? null : refHost ? '(referral)' : '(none)'),
+      first_touch_campaign: ftClean(q.get('utm_campaign')),
+      first_touch_content: ftClean(q.get('utm_content')),
+      first_touch_referrer: refHost,
+      first_touch_landing: (window.location.pathname || '/').slice(0, 200),
+      first_touch_at: new Date().toISOString(),
+    };
+    try {
+      window.localStorage.setItem(FT_KEY, JSON.stringify(record));
+    } catch (e) {
+      /* private mode or storage blocked: nothing kept, nothing breaks */
+    }
+  }
+
+  firstTouchCapture();
+  if (!window.pvFirstTouch) window.pvFirstTouch = { get: firstTouchGet };
+
   function queryParams() {
     try {
       return new URLSearchParams(window.location.search);
@@ -66,6 +146,13 @@
     if (utm.indexOf('src-') === 0) {
       var bare = utm.slice(4).replace(/-/g, '_');
       if (UTM_SOURCE_TAGS[bare]) return UTM_SOURCE_TAGS[bare];
+    }
+    // No utm on this page: the visit's first touch (a click from a video
+    // description that then browsed two pages before signing up).
+    var ft = firstTouchGet();
+    var ftSrc = ft && ft.first_touch_source;
+    if (ftSrc && UTM_SOURCE_TAGS[ftSrc]) {
+      return UTM_SOURCE_TAGS[ftSrc];
     }
     var fallback = (form && form.getAttribute('data-source')) || '';
     return fallback || 'src-nerranetwork';
@@ -252,6 +339,10 @@
         tags: tags,
         source: source,
       };
+      // First touch rides with the signup (convention v1's seven fields);
+      // the Worker keeps them on the subscriber only when it is NEW.
+      var firstTouch = firstTouchGet();
+      if (firstTouch) body.first_touch = firstTouch;
       if (soft) {
         body.company = company;
         if (firstName) body.first_name = firstName;
@@ -287,6 +378,7 @@
           fireGa('newsletter_signup', {
             list: list,
             source: source || 'direct',
+            first_touch_campaign: (firstTouch && firstTouch.first_touch_campaign) || '',
             show_tags: tags.join(','),
             page_path: window.location.pathname || '',
             already_subscribed: !!(r.data && r.data.alreadySubscribed),
@@ -354,6 +446,7 @@
   // + enhanced-conversion helpers (hashed email only; never the raw address).
   window.NNSubscribe = window.NNSubscribe || {};
   window.NNSubscribe.resolveSource = resolveSource;
+  window.NNSubscribe.firstTouch = firstTouchGet;
   window.NNSubscribe.UTM_SOURCE_TAGS = UTM_SOURCE_TAGS;
   window.NNSubscribe.normalizeEmailForHash = normalizeEmailForHash;
   window.NNSubscribe.sha256Hex = sha256Hex;

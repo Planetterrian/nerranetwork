@@ -463,6 +463,45 @@ def _checkout_starts(ga4: Optional[dict]) -> Dict[str, Any]:
 # Stage 4 — CAPTURE
 # ---------------------------------------------------------------------------
 
+def _first_touch_breakdown(ft: Optional[dict]) -> Dict[str, Any]:
+    """Subscribers by the FIRST visit that brought them (Dec 1 2026).
+
+    ``api/buttondown_stats.json``'s ``first_touch_counts`` holds raw
+    first-touch campaign and source strings per subscriber. Here each
+    ``nn-...`` campaign is parsed (``engine.funnel.parse_campaign_id``, the
+    same inverse the GA4 rows use) into the show and the kind of asset
+    (``short`` / ``long`` / ``episode`` ...) that earned the subscriber, and
+    a Nerra Daily signup link (variant ``email``) is counted on its own.
+    ``None`` (unread), never ``{}``, when the stats carry no first touch, so
+    an unread night is not a night with no signups. Subscribers from before
+    first touch existed are ``(none)``.
+    """
+    if not isinstance(ft, dict):
+        return {"first_touch_by_source": None, "first_touch_by_show": None,
+                "first_touch_by_kind": None, "first_touch_signup_links": None}
+    by_show: Dict[str, int] = {}
+    by_kind: Dict[str, int] = {}
+    signup_links = 0
+    for camp, n in (ft.get("campaign") or {}).items():
+        n = int(n or 0)
+        parsed = F.parse_campaign_id(camp)
+        if parsed is None:
+            key = "(none)" if camp == "(none)" else "other"
+            by_show[key] = by_show.get(key, 0) + n
+            by_kind[key] = by_kind.get(key, 0) + n
+            continue
+        by_show[parsed.show] = by_show.get(parsed.show, 0) + n
+        by_kind[parsed.kind] = by_kind.get(parsed.kind, 0) + n
+        if parsed.variant == F.SIGNUP_VARIANT:
+            signup_links += n
+    return {
+        "first_touch_by_source": dict(ft.get("source") or {}),
+        "first_touch_by_show": dict(sorted(by_show.items(), key=lambda kv: -kv[1])),
+        "first_touch_by_kind": dict(sorted(by_kind.items(), key=lambda kv: -kv[1])),
+        "first_touch_signup_links": signup_links,
+    }
+
+
 def _captures(bd: Optional[dict], ga4: Optional[dict]) -> Dict[str, Any]:
     """Subscribers, split by the list they joined and the surface that
     sent them."""
@@ -485,6 +524,7 @@ def _captures(bd: Optional[dict], ga4: Optional[dict]) -> Dict[str, Any]:
         source = F.source_from_tag(tag)
         if source:
             out["by_source"][source] = count
+    out.update(_first_touch_breakdown((bd or {}).get("first_touch_counts")))
 
     events: Dict[str, int] = {}
     total = 0
@@ -615,6 +655,68 @@ def _pilots(show_funnels: Dict[str, Any], reach: Dict[str, Any],
 
 
 # ---------------------------------------------------------------------------
+# Stage 5 — PAY (Dec 1 2026)
+# ---------------------------------------------------------------------------
+
+def _pay(members: Optional[dict], ga4: Optional[dict]) -> Dict[str, Any]:
+    """Paying members and what brought them (Planetterrian convention
+    lifecycle stage ``pay``).
+
+    Read from ``api/member_metrics.json`` (``scripts/build_member_metrics.py``,
+    counts only). ``by_first_touch_show`` parses each first-touch campaign
+    with :func:`engine.funnel.parse_campaign_id`, the same inverse the click
+    stage uses, so a membership is credited to the show and asset that first
+    brought the member; ``by_last_touch_variant`` names the link that opened
+    the checkout page (``personal`` = the Nerra Daily email's card,
+    ``welcome_d7`` = the welcome series). Members who paid before checkout
+    attribution existed are ``(before capture)``, never direct. Null, never
+    0, when the file or the breakdown was not read.
+    """
+    out: Dict[str, Any] = {
+        "configured": False,
+        "paid_active_total": None,
+        "mrr_usd": None,
+        "trialing": None,
+        "acquisition_configured": False,
+        "by_first_touch_source": None,
+        "by_first_touch_show": None,
+        "by_last_touch_variant": None,
+        "by_checkout_page": None,
+        # Intent beside the outcome: Payment Link clicks in the GA4 window.
+        "checkout_starts": _checkout_starts(ga4).get("total"),
+    }
+    if not isinstance(members, dict) or not members.get("configured"):
+        return out
+    out["configured"] = members.get("paid_active_total") is not None
+    out["paid_active_total"] = members.get("paid_active_total")
+    out["mrr_usd"] = members.get("mrr_usd")
+    out["trialing"] = members.get("trialing")
+    acq = members.get("acquisition")
+    if not isinstance(acq, dict):
+        return out
+    out["acquisition_configured"] = True
+    out["by_first_touch_source"] = dict(acq.get("by_first_touch_source") or {})
+    out["by_checkout_page"] = dict(acq.get("by_checkout_page") or {})
+
+    def _by(counts: Dict[str, Any], field: str) -> Dict[str, int]:
+        agg: Dict[str, int] = {}
+        for camp, n in (counts or {}).items():
+            parsed = F.parse_campaign_id(str(camp))
+            if parsed is not None:
+                key = getattr(parsed, field) or "(no variant)"
+            elif camp in ("(none)", "(before capture)"):
+                key = camp
+            else:
+                key = "other"
+            agg[key] = agg.get(key, 0) + int(n or 0)
+        return dict(sorted(agg.items(), key=lambda kv: (-kv[1], kv[0])))
+
+    out["by_first_touch_show"] = _by(acq.get("by_first_touch_campaign") or {}, "show")
+    out["by_last_touch_variant"] = _by(acq.get("by_last_touch_campaign") or {}, "variant")
+    return out
+
+
+# ---------------------------------------------------------------------------
 
 def build(window_days: int = 30) -> Dict[str, Any]:
     yt = _read_json(_API / "youtube_stats.json")
@@ -632,6 +734,7 @@ def build(window_days: int = 30) -> Dict[str, Any]:
     clicks = _clicks(ga4)
     visits = _visits(ga4, destinations)
     captures = _captures(bd, ga4)
+    pay = _pay(_read_json(_API / "member_metrics.json"), ga4)
 
     # Null-vs-0 rule applied precisely: only an UNMEASURED input (or a
     # denominator below the floor) yields null — a measured zero in the
@@ -671,6 +774,7 @@ def build(window_days: int = 30) -> Dict[str, Any]:
             "click": clicks,
             "visit": visits,
             "capture": captures,
+            "pay": pay,
         },
         "network_rates": network_rates,
         "pilots": _pilots(show_funnels, reach, clicks, visits, captures),

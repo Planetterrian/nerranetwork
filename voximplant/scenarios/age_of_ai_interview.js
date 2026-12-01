@@ -130,6 +130,13 @@ let rerouteCancelTimer = null;
 function rerouteCancelSettled() {
   rerouteCancelAt = 0;
   if (rerouteCancelTimer) { clearTimeout(rerouteCancelTimer); rerouteCancelTimer = null; }
+  // Dec 1 2026: audio of the cancelled reply that arrived after the first
+  // clear would play before the reply asked for in its place (the restart).
+  if (rerouteMediaClearOwed) {
+    rerouteMediaClearOwed = false;
+    try { if (grokAgent && !miraSpeaking) { grokAgent.clearMediaBuffer(); miraSilenced(); } }
+    catch (err) { /* best-effort */ }
+  }
 }
 const TURN_MIN_SPEECH_MS = 1000;       // untranscribed speech this long still earns her a turn
 const ROUND_REPROMPT_MS = 35 * 1000;   // a closing question unanswered this long gets one gentle re-ask
@@ -730,6 +737,25 @@ let endReason = "normal";
 // cancelled and decided by the room like any other (markTurnStarted).
 let serverTurnsRerouted = 0;
 let cancelledLinePending = false; // the next line of hers is from a cancelled turn: not remembered
+// Dec 1 2026 (Logan Yonavjak's room, run 20be5488): the server starts its own
+// reply on every turn (xAI's turn_detection takes no create_response: the
+// field is not in its schema, so every reply of the hour was the server's,
+// cancelled, then asked for again: 27 of 27). The cancelled reply's first
+// words still reached the room, and the reply asked for in its place opened
+// on the same words: "Durham makes sense. Durham makes sense.", "Eric Reis,
+// it is, Eric Reis, it is". He named it as the thing to improve ("it would
+// repeat itself a few times"), and the restart rate measured from her track
+// went from 0-3% in every room before Nov 23 to 14-20%. The cancel-and-ask
+// also costs the request leg: about 1.3 s of every gap.
+// So when the room would only have asked for a plain turn (nothing to carry:
+// no plan move, no shape, no steer, no repeat, no round, no hold, the last
+// clause finished), the server's own reply is KEPT. Every other turn is
+// cancelled and decided as before. Off for one room:
+// grok_session_log.adopt_server_turns = false on the run row.
+let serverTurnsAdopted = 0;
+let cancelledItemIds = {};        // the item of a cancelled reply, cut from her context once known
+let cancelledTruncates = 0;
+let rerouteMediaClearOwed = false; // clear her outbound audio again when the cancelled reply is done
 // Nov 25 2026: where the wait before her reply goes. Measuring only: each
 // reply the room asks for after the guest's pause is timed from the VAD's
 // stop (which itself comes silence_duration_ms after their last word) to the
@@ -1965,8 +1991,37 @@ function deltaOf(event) {
   return t ? " " + t : "";
 }
 
+/**
+ * Dec 1 2026: a cancelled reply stays in her context as a line she "said",
+ * and the reply asked for in its place restarted on its words. Its item is
+ * cut back to nothing she was heard saying (conversation.item.truncate,
+ * audio_end_ms 0: xAI documents it as removing the audio and transcript
+ * after that point from the context). Once per item; off for one room with
+ * grok_session_log.cut_cancelled_items = false.
+ */
+function cutCancelledItem(event) {
+  if (!cancelledLinePending) return;
+  if (config && config.grok_session_log && config.grok_session_log.cut_cancelled_items === false) return;
+  const id = itemIdOf(event);
+  if (!id || cancelledItemIds[id] || !grokAgent) return;
+  cancelledItemIds[id] = true;
+  const msg = { type: "conversation.item.truncate", item_id: id, content_index: 0, audio_end_ms: 0 };
+  try {
+    if (grokAgent.conversationItemTruncate) grokAgent.conversationItemTruncate(msg);
+    else if (grokAgent.send) grokAgent.send(JSON.stringify(msg));
+    else return;
+    cancelledTruncates += 1;
+    if (cancelledTruncates <= 3 || cancelledTruncates % 10 === 0) {
+      trace("turn", "cut a cancelled reply from her context (#" + cancelledTruncates + ")");
+    }
+  } catch (err) {
+    if (cancelledTruncates <= 2) trace("turn", "could not cut a cancelled reply: " + err.message);
+  }
+}
+
 /** One piece of the line she is speaking, from either delta path. */
 function noteMiraDelta(event) {
+  cutCancelledItem(event);
   const piece = deltaOf(event);
   if (!piece) return;
   if (!currentResponseText) clockTurnFirstWords();
@@ -2023,6 +2078,8 @@ function remember(who, text) {
   // Oct 22 2026: the words of a turn the room cancelled were never heard as
   // a turn; recording them would move the start of the guest's delta.
   if (who === "Mira" && cancelledLinePending) { cancelledLinePending = false; return; }
+  // What the guest said before this line of hers (the hold check below reads it).
+  const guestWordsBefore = who === "Mira" ? guestDelta() : "";
   transcript.push(who + ": " + String(text).slice(0, 400));
   if (transcript.length > 200) {
     const dropped = transcript.length - 200;
@@ -2051,7 +2108,21 @@ function remember(who, text) {
     // In a hold she speaks only her check-in; the reply window runs from the
     // end of that line, not from the moment the room asked for it.
     if (holdMode && holdCheckInAt) holdCheckInAt = Date.now();
-    try { if (!holdMode && MIRA_HOLD_RE.test(text || "")) enterHold("she said she would wait"); }
+    // Dec 1 2026 (Logan Yonavjak's room): at closing question 8 of 8 she
+    // thanked him and said she would "be here when you're ready"; the room
+    // went on hold, the last question was never asked, he asked "so are we
+    // ending the interview?" to a silent room and left 20 s later. In the
+    // closing round her own words are a hold only when the room could not
+    // read the guest's (no words arrived): a guest whose words the room has
+    // and who steps away says so (HOLD_ENTER_RE), and that rule is unchanged.
+    try {
+      if (!holdMode && MIRA_HOLD_RE.test(text || "")) {
+        if ((roundActive || roundPendingStart || closingThanksQueued || closingThanksSent || signedOffAt)
+            && guestWordsBefore) {
+          trace("hold", "not entered: her own line in the closing round");
+        } else enterHold("she said she would wait");
+      }
+    }
     catch (err) { Logger.write("[aoa " + runId + "] hold check failed: " + err.message); }
     // Oct 28 2026: the room's own quiet research (maybeAutoResearch).
     try { maybeAutoResearch(); }
@@ -2552,6 +2623,7 @@ async function createAgent(note) {
     if (Grok.VoiceAgentAPIEvents.ResponseOutputAudioTranscriptDone) {
       agent.addEventListener(Grok.VoiceAgentAPIEvents.ResponseOutputAudioTranscriptDone,
         function (ev) {
+          if (agent === grokAgent) cutCancelledItem(ev);
           if (agent === grokAgent && !responseCancelledEarly) noteMiraLineSpoken(textOf(ev));
           remember("Mira", textOf(ev));
         });
@@ -2624,6 +2696,40 @@ async function createAgent(note) {
   return agent;
 }
 
+/**
+ * Dec 1 2026: would the room, deciding this pause now, ask for a plain turn
+ * with nothing on it? Then the server's own reply is that turn and is kept.
+ * No side effects: the checks mirror decideTurn and requestTurn, and any
+ * doubt means "no" (the reply is cancelled and decided as before).
+ */
+function adoptServerTurn() {
+  if (config && config.grok_session_log && config.grok_session_log.adopt_server_turns === false) return false;
+  if (roomEnded || rotating || rotationDue || inboundSpeaking || !guestInRoom()) return false;
+  if (!guestSpokeSinceMira || hostSpokeSinceMira) return false;       // a co-host's words are the room's to weigh
+  if (holdMode || holdResumeOwed || holdCheckInRequested) return false;
+  if (roundActive || roundPendingStart || closingRequired || closingThanksQueued || closingThanksSent) return false;
+  if (signedOffAt || guestAskedToStop || isHelloSession() || isClosingSession()) return false;
+  if (pendingTurn || nextTurnInstructions || guestSteer || researchAsk) return false;
+  if (miraAudible()) return false;
+  const delta = guestDelta();
+  if (!delta || !looksFinished(delta)) return false;                   // words not in, or a clause still open
+  if (delta.split(/\s+/).length < 3) return false;                     // "yeah", "mm": the room weighs it
+  if (guestAskedToRepeat(delta)) return false;
+  if (planMoveDue()) return false;
+  if (turnShapeWouldBeOwed(delta)) return false;
+  return true;
+}
+
+/** noteOrdinaryTurn's verdict for this delta, without recording it. */
+function turnShapeWouldBeOwed(delta) {
+  if (!turnShapesOn() || nextTurnInstructions || guestSteer || researchAsk) return false;
+  if (roundActive || roundPendingStart || closingThanksQueued || holdMode) return false;
+  if (minutesIn() < PLAN_OPEN_MIN) return false;
+  const text = String(delta || "").trim();
+  if (text.split(/\s+/).length < TURN_SHAPE_MIN_WORDS || /\?\s*$/.test(text)) return false;
+  return (turnShapeTurns + 1) % 2 === 1;
+}
+
 /** A turn of hers has begun, whoever asked for it (Oct 19 2026). */
 function markTurnStarted(agent) {
   if (agent !== grokAgent || roomEnded) return;
@@ -2663,10 +2769,31 @@ function markTurnStarted(agent) {
     // reads are reset here). So a server turn after the guest spoke is
     // cancelled too, and the room decides it like any other pause: the
     // unfinished-clause wait, the hand-over, the closing round, the hold.
-    if (openingFired) {
+    if (openingFired && adoptServerTurn()) {
+      // Dec 1 2026: the reply the room would have asked for anyway. What
+      // decideTurn's ordinary path and requestTurn would have recorded is
+      // recorded here, and the turn is hers.
+      serverTurnsAdopted += 1;
+      cancelTurnDecision();
+      pendingTurn = false;
+      guestRepeatStreak = 0;
+      noteOrdinaryTurn(guestDelta());
+      turnShapeOwed = false;
+      planTurnSent("");
+      turnRoundLabel = "";
+      roundTurnRequested = "";
+      if (turnClock.stopped && !turnClock.requested) {
+        turnClock.requested = Date.now();
+        if (turnClock.path.length < 12) turnClock.path.push((Date.now() - turnClock.stopped) + ">kept");
+      }
+      if (serverTurnsAdopted <= 3 || serverTurnsAdopted % 10 === 0) {
+        trace("turn", "server turn kept: nothing for the room to add (#" + serverTurnsAdopted + ")");
+      }
+    } else if (openingFired) {
       serverTurnsRerouted += 1;
       miraSpeaking = false;
       rerouteCancelAt = Date.now();
+      rerouteMediaClearOwed = true;
       cancelledLinePending = true;
       try {
         if (agent.responseCancel) agent.responseCancel();
@@ -2696,6 +2823,7 @@ function markTurnStarted(agent) {
     trace("hold", "stopped a turn while the guest was away");
     return;
   }
+  if (requested) rerouteMediaClearOwed = false;
   holdCheckInRequested = false;
   cancelledLinePending = false;
   roundTurnInFlight = turnRoundLabel;
@@ -4414,6 +4542,8 @@ async function endRoom(reason) {
       server_turns: serverTurns,
       self_answers_blocked: selfAnswersBlocked,
       server_turns_rerouted: serverTurnsRerouted,
+      server_turns_adopted: serverTurnsAdopted,
+      cancelled_items_cut: cancelledTruncates,
       turn_timing: turnTimingSummary(),
       holds: holdsEntered,
       dead_air_nudges: deadAirNudgesTotal,

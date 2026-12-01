@@ -20,6 +20,17 @@ stale_article_days: 3
 # (engine/frame_memory.py). Prompt context: A/B-listen the first episode.
 frame_memory: true
 x_posts_as_sources: secondary
+# Dec 1 2026 (same readout as Fascinating Frontiers, its twin): the Spotlight
+# and the Deep Dive are one-item sections, and when the model built either
+# from an article a Top item had already used, the cross-section dedupe
+# removed it. The empty Spotlight spent the one structural regeneration on 12
+# of the last 18 digests; 9 of those 18 (Ep244-261) shipped with no Spotlight
+# and Ep248 with an empty Deep Dive. The section now keeps its story and the
+# earlier Top item is removed instead (never the lead item), as with Tesla's
+# Short Spot (Nov 24). Changes what is spoken: rehearse first.
+digest_overlap_claiming_sections:
+- Planetterrian Spotlight
+- Science Deep Dive
 digest_lints:
 # Nov 29 2026 (content review for video): a story another show on this
 # YouTube channel led with in the last two days may be told, never led

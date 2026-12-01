@@ -328,3 +328,13 @@ Guards: `tests/test_funnel_denominator_2026_11_03.py`;
 | `tests/test_funnel.py` | build/parse round-trip + every surface is tagged |
 | `tests/test_shorts_ab.py` | control preserved, fallbacks honest, no early verdicts |
 | `tests/test_ru_spacex_pilot.py` | page exists where it is linked, letter sends |
+
+## Pay (Dec 2026)
+
+`stages.pay` in `api/funnel.json` reads `api/member_metrics.json`. Fields:
+`paid_active_total`, `mrr_usd`, `trialing`, and the counts of memberships by
+first-touch source, first-touch SHOW (parsed from the campaign with
+`parse_campaign_id`), last-touch variant (`personal`, `welcome_d7`...) and
+checkout page. Beside them is GA4 `begin_checkout` for the window. Anything
+unread is null, never 0. `acquisition_configured` is false until the Worker
+that records touches is deployed. See `docs/nerra_personal.md`.

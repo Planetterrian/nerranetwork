@@ -153,6 +153,40 @@ def personal_ask_markdown(show_slug: str, url: str, trial_days: int = 0) -> str:
     )
 
 
+def nerra_daily_signup_markdown(
+    base_url: str,
+    show_slug: str,
+    episode_num: int,
+    *,
+    channel: str = "en",
+) -> str:
+    """One markdown line asking a podcast listener for the free Nerra Daily
+    email, linked to its signup through ``engine.funnel`` (source
+    ``podcast``, medium ``episode``, placement ``shownotes``, variant
+    ``email``), or ``""`` for a non-English feed or an empty base URL.
+
+    Dec 1 2026: the network's ~16,400 monthly downloads had produced five
+    email subscribers, and the feed's only ask sat at the foot of the
+    description, under the sources, every chapter timestamp, the AI
+    disclosure and the YouTube link. run_show now places this line directly
+    under the episode summary, the part of the notes a listener reads.
+    English feeds only: the Russian shows send their own email
+    (``newsletter.delivery: own``) and Nerra Daily is English.
+    """
+    site = (base_url or "").rstrip("/")
+    if not site or (channel or "en") != "en":
+        return ""
+    from engine.brand import NERRA_DAILY_SIGNUP_LINE
+    from engine.funnel import (
+        PLACEMENT_SHOWNOTES, SOURCE_PODCAST, nerra_daily_signup_link,
+    )
+    url = nerra_daily_signup_link(
+        show_slug, episode_num, channel=channel, kind="episode",
+        source=SOURCE_PODCAST, placement=PLACEMENT_SHOWNOTES, base_url=site,
+    )
+    return f"📬 {NERRA_DAILY_SIGNUP_LINE}: [sign up free]({url})"
+
+
 def build_show_notes_footer(
     base_url: str,
     show_slug: str,
@@ -163,6 +197,7 @@ def build_show_notes_footer(
     channel: str = "en",
     personal_ask: bool = True,
     personal_trial_days: int = 0,
+    email_line: bool = True,
 ) -> str:
     """Build the website + per-episode blog-post footer appended to an RSS
     episode description, so listeners on Apple / Spotify / Amazon / YouTube
@@ -239,12 +274,13 @@ def build_show_notes_footer(
                     parts.append(personal_ask_markdown(
                         show_slug, _tagged(site + "/join.html", "personal"),
                         trial_days=personal_trial_days))
-                parts.append(
-                    "📬 The free Nerra Daily email, every morning at 7 AM "
-                    "Eastern: "
-                    f"[sign up]({_tagged(site + '/nerra-daily.html', 'email')}"
-                    "#show-nerra_daily-hero-newsletter)"
-                )
+                # Dec 1 2026: run_show asks for the email right under the
+                # episode summary instead (``nerra_daily_signup_markdown``)
+                # and passes ``email_line=False``, so a description asks
+                # once, where a listener reads, not under every chapter.
+                if email_line:
+                    parts.append(nerra_daily_signup_markdown(
+                        site, show_slug, episode_num, channel=channel))
         domain = site.split("//", 1)[-1]
         parts.append(
             "🌐 Part of the Nerra Network — explore every show at "

@@ -600,6 +600,26 @@ def network_today(now: Optional[datetime.datetime] = None) -> datetime.date:
     return now.astimezone(NETWORK_TZ).date()
 
 
+#: Dec 1 2026: the day under audit turns over at the audit's own slot, not
+#: at midnight. GitHub delivered the Nov 30 16:15 UTC fallback cron at 06:46
+#: UTC Dec 1 (01:46 Eastern); the Eastern date was already Dec 1, no show had
+#: reached its slot, and the audit paged "Missed episode" on eight shows while
+#: Nov 30 went unaudited. Before 11:15 Eastern (three hours after the last
+#: show slot; workers/scheduler AUDIT_DISPATCH) an untargeted audit reads the
+#: day before. scripts/audit_gate.py and scripts/dispatch_audit_retries.py
+#: carry the same constant (they run without this module);
+#: tests/test_audit_day_2026_12_01.py pins all four.
+AUDIT_DAY_STARTS = datetime.time(11, 15)
+
+
+def audit_day(now: Optional[datetime.datetime] = None) -> datetime.date:
+    """The network day an untargeted audit reads: today in Eastern time from
+    ``AUDIT_DAY_STARTS``, the day before until then."""
+    now = (now or datetime.datetime.now(datetime.timezone.utc)).astimezone(NETWORK_TZ)
+    day = now.date()
+    return day if now.time() >= AUDIT_DAY_STARTS else day - datetime.timedelta(days=1)
+
+
 def check_missed_episodes(
     target_date: datetime.date,
     found_episodes: List[EpisodeReview],
@@ -3232,8 +3252,9 @@ def main():
     parser.add_argument(
         "--date",
         type=lambda s: datetime.date.fromisoformat(s),
-        default=network_today(),
-        help="Date to review (YYYY-MM-DD, default: today in Eastern time)",
+        default=audit_day(),
+        help="Date to review (YYYY-MM-DD, default: today in Eastern time from "
+             "11:15, the day before until then)",
     )
     parser.add_argument(
         "--create-issues",

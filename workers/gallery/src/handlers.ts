@@ -231,6 +231,54 @@ export function resolveSubscribeTags(
   }
   return { tags, list: listKey, source: sourceTag };
 }
+/** The seven first-touch fields (Planetterrian attribution convention v1,
+ * planetterrian.com docs/attribution-convention.md). Dec 1 2026: a signup
+ * carried only its `src-*` tag, from the CURRENT page's utm_source, so a
+ * visitor who arrived from a YouTube description and signed up two pages
+ * later read as `src-nerranetwork`, and no signup could ever be traced to a
+ * show, an episode or a surface. The browser (footer-subscribe.js) keeps
+ * the first visit's fields for 90 days and sends them with the signup;
+ * this keeps them as Buttondown metadata on a NEW subscriber. Nothing here
+ * identifies a person: tags, a referrer host, a path, a time. */
+export const FIRST_TOUCH_FIELDS = [
+  "first_touch_source",
+  "first_touch_medium",
+  "first_touch_campaign",
+  "first_touch_content",
+  "first_touch_referrer",
+  "first_touch_landing",
+  "first_touch_at",
+] as const;
+
+/** Clean a client-sent first touch into at most seven short strings.
+ * Unknown keys are dropped; every value is re-cleaned to the convention's
+ * slug shape (never trusted as sent), a referrer to a host, the landing to
+ * a path with no query, the time to an ISO instant. */
+export function sanitizeFirstTouch(raw: unknown): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+  const r = raw as Record<string, unknown>;
+  const str = (k: string): string =>
+    typeof r[k] === "string" ? (r[k] as string).trim() : "";
+  const slug = (v: string): string =>
+    v.toLowerCase().replace(/[^a-z0-9_.()-]+/g, "_").slice(0, 80);
+  for (const k of ["first_touch_source", "first_touch_medium",
+                   "first_touch_campaign", "first_touch_content"]) {
+    const v = slug(str(k));
+    if (v) out[k] = v;
+  }
+  const ref = str("first_touch_referrer").toLowerCase();
+  if (/^[a-z0-9.-]{1,80}$/.test(ref)) out.first_touch_referrer = ref;
+  const landing = str("first_touch_landing").split(/[?#]/)[0];
+  if (landing.startsWith("/") && /^[A-Za-z0-9/_.~%-]{1,200}$/.test(landing)) {
+    out.first_touch_landing = landing.slice(0, 80);
+  }
+  const at = str("first_touch_at");
+  const t = Date.parse(at);
+  if (at && Number.isFinite(t)) out.first_touch_at = new Date(t).toISOString();
+  return out;
+}
+
 const SUBSCRIBER_TTL_SECONDS = 90 * 24 * 60 * 60;   // 90 days
 const MAGIC_TTL_SECONDS = 15 * 60;                  // 15 minutes
 const MAGIC_TTL_MINUTES = 15;
@@ -405,7 +453,13 @@ export async function handleSubscribe(
   // required; empty string is omitted rather than written.
   const rawName = typeof body?.first_name === "string" ? body.first_name : "";
   const firstName = rawName.trim().slice(0, 40);
-  const metadata = firstName ? { first_name: firstName } : undefined;
+  // First touch (Dec 1 2026): seven fields at most, so with first_name the
+  // metadata stays inside buttondown.subscribe's eight-key cap. Buttondown
+  // takes metadata on CREATE only, so a returning address keeps its own.
+  const firstTouch = sanitizeFirstTouch(body?.first_touch);
+  const metaAll: Record<string, string> = { ...firstTouch };
+  if (firstName) metaAll.first_name = firstName;
+  const metadata = Object.keys(metaAll).length > 0 ? metaAll : undefined;
 
   const { tags, list, source } = resolveSubscribeTags(
     body?.list, body?.source, body?.tags, {
@@ -433,6 +487,9 @@ export async function handleSubscribe(
     event: "subscribe_ok",
     list,
     source,
+    // The campaign id names a show, an episode and a surface, never a
+    // person (engine.funnel); null when the first visit was untagged.
+    first_touch_campaign: firstTouch.first_touch_campaign ?? null,
     ts: new Date().toISOString(),
     already: result.alreadySubscribed === true,
   }));

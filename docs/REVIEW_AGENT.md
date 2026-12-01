@@ -116,7 +116,14 @@ proposed change in the review branch when, and only when:
   `_shared/`, `_defaults.yaml`, code, a workflow or another show;
 - the change's `old` text occurs **exactly once** in the file;
 - the edited file still loads (a YAML parses and passes `load_config`; a
-  prompt renders through `format_map` and its includes exist).
+  prompt renders through `format_map` and its includes exist);
+- (Dec 1 2026) it leaves green every test file that names what it touched
+  (a YAML key it rewrote, or the prompt's file name), measured against the
+  same tests on main so a test already red is never blamed. A change that
+  turns a guard red is put back with status `breaks_guards` and the failing
+  test ids; its neighbours in the same file are still applied. The Dec 1
+  Finansy Prosto review is why: it removed the show's only length lever,
+  which two network guards pin, and the PR opened red.
 
 Anything else stays a proposal in the PR body with the reason it was not
 applied. The ledger entry records each change's `status`; `shipped` stays

@@ -1,0 +1,62 @@
+name: Rehearse long-form motion
+
+# Dec 1 2026 (engine/long_form_motion.py, proposal 6 of
+# docs/reviews/video_review_2026_11_29.md): renders the first 30 s of real
+# long-forms with and without the motion opening and uploads them as a run
+# artifact. Publishes nothing to YouTube, X, R2 or a feed, and commits
+# nothing. Costs about $2 in model calls a run. Branch only; delete before merge.
+
+on:
+  push:
+    paths:
+      - 'rehearsals/long_form_motion_2026_12_01/request.txt'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rehearse-long-form-motion-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  rehearse:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 75
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - uses: ./.github/actions/setup-python
+        timeout-minutes: 30
+        with:
+          python-version: '3.14'
+          requirements-file: 'requirements.txt'
+          system-packages: 'ffmpeg'
+          skip-checkout: 'true'
+
+      - name: Rehearse
+        env:
+          GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
+          R2_ENDPOINT_URL: ${{ secrets.R2_ENDPOINT_URL }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_GALLERY_BUCKET: ${{ secrets.R2_GALLERY_BUCKET }}
+          R2_GALLERY_PUBLIC_BASE_URL: ${{ secrets.R2_GALLERY_PUBLIC_BASE_URL }}
+        run: |
+          REQ=rehearsals/long_form_motion_2026_12_01/request.txt
+          SHOWS=$(grep '^shows:' "$REQ" | cut -d: -f2)
+          COMPARE=$(grep '^compare:' "$REQ" | cut -d: -f2 | tr -d ' ')
+          FULL=$(grep '^full:' "$REQ" | cut -d: -f2 | tr -d ' ')
+          python scripts/rehearse_long_form_motion.py $SHOWS \
+            --compare "$COMPARE" --full "$FULL" --out rehearsal_out
+
+      - name: Upload the rehearsal
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: long-form-motion-rehearsal
+          path: rehearsal_out
+          retention-days: 14
