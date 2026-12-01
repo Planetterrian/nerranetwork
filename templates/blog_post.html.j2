@@ -556,6 +556,38 @@
         {% endif %}
 
         <article class="blog-article">
+            {#- The email ask at the top of the post (Dec 1 2026). Episode posts
+                are about a third of measured landings and both signup forms
+                sat under the whole article, the sources and the claims list;
+                a reader who came from a video or the podcast notes to read
+                one story never reached them. One line and one field, English
+                episode posts only (the bottom forms stay), same list, show tag
+                and Worker path as the #subscribe-cta form. -#}
+            {% if newsletter_tag and not interview and not _is_ru and not _is_fr %}
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get {{ show_name }} in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="{{ capture_source_site }}"
+                      data-show="{{ show_slug | default('show') }}"
+                      data-form-id="blog-{{ show_slug | default('show') }}-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="{{ newsletter_tag }}">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            {% endif %}
             {# Per-language body blocks. English is the default/visible one;
                translated bodies (reused from the episode's translated audio
                script) are hidden until the language switcher selects them.
@@ -917,6 +949,16 @@
                     <a href="{{ path_prefix }}{{ l.href }}" style="display:inline-flex;align-items:center;gap:6px;padding:.5rem .9rem;border-radius:10px;border:1px solid color-mix(in srgb, var(--show-color), transparent 60%);color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;font-size:.9rem;">{{ l.label }}</a>
                     {% endfor %}
                 </div>
+            </section>
+            {% endif %}
+            {#- Sister brand (Dec 1 2026, engine.sister_brands): the studio's own
+                product paired with this show, labelled as the studio's, from
+                the pairing's start date only. Empty for every other post. -#}
+            {% if sister_brand and sister_brand.href %}
+            <section class="blog-related" style="margin-top:1.4rem;" data-sister-brand="{{ sister_brand.brand | e }}">
+                <h2>{{ sister_brand.heading | e }}</h2>
+                <p style="color:var(--nn-text-muted);font-size:.95rem;line-height:1.55;margin:0 0 .8rem;"><strong>{{ sister_brand.name | e }}.</strong> {{ sister_brand.blurb | e }}</p>
+                <a href="{{ sister_brand.href | e }}" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;padding:.5rem .9rem;border-radius:10px;border:1px solid var(--nn-border);color:var(--nn-text);text-decoration:none;font-weight:600;font-size:.9rem;">{{ sister_brand.button | e }} &rarr;</a>
             </section>
             {% endif %}
             {# Subject links (Sep 2026, phase 4). A dated article cannot rank

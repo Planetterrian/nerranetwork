@@ -249,7 +249,8 @@ def _hashtags(config) -> str:
 def _ru_long_description(config, ru_desc: str, *,
                          episode_num: int = 0,
                          kind: str = "long",
-                         variant: str = "") -> str:
+                         variant: str = "",
+                         on: str = "") -> str:
     """RU description with a funnel-tagged, Russian-language destination.
 
     Before July 2026 this linked the bare English homepage with no UTM:
@@ -269,8 +270,21 @@ def _ru_long_description(config, ru_desc: str, *,
         channel="ru", kind=kind, variant=variant,
         placement=_funnel.PLACEMENT_DESCRIPTION,
     ) or dest
-    lines = [ru_desc.strip(), "", f"🎧 Все выпуски по-русски: {link}",
-             "", _AI_DISCLOSURE_RU]
+    lines = [ru_desc.strip(), "", f"🎧 Все выпуски по-русски: {link}"]
+    # Sister brand (Dec 1 2026, engine.sister_brands): the RU channel's
+    # paired studio product, long-forms only, dated by the episode (*on*) so
+    # a re-upload of an older episode never gains it. "" when unpaired.
+    if kind == "long" and on:
+        try:
+            from engine.sister_brands import description_line as _brand_line
+            _bl = _brand_line(getattr(config, "slug", "") or "", episode_num,
+                              surface="youtube_ru", on=on, language="ru",
+                              channel="ru")
+        except Exception:  # noqa: BLE001 — never block an upload
+            _bl = ""
+        if _bl:
+            lines += ["", _bl]
+    lines += ["", _AI_DISCLOSURE_RU]
     tags = _hashtags(config)
     if tags:
         lines += ["", tags]
@@ -757,7 +771,8 @@ def publish_ru_dub(
                     title=ru_title,
                     description=_ru_long_description(
                         config, ru_desc,
-                        episode_num=episode_num, kind="long"),
+                        episode_num=episode_num, kind="long",
+                        on=date_str),
                     tags=_dub_tags(config, ru_title),
                     category_id=int(getattr(yt, "category_id", 28)),
                     default_language="ru",

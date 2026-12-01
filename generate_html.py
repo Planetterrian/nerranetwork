@@ -9531,6 +9531,10 @@ _LEGAL_PAGES = {
 # changes materially; it is deliberately NOT the build date (a date that
 # moves on every regeneration tells readers nothing).
 LEGAL_PAGES_UPDATED_LABEL = "October 18, 2026"
+#: A page whose copy changed after the shared label (Dec 1 2026: the privacy
+#: policy names the first-touch details a signup keeps). The others keep the
+#: shared label, so a page never says it was reviewed when it was not.
+LEGAL_PAGE_UPDATED_OVERRIDES = {"privacy_policy": "December 1, 2026"}
 
 
 def generate_legal_page(key, *, dry_run=False, output_dir=None):
@@ -9553,7 +9557,7 @@ def generate_legal_page(key, *, dry_run=False, output_dir=None):
         "show_color": "",
         "show_color_dark": "",
         "all_shows": _build_all_shows_list(),
-        "updated_label": LEGAL_PAGES_UPDATED_LABEL,
+        "updated_label": LEGAL_PAGE_UPDATED_OVERRIDES.get(key, LEGAL_PAGES_UPDATED_LABEL),
     }
     if key == "ai_disclosure":
         # Read from the YAMLs and the registry, never typed (Oct 7 2026).

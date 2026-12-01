@@ -1478,6 +1478,7 @@ def feed_description(
     target_date: _dt.date,
     chapters: Optional[dict] = None,
     find_text: Optional[str] = None,
+    episode_num: int = 0,
 ) -> str:
     """Show notes for one edition item. With *chapters* (the exact JSON
     chapters we just built) every line carries its start time — a ~2 h
@@ -1490,8 +1491,20 @@ def feed_description(
         f"{spec.name} — {target_date.strftime('%A, %B %-d, %Y')}. The whole "
         f"Nerra Network in one listen, anchored by {spec.host}.",
         "",
-        "In this edition:",
     ]
+    # Dec 1 2026: the edition's own feed never asked for the email that is
+    # its written twin. One line under the opening, tagged to this edition
+    # (engine.funnel), in the words every other surface uses (engine.brand).
+    if spec.language == "en":
+        from engine.brand import NERRA_DAILY_SIGNUP_LINE
+        from engine.funnel import (
+            PLACEMENT_SHOWNOTES, SOURCE_PODCAST, nerra_daily_signup_link,
+        )
+        _signup = nerra_daily_signup_link(
+            "nerra_daily", episode_num, kind="episode", source=SOURCE_PODCAST,
+            placement=PLACEMENT_SHOWNOTES)
+        lines += [f"📬 {NERRA_DAILY_SIGNUP_LINE}: [sign up free]({_signup})", ""]
+    lines += ["In this edition:"]
     chapter_list = (chapters or {}).get("chapters") or []
     if chapter_list:
         lines += [

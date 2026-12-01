@@ -390,6 +390,42 @@ def channel_subscribe_url(channel: str = "en") -> str:
     handle = CHANNEL_HANDLES.get((channel or "en").lower(), CHANNEL_HANDLES["en"])
     return f"https://www.youtube.com/{handle}?sub_confirmation=1"
 
+def email_signup_line(config, episode_num: int, *, channel: str = "en",
+                      kind: str = "long",
+                      placement: str = "description") -> str:
+    """The Nerra Daily email ask for one video surface, or ``""``.
+
+    Dec 1 2026: ~89,000 YouTube views a month and no description, Short or
+    comment had ever asked a viewer for the email; the only ask was in the
+    podcast notes. The words are ``engine.brand.NERRA_DAILY_SIGNUP_LINE``
+    and the link ``engine.funnel.nerra_daily_signup_link``, credited to
+    this episode's *kind* (``long`` / ``short`` / comment placement) so
+    ``api/funnel.json`` can say which surface earned a signup.
+
+    English channel and shows on the one network email only
+    (``newsletter.delivery: nerra_daily``): the dub channels' viewers read
+    Russian or French and Nerra Daily is English; the Russian shows send
+    their own email. Never raises.
+    """
+    try:
+        if (channel or "en").lower() != "en":
+            return ""
+        newsletter = getattr(config, "newsletter", None)
+        if str(getattr(newsletter, "delivery", "") or "").lower() != "nerra_daily":
+            return ""
+        from engine.brand import NERRA_DAILY_SIGNUP_LINE
+        from engine.funnel import nerra_daily_signup_link
+        url = nerra_daily_signup_link(
+            getattr(config, "slug", "") or "", episode_num, channel="en",
+            kind=kind, placement=placement,
+        )
+        if not url:
+            return ""
+        return f"📬 {NERRA_DAILY_SIGNUP_LINE}: {url}"
+    except Exception:  # noqa: BLE001 — an ask must never block an upload
+        return ""
+
+
 def build_tags(
     extra: List[str],
     keywords: List[str],
@@ -493,6 +529,12 @@ def build_pinned_comment_text(
     except (ValueError, IndexError):
         logger.warning("pinned_comment_template is malformed; comment skipped")
         return ""
+    # Dec 1 2026: the channel's own comment asks for the email too. Added in
+    # code, not in the template, so it carries the right link or nothing.
+    email = email_signup_line(config, episode_num, channel="en", kind="long",
+                              placement="comment")
+    if email and "nerra-daily.html" not in pinned:
+        pinned = pinned.rstrip() + "\n" + email
     return pinned.strip()
 
 
@@ -715,7 +757,14 @@ def build_long_form_metadata(
     if _topics_block:
         pieces.append(_topics_block)
     pieces.append(show_page_line)
-    if discovery_line:
+    # Dec 1 2026: the free email, next to the show page, above the body (the
+    # head is clipped to fit before the tail, so it is never the line lost).
+    _email_line = email_signup_line(config, episode_num, channel=channel,
+                                    kind="long", placement="description")
+    if _email_line:
+        pieces.append(_email_line)
+    # The rotation's own Nerra Daily plug would link the same page twice.
+    if discovery_line and not (_email_line and "nerra-daily.html" in discovery_line):
         pieces.append(discovery_line)
     if body:
         pieces.append(body)
@@ -764,6 +813,22 @@ def build_long_form_metadata(
             tail_pieces.append(_strip_markdown(_src_line))
     except Exception:  # noqa: BLE001 — never block an upload on a footer
         pass
+    # Sister brand (Dec 1 2026, engine.sister_brands): one labelled line for
+    # the studio product paired with this show, dated by the EPISODE so a
+    # re-render of an older episode never gains it. English long-forms only;
+    # the Russian dubs carry their channel's line in engine.ru_dub.
+    if (channel or "en") == "en":
+        try:
+            from engine.sister_brands import description_line as _brand_line
+            _bl = _brand_line(
+                getattr(config, "slug", "") or "", episode_num,
+                surface="youtube", on=_episode_date(today_str),
+                language=getattr(config.youtube, "default_language", "en") or "en",
+            )
+            if _bl:
+                tail_pieces.append(_bl)
+        except Exception:  # noqa: BLE001 — never block an upload on a footer
+            pass
     disclosure = video_disclosure_for(config)
     if disclosure:
         tail_pieces.append(disclosure)
@@ -913,6 +978,12 @@ def build_short_metadata(
     # Aug 15 2026 funnel audit found 0 attributed sessions network-wide —
     # a bare link here is a click the funnel can never see.
     pieces.append(f"🌐 Show page: {utm_link}")
+    # Dec 1 2026: the free email (English channel only; see
+    # ``email_signup_line``). Shorts carry most of the network's views.
+    _email_line = email_signup_line(config, episode_num, channel=channel,
+                                    kind="short", placement="description")
+    if _email_line:
+        pieces.append(_email_line)
     disclosure = video_disclosure_for(config)
     if disclosure:
         pieces.append(disclosure)
