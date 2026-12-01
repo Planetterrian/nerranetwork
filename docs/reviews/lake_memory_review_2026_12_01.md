@@ -148,3 +148,41 @@ rehearsal script").
    untested on members-only output until they run again.
 7. Nov 13 decision C (windowed theme block): not needed; the measured
    retelling is low and the told sentence covers the callback gap.
+
+## 5. Round two (same day, after #1819 merged)
+
+**The 60 notes with no quote.** 42 of them named a headline the digest had
+rewritten (the tracker keeps the article's headline: "NASA's Europa
+Clipper zooming by Earth on way to Jupiter's icy moon"; the digest aired
+"Europa Clipper Swings Past Earth Toward Jupiter"). The lookup now accepts
+a third of the words when no other item that day comes within two words.
+Eight more were items whose title is their whole first sentence; the
+quote no longer drops the only line it has. Replayed over five days:
+603 of 645 notes quote the show (585 before). The rest are rewrites with
+too little in common, plus ten copies of one Omni View North America
+"headline" that is a whole paragraph in the tracker.
+
+**Running-story threads.** A note quoted the closest earlier telling and
+asked for "what changed since" that day, even when the story ran again
+later. When the newest telling differs, it is quoted too ("Most recently,
+on Saturday, November 28: ...") and the update is measured from that day.
+
+**Freshness.** In the digests from Nov 15 to Dec 1, a sentence restated
+from two or more days earlier appears 158 times in 15,231 (1%), and only
+16 of those carry a time word ("today", "on Monday"); all 16 are sign-offs
+or host boilerplate. Facts are not being copied forward stale. The new
+risk was the note itself: 61 of 603 quoted sentences carry a time word
+from the day they aired. Those notes now say the time words meant that
+day, not today.
+
+**Lake reach.** Prompts list about 76 stories per episode and air about 12
+(16%; `story_catalog_articles` and `_aired` over 645 episodes). Of what a
+show aired from Nov 10 to Nov 24, 12% was quoted back to it by a later
+note (AI Chips and Prediction Markets 20%, Planetterrian and Collingwood
+6%). Other routes from the lake to a script: the cross-show block (1.9
+matches an episode), the Sunday week in review (180 effective of 224),
+and the slow-news topic check. The lake reaches the script mainly as
+memory of what was already said, which is what the notes now carry.
+
+**Decisions 1 and 2 as their own PRs.** Dead-feed replacements: #1821.
+Env Intel sources: their own draft PR with a rehearsal.
