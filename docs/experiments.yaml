@@ -8772,3 +8772,41 @@ experiments:
       show-review.yml dispatching CI on its branch, scripts/check_model_ids.py
       (api/model_currency.json), actionlint pinned, Node 24, Dependabot on
       voices/scheduler/e2e. Guards tests/test_ci_resilience_2026_11_30.py.
+  - id: readout-audience-2026-12-01
+    title: "Every readout carries what the audience did: downloads against the rest of the network, the audit score, retention at age 7"
+    area: quality
+    shipped: 2026-12-01
+    readout: 2026-12-29
+    status: reading
+    baseline: >
+      Dec 1 2026: 133 readouts due, each read against its own metric only.
+      None carried downloads or retention, so a change that raised the Grok
+      audit score while its show lost listeners read as a hit. On the Dec 1
+      dry run two due readouts already meet the flag (SpaceX story chapters
+      Oct 12: audit +1.04, downloads 26 pts under the established network;
+      X on SpaceX Daily Oct 9: audit +0.96, 69 pts under) and two will reach
+      four weeks inside the window (Models & Agents natural length Nov 1:
+      audit +1.23, -34 pts at two weeks; Omni View review Nov 13: audit
+      +1.35, -66 pts at one week).
+    target: >
+      Every due row in api/register_readouts.json carries an `audience`
+      block; each `audience_flags` entry is read in the weekly slate and gets
+      a one-line note in its register entry (kept, reverted, or confounded
+      with the reason) within a week of first appearing.
+    criteria: >
+      HIT when both hold through Dec 29. MISS when a flagged entry is
+      written up as a hit with no note on the audience, or a flag turns out
+      to come from a misattributed show (fix SHOW_ALIASES or add `shows:`,
+      never widen the thresholds). INCONCLUSIVE while api/op3_history.json
+      has not taken a new week (the after side cannot fill).
+    readout_plan: >
+      api/register_readouts.json (audience on each row, audience_flags), the
+      Weekly Review Slate issue's "Audit up, audience down" section, and
+      `python scripts/readout_register.py --dry-run`.
+    notes: >
+      scripts/readout_audience.py (shows_for_entry with a closed alias table
+      and an explicit `shows:` override, download_windows against the
+      established rest of the network, audit_windows, retention_windows at
+      age 7, flag_for), wired into scripts/readout_register.py,
+      scripts/review_slate.py and scripts/review_snapshot.py. Fix 7 of the
+      Nov 24 review-loop review. Guards tests/test_readout_audience_2026_12_01.py.

@@ -75,6 +75,9 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from scripts.readout_audience import AudienceSources  # noqa: E402
+from scripts.readout_audience import summary_line as audience_line  # noqa: E402
+
 #: The statuses whose readout can be due. ``done`` is the record.
 OPEN_STATUSES = ("reading", "decide")
 
@@ -203,14 +206,20 @@ def readability_defect(entry: Dict[str, Any], computable: Iterable[str],
 
 
 def build_readouts(entries: List[Dict[str, Any]], live: Dict[str, Any],
-                   today: _dt.date) -> Dict[str, Any]:
-    """The readout record: due entries split by whether a machine can read them."""
+                   today: _dt.date, audience: Any = None) -> Dict[str, Any]:
+    """The readout record: due entries split by whether a machine can read them.
+
+    *audience* (``scripts.readout_audience.AudienceSources``) adds the
+    show's downloads, audit score and retention around the ship date to
+    every due row (Dec 1 2026, fix 7); None leaves the rows as before.
+    """
     with_metric: List[Dict[str, Any]] = []
     needs_human: List[Dict[str, Any]] = []
     strict_failures: List[str] = []
     notes_not_experiments: List[Dict[str, Any]] = []
     stale_no_path: List[str] = []
     rule_defects: List[Dict[str, Any]] = []
+    audience_flags: List[str] = []
     computable = set(live.keys())
 
     for e in entries:
@@ -243,6 +252,10 @@ def build_readouts(entries: List[Dict[str, Any]], live: Dict[str, Any],
             "criteria": _text(e.get("criteria")) or None,
             "outcome": (_text(e.get("outcome")) or _text(e.get("interim")) or None),
         }
+        if audience is not None:
+            row["audience"] = audience.block(e, today)
+            if (row["audience"] or {}).get("flag"):
+                audience_flags.append(e["id"])
         metric = _text(e.get("metric"))
         if metric:
             row["metric"] = metric
@@ -285,11 +298,15 @@ def build_readouts(entries: List[Dict[str, Any]], live: Dict[str, Any],
         "stale_days": STALE_DAYS,
         "stale_no_path": sorted(stale_no_path),
         "target_rule_defects": rule_defects,
+        # Dec 1 2026: audit up, the show's downloads down beyond the
+        # network's (scripts/readout_audience.py). A prompt to look.
+        "audience_flags": sorted(audience_flags),
         "with_metric": with_metric,
         "needs_human_read": needs_human,
         "readable_rule_since": REGISTER_READABLE_SINCE.isoformat(),
         "notes_not_experiments": notes_not_experiments,
         "consumers": ["management.html (Readouts due)",
+                      "scripts/review_slate.py (misses, audience_flags)",
                       "scripts/review_snapshot.py (readouts for a show)",
                       "tests/test_review_loop_2026_11_03.py",
                       "tests/test_review_loop_automation_2026_11_24.py"],
@@ -325,6 +342,8 @@ def print_report(doc: Dict[str, Any]) -> None:
                   f"{r['metric']}: "
                   f"live {_fmt(r['live'])} · baseline {_fmt(r['baseline'])} · "
                   f"target {_fmt(r['target'])}")
+            if "audience" in r:
+                print(f"  {'':52}        {audience_line(r['audience'])}")
         print()
     if doc["needs_human_read"]:
         print("NEEDS A HUMAN READ (days overdue · target)")
@@ -333,6 +352,8 @@ def print_report(doc: Dict[str, Any]) -> None:
             plan = "  plan: " + _fmt(r["readout_plan"]) if r.get("readout_plan") else ""
             print(f"  {r['id']:52} +{r['days_overdue']:>3}d  {_fmt(r['target'])}"
                   f"{plan}{flag}")
+            if "audience" in r:
+                print(f"  {'':52}        {audience_line(r['audience'])}")
         print()
     if doc["notes_not_experiments"]:
         print(f"SHIPPED ON/AFTER {doc['readable_rule_since']} WITH NO READOUT PATH "
@@ -343,6 +364,10 @@ def print_report(doc: Dict[str, Any]) -> None:
     if doc.get("misses"):
         print("MISSED THEIR TARGET (act on these: revert or a new plan): "
               + ", ".join(doc["misses"]))
+        print()
+    if doc.get("audience_flags"):
+        print("AUDIT UP, AUDIENCE DOWN (look before calling these a hit): "
+              + ", ".join(doc["audience_flags"]))
         print()
     if doc.get("target_rule_defects"):
         print("TARGET_RULE DEFECTS")
@@ -372,6 +397,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                         help=f"exit 1 when an entry is >= {STRICT_OVERDUE_DAYS} days "
                              "past readout with neither outcome nor metric")
     parser.add_argument("--dry-run", action="store_true", help="print only")
+    parser.add_argument("--no-audience", action="store_true",
+                        help="leave out the downloads/audit/retention block")
     args = parser.parse_args(argv)
 
     root = args.root.resolve()
@@ -383,7 +410,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 2
 
     entries = load_register(register)
-    doc = build_readouts(entries, live_metrics(root), today)
+    doc = build_readouts(entries, live_metrics(root), today,
+                         audience=None if args.no_audience else AudienceSources(root))
     print_report(doc)
     if not args.dry_run:
         out.parent.mkdir(parents=True, exist_ok=True)
