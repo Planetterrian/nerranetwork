@@ -5,7 +5,7 @@ month in Nov 2026); the studio's other products had almost none. This module
 is the shared layer that lets a show's audience find the ONE sister product
 that fits it, while every product keeps its own marketing channels:
 
-* the pairing and the copy are configuration, ``shows/_sister_brands.yaml``;
+* the pairing and the copy are configuration, ``shows/contracts/sister_brands.yaml``;
 * the label that opens every line is ``engine.brand.sister_brand_label``
   (a promotion by the studio, never a sponsor's);
 * every link is built by ``engine.funnel.cross_brand_link`` to the studio's
@@ -39,7 +39,7 @@ from typing import Dict, List, Optional, Tuple, Union
 
 logger = logging.getLogger(__name__)
 
-CONFIG_PATH = Path(__file__).resolve().parents[1] / "shows" / "_sister_brands.yaml"
+CONFIG_PATH = Path(__file__).resolve().parents[1] / "shows" / "contracts" / "sister_brands.yaml"
 
 #: Shows that never carry a sister-brand line. The Age of AI is a guest's
 #: hour (no promotion of any kind rides on it, like sponsors); Nerra Daily is

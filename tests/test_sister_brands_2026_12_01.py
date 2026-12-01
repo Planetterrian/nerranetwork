@@ -304,3 +304,13 @@ class TestWiring:
         # The Nerra link stays first and parseable.
         first = re.search(r"utm_campaign=([^&\s]+)", long_new).group(1)
         assert F.parse_campaign_id(first) is not None
+
+
+def test_config_is_not_read_as_a_show():
+    """Every show-YAML glob reads ``shows/*.yaml``; the brand config lives
+    under ``shows/contracts/`` so no test or tool mistakes it for a show."""
+    from engine import sister_brands
+
+    assert sister_brands.CONFIG_PATH.exists()
+    assert sister_brands.CONFIG_PATH.parent.name == "contracts"
+    assert not list((ROOT / "shows").glob("*sister_brands*.yaml"))

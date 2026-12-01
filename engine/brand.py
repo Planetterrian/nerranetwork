@@ -1238,7 +1238,7 @@ def sponsor_policy() -> dict:
 # sponsor's, and it says so every time it appears: the label below opens
 # every description line and blog panel ``engine.sister_brands`` renders.
 # Which brand appears on which show, and its copy, is configuration
-# (``shows/_sister_brands.yaml``); the claim about who made it lives here.
+# (``shows/contracts/sister_brands.yaml``); the claim about who made it lives here.
 
 STUDIO_NAME = "Planetterrian"
 
