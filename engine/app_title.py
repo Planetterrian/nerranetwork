@@ -41,6 +41,14 @@ MIN_BUDGET_S = 600.0
 
 
 def wants_app_title(config: Any) -> bool:
+    """True when the show asks for an app title: its digest prompt asks for
+    the ``**TITLE:**`` line, or it sets ``app_title_followup`` (Dec 1 2026)."""
+    if bool(getattr(config, "app_title_followup", False)):
+        return True
+    return prompt_asks_for_title(config)
+
+
+def prompt_asks_for_title(config: Any) -> bool:
     """True when the show's digest prompt asks for the ``**TITLE:**`` line."""
     try:
         name = str(getattr(getattr(config, "llm", None), "digest_prompt_file", "") or "")
@@ -53,6 +61,24 @@ def wants_app_title(config: Any) -> bool:
     except Exception:  # noqa: BLE001 - an unreadable prompt asks for nothing
         return False
     return _INCLUDE_MARK in text or bool(re.search(r"(?m)^\*\*TITLE:\*\*", text))
+
+
+def hook_needs_title(config: Any, hook: str, episode_num: Any) -> bool:
+    """Whether a missing TITLE line is worth the one small call.
+
+    A show whose prompt asks for the line always asks (Nov 25 behaviour). A
+    show that only sets ``app_title_followup`` (Dec 1 2026) asks only when
+    ``"Ep N: <hook>"`` would be clipped in the feed; a hook that fits whole
+    stays the title, as it always was. Dec 1 readout: 6 of Fascinating
+    Frontiers' 14 feed titles after Nov 13 ended in an ellipsis, and 13 of
+    the network's English feeds clipped 5 or more of their last 14.
+    """
+    if not hook or not wants_app_title(config):
+        return False
+    if prompt_asks_for_title(config):
+        return True
+    from engine.titles import PODCAST_EPISODE_TITLE_MAX
+    return len(f"Ep {episode_num}: {hook.strip()}") > PODCAST_EPISODE_TITLE_MAX
 
 
 def clean_candidate(text: str) -> str:

@@ -252,13 +252,19 @@ class TestShortSpotKeepsItsStory:
         assert "1. **Cybercab opens rides in Dallas" in out.text
         assert "forty vehicles on Monday" not in out.text
 
-    def test_tesla_and_only_tesla_sets_it(self):
+    def test_only_the_listed_shows_set_it(self):
+        # Dec 1 2026: Fascinating Frontiers and Planetterrian joined for their
+        # Spotlight and Deep Dive (tests/test_readouts_2026_12_01.py).
         setters = []
         for path in sorted((ROOT / "shows").glob("*.yaml")):
             data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
             if data.get("digest_overlap_claiming_sections"):
                 setters.append((path.stem, data["digest_overlap_claiming_sections"]))
-        assert setters == [("tesla", ["Short Spot"])]
+        assert setters == [
+            ("fascinating_frontiers", ["Cosmic Spotlight", "Cosmic Deep Dive"]),
+            ("planetterrian", ["Planetterrian Spotlight", "Science Deep Dive"]),
+            ("tesla", ["Short Spot"]),
+        ]
 
     def test_the_config_reads_it(self):
         from engine.config import load_config
