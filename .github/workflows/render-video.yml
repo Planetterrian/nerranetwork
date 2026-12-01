@@ -83,6 +83,11 @@ jobs:
       cancel-in-progress: false
     outputs:
       pushed: ${{ steps.commit.outputs.pushed }}
+    # Free-text dispatch inputs reach run: blocks through env only, never
+    # pasted in as ${{ }} (security audit 2026-12-01).
+    env:
+      IN_SHOW: ${{ inputs.show }}
+      IN_DATE: ${{ inputs.date }}
     steps:
       - name: Checkout main
         uses: actions/checkout@v7
@@ -115,12 +120,12 @@ jobs:
           if [ "${{ inputs.rehearse }}" = "true" ]; then
             # Publishes nothing: the script removes every publishing
             # credential before it imports anything and fakes YouTube.
-            python scripts/rehearse_video.py "${{ inputs.show }}" --date "${{ inputs.date }}" --out rehearsal
+            python scripts/rehearse_video.py "${IN_SHOW}" --date "${IN_DATE}" --out rehearsal
             exit $?
           fi
           FORCE=""
           if [ "${{ inputs.force }}" = "true" ]; then FORCE="--force-video"; fi
-          python run_show.py "${{ inputs.show }}" --video-phase --date "${{ inputs.date }}" $FORCE
+          python run_show.py "${IN_SHOW}" --video-phase --date "${IN_DATE}" $FORCE
         env:
           PIPELINE_TIMEOUT_SECONDS: '6600'
           # The same credentials as run-show.yml's "Run show pipeline" step
@@ -191,7 +196,7 @@ jobs:
           STRIPE_LINK_DONATE_ONCE: ${{ vars.STRIPE_LINK_DONATE_ONCE || 'https://donate.stripe.com/7sY6oIc9Q0iK2zUbwb0Ba04' }}
         # --latest 3 (Nov 3 2026): the newest posts only — the video job used
         # to re-render ~250 posts for 4.5-5.5 min to link one episode's video.
-        run: python generate_html.py --show "${{ inputs.show }}" --blogs --latest 3
+        run: python generate_html.py --show "${IN_SHOW}" --blogs --latest 3
 
       - name: Commit and push the video's artifacts
         id: commit
@@ -215,14 +220,14 @@ jobs:
             exit 0
           fi
           # "(video)" after the duplicate guard's "Auto-generated: <show> <date>".
-          git commit -m "Auto-generated: ${{ inputs.show }} ${{ inputs.date }} (video)"
-          if SHOW="${{ inputs.show }}" scripts/push_show_artifacts.sh; then
+          git commit -m "Auto-generated: ${IN_SHOW} ${IN_DATE} (video)"
+          if SHOW="${IN_SHOW}" scripts/push_show_artifacts.sh; then
             echo "pushed=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           echo "All direct push attempts to main exhausted; opening a recovery PR."
           GH_TOKEN="${{ github.token }}" \
-          SHOW="${{ inputs.show }}" \
+          SHOW="${IN_SHOW}" \
           RUN_ID="${{ github.run_id }}" \
           REPO_URL="${{ github.server_url }}/${{ github.repository }}" \
           scripts/create_recovery_pr.sh
@@ -241,17 +246,17 @@ jobs:
         if: always() && !inputs.rehearse && steps.commit.outputs.pushed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python scripts/followup_dispatch.py multilingual --show "${{ inputs.show }}" --after-video
+        run: python scripts/followup_dispatch.py multilingual --show "${IN_SHOW}" --after-video
 
       - name: Alert on failure
         if: failure() && !inputs.rehearse
         env:
           NOTIFICATION_WEBHOOK_URL: ${{ secrets.NOTIFICATION_WEBHOOK_URL }}
         run: |
-          echo "::error::VIDEO FAILURE: ${{ inputs.show }} ${{ inputs.date }}. The audio episode is published. Before re-running this job, check YouTube Studio and digests/<show>/youtube_videos.json for today's uploads — a run that died after uploading would upload a second public copy."
+          echo "::error::VIDEO FAILURE: ${IN_SHOW} ${IN_DATE}. The audio episode is published. Before re-running this job, check YouTube Studio and digests/<show>/youtube_videos.json for today's uploads — a run that died after uploading would upload a second public copy."
           if [ -n "$NOTIFICATION_WEBHOOK_URL" ]; then
             curl -s -X POST "$NOTIFICATION_WEBHOOK_URL" -H "Content-Type: application/json" \
-              -d "{\"text\":\"❌ Video FAILED: ${{ inputs.show }} ${{ inputs.date }} (audio is published)\\nRun: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"}" \
+              -d "{\"text\":\"❌ Video FAILED: ${IN_SHOW} ${IN_DATE} (audio is published)\\nRun: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"}" \
               || echo "Webhook notification failed (non-blocking)"
           fi
 
@@ -299,6 +304,9 @@ jobs:
           python scripts/build_gallery_manifest.py --out site/data/gallery-manifest.json
           python generate_html.py --homepage
       - name: Commit and push the homepage
+        env:
+          IN_DATE: ${{ inputs.date }}
+          IN_SHOW: ${{ inputs.show }}
         run: |
           git config --local user.name "github-actions[bot]"
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
@@ -308,6 +316,6 @@ jobs:
             echo "Homepage is already up to date."
             exit 0
           fi
-          git commit -m "Update homepage after video: ${{ inputs.show }} ${{ inputs.date }}"
+          git commit -m "Update homepage after video: ${IN_SHOW} ${IN_DATE}"
           git checkout -- . 2>/dev/null || true
           bash scripts/push_regenerable.sh

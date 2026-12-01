@@ -38,8 +38,9 @@ jobs:
           python-version: '3.14'
           requirements-file: 'pipelines/requirements.txt'
           skip-checkout: 'true'
-      - run: python pipelines/voices/screen_applications.py ${{ github.event.client_payload.application_id || inputs.application_id }}
+      - run: python pipelines/voices/screen_applications.py ${IN_APPLICATION_ID}
         env:
+          IN_APPLICATION_ID: ${{ github.event.client_payload.application_id || inputs.application_id }}
           ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
           OPERATOR_EMAIL: ${{ secrets.OPERATOR_EMAIL }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}

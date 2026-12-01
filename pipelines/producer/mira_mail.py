@@ -25,7 +25,7 @@ import logging
 from email.message import EmailMessage
 from typing import Any, Optional
 
-from pipelines.voices.common import mira_from, send_email
+from pipelines.voices.common import mask_email, mira_from, send_email
 
 logger = logging.getLogger("nerra_producer.mira_mail")
 
@@ -63,7 +63,7 @@ class MiraMailer:
         # so Dan is not copied on them (Oct 8 2026); see GUEST_CC.
         send_email(to, subject, "", cc_operator=True, text_body=body_text,
                    headers=headers, cc_guest_team=False)
-        logger.info("Mira sent to %s: %s", to, subject)
+        logger.info("Mira sent to %s: %s", mask_email(to), subject)
         return "sent"
 
     def draft(self, *, to: str, subject: str, body_text: str,

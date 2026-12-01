@@ -33,6 +33,6 @@ def test_join_page_finds_the_studio():
     assert "manageInterview(env, token)" in j
     assert 'Response.redirect(studioUrl(show, iid, "guest"), 302)' in j
     assert "Response.redirect(studio, 302)" not in j
-    assert "publicist_email.ilike" in j
+    assert '"publicist_email"' in j and "ilikeExactEmail" in j
     assert "email(env, String(app.email)" in j
     assert 'path === "/voices/join") return handleJoin(req, env);' in WORKER

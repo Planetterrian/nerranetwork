@@ -103,6 +103,16 @@ def ledgers_parse(paths: List[str], read: Callable[[str], str]) -> str:
     return ""
 
 
+RECORD_EXTENSIONS = (".md", ".yaml", ".yml", ".json")
+
+
+def records_are_text(paths: List[str]) -> bool:
+    """A records PR merges unattended only when every file is a review record
+    in a text format. The repo root is the public site, so an ``.html`` or
+    ``.js`` file under docs/reviews/ would be served on the network's domain."""
+    return all(p.lower().endswith(RECORD_EXTENSIONS) for p in paths)
+
+
 def classify(pr: Dict[str, Any], rehearsal: Optional[Dict[str, Any]],
              today: _dt.date) -> Dict[str, Any]:
     paths = [f.get("path", "") for f in pr.get("files") or []]
@@ -113,6 +123,8 @@ def classify(pr: Dict[str, Any], rehearsal: Optional[Dict[str, Any]],
     except ValueError:
         age = None
     checks = checks_state(pr.get("statusCheckRollup") or [])
+    if tier == TIER_RECORD and not records_are_text(paths):
+        tier = TIER_OPERATOR
     if tier == TIER_RECORD:
         bucket = "records"
     elif tier == TIER_LISTEN:
@@ -248,10 +260,15 @@ def build(gh: Runner = _gh, apply: bool = False, today: Optional[_dt.date] = Non
     today = today or _dt.date.today()
     prs = json.loads(gh(["pr", "list", "--state", "open", "--limit", "100", "--json",
                          "number,title,url,headRefName,isDraft,createdAt,files,"
-                         "statusCheckRollup"]) or "[]")
+                         "statusCheckRollup,isCrossRepository"]) or "[]")
     items = []
     for pr in prs:
         if not str(pr.get("headRefName", "")).startswith(BRANCH_PREFIX):
+            continue
+        # The repo is public: anyone can open a PR from a fork whose branch is
+        # named agent/review-*. Only the review agent's own branches (pushed to
+        # this repository) are ever slated; a fork PR is never merged here.
+        if pr.get("isCrossRepository") is not False:
             continue
         branch = pr["headRefName"]
         items.append(classify(pr, _rehearsal(branch, gh), today))

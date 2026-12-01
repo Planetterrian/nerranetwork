@@ -180,6 +180,10 @@ jobs:
       max-parallel: 3
       matrix:
         show: ${{ fromJson(needs.resolve.outputs.shows) }}
+    # Free-text dispatch inputs reach run: blocks through env only, never
+    # pasted in as ${{ }} (security audit 2026-12-01).
+    env:
+      IN_LATEST: ${{ github.event.inputs.latest }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -224,7 +228,7 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: |
-          LATEST="${{ github.event.inputs.latest }}"
+          LATEST="${IN_LATEST}"
           [ -z "$LATEST" ] && LATEST=3
           # Operator-set --force re-translates episodes that already have tracks
           # (e.g. to refresh them after a translation-prompt change).
@@ -264,7 +268,7 @@ jobs:
           # so one switch covers the dub renders as well as run-show.
           NERRA_SINGLE_PASS_RENDER: ${{ vars.NERRA_SINGLE_PASS_RENDER }}
         run: |
-          LATEST="${{ github.event.inputs.latest }}"
+          LATEST="${IN_LATEST}"
           [ -z "$LATEST" ] && LATEST=3
           python scripts/publish_ru_dubs.py "${{ matrix.show }}" --latest "$LATEST" </dev/null || \
             echo "::warning::RU dub publish failed for ${{ matrix.show }} (non-fatal)"
@@ -279,6 +283,7 @@ jobs:
         # ships dormant until the operator creates @NerraFR + adds the
         # secret). Off the episode critical path → no timeout risk.
         env:
+          IN_LATEST: ${{ github.event.inputs.latest }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN_FR: ${{ secrets.YOUTUBE_REFRESH_TOKEN_FR }}
@@ -297,7 +302,7 @@ jobs:
           # so one switch covers the dub renders as well as run-show.
           NERRA_SINGLE_PASS_RENDER: ${{ vars.NERRA_SINGLE_PASS_RENDER }}
         run: |
-          LATEST="${{ github.event.inputs.latest }}"
+          LATEST="${IN_LATEST}"
           [ -z "$LATEST" ] && LATEST=3
           python scripts/publish_lang_dubs.py "${{ matrix.show }}" --lang fr --latest "$LATEST" </dev/null || \
             echo "::warning::FR dub publish failed for ${{ matrix.show }} (non-fatal)"
@@ -346,6 +351,10 @@ jobs:
 
       - name: Commit and push ${{ matrix.show }}
         if: always()
+        env:
+          # Secrets through env, never pasted into the script text.
+          RECOVERY_GH_TOKEN: ${{ github.token }}
+          RECOVERY_WEBHOOK_URL: ${{ secrets.NOTIFICATION_WEBHOOK_URL }}
         run: |
           git config --local user.name "github-actions[bot]"
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
@@ -377,10 +386,10 @@ jobs:
           # public videos. Preserve the commit via a recovery branch + draft
           # PR, exactly like run-show.yml's commit step.
           echo "::warning::Could not push ${{ matrix.show }} translations after 8 attempts — preserving the commit (it may hold RU-dub upload records whose loss would cause duplicate uploads) via a recovery PR."
-          GH_TOKEN="${{ github.token }}" \
+          GH_TOKEN="$RECOVERY_GH_TOKEN" \
           SHOW="multilingual-${{ matrix.show }}" \
           RUN_ID="${{ github.run_id }}" \
           REPO_URL="${{ github.server_url }}/${{ github.repository }}" \
-          NOTIFICATION_WEBHOOK_URL="${{ secrets.NOTIFICATION_WEBHOOK_URL }}" \
+          NOTIFICATION_WEBHOOK_URL="$RECOVERY_WEBHOOK_URL" \
           scripts/create_recovery_pr.sh
           exit $?

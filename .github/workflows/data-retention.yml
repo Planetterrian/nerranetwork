@@ -39,8 +39,10 @@ jobs:
           skip-checkout: 'true'
 
       - name: Archive old data files
+        env:
+          IN_KEEP_DAYS: ${{ inputs.keep_days || '180' }}
         run: |
-          KEEP_DAYS="${{ inputs.keep_days || '180' }}"
+          KEEP_DAYS="${IN_KEEP_DAYS}"
           python scripts/archive_old_data.py --keep-days "$KEEP_DAYS"
 
       # Aug 15 2026: replaced a naive push loop (no `rebase --abort`

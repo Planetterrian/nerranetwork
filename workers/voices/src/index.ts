@@ -802,6 +802,7 @@ async function handleApply(req: Request, env: Env): Promise<Response> {
   // nerra-voices-apply.html posts nerra_voices); anything else → default.
   const show = showFor({ show: form.show });
   const emailAddr = String(form.email).trim().slice(0, 200);
+  if (!filterSafeEmail(emailAddr)) return json({ error: "That email address doesn't look right.", field: "email" }, 400);
   const fields: Record<string, unknown> = {
     name: String(form.name).slice(0, 200),
     email: emailAddr,
@@ -847,7 +848,7 @@ async function handleApply(req: Request, env: Env): Promise<Response> {
   let id: string | undefined;
   let merged = false;
   const invited = await sb(env, "GET",
-    `guest_applications?email=ilike.${encodeURIComponent(emailAddr)}&status=eq.invited` +
+    `guest_applications?email=${ilikeExactEmail(emailAddr)}&status=eq.invited` +
     `&order=created_at.desc&limit=1&select=id,show,links`);
   if (invited?.length) {
     const patch: Record<string, unknown> = { status: "pending" };
@@ -1485,6 +1486,7 @@ async function handleCalComBooked(req: Request, env: Env): Promise<Response> {
     // person who books is often not the address we invited.
     let matchedWith = emailAddr;
     for (const candidate of emails) {
+      if (!filterSafeEmail(candidate)) continue; // never a filter character inside or=()
       const alt = `guest_applications?status=eq.approved&or=(publicist_email.eq.${encodeURIComponent(candidate)},email.eq.${encodeURIComponent(candidate)})`;
       apps = chooseApplication(await sb(env, "GET", `${alt}&order=created_at.desc&limit=10`), p);
       if (apps?.length) { matchedWith = candidate; break; }
@@ -3121,10 +3123,17 @@ async function handleJoin(req: Request, env: Env): Promise<Response> {
   if (req.method !== "POST") return form();
   const fd = await req.formData().catch(() => null);
   const addr = String(fd?.get("email") ?? "").trim().toLowerCase();
-  if (!addr.includes("@")) return form("<p style='color:#b45309'>That doesn't look like an email address.</p>");
-  const enc = encodeURIComponent(addr);
-  const apps: any[] = (await sb(env, "GET",
-    `guest_applications?or=(email.ilike.${enc},publicist_email.ilike.${enc})&select=id,name,email,show`)) ?? [];
+  if (!filterSafeEmail(addr)) return form("<p style='color:#b45309'>That doesn't look like an email address.</p>");
+  // Two plain filters rather than one or=(...): a value inside or=() has its
+  // own quoting rules, and the address is matched exactly either way.
+  const match = ilikeExactEmail(addr);
+  const seen = new Set<string>();
+  const apps: any[] = [];
+  for (const col of ["email", "publicist_email"]) {
+    for (const a of (await sb(env, "GET", `guest_applications?${col}=${match}&select=id,name,email,show`)) ?? []) {
+      if (!seen.has(String(a.id))) { seen.add(String(a.id)); apps.push(a); }
+    }
+  }
   const since = new Date(Date.now() - 2 * 3600 * 1000).toISOString();
   let iv: any = null, app: any = null;
   for (const a of apps) {
@@ -3369,6 +3378,36 @@ async function sendSms(env: Env, to: string, text: string): Promise<boolean> {
   return true;
 }
 
+/** One studio-text send per interview per window (Dec 1 2026). There is no
+ *  KV on this Worker and no column for it, so the mark lives in this
+ *  isolate and, where the Cache API is available (the custom domain), in
+ *  the colo cache: a soft limit, enough to stop a page or a script from
+ *  repeating the SMS and email. A durable limit needs an interviews column
+ *  like studio_reschedule_sent_at. */
+export const STUDIO_TEXT_WINDOW_MS = 2 * 60 * 1000;
+const studioTextSentAt = new Map<string, number>();
+const studioTextCacheKey = (id: string) => `https://voices-rate-limit.nerranetwork.com/studio-text/${id}`;
+function colo(): Cache | null {
+  try { return (globalThis as any).caches?.default ?? null; } catch { return null; }
+}
+async function studioTextRecentlySent(id: string): Promise<boolean> {
+  const at = studioTextSentAt.get(id);
+  if (at && Date.now() - at < STUDIO_TEXT_WINDOW_MS) return true;
+  try { if (await colo()?.match(studioTextCacheKey(id))) return true; } catch { /* soft */ }
+  return false;
+}
+async function markStudioTextSent(id: string): Promise<void> {
+  const now = Date.now();
+  for (const [k, t] of studioTextSentAt) if (now - t >= STUDIO_TEXT_WINDOW_MS) studioTextSentAt.delete(k);
+  studioTextSentAt.set(id, now);
+  try {
+    await colo()?.put(studioTextCacheKey(id), new Response("1", {
+      headers: { "cache-control": `max-age=${STUDIO_TEXT_WINDOW_MS / 1000}` } }));
+  } catch { /* soft */ }
+}
+/** Test hook: forget every studio-text mark in this isolate. */
+export function resetStudioTextLimit(): void { studioTextSentAt.clear(); }
+
 /** POST /voices/studio-text {interview, phone?} — Oct 2 2026. The better
  *  fallback than a phone call: the guest's studio link by text (and email),
  *  to open in their phone's browser. Browser audio is wideband; a phone line
@@ -3379,12 +3418,22 @@ async function handleStudioText(req: Request, env: Env): Promise<Response> {
   if (!UUID_RE.test(interviewId)) return json({ error: "interview required" }, 400);
   const { iv, app, show } = await interviewGuest(env, interviewId);
   if (!iv || !app) return json({ error: "not found" }, 404);
-  const given = phoneE164(body?.phone);
-  if (body?.phone && !given) return json({ error: "That number doesn't look right. Include the country code, e.g. +1 604 555 0123.", need_phone: true }, 400);
-  const phone = given ?? phoneE164(app.phone);
-  if (given && given !== phoneE164(app.phone)) {
-    await sb(env, "PATCH", `guest_applications?id=eq.${app.id}`, { phone: given });
+  // Dec 1 2026 (security review): the interview id is the only credential
+  // this route has, so it works only while the interview is on, never
+  // writes the stored phone, and sends at most once per window.
+  if (!LIVE_INTERVIEW_STATUSES.has(String(iv.status))) {
+    return json({ error: "This interview isn't on right now. Reply to my last email and I'll help." }, 409);
   }
+  const stored = phoneE164(app.phone);
+  const given = phoneE164(body?.phone);
+  if (body?.phone && !stored && !given) return json({ error: "That number doesn't look right. Include the country code, e.g. +1 604 555 0123.", need_phone: true }, 400);
+  // A number on file always wins; a supplied one is used for this send only
+  // when there is none on file, and is never saved.
+  const phone = stored ?? given;
+  if (await studioTextRecentlySent(interviewId)) {
+    return json({ error: "I've just sent it. Give it a minute, or scan the code instead.", already_sent: true }, 429);
+  }
+  await markStudioTextSent(interviewId);
   const studio = studioUrl(show, interviewId, "guest");
   let texted = false;
   if (phone) {
@@ -3425,7 +3474,7 @@ async function handleTextGuest(req: Request, env: Env): Promise<Response> {
   const url = new URL(req.url);
   const interviewId = url.searchParams.get("interview") ?? "";
   const sig = url.searchParams.get("sig") ?? "";
-  if (!UUID_RE.test(interviewId) || sig !== await textGuestSig(env, interviewId)) {
+  if (!UUID_RE.test(interviewId) || !tokenEquals(sig, await textGuestSig(env, interviewId))) {
     return adminPage("Link not valid", "<p>This link is incomplete or has been changed.</p>");
   }
   const { iv, app } = await interviewGuest(env, interviewId);
@@ -3685,7 +3734,10 @@ async function handleGuestBrief(req: Request, env: Env): Promise<Response> {
   const url = new URL(req.url);
   const runId = url.searchParams.get("run_id") ?? "";
   const section = url.searchParams.get("section") ?? "bio";
-  if (!runId) return json({ error: "run_id required" }, 400);
+  // Dec 1 2026: the id reaches a PostgREST filter, so it must be a UUID. The
+  // scenario's tool call (voximplant/scenarios/age_of_ai_interview.js) sends
+  // no X-Voices-Signature on this GET, so a signature cannot be required yet.
+  if (!UUID_RE.test(runId)) return json({ error: "run_id required" }, 400);
   const run = (await sb(env, "GET", `interview_runs?id=eq.${runId}`))?.[0];
   if (!run) return json({ error: "run not found" }, 404);
   const brief = (await sb(env, "GET", `interview_briefs?interview_id=eq.${run.interview_id}`))?.[0];
@@ -3858,6 +3910,21 @@ function md5(input: string): string {
 }
 
 const UUID_RE = /^[0-9a-f-]{36}$/;
+
+/** Dec 1 2026 (security review): an address that reaches a PostgREST filter.
+ *  encodeURIComponent leaves `*` `(` `)` `,` `'` usable, and `*` / `%` are
+ *  ilike wildcards, so `email=ilike.*` matched every row. Only a plain
+ *  address shape passes; anything with a filter character is refused. */
+const FILTER_SAFE_EMAIL_RE = /^[A-Za-z0-9._+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/;
+export function filterSafeEmail(raw: unknown): string | null {
+  const s = String(raw ?? "").trim();
+  return s.length <= 200 && FILTER_SAFE_EMAIL_RE.test(s) ? s : null;
+}
+/** A case-insensitive EXACT match on an address that passed filterSafeEmail:
+ *  `_` (the one ilike wildcard such an address can carry) is escaped. */
+export function ilikeExactEmail(addr: string): string {
+  return `ilike.${encodeURIComponent(addr.replace(/_/g, "\\_"))}`;
+}
 const isStudioRole = (r: unknown): r is StudioRole => r === "guest" || r === "host";
 
 /** Admin token from the Authorization header, `?token=` or a JSON body. */
@@ -4503,6 +4570,7 @@ async function handleLegEvent(req: Request, env: Env): Promise<Response> {
 }
 
 const LOCAL_CHUNK_MAX_BYTES = 10 * 1024 * 1024;
+export const UPLOAD_CHUNK_TYPES = new Set(["audio/webm", "audio/mp4", "audio/ogg", "video/webm", "video/mp4"]);
 // Guest uploads are allowed while the run is live — `completed` included,
 // because the last chunks (and upload-done) arrive AFTER the hangup webhook.
 const GUEST_UPLOAD_STATUSES = new Set(["fired", "in_progress", "awaiting_guest", "completed"]);
@@ -4594,6 +4662,12 @@ async function handleUploadChunk(req: Request, env: Env): Promise<Response> {
   if (body.byteLength > LOCAL_CHUNK_MAX_BYTES) return json({ error: "chunk too large (10 MB max)" }, 413);
   const kind = takeKind(url.searchParams.get("kind"));
   const contentType = (req.headers.get("Content-Type") || "audio/webm").split(";")[0].trim() || "audio/webm";
+  // Dec 1 2026: the type is stored as the object's Content-Type, so only the
+  // recorder's own media types are kept (the studio sends audio/webm, and
+  // video/webm or video/mp4 with the codecs parameter stripped).
+  if (!UPLOAD_CHUNK_TYPES.has(contentType.toLowerCase())) {
+    return json({ error: `unsupported chunk type ${contentType.slice(0, 60)}` }, 415);
+  }
   if (kind === "video" && !/^video\//i.test(contentType)) {
     return json({ error: "a video chunk must be video/*" }, 415);
   }
