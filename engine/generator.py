@@ -1467,36 +1467,6 @@ def _strip_metadata_from_script(script: str) -> str:
     return script.strip()
 
 
-#: Dec 1 2026: the expansion retry may lengthen a short script toward its
-#: target, never past it by more than this. A FPD rehearsal's 898-word
-#: draft came back 2,436 words (2.0x the 1,200 target) with one figure
-#: looped six times and the story told twice, and "longer wins" took it.
-#: 1.25 was rehearsed first and cost the episode: a clean 836 -> 1,734
-#: expansion (1.45x) was refused and the day skipped at 827 < 840. The
-#: retry only fires near the skip band, so the ceiling stops a balloon,
-#: never an episode.
-EXPANSION_MAX_TARGET_RATIO = 1.5
-
-
-def _expansion_rejection(orig_words: int, new_words: int, target_words: int,
-                         *, orig_critical: int = 0, new_critical: int = 0) -> str:
-    """Why an expansion-retry script must NOT replace the original ("" = take it).
-
-    The expansion is taken only when it is meaningfully longer (>= 5%),
-    stays within ``EXPANSION_MAX_TARGET_RATIO`` of the show's target, and
-    adds no critical repetition loop the original did not have. A rejected
-    expansion keeps the original; the publication-floor re-roll (a fresh
-    full prompt, never an expansion) still runs when it is in the skip band.
-    """
-    if new_words <= orig_words or new_words < int(orig_words * 1.05):
-        return "under_5pct_gain"
-    if target_words > 0 and new_words > int(target_words * EXPANSION_MAX_TARGET_RATIO):
-        return "past_target_ceiling"
-    if new_critical > orig_critical:
-        return "new_repetition_loop"
-    return ""
-
-
 def _retry_word_count_ok(orig_words: int, retry_words: int,
                          show_floor: int,
                          publication_floor: int = 0,
@@ -3818,20 +3788,7 @@ def generate_podcast_script(
                 config.name, _dup_removed,
             )
         word_count2 = len(text2.split())
-        try:
-            from engine.validation import detect_phrase_repetition as _dpr
-            _exempt = tuple(getattr(config, "repetition_exempt_terms", ()) or ())
-            _crit = lambda t: sum(  # noqa: E731
-                1 for r in _dpr(t, exempt_terms=_exempt)
-                if r.get("severity") == "critical")
-            _orig_crit, _new_crit = _crit(text), _crit(text2)
-        except Exception:
-            _orig_crit = _new_crit = 0
-        _why_not = _expansion_rejection(
-            word_count, word_count2, min_words,
-            orig_critical=_orig_crit, new_critical=_new_crit,
-        )
-        if not _why_not:
+        if word_count2 >= int(word_count * 1.05) and word_count2 > word_count:
             logger.info(
                 "Retry produced longer script for '%s' (%d \u2192 %d words%s)",
                 config.name, word_count, word_count2,
@@ -3845,11 +3802,9 @@ def generate_podcast_script(
                                               known_entities=tuple(getattr(config, "keywords", ()) or ()))
         else:
             logger.warning(
-                "Expansion retry for '%s' not taken (%s: %d \u2192 %d words "
-                "after dedup, target %d, critical loops %d \u2192 %d), keeping "
-                "original",
-                config.name, _why_not, word_count, word_count2, min_words,
-                _orig_crit, _new_crit,
+                "Retry did not meaningfully improve script length for '%s' "
+                "(%d \u2192 %d words after dedup, <5%% gain), keeping original",
+                config.name, word_count, word_count2,
             )
 
     # Publication-floor re-roll (Aug 2026, Tesla Ep564). When the script is

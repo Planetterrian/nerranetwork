@@ -99,39 +99,3 @@ def test_fpd_tools_are_not_recited():
         assert gone not in sysp + pod, gone
     assert "HOW THE TOOLS ARE SAID ON AIR" in sysp
 
-
-class TestExpansionRetryIsBounded:
-    """Dec 1 2026: an FPD rehearsal's 898-word draft came back from the
-    expansion retry at 2,436 words (2.0x the 1,200 target), one figure
-    looped six times and the story told twice, and "longer wins" took it."""
-
-    def test_the_fpd_balloon_is_rejected(self):
-        from engine.generator import _expansion_rejection
-        assert _expansion_rejection(898, 2436, 1200) == "past_target_ceiling"
-
-    def test_a_new_loop_is_rejected(self):
-        from engine.generator import _expansion_rejection
-        assert _expansion_rejection(
-            898, 1100, 1200, orig_critical=0, new_critical=1,
-        ) == "new_repetition_loop"
-
-    def test_a_real_expansion_is_taken(self):
-        from engine.generator import _expansion_rejection
-        # Tesla Aug 2026: 954 -> 1,119 against a 1,400 target.
-        assert _expansion_rejection(954, 1119, 1400) == ""
-        # FF Nov 2026 retry outputs all landed under the 1,400 target.
-        assert _expansion_rejection(900, 1346, 1400) == ""
-        # The Dec 1 FPD branch rehearsal: refusing this clean 1.45x
-        # expansion skipped the day, so it must be taken.
-        assert _expansion_rejection(836, 1734, 1200) == ""
-
-    def test_under_five_percent_is_still_rejected(self):
-        from engine.generator import _expansion_rejection
-        assert _expansion_rejection(900, 920, 1200) == "under_5pct_gain"
-
-    def test_the_retry_path_uses_it(self):
-        src = (ROOT / "engine" / "generator.py").read_text()
-        body = src[src.index("Retrying with expansion instructions"):]
-        body = body[:body.index("Publication-floor re-roll")]
-        assert "_expansion_rejection(" in body
-        assert "word_count2 >= int(word_count * 1.05)" not in body
