@@ -213,6 +213,24 @@ def render(items: List[Dict[str, Any]], merged: List[Dict[str, Any]],
         out.append("None scored a miss." if readouts else "Register readout not read.")
     out.append("")
 
+    # Dec 1 2026 (fix 7): a readout can read as a hit on its own metric
+    # while its show's listeners leave. scripts/readout_audience.py.
+    flags = readouts.get("audience_flags")
+    if flags is not None:
+        out.append("## Audit up, audience down (read before calling these a hit)")
+        rows = {r.get("id"): r for r in (readouts.get("with_metric") or [])
+                + (readouts.get("needs_human_read") or [])}
+        for f in flags:
+            dl = ((rows.get(f) or {}).get("audience") or {}).get("downloads") or {}
+            au = ((rows.get(f) or {}).get("audience") or {}).get("audit") or {}
+            out.append(f"- {f}: downloads {dl.get('show_change_pct')}% "
+                       f"({dl.get('vs_network_pts')} pts vs the rest of the network), "
+                       f"audit {au.get('change'):+}" if au.get("change") is not None
+                       else f"- {f}")
+        if not flags:
+            out.append("None.")
+        out.append("")
+
     contracts = _load(root / "api" / "show_contracts.json")
     out.append("## Must-haves missed (last audit)")
     page = (contracts.get("page") or []) + (contracts.get("warn") or [])

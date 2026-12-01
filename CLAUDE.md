@@ -1428,27 +1428,7 @@ decision); everything else has a live status card.
     audio on every show (landmine #17). **Not covered yet:** the FR/RU/ZH
     dub tracks and the RU/FR YouTube dubs use the same request and are
     never compared with their text.
-    **Repairing such an episode: never clip, always re-synthesize**
-    (Sep 15 2026). The leak REPLACES content — Ep605 never spoke its
-    hook, identity line or the two opening sentences of its lead story,
-    and the audio resumes mid-sentence — so cutting the defect ships an
-    episode that opens on a fragment, for the same downstream cost as a
-    re-run. `scripts/resynthesize_episode.py` + Actions
-    **"Re-synthesize Episode"** re-run the committed `_tts.txt` through
-    the same synthesis: dry-run by default, **uploads to the SAME R2
-    key** so no subscriber is re-pointed, and **refuses to upload audio
-    the spoken-text gate has not passed** (one retry, then abort — the
-    repair tool must never become another way to ship the defect).
-    Chapter titles reproduce exactly and only timestamps move; the feed
-    item keeps its published title and description and is corrected for
-    duration and byte length. It does not touch YouTube (the API cannot
-    replace a video's file) — it computes the defect's time span and
-    says per video whether to delete or KEEP, because a Short whose clip
-    sits past the defect is fine and **the RU/FR dubs are a separate
-    synthesis of the translated script and are never affected** (an
-    earlier draft listed all eight Ep605 videos for deletion; guard
-    `test_dub_videos_are_never_listed_for_deletion`). Guards:
-    `tests/test_resynthesize_episode.py`.
+    **Repairing such an episode: never clip, always re-synthesize** (`scripts/resynthesize_episode.py`, Actions "Re-synthesize Episode": dry run by default, the SAME R2 key, refuses audio the gate has not passed; the dubs are never listed for deletion). [history](docs/claude_md_history/active_issue_25_repair.md); guards `tests/test_resynthesize_episode.py`.
     Review: [`docs/reviews/tesla_ep605_spoken_text_gate_2026_09_14.md`](docs/reviews/tesla_ep605_spoken_text_gate_2026_09_14.md).
     Guards: `tests/test_spoken_text_gate.py`.
 
@@ -1978,6 +1958,7 @@ Guards `tests/test_handoff_2026_11_04.py`, `tests/test_times_are_pacific.py`.
 
 Register `review-loop-automation-2026-11-24`; guards `tests/test_review_loop_automation_2026_11_24.py`.
 **A metric entry states its success as a `target_rule`** (`">= 0.9"`, required from Nov 24) and `readout_register.py` writes hit / miss / unmeasured; a rule restates the entry's own number, never a new one. **The review rotation ranks audience share x weeks since review x problems** (`pick_review_target.rank_targets`; `--plain` is the old date rule). **`shows/contracts/must_haves.yaml` is what every episode must carry** (never under `shows/*.yaml`); the Daily Audit pages on a `page` miss the day it ships; calibrate a line on 14 episodes first. **A critical dispatches a review only above the show's own rate.**
+**A due readout carries its show's audience** (`scripts/readout_audience.py`); a flag is a prompt, never a verdict.
 **The review agent applies its own show's changes and rehearses them** (`scripts/review_changes.py`: only `shows/<slug>.yaml` and `shows/prompts/<slug>_*`, `old` text exactly once, the file must still load; everything else stays a proposal); the merge waits for the listen. **Merge tiers: A records (`docs/reviews/**`) merge in the weekly slate (`scripts/review_slate.py`) once the ledger parses; B listen and C operator never merge there.** `REVIEW_PR_TOKEN` makes review PRs run CI. Guards `tests/test_review_apply_and_slate_2026_11_24.py`.
 
 ### Sister brands (Dec 1)

@@ -37,6 +37,10 @@ def _post_webhook(text: str) -> None:
 #: The audit dates its report by the network's calendar day (review_episodes
 #: ``NETWORK_TZ``), a show run by the runner's UTC date. Both are needed here.
 NETWORK_TZ = ZoneInfo("America/New_York")
+#: review_episodes.AUDIT_DAY_STARTS (Dec 1 2026): before 11:15 Eastern an
+#: untargeted audit reads the day before. Its report is this run's own and is
+#: "late" (never retried, never paged as stale).
+AUDIT_DAY_STARTS = datetime.time(11, 15)
 
 
 def report_verdict(review_date: str, now: datetime.datetime) -> str:
@@ -48,7 +52,11 @@ def report_verdict(review_date: str, now: datetime.datetime) -> str:
     would be stamped with the next day. ``stale``: anything else."""
     if review_date == now.date().isoformat():
         return "fresh"
-    if review_date == now.astimezone(NETWORK_TZ).date().isoformat():
+    local = now.astimezone(NETWORK_TZ)
+    if review_date == local.date().isoformat():
+        return "late"
+    if local.time() < AUDIT_DAY_STARTS and \
+            review_date == (local.date() - datetime.timedelta(days=1)).isoformat():
         return "late"
     return "stale"
 

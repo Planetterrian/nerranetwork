@@ -783,11 +783,11 @@ def main() -> int:
                           if k != "review_markdown"}, indent=2))
         return 0
 
-    from review_changes import apply_proposals, tier_for_paths
+    from review_changes import apply_and_guard, tier_for_paths
 
     doc = write_review_doc(slug, result, today)
     applied = ([] if args.no_apply
-               else apply_proposals(slug, result.get("proposed_changes", [])))
+               else apply_and_guard(slug, result.get("proposed_changes", [])))
     changed = sorted({ROOT / a["file"] for a in applied if a["status"] == "applied"})
     for a in applied:
         print(f"[review] {a['status']}: {a['file']} {a['reason']}".rstrip())
