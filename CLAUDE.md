@@ -1236,6 +1236,11 @@ RU reach is a Studio read, not a pipeline fix. A sub-10 s chapter is dropped (th
 [review](docs/reviews/youtube_growth_review_2026_11_24.md); register `long-form-skip-map-2026-11-24`; guards `tests/test_{long_form_skip_map,youtube_growth}_2026_11_24.py`.
 **`youtube.long_form_skip_map: ab` cuts the map from the EN long-form on ODD episodes**; the whole YouTube stage reads ONE spliced timeline. **Evergreen b-roll never opens a long-form.** Readout `api/youtube_growth.json`.
 
+### The long-form body: each story its own pictures (Dec 1 2026)
+
+Register `long-form-story-body-2026-12-01`; guards `tests/test_story_body_2026_12_01.py`.
+**`engine/story_body.py` owns the body's story plan** (`youtube.long_form_story_body`: off|ab|on, ships off): shots by airtime, a story never shows another story's picture, the label is `engine.titles.STORY_LABEL_MAX` via `fit_first_clause`.
+
 ### The long-form follows the audio; X gets a clean clip; reach is read (Nov 8, 14 2026)
 
 Reviews [Nov 8](docs/reviews/youtube_x_video_review_2026_11_08.md), [Nov 14](docs/reviews/youtube_review_2026_11_14.md); register `long-form-rundown-subscribe-2026-11-08`, `x-clip-without-youtube-asks-2026-11-08`, `youtube-reach-instrument-2026-11-14`; guards `tests/test_{long_form_cards_2026_11_08,youtube_reach_2026_11_14}.py`.

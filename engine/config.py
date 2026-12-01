@@ -1270,6 +1270,10 @@ class YouTubeConfig:
     # cards driven by the Whisper word transcript. Render-only, best-effort;
     # experiment long-form-fact-cards (tesla/spacex/FF on, the rest control).
     fact_cards_enabled: bool = False
+    # Dec 1 2026 (engine/fact_labels.py): "model" names each card's figure
+    # from its spoken sentence (one Grok text call, checked against the
+    # sentence); "transcript" keeps the words-after-the-figure label.
+    fact_card_labels: str = "transcript"
     # Sep 22 2026 — the same cards on the Shorts (clip-relative, ≤2 per
     # Short, never under the hook band or the end card). EN path only;
     # the RU/FR dubs stay the control arm. Experiment shorts-fact-cards.
@@ -1316,6 +1320,15 @@ class YouTubeConfig:
     long_form_motion_resolution: str = "720p"
     long_form_motion_max_cost_usd: float = 0.30
     long_form_motion_budget_seconds: float = 180.0
+    # Dec 1 2026 — the long-form's body follows its stories
+    # (engine/story_body.py): pictures in proportion to each story's
+    # airtime, only its own inside its chapter, and its title on screen for
+    # the whole story. "off" | "ab" (hash of show and episode, own salt) |
+    # "on". Experiment long-form-story-body-2026-12-01.
+    long_form_story_body: str = "off"
+    long_form_story_seconds_per_shot: float = 30.0
+    long_form_story_max_shots_per_story: int = 4
+    long_form_story_max_shots: int = 24
 
     # End-screen CTA card on Shorts (May 2026). When enabled, the last
     # ``shorts_end_card_duration_seconds`` of the Shorts MP4 overlay a
