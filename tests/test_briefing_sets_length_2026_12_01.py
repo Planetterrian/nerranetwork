@@ -77,3 +77,13 @@ def test_planetterrian_example_line_is_gone():
     text = (PROMPTS / "planetterrian_podcast.txt").read_text(encoding="utf-8")
     assert "ETH Zurich" not in text
     assert "A story's last sentence is its last new fact" in text
+
+
+def test_spacex_deep_dive_is_never_the_hook_story():
+    """6 of 14 SpaceX episodes to Dec 1 opened on the Engineering Deep
+    Dive's subject, so the lead got one sentence up top and its substance
+    at minute six (Ep179: stacking time)."""
+    text = (PROMPTS / "spacex_digest.txt").read_text(encoding="utf-8")
+    assert "never the story the HOOK and the first Top News item tell" in text
+    assert "Top News when it is the HOOK's story" in text
+    assert "(Top News OR Engineering Deep Dive OR AI & Compute" not in text
