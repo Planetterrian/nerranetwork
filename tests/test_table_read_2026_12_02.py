@@ -90,6 +90,14 @@ class TestHerWords:
             {"role": "mira", "text": "Why did the first pilot fail? I imagine it was the price."}])
         assert m["answers_own_question"] == 1
 
+    def test_asking_then_speaking_again_before_the_guest(self):
+        m = table_read.text_measures([
+            {"role": "mira", "text": "That is a long road."},
+            {"role": "mira", "text": "What kept you on it?"},
+            {"role": "mira", "text": "Was it the money?"},
+            {"role": "guest", "text": "Stubbornness."}])
+        assert m["asked_then_spoke_again"] == 1
+
     def test_two_questions_in_one_breath(self):
         m = table_read.text_measures([
             {"role": "mira", "text": "What happened next? And how did your team take it?"},

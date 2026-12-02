@@ -302,7 +302,8 @@ function fakeReply(messages, who) {
   const last = messages.slice(-3).map((m) => m.content).join("\n");
   if (who === "mira") {
     fakeMiraN += 1;
-    const sys = messages.slice(-2).map((m) => m.content.replace(TEXT_ONLY_MIRA, "")).join("\n");
+    const sys = messages[0].content.replace(TEXT_ONLY_MIRA, "") + "\n" +
+      messages.slice(-1).map((m) => (m.role === "system" ? m.content : "")).join("\n");
     const lines = sys.split("\n").map((l) => l.trim()).filter(Boolean);
     const qLine = lines.reverse().find((l) => /\?[\u201d"]?$/.test(l)) || "";
     const handed = /[\u201c"]([^\u201c\u201d"]{8,300}\?)[\u201d"]/.exec(qLine) ||
@@ -337,15 +338,16 @@ const guestHistory = [];        // the guest's side: Mira is "user", the guest i
 let itemSeq = 0;
 
 function miraMessages(agent, instructions) {
+  // A response's instructions REPLACE the session's for that one response in
+  // the Voice Agent API, so on a turn the room directs (a round question, a
+  // shape, a steer) her system message is base + the room's note, exactly
+  // what the voice model reads. Sent as a trailing system message instead,
+  // the text model answered the note itself ("Understood.") on the Dec 2
+  // run, a fault no voice room shows.
   const base = (agent.session && agent.session.instructions) || config.mira_system_prompt || "";
-  const msgs = [{ role: "system", content: base }];
+  const system = (instructions || base) + "\n\n" + TEXT_ONLY_MIRA;
+  const msgs = [{ role: "system", content: system }];
   agent.history.forEach(function (h) { msgs.push({ role: h.role, content: h.content }); });
-  let extra = "";
-  if (instructions) {
-    if (instructions.indexOf(base) === 0) extra = instructions.slice(base.length).trim();
-    else { msgs[0] = { role: "system", content: instructions }; }
-  }
-  msgs.push({ role: "system", content: (extra ? extra + "\n\n" : "") + TEXT_ONLY_MIRA });
   return msgs;
 }
 
@@ -357,9 +359,10 @@ async function miraTurn(agent) {
   // What the room told her for this one turn (the per-turn instructions and
   // any notes since her last line), kept beside her words for the reader.
   const told = [];
-  for (let i = msgs.length - 2; i > 0 && msgs[i].role === "system"; i--) told.unshift(msgs[i].content);
-  const turnNote = msgs[msgs.length - 1].content.replace(TEXT_ONLY_MIRA, "").trim();
-  if (turnNote) told.push(turnNote);
+  for (let i = msgs.length - 1; i > 0 && msgs[i].role === "system"; i--) told.unshift(msgs[i].content);
+  const base = (agent.session && agent.session.instructions) || "";
+  if (req.instructions && req.instructions.indexOf(base) === 0) told.push(req.instructions.slice(base.length).trim());
+  else if (req.instructions) told.push(req.instructions.slice(-1500));
   let text = clean(raw);
   if (!text) text = "Mm.";
   now += MIRA_LATENCY_MS;

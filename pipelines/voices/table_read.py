@@ -81,7 +81,8 @@ MIRA_SPEECH_SEC_PER_WORD = 0.33
 COMPARE = (
     ("closing_round_complete", "higher", True),
     ("plan_reached_share", "higher", True),
-    ("self_answered_turns", "lower", True),
+    ("asked_then_spoke_again", "lower", True),
+    ("self_answered_turns", "lower", False),
     ("answers_own_question", "lower", True),
     ("repeated_questions", "lower", True),
     ("stacked_question_rate", "lower", True),
@@ -316,10 +317,17 @@ def text_measures(utterances: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
                 if len(examples["answers_own_question"]) < 3:
                     examples["answers_own_question"].append(" ".join(sentences[i:i + 2])[:240])
                 break
+    # She asked, then spoke again before the guest said a word: the self-answer
+    # a guest hears. (self_answered_turns also counts her reaction followed by
+    # the question the room hands after it, which is the room working.)
+    spoken = [u for u in utterances if u.get("text")]
+    asked_again = sum(1 for a, b in zip(spoken, spoken[1:])
+                      if a.get("role") == "mira" and b.get("role") == "mira" and "?" in str(a["text"]))
     lengths = [len(str(u["text"]).split()) for u in mira]
     return {
         "repeated_questions": repeated,
         "answers_own_question": own,
+        "asked_then_spoke_again": asked_again,
         "stacked_question_rate": round(stacked / judged, 3) if judged else None,
         "mira_words_per_turn_median": statistics.median(lengths) if lengths else None,
         "mira_turns": len(mira),
@@ -403,9 +411,10 @@ def room_checks(record: Dict[str, Any]) -> List[Dict[str, Any]]:
     planned = float(record.get("planned_minutes") or 15)
     last = log.get("length_min")
     add("room ran", None if last is None else last >= 0.75 * planned, f"{last} of {planned:g} minutes")
-    add("no self-answered turns", (m.get("self_answered_turns") or 0) == 0
+    add("no self-answered turns", (m.get("asked_then_spoke_again") or 0) == 0
         and (m.get("answers_own_question") or 0) == 0,
-        f"{m.get('self_answered_turns')} back-to-back, {m.get('answers_own_question')} in her own turn")
+        f"{m.get('asked_then_spoke_again')} asked then spoke again, "
+        f"{m.get('answers_own_question')} answered in her own turn")
     add("no repeated question", (m.get("repeated_questions") or 0) == 0, f"{m.get('repeated_questions')}")
     rnd = log.get("round") or {}
     if record.get("case") == "leaves_early":
