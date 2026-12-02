@@ -610,3 +610,41 @@ returns counts by source, campaign and checkout page
 `api/member_metrics.json`, and `scripts/build_funnel.py` reads them into the
 `pay` stage. **The Worker change needs `wrangler deploy` in
 `workers/gallery`.**
+
+## The edition as a full daily show (2 Dec 2026)
+
+Operator brief: every member's edition a full, interesting, informative and
+entertaining production every day, with personal touches through the whole
+episode, so it feels like their own daily news feed. In the classic edition
+every personal word sits at a seam (intro, hand-offs, sign-off) around whole
+public episodes. The **show format** (`engine/personal_show.py`) keeps all of
+that and adds four pieces:
+
+| Piece | Where | What decides it |
+|---|---|---|
+| **Your rundown** | right after the greeting (its own chapter) | the stories most theirs across the lineup — topics, stocks (never a stock the show is about), their note, what recent editions carried, a story two of their shows tell — with the show and the minute it plays. The minute comes from the real splice, never the model |
+| **Mira inside the shows** | at the story-break pause before a story that is theirs | at most three, one per show, never before a lead story, never in a show's first 45 s or last 30 s; the pause must be a measured silence or story-break gap between two sentences (the trim edge rules), or there is no aside |
+| **Elsewhere on Nerra** | after the last show | one whole story chapter from a show NOT in their lineup: a match on their topics, stocks or note first, else a daily rotation; never a story the lineup tells, never a members-only episode, both edges clean and the transcript showing one story |
+| **Today's question** | asked at the end of the rundown, answered right after its show | the answer must share salient words with that show's text; never the first show |
+
+**Cost rule held: no new model or search call per member.** All four ride the
+one links call (about 1,200 more output tokens) and add 250-350 words of Mira
+TTS. The elsewhere clip is published audio, fetched once per show per day into
+the shared cache. Measured list prices: about **$0.004** of grok-4.3 and
+**$0.03** of Grok TTS, so roughly **$0.035 per member per day** on top of the
+classic edition's ~$0.05-0.07.
+
+**Honesty.** Every piece is validated on its own and dropped, never filled: a
+rundown line or aside outside its word range, an elsewhere line missing, a
+question whose answer is not in its show. A failed aside render leaves the
+show whole. The edition row records `format` and `show_parts` (counts only).
+
+**The switch.** Off unless asked for: `NERRA_PERSONAL_FORMAT=show` on the batch
+host, or `--format show`. The classic prompt is byte-identical
+(`{edition_block}{show_block}`). Turn it on only after a listen (⚠️ AUDIO):
+
+**Rehearse before members hear it.** Actions → "Rehearse Nerra Personal" (or the
+`rehearse-personal` label on a pull request) builds two made-up listeners
+(`scripts/personal_rehearsal_specs.json`) in both formats from yesterday's
+slate, uploads nothing, and leaves the MP3s, chapters and transcripts as a
+3-day artifact. Guards `tests/test_personal_show_2026_12_02.py`.
