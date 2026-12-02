@@ -856,8 +856,8 @@ class TestWO12SeriesVolumes:
     @pytest.mark.parametrize("vid", COLLECTED)
     def test_no_collected_edition_text_anywhere_in_epub(self, vid, tmp_path):
         import zipfile
-        from engine.book_compiler import (build_epub, collect_chapters,
-                                          load_volume)
+        from engine.book_compiler import (_other_books, build_epub,
+                                          collect_chapters, load_volume)
         vol = load_volume(VOLS / f"{vid}.yaml")
         epub = build_epub(vol, collect_chapters(vol), tmp_path / "v1.epub")
         with zipfile.ZipFile(epub) as z:
@@ -869,11 +869,14 @@ class TestWO12SeriesVolumes:
         opf = docs["OEBPS/package.opf"]
         assert f"<dc:title>{vol.full_title}:" in opf
         assert "Volume 1" in docs["OEBPS/titlepage.xhtml"]
-        # Cross-promotion lists the sibling Volume 1 only — never a
+        # Cross-promotion lists every live series volume except this
+        # one (Volume 2 of both series shipped Dec 2 2026) — never a
         # retired book.
         also = docs["OEBPS/alsoby.xhtml"]
-        assert also.count('class="alsoby-entry"><a') == 1
+        assert also.count('class="alsoby-entry"><a') == len(
+            _other_books(vol))
         assert ", Volume 1</a>" in also
+        assert ", Volume 2</a>" in also
         for old in self.RETIRED:
             assert old not in also
 
@@ -912,14 +915,19 @@ class TestWO12SeriesVolumes:
         page = (ROOT / "books.html").read_text(encoding="utf-8")
         assert "Collected Edition" not in page
         assert page.count("— Volume 1</h2>") == 2
-        assert "Volume 2</h2>" not in page and "Volume 3</h2>" not in page
+        # Volume 2 of both series is live since Dec 2 2026.
+        assert page.count("— Volume 2</h2>") == 2
+        assert "Volume 3</h2>" not in page
 
     def test_cross_promo_and_build_script_skip_retired(self):
         from engine.book_compiler import _other_books, load_volume
         vol = load_volume(VOLS / "unintended_consequences_collected.yaml")
         others = _other_books(vol)
-        assert [o["volume_id"] for o in others] == [
-            "first_principles_collected"]
+        ids = [o["volume_id"] for o in others]
+        assert ids == ["first_principles_collected",
+                       "first_principles_volume2",
+                       "unintended_consequences_volume2"]
+        assert not set(ids) & set(self.RETIRED)
         src = (ROOT / "scripts" / "build_book.py").read_text("utf-8")
         assert '"retired": bool(volume.retired)' in src
         assert 'if data.get("retired")' in src  # never (re)built

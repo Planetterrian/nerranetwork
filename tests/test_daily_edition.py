@@ -1268,3 +1268,51 @@ class TestSkipAwareGate:
         wf = (ROOT / ".github" / "workflows" / "run-show.yml").read_text(encoding="utf-8")
         assert "steps.pipeline.outputs.skipped == 'true'" in wf
         assert '[ -f "$SKIP_MARKER" ] && git add -f "$SKIP_MARKER"' in wf
+
+
+class TestOneAskClosing:
+    """Dec 2 2026: the one-ask closing (``engine.closing_tail``) leaves no
+    rotating frame on most episodes. Unintended Consequences Ep191 (sibling
+    day) fell to the disclosure-only trim, which would have aired its plug
+    inside Nerra Daily. Every ask the rotation can speak is pipeline text,
+    so each must anchor a frame-grade cut that keeps the sign-off."""
+
+    @staticmethod
+    def _transcript(text: str) -> dict:
+        words, t = [], 0.0
+        for w in text.split():
+            words.append({"word": " " + w, "start": t, "end": t + 0.3})
+            t += 0.35
+        return {"duration": t + 0.5,
+                "segments": [{"start": 0.0, "end": t, "text": text, "words": words}]}
+
+    def test_every_ask_the_rotation_speaks_is_a_frame(self):
+        import datetime as _dt
+        from engine.closing_tail import the_ask
+        from engine.network_promo import ENGLISH_ORDER
+        body = ("The contract paid for the thing it could count, and the "
+                "fields followed. " * 12)
+        sign_off = "That's the show for today."
+        disclosure = ("This episode used AI voice synthesis of my voice. "
+                      "Editorial selection and analysis are my own.")
+        seen = set()
+        start = _dt.date(2026, 12, 2)
+        for slug in ENGLISH_ORDER:
+            for d in range(40):
+                ask = the_ask(slug, start + _dt.timedelta(days=d))
+                if not ask or ask in seen:
+                    continue
+                seen.add(ask)
+                hit = find_promo_cut(self._transcript(
+                    f"{body} {sign_off} {ask} {disclosure}"))
+                assert hit and hit["kind"] == "promo", (ask, hit)
+                kept = len(f"{body} {sign_off}".split()) * 0.35
+                assert hit["raw_seconds"] >= kept - 0.5, (ask, hit)
+        assert len(seen) >= 5
+
+    def test_a_body_mention_far_from_the_end_is_not_an_ask(self):
+        text = ("If you want another show, try this one. "
+                + "The story went on for a long while after that. " * 20
+                + "This episode used AI voice synthesis of my voice.")
+        hit = find_promo_cut(self._transcript(text))
+        assert hit is None or hit.get("anchor") != "one_ask"
