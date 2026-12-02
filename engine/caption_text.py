@@ -32,15 +32,23 @@ from __future__ import annotations
 
 import difflib
 import re
+import unicodedata
 from typing import List, Optional, Sequence, Tuple
 
 MAX_RUN = 4
-_TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9'’.\-]*[A-Za-z0-9]|[A-Za-z0-9]")
+# Letters are any script's letters: an ASCII-only class split "Montréal" into
+# "Montr" + "al" and the first caption day (Dec 2 2026) shipped "Montr al",
+# "ric Duhaime" and "Jyv skyl" on Top World and Planetterrian.
+_TOKEN = re.compile(r"[^\W_][\w'’.\-]*[^\W_]|[^\W_]")
 _TRAIL = ".,;:!?\"')”"
 
 
 def _norm(text: str) -> str:
-    return re.sub(r"[^a-z0-9]", "", (text or "").lower())
+    """Lowercase letters and digits with accents folded ("Montréal" and
+    Whisper's "Montreal" read the same, so neither is swapped)."""
+    folded = unicodedata.normalize("NFKD", (text or "").lower())
+    return "".join(c for c in folded if c.isalnum() and not unicodedata.combining(c)
+                   and c != "_")
 
 
 def script_tokens(script: str) -> List[str]:

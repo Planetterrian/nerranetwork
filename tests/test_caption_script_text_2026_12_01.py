@@ -91,3 +91,18 @@ class TestWiring:
         assert YouTubeConfig().caption_script_text is True
         pipe = (ROOT / "engine" / "pipeline.py").read_text(encoding="utf-8")
         assert '"caption_names_respelled"' in pipe
+
+
+class TestAccentedNames:
+    """Dec 2 2026: the first caption day shipped "Montr al", "ric Duhaime"
+    and "Jyv skyl" (an ASCII-only token split every accented word)."""
+
+    def test_an_accent_never_splits_a_word(self):
+        from engine.caption_text import correct_words
+        script = "Montréal and Éric Duhaime met in Jyväskylä."
+        words = [" Montreal", " and", " Eric", " Duhame", " met", " in", " Javascula."]
+        out, swaps = correct_words(words, script)
+        assert swaps == [("Duhame", "Duhaime"), ("Javascula.", "Jyväskylä.")]
+        # Whisper's unaccented spelling reads the same: left as it is.
+        assert out[0] == " Montreal" and out[2] == " Eric"
+        assert not any("Montr al" in w or w.strip() == "ric" for w in out)
