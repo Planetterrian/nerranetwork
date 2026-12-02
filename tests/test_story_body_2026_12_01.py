@@ -135,7 +135,31 @@ class TestBriefsFallback:
                       audio_duration_s=DUR, headlines=[])
         assert out.active and len(out.briefs) == len(out.owners) == len(out.contexts)
         assert out.owners == sorted(out.owners)
-        assert out.as_metric()["long_form_story_body"] == "story_body"
+        # "on" is never the A/B's story arm (Dec 2 2026): its own label.
+        assert out.as_metric()["long_form_story_body"] == "story_body_on"
+        assert out.as_metric()["long_form_story_shots"] == len(out.briefs)
+
+    def test_ab_story_arm_keeps_the_arm_label(self):
+        ep = next(n for n in range(1, 200) if sb.arm_for("ai_chips", n))
+        out = sb.plan(_cfg("ab"), episode_num=ep, chapters=CHAPTERS,
+                      audio_duration_s=DUR, headlines=[])
+        assert out.active and out.variant == "story_body"
+
+
+class TestUcFpdAlwaysOn:
+    """Patrick, Dec 2 2026: story-led pictures on every UC and FPD episode."""
+
+    def test_the_two_narrative_shows_run_it_on(self):
+        from engine.config import load_config
+        root = Path(__file__).resolve().parent.parent
+        for slug in ("unintended_consequences", "first_principles"):
+            cfg = load_config(root / "shows" / f"{slug}.yaml")
+            assert sb.mode(cfg) == "on", slug
+
+    def test_on_never_reaches_the_ab_readout(self):
+        from scripts.build_youtube_growth import STORY_ARMS
+        assert sb.VARIANT_ON not in STORY_ARMS
+        assert set(STORY_ARMS) == {sb.VARIANT_STORY, sb.VARIANT_CONTROL}
 
 
 class TestRender:
