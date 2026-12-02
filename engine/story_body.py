@@ -49,7 +49,13 @@ MODES = ("off", "ab", "on")
 VARIANT_STORY = "story_body"
 VARIANT_CONTROL = "story_body_control"
 VARIANT_FALLBACK = "story_body_fallback"
-VARIANTS = (VARIANT_STORY, VARIANT_CONTROL, VARIANT_FALLBACK)
+#: Story-led pictures on a show that runs them on EVERY episode ("on").
+#: Never an A/B arm: scripts/build_youtube_growth.STORY_ARMS leaves it out,
+#: so a show taken out of the experiment (UC and FPD, Patrick, Dec 2 2026)
+#: never credits the story arm with its own audience.
+VARIANT_ON = "story_body_on"
+VARIANTS = (VARIANT_STORY, VARIANT_CONTROL, VARIANT_FALLBACK, VARIANT_ON)
+STORY_LED = (VARIANT_STORY, VARIANT_ON)
 
 #: A chapter shorter than this is not a story with pictures of its own.
 MIN_STORY_S = 15.0
@@ -525,7 +531,7 @@ class StoryBody:
 
     @property
     def active(self) -> bool:
-        return self.variant == VARIANT_STORY and bool(self.briefs)
+        return self.variant in STORY_LED and bool(self.briefs)
 
     def as_metric(self) -> dict:
         if not self.variant:
@@ -533,7 +539,7 @@ class StoryBody:
         out = {"long_form_story_body": self.variant}
         if self.reason:
             out["long_form_story_body_reason"] = self.reason
-        if self.variant == VARIANT_STORY:
+        if self.variant in STORY_LED:
             out["long_form_story_shots"] = len(self.briefs)
             out["long_form_story_stories"] = len({o for o in self.owners})
             out["long_form_story_briefs_model"] = bool(self.model_written)
@@ -583,7 +589,7 @@ def plan(config, *, episode_num: int, chapters, audio_duration_s: float,
                 out.contexts.append(f"{w.title} {b}")
         out.windows = list(windows)
         out.model_written = model_written
-        out.variant = VARIANT_STORY
+        out.variant = VARIANT_ON if mode(config) == "on" else VARIANT_STORY
         return out
     except Exception as exc:  # noqa: BLE001 — never block a publish
         logger.warning("story body: plan failed (%s)", exc)
