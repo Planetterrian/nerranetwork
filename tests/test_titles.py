@@ -411,3 +411,25 @@ class TestProperties:
             assert len(lead) <= WEB_TITLE_LEAD_MAX, (hook, out)
             if len(hook.split()[0]) <= WEB_TITLE_LEAD_MAX:
                 assert not _splits_a_word(hook, lead), (hook, out)
+
+
+def test_a_title_never_ends_on_an_auxiliary_or_a_cut_quantity():
+    """Dec 2 2026: Top World Ep071's page title read "Ukraine's overnight
+    drone attack killed · …" and Vancouver Ep071's "38,900 B.C. government
+    workers must be · …". A cut in front of "at least" / "more than" /
+    "up to" leaves a verb with its count missing, and an auxiliary leaves
+    its verb behind; either one falls through to the honest ellipsis."""
+    from engine.titles import WEB_TITLE_LEAD_MAX, fit_first_clause
+    cases = {
+        "Ukraine's overnight drone attack killed at least three people in "
+        "Russia's Bryansk region, its governor said.":
+            "Ukraine's overnight drone attack killed at least three…",
+        "38,900 B.C. government workers must be in the office five days a "
+        "week by early 2028.":
+            "38,900 B.C. government workers must be in the office…",
+        "Nvidia's Vera Rubin ships more than 1,000 racks a month to "
+        "customers across three continents this year.":
+            "Nvidia's Vera Rubin ships more than 1,000 racks a month",
+    }
+    for hook, want in cases.items():
+        assert fit_first_clause(hook, WEB_TITLE_LEAD_MAX) == want

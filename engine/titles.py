@@ -257,6 +257,20 @@ CLAUSE_BREAK_WORDS = frozenset({
 CLAUSE_STUB_TAIL_WORDS = frozenset({
     "the", "a", "an", "its", "their", "his", "her", "our", "your", "my",
     "this", "these", "those", "every", "each", "very",
+    # Dec 2 2026: an auxiliary or a modal leaves its verb behind ("…workers
+    # must be"), the same stub as an article leaves its noun.
+    "be", "is", "are", "was", "were", "been", "being", "will", "would",
+    "can", "could", "must", "should", "may", "might", "shall", "has",
+    "have", "had", "do", "does", "did",
+})
+
+#: Two-word quantities that open with a break word but are never a clause
+#: break: cutting in front of them leaves a verb with its count cut off
+#: ("…drone attack killed" from "killed at least three people"; Top World
+#: Ep071, Dec 2 2026).
+_QUANTITY_PHRASES = frozenset({
+    ("at", "least"), ("at", "most"), ("more", "than"), ("less", "than"),
+    ("fewer", "than"), ("up", "to"), ("as", "many"), ("as", "much"),
 })
 
 #: A first clause shorter than this many words is a stub, not a title;
@@ -299,6 +313,12 @@ def _clause_breaks(text: str):
     for m in re.finditer(r"\s([A-Za-z]+)(?![\w-])", text):
         word = m.group(1).lower()
         if word not in CLAUSE_BREAK_WORDS:
+            continue
+        nxt = re.match(r"\s*([A-Za-z]+)", text[m.end():])
+        if nxt and (word, nxt.group(1).lower()) in _QUANTITY_PHRASES:
+            continue
+        prev = text[:m.start()].split()
+        if prev and (prev[-1].lower(), word) in _QUANTITY_PHRASES:
             continue
         if word in ("and", "or", "nor") and _closes_a_list(text[:m.start()]):
             continue
