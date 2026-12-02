@@ -1,0 +1,76 @@
+name: Rehearse Nerra Personal
+
+# Dec 2 2026 (operator-directed): hear a Nerra Personal edition before a
+# change to it reaches a member. Builds the synthetic listeners in
+# scripts/personal_rehearsal_specs.json (made-up names and settings, no
+# real member) in the classic format and the show format
+# (engine/personal_show.py), from a day the whole slate has published, and
+# uploads the MP3s, chapters and transcripts as a 3-day artifact. It
+# uploads nothing to R2 and commits nothing (--dry-run).
+#
+# Runs on demand, or on a pull request when the label
+# `rehearse-personal` is added. Cost: Mira's links, briefs and TTS for
+# four editions, about $0.40.
+
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'Edition date YYYY-MM-DD (default: yesterday, Eastern)'
+        required: false
+        default: ''
+        type: string
+      formats:
+        description: 'Formats to build, space-separated'
+        required: false
+        default: 'classic show'
+        type: string
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rehearse-personal-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rehearse:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'rehearse-personal'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - uses: ./.github/actions/setup-python
+        timeout-minutes: 45
+        with:
+          python-version: '3.14'
+          requirements-file: 'requirements.txt'
+          system-packages: 'ffmpeg'
+          skip-checkout: 'true'
+
+      - name: Build the rehearsal editions
+        env:
+          GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
+          DATE_INPUT: ${{ github.event.inputs.date }}
+          FORMATS: ${{ github.event.inputs.formats || 'classic show' }}
+        run: |
+          set -euo pipefail
+          DATE="${DATE_INPUT:-$(TZ=America/New_York date -d yesterday +%F)}"
+          echo "Edition date: $DATE"
+          for fmt in $FORMATS; do
+            NP_KEEP_DIR="rehearsal/$fmt" python scripts/build_personal_feeds.py \
+              --specs scripts/personal_rehearsal_specs.json --dry-run \
+              --date "$DATE" --format "$fmt"
+          done
+          ls -laR rehearsal
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nerra-personal-rehearsal
+          path: rehearsal/
+          retention-days: 3

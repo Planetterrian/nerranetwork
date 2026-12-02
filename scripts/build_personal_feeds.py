@@ -121,6 +121,7 @@ from engine.personal_edition import (  # noqa: E402
     local_brief_addons,
 )
 from engine import personal_travel as ptravel  # noqa: E402
+from engine import personal_show as pshow  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s",
                     stream=sys.stdout)
@@ -368,15 +369,19 @@ def generate_personal_links(
         handoff_count = max(0, len(segments) - 1)
         prompt = build_personal_links_prompt(ROOT, spec, segments, target_date,
                                              context)
+        # Dec 2 2026: the show format's rundown, asides, elsewhere line and
+        # question ride this same call (engine.personal_show) — more output.
+        extra = 1200 if context is not None and context.show_block else 0
         text, _meta = grok_generate_text(
             prompt=prompt, model=LINKS_MODEL, temperature=0.7,
             # Same budget as Nerra Daily's links call: a fixed 2,000 cut a
             # long lineup's reply short and sent it to the fallback.
-            max_tokens=max(2500, 900 + 140 * handoff_count),
+            max_tokens=max(2500, 900 + 140 * handoff_count) + extra,
             timeout_seconds=600,
         )
         links = parse_links_json(text, handoff_count)
         if links:
+            links["_raw"] = text
             # Oct 17 2026: the count check passes a draft that skips one show
             # and pads the end, so every later handoff introduces the show
             # before the one that follows (Nerra Daily Ep049/055/057). The
@@ -522,13 +527,17 @@ def generate_trip(spec: PersonalSpec, target_date: dt.date,
 
 def _transcript_pieces(spec, segments, durations, links, local_texts,
                        topics_text, markets_text, signoff_text, spans=None,
-                       commute_text=None, trip_text=None):
+                       commute_text=None, trip_text=None, show=None):
     """Splice order → (speaker, duration, text | None, transcript | None,
     cut) for transcript_entries. Mirrors the splice in build_for_spec.
     *spans* — per slug, the stretches trimmed out of that segment: its
     transcript and its promo-cut point move onto the trimmed timeline."""
     spans = spans or {}
+    show = show or {}
+    inserts = show.get("inserts") or {}
     pieces = [("Mira", durations.get("intro", 0.0), links["intro"], None, None)]
+    if show.get("rundown") and durations.get("rundown"):
+        pieces.append(("Mira", durations["rundown"], show["rundown"], None, None))
     for city, text in local_texts:
         i = _city_index(spec, city)
         pieces.append(("Mira", durations.get(f"local_{i}", 0.0), text, None, None))
@@ -544,9 +553,18 @@ def _transcript_pieces(spec, segments, durations, links, local_texts,
                            links["handoffs"][i - 1], None, None))
         transcript = load_transcript(seg.transcript_path) if seg.transcript_path else None
         removed = spans.get(seg.slug) or []
+        mine = inserts.get(seg.slug) or []
+        cut = pstories.remap_cut_point(seg.cut_final_seconds, removed)
+        if mine and cut is not None:
+            cut = pshow.shift_time(cut, [(p, d) for p, d, _t in mine], own_tolerance=0.0)
         pieces.append((seg.show_name, durations.get(f"seg_{seg.slug}", 0.0),
-                       None, pstories.remap_transcript(transcript, removed),
-                       pstories.remap_cut_point(seg.cut_final_seconds, removed)))
+                       None, pshow.shift_transcript(
+                           pstories.remap_transcript(transcript, removed), mine),
+                       cut))
+    if show.get("elsewhere") and durations.get("elsewhere"):
+        text, clip, show_name = show["elsewhere"]
+        pieces.append(("Mira", durations.get("elsewhere_intro", 0.0), text, None, None))
+        pieces.append((show_name, durations.get("elsewhere_clip", 0.0), None, clip, None))
     if trip_text:
         pieces.append(("Mira", durations.get("trip", 0.0), trip_text, None, None))
     pieces.append(("Mira", durations.get("signoff", 0.0), signoff_text, None, None))
@@ -728,6 +746,188 @@ def apply_cuts(cuts: List["pstories.Cut"], cache: Dict[str, Path],
 
 
 # ---------------------------------------------------------------------------
+# The show format (Dec 2 2026, engine.personal_show)
+# ---------------------------------------------------------------------------
+
+_OTHER_STORIES: Dict[str, "pstories.SegmentStories"] = {}
+
+
+def _promo_cut(seg: Segment) -> Optional[float]:
+    """The promo-cut point from the committed transcript (no audio
+    needed) — what build_segment_cache sets on a cached segment."""
+    if seg.cut_final_seconds is not None or not seg.transcript_path:
+        return seg.cut_final_seconds
+    transcript = load_transcript(seg.transcript_path)
+    hit = find_promo_cut(transcript) if transcript else None
+    return (hit["raw_seconds"] + seg.music_intro_offset) if hit else None
+
+
+def _other_stories(seg: Segment) -> "pstories.SegmentStories":
+    """A show outside the member's lineup, read from its committed text,
+    chapters and transcript only — its audio is fetched only if picked."""
+    key = f"{seg.slug}:{seg.episode_num}"
+    if key not in _OTHER_STORIES:
+        transcript = load_transcript(seg.transcript_path) if seg.transcript_path else None
+        _OTHER_STORIES[key] = pstories.segment_stories(
+            seg, ROOT, cut_seconds=_promo_cut(seg), duration=0.0,
+            transcript=transcript, private=bool(parse_private_ref(seg.audio_url)))
+    return _OTHER_STORIES[key]
+
+
+class ShowPlan:
+    """What the show format plans for one member before the links call."""
+
+    def __init__(self):
+        self.rundown: List[pshow.RundownItem] = []
+        self.asides: List[pshow.AsideSlot] = []
+        self.elsewhere: Optional[pshow.ElsewherePick] = None
+        self.block = ""
+
+
+def plan_show(spec: PersonalSpec, segments: List[Segment],
+              stories: List["pstories.SegmentStories"], context: EditionContext,
+              past_rows: List[dict], target_date: dt.date,
+              quotes: Optional[Dict[str, dict]],
+              segments_by_slug: Dict[str, Segment], cache: Dict[str, Path],
+              spans: Dict[str, List[Tuple[float, float]]]) -> ShowPlan:
+    """Rundown, asides, the elsewhere pick and the prompt block — no model
+    call, logs counts only."""
+    plan = ShowPlan()
+    contents = {seg.slug: seg.content or "" for seg in segments_by_slug.values()}
+    silences = {st.slug: _silences_for(st.slug, cache[st.slug]) for st in stories}
+    hits = pshow.listener_hits(
+        stories, spec, quotes=quotes or {}, past_rows=past_rows,
+        target_date=target_date, repeats=context.repeat_objects,
+        contents=contents, spans=spans)
+    plan.rundown = pshow.plan_rundown(hits, [s.slug for s in segments])
+    plan.asides = pshow.plan_asides(hits, stories, silences, spans)
+    others = [_other_stories(seg) for slug, seg in segments_by_slug.items()
+              if slug not in spec.shows and not parse_private_ref(seg.audio_url)]
+    try:
+        salt = int(spec.token[:6], 16)
+    except ValueError:
+        salt = 0
+    plan.elsewhere = pshow.pick_elsewhere(
+        others, stories, spec, quotes=quotes or {},
+        day_ordinal=target_date.toordinal() + salt, contents=contents)
+    plan.block = pshow.show_prompt_block(plan.rundown, plan.asides,
+                                         plan.elsewhere, len(segments))
+    logger.info("%s…: show — %d hit(s), rundown %d, asides %d, elsewhere %s",
+                spec.token[:8], len(hits), len(plan.rundown), len(plan.asides),
+                ("match" if plan.elsewhere.matched else "rotation")
+                if plan.elsewhere else "none")
+    return plan
+
+
+def _rundown_for(plan: ShowPlan, extras: dict, segments: List[Segment],
+                 spans: Dict[str, List[Tuple[float, float]]],
+                 inserts: Dict[str, List[Tuple[float, float, str]]],
+                 durations: Dict[str, float], local_pieces: List[Path],
+                 commute_piece, topics_piece, markets_piece) -> str:
+    """The rundown's spoken text with each story's real place in THIS
+    splice (intro, rundown, briefs, then the segments with their hand-offs
+    and asides). The rundown's own length is estimated from its words —
+    a few seconds either way, and the times are spoken in minutes."""
+    head = durations.get("intro", 0.0)
+    head += sum(_duration(p) for p in local_pieces)
+    head += sum(_duration(p) for p in (commute_piece, topics_piece, markets_piece) if p)
+    starts: Dict[str, float] = {}
+    cursor = 0.0
+    for i, seg in enumerate(segments):
+        if i > 0:
+            cursor += durations.get(f"handoff_{i}", 0.0)
+        starts[seg.slug] = cursor
+        cursor += durations.get(f"seg_{seg.slug}", 0.0)
+
+    def place(it: pshow.RundownItem) -> Optional[float]:
+        h = it.hit
+        if h.slug not in starts:
+            return None
+        at = 0.0
+        if h.chapter is not None and not h.lead:
+            mapped = pstories.remap_time(h.chapter.start, spans.get(h.slug) or [])
+            if mapped is None:
+                return None
+            at = pshow.shift_time(mapped, [(p, d) for p, d, _t in inserts.get(h.slug, [])])
+        return starts[h.slug] + at
+
+    first = segments[0].slug if segments else ""
+    text = ""
+    est = 0.0
+    for _ in range(2):   # the rundown's length moves every time after it
+        times = {}
+        for it in plan.rundown:
+            t = place(it)
+            if t is not None:
+                times[it.id] = head + est + t
+        text = pshow.rundown_text(plan.rundown, extras["rundown"], times, first,
+                                  extras["question"])
+        est = pstories.estimate_mira_seconds(len(text.split()), 1)
+    return text
+
+
+def render_asides(plan: ShowPlan, extras: dict, seg_paths: Dict[str, Path],
+                  workdir: Path, sting: Optional[Path]
+                  ) -> Dict[str, List[Tuple[float, float, str]]]:
+    """Splice Mira's asides into each segment at their planned pauses.
+    A failed render leaves that segment whole (and its aside unsaid)."""
+    from engine.audio import concatenate_audio
+
+    inserts: Dict[str, List[Tuple[float, float, str]]] = {}
+    for slot in plan.asides:
+        text = extras["asides"].get(slot.id)
+        if not text:
+            continue
+        slug = slot.hit.slug
+        try:
+            piece = _mira_piece(text, f"aside_{slot.id}", workdir, lead_in=sting)
+            src = seg_paths[slug]
+            parts = []
+            for cmd, dest in pshow.split_points_cmds(src, workdir, [slot.at],
+                                                     _duration(src), f"{slug}.{slot.id}"):
+                _run(cmd, f"split {slug}")
+                parts.append(dest)
+            out = workdir / f"{slug}.{slot.id}.show{PIECE_SUFFIX}"
+            concatenate_audio([parts[0], piece, parts[1]], out)
+            seg_paths[slug] = out
+            inserts.setdefault(slug, []).append((slot.at, _duration(piece), text))
+        except Exception as exc:  # noqa: BLE001 — the show still airs whole
+            logger.warning("aside %s in %s failed (%s) — segment airs without it",
+                           slot.id, slug, exc)
+    return inserts
+
+
+def render_elsewhere(plan: ShowPlan, text: str, segments_by_slug: Dict[str, Segment],
+                     cache: Dict[str, Path], cache_dir: Optional[Path],
+                     workdir: Path, sting: Optional[Path]):
+    """(piece, intro seconds, clip seconds, transcript) or None: Mira's
+    lead-in plus the one story, fetched once per show per day."""
+    from engine.audio import concatenate_audio
+
+    pick = plan.elsewhere
+    if pick is None or not text:
+        return None
+    slug = pick.hit.slug
+    try:
+        if slug not in cache and cache_dir is not None:
+            cache.update(build_segment_cache([slug], segments_by_slug, cache_dir))
+        if slug not in cache:
+            return None
+        clip = workdir / f"elsewhere_clip{PIECE_SUFFIX}"
+        _run(pshow.elsewhere_clip_cmd(cache[slug], clip, pick.span), f"clip {slug}")
+        lead = _mira_piece(text, "elsewhere_intro", workdir, lead_in=sting)
+        out = workdir / f"elsewhere{PIECE_SUFFIX}"
+        concatenate_audio([lead, clip], out)
+        seg = segments_by_slug[slug]
+        transcript = load_transcript(seg.transcript_path) if seg.transcript_path else None
+        return (out, _duration(lead), _duration(clip),
+                pshow.clip_transcript(transcript, pick.span))
+    except Exception as exc:  # noqa: BLE001 — the edition ships without it
+        logger.warning("elsewhere clip failed (%s) — left out", exc)
+        return None
+
+
+# ---------------------------------------------------------------------------
 # Per-subscriber build
 # ---------------------------------------------------------------------------
 
@@ -742,6 +942,8 @@ def build_for_spec(
     replace: bool = False,
     sting: Optional[Path] = None,
     quotes: Optional[Dict[str, dict]] = None,
+    fmt: str = pshow.CLASSIC,
+    cache_dir: Optional[Path] = None,
 ) -> bool:
     from engine.audio import concatenate_audio
 
@@ -830,11 +1032,48 @@ def build_for_spec(
                     spec.token[:8], len(context.markets), len(context.connections),
                     len(context.absent))
 
+        show_plan: Optional[ShowPlan] = None
+        if fmt == pshow.SHOW:
+            show_plan = plan_show(spec, segments, stories, context, episodes,
+                                  target_date, quotes, segments_by_slug, cache, spans)
+            context.show_block = show_plan.block
+
         links = generate_personal_links(spec, segments, target_date, context)
         links = ensure_trim_mentions(links, segments, context.trims,
                                      spec.target_minutes)
 
         durations: Dict[str, float] = {}
+        extras = {"rundown": {}, "asides": {}, "elsewhere": "", "question": None}
+        inserts: Dict[str, List[Tuple[float, float, str]]] = {}
+        elsewhere_out = None
+        if show_plan is not None:
+            extras = pshow.parse_show_reply(
+                links.get("_raw", ""), show_plan.rundown, show_plan.asides,
+                show_plan.elsewhere, segments)
+            question = extras["question"]
+            if question:
+                # The answer opens the piece right after its show.
+                n = question["show"]
+                ans = pshow.answer_sentence(question)
+                if n < len(segments):
+                    links["handoffs"][n - 1] = f"{ans} {links['handoffs'][n - 1]}"
+                elif not (show_plan.elsewhere and extras["elsewhere"]):
+                    links["signoff"] = f"{ans} {links['signoff']}"
+                else:
+                    extras["elsewhere"] = f"{ans} {extras['elsewhere']}"
+                if not extras["rundown"]:
+                    links["intro"] = (f"{links['intro']} And today's question: "
+                                      f"{question['ask']} Listen for it.")
+            inserts = render_asides(show_plan, extras, seg_paths, workdir, sting)
+            elsewhere_out = render_elsewhere(show_plan, extras["elsewhere"],
+                                             segments_by_slug, cache, cache_dir,
+                                             workdir, sting)
+            logger.info("%s…: show — rundown %d/%d, asides %d/%d, elsewhere %s, "
+                        "question %s", spec.token[:8], len(extras["rundown"]),
+                        len(show_plan.rundown), sum(len(v) for v in inserts.values()),
+                        len(show_plan.asides), "yes" if elsewhere_out else "no",
+                        "yes" if question else "no")
+
         intro = _mira_piece(links["intro"], "intro", workdir)
         durations["intro"] = _duration(intro)
         local_pieces: List[Path] = []
@@ -871,8 +1110,27 @@ def build_for_spec(
         durations["signoff"] = _duration(signoff)
         for seg in segments:
             durations[f"seg_{seg.slug}"] = _duration(seg_paths[seg.slug])
+        elsewhere_piece = None
+        elsewhere_title = ""
+        if elsewhere_out is not None:
+            elsewhere_piece = elsewhere_out[0]
+            durations["elsewhere_intro"] = elsewhere_out[1]
+            durations["elsewhere_clip"] = elsewhere_out[2]
+            durations["elsewhere"] = _duration(elsewhere_piece)
+            elsewhere_title = pshow.elsewhere_chapter_title(show_plan.elsewhere)
+        rundown_piece = None
+        rundown_said = ""
+        if show_plan is not None and extras["rundown"]:
+            rundown_said = _rundown_for(show_plan, extras, segments, spans,
+                                        inserts, durations, local_pieces,
+                                        commute_piece, topics_piece, markets_piece)
+            if rundown_said:
+                rundown_piece = _mira_piece(rundown_said, "rundown", workdir)
+                durations["rundown"] = _duration(rundown_piece)
 
         splice: List[Path] = [intro]
+        if rundown_piece:
+            splice.append(rundown_piece)
         splice.extend(local_pieces)
         if commute_piece:
             splice.append(commute_piece)
@@ -884,6 +1142,8 @@ def build_for_spec(
             if i > 0:
                 splice.append(handoffs[i - 1])
             splice.append(seg_paths[seg.slug])
+        if elsewhere_piece:
+            splice.append(elsewhere_piece)
         if trip_piece:
             splice.append(trip_piece)
         splice.append(signoff)
@@ -897,6 +1157,10 @@ def build_for_spec(
                 f"handoff_{i}", 0.0)
         subchapters = {st.slug: pstories.segment_subchapters(st, spans.get(st.slug, []))
                        for st in stories}
+        for slug, rows in inserts.items():
+            pts = [(p, d) for p, d, _t in rows]
+            subchapters[slug] = [(t, pshow.shift_time(at, pts))
+                                 for t, at in subchapters.get(slug, [])]
 
         filename = (f"Nerra_Personal_{target_date:%Y%m%d}"
                     + (f"_r{revision}" if previous else "") + ".mp3")
@@ -922,19 +1186,24 @@ def build_for_spec(
                 dest.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(final, dest / filename)
                 pieces = personal_chapter_pieces(spec, segments, durations_for_chapters,
-                                                 subchapters, trip_title)
+                                                 subchapters, trip_title,
+                                                 elsewhere_title)
                 (dest / "chapters.json").write_text(
                     json.dumps(build_chapters(pieces, title), indent=1))
                 cues = transcript_entries(_transcript_pieces(
                     spec, segments, durations, links, local_texts, topics_text,
-                    markets_text, signoff_text, spans, commute_text, trip_text))
+                    markets_text, signoff_text, spans, commute_text, trip_text,
+                    show={"rundown": rundown_said, "inserts": inserts,
+                          "elsewhere": (extras["elsewhere"], elsewhere_out[3],
+                                        show_plan.elsewhere.hit.show)
+                          if elsewhere_out else None}))
                 (dest / "transcript.vtt").write_text(transcript_vtt(cues))
                 logger.info("%s…: dry-run artifacts kept in %s", spec.token[:8], dest)
             return True
 
         chapter_pieces = personal_chapter_pieces(spec, segments,
                                                  durations_for_chapters, subchapters,
-                                                 trip_title)
+                                                 trip_title, elsewhere_title)
         chapters = build_chapters(chapter_pieces, title)
         # Nov 11 2026: the chapters inside the MP3 too (Apple Podcasts and
         # Overcast read only those; engine.audio_chapters). Before the size
@@ -956,7 +1225,11 @@ def build_for_spec(
             segments=segments, trims=context.trims, absent=context.absent)
         cues = transcript_entries(_transcript_pieces(
             spec, segments, durations, links, local_texts, topics_text,
-            markets_text, signoff_text, spans, commute_text, trip_text))
+            markets_text, signoff_text, spans, commute_text, trip_text,
+            show={"rundown": rundown_said, "inserts": inserts,
+                  "elsewhere": (extras["elsewhere"], elsewhere_out[3],
+                                show_plan.elsewhere.hit.show)
+                  if elsewhere_out else None}))
         tr_json_name, tr_vtt_name = transcript_filenames_for(date_iso)
         row = {
             "episode_num": episode_num,
@@ -982,6 +1255,15 @@ def build_for_spec(
             "trimmed": [{"slug": t["slug"], "title": t["title"],
                          "reason": t["reason"]} for t in context.trims],
         }
+        if show_plan is not None:
+            # Dec 2 2026: counts only — what the show format delivered.
+            row["format"] = pshow.SHOW
+            row["show_parts"] = {
+                "rundown": len(extras["rundown"]),
+                "asides": sum(len(v) for v in inserts.values()),
+                "elsewhere": show_plan.elsewhere.hit.slug if elsewhere_out else "",
+                "question": bool(extras["question"]),
+            }
         episodes.append(row)
         from engine.personal_edition import prune_episode_state
 
@@ -1107,7 +1389,13 @@ def main() -> int:
                              "Worker's on-demand path")
     parser.add_argument("--replace", action="store_true",
                         help="Re-make the date even if it was already built")
+    parser.add_argument("--format", default=None, choices=[pshow.CLASSIC, pshow.SHOW],
+                        help="Edition format (default: NERRA_PERSONAL_FORMAT, "
+                             "else classic). 'show' adds the rundown, Mira's "
+                             "asides, Elsewhere on Nerra and today's question")
     args = parser.parse_args()
+    fmt = pshow.edition_format(args.format)
+    logger.info("edition format: %s", fmt)
 
     if not args.specs and not args.fetch:
         parser.error("one of --specs / --fetch is required")
@@ -1166,7 +1454,8 @@ def main() -> int:
     for spec in specs:
         if build_for_spec(spec, target_date, segments_by_slug, cache,
                           client, dry_run=args.dry_run,
-                          replace=args.replace, sting=sting, quotes=quotes):
+                          replace=args.replace, sting=sting, quotes=quotes,
+                          fmt=fmt, cache_dir=cache_root):
             built += 1
         if client is not None:
             try:

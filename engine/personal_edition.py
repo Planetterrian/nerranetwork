@@ -412,6 +412,10 @@ class EditionContext:
     #: engine.personal_stories.Repeat objects the notes are made from.
     overhead_seconds: float = 0.0
     repeat_objects: list = field(default_factory=list)
+    #: Dec 2 2026 (engine.personal_show): the show format's extra prompt
+    #: block — the planned rundown, asides, elsewhere pick and question.
+    #: Empty in the classic edition, so its prompt is byte-identical.
+    show_block: str = ""
 
 
 def _bullets(lines: List[str]) -> str:
@@ -719,6 +723,7 @@ def personal_context_blocks(spec: PersonalSpec,
         "markets_block": markets,
         "connections_block": connections,
         "edition_block": "\n".join(edition) or "(Nothing else to note today.)",
+        "show_block": ctx.show_block,
     }
 
 
@@ -1537,6 +1542,7 @@ def personal_chapter_pieces(
     durations: Dict[str, float],
     subchapters: Optional[Dict[str, List[Tuple[str, float]]]] = None,
     trip_title: str = "",
+    elsewhere_title: str = "",
 ) -> List[Tuple[str, float]]:
     """(title, duration) chapter rows in splice order for build_chapters.
 
@@ -1547,8 +1553,10 @@ def personal_chapter_pieces(
     piece of a segment (handoff + cold open + lead story) keeps the
     "Show — hook" title; titles are never generated."""
     if subchapters:
-        base = _personal_chapter_pieces(spec, segments, durations, trip_title)
-        tail = 1 + (1 if durations.get("trip") and trip_title else 0)
+        base = _personal_chapter_pieces(spec, segments, durations, trip_title,
+                                        elsewhere_title)
+        tail = (1 + (1 if durations.get("trip") and trip_title else 0)
+                + (1 if durations.get("elsewhere") and elsewhere_title else 0))
         out: List[Tuple[str, float]] = []
         # Splice order: Mira's opening pieces, one piece per segment, the
         # trip segment when there is one (Nov 13 2026), sign-off.
@@ -1568,7 +1576,8 @@ def personal_chapter_pieces(
                 end = subs[k + 1][1] if k + 1 < len(subs) else seg_len
                 out.append((t, max(0.0, end - st)))
         return out
-    return _personal_chapter_pieces(spec, segments, durations, trip_title)
+    return _personal_chapter_pieces(spec, segments, durations, trip_title,
+                                    elsewhere_title)
 
 
 def _personal_chapter_pieces(
@@ -1576,11 +1585,14 @@ def _personal_chapter_pieces(
     segments: List[Segment],
     durations: Dict[str, float],
     trip_title: str = "",
+    elsewhere_title: str = "",
 ) -> List[Tuple[str, float]]:
     from engine.titles import clip_words
 
     pieces: List[Tuple[str, float]] = [
         ("Good morning from Mira", durations.get("intro", 0.0))]
+    if durations.get("rundown"):   # the show format (engine.personal_show)
+        pieces.append(("Your rundown", durations["rundown"]))
     if durations.get("local"):   # pre-Sep-13 single-city builds
         pieces.append((f"Your {spec.city} brief", durations["local"]))
     for i, city in enumerate(spec.cities, 1):
@@ -1599,6 +1611,8 @@ def _personal_chapter_pieces(
             clip_words(f"{seg.show_name} — {seg.hook or seg.episode_title}", 100),
             lead + durations.get(f"seg_{seg.slug}", 0.0),
         ))
+    if durations.get("elsewhere") and elsewhere_title:
+        pieces.append((elsewhere_title, durations["elsewhere"]))
     if durations.get("trip") and trip_title:
         pieces.append((trip_title, durations["trip"]))
     pieces.append(("Sign-off", durations.get("signoff", 0.0)))
@@ -1796,9 +1810,12 @@ def transcript_entries(
                 body = str(seg.get("text") or "").strip()
                 if not body:
                     continue
+                # Dec 2 2026: a cue may name its own speaker (Mira's asides
+                # inside a show, engine.personal_show.shift_transcript).
                 cues.append({"startTime": round(cursor + start, 2),
                              "endTime": round(cursor + min(end, cut if cut else end), 2),
-                             "speaker": speaker, "body": body})
+                             "speaker": str(seg.get("_speaker") or speaker),
+                             "body": body})
         cursor += max(0.0, float(duration))
     return cues
 
