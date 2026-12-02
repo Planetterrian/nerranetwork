@@ -559,19 +559,29 @@ def plan(config, *, episode_num: int, chapters, audio_duration_s: float,
             out.variant, out.reason = VARIANT_CONTROL, "control arm"
             return out
         yt = config.youtube
+        # A narrative show tells ONE story in sections, and FPD often has a
+        # single section between its intro and closing (Ep179, Dec 2 2026:
+        # "Introduction / The First Principle / Closing" fell back on the
+        # first day UC and FPD ran "on"). Its sections are all the same
+        # story, so one is enough, and a section's pictures are not capped
+        # at a news item's four: ~30 s a picture, as on every story.
+        narrative = bool(getattr(config, "narrative_mode", False))
+        max_total = int(getattr(yt, "long_form_story_max_shots",
+                                MAX_TOTAL_SHOTS) or MAX_TOTAL_SHOTS)
+        per_story = int(getattr(yt, "long_form_story_max_shots_per_story",
+                                MAX_SHOTS_PER_STORY) or MAX_SHOTS_PER_STORY)
         windows = plan_windows(
             chapters, audio_duration_s,
             seconds_per_shot=float(getattr(yt, "long_form_story_seconds_per_shot",
                                            SECONDS_PER_SHOT) or SECONDS_PER_SHOT),
-            max_per_story=int(getattr(yt, "long_form_story_max_shots_per_story",
-                                      MAX_SHOTS_PER_STORY) or MAX_SHOTS_PER_STORY),
-            max_total=int(getattr(yt, "long_form_story_max_shots",
-                                  MAX_TOTAL_SHOTS) or MAX_TOTAL_SHOTS),
+            max_per_story=max_total if narrative else per_story,
+            max_total=max_total,
         )
         stories = [(i, w) for i, w in enumerate(windows) if w.shots]
-        if len(stories) < 2:
+        if len(stories) < (1 if narrative else 2):
             out.variant = VARIANT_FALLBACK
-            out.reason = "fewer than two story chapters"
+            out.reason = ("no story chapter" if narrative
+                          else "fewer than two story chapters")
             return out
         attach_story_context(windows, headlines, digest_text)
         briefs, model_written = generate_shot_briefs(

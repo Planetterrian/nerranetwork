@@ -200,3 +200,38 @@ class TestDanglingLabel:
                            title="Apple releases a five-product collection for 20 years with",
                            shots=2, context="")
         assert sb.story_labels([w]) == []
+
+
+class TestNarrativeOneStory:
+    """Dec 2 2026: FPD Ep179 (Introduction / The First Principle / Closing)
+    fell back on the first "on" day. A narrative show tells one story."""
+
+    CH = {"chapters": [
+        {"startTime": 0.0, "title": "Introduction"},
+        {"startTime": 169.8, "title": "The First Principle"},
+        {"startTime": 343.9, "title": "Closing"},
+    ]}
+
+    def _cfg(self, narrative):
+        return SimpleNamespace(
+            slug="first_principles", name="First Principles Daily",
+            narrative_mode=narrative, youtube=SimpleNamespace(
+                long_form_story_body="on", scene_briefs_enabled=False,
+                grok_image_descriptor="photo"))
+
+    def test_one_section_is_enough_on_a_narrative_show(self):
+        out = sb.plan(self._cfg(True), episode_num=179, chapters=self.CH,
+                      audio_duration_s=392.1, headlines=[])
+        assert out.active and out.variant == sb.VARIANT_ON
+        # ~30 s a picture over the intro and the section, not a news item's 4.
+        assert 9 <= len(out.briefs) <= sb.MAX_TOTAL_SHOTS
+        sched = sb.plan_story_schedule(
+            out.windows, {1: [Path(f"grok_{k:02d}.jpeg") for k in range(len(out.briefs))]},
+            [Path("lib.jpg")], 392.1)
+        assert abs(sum(d for _p, d in sched) - 392.1) < 1.0
+
+    def test_a_news_show_still_needs_two_stories(self):
+        out = sb.plan(self._cfg(False), episode_num=179, chapters=self.CH,
+                      audio_duration_s=392.1, headlines=[])
+        assert out.variant == sb.VARIANT_FALLBACK
+        assert out.reason == "fewer than two story chapters"
