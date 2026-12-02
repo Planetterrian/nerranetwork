@@ -268,6 +268,30 @@ jobs:
               }
               entry = CRON_MAP.get(event_schedule)
 
+              # Dec 2 2026: a cron that arrives after UTC midnight belongs to
+              # YESTERDAY's slot. The gate dates a run by the clock, so that
+              # late cron published TODAY's episode hours before its slot, on
+              # an overnight news window, and turned the on-time scheduler
+              # dispatch into a duplicate skip: on Dec 2, 19 shows published
+              # between 06:13 and 09:09 UTC (01:13-04:09 ET) from Dec 1 crons
+              # 21-22 h late. Such a cron is a no-op; the scheduler Worker
+              # runs today's slot, and today's own cron is the fallback.
+              def _cron_crossed_midnight(expr, now):
+                  try:
+                      minute, hour = (int(x) for x in expr.split()[:2])
+                  except ValueError:
+                      return False
+                  return (now.hour, now.minute) < (hour, minute)
+
+              if entry and _cron_crossed_midnight(event_schedule, now_utc):
+                  known_noop = True
+                  print(f"Stale-cron no-op: '{event_schedule}' is yesterday's "
+                        f"{entry[0]} slot, delivered at {now_utc:%H:%M} UTC.")
+                  print(f"::notice::Stale cron for {entry[0]} skipped "
+                        f"(arrived {now_utc:%H:%M} UTC, after midnight).")
+                  entry = None
+                  event_schedule = ""
+
               if entry:
                   show_slug, day_filter = entry
                   run_today = True
@@ -310,7 +334,7 @@ jobs:
 
                   if run_today:
                       shows.append(show_slug)
-              else:
+              elif event_schedule:
                   msg = f"WARNING: Unknown cron expression '{event_schedule}' — no show matched"
                   print(msg)
                   print(f"::warning::{msg}")
