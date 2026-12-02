@@ -1,0 +1,71 @@
+Google DeepMind's CellGemma saw three of five drugs raise a CAR-T target.
+
+This is Mag Seven Daily, episode seventy-one.
+
+Mercedes puts Meta's glasses into the cabin, parents ask a Texas court to pull Gemini from schools, and Huang answers on chips diverted to China. Then the ranking that failed the dish, the screen behind that test, and the calendar.
+
+Google DeepMind put CellGemma on Hugging Face on Tuesday under an Apache license, in a note from Shekoofeh Azizi and Joelle Barral. It sits on Gemma 4 E4B, carries four and a half billion effective parameters, and is built to run on one workstation G P U. It predicts how gene activity moves after a small-molecule drug, a cytokine, a CRISPR edit, or a treatment recorded in a patient tumor dataset.
+
+A preprint names the University of Pennsylvania and the University of Michigan, and says a Penn lab led the wet-lab check, while Google's own note credits only unnamed academic partners. Five compounds went onto thyroid cancer cells to see if they would lift GPNMB. Three did. Two did nothing.
+
+Only NVP-BHG712 lifted that protein on all three lines, B-CPAP, IHH-4 and TPC-1, and it strengthened CAR T killing in two of those lines.
+
+Mercedes-Benz and Meta announced on December first that Mercedes is the first carmaker to wire Meta's A I glasses into the car's own software. The rollout starts on MB.OS models in early twenty twenty-seven, with a wider global expansion after that. The first version is sound only. Navigation prompts, the Mercedes virtual assistant, texts and private calls go to the glasses.
+
+Music and radio stay on the cabin speakers. A call can jump mid-conversation from glasses to car, or back, without hanging up. Alex Himel, who runs wearables at Meta, said a car is a shared space and people do not always want a call on every speaker. The driver picks the route from the head unit, not from a separate app on the frames.
+
+The cars on the list are the CLA, GLA, GLB, GLE, GLS, EQS, S-Class, VLE, the AMG GT four-door coupe, and the electric C-Class and GLC. In the United States the feature is planned for twenty twenty-seven, and only on MB.OS cars that have a front passenger display.
+
+Autoevolution puts Meta's current families, Meta, Ray-Ban, Oakley and Meta Ray-Ban, between two hundred forty-nine and seven hundred ninety-nine dollars.
+
+Eight parents filed a class action on December first in the Eastern District of Texas against Google, DeepMind and Alphabet. The complaint runs one hundred forty-six pages and does not ask for money. It wants Gemini taken out of school products, or switched on only with verifiable parental consent.
+
+The parents say Gemini dulls critical thinking, and that Google turned it on in every school in August without telling parents or administrators. Their filing says Chromebooks are in eighty percent of American schools, and that more than one hundred fifty million students worldwide use Google products in class.
+
+A November thirtieth letter from lawmakers asked the Justice Department and the FTC to look at reports that Google withholds Search from schools that block A I. That letter said Chromebooks were about fifty-nine percent of devices shipped to U.S. schools the year before.
+
+Quartz reported a November third policy that leaves Gemini off for K-12 student accounts until an administrator turns it on, and that Search's A I features cannot be switched off on their own once Search is on. Jose Castaneda said Google will read the claims and that schools control the tools in the classroom. This case is separate from a California family's suit over a teenager's use of Gemini.
+
+Jensen Huang said under oath that Nvidia's prized A I chips were diverted into China, Bloomberg reported, reversing years of denials. The questioning Bloomberg described ran eleven hours, covering that diversion and an affair with an alleged Chinese spy.
+
+The Financial Times reported that he admits chips were smuggled into China, and that the House Foreign Affairs Committee chair called the reinstated chief executive's conduct wilful blindness. A prepared statement said Nvidia had not sold restricted chips to customers it believed would divert them to China.
+
+The Information reported that he denied any export-rule breach by himself or by Nvidia, said Megaspeed did not divert chips to the best of his knowledge, and often sent questions to chief lawyer Tim Teter. Two representatives said he did not recall basic facts about Alice Huang's chip business.
+
+He said he did not hand sensitive information to the suspected spy, and did not believe she was an intelligence asset. Bloomberg, citing people familiar with the matter, reported that the Justice Department sent Nvidia subpoenas in recent weeks for help with criminal investigations of chip smuggling.
+
+At a UBS conference the same day, finance chief Colette Kress disputed the idea that A I capital spending would peak in the next two years. She said every one of Nvidia's customers was still on that path, and that she did not see an overall demand hit from rules that bar Chinese companies from advanced chips in data centers outside China.
+
+Rev Lebaredian, Nvidia's vice president of physical A I simulation, used GTC in Washington on Tuesday to announce open models for humanoid robots and for navigation, a safety-certified robot chip, and a research humanoid built with Agile Robots. He said the last technology waves were digital and the next one is physical.
+
+The ranking is what cuts against treating CellGemma as a therapy finder. First-ranked NVP-BHG712 was the only drug that raised surface GPNMB on all three lines, and even then TPC-1 showed little extra killing. Second-ranked Tesaglitazar and third-ranked TGX-221 did nothing discernible in any line.
+
+Seventh-ranked Marimastat and eighth-ranked DMH-1 raised the protein, and CAR T activity, in B-CPAP only. Flow cytometry used two replicates per condition. Killing assays used T cells from two human donors, with FTC-133 as a GPNMB-positive reference.
+
+The preprint sets the result against no non-A I screen, and says the share of the effect that belongs to EPHA2, versus other kinases, is still unsettled. GCAR1, the Phase 1 GPNMB CAR T study from the University of Calgary's Riddell Centre, listed by the Canadian Cancer Trials Group, names kidney cancer, triple-negative breast cancer and alveolar soft part sarcoma.
+
+It is enrolling at cancer centers in Canada. Those thyroid lines are a lab model, not that trial's patients.
+
+Google DeepMind's screen, the one a Penn lab then tried in dishes, started with a genome-wide knockdown of nineteen thousand eight hundred eighty genes and a library of fifteen thousand compounds. Each perturbation was predicted ten times. The run made more than one million predicted cell profiles. A drug scored by how closely its predicted effect matched the genetic screen for its targets.
+
+The filter kept compounds that held up across replicates, that were predicted to raise GPNMB, and that carried cell toxicity or essential targets. From the top ten leads, the pick used target diversity, whether the compound was on hand, and the investigators' interests, not rank alone. MarkTechPost, using the model card, puts training at more than five hundred sixty-four million cell states.
+
+The model does not chat. It reads a cell and a treatment and predicts only the residual, how this cell leaves a dataset-wide average shift. A small decoder turns those tokens into expression and log-fold-change vectors. Drugs go in as molecular structure. Gene or cytokine targets go in as local protein networks. It can also model combinations of genetic changes. A cell arrives as a sentence.
+
+The tokenizer adds about twenty thousand human protein-coding gene symbols, so each gene is one token, and the baseline cell is its top one thousand expressed genes.
+
+Count the embeddings and the checkpoint is eight billion parameters, on Gemma 4 E4B, with a sixteen-thousand-token context, forty-two layers, five-hundred-twelve-token sliding windows mixed with global attention, and a vocabulary of about two hundred eighty-two thousand tokens. Full bf16 weights need about eighteen gigabytes of video memory.
+
+Sampling temperature is zero point seven, so the gene list can change from run to run. Google's blog, treated there as the company's own account, says the model beat a mean-shift baseline on all thirty-two held-out splits across ten datasets, and frames that as nearly fifty percent more true biological signal than a simple average.
+
+The best Pearson delta on the card is zero point seven six on Tahoe, an unseen perturbation and cell line, against a baseline of zero point five six. The worst is zero point one five on L1000 for an unseen cell line, against zero point one three. The published comparison is that average. In October twenty twenty-five Google released Cell2Sentence-Scale, twenty-seven billion parameters, with Yale.
+
+Google said that model flagged silmitasertib and lifted antigen presentation by roughly fifty percent with low-dose interferon in lab tests. The new model is about one-sixth that size. A lab with one workstation can ask which compound might push a missing surface protein back up. The margin over the average is wide on Tahoe and almost gone on L1000.
+
+Also today, the Ninth Circuit, Law360 reported, rejected Apple's antitrust class-certification appeal. AWS brought Assurance, its A I powered compliance monitoring, to general availability, UC Today reported. Microsoft launched, in a Notebookcheck report, a standalone Copilot that does not need a Microsoft 365 licence. Nvidia unveiled GeoNeMo, an open toolkit for geospatial A I workflows.
+
+On the calendar, Mercedes starts the Meta glasses link on MB.OS models in early twenty twenty-seven, and plans U.S. availability that same year only on cars with a front passenger display. Meta lists IRL, an app for finding local events, due April twenty-seventh, twenty twenty-seven.
+
+That's Mag Seven Daily for today. Nothing in this show is financial advice. I'm Patrick in Vancouver — see you tomorrow. If you want another show, try Models and Agents for Beginners — artificial intelligence explained simply, for beginners and curious teens, free at nerranetwork dot com.
+
+This episode used AI voice synthesis of my voice — editorial selection and analysis are my own.
