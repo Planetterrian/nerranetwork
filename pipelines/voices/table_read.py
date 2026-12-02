@@ -71,7 +71,7 @@ DEFAULT_OUT_DIR = ROOT / "outputs" / "table_reads"
 #: The text model both voices are played by. grok-4.3 is the network's
 #: cheapest current model (the retired fast slugs bill at 4.3 rates).
 DEFAULT_MODEL = os.environ.get("TABLE_READ_MODEL") or "grok-4.3"
-DEFAULT_ROOMS = 6
+DEFAULT_ROOMS = 2
 #: Mira's question turns are judged on these, as the voice rehearsal is.
 MIRA_SPEECH_SEC_PER_WORD = 0.33
 

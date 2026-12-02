@@ -26,7 +26,7 @@ on:
       table_read_rooms:
         description: 'Table read only: rooms per arm per fixture (it reads all three fixtures)'
         type: number
-        default: 6
+        default: 2
       fixture:
         description: 'Fixture guest (pipelines/voices/fixtures/rehearsal_guests.yaml)'
         type: choice
@@ -145,7 +145,7 @@ jobs:
       - name: Read the rooms
         env:
           ARMS: ${{ inputs.arms }}
-          ROOMS: ${{ inputs.table_read_rooms || 6 }}
+          ROOMS: ${{ inputs.table_read_rooms || 2 }}
           MINUTES: ${{ inputs.minutes || 15 }}
           CASE: ${{ inputs.case || 'none' }}
           WITH_HOLD: ${{ inputs.with_hold }}

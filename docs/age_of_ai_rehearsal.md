@@ -139,7 +139,7 @@ simulation happens to make.
 
 **Running it.** Actions → *Nerra Voices — rehearsal* → `tier: table_read`.
 It reads all three fixtures, `table_read_rooms` rooms per arm each (default
-6, so 36 rooms), both arms. The proposed arm is the dispatched branch's
+2, so 12 rooms), both arms. The proposed arm is the dispatched branch's
 brief and room code; the current arm is the last real interview's prompt
 and the room code of the last successful *Deploy Voximplant scenario* run.
 Both arms carry the same interview plan. It has its own concurrency queue,
@@ -147,6 +147,13 @@ never touches the voice rehearsal budget, and commits one credit file
 (`credit_usage_<date>_tableread_<id>.json`). Locally:
 `python pipelines/voices/table_read.py run --fixture roddy --fake` is a
 free smoke run with scripted voices.
+
+**What it costs.** Measured on the Dec 2 runs: about $0.39 a room on
+`grok-4.3` (60-70% of the prompt cached), against about $1.60 for the same
+room in Voice Agent time, and a room reads in a few minutes. The default
+check (12 rooms) is about $4.70; one room per fixture per arm, for a quick
+iteration, about $2.30. It is cheaper, not free: most of the cost is Mira's
+brief re-sent on each of her 60-80 turns.
 
 **What its verdict means.** With many rooms per arm, each measure is read
 as a difference in means with a 90% bootstrap interval. **FAIL**: a gating
