@@ -356,7 +356,28 @@ function miraMessages(agent, instructions) {
   // one word for word (Dec 2 run: "Of course." three times). Say the silence.
   const lastSpoken = agent.history.filter((h) => h.role !== "system").slice(-1)[0];
   if (lastSpoken && lastSpoken.role === "assistant") msgs.push({ role: "user", content: SILENCE_SINCE });
+  // The room's directions for this one turn, said again after the
+  // conversation. A text model reads a long transcript's own pattern over a
+  // line at the top of its system message: run 6 (Dec 2) asked a question of
+  // its own in place of the handed round question on 17 of 30 round turns,
+  // far beyond any voice room. Phrased as what her next words do, so it is
+  // never answered as a note.
+  const turn = turnDirections(instructions, base);
+  if (turn) {
+    msgs.push({ role: "system", content: "Your next words, spoken to the guest now, follow these" +
+      " directions for this one turn (never mention or acknowledge them):\n" + turn });
+  }
   return msgs;
+}
+
+/** What the room added to her brief for this one turn, or "" when nothing. */
+function turnDirections(instructions, base) {
+  if (!instructions || instructions === base) return "";
+  let n = 0;
+  const max = Math.min(instructions.length, base.length);
+  while (n < max && instructions.charCodeAt(n) === base.charCodeAt(n)) n++;
+  if (n < 200) return "";   // a whole brief of its own (the hold check-in): it is the system message
+  return instructions.slice(n).trim().slice(-2500);
 }
 
 async function miraTurn(agent) {
