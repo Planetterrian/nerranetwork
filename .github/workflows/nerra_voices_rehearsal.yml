@@ -98,7 +98,9 @@ permissions:
   contents: write
 
 concurrency:
-  group: nerra-voices-rehearsal
+  # A table read has its own queue (Dec 2 2026): it never waits behind, or
+  # replaces the pending run of, a voice rehearsal before a booked guest.
+  group: nerra-voices-rehearsal${{ inputs.tier == 'table_read' && '-table-read' || '' }}
   cancel-in-progress: false
 
 jobs:
