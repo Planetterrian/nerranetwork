@@ -698,6 +698,36 @@ PLATFORM_ASK_WINDOW_SECONDS = 25.0
 #: the closing, but the ceiling keeps a mid-episode "rather watch than
 #: listen" (none observed) from ever cutting body content.
 YOUTUBE_LEAD_MAX_TAIL_SECONDS = 60.0
+#: Dec 2 2026: since the one-ask closing (``engine.closing_tail``, Dec 1)
+#: most English episodes carry NO rotating frame — the tail is the sign-off,
+#: ONE ask (a platform ask, a sibling plug or a website-surface line) and the
+#: disclosure. Unintended Consequences Ep191 (sibling day) fell to the
+#: disclosure-only trim, so the plug would have aired inside Nerra Daily.
+#: Each ask is the pipeline's own words, so its opening is frame-grade
+#: evidence when the disclosure or a brand mention follows it and the cut
+#: removes no more than :data:`ONE_ASK_MAX_TAIL_SECONDS`.
+ONE_ASK_MAX_TAIL_SECONDS = 45.0
+
+
+def _one_ask_patterns() -> List[re.Pattern]:
+    pats = [
+        re.compile(r"\bif you want another show\s+try\b"),
+        _PLATFORM_ASK_PATTERN,
+    ]
+    try:
+        from engine.network_promo import NETWORK_SURFACES
+    except Exception:  # noqa: BLE001 - the matcher never fails on an import
+        return pats
+    seen = set()
+    for surface in NETWORK_SURFACES:
+        tokens = _TOKEN_CLEAN_RE.sub(" ", str(surface.get("spoken", "")).lower()).split()[:4]
+        key = " ".join(tokens)
+        if len(tokens) == 4 and key not in seen:
+            seen.add(key)
+            pats.append(re.compile(r"\b" + r"\s+".join(map(re.escape, tokens)) + r"\b"))
+    return pats
+
+
 #: Weaker evidence, used only when no frame matched.
 _NETWORK_MENTION_PATTERN = re.compile(r"\b(?:nerra|nera|narra|narrow|nare|narin)\s*network\b")
 _DISCLOSURE_PATTERN = re.compile(r"\bthis episode used ai voice synthesis\b")
@@ -779,7 +809,9 @@ def find_promo_cut(transcript: dict) -> Optional[dict]:
     ``anchor`` names what a ``"promo"`` cut landed on: ``"frame"`` (one of
     the rotating plug frames) or ``"youtube_lead"`` (the scripted "rather
     watch than listen" call-out, with the disclosure or a brand mention
-    behind it — the frame words were dropped by the model or by Whisper).
+    behind it — the frame words were dropped by the model or by Whisper)
+    or ``"one_ask"`` (the Dec 1 one-ask closing: a platform, sibling or
+    surface ask with the disclosure or a brand mention behind it).
     """
     duration = float(transcript.get("duration") or 0.0)
     if duration <= 0:
@@ -829,6 +861,15 @@ def find_promo_cut(transcript: dict) -> Optional[dict]:
                 candidate, duration, duration - candidate,
                 YOUTUBE_LEAD_MAX_TAIL_SECONDS,
             )
+    if cut is None:
+        ask_hits = [
+            i for i in (_search_stream(stream, pat) for pat in _one_ask_patterns())
+            if i is not None
+            and duration - _cut_before(stream, i) <= ONE_ASK_MAX_TAIL_SECONDS
+            and _outro_follows(stream, i)
+        ]
+        if ask_hits:
+            cut, kind, anchor = _cut_before(stream, min(ask_hits)), "promo", "one_ask"
     if cut is None:
         mention_idx = _search_stream(stream, _NETWORK_MENTION_PATTERN)
         if mention_idx is not None:
