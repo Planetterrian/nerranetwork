@@ -65,8 +65,10 @@ if str(ROOT) not in sys.path:
 logger = logging.getLogger("table_read")
 
 DRIVER = HERE / "table_read_room.js"
-SCENARIO = ROOT / "voximplant" / "scenarios" / "age_of_ai_interview.js"
-FIXTURE_SCENARIO = ROOT / "voximplant" / "scenarios" / "age_of_ai_fixture_guest.js"
+from voximplant.api_clients.voximplant_client import (  # noqa: E402  the deployed paths, one owner
+    _FIXTURE_SCENARIO_PATH as FIXTURE_SCENARIO, _SCENARIO_PATH as SCENARIO)
+SCENARIO_REL = SCENARIO.relative_to(ROOT).as_posix()
+FIXTURE_PREFIX = FIXTURE_SCENARIO.relative_to(ROOT).as_posix().rsplit(".", 1)[0]
 DEFAULT_OUT_DIR = ROOT / "outputs" / "table_reads"
 #: The text model both voices are played by. grok-4.3 is the network's
 #: cheapest current model (the retired fast slugs bill at 4.3 rates).
@@ -151,7 +153,7 @@ def voice_room_required(diff: str) -> List[str]:
     """
     reasons: List[str] = []
     files = re.findall(r"^diff --git a/(\S+)", diff, re.M)
-    scenario_hunks = _file_hunks(diff, "voximplant/scenarios/age_of_ai_interview.js")
+    scenario_hunks = _file_hunks(diff, SCENARIO_REL)
     if TIMING_CONSTANT_RE.search(scenario_hunks):
         reasons.append("it changes a timing constant the table read simulates "
                        "(turn decision, silence, dead air, speech length)")
@@ -160,7 +162,7 @@ def voice_room_required(diff: str) -> List[str]:
     if AUDIO_PATH_RE.search(changed):
         reasons.append("it touches the room's audio path (barge-in, cancelled replies, "
                        "VAD, the recorder, session hand-overs or voice settings)")
-    if any(f.startswith("voximplant/scenarios/age_of_ai_fixture_guest") for f in files):
+    if any(f.startswith(FIXTURE_PREFIX) for f in files):
         reasons.append("it changes the voice fixture guest itself")
     if any(f.endswith("turn_cues.py") or "audio" in Path(f).name for f in files
            if f.startswith("pipelines/voices/")):
@@ -181,7 +183,7 @@ def scenario_at(ref: Optional[str], out_dir: Path) -> Path:
     """The interview scenario at a git ref (``None``: this checkout)."""
     if not ref:
         return SCENARIO
-    text = subprocess.run(["git", "show", f"{ref}:voximplant/scenarios/age_of_ai_interview.js"],
+    text = subprocess.run(["git", "show", f"{ref}:{SCENARIO_REL}"],
                           cwd=ROOT, check=True, capture_output=True, text=True).stdout
     path = out_dir / f"scenario_{re.sub(r'[^A-Za-z0-9]+', '_', ref)[:40]}.js"
     path.write_text(text, encoding="utf-8")
@@ -662,7 +664,7 @@ def write_credit_file(records: List[Dict[str, Any]], label: str) -> Optional[Pat
         from costs import _save, digests_dir
         from engine.tracking import create_tracker, record_llm_usage
         from shows import get_show
-        show = get_show("age_of_ai")
+        show = get_show()
         t = create_tracker(getattr(show, "name", "") or "Nerra Voices", 0)
         t["kind"] = "table_read"
         t["published"] = False
