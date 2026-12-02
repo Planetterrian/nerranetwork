@@ -568,6 +568,12 @@ def report_markdown(records: List[Dict[str, Any]], *, voice_reasons: Sequence[st
             for d in _round_faults(r)[:8]:
                 lines.append(f"    - room: {d}")
         empties = [e for e in _room_file(r).get("events") or [] if e.get("kind") == "mira_empty_reply"]
+        if rnd and not rnd.get("closing_round_complete"):
+            for u in [u for u in _room_file(r).get("utterances") or []
+                      if u.get("role") == "mira" and "[ROUND" in (u.get("room_said") or "")][:12]:
+                said = u.get("room_said") or ""
+                lines.append(f"    - {_mmss(u.get('start'))} handed: \"{' '.join(said[said.rfind('[ROUND'):].split())[-260:]}\""
+                             f" / she said: \"{(u.get('text') or '')[:200]}\"")
         silent = [e for e in _room_file(r).get("events") or [] if e.get("kind") == "guest_silent"]
         if silent:
             lines.append(f"  - the guest chose silence {len(silent)} times, at "
