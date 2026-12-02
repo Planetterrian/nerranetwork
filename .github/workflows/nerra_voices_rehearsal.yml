@@ -18,6 +18,15 @@ name: Nerra Voices — rehearsal
 on:
   workflow_dispatch:
     inputs:
+      tier:
+        description: 'table_read = text stand-ins for both voices, the real room code, cents per room, many rooms (Dec 2 2026); voice = Grok Voice rooms (timing, talk-over, the rehearsal before a booked guest)'
+        type: choice
+        options: [voice, table_read]
+        default: voice
+      table_read_rooms:
+        description: 'Table read only: rooms per arm per fixture (it reads all three fixtures)'
+        type: number
+        default: 6
       fixture:
         description: 'Fixture guest (pipelines/voices/fixtures/rehearsal_guests.yaml)'
         type: choice
@@ -93,8 +102,78 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Dec 2 2026 (Patrick): Mira's table read. The real interview scenario runs
+  # in node with both voices played by text calls (pipelines/voices/table_read.py),
+  # so a brief or room-decision change is judged on many rooms for cents. It
+  # spends no Voice Agent minutes and never touches the voice budget; what it
+  # cannot judge (talking over, turn timing, cancelled-reply audio, the sound)
+  # it says, and the report names the voice room a change still needs.
+  table_read:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.tier == 'table_read' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    permissions:
+      contents: write
+      actions: read
+    env:
+      SUPABASE_URL: ${{ secrets.VOICES_SUPABASE_URL }}
+      SUPABASE_SERVICE_KEY: ${{ secrets.VOICES_SUPABASE_SERVICE_KEY }}
+      GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
+      OUT_DIR: outputs/table_reads/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-python
+        with:
+          python-version: '3.14'
+          requirements-file: 'pipelines/requirements.txt'
+          skip-checkout: 'true'
+      # The current arm runs the room code that is LIVE: the commit of the
+      # last successful "Deploy Voximplant scenario" run (main if none is found).
+      - name: Find the deployed room
+        id: deployed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(gh api "repos/${{ github.repository }}/actions/workflows/nerra_voices_deploy_scenario.yml/runs?status=success&per_page=1" --jq '.workflow_runs[0].head_sha' 2>/dev/null || true)
+          if [ -z "$sha" ] || ! git cat-file -e "$sha^{commit}" 2>/dev/null; then sha=origin/main; fi
+          echo "ref=$sha" >> "$GITHUB_OUTPUT"
+          echo "current arm room code: $sha"
+      - name: Read the rooms
+        env:
+          ARMS: ${{ inputs.arms }}
+          ROOMS: ${{ inputs.table_read_rooms || 6 }}
+          MINUTES: ${{ inputs.minutes || 15 }}
+          CASE: ${{ inputs.case || 'none' }}
+          WITH_HOLD: ${{ inputs.with_hold }}
+          EARLY_WRAP: ${{ inputs.early_wrap }}
+          CURRENT_REF: ${{ steps.deployed.outputs.ref }}
+        run: |
+          # 'proposed' alone is judged on the room checks; table reads are cheap
+          # enough that both arms is the default reading.
+          arms="$ARMS"; [ "$arms" = "proposed" ] && arms=both
+          python pipelines/voices/table_read.py run --fixture roddy,vincent,adrian \
+            --arms "$arms" --rooms "$ROOMS" --minutes "$MINUTES" --case "$CASE" \
+            --hold "${WITH_HOLD:-false}" --wrap-early "${EARLY_WRAP:-false}" \
+            --current-scenario-ref "$CURRENT_REF" --base origin/main --parallel 12 --out "$OUT_DIR"
+          cat "$OUT_DIR/report.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: ${{ always() }}
+        with:
+          name: table-read-${{ github.run_id }}
+          path: outputs/table_reads/${{ github.run_id }}
+          retention-days: 14
+      - name: Commit the table read's credit file
+        if: ${{ always() }}
+        uses: ./.github/actions/safe-commit-push
+        with:
+          add-paths: |
+            digests/age_of_ai/credit_usage_*.json
+          commit-message: "Nerra Voices: table read credit file"
+
   rehearse:
-    if: ${{ github.event_name != 'schedule' || vars.VOICES_REHEARSAL_NIGHTLY == 'true' }}
+    if: ${{ (github.event_name != 'schedule' || vars.VOICES_REHEARSAL_NIGHTLY == 'true') && inputs.tier != 'table_read' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 180
     env:
