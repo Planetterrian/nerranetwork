@@ -105,6 +105,83 @@ minutes. The Oct 22-23 pattern (two arms, two or three rooms each, 22
 minutes) was 90-130 session minutes per check, and 34 rooms in two days
 came to about 870.
 
+## The table read: rehearsing without Voice Agent minutes (Dec 2 2026)
+
+*Patrick, Dec 2: improve Mira without paying for a voice room on every
+iteration; keep voice rooms for the tests only a voice can answer.*
+November's 20 voice rehearsals cost $30, more than the five real
+interviews, and single rooms were too noisy to tell two briefs apart.
+
+**What it is.** `pipelines/voices/table_read.py` (driver
+`pipelines/voices/table_read_room.js`) runs the interview scenario itself
+in node, started exactly as Voximplant starts it: a `CallAlerting` for the
+room, the run row fetched, the guest leg admitted, the Voice Agent created.
+Every decision is the room's own code (decideTurn, requestTurn, the plan,
+the closing round, holds, time checks, hand-overs, the early sign-off cut).
+Only the two voices are replaced, by text calls on `grok-4.3`:
+
+- Mira's words come from a call carrying the session instructions, the
+  room's per-turn instructions and the conversation items her voice session
+  would have had, and go back through the room's real event listeners;
+- the guest is the fixture scenario's own `instructions()` and `beatNote()`,
+  read out of `age_of_ai_fixture_guest.js`, so the persona and the cues are
+  the voice rehearsal's;
+- time is simulated from word counts, and the VAD's stop arrives after the
+  run's end-of-turn silence, as the live API sends it.
+
+Each room is measured with the voice rehearsal's own measures
+(`audio_metrics.measure_audio`, `rehearsal.room_log`) plus what her words
+alone show: a question asked twice, two questions in one breath, a question
+answered in her own turn, the room cutting in on a mid-thought pause.
+Measures that mean nothing on a simulated clock (overlap, turn gaps,
+restarts, turn seconds) are written as None, never as the number the
+simulation happens to make.
+
+**Running it.** Actions → *Nerra Voices — rehearsal* → `tier: table_read`.
+It reads all three fixtures, `table_read_rooms` rooms per arm each (default
+2, so 12 rooms), both arms. The proposed arm is the dispatched branch's
+brief and room code; the current arm is the last real interview's prompt
+and the room code of the last successful *Deploy Voximplant scenario* run.
+Both arms carry the same interview plan. It has its own concurrency queue,
+never touches the voice rehearsal budget, and commits one credit file
+(`credit_usage_<date>_tableread_<id>.json`). Locally:
+`python pipelines/voices/table_read.py run --fixture roddy --fake` is a
+free smoke run with scripted voices.
+
+**What it costs.** Measured on the Dec 2 runs: about $0.39 a room on
+`grok-4.3` (60-70% of the prompt cached), against about $1.60 for the same
+room in Voice Agent time, and a room reads in a few minutes. The default
+check (12 rooms) is about $4.70; one room per fixture per arm, for a quick
+iteration, about $2.30. It is cheaper, not free: most of the cost is Mira's
+brief re-sent on each of her 60-80 turns.
+
+**What its verdict means.** With many rooms per arm, each measure is read
+as a difference in means with a 90% bootstrap interval. **FAIL**: a gating
+measure (closing round, plan reached, self-answers, repeated or stacked
+questions, one-liners, guest words per answer, the room taking a pause) is
+clearly worse. **PASS**: something gating is clearly better and nothing is
+clearly worse. **NO DIFFERENCE**: neither, at this many rooms; add rooms
+before believing a single voice room either way.
+
+**What it cannot see.** Talking over, end-of-turn timing against real
+speech, cancelled-reply audio and restarts (Logan's "Durham makes sense"
+twice), dropped sessions, the recorder, how anything sounds, and the voice
+model's own wording habits: a text model stands in for Grok Voice, so its
+one-liner and echo rates are a proxy that moves with the brief, not her
+live numbers. In-call research is off (it needs the Worker).
+
+### Which tier
+
+| change | tier |
+|---|---|
+| the brief, a lesson, the question set, the closing round's words | table read to iterate; one voice room before it meets a booked guest |
+| a room decision (plan moves, round logic, holds, stop rules) | table read to iterate; one voice room with `candidate_scenario` before deploy |
+| a timing constant, the VAD or `turn_detection`, barge-in or cancelled replies, hand-overs, the recorder, voice or reasoning settings | voice room: the table read simulates exactly these |
+| the rehearsal before a booked interview | always a voice room (project rule) |
+
+`table_read.py needs-voice --base origin/main` reads a branch's diff and
+says which; every table-read report prints the same lines.
+
 ## The room log
 
 Each room's report section is read from the room's own trace and Mira's
