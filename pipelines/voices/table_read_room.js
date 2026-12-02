@@ -266,7 +266,11 @@ async function chat(model, messages, who) {
     try {
       const res = await fetch("https://api.x.ai/v1/chat/completions", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + process.env.XAI_API_KEY },
+        // One cache key per voice per room: xAI routes a conversation to the
+        // server holding its cached prefix by this header (engine.generator
+        // does the same), and every call here extends the last one's prefix.
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + process.env.XAI_API_KEY,
+          "x-grok-conv-id": RUN_ID + "-" + who },
         body: JSON.stringify(body),
       });
       if (res.status === 429 || res.status >= 500) throw new Error("HTTP " + res.status);

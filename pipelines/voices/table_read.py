@@ -547,13 +547,50 @@ def report_markdown(records: List[Dict[str, Any]], *, voice_reasons: Sequence[st
                      f"one-liners {m.get('one_liner_rate')}, repeats {m.get('repeated_questions')}, "
                      f"own answers {m.get('answers_own_question')}, ${r.get('cost_usd')}"
                      + (f" — FAILS: {', '.join(bad)}" if bad else ""))
+        u = (r.get("usage") or {}).get("by_model") or {}
+        for model, t in u.items():
+            lines.append(f"  - {model}: {t.get('calls')} calls, prompt {t.get('prompt_tokens')} "
+                         f"(cached {t.get('cached_tokens')}), output {t.get('completion_tokens')}, "
+                         f"total {t.get('total_tokens')}")
+        rnd = (r.get("room_log") or {}).get("round") or {}
+        if rnd:
+            lines.append(f"  - round: {json.dumps(rnd)}")
+        spans = (r.get("metrics") or {}).get("self_answered_spans") or []
+        for s0, s1 in spans[:3]:
+            lines.append(f"  - two of her turns with no guest between, at {_mmss(s0)}: "
+                         f"\"{_said_near(r.get('transcript') or '', s0)}\"")
         for kind, ex in (r.get("examples") or {}).items():
             for e in ex[:1]:
                 lines.append(f"  - {kind}: \"{e}\"")
+    for arm in ("proposed", "current"):
+        first = next((r for r in records if r.get("arm") == arm and r.get("transcript")), None)
+        if first:
+            lines += ["", f"## One {arm} room in full ({first.get('fixture')} #{first.get('room')})", "",
+                      "```", first["transcript"][:12000], "```"]
     lines += ["", "What a table read cannot judge: talking over, end-of-turn timing, cancelled-reply "
               "audio and restarts, dropped sessions, the voice model's own wording, and the sound. "
               "Those need a voice room (pipelines/voices/rehearsal.py)."]
     return "\n".join(lines) + "\n"
+
+
+def _mmss(sec: Any) -> str:
+    sec = int(float(sec or 0))
+    return f"{sec // 60:02d}:{sec % 60:02d}"
+
+
+def _said_near(transcript: str, sec: Any) -> str:
+    """Her two lines around ``sec`` in the transcript, for the report."""
+    target = int(float(sec or 0))
+    rows = []
+    for line in transcript.splitlines():
+        m = re.match(r"^\[(\d+):(\d+)\] (\w+): (.*)$", line)
+        if m:
+            rows.append((int(m.group(1)) * 60 + int(m.group(2)), m.group(3), m.group(4)))
+    idx = min(range(len(rows)), key=lambda i: abs(rows[i][0] - target)) if rows else None
+    if idx is None:
+        return ""
+    near = rows[max(0, idx - 1): idx + 2]
+    return " / ".join(f"{who}: {text[:110]}" for _, who, text in near)
 
 
 def voice_equivalent(sim_minutes: float) -> float:

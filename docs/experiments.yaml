@@ -9894,3 +9894,34 @@ experiments:
       engine/closing_tail.py owns the tail (CLOSING_ONE_ASK = False restores
       it). ⚠️ AUDIO on every English show. Guards
       tests/test_second_pass_2026_12_01.py.
+  - id: mira-table-read-2026-12-02
+    title: "Mira's table read: rehearse brief and room changes with text voices and the real room code"
+    area: voices
+    shipped: 2026-12-02
+    readout: 2026-12-30
+    status: reading
+    baseline: >
+      November 2026: 20 voice rehearsal rooms cost about $30 of Voice Agent
+      time, more than the five real interviews (about $11), and the Dec 1
+      rooms showed single voice rooms were too noisy to tell two briefs apart
+      (one-liner rate 0.3 to 0.7 for one configuration).
+    target: >
+      December 2026: voice rehearsal spend at most $10 for the month (the
+      rehearsal before a booked guest included), with every brief or room
+      change in the month judged by a table read of at least 12 rooms per
+      arm before its voice room.
+    criteria: >
+      HIT when December's rehearsal credit files sum to $10 or less and every
+      voice rehearsal of a brief or room change was preceded by a table read
+      of the same branch; MISS when December's voice rehearsals cost more
+      than November's $30; else INCONCLUSIVE.
+    readout_plan: >
+      Sum digests/age_of_ai/credit_usage_2026-12-*_rehearsal_*.json (the
+      voice rooms) and *_tableread_*.json (the text rooms) separately; match
+      each voice rehearsal run's branch to a table-read run of the same
+      branch in the rehearsal workflow's run list.
+    notes: >
+      pipelines/voices/table_read.py, docs/age_of_ai_rehearsal.md "The table
+      read". The text model stands in for Grok Voice, so its one-liner and
+      echo rates move with the brief but are not her live numbers. Guards
+      tests/test_table_read_2026_12_02.py.

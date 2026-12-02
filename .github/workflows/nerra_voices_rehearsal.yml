@@ -166,8 +166,10 @@ jobs:
           name: table-read-${{ github.run_id }}
           path: outputs/table_reads/${{ github.run_id }}
           retention-days: 14
+      # Only a run on main commits (safe-commit-push pushes main); a branch
+      # run's cost is in its report and summary.json.
       - name: Commit the table read's credit file
-        if: ${{ always() }}
+        if: ${{ always() && github.ref == 'refs/heads/main' }}
         uses: ./.github/actions/safe-commit-push
         with:
           add-paths: |
