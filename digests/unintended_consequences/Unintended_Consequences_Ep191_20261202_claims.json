@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 3,
+    "claims_anchored": 3,
+    "claims_verified": 0,
+    "shape_errors": [],
+    "dropped_claims": [],
+    "failed_verifications": [
+      {
+        "id": "1",
+        "url": "https://www.bundesbank.de/resource/blob/616602/e6a2f4aef2190c3ae1d28fe0fb6e9534/mL/rye-money-and-rye-loans-during-the-weimar-republic-data.pdf",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": true,
+        "reason": "empty or non-text body",
+        "via": "http"
+      },
+      {
+        "id": "2",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/1/16/Agricultural_credit_in_Germany_%28IA_CAT31332355%29.pdf",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": true,
+        "reason": "HTTP 429",
+        "via": "http"
+      },
+      {
+        "id": "3",
+        "url": "https://www.historisches-lexikon-bayerns.de/index.php?title=EN:Inflation,_1914-1923",
+        "resolved": true,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": false,
+        "reason": "supporting_quote not found in source",
+        "via": "http"
+      }
+    ],
+    "uncovered_shapes": [],
+    "reviewer_notes": [],
+    "verified_from_fetched": 0,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 0,
+    "repair_recovered": 0,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "In late autumn 1922 the Free State of Mecklenburg-Schwerin issued the first interim certificates denominated in rye after farmers refused to sell their harvest for paper marks.",
+      "On 13 July 1923 the Berlin commodity exchange quoted rye at 23 gold marks per zentner while rye bonds traded at 21, a narrow gap that encouraged further adoption.",
+      "At the time, rye already served as both a staple food and a widely traded commodity on the Berlin exchange, so tying contracts to it appeared a practical way to keep farms operating and food moving to cities."
+    ],
+    "flagged_count": 3,
+    "verified_count": 0
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "In late autumn 1922 the Free State of Mecklenburg-Schwerin issued the first interim certificates denominated in rye.",
+      "episode_span": "In late autumn 1922 the Free State of Mecklenburg-Schwerin issued the first interim certificates denominated in rye after farmers refused to sell their harvest for paper marks.",
+      "source_url": "https://www.bundesbank.de/resource/blob/616602/e6a2f4aef2190c3ae1d28fe0fb6e9534/mL/rye-money-and-rye-loans-during-the-weimar-republic-data.pdf",
+      "source_title": "When gold and silver go on holiday... Rye money and rye loans during the Weimar Republic",
+      "supporting_quote": "Free State of Mecklenburg-Schwerin issued first interim certificates of rye-valued loans in late autumn 1922",
+      "confidence": "high",
+      "status": "unverified_unreachable",
+      "status_reason": "empty or non-text body"
+    },
+    {
+      "id": "2",
+      "claim": "On 13 July 1923 the Berlin commodity exchange quoted rye at 23 gold marks per zentner while rye bonds traded at 21.",
+      "episode_span": "On 13 July 1923 the Berlin commodity exchange quoted rye at 23 gold marks per zentner while rye bonds traded at 21, a narrow gap that encouraged further adoption.",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/1/16/Agricultural_credit_in_Germany_%28IA_CAT31332355%29.pdf",
+      "source_title": "Agricultural Credit In Germany",
+      "supporting_quote": "Berlin commodity exchange rye at 23 gold mark per zentner vs. rye bond at 21 gold mark on 13 July 1923",
+      "confidence": "high",
+      "status": "unverified_unreachable",
+      "status_reason": "HTTP 429"
+    },
+    {
+      "id": "3",
+      "claim": "Berlin prices of 1 kg rye bread stood at 163 marks on 3 January 1923 and reached 233 billion marks on 19 November 1923.",
+      "episode_span": "At the time, rye already served as both a staple food and a widely traded commodity on the Berlin exchange, so tying contracts to it appeared a practical way to keep farms operating and food moving to cities.",
+      "source_url": "https://www.historisches-lexikon-bayerns.de/index.php?title=EN:Inflation,_1914-1923",
+      "supporting_quote": "one kilogram of rye bread cost 163 marks ... on 3 January 1923, the corresponding prices were 233 billion marks",
+      "status": "unverified_quote_mismatch",
+      "status_reason": "supporting_quote not found in source"
+    }
+  ]
+}
