@@ -251,6 +251,7 @@ const fixtureMinutes = vm.runInContext("minutes()", fctx);
 const usage = { calls: 0, mira_calls: 0, guest_calls: 0, by_model: {} };
 const TEXT_ONLY_MIRA = "[TABLE READ — the room is text this time] Reply with exactly the words" +
   " you would say aloud on this turn and nothing else: no stage directions, no labels, no quotation marks.";
+const SILENCE_SINCE = "[silence: nobody has spoken since your last line]";
 const TEXT_ONLY_GUEST = "[TABLE READ] Reply with exactly the words you would say aloud and nothing" +
   " else: no stage directions, no labels. If you would say nothing at all, reply [silence].";
 
@@ -348,6 +349,11 @@ function miraMessages(agent, instructions) {
   const system = (instructions || base) + "\n\n" + TEXT_ONLY_MIRA;
   const msgs = [{ role: "system", content: system }];
   agent.history.forEach(function (h) { msgs.push({ role: h.role, content: h.content }); });
+  // Her last line, and nobody has spoken since: the voice model hears the
+  // silence; a text model given two assistant turns in a row copies the last
+  // one word for word (Dec 2 run: "Of course." three times). Say the silence.
+  const lastSpoken = agent.history.filter((h) => h.role !== "system").slice(-1)[0];
+  if (lastSpoken && lastSpoken.role === "assistant") msgs.push({ role: "user", content: SILENCE_SINCE });
   return msgs;
 }
 
