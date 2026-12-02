@@ -1,0 +1,79 @@
+OpenAI is shipping GPT-6.2 Cyber with up to twenty-five million dollars in AWS credits for essential-services security teams.
+
+This is Models and Agents, episode 252.
+
+Amazon has a new open-weight coding model, a materials chat system that reads crystal geometry, and AllenAI's open deep-research agent.
+
+Eligible customers, OpenAI said, can reach GPT-6.2 Cyber early on the OpenAI API, Codex, and Amazon Bedrock, and Bedrock already hosts GPT-6 Cyber on Daybreak Red, plus GPT-6 Sol and GPT-6 Luna on Daybreak Blue.
+
+The model is tuned for cybersecurity workloads and spends tokens more efficiently, and the expanded partnership adds joint forward-deployed engineering teams.
+
+Security teams can run production workloads against it without swapping their infrastructure first, the partnership page and the credit application are live now, and those joint engineers will help wire the new capabilities into detection and response pipelines already in place.
+
+Amazon releases Ergo, according to MarkTechPost, an open-weight Mixture-of-Experts model for agentic coding, meaning only some experts fire for each token.
+
+The full width is one point one trillion parameters, fifty-five billion of them active, with a one-million-token context window.
+
+DeepSWE, which measures agentic software engineering, comes in at seventy-four point two percent, competitive among open-weight models of that scale.
+
+Ergo runs on Amazon Bedrock or self-hosted on vLLM and SGLang, so teams control latency and data residency, and the long context plus selective activation is what cuts serving cost.
+
+MatterChat, described on alphaXiv, is a structure-aware multimodal large language model that connects a pretrained universal machine-learning interatomic potential to a pretrained language model with a trainable transformer bridge of thirty-two learned query vectors.
+
+It reuses the graph encoder and the language weights rather than training a fused architecture from zero, which is how training stays cheaper, and property prediction plus scientific reasoning still improve on general-purpose models such as GPT-4.
+
+It takes atomic structure encodings beside ordinary natural-language questions, so a researcher can ask whether a crystal is stable, metallic, or what its bandgap is, using the geometry itself.
+
+Materials Project examples include synthesis walk-throughs and harder scientific reasoning that beat text-only baselines.
+
+AllenAI releases DR Tulu 2, the Hugging Face blog details, an open deep-research agent trained on mixed simulated worlds to stay sturdy across multi-step research.
+
+The regimen throws mixed tool-use and retrieval scenarios at the agent so it generalizes when the workflow is real, and open weights plus training details let teams inspect the environment mix and fine-tune for a domain.
+
+Prototype agents and governed production deployments are the gap a new Coforge platform, Sahi reports, is built to close, speeding how large organizations get production agents developed, deployed, and observable under compliance and integration rules.
+
+Early adopters get lifecycle management, monitoring, and a hand-off path into the IT processes they already run.
+
+Simon Willison kicked off a twenty-five-video advent calendar of Datasette demos with an importer that streams CSV files of a gigabyte or more and does not run out of RAM.
+
+Video one is already on YouTube, and because the bytes stream in, gigabyte-scale CSV files can be explored and queried in Datasette with RAM left to spare.
+
+He is also using the daily series to practice his own video production.
+
+In papers out today on arXiv, transformers in the SoL benchmark, which samples thirty languages at random from each class, recognized some R-trivial and star-free languages and recognized no non-star-free regular languages, and every architecture tested — transformers, simple recurrent neural networks, and long short-term memory networks — only approximated context-free languages without perfect recognition, on distributions that put full support on each formal class instead of hand-picked strings, with code and the full benchmark released.
+
+Jailbreak and prompt-injection defense papers, two hundred seventeen of them, were audited and most test defenses only against static attacks, few use attacks designed against the defense, and only thirty-two percent validate language-model judges when used, with the same gaps in highly cited work, a random sample, and Scopus-only papers, and the authors propose a nine-item reporting checklist and release all extracted codes with evidence.
+
+DeepMind put CellGemma out under an open Apache license after it found drugs that bring CAR-T response back in tumor cells that had turned resistant, Demis Hassabis said, so the community can continue the cancer-therapy discovery work.
+
+If you run security tooling for essential services, apply for the OpenAI cyber credits; the joint engineering support is the part most teams cannot stand up on their own.
+
+Point Amazon Ergo at Bedrock or vLLM for agentic coding jobs you want to self-host or run in place.
+
+Watch the first Datasette advent video on large CSV imports if you handle datasets larger than a few hundred megabytes in SQLite.
+
+Explore MatterChat on a materials property question that starts from crystal geometry rather than a paragraph of text.
+
+Forward-deployed engineering for GPT-6.2 Cyber customers should get more detail in the coming weeks.
+
+Major labs are likely to ship more open-weight Mixture-of-Experts models before year end, chasing trillion-parameter scale at lower active-parameter counts.
+
+Key-value cache compression and hybrid attention papers already on arXiv will shape inference-stack choices in early twenty twenty-seven.
+
+Advertised long-context scores hide the serving bill when every layer keeps a full key-value cache, so let's pop the hood on Native Compressed Attention as laid out on arXiv.
+
+Most of the measured importance sits in a thin slice of tokens and heads, so a lightweight scorer is trained to retain those high-value tokens as chunk anchors and compress the remainder into block summaries.
+
+Anchor budgets are assigned per head according to that head's sensitivity to compression, non-uniform on the token axis and the head axis at once, which is what keeps the most sensitive heads from being crushed while the overall ratio still climbs.
+
+A trainable transformer bridge, thirty-two learned query vectors, pulls via cross-attention and costs only zero point two to one point four percent more parameters.
+
+Two thousand fine-tuning steps later, long-context and reasoning scores match the uncompressed model at four to eight times compression, with up to three point five times throughput under static batching on Qwen3.5-4B.
+
+It fine-tunes existing checkpoints, so nobody has to run pre-training again, and prefill and decode only speed up after that brief fine-tune.
+
+Once sequences fall under about thirty-two thousand tokens, that quality margin fades, which is why four-B-class models on long agent traces are the case for trying four-times compression first.
+
+That's Models and Agents for today. The AI world moves fast. We'll help you keep up. See you tomorrow. If you want another show, try Vancouver Daily News — what changed in Metro Vancouver today, with the roads and the weather, free at nerranetwork.com.
+
+This episode used AI voice synthesis of my voice — editorial selection and analysis are my own.

@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 8,
+    "claims_anchored": 8,
+    "claims_verified": 8,
+    "shape_errors": [],
+    "dropped_claims": [],
+    "failed_verifications": [],
+    "uncovered_shapes": [
+      {
+        "pattern": "(?i)\\b(?:sampling|testing|monitoring|surveys?|measurements?|audits?)\\s+(?:in|across|of|at)\\s+[^.]{0,70}?\\b(?:detected|found|showed|revealed|recorded|documented)\\b",
+        "match": "audit of 217 papers found",
+        "sentence": "An audit of 217 papers found that most test defenses only against static attacks, few use attacks designed against the defense, and only 32 percent validate LLM judges when used."
+      }
+    ],
+    "reviewer_notes": [],
+    "verified_from_fetched": 7,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 1,
+    "repair_recovered": 0,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [],
+    "flagged_count": 0,
+    "verified_count": 8
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "OpenAI released GPT-6.2 Cyber with up to $25 million in AWS credits for essential-services security teams.",
+      "episode_span": "OpenAI is shipping GPT-6.2 Cyber with up to $25 million in AWS credits for essential-services security teams.",
+      "source_url": "https://t.co/ZryuAKxc5b",
+      "source_title": "OpenAI launches GPT-6.2 Cyber model with AWS credits and partnership",
+      "supporting_quote": "To help security teams put those capabilities to work, we're funding up to $25 million in AWS credits for cyber use cases in essential-services sectors, as part of our expanded partnership with @AWS.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "2",
+      "claim": "Amazon released Ergo, a 1.1-trillion-parameter open-weight MoE model with 55 billion active parameters and a 1-million-token context that scores 74.2 percent on DeepSWE.",
+      "episode_span": "Amazon released Ergo, a 1.1-trillion-parameter open-weight Mixture-of-Experts model with 55 billion active parameters and a 1-million-token context window built for agentic coding tasks. It scores 74.2 percent on DeepSWE and runs on Amazon Bedrock or self-hosted vLLM and SGLang.",
+      "source_url": "https://www.marktechpost.com/2026/12/01/amazon-ergo-open-weight-coding-model/",
+      "source_title": "Amazon Releases Ergo: 1.1T Open-Weight MoE Model for Agentic Coding",
+      "supporting_quote": "Amazon released Ergo, a 1.1T-parameter open-weight MoE model with 55B active parameters and a 1M-token context, built for agentic coding. It scores 74.2% on DeepSWE and runs on Bedrock or self-hosted vLLM and SGLang.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "3",
+      "claim": "Native Compressed Attention matches uncompressed model scores at 4-8x KV compression on long-context and reasoning benchmarks after 2,000 fine-tuning steps on 4B-scale models.",
+      "episode_span": "After 2,000 fine-tuning steps the approach matches the uncompressed model on long-context and reasoning benchmarks at 4-8x compression and delivers up to 3.5x throughput under static batching on Qwen3.5-4B.",
+      "source_url": "https://arxiv.org/abs/2612.00550",
+      "source_title": "Native Compressed Attention: Trainable Attention with Non-Uniform KV Compression",
+      "supporting_quote": "On average across long-context and long-reasoning benchmarks, NCA achieves scores comparable to the uncompressed model at 4-8x compression on all three models, while substantially outperforming existing KV compression methods in most settings. On Qwen3.5-4B with 4x compression, measured prefill and decode timings yield an estimated throughput gain of up to 3.5x under static batching.",
+      "confidence": "high",
+      "status": "verified"
+    },
+    {
+      "id": "cov1",
+      "claim": "Researchers introduced MatterChat, a structure-aware multimodal LLM that aligns a pretrained universal machine-learning interatomic potential with a pretrained language model through a trainable transformer bridge using 32 learned query vectors.",
+      "episode_span": "Researchers introduced MatterChat, a structure-aware multimodal LLM that aligns a pretrained universal machine-learning interatomic potential with a pretrained language model through a trainable transformer bridge using 32 learned query vectors.",
+      "source_url": "https://www.alphaxiv.org/abs/2612.matterchat-materials-science-multimodal-llm",
+      "supporting_quote": "trainable transformer \"bridge\" then uses learned query vectors, 32 in the default design",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov2",
+      "claim": "AllenAI released DR Tulu 2, an open deep-research agent trained across varied simulated environments to improve robustness on multi-step research tasks.",
+      "episode_span": "AllenAI released DR Tulu 2, an open deep-research agent trained across varied simulated environments to improve robustness on multi-step research tasks.",
+      "source_url": "https://huggingface.co/blog/allenai/dr-tulu2",
+      "supporting_quote": "An open deep research agent trained in diverse simulated environments",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov3",
+      "claim": "Coforge launched an enterprise agent platform aimed at speeding development and deployment of production agents inside large organizations.",
+      "episode_span": "Coforge launched an enterprise agent platform aimed at speeding development and deployment of production agents inside large organizations.",
+      "source_url": "https://www.sahi.com/news/coforge-launches-ai-platform-for-enterprise-agents-to-accelerate-development-and-deployment",
+      "supporting_quote": "Coforge Launches AI Platform For Enterprise Agents To Accelerate Development And Deployment",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov5",
+      "claim": "Transformers recognized some R-trivial and star-free languages but no non-star-free regular languages across 30 randomly sampled languages per class in the new SoL benchmark, while all models approximated but did not perfectly recognize context-free languages.",
+      "episode_span": "Transformers recognized some R-trivial and star-free languages but no non-star-free regular languages across 30 randomly sampled languages per class in the new SoL benchmark, while all models approximated but did not perfectly recognize context-free languages.",
+      "source_url": "https://arxiv.org/abs/2612.00199",
+      "supporting_quote": "transformers recognize some R-trivial and star-free languages but no non-star-free regular languages",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov7",
+      "claim": "DeepMind released CellGemma under an open Apache license after it identified drugs that restore CAR-T responsiveness in resistant tumor cells.",
+      "episode_span": "DeepMind released CellGemma under an open Apache license after it identified drugs that restore CAR-T responsiveness in resistant tumor cells.",
+      "source_url": "https://x.com/demishassabis/status/2127850794989109276",
+      "supporting_quote": "releasing it to the research community under an open Apache license",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    }
+  ]
+}

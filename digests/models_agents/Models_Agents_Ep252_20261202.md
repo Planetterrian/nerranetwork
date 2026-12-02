@@ -1,0 +1,51 @@
+# Models & Agents
+> **OpenAI is shipping GPT-6.2 Cyber with up to $25 million in AWS credits for essential-services security teams.**
+
+**What You Need to Know:** OpenAI released GPT-6.2 Cyber, a model focused on cybersecurity tasks with improved token efficiency, paired with AWS credits and joint engineering support for customers in critical sectors. Eligible users gain early access via the OpenAI API, Codex, and Amazon Bedrock, building on existing GPT-6 variants already available there. Builders working on security tooling or regulated infrastructure should watch how the credits and forward-deployed engineering program roll out this month.
+---
+### Top Story
+OpenAI launched GPT-6.2 Cyber, a model tuned for cybersecurity workloads with more efficient token use. The release includes up to $25 million in AWS credits for essential-services sectors and an expanded partnership that adds joint forward-deployed engineering teams. Eligible customers receive early access through the OpenAI API, Codex, and Amazon Bedrock, extending current Bedrock offerings that already include GPT-6 Cyber through Daybreak Red and GPT-6 Sol and GPT-6 Luna through Daybreak Blue. Security teams gain a direct path to test the model on production workloads without immediate infrastructure changes. The partnership page and credit application are now live. The model is positioned for essential-services sectors where cybersecurity capabilities and token efficiency matter most. Joint engineering support will help teams integrate the new capabilities into existing detection and response pipelines. Source: [t.co](https://t.co/ZryuAKxc5b)
+---
+### Model Updates
+**Amazon Releases Ergo: 1.1T Open-Weight MoE Model for Agentic Coding: MarkTechPost**
+Amazon released Ergo, a 1.1-trillion-parameter open-weight Mixture-of-Experts model with 55 billion active parameters and a 1-million-token context window built for agentic coding tasks. It scores 74.2 percent on DeepSWE and runs on Amazon Bedrock or self-hosted vLLM and SGLang. The model targets agentic coding workflows where long context and selective parameter activation reduce serving cost while maintaining strong benchmark performance. DeepSWE measures agentic software engineering capabilities, and the 74.2 percent score positions Ergo competitively among open-weight models of similar scale. Self-hosting options via vLLM and SGLang give teams control over latency and data residency. Source: [marktechpost.com](https://www.marktechpost.com/2026/12/01/amazon-ergo-open-weight-coding-model/)
+
+**A Multimodal Large Language Model for Materials Science: alphaXiv**
+Researchers introduced MatterChat, a structure-aware multimodal LLM that aligns a pretrained universal machine-learning interatomic potential with a pretrained language model through a trainable transformer bridge using 32 learned query vectors. The model improves material property prediction and scientific reasoning over general-purpose LLMs such as GPT-4 while keeping training costs lower. A bridging module reduces training expense by reusing both the graph-based encoder and the language model rather than training a new joint architecture from scratch. The system accepts atomic structure encodings alongside ordinary natural-language questions, allowing researchers to query stability, metallicity, or bandgap directly from crystal geometry. Examples drawn from the Materials Project database demonstrate step-by-step synthesis guidance and advanced scientific reasoning that surpass text-only baselines. Source: [alphaxiv.org](https://www.alphaxiv.org/abs/2612.matterchat-materials-science-multimodal-llm)
+---
+### Agent & Tool Developments
+**Introducing DR Tulu 2: An open deep research agent trained in diverse simulated environments: Hugging Face Blog**
+AllenAI released DR Tulu 2, an open deep-research agent trained across varied simulated environments to improve robustness on multi-step research tasks. The training regimen exposes the agent to diverse simulated tool-use and retrieval scenarios so that it generalizes better when deployed on real-world research workflows. Open weights and training details allow teams to inspect the environment distribution and fine-tune further for domain-specific research agents. Source: [huggingface.co](https://huggingface.co/blog/allenai/dr-tulu2)
+
+**Coforge Launches AI Platform For Enterprise Agents To Accelerate Development And Deployment: Sahi**
+Coforge launched an enterprise agent platform aimed at speeding development and deployment of production agents inside large organizations. The platform targets the gap between prototype agents and governed, observable deployments that meet enterprise compliance and integration requirements. Early adopters can use the tooling to manage agent lifecycles, monitoring, and hand-off to existing IT processes. Source: [sahi.com](https://www.sahi.com/news/coforge-launches-ai-platform-for-enterprise-agents-to-accelerate-development-and-deployment)
+---
+### Practical & Community
+**Datasette advent calendar of daily video demos begins with large CSV imports: Simon Willison (AI builder)**
+Simon Willison began a 25-video advent calendar demonstrating new Datasette features, starting with a large-CSV import tool that streams files up to at least 1 GB without memory issues. The first video is already posted on YouTube. The import streams data directly, allowing users to explore and query gigabyte-scale CSV files inside Datasette without loading everything into RAM. The 25-video series is also intended to build the creator’s own video-production skills through daily practice. Source: [youtube.com](https://www.youtube.com/watch?v=_M0VqicJWqA)
+---
+### Also Today
+**Benchmarking Neural Networks on Formal Language Classes: arXiv NLP**
+Transformers recognized some R-trivial and star-free languages but no non-star-free regular languages across 30 randomly sampled languages per class in the new SoL benchmark, while all models approximated but did not perfectly recognize context-free languages. The study evaluates transformers, simple RNNs, and LSTMs on languages drawn from distributions with full support over each formal class rather than hand-picked examples. Code and the full SoL benchmark have been released publicly. Source: [arxiv.org](https://arxiv.org/abs/2612.00199)
+
+**What Do Evaluations of LLM Defenses Report? An Audit of Papers on Jailbreak and Prompt Injection Defenses: arXiv NLP**
+An audit of 217 papers found that most test defenses only against static attacks, few use attacks designed against the defense, and only 32 percent validate LLM judges when used. The audit examined highly cited arXiv papers, a random arXiv sample, and Scopus-only papers, revealing consistent gaps in evaluation rigor across all three groups. Authors propose a nine-item reporting checklist and release all extracted codes with evidence. Source: [arxiv.org](https://arxiv.org/abs/2612.00254)
+
+**Releasing CellGemma open model to accelerate cancer therapy research: Demis Hassabis (DeepMind)**
+DeepMind released CellGemma under an open Apache license after it identified drugs that restore CAR-T responsiveness in resistant tumor cells. The open release lets the research community build on the model for further cancer-therapy discovery work. Source: [x.com](https://x.com/demishassabis/status/2127850794989109276)
+---
+### Under the Hood: Native Compressed Attention
+The gap between advertised long-context performance and actual serving cost is widest when every layer keeps a full KV cache. Native Compressed Attention starts from the observation that a small subset of tokens and heads carries most measured importance, then trains a lightweight scorer to keep high-value tokens as anchors inside each chunk while merging the rest into block summaries. Each attention head receives its own anchor budget based on how sensitive it is to compression, so the mechanism stays non-uniform across both tokens and heads. The bridge uses a trainable transformer with 32 learned query vectors that pull information via cross-attention, adding only 0.2-1.4 percent extra parameters. After 2,000 fine-tuning steps the approach matches the uncompressed model on long-context and reasoning benchmarks at 4-8x compression and delivers up to 3.5x throughput under static batching on Qwen3.5-4B. The design deliberately avoids training from scratch; instead it fine-tunes existing models so teams can adopt the technique without repeating pre-training. Non-uniform allocation across heads prevents over-compression of the most sensitive heads while still achieving high overall ratios. Teams already running 4B-class models on long agent traces should test the 4x setting first; the main gotcha is that prefill and decode speedups appear only after the short fine-tuning pass, and the quality edge shrinks once context lengths drop below roughly 32k tokens. Source: [arxiv.org](https://arxiv.org/abs/2612.00550)
+---
+### Things to Try This Week
+- Apply for the OpenAI cyber credits if you run security tooling for essential services; the joint engineering support is the part most teams cannot replicate themselves.
+- Test Amazon Ergo on Bedrock or vLLM for agentic coding workflows that need a 1M-token context at 55B active parameters.
+- Watch the first Datasette advent video on large CSV imports if you handle datasets larger than a few hundred megabytes in SQLite.
+- Run the Native Compressed Attention fine-tuning recipe on your own 4B model if KV-cache memory is the current bottleneck for long agent sessions.
+- Explore MatterChat on materials-science property prediction tasks to see how structure-aware multimodal input changes reasoning quality compared with text-only baselines.
+---
+### On the Horizon
+- More details on OpenAI’s forward-deployed engineering offering for GPT-6.2 Cyber customers are expected in the coming weeks.
+- Additional open-weight MoE releases from major labs are likely before year end as teams chase the 1T-parameter regime at lower active-parameter counts.
+- Further papers on KV-cache compression and hybrid attention are already appearing on arXiv and will shape inference-stack choices in early 2027.
+- The DR Tulu 2 training environments and weights will likely spur follow-on work on robust multi-step research agents.
