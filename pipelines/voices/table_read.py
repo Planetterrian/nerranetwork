@@ -564,6 +564,17 @@ def report_markdown(records: List[Dict[str, Any]], *, voice_reasons: Sequence[st
         rnd = (r.get("room_log") or {}).get("round") or {}
         if rnd:
             lines.append(f"  - round: {json.dumps(rnd)}")
+        if rnd and not rnd.get("closing_round_complete"):
+            for d in _round_faults(r)[:8]:
+                lines.append(f"    - room: {d}")
+        empties = [e for e in _room_file(r).get("events") or [] if e.get("kind") == "mira_empty_reply"]
+        silent = [e for e in _room_file(r).get("events") or [] if e.get("kind") == "guest_silent"]
+        if silent:
+            lines.append(f"  - the guest chose silence {len(silent)} times, at "
+                         + ", ".join(_mmss(e.get("t")) for e in silent[:6]))
+        if empties:
+            lines.append(f"  - {len(empties)} of her replies came back empty "
+                         f"(finish: {', '.join(sorted({str(e.get('detail')) for e in empties}))})")
         spans = (r.get("metrics") or {}).get("self_answered_spans") or []
         for s0, s1 in spans[:3]:
             lines.append(f"  - two of her turns with no guest between, at {_mmss(s0)}: "
@@ -580,6 +591,23 @@ def report_markdown(records: List[Dict[str, Any]], *, voice_reasons: Sequence[st
               "audio and restarts, dropped sessions, the voice model's own wording, and the sound. "
               "Those need a voice room (pipelines/voices/rehearsal.py)."]
     return "\n".join(lines) + "\n"
+
+
+_ROUND_ROUTINE = re.compile(r"^(asked \d+/\d+: |answered \d+/\d+$)")
+
+
+def _room_file(record: Dict[str, Any]) -> Dict[str, Any]:
+    try:
+        return json.loads(Path(record["room_file"]).read_text(encoding="utf-8"))
+    except (KeyError, OSError, ValueError):
+        return {}
+
+
+def _round_faults(record: Dict[str, Any]) -> List[str]:
+    """The room's own round lines other than a plain ask and answer."""
+    trace = _room_file(record).get("trace") or []
+    return [str(e.get("d"))[:200] for e in trace
+            if e.get("e") == "round" and not _ROUND_ROUTINE.match(str(e.get("d") or ""))]
 
 
 def _mmss(sec: Any) -> str:

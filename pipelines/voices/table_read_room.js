@@ -255,12 +255,13 @@ const SILENCE_SINCE = "[silence: nobody has spoken since your last line]";
 const TEXT_ONLY_GUEST = "[TABLE READ] Reply with exactly the words you would say aloud and nothing" +
   " else: no stage directions, no labels. If you would say nothing at all, reply [silence].";
 
+let lastFinish = "";
 async function chat(model, messages, who) {
   usage.calls += 1;
   usage[who + "_calls"] += 1;
   if (usage.calls > MAX_CALLS) throw new Error("call budget reached (" + MAX_CALLS + ")");
   if ((llmCfg.mode || "xai") === "fake") return fakeReply(messages, who);
-  const body = { model: model, messages: messages, temperature: who === "guest" ? 0.8 : 0.7, max_tokens: 700 };
+  const body = { model: model, messages: messages, temperature: who === "guest" ? 0.8 : 0.7, max_tokens: 3000 };
   if (llmCfg.reasoning_effort) body.reasoning_effort = llmCfg.reasoning_effort;
   let lastErr = null;
   for (let attempt = 0; attempt < 4; attempt++) {
@@ -286,8 +287,9 @@ async function chat(model, messages, who) {
       m.completion_tokens += u.completion_tokens || 0;
       m.cached_tokens += (u.prompt_tokens_details && u.prompt_tokens_details.cached_tokens) || 0;
       m.reasoning_tokens += (u.completion_tokens_details && u.completion_tokens_details.reasoning_tokens) || 0;
-      const text = (((data.choices || [])[0] || {}).message || {}).content || "";
-      return String(text);
+      const choice = (data.choices || [])[0] || {};
+      lastFinish = choice.finish_reason || "";
+      return String((choice.message || {}).content || "");
     } catch (err) {
       lastErr = err;
       await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
@@ -370,8 +372,18 @@ async function miraTurn(agent) {
   if (req.instructions && req.instructions.indexOf(base) === 0) told.push(req.instructions.slice(base.length).trim());
   else if (req.instructions) told.push(req.instructions.slice(-1500));
   let text = clean(raw);
-  if (!text) text = "Mm.";
   now += MIRA_LATENCY_MS;
+  if (!text) {
+    // An empty reply is a response with no audio: the room hears silence,
+    // never a filler word the voice would not have said (run 4's "Mm.").
+    note("mira_empty_reply", lastFinish);
+    agent.active = { cancelled: false };
+    emit(agent, "ResponseCreated", {});
+    await flush();
+    emit(agent, "ResponseDone", {});
+    agent.active = null;
+    return;
+  }
   const itemId = "mira-" + (++itemSeq);
   agent.active = { cancelled: false };
   emit(agent, "ResponseCreated", {});
