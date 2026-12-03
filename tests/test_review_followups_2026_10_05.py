@@ -330,9 +330,12 @@ class TestDeSeeds:
     def test_ai_chips_teardown_keeps_its_anchor_and_bans_reading_the_title(self):
         text = (PROMPTS / "ai_chips_podcast.txt").read_text(encoding="utf-8")
         # Oct 14 2026: the phrase is allowed, never required, and never the
-        # "take it apart at the X, not at the Y" frame (Ep019-021).
+        # "take it apart at the X, not at the Y" frame (Ep019-021). The Nov 26
+        # review (PR #1758) describes that frame by shape and widens it to
+        # "not at a ..." as well.
         assert '"take it apart" may sit inside it' in text
-        assert 'never in a "take it apart at the X, not at the Y" frame' in text
+        assert ('never in a contrast frame that pairs "at the X" with '
+                '"not at the Y"') in text
         assert "never read its title out" in text
 
     def test_tesla_has_one_length_target(self):
