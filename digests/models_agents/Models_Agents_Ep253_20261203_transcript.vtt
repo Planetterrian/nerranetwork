@@ -1,0 +1,310 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:29.980
+OpenAI models can now run inside customer data centers through AWS AI factories with dedicated infrastructure. This is Models &amp; Agents, Episode 253, prompt search and deep research papers, a data set charting library, and a joint cryptography statement come next, then things to try and a look under the hood. OpenAI and AWS set on X that the new service runs through Amazon bedrock, so inference never leaves the customer's security perimeter. Teams keep calling the same Amazon
+
+00:00:29.980 --> 00:00:33.280
+on Bedrock API as they already use in AWS regions.
+
+00:00:33.660 --> 00:00:36.500
+The announcement follows yesterday's expanded Salesforce
+
+00:00:36.500 --> 00:00:39.760
+partnership that brings workflows into chat GPT
+
+00:00:39.980 --> 00:00:42.960
+and the SpaceX agreement that put open AI models
+
+00:00:42.960 --> 00:00:43.600
+into build.
+
+00:00:44.340 --> 00:00:47.200
+Enterprises get direct control over where frontier models
+
+00:00:47.200 --> 00:00:50.380
+execute without changing their existing integration code.
+
+00:00:50.880 --> 00:00:54.500
+Dual BIO in an archive NLP paper proposes
+
+00:00:54.500 --> 00:00:56.700
+distinct rewriting strategies before it
+
+00:00:56.700 --> 00:00:58.000
+creates prompt candidates.
+
+00:00:58.000 --> 00:01:04.480
+cutting average pairwise F1, a similarity score, from 0.68 to 0.32.
+
+00:01:05.200 --> 00:01:10.360
+A dual-view Gaussian process then mixes task-correctness vectors with semantic embeddings,
+
+00:01:10.720 --> 00:01:12.400
+so selection stays more stable.
+
+00:01:13.080 --> 00:01:20.620
+On ethos, Arc, MMLU Pro, and hotpot QA, it beats behavior only and semantic only Bayesian optimization
+
+00:01:20.620 --> 00:01:24.980
+while using substantially fewer model calls, and the code is available.
+
+00:01:24.980 --> 00:01:38.188
+Imagine before you answer ads inference time planning for multi turn dialogue by coupling a preference oracle, a large language model, or LLM user simulator, and a conversation level value function.
+
+00:01:38.788 --> 00:01:50.608
+The system imagines each assistant user exchanges before it picks a response, scores those trajectories with turn level rewards or terminal scores, and refuses to compare a policy against its own samples.
+
+00:01:50.608 --> 00:01:56.348
+Preliminary results on prism and coal bench show gains over direct sampling and best-of-case
+
+00:01:56.348 --> 00:02:00.168
+selection, and the lift depends on which planning objective you choose.
+
+00:02:01.163 --> 00:02:07.463
+DR-2-2-4-B is a new open deep research agent trained with DR-Anything, which co-designs
+
+00:02:07.463 --> 00:02:12.483
+research tasks and simulated search environments from a document collection and seed questions,
+
+00:02:12.923 --> 00:02:16.563
+then grows a local corpus with the queries an agent is likely to issue.
+
+00:02:16.563 --> 00:02:16.663
+You.
+
+00:02:16.883 --> 00:02:23.563
+Local retrieval cuts search wait time per rollout 233 fold, with no sim to reel gap across
+
+00:02:23.563 --> 00:02:25.403
+web, finance, and science.
+
+00:02:25.803 --> 00:02:31.563
+The 4B model outperformed specialized agents nearly 10 times its size and matches general
+
+00:02:31.563 --> 00:02:35.203
+models nearly 100 times its size on 9 of 10 benchmarks.
+
+00:02:36.305 --> 00:02:42.265
+Decompose latent attention or DLA stores the full-dimensional mean across loops in a looped
+
+00:02:42.265 --> 00:02:47.605
+language model, and compresses the leftover variation into low-dimensional contrast codes.
+
+00:02:48.285 --> 00:02:57.165
+DLA cuts resident memory 23.5% relative to LLA, and DLA SW cuts 15.2% relative to HLA,
+
+00:02:57.605 --> 00:03:04.825
+on oral 1.4B thinking and Hugin 3.5B. Across 12 paired comparisons, the variance raised
+
+00:03:04.825 --> 00:03:13.277
+task scores by 2.29 points on average on math 500, MVPP plus and QASPER. Simon Willison
+
+00:03:13.277 --> 00:03:17.717
+showed data set charts in a YouTube demo that analyzes column types and distributions
+
+00:03:18.117 --> 00:03:23.717
+and then proposes visualizations with no manual setup. The library is live and the demo
+
+00:03:23.717 --> 00:03:30.189
+runs it on real data sets. Limfuse on archive adds automatic lexical hate speech detection
+
+00:03:30.189 --> 00:03:35.909
+by letting a lexicon identification module pull target terms straight from raw text instead of
+
+00:03:35.909 --> 00:03:41.849
+hand-picked anchors. Stronger LLM generated context-aware definitions give a stable signal,
+
+00:03:42.269 --> 00:03:48.829
+especially when those anchors are themselves predicted. Stacking fusion reaches 78.83 out of vocabulary
+
+00:03:48.829 --> 00:03:55.709
+or OOV, macro F1, and the authors recommend term disjoint evaluation as the cleaner benchmark.
+
+00:03:56.879 --> 00:04:02.339
+Valing estimates question-conditioned corpus stance with full corpus lexical counting, reservoir
+
+00:04:02.339 --> 00:04:08.179
+sampling and multilingual pooling, then uses that stance to predict how multilingual LLMs
+
+00:04:08.179 --> 00:04:09.619
+will answer value questions.
+
+00:04:10.199 --> 00:04:17.819
+Measured stance lifts cross-fitted R squared from 0.389 to 0.619, beyond question text alone,
+
+00:04:18.339 --> 00:04:24.119
+and adds delta R squared of 0.079 beyond a consensus prior from three LLMs.
+
+00:04:24.119 --> 00:04:31.339
+A controlled Pithi 110M intervention produced a 2.378 logods match difference and differences.
+
+00:04:32.214 --> 00:04:39.174
+Amazon and Thropic, Apple, Cloudflare, Google, Microsoft, OpenAI, and Oracle set on X that
+
+00:04:39.174 --> 00:04:44.254
+they jointly support National Institute of Standards and Technology, or NIST, Post-Quantum
+
+00:04:44.254 --> 00:04:49.554
+Cryptography, or PQC Standards, and want accelerated migration across the Internet.
+
+00:04:49.554 --> 00:04:54.214
+The companies say they are already helping organizations and governments make the change.
+
+00:04:54.494 --> 00:05:01.615
+A paid observational study of roughly 2,000 clawed users with a six-month follow-up of 600 participants
+
+00:05:01.615 --> 00:05:05.595
+found that how people used AI mattered more than how much they used it.
+
+00:05:06.115 --> 00:05:08.635
+Intentionally used tracked with higher well-being scores
+
+00:05:08.635 --> 00:05:13.915
+while a small dip in perceived capability was steepest among 18 to 24-year-olds.
+
+00:05:13.915 --> 00:05:20.291
+Open AI Economic Research on the Open AI blog reports that business usage of frontier
+
+00:05:20.291 --> 00:05:25.891
+reasoning models continues to grow, with variation across roles and capability needs, and
+
+00:05:25.891 --> 00:05:28.731
+it looks at how different teams adopt those models in practice.
+
+00:05:29.411 --> 00:05:38.771
+From today's archive lineup, lesioning seven experts and one attention head in Quen3-30b-a3b-instruct-2507
+
+00:05:38.771 --> 00:05:43.851
+Reproduce the frequency effect of semantic dementia, while leaving comprehension intact,
+
+00:05:44.391 --> 00:05:48.731
+and removing four attention heads reproduce the semantic control deficit of semantic
+
+00:05:48.731 --> 00:05:49.411
+aphasia.
+
+00:05:49.871 --> 00:05:55.391
+A German coal metrics adaptation finds the share of Bundestag speeches classified as AI-like
+
+00:05:55.391 --> 00:06:03.731
+rising from at most 3.3% through 2024 to 12% in 2025 and 2026, with the drop in linguistic
+
+00:06:03.731 --> 00:06:06.331
+complexity showing up mainly as shorter sentences.
+
+00:06:06.331 --> 00:06:11.811
+What gets lost in the mix finds that blending languages reduces harmful harmless separation
+
+00:06:11.811 --> 00:06:17.131
+along the English refusal direction, and instructing models to answer in the blend roughly doubles
+
+00:06:17.131 --> 00:06:24.711
+harmful compliance on QN 2.57B. A brief write uses a 9-33 step Jacobian steering intervention
+
+00:06:24.711 --> 00:06:33.631
+on QN 3 models, and raises a limpiad bench accuracy from 60.9% to 80.8% on QN 3-14B,
+
+00:06:33.631 --> 00:06:43.211
+and from 58.5% to 70.1% on QN3-8B, with 93% to 96% of outputs still carrying self-check
+
+00:06:43.211 --> 00:06:45.431
+markers after 512 tokens.
+
+00:06:46.461 --> 00:06:51.361
+Try DR anything against your own document collection before you commit to LiveSearch APIs.
+
+00:06:52.141 --> 00:06:57.041
+Drop data set charts onto an existing data set instance and stack its automatic suggestions
+
+00:06:57.041 --> 00:07:00.741
+against the charts you currently build by hand on a mixed-type data set.
+
+00:07:00.741 --> 00:07:06.521
+Run Dual BIOS release code on a small prompt optimization loop, and check whether stage
+
+00:07:06.521 --> 00:07:09.841
+strategy generation makes candidates less alike in your domain.
+
+00:07:10.581 --> 00:07:15.281
+Read the joint post-quantum cryptography guidance against your current transport layer security
+
+00:07:15.281 --> 00:07:20.921
+or TLS setup, and put migration first for any service that still holds long-lived keys.
+
+00:07:21.952 --> 00:07:27.372
+Open AI and partners continue rolling out post-quantum cryptography support after that joint statement.
+
+00:07:27.372 --> 00:07:33.852
+Additional AWS AI factory regions are likely as demand for on-premise open AI model hosting
+
+00:07:33.852 --> 00:07:34.192
+grows.
+
+00:07:35.272 --> 00:07:40.332
+Pre-fill states, not decoded tokens, or how you pop the hood on Pre-Lat, which builds
+
+00:07:40.332 --> 00:07:44.752
+a cross-family message from a sender model's single-question-conditioned pre-fill pass.
+
+00:07:45.192 --> 00:07:51.152
+A perceiver-styling coder squeezes those pre-fill states into latent slots, and a receiver-specific
+
+00:07:51.152 --> 00:07:55.992
+linear reader maps the slots into the input embeddings of a frozen model from another family.
+
+00:07:55.992 --> 00:08:01.252
+Training distills the receiver's answers under the sender's best-written candidate, so
+
+00:08:01.252 --> 00:08:03.212
+text guides learning and then disappears.
+
+00:08:03.832 --> 00:08:05.292
+Nothing is decoded at inference.
+
+00:08:06.032 --> 00:08:10.512
+In multi-hop question answering, where only the sender sees the evidence, swapping those
+
+00:08:10.512 --> 00:08:16.732
+messages for unrelated examples drops F1 by 35 to 64 points, which is how you know the
+
+00:08:16.732 --> 00:08:19.992
+gains ride on actual content rather than a generic handshake.
+
+00:08:19.992 --> 00:08:26.712
+Sender receiver pairs that never train together still recover 0.72 to 0.88 of the text
+
+00:08:26.712 --> 00:08:31.952
+baseline after you train only their own interface, so you do not retrain every pairing.
+
+00:08:32.632 --> 00:08:39.352
+Median single request latency sits 8.2 to 9.0 times lower than a 128 token text hand
+
+00:08:39.352 --> 00:08:41.672
+off, and the two models stay independent.
+
+00:08:42.332 --> 00:08:46.792
+Use it when one frozen model holds private evidence and another family has to act on
+
+00:08:46.792 --> 00:08:51.672
+evidence without a text-round trip. Skip it if you cannot keep the receiver frozen while
+
+00:08:51.672 --> 00:08:56.959
+the interface trains. Before we go, more is expected on how the expanded Salesforce
+
+00:08:56.959 --> 00:09:02.519
+plugin will surface in chat GPT and in dots agents. That's models and agents for today.
+
+00:09:03.059 --> 00:09:08.059
+The AI world moves fast. We'll help you keep up. See you tomorrow. And if you would rather
+
+00:09:08.059 --> 00:09:13.299
+browse by subject than by show, every subject the network covers has its own page at
+
+00:09:13.299 --> 00:09:15.219
+at narennetwork.com topics.
+
+00:09:15.599 --> 00:09:18.839
+This episode used AI voice synthesis of my voice.
+
+00:09:19.359 --> 00:09:21.699
+Editorial selection and analysis are my own.

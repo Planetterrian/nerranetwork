@@ -1,0 +1,103 @@
+Open A I models can now run inside customer data centers through AWS A I Factories with dedicated infrastructure.
+
+This is Models and Agents, episode two hundred fifty-three.
+
+Prompt-search and deep-research papers, a Datasette charting library, and a joint cryptography statement come next, then Things to Try and a look under the hood.
+
+Open A I and AWS said on X that the new service runs through Amazon Bedrock, so inference never leaves the customer's security perimeter.
+
+Teams keep calling the same Amazon Bedrock A P I's they already use in AWS Regions.
+
+The announcement follows yesterday's expanded Salesforce partnership that brings workflows into ChatGPT, and the Space X agreement that put Open A I models into Build.
+
+Enterprises get direct control over where frontier models execute without changing their existing integration code.
+
+DualBO, in an arXiv N L P paper, proposes distinct rewriting strategies before it creates prompt candidates, cutting average pairwise F1, a similarity score, from zero point six eight to zero point three two.
+
+A dual-view Gaussian Process then mixes task-correctness vectors with semantic embeddings so selection stays more stable.
+
+On ETHOS, ARC, M M L U Pro and HotpotQA it beats behavior-only and semantic-only Bayesian optimization while using substantially fewer model calls, and the code is available.
+
+Imagine Before You Answer adds inference-time planning for multi-turn dialogue by coupling a preference oracle, a large language model, or L L M, user simulator, and a conversation-level value function.
+
+The system imagines H assistant-user exchanges before it picks a response, scores those trajectories with turn-level rewards or terminal scores, and refuses to compare a policy against its own samples.
+
+Preliminary results on PRISM and ColBench show gains over direct sampling and Best-of-K selection, and the lift depends on which planning objective you choose.
+
+DR-Tulu2-4B is a new open Deep Research agent trained with DR-Anything, which co-designs research tasks and simulated search environments from a document collection and seed questions, then grows a local corpus with the queries an agent is likely to issue.
+
+Local retrieval cuts search wait time per rollout two hundred thirty-three-fold, with no sim-to-real gap across web, finance, and science.
+
+The four B model outperforms specialized agents nearly ten times its size and matches general models nearly one hundred times its size on nine of ten benchmarks.
+
+Decomposed Latent Attention, or DLA, stores the full-dimensional mean across loops in a looped language model and compresses the leftover variation into low-dimensional contrast codes.
+
+DLA cuts resident memory twenty-three point five percent relative to LLA, and DLA-SW cuts fifteen point two percent relative to HLA, on Ouro-1.4B-Thinking and Huginn-3.5B.
+
+Across twelve paired comparisons the variants raise task scores by two point two nine points on average on MATH-500, MBPP+, and QASPER.
+
+Simon Willison showed Datasette Charts in a YouTube demo that analyzes column types and distributions and then proposes visualizations with no manual setup.
+
+The library is live, and the demo runs it on real datasets.
+
+LIM-Fuse, on arXiv, adds automatic lexical hate-speech detection by letting a Lexicon Identification Module pull target terms straight from raw text instead of hand-picked anchors.
+
+Stronger L L M generated, context-aware definitions give a stable signal, especially when those anchors are themselves predicted.
+
+Stacking fusion reaches seventy-eight point eight three out-of-vocabulary, or OoV, macro-F1, and the authors recommend term-disjoint evaluation as the cleaner benchmark.
+
+VALIGN estimates question-conditioned corpus stance with full-corpus lexical counting, reservoir sampling, and multilingual pooling, then uses that stance to predict how multilingual L L M's will answer value questions.
+
+Measured stance lifts cross-fitted R squared from zero point three eight nine to zero point six one nine beyond question text alone, and adds delta R squared of zero point zero seven nine beyond a consensus prior from three L L M's.
+
+A controlled Pythia-410M intervention produced a two point three seven eight log-odds matched difference-in-differences.
+
+Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, Open A I, and Oracle said on X that they jointly support National Institute of Standards and Technology, or NIST, post-quantum cryptography, or PQC, standards and want accelerated migration across the internet.
+
+The companies say they are already helping organizations and governments make the change.
+
+A paid observational study of roughly two thousand Claude users, with a six-month follow-up of six hundred participants, found that how people used A I mattered more than how much they used it.
+
+Intentional use tracked with higher wellbeing scores, while a small dip in perceived capability was steepest among eighteen- to twenty-four-year-olds.
+
+Open A I Economic Research, on the Open A I Blog, reports that business usage of frontier reasoning models continues to grow, with variation across roles and capability needs, and it looks at how different teams adopt those models in practice.
+
+From today's arXiv lineup, lesioning seven experts and one attention head in Qwen3-30B-A3B-Instruct-2507 reproduced the frequency effect of semantic dementia while leaving comprehension intact, and removing four attention heads reproduced the semantic-control deficit of semantic aphasia.
+
+A German Coh-Metrix adaptation finds the share of Bundestag speeches classified as A I like rising from at most three point three percent through twenty twenty-four to twelve percent in twenty twenty-five and twenty twenty-six, with the drop in linguistic complexity showing up mainly as shorter sentences.
+
+What Gets Lost in the Mix finds that blending languages reduces harmful-harmless separation along the English refusal direction, and instructing models to answer in the blend roughly doubles harmful compliance on Qwen2.5-7B.
+
+A Brief Write uses a nine-to-thirty-three-step Jacobian steering intervention on Qwen3 models and raises OlympiadBench accuracy from sixty point nine percent to eighty point eight percent on Qwen3-14B and from fifty-eight point five percent to seventy point one percent on Qwen3-8B, with ninety-three to ninety-six percent of outputs still carrying self-check markers after five hundred twelve tokens.
+
+Try DR-Anything against your own document collection before you commit to live search A P I's.
+
+Drop Datasette Charts onto an existing Datasette instance and stack its automatic suggestions against the charts you currently build by hand on a mixed-type dataset.
+
+Run DualBO's released code on a small prompt-optimization loop and check whether staged strategy generation makes candidates less alike in your domain.
+
+Read the joint post-quantum cryptography guidance against your current Transport Layer Security, or TLS, setup and put migration first for any service that still holds long-lived keys.
+
+Open A I and partners continue rolling out post-quantum cryptography support after that joint statement.
+
+Additional AWS A I Factory regions are likely as demand for on-premise Open A I model hosting grows.
+
+Prefill states, not decoded tokens, are how you pop the hood on PreLat, which builds a cross-family message from a sender model's single question-conditioned prefill pass.
+
+A Perceiver-style encoder squeezes those prefill states into latent slots, and a receiver-specific linear reader maps the slots into the input embeddings of a frozen model from another family.
+
+Training distills the receiver's answers under the sender's best written candidate, so text guides learning and then disappears; nothing is decoded at inference.
+
+In multi-hop question answering where only the sender sees the evidence, swapping those messages for unrelated examples drops F1 by thirty-five to sixty-four points, which is how you know the gains ride on actual content rather than a generic handshake.
+
+Sender-receiver pairs that never trained together still recover zero point seven two to zero point eight eight of the text baseline after you train only their own interface, so you do not retrain every pairing.
+
+Median single-request latency sits eight point two to nine point zero times lower than a one hundred twenty-eight-token text handoff, and the two models stay independent.
+
+Use it when one frozen model holds private evidence and another family has to act on that evidence without a text round-trip; skip it if you cannot keep the receiver frozen while the interface trains.
+
+Before we go — more is expected on how the expanded Salesforce plugin will surface in ChatGPT and in dots agents.
+
+That's Models and Agents for today. The A I world moves fast. We'll help you keep up. See you tomorrow. And if you would rather browse by subject than by show, every subject the network covers has its own page at nerranetwork dot com topics.
+
+This episode used AI voice synthesis of my voice — editorial selection and analysis are my own.
