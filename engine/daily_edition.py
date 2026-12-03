@@ -713,6 +713,10 @@ def _one_ask_patterns() -> List[re.Pattern]:
     pats = [
         re.compile(r"\bif you want another show\s+try\b"),
         _PLATFORM_ASK_PATTERN,
+        # SpaceX keeps its Ask A end-sting as its one ask (Dec 1;
+        # ``engine.intros.SPACEX_ASK_A_END_STING``). Whisper writes the
+        # name "SpaceX" or "Space X".
+        re.compile(r"\bif space\s?x daily helps you stay curious\b"),
     ]
     try:
         from engine.network_promo import NETWORK_SURFACES
@@ -730,7 +734,9 @@ def _one_ask_patterns() -> List[re.Pattern]:
 
 #: Weaker evidence, used only when no frame matched.
 _NETWORK_MENTION_PATTERN = re.compile(r"\b(?:nerra|nera|narra|narrow|nare|narin)\s*network\b")
-_DISCLOSURE_PATTERN = re.compile(r"\bthis episode used ai voice synthesis\b")
+#: Patrick's line ("used AI voice synthesis of my voice") and Mira's
+#: (``run_show`` "{host} is an AI host. This episode is AI voice synthesis").
+_DISCLOSURE_PATTERN = re.compile(r"\bthis episode (?:used|is) ai voice synthesis\b")
 
 _TOKEN_CLEAN_RE = re.compile(r"[^a-z0-9]+")
 
