@@ -4,7 +4,7 @@
   "episode_number": 72,
   "services": {
     "grok_api": {
-      "model": "grok-4.7",
+      "model": "grok-4.3",
       "x_thread_generation": {
         "prompt_tokens": 32585,
         "completion_tokens": 10385,
@@ -19,12 +19,14 @@
         "total_tokens": 0,
         "estimated_cost_usd": 0.0
       },
-      "total_tokens": 44892,
-      "total_cost_usd": 0.12745120000000001,
+      "total_tokens": 49440,
+      "total_cost_usd": 0.134129,
       "models": [
-        "grok-4.7"
+        "grok-4.7",
+        "grok-4.6",
+        "grok-4.3"
       ],
-      "cached_tokens": 2304,
+      "cached_tokens": 3712,
       "app_title_followup": {
         "prompt_tokens": 1911,
         "completion_tokens": 11,
@@ -32,6 +34,30 @@
         "cached_tokens": 1152,
         "estimated_cost_usd": 0.0019296,
         "model": "grok-4.7"
+      },
+      "youtube_titles": {
+        "prompt_tokens": 2828,
+        "completion_tokens": 69,
+        "total_tokens": 2897,
+        "cached_tokens": 1152,
+        "estimated_cost_usd": 0.0041116,
+        "model": "grok-4.6"
+      },
+      "scene_briefs": {
+        "prompt_tokens": 443,
+        "completion_tokens": 86,
+        "total_tokens": 529,
+        "cached_tokens": 128,
+        "estimated_cost_usd": 0.00063435,
+        "model": "grok-4.3"
+      },
+      "story_shot_briefs": {
+        "prompt_tokens": 591,
+        "completion_tokens": 531,
+        "total_tokens": 1122,
+        "cached_tokens": 128,
+        "estimated_cost_usd": 0.0019318500000000001,
+        "model": "grok-4.3"
       }
     },
     "tts_api": {
@@ -41,14 +67,14 @@
     },
     "x_api": {
       "search_calls": 9,
-      "post_calls": 0,
-      "total_calls": 9
+      "post_calls": 1,
+      "total_calls": 10
     },
     "image_api": {
       "provider": "grok-imagine",
-      "model": "",
-      "images_generated": 0,
-      "estimated_cost_usd": 0.0
+      "model": "grok-imagine-image",
+      "images_generated": 22,
+      "estimated_cost_usd": 0.46
     },
     "search_api": {
       "provider": "xai",
@@ -65,11 +91,11 @@
     }
   },
   "render": {
-    "video_seconds": 0.0
+    "video_seconds": 1284.5
   },
   "refusal_fallbacks": {
     "count": 0,
     "events": []
   },
-  "total_estimated_cost_usd": 0.3927142
+  "total_estimated_cost_usd": 0.859392
 }
