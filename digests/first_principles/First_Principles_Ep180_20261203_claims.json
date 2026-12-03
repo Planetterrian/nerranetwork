@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 2,
+    "claims_anchored": 2,
+    "claims_verified": 0,
+    "shape_errors": [],
+    "dropped_claims": [],
+    "failed_verifications": [
+      {
+        "id": "1",
+        "url": "https://www.nrel.gov/docs/fy25osti/91775.pdf",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": true,
+        "reason": "fetch failed: HTTPSConnectionPool(host='www.nrel.gov', port=443): Max retries exceeded with url: /docs/fy25osti/91775.pdf (Caused by NameResolutionError(\"HTTPSConnection(host='www.nrel.gov', port=443): Failed to resolve 'www.nrel.gov' ([Errno -5] No address associated with hostname)\"))",
+        "via": "http"
+      },
+      {
+        "id": "2",
+        "url": "https://www.mdpi.com/2077-1312/12/4/19",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": true,
+        "reason": "HTTP 403",
+        "via": "http"
+      }
+    ],
+    "uncovered_shapes": [],
+    "reviewer_notes": [],
+    "verified_from_fetched": 0,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 0,
+    "repair_recovered": 0,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "NREL’s 2024 reference case places total CapEx for a floating project at roughly seven thousand three hundred dollars per kilowatt, with installation, substructure, and electrical balance-of-system together accounting for more than half.",
+      "The MDPI study on floater assembly strategies models exactly this trade-off. It compares one-by-one turbine integration against batching twenty units at a quay-side crane, then storing completed platforms in dry dock until a weather window opens."
+    ],
+    "flagged_count": 2,
+    "verified_count": 0
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "NREL’s 2024 reference case places total CapEx for a floating project at roughly seven thousand three hundred dollars per kilowatt.",
+      "episode_span": "NREL’s 2024 reference case places total CapEx for a floating project at roughly seven thousand three hundred dollars per kilowatt, with installation, substructure, and electrical balance-of-system together accounting for more than half.",
+      "source_url": "https://www.nrel.gov/docs/fy25osti/91775.pdf",
+      "source_title": "Cost of Wind Energy Review: 2024 Edition",
+      "supporting_quote": "NREL report gives 2023 reference plant CapEx breakdowns for fixed-bottom ($5,441/kW) and floating ($7,349/kW) including turbine, BOS, installation.",
+      "confidence": "high",
+      "status": "unverified_unreachable",
+      "status_reason": "fetch failed: HTTPSConnectionPool(host='www.nrel.gov', port=443): Max retries exceeded with url: /docs/fy25osti/91775.pdf (Caused by NameResolutionError(\"HTTPSConnection(host='www.nrel.gov', port=443): Failed to resolve 'www.nrel.gov' ([Errno -5] No address associated with hostname)\"))"
+    },
+    {
+      "id": "2",
+      "claim": "The MDPI study on floater assembly strategies models batching twenty units at a quay-side crane versus one-by-one integration.",
+      "episode_span": "The MDPI study on floater assembly strategies models exactly this trade-off. It compares one-by-one turbine integration against batching twenty units at a quay-side crane, then storing completed platforms in dry dock until a weather window opens.",
+      "source_url": "https://www.mdpi.com/2077-1312/12/4/19",
+      "source_title": "Floater Assembly and Turbine Integration Strategy for Floating Offshore Wind Energy: Considerations and Recommendations",
+      "supporting_quote": "Strategy No. 1, Q-B20-Dry (Taichung quay, batch 20 and dry storage), gives the lowest overall cost.",
+      "confidence": "high",
+      "status": "unverified_unreachable",
+      "status_reason": "HTTP 403"
+    }
+  ]
+}
