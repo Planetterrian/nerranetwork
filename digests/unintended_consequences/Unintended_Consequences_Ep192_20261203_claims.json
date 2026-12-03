@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 4,
+    "claims_anchored": 4,
+    "claims_verified": 3,
+    "shape_errors": [],
+    "dropped_claims": [],
+    "failed_verifications": [
+      {
+        "id": "4",
+        "url": "https://www.tandfonline.com/doi/full/10.1080/02680930902823021",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": true,
+        "reason": "HTTP 403",
+        "via": "http"
+      }
+    ],
+    "uncovered_shapes": [
+      {
+        "pattern": "(?i)\\bmost accounts\\b",
+        "match": "most accounts",
+        "sentence": "By most accounts the combination of open bidding and physical verification improved textbook arrival rates, yet the underlying reliance on unverified enrollment data continued to shape funding formulas."
+      },
+      {
+        "pattern": "(?i)\\baccording to (?:a|an|the) [a-z]",
+        "match": "according to a s",
+        "sentence": "When an agency funds field units according to a single reported number without spot checks, every layer gains a reason to adjust that number upward."
+      }
+    ],
+    "reviewer_notes": [],
+    "verified_from_fetched": 3,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 0,
+    "repair_recovered": 1,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "The 2009 Journal of Education Policy case study of the National Textbook Delivery Program recorded over 89 million pesos in misappropriated textbooks traced to collusion between certain DepEd staff and suppliers.",
+      "By most accounts the combination of open bidding and physical verification improved textbook arrival rates, yet the underlying reliance on unverified enrollment data continued to shape funding formulas.",
+      "When an agency funds field units according to a single reported number without spot checks, every layer gains a reason to adjust that number upward."
+    ],
+    "flagged_count": 3,
+    "verified_count": 3
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "In the 1990s the Philippine Department of Education tied school funding and textbook allocations to reported enrollment figures.",
+      "episode_span": "In the 1990s the Philippine Department of Education began tying school funding and textbook allocations directly to reported enrollment numbers.",
+      "source_url": "https://www.g-watch.org/news-release/delivering-educational-textbooks-schools-philippines-textbook-count-1-2-3",
+      "source_title": "Delivering educational textbooks to schools in the Philippines: Textbook Count 1-2-3",
+      "supporting_quote": "In the 1990s, entrenched corruption in the Philippine Department of Education meant that it struggled to deliver basic services.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "2",
+      "claim": "Average pupil-to-book ratios stood at six to one in elementary grades and eight to one in high school across roughly 40,000 public schools serving 17.3 million students.",
+      "episode_span": "At the time roughly 17.3 million students attended 40,000 public schools and average pupil-to-book ratios stood at six to one in elementary grades and eight to one in high school.",
+      "source_url": "https://gulfnews.com/uae/corruption-casts-shadow-on-education-1.359344",
+      "supporting_quote": "Five years ago, six grade school students and eight high school students shared one textbook in every major subject.",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "3",
+      "claim": "Yvonne T. Chua documented in her 1999 book Robbed how division offices submitted inflated figures that triggered oversized textbook deliveries.",
+      "episode_span": "Journalist Yvonne T. Chua documented in her 1999 book “Robbed” how division offices submitted inflated figures that triggered oversized textbook deliveries.",
+      "source_url": "https://www.g-watch.org/news-release/delivering-educational-textbooks-schools-philippines-textbook-count-1-2-3",
+      "source_title": "Delivering educational textbooks to schools in the Philippines: Textbook Count 1-2-3",
+      "supporting_quote": "In 1999, journalist Yvonne T. Chua’s seminal book about corruption within the department, ‘Robbed: An Investigation of Corruption in Philippine Education’, spotlighted the severe shortage of textbooks in public schools.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "4",
+      "claim": "A 2009 Journal of Education Policy case study recorded over 89 million pesos in misappropriated textbooks traced to collusion between certain DepEd staff and suppliers.",
+      "episode_span": "The 2009 Journal of Education Policy case study of the National Textbook Delivery Program recorded over 89 million pesos in misappropriated textbooks traced to collusion between certain DepEd staff and suppliers.",
+      "source_url": "https://www.tandfonline.com/doi/full/10.1080/02680930902823021",
+      "source_title": "Case study of implementation amidst corruption linkages: the National Textbook Delivery Program (TDP) of the Philippine Department of Education",
+      "supporting_quote": "Peer-reviewed analysis of the National Textbook Delivery Program highlighting corruption effects on implementation, including collusion between DepEd and publishers leading to misappropriation (e.g., over Php 89 million in wasted textbooks)",
+      "confidence": "high",
+      "status": "unverified_unreachable",
+      "status_reason": "HTTP 403"
+    },
+    {
+      "id": "u1",
+      "claim": "By most accounts the combination of open bidding and physical verification improved textbook arrival rates, yet the underlying reliance on unverified enrollment data continued to shape funding formulas.",
+      "episode_span": "By most accounts the combination of open bidding and physical verification improved textbook arrival rates, yet the underlying reliance on unverified enrollment data continued to shape funding formulas.",
+      "source_url": "",
+      "supporting_quote": "",
+      "status": "unverified_uncovered",
+      "status_reason": "citation shape 'most accounts' with no covering verified claim"
+    },
+    {
+      "id": "u2",
+      "claim": "When an agency funds field units according to a single reported number without spot checks, every layer gains a reason to adjust that number upward.",
+      "episode_span": "When an agency funds field units according to a single reported number without spot checks, every layer gains a reason to adjust that number upward.",
+      "source_url": "",
+      "supporting_quote": "",
+      "status": "unverified_uncovered",
+      "status_reason": "citation shape 'according to a s' with no covering verified claim"
+    }
+  ]
+}
