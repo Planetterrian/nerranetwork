@@ -43,7 +43,9 @@ class TestSourcingFloorOnTheNewsShows:
     def test_preferred_domains_are_primary_publishers(self):
         for slug in NEWS_SHOWS:
             doms = _cfg(slug).get("preferred_domains") or []
-            assert 4 <= len(doms) <= 8, (slug, doms)
+            # Dec 4 2026: up to 12 — the flagships add the five wire desks
+            # (tests/test_flagship_wires_2026_12_04.py); still a short list.
+            assert 4 <= len(doms) <= 12, (slug, doms)
             for d in doms:
                 assert d == d.lower() and "/" not in d and not d.startswith("www."), (slug, d)
                 assert d not in ("x.com", "twitter.com", "news.google.com"), (slug, d)

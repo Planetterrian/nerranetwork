@@ -412,6 +412,13 @@ NETWORK_EXCLUDE_URL_PATTERNS = (
     # and the Cosmic Spotlight; its title names nothing a title pattern can
     # match, its URL path does. Only FF has ever cited one (12 digests).
     r"/picture-of-the-day/",
+    # Dec 4 2026 (flagship review): a wire's ticker or "latest" hub is a
+    # listing, never a story ("Tesla Inc (TSLA.O) | Stock Price & Latest
+    # News", "Tesla: Trending News, Latest Updates, Analysis"). Both reached
+    # Tesla's fetch on Dec 4 (with a company profile page); the flagships now prefer these domains, so the
+    # hub must not ride that bonus into the prompt. Never cited in any digest.
+    r"bloomberg\.com/(?:latest|quote|profile)/",
+    r"reuters\.com/markets/companies/[^/]+/?$",
 )
 
 
