@@ -1,0 +1,93 @@
+Datasette's new UI adds create, alter, and relationship tools that run with no install step.
+
+This is Models and Agents, episode 254.
+
+OpenAI Foundation funding comes next, then deduction data and a Qwen three conversion, then Things to Try.
+
+Simon Willison, in a post on X, released a video demo of Datasette's table and foreign-key UI that starts from a single uvx command.
+
+The update adds insert-row and update-row operations plus foreign-key and many-to-many relationship configuration, and it launches with uvx dash dash pre datasette sightings dot d b dash dash create dash dash root.
+
+The OpenAI Foundation commits one hundred million dollars to Frontier for All to fund nonprofit AI projects.
+
+Nonprofits receive direct engineering support from OpenAI staff to select and deploy any AI tools that fit their needs.
+
+The program turns capabilities that already exist into community results you can measure, not new models, and recipients keep full choice of providers while OpenAI supplies the implementation help.
+
+The announcement follows OpenAI's pattern of pairing capability releases with targeted deployment funding.
+
+Lead into Gold, posted on arXiv, studies symbolically generated deduction data on LLMs.
+
+Replacing five to ten percent of a standard instruction mixture with multi-hop deduction documents built by short programs lifts Qwen two point five seven B accuracy fourteen points on ProofWriter, six points on FOLIO, and up to seven points on GPQA-Diamond quantitative items while general benchmarks stay flat.
+
+The gain appears across three model families from three billion to thirty-two billion parameters, and the models learn to write long derivations that symbolic checkers accept.
+
+No teacher model is required, and producing the data costs almost nothing.
+
+Hybrid-Recast rebuilds Qwen three eight B as Qwen three Hybrid-Mamba two eight B, putting Mamba two in place of grouped-query attention in seventeen of thirty-six decoder layers and leaving the other nineteen as they were.
+
+After four training stages on roughly fifteen billion tokens, the hybrid keeps ninety-seven point five percent of the original GSM eight K score and ninety-seven point seven percent of the MMLU-Redux score.
+
+The key-value cache shrinks thirty-five percent at one thousand tokens and forty-five point seven percent at eight thousand tokens.
+
+DStreamer inserts a single-pass diffusion adapter into models you already have, reusing the target key-value cache so there is no extra draft cache.
+
+Across Qwen and GPT-OSS it hits as much as three point eight times the aggregate throughput of autoregressive decoding, at the same per-request rate, when concurrency sits between sixty-four and one thousand twenty-four.
+
+The RLVR add-on speeds end-to-end training one point nine three to two point one five times on Qwen three four B through fourteen B, and final policy quality holds.
+
+Emergency physicians scored US Triage Bench, a new conversational medical benchmark.
+
+The set contains four thousand five hundred dialogues spanning fifty scenarios.
+
+Flagship models from four labs, given a one-line prompt, offer unsafe advice in twenty to forty-five percent of cases and get same-day-care patients right only thirty-four to sixty-nine percent of the time.
+
+A short generic nurse-line prompt lifts pass rates to sixty-two to eighty-two percent, and an explicit task prompt reaches seventy-six to ninety-six percent.
+
+Dominant-Beacon Orthogonal Preemption writes deterministic and continuous programs into calibration-cold experts of sparse mixture-of-experts, or MoE, models without changing tensor shapes or shared parameters, running multi-tenant arithmetic, continuous quantum simulation, in-weight back-propagation, cellular automata, ray casting, and a stateful game engine, with held-out capability changes inside confidence intervals that include zero.
+
+MuddleBench supplies five thousand three hundred eighty-three requests each rewritten in four matched versions that cross surface ambiguity and information completeness, and across fourteen open-weight models agents almost never ask for clarification when facts are missing and often act on incomplete requests, while fine-tuning on the four-way matched set largely removes that failure and fine-tuning on clear versions alone teaches agents to ask about ambiguity the context already resolved.
+
+Paxa PoopeyASR is a fifty point five million parameter syllable-rate recognizer for Thai and English that runs a shallow encoder at fifty frames per second for phones and syllable boundaries, then a deeper encoder once per syllable, and on six public Thai test sets it posts the lowest weighted character error rate among open models at thirteen point three three, using two point zero gigaflops per second of audio and running one hundred sixty-one times real time on eight CPU threads.
+
+Query-shot augmentation and graph hyperlink expansion at index time let QS-Graph encode a live query once and do a light aggregation, and with only synthetic query-shots it beats existing baselines on ToolRex Web, Code, and Customized and matches supervised state-of-the-art on ToolBench without fine-tuning the embedding model.
+
+DataSmith instructs a teacher model to research with web access, linguistic knowledge bases, and expert systems before writing supervised fine-tuning data, and models trained on that data beat a classic synthetic pipeline on cultural knowledge, commonsense reasoning, and knowledge-based tasks, with the largest gains in low- to mid-resource languages and with native speakers rating the data higher on instruction following and coherence.
+
+FonBench ranks eighty-seven system configurations from sixty-nine repositories on a private six thousand three hundred eighty-two-utterance Fongbe test set, where the best system reaches thirteen point five nine percent word error rate, the best system not trained on the JML corpus reaches fifty-four point one zero percent, and tone accuracy splits the field with JML-trained models around ninety percent on tone marks and most community models at essentially zero.
+
+In a shorter stack of findings, pruning attention heads brings model comprehension accuracy closer to human levels on sentences that strain working memory while reducing the hidden dimension does not produce the same selective effect.
+
+NEF combines LLM triple extraction, deterministic entity linking, embedding-based predicate retrieval, and ontology-aware disambiguation to reach zero point six two eight macro F1 on the DBpedia-WebNLG task, outperforming a matched GPT four o six-shot baseline.
+
+Prepending or appending a short translation instruction and compressing it into a single soft token improves embedding quality on three Indonesian benchmarks across five open-weight models in eleven of fifteen settings without any parameter updates.
+
+Three leading LLMs produce group-specific answers less accurate than simply assigning every group the survey average, with larger errors for disadvantaged groups across health, employment, crime, politics, technology, education, and values topics.
+
+A simple training-free offset subtraction at inference recovers accuracy lost during on-policy self-distillation on Qwen three and OLMo three models and reduces reference hallucination by fifty-six to seventy-five percent.
+
+Swap five to ten percent of an instruction-tuning mixture for the synthetic deduction corpus and measure ProofWriter or FOLIO.
+
+Run DStreamer against your current vLLM serving workload at batch sizes sixty-four to one thousand twenty-four and measure throughput.
+
+Add the short nurse-line prompt from US Triage Bench to any medical-advice agent and re-test unsafe advice rates.
+
+Continued pre-training and post-training pipelines for low-resource languages are expected to expand following the NaijaWeb and LUNI results.
+
+Additional conversational medical benchmarks modeled on US Triage Bench are anticipated as triage safety receives more attention.
+
+Semantic irreversibility lets us pop the hood on whether a model knows that language has a direction, by asking how strongly it prefers the original order of a text over the same intact chunks laid out backwards.
+
+The score follows a universal power-law: it falls as the preserved chunks get larger, which means local syntax comes first and coherence over long spans comes later.
+
+Pre-training lifts that score steadily as context length grows, a path that runs from word order out to discourse structure.
+
+After post-training the score climbs again in lockstep with reasoning skill, and it tracks downstream task performance more tightly than next-token prediction loss does.
+
+The probe is what you want for a scale-resolved read on linguistic directionality and multi-step reasoning without new labeled data; next-token loss is the weaker correlate.
+
+Before we go — more hybrid attention and state-space conversions of existing frontier models are likely after the Qwen three Hybrid-Mamba two demonstration.
+
+That's Models and Agents for today. The AI world moves fast. We'll help you keep up. See you tomorrow. A rating on Apple Podcasts or Spotify takes ten seconds, and it is how new listeners find this show.
+
+This episode used AI voice synthesis of my voice — editorial selection and analysis are my own.

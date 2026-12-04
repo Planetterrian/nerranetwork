@@ -1,0 +1,316 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:29.880
+DataSets new UI adds create, alter, and relationship tools that run with no install step. This is Models &amp; Agents, episode 254. Open AI Foundation funding comes next, then deduction data and a Quinn-3 conversion, then things to try. Simon Willison in a post on X released a video demo of DataSets table and foreign key UI that starts from a single UVX command. The update adds insert row and update row operations, plus
+
+00:00:29.880 --> 00:00:40.200
+foreign key and many-to-many relationship configuration. And it launches with uvx-pre-datasetsightings.db-create-route.
+
+00:00:41.078 --> 00:00:47.258
+The OpenAI Foundation commits $100 million to Frontier for All to fund nonprofit AI projects.
+
+00:00:47.958 --> 00:00:54.878
+Non-profits receive direct engineering support from OpenAI staff to select and deploy any AI tools that fit their needs.
+
+00:00:54.878 --> 00:01:00.238
+The program turns capabilities that already exist into community results you can measure,
+
+00:01:00.658 --> 00:01:05.618
+not new models, and recipients keep full choice of providers while OpenAI supplies the
+
+00:01:05.618 --> 00:01:06.618
+implementation help.
+
+00:01:07.178 --> 00:01:11.718
+The announcement follows OpenAI's pattern of pairing capability releases with targeted
+
+00:01:11.718 --> 00:01:12.778
+deployment funding.
+
+00:01:13.619 --> 00:01:20.259
+Lead into gold, posted on archive, studies symbolically generated deduction data on LLMs, replacing
+
+00:01:20.259 --> 00:01:25.719
+Facing 5% to 10% of a standard instruction mixture, with multi-hop deduction documents built
+
+00:01:25.719 --> 00:01:32.899
+by short programs lifts Quinn 2.57B accuracy 14 points on proofwriter, 6 points on folio,
+
+00:01:33.399 --> 00:01:38.519
+and up to 7 points on GPQA diamond quantitative items while general benchmarks stay flat.
+
+00:01:39.139 --> 00:01:44.759
+The gain appears across 3 model families from 3 billion to 32 billion parameters, and the
+
+00:01:44.759 --> 00:01:48.419
+models learn to write long derivations that symbolic checkers accept.
+
+00:01:48.419 --> 00:01:53.199
+No teacher model is required, and producing the data costs almost nothing.
+
+00:01:53.699 --> 00:02:01.019
+Hybrid recast rebuilds QN38B as QN3 hybrid Mamba 28B, putting Mamba 2 in place of grouped
+
+00:02:01.019 --> 00:02:06.559
+query attention in 17 of 36 decoder layers, and leaving the other 19 as they were.
+
+00:02:07.239 --> 00:02:14.099
+After four training stages on roughly 15 billion tokens, the hybrid keeps 97.5% of the original
+
+00:02:14.099 --> 00:02:19.539
+GSM 8K score, and 97.7% of the MMLU Redux score.
+
+00:02:20.179 --> 00:02:26.759
+The key value cache shrinks 35% at 1000 tokens and 45.7% at 8000 tokens.
+
+00:02:27.835 --> 00:02:33.075
+D-streamer inserts a single-pass diffusion adapter into models you already have, reusing
+
+00:02:33.075 --> 00:02:36.715
+the target key value cache so there is no extra draft cache.
+
+00:02:37.315 --> 00:02:43.795
+Across Quinn and GPT OSS, it hits as much as 3.8 times the aggregate throughput of auto-regressive
+
+00:02:43.795 --> 00:02:50.355
+of decoding at the same per request rate when concurrency sits between 64 and 1024.
+
+00:02:50.875 --> 00:03:00.255
+The RLVR add-on speeds end-to-end training 1.93 to 2.15 times on QN34B through 14B and
+
+00:03:00.255 --> 00:03:01.895
+final policy quality holds.
+
+00:03:02.937 --> 00:03:07.937
+Emergency Physicians scored US triage bench, a new conversational medical benchmark.
+
+00:03:07.937 --> 00:03:15.097
+The set contains 4,500 dialogues spanning 50 scenarios. Flagship models from 4 labs,
+
+00:03:15.517 --> 00:03:21.737
+given a one-line prompt, offer unsafe advice in 20-45% of cases, and get same-day care
+
+00:03:21.737 --> 00:03:28.577
+patients write only 34-69% of the time. A short generic nurse-line prompt lifts pass rates
+
+00:03:28.577 --> 00:03:37.681
+to 62-82%, and an explicit task prompt reaches 76-96%. Dominant Beacon orthogonal preemption
+
+00:03:37.681 --> 00:03:43.741
+writes deterministic and continuous programs into calibration-cold experts of sparse mixture of
+
+00:03:43.741 --> 00:03:50.081
+experts, or MOE, models without changing tensor shapes or shared parameters, running multi-tenant
+
+00:03:50.081 --> 00:03:56.281
+arithmetic, continuous quantum simulation, in-weight back propagation, cellular automata,
+
+00:03:56.721 --> 00:04:02.801
+ray casting, and a stateful game engine with held out capability changes inside confidence intervals
+
+00:04:02.801 --> 00:04:03.941
+models that include zero.
+
+00:04:04.501 --> 00:04:11.561
+Model Bench supplies 5,383 requests each rewritten in four matched versions that cross surface
+
+00:04:11.561 --> 00:04:13.661
+ambiguity and information completeness.
+
+00:04:14.081 --> 00:04:20.061
+And across 14 open-weight models, agents almost never ask for clarification when facts are missing
+
+00:04:20.061 --> 00:04:22.321
+and often act on incomplete requests.
+
+00:04:22.781 --> 00:04:28.261
+While fine-tuning on the four-way match set largely removes that failure, and fine-tuning on clear
+
+00:04:28.261 --> 00:04:33.021
+versions alone teaches agents to ask about ambiguity the context already resolved.
+
+00:04:33.561 --> 00:04:39.521
+Paxa Pupi ASR is a 50.5 million parameter syllable rate recognizer for tie in English
+
+00:04:39.881 --> 00:04:44.581
+that runs a shallow encoder at 50 frames per second for phones and syllable boundaries,
+
+00:04:44.901 --> 00:04:50.581
+then a deeper encoder once per syllable, and on six public tie test sets it posts the lowest
+
+00:04:50.581 --> 00:04:57.541
+weighted character error rate among open models at 13.33, using 2.0 gigaflops per second
+
+00:04:57.541 --> 00:05:02.501
+of audio and running 161 times real-time on 8 CPU threads.
+
+00:05:03.141 --> 00:05:09.181
+QueryShot augmentation and graph hyperlink expansion at index time let QS graph encode
+
+00:05:09.181 --> 00:05:14.481
+a live query once and do a light aggregation, and with only synthetic query shots it beats
+
+00:05:14.481 --> 00:05:20.521
+existing baselines on tool wrecks web, code, and customized and matches supervised state-of-the-art
+
+00:05:20.521 --> 00:05:23.741
+on tool bench without fine-tuning the embedding model.
+
+00:05:24.461 --> 00:05:29.741
+DataSmith instructs a teacher model to research with web access, linguistic knowledge bases,
+
+00:05:30.021 --> 00:05:35.421
+and expert systems before writing supervised fine-tuning data, and models trained on that data
+
+00:05:35.421 --> 00:05:41.001
+beat a classic synthetic pipeline on cultural knowledge, common sense reasoning, and knowledge-based
+
+00:05:41.001 --> 00:05:47.021
+tasks, with the largest gains in low to mid-resource languages, and with native speakers rating the
+
+00:05:47.021 --> 00:05:53.521
+data higher on instruction following and coherence. PhonBench ranks 87 system configurations from
+
+00:05:53.521 --> 00:06:00.721
+69 repositories on a private 6,382 utterance FongB test set, where the best system reaches
+
+00:06:00.721 --> 00:06:03.501
+13.59% word error rate.
+
+00:06:03.781 --> 00:06:10.661
+The best system not trained on the JML Corpus reaches 54.10%, and tone accuracy splits
+
+00:06:10.661 --> 00:06:16.521
+the field with JML trained models around 90% on tone marks, and most community models at
+
+00:06:16.521 --> 00:06:17.401
+essentially zero.
+
+00:06:17.921 --> 00:06:23.161
+In a shorter stack of findings, pruning attention heads brings model comprehension accuracy closer
+
+00:06:23.161 --> 00:06:28.041
+to human levels on sentences that strain working memory while reducing the hidden dimension does
+
+00:06:28.041 --> 00:06:34.521
+not produce the same selective effect. Any F combines LLM triple extraction, deterministic
+
+00:06:34.521 --> 00:06:41.881
+entity linking, embedding base predicate retrieval, and ontology-aware disambiguation to reach 0.628
+
+00:06:41.881 --> 00:06:49.661
+macro F1 on the DBPDIA web NLG task, outperforming a matched GPT-406 shot baseline,
+
+00:06:49.661 --> 00:06:54.861
+Pre-pending or appending a short translation instruction and compressing it into a single
+
+00:06:54.861 --> 00:07:00.381
+soft token improves embedding quality on three Indonesian benchmarks across five open-weight
+
+00:07:00.381 --> 00:07:04.561
+models in 11 of 15 settings without any parameter updates.
+
+00:07:05.161 --> 00:07:10.441
+Three leading LLMs produce group specific answers less accurate than simply assigning every
+
+00:07:10.441 --> 00:07:15.861
+group the survey average, with larger errors for disadvantaged groups across health, employment,
+
+00:07:15.861 --> 00:07:20.321
+climate, crime, politics, technology, education, and values topics.
+
+00:07:20.681 --> 00:07:25.741
+A simple training-free offset subtraction at inference recovers accuracy lost during
+
+00:07:25.741 --> 00:07:32.341
+on-policy self-distillation on QN3 and OLMO3 models and reduces reference hallucination
+
+00:07:32.341 --> 00:07:35.262
+by 56-75%.
+
+00:07:35.262 --> 00:07:41.022
+Swap 5-10% of an instruction-tuning mixture for the synthetic deduction corpus and measure
+
+00:07:41.022 --> 00:07:42.442
+proof-writer or folio.
+
+00:07:42.442 --> 00:07:48.202
+run deStreamer against your current VLLM serving workload at batch sizes 64 to
+
+00:07:48.202 --> 00:07:53.682
+1,024 and measure throughput. Add the short nurse line prompt from U.S.
+
+00:07:53.902 --> 00:07:58.682
+triage bench to any medical advice agent and retest unsafe advice rates.
+
+00:07:59.706 --> 00:08:03.566
+Continued pre-training and post-training pipelines for low resource languages
+
+00:08:03.566 --> 00:08:08.346
+are expected to expand following the NYJA web and loony results. Additional
+
+00:08:08.346 --> 00:08:13.146
+Traditional conversational medical benchmarks modeled on US triage bench are anticipated as
+
+00:08:13.146 --> 00:08:15.126
+triage safety receives more attention.
+
+00:08:16.240 --> 00:08:20.880
+Semantic irreversibility lets us pop the hood on whether a model knows that language has
+
+00:08:20.880 --> 00:08:21.420
+a direction.
+
+00:08:21.960 --> 00:08:26.760
+By asking how strongly it prefers the original order of a text over the same intact chunks
+
+00:08:26.760 --> 00:08:27.760
+laid out backwards.
+
+00:08:28.380 --> 00:08:30.500
+The score follows a universal power law.
+
+00:08:30.940 --> 00:08:36.620
+It falls as the preserved chunks get larger, which means local syntax comes first and coherence
+
+00:08:36.620 --> 00:08:38.260
+over long spans comes later.
+
+00:08:38.960 --> 00:08:43.880
+Pre-training lifts that score steadily as context length grows, a path that runs from
+
+00:08:43.880 --> 00:08:45.720
+word order out to discourse structure.
+
+00:08:46.280 --> 00:08:50.880
+After post-training, the score climbs again in lock step with reasoning skill, and it
+
+00:08:50.880 --> 00:08:55.260
+tracks downstream task performance more tightly than next token prediction loss does.
+
+00:08:55.900 --> 00:09:01.020
+The probe is what you want for a scale-resolved read on linguistic directionality and multi-step
+
+00:09:01.020 --> 00:09:02.860
+reasoning without new labeled data.
+
+00:09:03.480 --> 00:09:05.560
+Next token loss is the weaker correlate.
+
+00:09:05.560 --> 00:09:11.301
+it. Before we go, more hybrid attention and state space conversions of existing frontier
+
+00:09:11.301 --> 00:09:17.001
+models are likely after the Quen 3 hybrid Mamba 2 demonstration. That's models and
+
+00:09:17.001 --> 00:09:22.241
+agents for today. The AI world moves fast. We'll help you keep up. See you tomorrow.
+
+00:09:22.941 --> 00:09:28.201
+A rating on Apple podcasts or Spotify takes 10 seconds, and it is how new listeners find
+
+00:09:28.201 --> 00:09:34.501
+this show. This episode used AI voice synthesis of my voice. Editorial selection and analysis
+
+00:09:34.501 --> 00:09:35.221
+are my own.

@@ -1,0 +1,105 @@
+DataSets new UI adds create, alter, and relationship tools that run with no install step. This is Models & Agents, episode 254. Open AI Foundation funding comes next, then deduction data and a Quinn-3 conversion, then things to try. Simon Willison in a post on X released a video demo of DataSets table and foreign key UI that starts from a single UVX command. The update adds insert row and update row operations, plus
+foreign key and many-to-many relationship configuration. And it launches with uvx-pre-datasetsightings.db-create-route.
+The OpenAI Foundation commits $100 million to Frontier for All to fund nonprofit AI projects.
+Non-profits receive direct engineering support from OpenAI staff to select and deploy any AI tools that fit their needs.
+The program turns capabilities that already exist into community results you can measure,
+not new models, and recipients keep full choice of providers while OpenAI supplies the
+implementation help.
+The announcement follows OpenAI's pattern of pairing capability releases with targeted
+deployment funding.
+Lead into gold, posted on archive, studies symbolically generated deduction data on LLMs, replacing
+Facing 5% to 10% of a standard instruction mixture, with multi-hop deduction documents built
+by short programs lifts Quinn 2.57B accuracy 14 points on proofwriter, 6 points on folio,
+and up to 7 points on GPQA diamond quantitative items while general benchmarks stay flat.
+The gain appears across 3 model families from 3 billion to 32 billion parameters, and the
+models learn to write long derivations that symbolic checkers accept.
+No teacher model is required, and producing the data costs almost nothing.
+Hybrid recast rebuilds QN38B as QN3 hybrid Mamba 28B, putting Mamba 2 in place of grouped
+query attention in 17 of 36 decoder layers, and leaving the other 19 as they were.
+After four training stages on roughly 15 billion tokens, the hybrid keeps 97.5% of the original
+GSM 8K score, and 97.7% of the MMLU Redux score.
+The key value cache shrinks 35% at 1000 tokens and 45.7% at 8000 tokens.
+D-streamer inserts a single-pass diffusion adapter into models you already have, reusing
+the target key value cache so there is no extra draft cache.
+Across Quinn and GPT OSS, it hits as much as 3.8 times the aggregate throughput of auto-regressive
+of decoding at the same per request rate when concurrency sits between 64 and 1024.
+The RLVR add-on speeds end-to-end training 1.93 to 2.15 times on QN34B through 14B and
+final policy quality holds.
+Emergency Physicians scored US triage bench, a new conversational medical benchmark.
+The set contains 4,500 dialogues spanning 50 scenarios. Flagship models from 4 labs,
+given a one-line prompt, offer unsafe advice in 20-45% of cases, and get same-day care
+patients write only 34-69% of the time. A short generic nurse-line prompt lifts pass rates
+to 62-82%, and an explicit task prompt reaches 76-96%. Dominant Beacon orthogonal preemption
+writes deterministic and continuous programs into calibration-cold experts of sparse mixture of
+experts, or MOE, models without changing tensor shapes or shared parameters, running multi-tenant
+arithmetic, continuous quantum simulation, in-weight back propagation, cellular automata,
+ray casting, and a stateful game engine with held out capability changes inside confidence intervals
+models that include zero.
+Model Bench supplies 5,383 requests each rewritten in four matched versions that cross surface
+ambiguity and information completeness.
+And across 14 open-weight models, agents almost never ask for clarification when facts are missing
+and often act on incomplete requests.
+While fine-tuning on the four-way match set largely removes that failure, and fine-tuning on clear
+versions alone teaches agents to ask about ambiguity the context already resolved.
+Paxa Pupi ASR is a 50.5 million parameter syllable rate recognizer for tie in English
+that runs a shallow encoder at 50 frames per second for phones and syllable boundaries,
+then a deeper encoder once per syllable, and on six public tie test sets it posts the lowest
+weighted character error rate among open models at 13.33, using 2.0 gigaflops per second
+of audio and running 161 times real-time on 8 CPU threads.
+QueryShot augmentation and graph hyperlink expansion at index time let QS graph encode
+a live query once and do a light aggregation, and with only synthetic query shots it beats
+existing baselines on tool wrecks web, code, and customized and matches supervised state-of-the-art
+on tool bench without fine-tuning the embedding model.
+DataSmith instructs a teacher model to research with web access, linguistic knowledge bases,
+and expert systems before writing supervised fine-tuning data, and models trained on that data
+beat a classic synthetic pipeline on cultural knowledge, common sense reasoning, and knowledge-based
+tasks, with the largest gains in low to mid-resource languages, and with native speakers rating the
+data higher on instruction following and coherence. PhonBench ranks 87 system configurations from
+69 repositories on a private 6,382 utterance FongB test set, where the best system reaches
+13.59% word error rate.
+The best system not trained on the JML Corpus reaches 54.10%, and tone accuracy splits
+the field with JML trained models around 90% on tone marks, and most community models at
+essentially zero.
+In a shorter stack of findings, pruning attention heads brings model comprehension accuracy closer
+to human levels on sentences that strain working memory while reducing the hidden dimension does
+not produce the same selective effect. Any F combines LLM triple extraction, deterministic
+entity linking, embedding base predicate retrieval, and ontology-aware disambiguation to reach 0.628
+macro F1 on the DBPDIA web NLG task, outperforming a matched GPT-406 shot baseline,
+Pre-pending or appending a short translation instruction and compressing it into a single
+soft token improves embedding quality on three Indonesian benchmarks across five open-weight
+models in 11 of 15 settings without any parameter updates.
+Three leading LLMs produce group specific answers less accurate than simply assigning every
+group the survey average, with larger errors for disadvantaged groups across health, employment,
+climate, crime, politics, technology, education, and values topics.
+A simple training-free offset subtraction at inference recovers accuracy lost during
+on-policy self-distillation on QN3 and OLMO3 models and reduces reference hallucination
+by 56-75%.
+Swap 5-10% of an instruction-tuning mixture for the synthetic deduction corpus and measure
+proof-writer or folio.
+run deStreamer against your current VLLM serving workload at batch sizes 64 to
+1,024 and measure throughput. Add the short nurse line prompt from U.S.
+triage bench to any medical advice agent and retest unsafe advice rates.
+Continued pre-training and post-training pipelines for low resource languages
+are expected to expand following the NYJA web and loony results. Additional
+Traditional conversational medical benchmarks modeled on US triage bench are anticipated as
+triage safety receives more attention.
+Semantic irreversibility lets us pop the hood on whether a model knows that language has
+a direction.
+By asking how strongly it prefers the original order of a text over the same intact chunks
+laid out backwards.
+The score follows a universal power law.
+It falls as the preserved chunks get larger, which means local syntax comes first and coherence
+over long spans comes later.
+Pre-training lifts that score steadily as context length grows, a path that runs from
+word order out to discourse structure.
+After post-training, the score climbs again in lock step with reasoning skill, and it
+tracks downstream task performance more tightly than next token prediction loss does.
+The probe is what you want for a scale-resolved read on linguistic directionality and multi-step
+reasoning without new labeled data.
+Next token loss is the weaker correlate.
+it. Before we go, more hybrid attention and state space conversions of existing frontier
+models are likely after the Quen 3 hybrid Mamba 2 demonstration. That's models and
+agents for today. The AI world moves fast. We'll help you keep up. See you tomorrow.
+A rating on Apple podcasts or Spotify takes 10 seconds, and it is how new listeners find
+this show. This episode used AI voice synthesis of my voice. Editorial selection and analysis
+are my own.
