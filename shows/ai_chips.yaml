@@ -199,6 +199,11 @@ frame_memory: true
 absence_sentence_filter: true
 # Digest lints + X-source policy (Sep 23 2026 launch-cohort review; engine/digest_lint.py).
 digest_lints:
+# Dec 4 2026 (flagship news review): a story at least three outlets carry
+# today that is in the prompt and nowhere in the digest (engine/story_breadth.py
+# counts the outlets). The measure form records broad_stories_untold and
+# never fires.
+- broad_story_told_measure
 # Nov 29 2026 (content review for video): a story another show on this
 # YouTube channel led with in the last two days may be told, never led
 # (engine/digest_lint.py hook_led_sibling; replay 4 of 355 hooks).

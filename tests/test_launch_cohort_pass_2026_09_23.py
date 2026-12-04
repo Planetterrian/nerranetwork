@@ -223,6 +223,8 @@ class TestXSourcePolicy:
             # measures, and SpaceX's Top News lead check (Nov 10) — never a
             # policy on whose posts count.
             assert set(data.get("digest_lints") or []) <= {
+                # Dec 4 2026 (flagship news review): story selection checks.
+                "broad_story_told", "thin_selection",
                 "items_without_source", "hook_supported",
                 "deep_dive_distinct_measure", "deep_dive_distinct",
                 "deep_dive_fetched_source", "top_news_on_beat",
@@ -276,8 +278,9 @@ class TestSmallFixes:
         # deep_dive_distinct (Nov 11 2026 Tesla review) + the Nov 24 2026
         # names measure (flagship quality pass; records, never fires).
         # + Nov 29 2026 hook_led_sibling and hook_price_move_measure.
+        # + Dec 4 2026 broad_story_told (flagship news review).
         assert tesla.digest_lints == [
-            "hook_led_sibling", "hook_price_move_measure",
+            "broad_story_told", "hook_led_sibling", "hook_price_move_measure",
             "items_without_source", "hook_supported",
             "item_names_sourced_measure",
             "deep_dive_distinct_measure", "deep_dive_distinct",

@@ -1558,6 +1558,10 @@ class ShowConfig:
     # carried the Model 3 refresh as eight items and spoke it five times.
     # Default False; the news shows opt in per-YAML.
     story_clusters: bool = False
+    # Dec 4 2026 (engine/story_breadth.py): a story at least three outlets
+    # carry keeps its two best articles through the prompt cap, and its
+    # listing says how many outlets carry it. False = byte-identical.
+    story_breadth: bool = True
     # A cluster the digest still told as several items is a STRUCTURAL
     # defect (Oct 17 2026 readout of story-clusters-2026-10-01: Tesla
     # retold a clustered story on 12 of its first 14 post-merge episodes —
@@ -1950,6 +1954,7 @@ def load_config(yaml_path: str | Path) -> ShowConfig:
         story_recurrence_told=bool(data.get("story_recurrence_told", True)),
         repetition_exempt_terms=[str(x) for x in (data.get("repetition_exempt_terms") or [])],
         story_clusters=bool(data.get("story_clusters", False)),
+        story_breadth=bool(data.get("story_breadth", True)),
         story_clusters_regen=bool(data.get("story_clusters_regen", False)),
         hook_item_first=bool(data.get("hook_item_first", False)),
         web_search_queries=data.get("web_search_queries", []),

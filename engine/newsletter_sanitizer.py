@@ -212,6 +212,12 @@ _RAW_RULES: List[Tuple[str, str, str]] = [
     # the whole line before any reader surface sees it.
     (r"(?im)^\s*\[?ALREADY-COVERED NOTE\b.*(?:\n|$)", "",
      "'[ALREADY-COVERED NOTE' echo"),
+    # Dec 4 2026: the running-story note (same module) and the breadth
+    # label (engine/story_breadth.py) are prompt text too.
+    (r"(?im)^\s*\[?RUNNING-STORY NOTE\b.*(?:\n|$)", "",
+     "'[RUNNING-STORY NOTE' echo"),
+    (r"\s*\[\d+ outlets carry this story today\]", "",
+     "'[N outlets carry this story today]' echo"),
     # Nov 3 2026: the Tesla digest FORMATTING block's bracketed sign-off
     # placeholder ("[Brief 1-sentence sign-off inviting feedback at ...]")
     # was reproduced verbatim in two digests in fourteen days and reached

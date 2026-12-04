@@ -2136,7 +2136,119 @@ CONTEXT_LINTS = frozenset({"board_venue_mix", "deep_dive_fetched_source", "hook_
                            "preview_told_as_result", "item_figures_sourced",
                            "explainer_distinct", "item_names_sourced_measure",
                            "hook_price_move", "hook_price_move_measure",
-                           "hook_led_sibling"})
+                           "hook_led_sibling", "broad_story_told",
+                           "broad_story_told_measure",
+                           "thin_selection"})
+
+# --- broad_story_told / thin_selection (Dec 4 2026) ---------------------------
+# The flagship review: on Dec 4 both flagships missed the Tesla-SpaceX merger
+# reports that CNBC, Reuters, Bloomberg and UPI all carried. SpaceX had them
+# in its prompt and wrote three items from 41 articles, then padded.
+# ``engine.story_breadth`` counts the outlets carrying each fetched story;
+# ``broad_story_told`` fires when a story at least three outlets carry today
+# is in the prompt and nowhere in the digest, and names the headline (data,
+# never a specimen sentence). ``thin_selection`` fires when the digest tells
+# fewer than THIN_SELECTION_MIN_ITEMS stories from a prompt of at least
+# THIN_SELECTION_MIN_ARTICLES articles (SpaceX replay, 14 digests: Ep182 only).
+
+BROAD_STORY_MIN_SHARED = 3
+BROAD_STORY_MIN_SHARE = 0.5
+THIN_SELECTION_MIN_ITEMS = 5
+THIN_SELECTION_MIN_ARTICLES = 30
+
+
+def untold_broad_stories(digest: str, articles) -> Tuple[int, List[Tuple[str, int]]]:
+    """``(broad stories in the prompt, [(lead title, outlets), ...] untold)``.
+
+    A story is told when one of its articles' URLs is in the digest, or when
+    one story item shares BROAD_STORY_MIN_SHARED salient words (or half the
+    title's) with one of its headlines."""
+    stories: Dict[str, List[dict]] = {}
+    for art in articles or []:
+        if not isinstance(art, dict):
+            continue
+        try:
+            n = int(art.get("story_outlets") or 0)
+        except (TypeError, ValueError):
+            continue
+        if n >= 3 and art.get("story_breadth_lead"):
+            stories.setdefault(str(art["story_breadth_lead"]), []).append(art)
+    if not stories:
+        return 0, []
+    blocks = [_salient(b) for _t, body in sections(digest) for b in items(body)]
+    hook = hook_line(digest) or ""
+    if hook:
+        blocks.append(_salient(hook))
+    untold: List[Tuple[str, int]] = []
+    for lead, members in stories.items():
+        told = False
+        for art in members:
+            url = str(art.get("url") or "")
+            if url and url in digest:
+                told = True
+                break
+            words = _salient(str(art.get("title") or ""))
+            if not words:
+                continue
+            need = min(BROAD_STORY_MIN_SHARED,
+                       max(2, int(len(words) * BROAD_STORY_MIN_SHARE + 0.5)))
+            if any(len(words & b) >= need for b in blocks):
+                told = True
+                break
+        if not told:
+            untold.append((lead, max(int(a.get("story_outlets") or 0) for a in members)))
+    untold.sort(key=lambda t: -t[1])
+    return len(stories), untold
+
+
+def lint_broad_story_told(digest: str, context: Optional[dict] = None) -> Optional[LintFinding]:
+    total, untold = untold_broad_stories(digest, (context or {}).get("articles"))
+    if not total:
+        return None
+    metrics = {"broad_stories_in_prompt": total, "broad_stories_untold": len(untold)}
+    if not untold:
+        return LintFinding("broad_story_told", "", metrics)
+    named = "; ".join(f"“{clip_words(t, 90)}” ({n} outlets)" for t, n in untold[:3])
+    return LintFinding(
+        "broad_story_told",
+        f"the digest tells nothing of a story several outlets carry today — "
+        f"{named}. Each is in the pre-fetched list: tell it as a full item "
+        f"with its Source line, in the section the show's lead stories run "
+        f"in, from what those articles report and nothing else. Drop no "
+        f"item to make room",
+        metrics,
+    )
+
+
+def lint_broad_story_told_measure(digest: str, context: Optional[dict] = None) -> Optional[LintFinding]:
+    """Records the two counts and never fires (a week of readings first)."""
+    f = lint_broad_story_told(digest, context)
+    return None if f is None else LintFinding("broad_story_told_measure", "", f.metrics)
+
+
+def lint_thin_selection(digest: str, context: Optional[dict] = None) -> Optional[LintFinding]:
+    arts = [a for a in ((context or {}).get("articles") or []) if isinstance(a, dict)]
+    if not arts:
+        return None
+    n = story_item_count(digest)
+    metrics = {"thin_selection": 0, "thin_selection_items": n,
+               "thin_selection_prompt_articles": len(arts)}
+    if n >= THIN_SELECTION_MIN_ITEMS or len(arts) < THIN_SELECTION_MIN_ARTICLES:
+        return LintFinding("thin_selection", "", metrics)
+    metrics["thin_selection"] = 1
+    return LintFinding(
+        "thin_selection",
+        f"the digest tells {n} stories from a pre-fetched list of {len(arts)} "
+        f"articles. Go through the list again and tell every DIFFERENT story "
+        f"that is fresh and on this show's beat as its own item with its "
+        f"Source line: a deal, a sale, a launch or a ruling counts, whichever "
+        f"section it belongs in. A note under an article that says the show "
+        f"may have told the story before is a caution about retelling, never "
+        f"a reason to leave out today's development. Lengthen no existing "
+        f"item instead",
+        metrics,
+    )
+
 
 # --- day_count_outside_countdown --------------------------------------------
 
@@ -2211,6 +2323,9 @@ LINTS: Dict[str, Callable[..., Optional[LintFinding]]] = {
     "hook_price_move": lint_hook_price_move,
     "hook_price_move_measure": lint_hook_price_move_measure,
     "hook_led_sibling": lint_hook_led_sibling,
+    "broad_story_told": lint_broad_story_told,
+    "broad_story_told_measure": lint_broad_story_told_measure,
+    "thin_selection": lint_thin_selection,
 }
 
 

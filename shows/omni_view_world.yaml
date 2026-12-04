@@ -25,6 +25,11 @@ fetch_full_text_chars: 4000
 absence_sentence_filter: true
 # Digest lints + X-source policy (Sep 23 2026 launch-cohort review; engine/digest_lint.py).
 digest_lints:
+# Dec 4 2026 (flagship news review): a story at least three outlets carry
+# today that is in the prompt and nowhere in the digest (engine/story_breadth.py
+# counts the outlets). The measure form records broad_stories_untold and
+# never fires.
+- broad_story_told_measure
 # Sep 24 2026: Top World Ep2 shipped eleven items and no Source line (a grok-4.3
 # structural retry); an item without a Source rides the one-shot regeneration.
 - items_without_source

@@ -653,6 +653,12 @@ def _format_change_for_speech(change_str: str) -> str:
         try:
             pct_val = float(pct_match.group(1))
             pct_phrase = f"{number_to_words(pct_val)} percent"
+            # Dec 4 2026: Ep685 spoke "up seventeen cents, or zero percent".
+            # A move that rounds to 0.0% is flat, never a zero percentage.
+            if pct_val == 0:
+                if len(parts) == 2:
+                    return f"{parts[0]} {parts[1]}, essentially flat"
+                return "essentially flat"
         except (ValueError, TypeError):
             pct_phrase = ""
 

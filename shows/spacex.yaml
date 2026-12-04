@@ -21,6 +21,15 @@ frame_memory: true
 # Sep 24 2026: a digest whose story items carry no Source: lines regenerates once
 # (PT Ep193 / FF Ep192-195 / Tesla Ep614 shipped source-less items unnoticed).
 digest_lints:
+# Dec 4 2026 (flagship news review): Ep182/Ep685 both missed the merger
+# reports four wires carried. broad_story_told fires when a story at least
+# three outlets carry today is in the prompt and nowhere in the digest
+# (engine/story_breadth.py counts the outlets); the note names the headline.
+- broad_story_told
+# Dec 4 2026: Ep182 told three stories from a 41-article prompt and reached
+# its length by padding. thin_selection fires under five story items from a
+# prompt of thirty or more articles (replay on 14 digests: Ep182 only).
+- thin_selection
 # Nov 29 2026 (content review for video): a story another show on this
 # YouTube channel led with in the last two days may be told, never led
 # (engine/digest_lint.py hook_led_sibling; replay 4 of 355 hooks).
@@ -39,6 +48,10 @@ digest_lints:
 # page (deep_dive_source_read); it fires only on the sections whose prompt
 # states the rule (engine.digest_lint.DEEP_DIVE_FETCHED_FIRING_SECTIONS).
 - deep_dive_distinct_measure
+# Dec 4 2026 (flagship news review): the firing form, as Tesla took on Nov 11.
+# The essay re-told a body item on 6 of the last 21 digests (Ep162-182,
+# deep_dive_contains_body_item >= 0.5), Ep182's on the hook's own story.
+- deep_dive_distinct
 - deep_dive_fetched_source
 # Nov 24 2026 (flagship quality pass): SpaceX Ep172 headed an item "Britain
 # Seeks Answers" from a source that never mentions Britain, and the claims
