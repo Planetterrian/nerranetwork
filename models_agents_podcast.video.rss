@@ -9,7 +9,7 @@
     <docs>http://www.rssboard.org/rss-specification</docs>
     <generator>python-feedgen</generator>
     <language>en-us</language>
-    <lastBuildDate>Thu, 03 Dec 2026 11:03:16 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 04 Dec 2026 11:04:29 +0000</lastBuildDate>
     <itunes:author>Patrick</itunes:author>
     <itunes:category text="Technology" />
     <itunes:category text="News">
@@ -23,6 +23,169 @@
     </itunes:owner>
     <itunes:summary>The day's AI model releases and agent tools, each with its source, the link to where it was announced. For people who use these tools, not people who sell them: new models, open-weight drops, agent frameworks, benchmarks and pricing. Corrections and the claim record at nerranetwork.com/claims.</itunes:summary>
     <itunes:type>episodic</itunes:type>
+    <item>
+      <title>Ep 254: Datasette's new UI adds create, alter, and relationship tools that run with no install step.</title>
+      <description>Models &amp; Agents
+&lt;b&gt;Datasette's new UI adds create, alter, and relationship tools that run with no install step.&lt;/b&gt;
+
+&lt;b&gt;What You Need to Know:&lt;/b&gt; Simon Willison released a video demo of Datasette's table and foreign-key UI that starts from a single `uvx` command. Several new arXiv papers show concrete gains from synthetic deduction data, hybrid Mamba2 conversion of Qwen3, and acceptance-aligned speculative decoding. Builders should test the Datasette command on a local database and review the Qwen3-Hybrid-Mamba2-8B and DStreamer papers for immediate inference experiments.
+
+Top Story
+OpenAI Foundation commits $100 million to Frontier for All to fund nonprofit AI projects. Nonprofits receive direct engineering support from OpenAI staff to select and deploy any AI tools that fit their needs. The program focuses on turning existing model capabilities into measurable community outcomes rather than creating new models. Recipients keep full choice of providers while OpenAI supplies implementation help. The announcement follows OpenAI's pattern of pairing capability releases with targeted deployment funding. Source: &lt;a href="https://x.com/OpenAI/status/2128580034936087028"&gt;x.com&lt;/a&gt;
+
+Model Updates
+&lt;b&gt;Lead into Gold: The Surprising Effect of Symbolically Generated Deduction Data on LLMs — arXiv NLP&lt;/b&gt;
+Replacing 5–10 % of a standard instruction mixture with short-program-generated multi-hop deduction documents lifts Qwen2.5-7B accuracy 14 points on ProofWriter, 6 points on FOLIO, and up to 7 points on GPQA-Diamond quantitative items while leaving general benchmarks unchanged. The gain appears across three model families from 3 B to 32 B parameters and teaches models to produce long derivations accepted by symbolic checkers. The method requires no teacher model and costs almost nothing to produce. Source: &lt;a href="https://arxiv.org/abs/2612.04365"&gt;arxiv.org&lt;/a&gt;
+
+&lt;b&gt;Hybrid-Recast: Converting Qwen3 to a GQA-Mamba2 Hybrid — arXiv NLP&lt;/b&gt;
+Qwen3-8B is converted by swapping grouped-query attention for Mamba2 in 17 of 36 decoder layers while keeping the remaining 19 layers unchanged. After four-stage training on roughly 15 billion tokens the hybrid model retains 97.5 % of the original GSM8K score and 97.7 % of the MMLU-Redux score. Cache memory drops 35 % at 1 k tokens and 45.7 % at 8 k tokens. Source: &lt;a href="https://arxiv.org/abs/2612.04818"&gt;arxiv.org&lt;/a&gt;
+
+&lt;b&gt;DStreamer: Acceptance-Aligned Diffusion Streaming for High-Throughput Serving and Online RLVR — arXiv NLP&lt;/b&gt;
+DStreamer adds a single-pass diffusion adapter inside existing models that re-uses the target KV cache and needs no separate draft cache. Across Qwen and GPT-OSS models it reaches up to 3.8× higher aggregate throughput than autoregressive decoding at matched per-request rate under concurrencies 64–1024. The RLVR extension delivers 1.93–2.15× end-to-end training speedup on Qwen3-4 B to 14 B while preserving final policy quality. Source: &lt;a href="https://arxiv.org/abs/2612.04814"&gt;arxiv.org&lt;/a&gt;
+
+&lt;b&gt;US Triage Bench: Models Answer the Question Asked and Miss the One That Matters — arXiv NLP&lt;/b&gt;
+A new conversational benchmark runs 4 500 dialogues across 50 scenarios scored by emergency physicians. Flagship models from four labs give unsafe advice in 20–45 % of cases under a one-line prompt and correctly handle only 34–69 % of patients needing same-day care. A short generic nurse-line prompt raises pass rates to 62–82 % and an explicit task prompt reaches 76–96 %. Source: &lt;a href="https://arxiv.org/abs/2612.04587"&gt;arxiv.org&lt;/a&gt;
+
+&lt;b&gt;Compiling Deterministic and Continuous Programs into Pretrained Transformer Weights — arXiv NLP&lt;/b&gt;
+Dominant-Beacon Orthogonal Preemption embeds stateful deterministic and continuous programs into calibration-cold experts of sparse MoE models without changing any tensor shapes or shared parameters. The resulting circuits run multi-tenant arithmetic, continuous quantum simulation, in-weight back-propagation, cellular automata, ray casting, and a stateful game engine. Capability changes on held-out benchmarks stay within confidence intervals that include zero. Source: &lt;a href="https://arxiv.org/abs/2612.04520"&gt;arxiv.org&lt;/a&gt;
+
+Agent &amp; Tool Developments
+&lt;b&gt;MuddleBench: Benchmarking LLM Agents Across Surface Ambiguity and Information Completeness — arXiv NLP&lt;/b&gt;
+MuddleBench supplies 5 383 requests each rewritten in four matched versions that cross surface ambiguity and information completeness. Across 14 open-weight models, agents rarely ask for clarification even when information is missing and often act on incomplete requests. Fine-tuning on the four-way matched set largely removes the failure while fine-tuning on clear versions alone teaches agents to ask about ambiguity the context already resolves. Source: &lt;a href="https://arxiv.org/abs/2612.05041"&gt;arxiv.org&lt;/a&gt;
+
+&lt;b&gt;Paxa PoopeyASR: A Syllable-Rate Speech Recognizer for Thai and English — arXiv NLP&lt;/b&gt;
+Paxa PoopeyASR is a 50.5 M parameter recognizer that runs a shallow encoder at 50 frames per second for phone prediction and syllable boundaries, then a deeper encoder once per syllable. On six public Thai test sets it records the lowest weighted character error rate among open models at 13.33 while using 2.0 GFLOP per second of audio and running 161× real time on 8 CPU threads. Source: &lt;a href="https://arxiv.org/abs/2612.05198"&gt;arxiv.org&lt;/a&gt;
+
+&lt;b&gt;QS-Graph: Query-Shot Augmentation and Graph Hyperlink Expansion for Large-Scale Tool Retrieval — arXiv NLP&lt;/b&gt;
+QS-Graph performs query-shot augmentation and graph hyperlink expansion at index time so online retrieval needs only one query encoding and lightweight aggregation. Using only synthetic query-shots it outperforms existing baselines on ToolRex Web, Code, and Customized domains and matches supervised state-of-the-art on ToolBench without fine-tuning the embedding model. Source: &lt;a href="https://arxiv.org/abs/2612.04768"&gt;arxiv.org&lt;/a&gt;
+
+Practical &amp; Community
+&lt;b&gt;New Datasette UI for tables, foreign keys, and relationships — Simon Willison&lt;/b&gt;
+The update adds create-table, alter-table, insert-row, and update-row operations plus foreign-key and many-to-many relationship configuration. It launches with the single command `uvx --pre datasette sightings.db --create --root` and requires no prior installation. Source: &lt;a href="https://x.com/simonw/status/2128653093068042563"&gt;x.com&lt;/a&gt;
+
+&lt;b&gt;DataSmith: Synthesizing Multilingual Instruction-Tuning Data with the Help of External Tools — arXiv NLP&lt;/b&gt;
+DataSmith instructs a teacher model to research with web access, linguistic knowledge bases, and expert systems before generating SFT data. Models trained on the resulting data outperform a classic synthetic pipeline on cultural knowledge, commonsense reasoning, and knowledge-based tasks, with the largest gains in low- to mid-resource languages. Native speakers rate the generated data higher on instruction following and coherence. Source: &lt;a href="https://arxiv.org/abs/2612.04691"&gt;arxiv.org&lt;/a&gt;
+
+&lt;b&gt;FonBench: A Tone-Aware Benchmark for Fongbe Speech Recognition — arXiv NLP&lt;/b&gt;
+FonBench ranks 87 system configurations from 69 repositories on a private 6 382-utterance test set. The best system reaches 13.59 % WER; the best system not trained on the JML corpus reaches 54.10 %. Tone accuracy separates systems sharply, with JML-trained models scoring about 90 % on tone marks and most community models scoring essentially zero. Source: &lt;a href="https://arxiv.org/abs/2612.04743"&gt;arxiv.org&lt;/a&gt;
+
+Also Today
+&lt;b&gt;Architectural Limits on Working Memory Make LLMs More Human-Like — arXiv NLP&lt;/b&gt;
+Pruning attention heads brings model comprehension accuracy closer to human levels on sentences that strain working memory while reducing the hidden dimension does not produce the same selective effect. Source: &lt;a href="https://arxiv.org/abs/2612.04579"&gt;arxiv.org&lt;/a&gt;
+
+&lt;b&gt;A Neuro-Symbolic Framework for Knowledge Graph Construction from Text — arXiv NLP&lt;/b&gt;
+NEF combines LLM triple extraction, deterministic entity linking, embedding-based predicate retrieval, and ontology-aware disambiguation to reach 0.628 macro F1 on the DBpedia-WebNLG task, outperforming a matched GPT-4o six-shot baseline. Source: &lt;a href="https://arxiv.org/abs/2612.04731"&gt;arxiv.org&lt;/a&gt;
+
+&lt;b&gt;Training-Free Improvement with Translation-Instruction Soft-Token Injection for Indonesian Retrieval Augmented Generation — arXiv NLP&lt;/b&gt;
+Prepending or appending a short translation instruction and compressing it into a single soft token improves embedding quality on three Indonesian benchmarks across five open-weight models in 11 of 15 settings without any parameter updates. Source: &lt;a href="https://arxiv.org/abs/2612.05132"&gt;arxiv.org&lt;/a&gt;
+
+&lt;b&gt;When LLMs Speak for Groups: Demographic Misrepresentation in Synthetic Survey Responses — arXiv NLP&lt;/b&gt;
+Three leading LLMs produce group-specific answers less accurate than simply assigning every group the survey average, with larger errors for disadvantaged groups across health, employment, crime, politics, technology, education, and values topics. Source: &lt;a href="https://arxiv.org/abs/2612.04885"&gt;arxiv.org&lt;/a&gt;
+
+&lt;b&gt;Shifted in Training, Recovered at Inference: Recentering Thinking Models in Privileged On-Policy Self-Distillation — arXiv NLP&lt;/b&gt;
+A simple training-free offset subtraction at inference recovers accuracy lost during on-policy self-distillation on Qwen3 and OLMo 3 models and reduces reference hallucination by 56–75 %. Source: &lt;a href="https://arxiv.org/abs/2612.04920"&gt;arxiv.org&lt;/a&gt;
+
+Under the Hood: Semantic Irreversibility
+Semantic irreversibility measures how strongly a language model prefers an original text order over the same intact chunks arranged in reverse. The measure exhibits universal power-law scaling: the score drops as preserved chunk size grows, showing that models first master local syntax and later acquire coherence over larger spans. During pre-training the score rises steadily across increasing context lengths, tracing a trajectory from word order to discourse structure. Post-training further increases the score in lockstep with reasoning capability, and the correlation with downstream task performance exceeds that of next-token prediction loss. The probe therefore supplies a scale-resolved signal that links acquisition of linguistic directionality to the emergence of multi-step reasoning without requiring new labeled data. Source: &lt;a href="https://arxiv.org/abs/2612.05007"&gt;arxiv.org&lt;/a&gt;
+
+Things to Try This Week
+• Run `uvx --pre datasette sightings.db --create --root` on any local database to test the new table and relationship UI without installation.
+• Replace 5–10 % of an instruction-tuning mixture with the synthetic deduction corpus from arXiv:2612.04365 and measure gains on ProofWriter or FOLIO.
+• Convert a Qwen3-8B checkpoint with the Hybrid-Recast recipe to cut KV cache 35–46 % while retaining over 97 % of original benchmark scores.
+• Evaluate DStreamer on your current vLLM serving workload to measure throughput lift under batch sizes 64–1024.
+• Add the short nurse-line prompt from US Triage Bench to any medical-advice agent and re-test unsafe advice rate on the 50 scenarios.
+
+On the Horizon
+• Continued pre-training and post-training pipelines for low-resource languages are expected to expand following the NaijaWeb and LUNI results.
+• More hybrid attention–state-space conversions of existing frontier models are likely after the Qwen3-Hybrid-Mamba2 demonstration.
+• Additional conversational medical benchmarks modeled on US Triage Bench are anticipated as triage safety receives more attention.
+• Training-free embedding interventions for mid-resource languages will probably appear in more retrieval pipelines after the Indonesian soft-token results.</description>
+      <guid isPermaLink="false">models-agents-video-ep254-20261204</guid>
+      <enclosure url="https://audio.nerranetwork.com/video/models_agents/Models_Agents_Ep254_20261204.mp4" length="202121539" type="video/mp4" />
+      <pubDate>Fri, 04 Dec 2026 08:00:00 +0000</pubDate>
+      <itunes:image href="https://audio.nerranetwork.com/art/models_agents/Models_Agents_Ep254_20261204.jpg" />
+      <itunes:duration>10:05</itunes:duration>
+      <itunes:explicit>no</itunes:explicit>
+      <itunes:summary># Models &amp; Agents
+&gt; **Datasette's new UI adds create, alter, and relationship tools that run with no install step.**
+
+**What You Need to Know:** Simon Willison released a video demo of Datasette's table and foreign-key UI that starts from a single `uvx` command. Several new arXiv papers show concrete gains from synthetic deduction data, hybrid Mamba2 conversion of Qwen3, and acceptance-aligned speculative decoding. Builders should test the Datasette command on a local database and review the Qwen3-Hybrid-Mamba2-8B and DStreamer papers for immediate inference experiments.
+---
+### Top Story
+OpenAI Foundation commits $100 million to Frontier for All to fund nonprofit AI projects. Nonprofits receive direct engineering support from OpenAI staff to select and deploy any AI tools that fit their needs. The program focuses on turning existing model capabilities into measurable community outcomes rather than creating new models. Recipients keep full choice of providers while OpenAI supplies implementation help. The announcement follows OpenAI's pattern of pairing capability releases with targeted deployment funding. Source: [x.com](https://x.com/OpenAI/status/2128580034936087028)
+---
+### Model Updates
+**Lead into Gold: The Surprising Effect of Symbolically Generated Deduction Data on LLMs — arXiv NLP**
+Replacing 5–10 % of a standard instruction mixture with short-program-generated multi-hop deduction documents lifts Qwen2.5-7B accuracy 14 points on ProofWriter, 6 points on FOLIO, and up to 7 points on GPQA-Diamond quantitative items while leaving general benchmarks unchanged. The gain appears across three model families from 3 B to 32 B parameters and teaches models to produce long derivations accepted by symbolic checkers. The method requires no teacher model and costs almost nothing to produce. Source: [arxiv.org](https://arxiv.org/abs/2612.04365)
+
+**Hybrid-Recast: Converting Qwen3 to a GQA-Mamba2 Hybrid — arXiv NLP**
+Qwen3-8B is converted by swapping grouped-query attention for Mamba2 in 17 of 36 decoder layers while keeping the remaining 19 layers unchanged. After four-stage training on roughly 15 billion tokens the hybrid model retains 97.5 % of the original GSM8K score and 97.7 % of the MMLU-Redux score. Cache memory drops 35 % at 1 k tokens and 45.7 % at 8 k tokens. Source: [arxiv.org](https://arxiv.org/abs/2612.04818)
+
+**DStreamer: Acceptance-Aligned Diffusion Streaming for High-Throughput Serving and Online RLVR — arXiv NLP**
+DStreamer adds a single-pass diffusion adapter inside existing models that re-uses the target KV cache and needs no separate draft cache. Across Qwen and GPT-OSS models it reaches up to 3.8× higher aggregate throughput than autoregressive decoding at matched per-request rate under concurrencies 64–1024. The RLVR extension delivers 1.93–2.15× end-to-end training speedup on Qwen3-4 B to 14 B while preserving final policy quality. Source: [arxiv.org](https://arxiv.org/abs/2612.04814)
+
+**US Triage Bench: Models Answer the Question Asked and Miss the One That Matters — arXiv NLP**
+A new conversational benchmark runs 4 500 dialogues across 50 scenarios scored by emergency physicians. Flagship models from four labs give unsafe advice in 20–45 % of cases under a one-line prompt and correctly handle only 34–69 % of patients needing same-day care. A short generic nurse-line prompt raises pass rates to 62–82 % and an explicit task prompt reaches 76–96 %. Source: [arxiv.org](https://arxiv.org/abs/2612.04587)
+
+**Compiling Deterministic and Continuous Programs into Pretrained Transformer Weights — arXiv NLP**
+Dominant-Beacon Orthogonal Preemption embeds stateful deterministic and continuous programs into calibration-cold experts of sparse MoE models without changing any tensor shapes or shared parameters. The resulting circuits run multi-tenant arithmetic, continuous quantum simulation, in-weight back-propagation, cellular automata, ray casting, and a stateful game engine. Capability changes on held-out benchmarks stay within confidence intervals that include zero. Source: [arxiv.org](https://arxiv.org/abs/2612.04520)
+---
+### Agent &amp; Tool Developments
+**MuddleBench: Benchmarking LLM Agents Across Surface Ambiguity and Information Completeness — arXiv NLP**
+MuddleBench supplies 5 383 requests each rewritten in four matched versions that cross surface ambiguity and information completeness. Across 14 open-weight models, agents rarely ask for clarification even when information is missing and often act on incomplete requests. Fine-tuning on the four-way matched set largely removes the failure while fine-tuning on clear versions alone teaches agents to ask about ambiguity the context already resolves. Source: [arxiv.org](https://arxiv.org/abs/2612.05041)
+
+**Paxa PoopeyASR: A Syllable-Rate Speech Recognizer for Thai and English — arXiv NLP**
+Paxa PoopeyASR is a 50.5 M parameter recognizer that runs a shallow encoder at 50 frames per second for phone prediction and syllable boundaries, then a deeper encoder once per syllable. On six public Thai test sets it records the lowest weighted character error rate among open models at 13.33 while using 2.0 GFLOP per second of audio and running 161× real time on 8 CPU threads. Source: [arxiv.org](https://arxiv.org/abs/2612.05198)
+
+**QS-Graph: Query-Shot Augmentation and Graph Hyperlink Expansion for Large-Scale Tool Retrieval — arXiv NLP**
+QS-Graph performs query-shot augmentation and graph hyperlink expansion at index time so online retrieval needs only one query encoding and lightweight aggregation. Using only synthetic query-shots it outperforms existing baselines on ToolRex Web, Code, and Customized domains and matches supervised state-of-the-art on ToolBench without fine-tuning the embedding model. Source: [arxiv.org](https://arxiv.org/abs/2612.04768)
+---
+### Practical &amp; Community
+**New Datasette UI for tables, foreign keys, and relationships — Simon Willison**
+The update adds create-table, alter-table, insert-row, and update-row operations plus foreign-key and many-to-many relationship configuration. It launches with the single command `uvx --pre datasette sightings.db --create --root` and requires no prior installation. Source: [x.com](https://x.com/simonw/status/2128653093068042563)
+
+**DataSmith: Synthesizing Multilingual Instruction-Tuning Data with the Help of External Tools — arXiv NLP**
+DataSmith instructs a teacher model to research with web access, linguistic knowledge bases, and expert systems before generating SFT data. Models trained on the resulting data outperform a classic synthetic pipeline on cultural knowledge, commonsense reasoning, and knowledge-based tasks, with the largest gains in low- to mid-resource languages. Native speakers rate the generated data higher on instruction following and coherence. Source: [arxiv.org](https://arxiv.org/abs/2612.04691)
+
+**FonBench: A Tone-Aware Benchmark for Fongbe Speech Recognition — arXiv NLP**
+FonBench ranks 87 system configurations from 69 repositories on a private 6 382-utterance test set. The best system reaches 13.59 % WER; the best system not trained on the JML corpus reaches 54.10 %. Tone accuracy separates systems sharply, with JML-trained models scoring about 90 % on tone marks and most community models scoring essentially zero. Source: [arxiv.org](https://arxiv.org/abs/2612.04743)
+---
+### Also Today
+**Architectural Limits on Working Memory Make LLMs More Human-Like — arXiv NLP**
+Pruning attention heads brings model comprehension accuracy closer to human levels on sentences that strain working memory while reducing the hidden dimension does not produce the same selective effect. Source: [arxiv.org](https://arxiv.org/abs/2612.04579)
+
+**A Neuro-Symbolic Framework for Knowledge Graph Construction from Text — arXiv NLP**
+NEF combines LLM triple extraction, deterministic entity linking, embedding-based predicate retrieval, and ontology-aware disambiguation to reach 0.628 macro F1 on the DBpedia-WebNLG task, outperforming a matched GPT-4o six-shot baseline. Source: [arxiv.org](https://arxiv.org/abs/2612.04731)
+
+**Training-Free Improvement with Translation-Instruction Soft-Token Injection for Indonesian Retrieval Augmented Generation — arXiv NLP**
+Prepending or appending a short translation instruction and compressing it into a single soft token improves embedding quality on three Indonesian benchmarks across five open-weight models in 11 of 15 settings without any parameter updates. Source: [arxiv.org](https://arxiv.org/abs/2612.05132)
+
+**When LLMs Speak for Groups: Demographic Misrepresentation in Synthetic Survey Responses — arXiv NLP**
+Three leading LLMs produce group-specific answers less accurate than simply assigning every group the survey average, with larger errors for disadvantaged groups across health, employment, crime, politics, technology, education, and values topics. Source: [arxiv.org](https://arxiv.org/abs/2612.04885)
+
+**Shifted in Training, Recovered at Inference: Recentering Thinking Models in Privileged On-Policy Self-Distillation — arXiv NLP**
+A simple training-free offset subtraction at inference recovers accuracy lost during on-policy self-distillation on Qwen3 and OLMo 3 models and reduces reference hallucination by 56–75 %. Source: [arxiv.org](https://arxiv.org/abs/2612.04920)
+---
+### Under the Hood: Semantic Irreversibility
+Semantic irreversibility measures how strongly a language model prefers an original text order over the same intact chunks arranged in reverse. The measure exhibits universal power-law scaling: the score drops as preserved chunk size grows, showing that models first master local syntax and later acquire coherence over larger spans. During pre-training the score rises steadily across increasing context lengths, tracing a trajectory from word order to discourse structure. Post-training further increases the score in lockstep with reasoning capability, and the correlation with downstream task performance exceeds that of next-token prediction loss. The probe therefore supplies a scale-resolved signal that links acquisition of linguistic directionality to the emergence of multi-step reasoning without requiring new labeled data. Source: [arxiv.org](https://arxiv.org/abs/2612.05007)
+---
+### Things to Try This Week
+- Run `uvx --pre datasette sightings.db --create --root` on any local database to test the new table and relationship UI without installation.
+- Replace 5–10 % of an instruction-tuning mixture with the synthetic deduction corpus from arXiv:2612.04365 and measure gains on ProofWriter or FOLIO.
+- Convert a Qwen3-8B checkpoint with the Hybrid-Recast recipe to cut KV cache 35–46 % while retaining over 97 % of original benchmark scores.
+- Evaluate DStreamer on your current vLLM serving workload to measure throughput lift under batch sizes 64–1024.
+- Add the short nurse-line prompt from US Triage Bench to any medical-advice agent and re-test unsafe advice rate on the 50 scenarios.
+---
+### On the Horizon
+- Continued pre-training and post-training pipelines for low-resource languages are expected to expand following the NaijaWeb and LUNI results.
+- More hybrid attention–state-space conversions of existing frontier models are likely after the Qwen3-Hybrid-Mamba2 demonstration.
+- Additional conversational medical benchmarks modeled on US Triage Bench are anticipated as triage safety receives more attention.
+- Training-free embedding interventions for mid-resource languages will probably appear in more retrieval pipelines after the Indonesian soft-token results.
+</itunes:summary>
+      <itunes:episode>254</itunes:episode>
+      <itunes:title>Ep 254: Datasette's new UI adds create, alter, and relationship tools that run with no install step.</itunes:title>
+      <itunes:episodeType>full</itunes:episodeType>
+    <podcast:transcript url="https://nerranetwork.com/digests/models_agents/Models_Agents_Ep254_20261204_transcript.json" type="application/json" /><podcast:chapters url="https://nerranetwork.com/digests/models_agents/chapters_ep254.json" type="application/json+chapters" /></item>
     <item>
       <title>Ep 253: OpenAI Models Run in Customer Data Centers via AWS</title>
       <description>Models &amp; Agents
@@ -4988,300 +5151,5 @@ Recurrent depth re-uses the same transformer layers in a loop instead of stackin
       <itunes:title>Ep 225: Together Compiler lets agents re-optimize inference on the fly and delivers up to 2.6…</itunes:title>
       <itunes:episodeType>full</itunes:episodeType>
     <podcast:transcript url="https://nerranetwork.com/digests/models_agents/Models_Agents_Ep225_20261105_transcript.json" type="application/json" /><podcast:chapters url="https://nerranetwork.com/digests/models_agents/chapters_ep225.json" type="application/json+chapters" /></item>
-    <item>
-      <title>Ep 224: OpenAI is now shipping prototype hardware and CAD tools built with GPT-6 Astra in under a…</title>
-      <description>Models &amp; Agents
-&lt;b&gt;OpenAI is now shipping prototype hardware and CAD tools built with GPT-6 Astra in under a week.&lt;/b&gt;
-
-&lt;b&gt;What You Need to Know:&lt;/b&gt; OpenAI released a set of engineering workflows that let teams generate editable CAD models, PCB layouts, and simulation setups directly from natural-language prompts, with early partners including Chip Ganassi Racing and Mazda. The same day brought a cluster of new arXiv papers on long-context agent memory, cross-lingual negotiation fidelity, and post-hoc verification of radiology reports. Builders should watch how quickly these physical-world interfaces move from prototype to production APIs.
-
-Top Story
-OpenAI published a progress report on using its models for mechanical design, electrical engineering, and simulation, including a side-project prototype device designed end-to-end with GPT-6 Astra in under a week. The system produced the enclosure, circuit board, interface, and software; manufacturing still required human review cycles. OpenAI is also converting 3D scans into editable CAD models for Chip Ganassi Racing and running vehicle-design simulations with Mazda. The work targets engineers who need faster iteration on physical products rather than pure software tasks. Partners are asked to surface where the models still require correction so the next training loops can close those gaps. Source: &lt;a href="https://openai.com/index/accelerating-engineering-for-the-physical-world/"&gt;openai.com&lt;/a&gt;
-
-Model Updates
-&lt;b&gt;MEMENTO: Learning Context Management for Long Context Processing Agents — arXiv NLP&lt;/b&gt;
-MEMENTO is an 8B Qwen3-based agent trained first on synthetic hindsight notes then with RL that rewards answer correctness, note quality, and calibration. It compacts history into a fresh 20K-token window and at test time also supports folding and backtracking. On book-level QA with inputs up to 2.5M tokens it lifts base Qwen3-8B accuracy from 36.9% to 67.8%, beating a GPT-5.5 agent (13.1%) at less than 1/50 the cost and nearly matching a 100× larger GLM-5.3 agent at 1/9 the cost. Source: &lt;a href="https://arxiv.org/abs/2611.00244"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;GAVAGAI: Referential Alignment for Infant-Scale Vision-Language Models via Balanced Optimal Transport — arXiv NLP&lt;/b&gt;
-GAVAGAI adds an explicit word-to-region assignment step solved with entropic optimal transport plus NOTHING-column and capacity constraints. On the SAYCam infant video corpus the alignment loss raises word-to-picture accuracy from 32.4% to 48.7% and localization IoU from 0.18 to 0.38 when added to a next-token captioning objective. The method is intended for captioning models under high non-reference rates rather than as a replacement for contrastive pre-training. Source: &lt;a href="https://arxiv.org/abs/2611.00319"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Cross-Prompt Reuse of Entity-Replacement Responses — arXiv NLP&lt;/b&gt;
-The work measures how much hidden-state change from source questions transfers to a target question about the same entity when injected at 50% depth. On 0.5-1B Qwen and Llama models, other-relation hidden reuse removes 45-49% of no-change error; a later protocol that restores the BOS token reaches 58-68% on three cohorts. Larger models and chat formats show replication failures. Source: &lt;a href="https://arxiv.org/abs/2611.00352"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Circuit Oracle: Automating Attribution Graph Analysis via Natural-Language Queries — arXiv NLP&lt;/b&gt;
-Circuit Oracle wraps an off-the-shelf LLM with a multi-agent harness that answers natural-language questions about a target model by reading its attribution graph through tool calls. On spurious-feature detection it reaches 78.2% accuracy, outperforming single-layer ranking baselines; on refusal suppression its single committed intervention is slightly below a diff-in-means baseline unless five attempts are allowed. The authors release pruned subgraphs and context-specific feature readings. Source: &lt;a href="https://arxiv.org/abs/2611.00420"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Fidelity Collapses with Table Size, Not Turn Count: Delivery Architecture in a Deployed Tool-Using Agent — arXiv NLP&lt;/b&gt;
-In a production award-travel agent, feeding full record sets into the planner’s context (SYNTHESIS) scores 45.7% fully correct turns while keeping records in session state and delivering rows over a typed side channel (BYPASS) scores 92.3%. SYNTHESIS collapses once tables exceed roughly 74 rows; BYPASS stays flat across four models. Beyond 100 rows each correct SYNTHESIS answer costs roughly 200× more than BYPASS. Source: &lt;a href="https://arxiv.org/abs/2611.00442"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;From Lookups to Lessons: Turning Retrieved Knowledge into Parametric Memory — arXiv NLP&lt;/b&gt;
-ResMem trains a parametric memory on teacher targets generated by an LLM that reads retrieved evidence offline, learning an additive logit residual rather than mimicking a retriever. On five QA datasets it raises mean token F1 from 32.83% to 34.48% while breaking 21% fewer of the base LLM’s correct answers than a kNN-trained memory; storage for teacher construction drops 94.7% versus the evaluated kNN pipeline. Source: &lt;a href="https://arxiv.org/abs/2611.00450"&gt;arxiv.org&lt;/a&gt;
-
-Agent &amp; Tool Developments
-&lt;b&gt;Humanized but Still True? Auditing Facts and Detection in AI-Text Humanizers — arXiv NLP&lt;/b&gt;
-All 11 commercial humanizers on an October 2026 public leaderboard altered or dropped at least one checkable unit (numbers, dates, names, quoted spans) in 35-65% of documents containing them. An open 12B humanizer retained 97% of numbers and names on federal text but still reworded 67-78% of quoted spans. A zero-shot decision model, Jev, separated human originals from humanized rewrites at AUROC 0.864. Source: &lt;a href="https://arxiv.org/abs/2611.00359"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;CheXPoT: Post-Hoc Visual Verification and Correction of VLM-Generated Radiology Reports — arXiv NLP&lt;/b&gt;
-CheXPoT decomposes generated reports into RadGraph predicates, grounds them against a DenseNet-121 + Grad-CAM table, executes verification code, and rewrites the report after dropping unsupported predicates. On a 4,145-image held-out split it lifts micro-average precision from 19.2% to 46.8% and F1 from 23.0% to 49.4% for MedGemma-4B; similar absolute gains appear on LLaVA-Med and MAIRA-2. Source: &lt;a href="https://arxiv.org/abs/2611.00785"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;HALO: Hierarchical Evidence Selection and Reinforcement Learning for Allocating Budgeted Label Optimization from Longitudinal Clinical Records — arXiv NLP&lt;/b&gt;
-HALO jointly learns which evidence to keep from longitudinal records and which patients deserve higher-fidelity labels under a fixed budget. In a heart-failure case study it attained the highest MedAlign acquired-label F1 at six of eight target budgets; a downstream classifier trained on HALO labels reached the highest external MGB F1 at budgets 15-60. Source: &lt;a href="https://arxiv.org/abs/2611.00986"&gt;arxiv.org&lt;/a&gt;
-
-Practical &amp; Community
-&lt;b&gt;AStockArena: Beyond Returns, Can We Entrust Real Capital to the Decisions of Financial Agents? — arXiv NLP&lt;/b&gt;
-AStockArena audits 3,198 sequential trading decisions by 13 models on China’s A-share market with eight checks for execution traceability, evidence sufficiency, and financial meta-awareness. 72.99% of 1,070 trading points showed at least one audit gap; historical replay confirmed that portfolio outcomes are sensitive to the flagged trades. Source: &lt;a href="https://arxiv.org/abs/2611.00515"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Dual-Axis Policy Entailment: A Benchmark for Policy-Change Reasoning — arXiv NLP&lt;/b&gt;
-DAPE requires models to judge both domain match and the direction of policy change (continue, broaden, narrow, reverse) on ordered pairs of Chinese government directives. Fourteen open-weight models and four frontier APIs all fall well below human agreement (best flagship κ ≈ 0.29 vs. 0.53); a LoRA-fine-tuned Qwen3-14B reaches the human ceiling (κ = 0.524). Source: &lt;a href="https://arxiv.org/abs/2611.00536"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Saidzoda-Tajik-E5-Large: Fine-Tuning a 560M Embedder for Tajik Retrieval — arXiv NLP&lt;/b&gt;
-The 560M model, trained on 235k synthetic Tajik question-passage pairs plus English and Russian negatives, raises top-10 recall on unseen law text from 80.2% to 93.6% and on tax documents from 82.6% to 94.5%. It matches a 3B model on style-matched law and tax questions but trails on the human-written Belebele set. Source: &lt;a href="https://arxiv.org/abs/2611.00592"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Constructing Budgeted KGW Evasion through Token-Event Evidence Replacement — arXiv NLP&lt;/b&gt;
-The method uses LLM-proposed phrase rewrites and exact coverage search to remove watermark evidence under a 20% token-edit budget. 39 of 82 initially detected short passages yielded rewrites with terminal detector Z &lt; 4 at a mean 16.0% edit cost; mean suppression came mainly from removing watermark-enriched source events. Source: &lt;a href="https://arxiv.org/abs/2611.00726"&gt;arxiv.org&lt;/a&gt;
-
-Also Today
-&lt;b&gt;Sam Altman clarifies stance on memory production amid context mixup: Sam Altman (OpenAI)&lt;/b&gt;
-Sam Altman stated he has long argued for ramping up memory production and that recent remarks were taken out of context. Source: &lt;a href="https://x.com/sama/status/2117846298472886419"&gt;x.com&lt;/a&gt;
-
-&lt;b&gt;Sam Altman calls for building more RAM for users: Sam Altman (OpenAI)&lt;/b&gt;
-Altman posted “i want you to have so much ram lets build more.” Source: &lt;a href="https://x.com/sama/status/2117795243068133756"&gt;x.com&lt;/a&gt;
-
-&lt;b&gt;OpenAI position: People must control the future, not cede to superintelligence: Sam Altman (OpenAI)&lt;/b&gt;
-Altman wrote that people should remain in control and that this requirement should constrain AI progress. Source: &lt;a href="https://x.com/sama/status/2117794005165748448"&gt;x.com&lt;/a&gt;
-
-&lt;b&gt;Cross-Lingual Persona Effects in LLM Negotiation: arXiv NLP&lt;/b&gt;
-Korean negotiations reached agreement 24.8 points more often than English ones under identical Gemini 3.6 Flash buyer-seller setups, with the gap emerging through larger seller concessions and more politeness mitigation. Source: &lt;a href="https://arxiv.org/abs/2611.00300"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;ShiftRAG: Bypassing the Textual Bottleneck via Decoupled Learning and Continuous Soft Tokens: arXiv NLP&lt;/b&gt;
-ShiftRAG projects retrieval alignments into continuous soft tokens and adds a soft orthogonality objective to mitigate rank collapse, improving retrieval and QA over state-of-the-art baselines while preserving backbone capabilities. Source: &lt;a href="https://arxiv.org/abs/2611.00871"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;What Breaks and What Comes Back: Capability Damage and Recovery in Depth-Pruned Small Language Models: arXiv NLP&lt;/b&gt;
-Function calling and math collapse first across four 1.2-1.7B instruction-tuned models after depth pruning; uniform healing with a fixed token budget matches or beats planned recovery variants on every family. Source: &lt;a href="https://arxiv.org/abs/2611.00877"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Random Is Almost Enough? Stable and Low-Cost Benchmark Compression via BestRand: arXiv NLP&lt;/b&gt;
-BestRand reduces high-error risk by 50.2% and estimation error by 16.4% versus competitive methods while using only 51.3% of the construction cost across 70+ benchmarks. Source: &lt;a href="https://arxiv.org/abs/2611.00883"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;S1CogBench: What System One Decision Models Can and Cannot Do on Cognitive Experiments: arXiv NLP&lt;/b&gt;
-S1CogBench evaluates five open decision models and Jev on 24 cognitive tasks; decision reliability varies widely, acting well does not imply predicting humans, and aggregate scores hide condition-specific response patterns. Source: &lt;a href="https://arxiv.org/abs/2611.00911"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Labadain-MedQA: A Tetun Medical QA Dataset for Fine-Tuning and Evaluating Large Language Models: arXiv NLP&lt;/b&gt;
-39,077 Tetun-translated medical QA pairs were used to fine-tune Gemma and Llama variants; Gemma 4 12B with QLoRA + NF4 inference gained 10.79% relative accuracy on translated USMLE questions. Source: &lt;a href="https://arxiv.org/abs/2611.00935"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Self-Refining Prompt Induction for Streaming Text-to-SQL: arXiv NLP&lt;/b&gt;
-SRPI converts generation failures into reusable dialect instructions offline; the induced prompt improves mean judge scores across seven generators by 7.1-19.2 points on held-out Flink SQL domains. Source: &lt;a href="https://arxiv.org/abs/2611.00960"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;A Token Is Not a Unit of Difficulty: Segmentation Controls Where Adaptive Computation Goes Inside a Word: arXiv NLP&lt;/b&gt;
-In Qwen3, confidence-based early exit gives continuation pieces of a word less computation than the first piece in English, German, and Turkish but more in Bangla; re-segmenting the same passages with BPE-dropout shifts the gap by up to eight exits. Source: &lt;a href="https://arxiv.org/abs/2611.00983"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Multi-Estimate Elicitation Does Not Uniformly Debias Language Model Judgments: arXiv NLP&lt;/b&gt;
-Across anchoring, hindsight, base-rate, conjunction, and status-quo tasks, multi-estimate elicitation produced no uniform debiasing; six of 23 preregistered tests rejected after correction but all fell below prespecified smallest effect sizes. Source: &lt;a href="https://arxiv.org/abs/2611.00597"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Enhancing Language Model Reasoning with Structured Multi-Level Modeling: arXiv NLP&lt;/b&gt;
-MLR adds a high-level planner that emits step descriptors and a low-level executor; iterative Step-DPO with Twisted SMC yields 4.9-point aggregate gains on AIME25/26 and HMMT26 under a 10% SFT + 5% preference budget. Source: &lt;a href="https://arxiv.org/abs/2611.00616"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;ElectroChemLLM: A Multimodal LLM Pipeline for High-Fidelity Electrochemical Informatics: arXiv NLP&lt;/b&gt;
-ElectroChemLLM extracts structured electrolyte, electrode, and property records from PDFs at F-1 0.97 and has curated ElectroChemDB from 15,000 articles; ML models trained on the database support electrolyte property prediction. Source: &lt;a href="https://arxiv.org/abs/2611.00638"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Audit at the Precision You Deploy: Quantization Reshapes a Subliminally Learned Preference: arXiv NLP&lt;/b&gt;
-4-bit HQQ amplified a subliminally implanted “panda” preference while 4-bit NF4 suppressed it despite identical rounding-error magnitude; 16-bit audits therefore cannot bound real-world behavior after quantization. Source: &lt;a href="https://arxiv.org/abs/2611.00665"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Precedent Labels and Facts Shift LLM Approval Decisions in Opposite Directions: arXiv NLP&lt;/b&gt;
-Switching recorded decisions from DENY to APPROVE in near-copy precedents raises approval 30-55 points in three frontier models; showing the same precedents without decisions but with facts supporting approval lowers approval. Source: &lt;a href="https://arxiv.org/abs/2611.00672"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;DuSE-Bench: Benchmarking Joint Reasoning over Evolving Dialogue and Documents: arXiv NLP&lt;/b&gt;
-Content accuracy on jointly grounded tasks reaches at most 56.7% across 11 baseline configurations; matched evidence substitutions show that replacing one source’s evidence depends on support from the other. Source: &lt;a href="https://arxiv.org/abs/2611.00755"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Steer, Don't Tell: Breaking Reasoning Plateaus with Reachability-Aligned Self-Distillation: arXiv NLP&lt;/b&gt;
-SSR projects privileged teacher trajectories onto actions reachable by the unguided student; on problems with pass@64 = 0 it recovers correct trajectories for 74.6% of cases and yields 4.9-point gains after fine-tuning plus resumed RL. Source: &lt;a href="https://arxiv.org/abs/2611.00796"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Adaptive-Policy Distillation: Knowledge Injection under Information Asymmetry: arXiv NLP&lt;/b&gt;
-APD’s per-token gate shifts rollouts toward the teacher and the objective toward forward KL only where needed; it improves over plain on-policy distillation by up to 54.6% on QASPER and BioASQ. Source: &lt;a href="https://arxiv.org/abs/2611.00852"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Distinguishing among reasoning levels of GPT 5.5 Pro via a grammar lens benchmark: arXiv NLP&lt;/b&gt;
-A formal grammar benchmark shows acceptance rates rising from 16% (GPT-5.5) to 52% (GPT-5.5-Pro-XHigh) with increasing test-time compute; responses diverge further from human answers as compute grows. Source: &lt;a href="https://arxiv.org/abs/2611.00555"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;From Apparent Search Gains to Selection Failures: Auditing Test-Time Inference in Structured Workflow Planning: arXiv NLP&lt;/b&gt;
-Nominal tree search on DisasterBench reduces to non-adaptive sampling; structural validation never removes the last correct workflow, yet majority voting leaves 10-19% of discovered correct workflows unselected. Source: &lt;a href="https://arxiv.org/abs/2611.00579"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Step-dLLM: Adaptive Step-aware Sparse Attention for Efficient Diffusion LLM Inference: arXiv NLP&lt;/b&gt;
-Step-dLLM refreshes block-sparse masks at anchor steps and uses head-adaptive budgets; on LLaDA-1.5 at 8K context and 90% sparsity it delivers 2.78× end-to-end speedup over dense FlashAttention while improving the accuracy-latency trade-off. Source: &lt;a href="https://arxiv.org/abs/2611.01320"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Sentiment sensing: comparative analysis of multilingual sentiment dynamics: arXiv NLP&lt;/b&gt;
-Sentiment sensing combines compositional data analysis, functional data methods, and non-parametric inference to enable valid comparisons and detection of shifts across 27 EU countries on energy and AI news. Source: &lt;a href="https://arxiv.org/abs/2611.01348"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;New Anthropic research: FlashProve for provable LLM inference: &lt;a href="https://x.com/AnthropicAI"&gt;@AnthropicAI&lt;/a&gt;&lt;/b&gt;
-FlashProve lets developers verify that a response came from a given model using cryptographic techniques and is substantially more efficient than prior open-source methods; the code is open-sourced. Source: &lt;a href="https://t.co/OIZWPb6QZa"&gt;t.co&lt;/a&gt;
-
-&lt;b&gt;StateBench: Testing how language models track state changes over long documents: Hugging Face Blog&lt;/b&gt;
-StateBench evaluates how models track state changes across long documents. Source: &lt;a href="https://huggingface.co/blog/allenai/statebench"&gt;huggingface.co&lt;/a&gt;
-
-Under the Hood: Transformer Layer Stacking and Depth
-Transformer layers are sequential transformation blocks; each applies self-attention to mix information across the sequence followed by a feed-forward network that refines every token’s representation, with residuals and normalization around both. Stacking more layers lets the network build progressively higher-level features and longer-range dependencies because early layers capture local patterns while later layers integrate them into abstract reasoning. Depth therefore increases both expressive capacity and the amount of sequential computation performed on hidden states. The original “Attention Is All You Need” paper demonstrated that this architecture alone, without recurrence or convolutions, matched or exceeded recurrent models on translation while being far more parallelizable. Later work on scaling to 1,000 layers showed that a modified residual connection (DeepNorm) plus theoretically derived initialization keeps updates stable where plain Post-LN or Pre-LN variants diverge. In practice the quality gain from added depth diminishes once models exceed roughly 70B parameters unless training data and optimization are scaled accordingly; the counter-intuitive result is that a 200-layer 3.2B model can outperform a 48-layer 12B model on multilingual translation when the deeper model is properly stabilized. When choosing depth versus width, teams should first verify that their optimizer and normalization scheme remain stable at the target depth; otherwise width scaling or recurrent reuse of the same block is often cheaper to stabilize. Source: &lt;a href="https://arxiv.org/abs/1706.03762"&gt;arxiv.org&lt;/a&gt;
-
-Things to Try This Week
-• Try MEMENTO’s compaction-plus-RL recipe on your own long-document QA tasks if you need to stay under a 20K-token context budget while handling multi-million-token inputs.
-• Run CheXPoT’s predicate-grounding verification step on any VLM radiology reports you generate; the post-hoc rewrite costs little and lifts precision by 27+ points on the tested models.
-• Compare ResMem against a standard kNN datastore on your retrieval-augmented QA workload; the parametric-memory version cuts storage 94.7% while improving token F1 and breaking fewer correct base-model answers.
-• Test BestRand on any benchmark you currently evaluate at full size; it cuts construction cost in half while halving high-error risk versus prior compression methods.
-• Prototype a small physical-design workflow with the OpenAI CAD and simulation examples if your team builds hardware; the side-project device shows the current iteration speed even before production APIs arrive.
-
-On the Horizon
-• OpenAI continues to solicit engineering partners for physical-world tooling; expect more CAD, PCB, and simulation primitives in the coming weeks.
-• Anthropic’s open-sourced FlashProve code will likely see community ports to additional model families and integration into safety-evaluation harnesses.
-• Several of the day’s arXiv papers release code and model weights; watch the GitHub links attached to ResMem, HALO, and Step-dLLM for early adoption.
-• More labs are expected to publish depth-pruning and quantization audits after today’s results showed that 16-bit safety numbers do not bound 4-bit behavior.</description>
-      <guid isPermaLink="false">models-agents-video-ep224-20261104</guid>
-      <enclosure url="https://audio.nerranetwork.com/video/models_agents/Models_Agents_Ep224_20261104.mp4" length="473020249" type="video/mp4" />
-      <pubDate>Wed, 04 Nov 2026 08:00:00 +0000</pubDate>
-      <itunes:image href="https://audio.nerranetwork.com/art/models_agents/Models_Agents_Ep224_20261104.jpg" />
-      <itunes:duration>18:55</itunes:duration>
-      <itunes:explicit>no</itunes:explicit>
-      <itunes:summary># Models &amp; Agents
-&gt; **OpenAI is now shipping prototype hardware and CAD tools built with GPT-6 Astra in under a week.**
-
-**What You Need to Know:** OpenAI released a set of engineering workflows that let teams generate editable CAD models, PCB layouts, and simulation setups directly from natural-language prompts, with early partners including Chip Ganassi Racing and Mazda. The same day brought a cluster of new arXiv papers on long-context agent memory, cross-lingual negotiation fidelity, and post-hoc verification of radiology reports. Builders should watch how quickly these physical-world interfaces move from prototype to production APIs.
----
-### Top Story
-OpenAI published a progress report on using its models for mechanical design, electrical engineering, and simulation, including a side-project prototype device designed end-to-end with GPT-6 Astra in under a week. The system produced the enclosure, circuit board, interface, and software; manufacturing still required human review cycles. OpenAI is also converting 3D scans into editable CAD models for Chip Ganassi Racing and running vehicle-design simulations with Mazda. The work targets engineers who need faster iteration on physical products rather than pure software tasks. Partners are asked to surface where the models still require correction so the next training loops can close those gaps. Source: [openai.com](https://openai.com/index/accelerating-engineering-for-the-physical-world/)
----
-### Model Updates
-**MEMENTO: Learning Context Management for Long Context Processing Agents — arXiv NLP**
-MEMENTO is an 8B Qwen3-based agent trained first on synthetic hindsight notes then with RL that rewards answer correctness, note quality, and calibration. It compacts history into a fresh 20K-token window and at test time also supports folding and backtracking. On book-level QA with inputs up to 2.5M tokens it lifts base Qwen3-8B accuracy from 36.9% to 67.8%, beating a GPT-5.5 agent (13.1%) at less than 1/50 the cost and nearly matching a 100× larger GLM-5.3 agent at 1/9 the cost. Source: [arxiv.org](https://arxiv.org/abs/2611.00244)
-
-**GAVAGAI: Referential Alignment for Infant-Scale Vision-Language Models via Balanced Optimal Transport — arXiv NLP**
-GAVAGAI adds an explicit word-to-region assignment step solved with entropic optimal transport plus NOTHING-column and capacity constraints. On the SAYCam infant video corpus the alignment loss raises word-to-picture accuracy from 32.4% to 48.7% and localization IoU from 0.18 to 0.38 when added to a next-token captioning objective. The method is intended for captioning models under high non-reference rates rather than as a replacement for contrastive pre-training. Source: [arxiv.org](https://arxiv.org/abs/2611.00319)
-
-**Cross-Prompt Reuse of Entity-Replacement Responses — arXiv NLP**
-The work measures how much hidden-state change from source questions transfers to a target question about the same entity when injected at 50% depth. On 0.5-1B Qwen and Llama models, other-relation hidden reuse removes 45-49% of no-change error; a later protocol that restores the BOS token reaches 58-68% on three cohorts. Larger models and chat formats show replication failures. Source: [arxiv.org](https://arxiv.org/abs/2611.00352)
-
-**Circuit Oracle: Automating Attribution Graph Analysis via Natural-Language Queries — arXiv NLP**
-Circuit Oracle wraps an off-the-shelf LLM with a multi-agent harness that answers natural-language questions about a target model by reading its attribution graph through tool calls. On spurious-feature detection it reaches 78.2% accuracy, outperforming single-layer ranking baselines; on refusal suppression its single committed intervention is slightly below a diff-in-means baseline unless five attempts are allowed. The authors release pruned subgraphs and context-specific feature readings. Source: [arxiv.org](https://arxiv.org/abs/2611.00420)
-
-**Fidelity Collapses with Table Size, Not Turn Count: Delivery Architecture in a Deployed Tool-Using Agent — arXiv NLP**
-In a production award-travel agent, feeding full record sets into the planner’s context (SYNTHESIS) scores 45.7% fully correct turns while keeping records in session state and delivering rows over a typed side channel (BYPASS) scores 92.3%. SYNTHESIS collapses once tables exceed roughly 74 rows; BYPASS stays flat across four models. Beyond 100 rows each correct SYNTHESIS answer costs roughly 200× more than BYPASS. Source: [arxiv.org](https://arxiv.org/abs/2611.00442)
-
-**From Lookups to Lessons: Turning Retrieved Knowledge into Parametric Memory — arXiv NLP**
-ResMem trains a parametric memory on teacher targets generated by an LLM that reads retrieved evidence offline, learning an additive logit residual rather than mimicking a retriever. On five QA datasets it raises mean token F1 from 32.83% to 34.48% while breaking 21% fewer of the base LLM’s correct answers than a kNN-trained memory; storage for teacher construction drops 94.7% versus the evaluated kNN pipeline. Source: [arxiv.org](https://arxiv.org/abs/2611.00450)
----
-### Agent &amp; Tool Developments
-**Humanized but Still True? Auditing Facts and Detection in AI-Text Humanizers — arXiv NLP**
-All 11 commercial humanizers on an October 2026 public leaderboard altered or dropped at least one checkable unit (numbers, dates, names, quoted spans) in 35-65% of documents containing them. An open 12B humanizer retained 97% of numbers and names on federal text but still reworded 67-78% of quoted spans. A zero-shot decision model, Jev, separated human originals from humanized rewrites at AUROC 0.864. Source: [arxiv.org](https://arxiv.org/abs/2611.00359)
-
-**CheXPoT: Post-Hoc Visual Verification and Correction of VLM-Generated Radiology Reports — arXiv NLP**
-CheXPoT decomposes generated reports into RadGraph predicates, grounds them against a DenseNet-121 + Grad-CAM table, executes verification code, and rewrites the report after dropping unsupported predicates. On a 4,145-image held-out split it lifts micro-average precision from 19.2% to 46.8% and F1 from 23.0% to 49.4% for MedGemma-4B; similar absolute gains appear on LLaVA-Med and MAIRA-2. Source: [arxiv.org](https://arxiv.org/abs/2611.00785)
-
-**HALO: Hierarchical Evidence Selection and Reinforcement Learning for Allocating Budgeted Label Optimization from Longitudinal Clinical Records — arXiv NLP**
-HALO jointly learns which evidence to keep from longitudinal records and which patients deserve higher-fidelity labels under a fixed budget. In a heart-failure case study it attained the highest MedAlign acquired-label F1 at six of eight target budgets; a downstream classifier trained on HALO labels reached the highest external MGB F1 at budgets 15-60. Source: [arxiv.org](https://arxiv.org/abs/2611.00986)
----
-### Practical &amp; Community
-**AStockArena: Beyond Returns, Can We Entrust Real Capital to the Decisions of Financial Agents? — arXiv NLP**
-AStockArena audits 3,198 sequential trading decisions by 13 models on China’s A-share market with eight checks for execution traceability, evidence sufficiency, and financial meta-awareness. 72.99% of 1,070 trading points showed at least one audit gap; historical replay confirmed that portfolio outcomes are sensitive to the flagged trades. Source: [arxiv.org](https://arxiv.org/abs/2611.00515)
-
-**Dual-Axis Policy Entailment: A Benchmark for Policy-Change Reasoning — arXiv NLP**
-DAPE requires models to judge both domain match and the direction of policy change (continue, broaden, narrow, reverse) on ordered pairs of Chinese government directives. Fourteen open-weight models and four frontier APIs all fall well below human agreement (best flagship κ ≈ 0.29 vs. 0.53); a LoRA-fine-tuned Qwen3-14B reaches the human ceiling (κ = 0.524). Source: [arxiv.org](https://arxiv.org/abs/2611.00536)
-
-**Saidzoda-Tajik-E5-Large: Fine-Tuning a 560M Embedder for Tajik Retrieval — arXiv NLP**
-The 560M model, trained on 235k synthetic Tajik question-passage pairs plus English and Russian negatives, raises top-10 recall on unseen law text from 80.2% to 93.6% and on tax documents from 82.6% to 94.5%. It matches a 3B model on style-matched law and tax questions but trails on the human-written Belebele set. Source: [arxiv.org](https://arxiv.org/abs/2611.00592)
-
-**Constructing Budgeted KGW Evasion through Token-Event Evidence Replacement — arXiv NLP**
-The method uses LLM-proposed phrase rewrites and exact coverage search to remove watermark evidence under a 20% token-edit budget. 39 of 82 initially detected short passages yielded rewrites with terminal detector Z &lt; 4 at a mean 16.0% edit cost; mean suppression came mainly from removing watermark-enriched source events. Source: [arxiv.org](https://arxiv.org/abs/2611.00726)
----
-### Also Today
-**Sam Altman clarifies stance on memory production amid context mixup: Sam Altman (OpenAI)**
-Sam Altman stated he has long argued for ramping up memory production and that recent remarks were taken out of context. Source: [x.com](https://x.com/sama/status/2117846298472886419)
-
-**Sam Altman calls for building more RAM for users: Sam Altman (OpenAI)**
-Altman posted “i want you to have so much ram lets build more.” Source: [x.com](https://x.com/sama/status/2117795243068133756)
-
-**OpenAI position: People must control the future, not cede to superintelligence: Sam Altman (OpenAI)**
-Altman wrote that people should remain in control and that this requirement should constrain AI progress. Source: [x.com](https://x.com/sama/status/2117794005165748448)
-
-**Cross-Lingual Persona Effects in LLM Negotiation: arXiv NLP**
-Korean negotiations reached agreement 24.8 points more often than English ones under identical Gemini 3.6 Flash buyer-seller setups, with the gap emerging through larger seller concessions and more politeness mitigation. Source: [arxiv.org](https://arxiv.org/abs/2611.00300)
-
-**ShiftRAG: Bypassing the Textual Bottleneck via Decoupled Learning and Continuous Soft Tokens: arXiv NLP**
-ShiftRAG projects retrieval alignments into continuous soft tokens and adds a soft orthogonality objective to mitigate rank collapse, improving retrieval and QA over state-of-the-art baselines while preserving backbone capabilities. Source: [arxiv.org](https://arxiv.org/abs/2611.00871)
-
-**What Breaks and What Comes Back: Capability Damage and Recovery in Depth-Pruned Small Language Models: arXiv NLP**
-Function calling and math collapse first across four 1.2-1.7B instruction-tuned models after depth pruning; uniform healing with a fixed token budget matches or beats planned recovery variants on every family. Source: [arxiv.org](https://arxiv.org/abs/2611.00877)
-
-**Random Is Almost Enough? Stable and Low-Cost Benchmark Compression via BestRand: arXiv NLP**
-BestRand reduces high-error risk by 50.2% and estimation error by 16.4% versus competitive methods while using only 51.3% of the construction cost across 70+ benchmarks. Source: [arxiv.org](https://arxiv.org/abs/2611.00883)
-
-**S1CogBench: What System One Decision Models Can and Cannot Do on Cognitive Experiments: arXiv NLP**
-S1CogBench evaluates five open decision models and Jev on 24 cognitive tasks; decision reliability varies widely, acting well does not imply predicting humans, and aggregate scores hide condition-specific response patterns. Source: [arxiv.org](https://arxiv.org/abs/2611.00911)
-
-**Labadain-MedQA: A Tetun Medical QA Dataset for Fine-Tuning and Evaluating Large Language Models: arXiv NLP**
-39,077 Tetun-translated medical QA pairs were used to fine-tune Gemma and Llama variants; Gemma 4 12B with QLoRA + NF4 inference gained 10.79% relative accuracy on translated USMLE questions. Source: [arxiv.org](https://arxiv.org/abs/2611.00935)
-
-**Self-Refining Prompt Induction for Streaming Text-to-SQL: arXiv NLP**
-SRPI converts generation failures into reusable dialect instructions offline; the induced prompt improves mean judge scores across seven generators by 7.1-19.2 points on held-out Flink SQL domains. Source: [arxiv.org](https://arxiv.org/abs/2611.00960)
-
-**A Token Is Not a Unit of Difficulty: Segmentation Controls Where Adaptive Computation Goes Inside a Word: arXiv NLP**
-In Qwen3, confidence-based early exit gives continuation pieces of a word less computation than the first piece in English, German, and Turkish but more in Bangla; re-segmenting the same passages with BPE-dropout shifts the gap by up to eight exits. Source: [arxiv.org](https://arxiv.org/abs/2611.00983)
-
-**Multi-Estimate Elicitation Does Not Uniformly Debias Language Model Judgments: arXiv NLP**
-Across anchoring, hindsight, base-rate, conjunction, and status-quo tasks, multi-estimate elicitation produced no uniform debiasing; six of 23 preregistered tests rejected after correction but all fell below prespecified smallest effect sizes. Source: [arxiv.org](https://arxiv.org/abs/2611.00597)
-
-**Enhancing Language Model Reasoning with Structured Multi-Level Modeling: arXiv NLP**
-MLR adds a high-level planner that emits step descriptors and a low-level executor; iterative Step-DPO with Twisted SMC yields 4.9-point aggregate gains on AIME25/26 and HMMT26 under a 10% SFT + 5% preference budget. Source: [arxiv.org](https://arxiv.org/abs/2611.00616)
-
-**ElectroChemLLM: A Multimodal LLM Pipeline for High-Fidelity Electrochemical Informatics: arXiv NLP**
-ElectroChemLLM extracts structured electrolyte, electrode, and property records from PDFs at F-1 0.97 and has curated ElectroChemDB from 15,000 articles; ML models trained on the database support electrolyte property prediction. Source: [arxiv.org](https://arxiv.org/abs/2611.00638)
-
-**Audit at the Precision You Deploy: Quantization Reshapes a Subliminally Learned Preference: arXiv NLP**
-4-bit HQQ amplified a subliminally implanted “panda” preference while 4-bit NF4 suppressed it despite identical rounding-error magnitude; 16-bit audits therefore cannot bound real-world behavior after quantization. Source: [arxiv.org](https://arxiv.org/abs/2611.00665)
-
-**Precedent Labels and Facts Shift LLM Approval Decisions in Opposite Directions: arXiv NLP**
-Switching recorded decisions from DENY to APPROVE in near-copy precedents raises approval 30-55 points in three frontier models; showing the same precedents without decisions but with facts supporting approval lowers approval. Source: [arxiv.org](https://arxiv.org/abs/2611.00672)
-
-**DuSE-Bench: Benchmarking Joint Reasoning over Evolving Dialogue and Documents: arXiv NLP**
-Content accuracy on jointly grounded tasks reaches at most 56.7% across 11 baseline configurations; matched evidence substitutions show that replacing one source’s evidence depends on support from the other. Source: [arxiv.org](https://arxiv.org/abs/2611.00755)
-
-**Steer, Don't Tell: Breaking Reasoning Plateaus with Reachability-Aligned Self-Distillation: arXiv NLP**
-SSR projects privileged teacher trajectories onto actions reachable by the unguided student; on problems with pass@64 = 0 it recovers correct trajectories for 74.6% of cases and yields 4.9-point gains after fine-tuning plus resumed RL. Source: [arxiv.org](https://arxiv.org/abs/2611.00796)
-
-**Adaptive-Policy Distillation: Knowledge Injection under Information Asymmetry: arXiv NLP**
-APD’s per-token gate shifts rollouts toward the teacher and the objective toward forward KL only where needed; it improves over plain on-policy distillation by up to 54.6% on QASPER and BioASQ. Source: [arxiv.org](https://arxiv.org/abs/2611.00852)
-
-**Distinguishing among reasoning levels of GPT 5.5 Pro via a grammar lens benchmark: arXiv NLP**
-A formal grammar benchmark shows acceptance rates rising from 16% (GPT-5.5) to 52% (GPT-5.5-Pro-XHigh) with increasing test-time compute; responses diverge further from human answers as compute grows. Source: [arxiv.org](https://arxiv.org/abs/2611.00555)
-
-**From Apparent Search Gains to Selection Failures: Auditing Test-Time Inference in Structured Workflow Planning: arXiv NLP**
-Nominal tree search on DisasterBench reduces to non-adaptive sampling; structural validation never removes the last correct workflow, yet majority voting leaves 10-19% of discovered correct workflows unselected. Source: [arxiv.org](https://arxiv.org/abs/2611.00579)
-
-**Step-dLLM: Adaptive Step-aware Sparse Attention for Efficient Diffusion LLM Inference: arXiv NLP**
-Step-dLLM refreshes block-sparse masks at anchor steps and uses head-adaptive budgets; on LLaDA-1.5 at 8K context and 90% sparsity it delivers 2.78× end-to-end speedup over dense FlashAttention while improving the accuracy-latency trade-off. Source: [arxiv.org](https://arxiv.org/abs/2611.01320)
-
-**Sentiment sensing: comparative analysis of multilingual sentiment dynamics: arXiv NLP**
-Sentiment sensing combines compositional data analysis, functional data methods, and non-parametric inference to enable valid comparisons and detection of shifts across 27 EU countries on energy and AI news. Source: [arxiv.org](https://arxiv.org/abs/2611.01348)
-
-**New Anthropic research: FlashProve for provable LLM inference: [@AnthropicAI](https://x.com/AnthropicAI)**
-FlashProve lets developers verify that a response came from a given model using cryptographic techniques and is substantially more efficient than prior open-source methods; the code is open-sourced. Source: [t.co](https://t.co/OIZWPb6QZa)
-
-**StateBench: Testing how language models track state changes over long documents: Hugging Face Blog**
-StateBench evaluates how models track state changes across long documents. Source: [huggingface.co](https://huggingface.co/blog/allenai/statebench)
----
-### Under the Hood: Transformer Layer Stacking and Depth
-Transformer layers are sequential transformation blocks; each applies self-attention to mix information across the sequence followed by a feed-forward network that refines every token’s representation, with residuals and normalization around both. Stacking more layers lets the network build progressively higher-level features and longer-range dependencies because early layers capture local patterns while later layers integrate them into abstract reasoning. Depth therefore increases both expressive capacity and the amount of sequential computation performed on hidden states. The original “Attention Is All You Need” paper demonstrated that this architecture alone, without recurrence or convolutions, matched or exceeded recurrent models on translation while being far more parallelizable. Later work on scaling to 1,000 layers showed that a modified residual connection (DeepNorm) plus theoretically derived initialization keeps updates stable where plain Post-LN or Pre-LN variants diverge. In practice the quality gain from added depth diminishes once models exceed roughly 70B parameters unless training data and optimization are scaled accordingly; the counter-intuitive result is that a 200-layer 3.2B model can outperform a 48-layer 12B model on multilingual translation when the deeper model is properly stabilized. When choosing depth versus width, teams should first verify that their optimizer and normalization scheme remain stable at the target depth; otherwise width scaling or recurrent reuse of the same block is often cheaper to stabilize. Source: [arxiv.org](https://arxiv.org/abs/1706.03762)
----
-### Things to Try This Week
-- Try MEMENTO’s compaction-plus-RL recipe on your own long-document QA tasks if you need to stay under a 20K-token context budget while handling multi-million-token inputs.
-- Run CheXPoT’s predicate-grounding verification step on any VLM radiology reports you generate; the post-hoc rewrite costs little and lifts precision by 27+ points on the tested models.
-- Compare ResMem against a standard kNN datastore on your retrieval-augmented QA workload; the parametric-memory version cuts storage 94.7% while improving token F1 and breaking fewer correct base-model answers.
-- Test BestRand on any benchmark you currently evaluate at full size; it cuts construction cost in half while halving high-error risk versus prior compression methods.
-- Prototype a small physical-design workflow with the OpenAI CAD and simulation examples if your team builds hardware; the side-project device shows the current iteration speed even before production APIs arrive.
----
-### On the Horizon
-- OpenAI continues to solicit engineering partners for physical-world tooling; expect more CAD, PCB, and simulation primitives in the coming weeks.
-- Anthropic’s open-sourced FlashProve code will likely see community ports to additional model families and integration into safety-evaluation harnesses.
-- Several of the day’s arXiv papers release code and model weights; watch the GitHub links attached to ResMem, HALO, and Step-dLLM for early adoption.
-- More labs are expected to publish depth-pruning and quantization audits after today’s results showed that 16-bit safety numbers do not bound 4-bit behavior.
-</itunes:summary>
-      <itunes:episode>224</itunes:episode>
-      <itunes:title>Ep 224: OpenAI is now shipping prototype hardware and CAD tools built with GPT-6 Astra in under a…</itunes:title>
-      <itunes:episodeType>full</itunes:episodeType>
-    <podcast:transcript url="https://nerranetwork.com/digests/models_agents/Models_Agents_Ep224_20261104_transcript.json" type="application/json" /><podcast:chapters url="https://nerranetwork.com/digests/models_agents/chapters_ep224.json" type="application/json+chapters" /></item>
   <podcast:locked owner="patrick@planetterrian.com">yes</podcast:locked><itunes:keywords>ai, llm, machine learning, openai, anthropic, agents, claude, gpt, ai news</itunes:keywords></channel>
 </rss>
