@@ -2237,6 +2237,22 @@ def run(args: argparse.Namespace) -> None:
         except Exception as _pref_exc:  # noqa: BLE001 — never block a run
             logger.warning("preferred_domains marking failed (non-fatal): %s", _pref_exc)
 
+        # Dec 4 2026 (flagship review): the cap below was a recency sort —
+        # every feed article scores 0.0 — and on Dec 4 it cut every wire
+        # report of the day's biggest Tesla story. A story at least three
+        # outlets carry keeps its two best articles (engine/story_breadth.py).
+        if getattr(config, "story_breadth", True):
+            try:
+                from engine.story_breadth import boost_broad_stories, is_broad
+                _n_broad = boost_broad_stories(articles)
+                # Consumer: scripts/review_snapshot.py and the show review
+                # (broad stories in the fetch vs. stories the digest told).
+                metrics.record("story_breadth_boosted", _n_broad)
+                metrics.record("story_breadth_stories", len({
+                    a.get("story_breadth_lead") for a in articles if is_broad(a)}))
+            except Exception as _sb_exc:  # noqa: BLE001 — never block a run
+                logger.warning("Story breadth boost failed (non-fatal): %s", _sb_exc)
+
         articles.sort(
             key=lambda a: (a.get("relevance_score", 0.0), a.get("published_date", "")),
             reverse=True,
@@ -2517,6 +2533,12 @@ def run(args: argparse.Namespace) -> None:
         from engine.article_text import render_full_text_block
         from engine.article_text import speakable_source_name
 
+        if getattr(config, "story_breadth", True):
+            from engine.story_breadth import listing_tag as _breadth_tag
+        else:
+            def _breadth_tag(_art):
+                return ""
+
         news_lines = []
         for i, art in enumerate(articles, 1):
             title = art.get("title", "Untitled")
@@ -2529,6 +2551,7 @@ def run(args: argparse.Namespace) -> None:
             news_lines.append(
                 f"{i}. **{title}** — {source}"
                 + (" [preferred primary source]" if art.get("preferred_source") else "")
+                + _breadth_tag(art)
                 + (f" ({pub})" if pub else "")
                 + f"\n   {desc}\n   URL: {url}"
                 + (("\n" + full_text_block) if full_text_block else "")
@@ -7238,6 +7261,19 @@ def _fetch_with_expansion(
                     "Excluded %d article(s) matching exclude_title_patterns",
                     _n_excluded,
                 )
+
+        # Dec 4 2026 (flagship review): count how many outlets carry each
+        # story BEFORE the entity dedup hides it (engine/story_breadth.py).
+        # Writes two keys on the article; drops and reorders nothing.
+        if config is not None and getattr(config, "story_breadth", True):
+            try:
+                from engine.story_breadth import mark_story_breadth
+                mark_story_breadth(articles, window_headlines=[
+                    h for ep in (content_tracker.data.get("episodes", []) or [])[-45:]
+                    for h in (ep.get("headlines") or [])
+                ])
+            except Exception as _sb_exc:  # noqa: BLE001 — never block a run
+                logger.warning("Story breadth marking failed (non-fatal): %s", _sb_exc)
 
         articles = deduplicate_by_entity(
             articles, max_per_entity=2,

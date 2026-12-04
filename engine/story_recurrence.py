@@ -38,6 +38,7 @@ lever mechanically (``story_recurrence_in_digest``).
 from __future__ import annotations
 
 import logging
+import math
 import re
 from typing import Dict, List, Optional, Tuple
 
@@ -73,6 +74,32 @@ HOOK_MIN_FRACTION_OVERLAP = 3
 # (or covers this fraction of the smaller token set) => same story.
 _MIN_OVERLAP = 3
 _MIN_FRACTION = 0.6
+
+# Dec 4 2026 (flagship review): three shared words are not a story. With
+# only "tesla" over the 30% common bar, 48 of 86 Dec 4 Tesla titles matched
+# the window, on {elon, musk, owners}, {make, way, cybercab}, {2027, more,
+# than}; SpaceX carried notes on 29 of 41 prompt articles and wrote three
+# items. Each shared token now weighs log(n/df)/log(n) — near 1 for a word
+# the window has seen once, ~0.4 for the show's everyday names — and the
+# shared set must weigh at least _MIN_WEIGHT. Replay on that pool
+# (tests/fixtures/tesla_pool_2026_12_04.json): 48 notes -> 13, the AI4.5
+# cancellation, the $29,990 Cybercab, Crystal Sun and the Megapack project
+# kept. A missed note costs one re-told story (measured at 2.5% or less of
+# items on Dec 1); a false one tells the model a fresh story is old. Windows
+# under _MIN_WEIGHT_WINDOW headlines keep the count-only rule (a young
+# show's df says nothing).
+_MIN_WEIGHT = 2.0
+_MIN_WEIGHT_WINDOW = 30
+# Function words and headline verbs that say nothing about WHICH story.
+# Ignored by ``match`` only; the cluster matcher's tokens are unchanged.
+MATCH_GENERIC = frozenset("""
+more than just got make makes way could next coming first best most still
+also about now back out get gets take takes may can not all one two three
+""".split())
+
+# An article this many outlets carry today (``story_outlets``, written by
+# engine.story_breadth) gets the running-story note, never update-or-skip.
+LIVE_MIN_OUTLETS = 3
 
 # Tokens present in at least this share of window headlines are "common"
 # for the show and never count toward an overlap.
@@ -145,6 +172,16 @@ class RecurrenceIndex:
         self.common: frozenset = frozenset(
             t for t, c in df.items() if n >= 5 and c / n >= _COMMON_DF
         )
+        self._df = df
+
+    def weight(self, tokens) -> float:
+        """How much a shared token set says about WHICH story (see
+        ``_MIN_WEIGHT``). A token the window never held weighs 1."""
+        n = len(self._entries)
+        if n < 2:
+            return float(len(tokens))
+        log_n = math.log(n)
+        return sum(math.log(n / max(self._df.get(t, 1), 1)) / log_n for t in tokens)
 
     def __len__(self) -> int:
         return len(self._entries)
@@ -162,7 +199,7 @@ class RecurrenceIndex:
         """
         m = self.match(hook, min_overlap=HOOK_MIN_OVERLAP,
                        min_fraction_overlap=HOOK_MIN_FRACTION_OVERLAP,
-                       ignore=HOOK_GENERIC)
+                       ignore=HOOK_GENERIC, min_weight=0.0)
         if not m:
             return None
         outcome = _outcome_words(hook)
@@ -180,7 +217,8 @@ class RecurrenceIndex:
 
     def match(self, title: str, *, min_overlap: int = _MIN_OVERLAP,
               min_fraction_overlap: int = 2,
-              ignore: frozenset = frozenset()) -> Optional[dict]:
+              ignore: frozenset = frozenset(),
+              min_weight: Optional[float] = None) -> Optional[dict]:
         """Best window match for *title*, or None.
 
         Returns ``{"date", "headline", "times"}`` — ``times`` is how many
@@ -188,6 +226,13 @@ class RecurrenceIndex:
         4 days reads differently than one that ran once; counting raw
         headline matches would inflate multi-section coverage).
         """
+        if min_weight is None:
+            # The article-note path. The hook gate passes 0.0: it has its
+            # own stricter overlap and outcome rules, calibrated separately.
+            min_weight = (_MIN_WEIGHT
+                          if len(self._entries) >= _MIN_WEIGHT_WINDOW else 0.0)
+        if min_weight:
+            ignore = ignore | MATCH_GENERIC
         probe = headline_tokens(title) - self.common - ignore
         if len(probe) < 2:
             return None
@@ -196,12 +241,15 @@ class RecurrenceIndex:
             cand = toks - self.common - ignore
             if not cand:
                 continue
-            overlap = len(probe & cand)
+            shared = probe & cand
+            overlap = len(shared)
             smaller = min(len(probe), len(cand))
             if overlap >= min_overlap or (
                 smaller >= 2 and overlap / smaller >= _MIN_FRACTION
                 and overlap >= min_fraction_overlap
             ):
+                if min_weight and self.weight(shared) < min_weight:
+                    continue
                 matches.append((date, headline, overlap))
         if not matches:
             return None
@@ -405,6 +453,26 @@ _TOLD_TIME_WORD_RE = re.compile(
     re.I)
 
 
+def live_annotation_for(match: dict, outlets: int, told: str = "") -> str:
+    """The note under an article several outlets carry TODAY (Dec 4 2026).
+
+    A story three outlets report this morning is a development, whatever
+    the window holds: on Dec 4 the Tesla chair's "no agreement yet" carried
+    the update-or-skip note because the show had covered the merger talks
+    on Nov 30, and the day's biggest story was not told. Shape only.
+    """
+    when = speakable_date(match.get("best_date") or match["date"])
+    said = f"; what the show said then: “{told}”" if told else ""
+    return (
+        f"   [RUNNING-STORY NOTE — instruction, not content: {outlets} outlets "
+        f"report this today, so it is a new development in a story the show "
+        f"last covered on {when} (“{(match.get('best_headline') or match['headline'])[:90]}”)"
+        f"{said}. Tell today's development as a full item, and it may be the "
+        f"lead. The earlier coverage is one clause of context at most, never "
+        f"re-told.]"
+    )
+
+
 def annotation_for(match: dict, told: str = "", latest: str = "") -> str:
     """The inline note rendered under a matched article in news_section.
 
@@ -474,6 +542,10 @@ def annotate_articles(articles: List[dict],
             said = (told.get(m.get("best_date") or m["date"],
                              m.get("best_headline") or m["headline"])
                     if told is not None else "")
+            _outlets = int(art.get("story_outlets") or 0)
+            if _outlets >= LIVE_MIN_OUTLETS:
+                notes[i] = live_annotation_for(m, _outlets, said)
+                continue
             latest = ""
             if said and told is not None and m.get("best_date") \
                     and m["date"] > m["best_date"]:

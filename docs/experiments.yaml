@@ -9929,3 +9929,49 @@ experiments:
       read". The text model stands in for Grok Voice, so its one-liner and
       echo rates move with the brief but are not her live numbers. Guards
       tests/test_table_read_2026_12_02.py.
+
+  - id: flagship-story-selection-2026-12-04
+    title: "The story many outlets carry is told: breadth-ranked prompt cap, precise running-story notes, SpaceX selection lints"
+    area: quality
+    shipped: 2026-12-04
+    readout: 2026-12-18
+    status: reading
+    baseline: >
+      Dec 4 2026: SpaceX Ep182 and Tesla Ep685 both missed the Tesla-SpaceX
+      merger reports that CNBC, Reuters, Bloomberg and UPI carried. Tesla's
+      60-article prompt cap was a recency sort (every feed article scores
+      0.0) and cut 55 of 65 Dec 3 articles; 48 of 86 Tesla prompt titles and
+      29 of 41 SpaceX ones carried an already-covered note, most on names
+      every headline shares; SpaceX told 3 stories from 41 articles and
+      reached length by padding (digest 506 to 876 words, script 685 to
+      1,335 through the publication-floor re-roll).
+    target: >
+      Over the 14 episodes from Dec 5 on each flagship: broad_stories_untold
+      is 0 on at least 12 of the episodes that had a broad story in the
+      prompt; SpaceX ships at least 5 story items on at least 12 of 14; and
+      the SpaceX publication-floor re-roll fires on at most 2 of 14.
+    criteria: >
+      HIT when all three hold on both flagships. MISS when a story three or
+      more outlets carried is untold on 3 or more episodes of either show
+      after the one regeneration, or SpaceX ships under 5 items on 4 or
+      more. Else INCONCLUSIVE. A false broad story (two stories joined) on
+      the read = raise engine.story_breadth.MIN_SHARED before anything else.
+    readout_plan: >
+      Read broad_stories_in_prompt, broad_stories_untold, story_breadth_boosted,
+      thin_selection_items and digest_lints_fired from each episode's
+      metrics file for spacex and tesla (Dec 5 to Dec 18), and
+      broad_stories_untold on the eight shows that carry the measure form
+      to decide whether they take the firing form. Count recurrence notes
+      per prompt in the run logs against the Dec 4 counts (48 and 29).
+    notes: >
+      engine/story_breadth.py (title clustering at 3 shared tokens and half
+      the smaller title; bonus to two members of each story three outlets
+      carry; listing tag), engine/story_recurrence.py (a match needs 2.0 of
+      inverse-frequency weight on windows of 30 or more headlines; an
+      article three outlets carry today gets the RUNNING-STORY note instead
+      of the already-covered one), engine/digest_lint.py broad_story_told,
+      broad_story_told_measure, thin_selection; SpaceX takes the firing
+      deep_dive_distinct; the SpaceX brief sends ownership and deal news to
+      Top News; Tesla's price line says flat for a move that rounds to 0.0%.
+      Review docs/reviews/flagship_news_review_2026_12_04.md. Guards
+      tests/test_story_breadth_2026_12_04.py, tests/test_flagship_wires_2026_12_04.py.

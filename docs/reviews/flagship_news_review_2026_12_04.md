@@ -118,6 +118,33 @@ SpaceX.
 6. **Small:** the price line says "flat" under 0.05%; SpaceX's "Idiot Index"
    becomes "First Principles Ratio" if Patrick wants the FPD rename everywhere.
 
+## Built the same day (round two)
+
+Patrick asked for the fixes. Recommendations 2 to 6 are in the same PR:
+
+- **The cap ranks by breadth** (`engine/story_breadth.py`, on by default for
+  every show; `story_breadth: false` is a no-op). The fetched pool is
+  clustered on titles before the entity dedup; the two best members of any
+  story three outlets carry get a bonus and a listing tag. On the Dec 4 Tesla
+  pool the broad stories are the shareholder meeting and the "no merger deal
+  yet" reports (UPI, Reuters, CNBC), with no false join.
+- **Recurrence notes need a rare shared subject** (`engine/story_recurrence.py`):
+  on a window of 30 or more headlines a match needs 2.0 of inverse-frequency
+  weight. Replay on the Dec 4 Tesla prompt: 48 notes become 13. An article
+  three outlets carry today gets a RUNNING-STORY note that says tell today's
+  development as a full item.
+- **Lints** (`engine/digest_lint.py`): `broad_story_told` fires on both
+  flagships and names the untold headline; eight other news shows carry the
+  measure form for a week of readings. SpaceX also takes `thin_selection`
+  (under five items from 30 or more articles; 1 of the last 14 digests) and
+  the firing `deep_dive_distinct` (6 of the last 21).
+- **SpaceX brief**: ownership and deal news is its own Top News item; only
+  investor minutiae go to Market Watch; a different story beats a longer one.
+- **Tesla price line**: a move that rounds to 0.0% is "essentially flat".
+
+Not done: the "Idiot Index" rename on SpaceX (Patrick's call). Register
+`flagship-story-selection-2026-12-04`, readout Dec 18.
+
 ## What this does not claim
 
 The CHORUS launch happened ~55 minutes after the 12:00 UTC release, so the
