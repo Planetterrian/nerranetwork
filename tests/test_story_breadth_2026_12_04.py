@@ -230,3 +230,12 @@ class TestFlatPrice:
         assert f("▲ $0.17 (0.0%)") == "up seventeen cents, essentially flat"
         assert "zero" not in f("▼ $0.03 (0.0%)")
         assert f("▲ $0.57 (0.1%)").endswith("zero point one percent")
+
+
+class TestSpaceXNamesTheRatio:
+    def test_the_spacex_briefs_say_first_principles_ratio(self):
+        # Dec 4 2026 (operator): the same name First Principles Daily uses.
+        for name in ("spacex_digest.txt", "spacex_podcast.txt"):
+            text = (ROOT / "shows" / "prompts" / name).read_text()
+            assert "Idiot Index" not in text, name
+            assert "First Principles Ratio" in text, name
