@@ -4,7 +4,7 @@
   "episode_number": 256,
   "services": {
     "grok_api": {
-      "model": "grok-4.7",
+      "model": "grok-4.3",
       "x_thread_generation": {
         "prompt_tokens": 30645,
         "completion_tokens": 10609,
@@ -19,12 +19,38 @@
         "total_tokens": 0,
         "estimated_cost_usd": 0.0
       },
-      "total_tokens": 41254,
-      "total_cost_usd": 0.1229856,
+      "total_tokens": 46202,
+      "total_cost_usd": 0.1303369,
       "models": [
-        "grok-4.7"
+        "grok-4.7",
+        "grok-4.6",
+        "grok-4.3"
       ],
-      "cached_tokens": 1152
+      "cached_tokens": 2560,
+      "youtube_titles": {
+        "prompt_tokens": 3077,
+        "completion_tokens": 77,
+        "total_tokens": 3154,
+        "cached_tokens": 1152,
+        "estimated_cost_usd": 0.0046576,
+        "model": "grok-4.6"
+      },
+      "scene_briefs": {
+        "prompt_tokens": 437,
+        "completion_tokens": 69,
+        "total_tokens": 506,
+        "cached_tokens": 128,
+        "estimated_cost_usd": 0.00058435,
+        "model": "grok-4.3"
+      },
+      "story_shot_briefs": {
+        "prompt_tokens": 781,
+        "completion_tokens": 507,
+        "total_tokens": 1288,
+        "cached_tokens": 128,
+        "estimated_cost_usd": 0.00210935,
+        "model": "grok-4.3"
+      }
     },
     "tts_api": {
       "provider": "grok",
@@ -33,14 +59,14 @@
     },
     "x_api": {
       "search_calls": 14,
-      "post_calls": 0,
-      "total_calls": 14
+      "post_calls": 1,
+      "total_calls": 15
     },
     "image_api": {
       "provider": "grok-imagine",
-      "model": "",
-      "images_generated": 0,
-      "estimated_cost_usd": 0.0
+      "model": "grok-imagine-image",
+      "images_generated": 23,
+      "estimated_cost_usd": 0.48
     },
     "search_api": {
       "provider": "xai",
@@ -57,11 +83,11 @@
     }
   },
   "render": {
-    "video_seconds": 0.0
+    "video_seconds": 1629.3
   },
   "refusal_fallbacks": {
     "count": 0,
     "events": []
   },
-  "total_estimated_cost_usd": 0.48324659999999997
+  "total_estimated_cost_usd": 0.9705979
 }
