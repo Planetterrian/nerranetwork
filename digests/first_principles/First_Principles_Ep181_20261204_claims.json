@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 3,
+    "claims_anchored": 3,
+    "claims_verified": 1,
+    "shape_errors": [],
+    "dropped_claims": [],
+    "failed_verifications": [
+      {
+        "id": "2",
+        "url": "http://news.sciencemag.org/technology/2015/04/thinking-inside-box",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": true,
+        "reason": "HTTP 403",
+        "via": "http"
+      },
+      {
+        "id": "3",
+        "url": "http://news.sciencemag.org/technology/2015/04/thinking-inside-box",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": true,
+        "reason": "HTTP 403",
+        "via": "http"
+      }
+    ],
+    "uncovered_shapes": [],
+    "reviewer_notes": [],
+    "verified_from_fetched": 1,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 0,
+    "repair_recovered": 0,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "The first six units flew in 2003 on a Russian Eurockot; the ride itself accounted for most of the thirty-thousand-dollar figure reported at the time.",
+      "Subsequent missions saw launch prices settle near one hundred thousand dollars for a one-unit CubeSat"
+    ],
+    "flagged_count": 2,
+    "verified_count": 1
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "Bob Twiggs at Stanford and Jordi Puig-Suari at Cal Poly defined the 10 cm cube CubeSat standard in 1999.",
+      "episode_span": "Bob Twiggs at Stanford and Jordi Puig-Suari at Cal Poly started from the opposite premise",
+      "source_url": "https://aviationweek.com/space/commercial-space/cubesats-how-accidental-standard-launched-new-space-age",
+      "source_title": "Cubesats: How An Accidental Standard Launched A New Space Age — Aviation Week (2023-11-08)",
+      "supporting_quote": "Twiggs sent the 10 X 10 X 10-cm box idea to co-inventor Jordi Puig-Suari, an aerospace engineering professor at California Polytechnic State University, who thought he was onto something.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "2",
+      "claim": "The first six CubeSats launched in 2003 on a Russian Eurockot for about $30,000 each.",
+      "episode_span": "The first six units flew in 2003 on a Russian Eurockot; the ride itself accounted for most of the thirty-thousand-dollar figure reported at the time.",
+      "source_url": "https://web.archive.org/web/20150411034849/http://news.sciencemag.org/technology/2015/04/thinking-inside-box",
+      "supporting_quote": "The first six flew in June 2003 on a Russian Eurockot for about $30,000 apiece.",
+      "status": "unverified_unreachable",
+      "status_reason": "HTTP 403"
+    },
+    {
+      "id": "3",
+      "claim": "Launch prices later settled around $100,000 for a 1U CubeSat.",
+      "episode_span": "Subsequent missions saw launch prices settle near one hundred thousand dollars for a one-unit CubeSat",
+      "source_url": "https://web.archive.org/web/20150411034849/http://news.sciencemag.org/technology/2015/04/thinking-inside-box",
+      "supporting_quote": "Launch prices have since settled near $100,000 for a 1U CubeSat.",
+      "status": "unverified_unreachable",
+      "status_reason": "HTTP 403"
+    }
+  ]
+}
