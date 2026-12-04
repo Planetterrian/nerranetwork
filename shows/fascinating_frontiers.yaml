@@ -246,6 +246,11 @@ exclude_title_patterns:
 - \bAPOD\b
 - \b(picture|photo|image) of the day\b
 - \bnight sky highlights\b
+- \b(lego|LEGO)\b
+- \blimited-edition\b.{0,40}\b(set|rocket|model)\b
+- \b(winter|summer) solstice\b
+- \bsupermoon\b
+- \b(geminids?|perseids?|leonids?|quadrantids?)\b.{0,40}\b(peak|maximum|how to watch)\b
 keywords:
 - space
 - astronomy
@@ -488,7 +493,7 @@ chapters:
   # for…", "Watch for the next Ariane 6 mission" in the news body) can't
   # claim the title; the `where: end` window already restricts to the sign-off
   # region.
-  - pattern: Before we go|Next time|^Keep an eye on|^Watch for
+  - pattern: Before we go|Next time|^Keep an eye on|^Watch for|^Tomorrow'?s? |The next (hard )?date|next episode will|liftoff will show|will show whether|Cape Canaveral liftoff
     title: Tomorrow Teaser
     where: end
 newsletter:

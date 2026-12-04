@@ -1155,6 +1155,126 @@ reviews:
     kind: prompt
     ab_listen_required: true
     rationale: no word target; accuracy on air; the quotable example story removed.
+- date: '2026-12-04'
+  pr: null
+  doc: docs/reviews/fascinating_frontiers_review_2026_12_04.md
+  generated_by: grok-4.5
+  summary: Post–Nov-13 episodes still ship REPETITIVE audio (Ep270 fact-loops; Ep272–273 deep dives retelling body stories), 10/10 missing Tomorrow Teaser chapters, spoken section labels in rundowns, and calendar/merch filler—while every script stays under the digest ceiling.
+  scored_prior_predictions:
+  - metric: REPETITIVE flags over the first 14 audited episodes after Nov-13 merge
+    verdict: miss
+    evidence: Ep270, Ep271, Ep272 all flagged AI review Repetitive; Ep270 EN is multi-loop restatement of Shenzhou/McDowell/JSR blocks
+  - metric: deep_dive_contains_body_item median over first 14 after Nov-13
+    verdict: miss
+    evidence: Ep272 Bennu phosphoesters in body then deep dive; Ep273 Winchcombe sulfonates in body then deep dive
+  - metric: reddit.com Source lines in first 14 digests after Nov-13
+    verdict: hit
+    evidence: exclude_sources lists reddit.com; Ep270–273 EN audio has no Reddit attribution
+  - metric: FACTUAL_ERRORS flags over first 14 audited episodes after Nov-13
+    verdict: partial
+    evidence: Bundle only reports Repetitive for Ep270–272 — FACTUAL_ERRORS rate not fully scored
+  - metric: digest_expansion_fired over first 14 after Nov-13
+    verdict: miss
+    evidence: 'n/a-lever-not-scored: fire counts absent from snapshot bundle'
+  - metric: Episodes with Tomorrow Teaser immediately before Closing
+    verdict: miss
+    evidence: 0/10 chapters_ep264–273.json include Tomorrow Teaser; all end body/Also Today/Deep Dive → Closing
+  - metric: spoken digest section labels in next 10 _tts.txt
+    verdict: miss
+    evidence: Ep272 speaks 'then cosmic spotlight'; Ep273 'then the cosmic deep dive'; ep269 density label row
+  - metric: title-pattern / almanac residual (night-sky, shower peak, solstice, supermoon)
+    verdict: miss
+    evidence: Ep271 EN speaks Geminids peak, winter solstice, supermoon package
+  - metric: successor teaser-tic single-shape rate ≥6/10
+    verdict: hit
+    evidence: No single teaser opener ≥6/10; several episodes omit teaser line entirely
+  - metric: episodes below length floor (digest-ceiling trajectory; no podcast-side lever)
+    verdict: hit
+    evidence: 10/10 ep264–273 under 1400w (991–1366); ceiling still digest-side
+  - metric: 0 market-action items / 0 launch false-drops (June-16 lineage)
+    verdict: hit
+    evidence: No SPCX/IPO/funding ticker in Ep270–273 EN; Falcon/mission coverage retained
+  shipped: []
+  deferred:
+  - 'OPERATOR DECISION (since 2026-06-12): Cosmic Deep Dive thin-day fetched-depth enforcement vs accept ~900–1400w podcasts — only sanctioned length path; no podcast-side word pressure (do_not_retry)'
+  - 'OPERATOR DECISION (Aug-9→Nov multi-pass non-merge): full NO SKY-ALMANAC / NO THIS-DAY-IN-HISTORY digest backstop beside NO STOCK for viewing calendars, shower-peak guides, pure anniversaries, monthly night-sky packages'
+  - 'OPERATOR DECISION: promote deep_dive_distinct measure→fire when digest_structural_regen_share_7d allows; rescore deep_dive_contains_body_item with sidecars'
+  - Align min_podcast_words cosmetically if ops want fewer below-target flags — does not add facts
+  - Mid-section digest-driven chapter titles (network lever; Spotlight/Deep Dive markers rarely fire because prompt forbids announcing them)
+  - Theme residual science nasa (low-harm adjacency)
+  - 'Curated narrative-tracker status pass (operator: scripts/update_tesla_narrative.py --slug fascinating_frontiers)'
+  - review_snapshot.py missing-Teaser-before-Closing detector (Ep209/219/264–273 false clean) — network tooling
+  - Data-side teaser-frame memory extension if a successor opener later hits ≥6/10
+  - Routine comsat/Falcon cadence de-prioritization vs SpaceX Daily (editorial monitor)
+  - Score digest_expansion_fired and source_integrity_claims with sidecars next pass
+  predictions:
+  - metric: Episodes with Tomorrow Teaser immediately before Closing in chapters_ep*.json
+    baseline: 0/10 (ep264–273)
+    expected: ≥8/10 Teaser→Closing after chapter-pattern broaden merges; Closing remains last
+    verdict: pending
+    evidence: null
+  - metric: intra-episode repeated fact blocks (same name+date+finding spoken ≥3 times) in next 10 EN _tts.txt
+    baseline: Ep270 Shenzhou/McDowell/JSR multi-loops; facts×2 ep269=6 ep270=7
+    expected: 0 episodes with any single fact cluster restated ≥3 times after one-telling harden
+    verdict: pending
+    evidence: null
+  - metric: deep dive restating a body-covered named sample/mission/paper (manual, next 10)
+    baseline: 2/3 sampled (Ep272 Bennu; Ep273 Winchcombe)
+    expected: 0/10 after digest entity lock + podcast reprise ban
+    verdict: pending
+    evidence: null
+  - metric: spoken section titles (Cosmic Spotlight, Cosmic Deep Dive, Top 12/15, Also Today as labels) in next 10 _tts.txt
+    baseline: Ep272+Ep273 rundown labels; ep269 density row
+    expected: 0/10 after rundown ban merges
+    verdict: pending
+    evidence: null
+  - metric: pure retail-merch / LEGO / calendar-only (solstice, supermoon-as-event, named-shower peak guide) items in Top list or body audio
+    baseline: Ep265 LEGO chapter; Ep271 Geminids/solstice/supermoon package
+    expected: 0 such items after digest scope + narrow YAML patterns; real mission science retained
+    verdict: pending
+    evidence: null
+  - metric: REPETITIVE AI-audit flags in next 10 audited episodes
+    baseline: 3/3 Ep270–272
+    expected: ≤3/10 after one-telling + deep-dive entity fixes
+    verdict: pending
+    evidence: null
+  - metric: episodes below 1400-word floor (digest ceiling; no podcast lever)
+    baseline: 10/10 (ep264–273)
+    expected: still ≥7/10 below floor unless operator ships deep-dive depth decision or richer full-text substrate
+    verdict: pending
+    evidence: null
+  proposed_changes_in_pr:
+  - file: shows/fascinating_frontiers.yaml
+    kind: config
+    ab_listen_required: false
+    rationale: 0/10 ep264–273 chapters lack Tomorrow Teaser; Ep273 spoken teaser 'Tomorrow's Cape Canaveral liftoff will show…' matches none of the June-24 anchors. Metadata-only; Closing stays listed before Teaser with where:end.
+    status: applied
+  - file: shows/fascinating_frontiers.yaml
+    kind: config
+    ab_listen_required: false
+    rationale: Ep265 shipped Blue Origin New Glenn LEGO merch; Ep271 aired Geminids/solstice/supermoon calendar package. Narrow title excludes without bare planet names or bare 'passes near' (June-16 Falcon-9 lesson). Full almanac digest backstop remains operator-escalated.
+    status: applied
+  - file: shows/prompts/fascinating_frontiers_podcast.txt
+    kind: prompt
+    ab_listen_required: true
+    rationale: Ep270 EN repeatedly speaks x.com, english.news.cn, Planet4589.org and re-loops the same Shenzhou and McDowell facts; audit Repetitive. Hardens existing ban with shape + one-telling without length pressure.
+    status: applied
+  - file: shows/prompts/fascinating_frontiers_podcast.txt
+    kind: prompt
+    ab_listen_required: true
+    rationale: 'Ep272 rundown ends ''then cosmic spotlight''; Ep273 ''then the cosmic deep dive''. Different angle from escalated identical WHAT-TO-SKIP lists: ban section-titled contents previews only.'
+    status: applied
+  - file: shows/prompts/fascinating_frontiers_podcast.txt
+    kind: prompt
+    ab_listen_required: true
+    rationale: Ep272/273 deep dives re-expanded Bennu phosphoesters and Winchcombe sulfonates after the body already told them (Nov-13 deep_dive_contains_body_item miss). Entity lock without podcast word floors.
+    status: applied
+  - file: shows/prompts/fascinating_frontiers_digest.txt
+    kind: prompt
+    ab_listen_required: true
+    rationale: 'Digest-side dual fix: Ep265 LEGO merch + Ep271 calendar package substrate; Ep272/273 body+deep-dive same-entity collisions that claiming-sections alone did not stop on air. Same dual-layer pattern as June-16 stock fix for calendar/merch; entity lock backs Nov-13 one-telling.'
+    status: applied
+  agent_cost_usd: 0.1866
 do_not_retry:
 - idea: Phonetic respellings or programmatic speech-tag injection.
   evidence: 'Landmine #17 — 100% regression rate on the custom voice kdif6sqjcyiq. NOTE: this pass''s garble repair is the OPPOSITE (it removes a phonetic respelling the model emitted, restoring the standard spelling TTS handles) and is allowed.'
