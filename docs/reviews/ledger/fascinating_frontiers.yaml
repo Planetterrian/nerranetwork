@@ -1275,6 +1275,106 @@ reviews:
     rationale: 'Digest-side dual fix: Ep265 LEGO merch + Ep271 calendar package substrate; Ep272/273 body+deep-dive same-entity collisions that claiming-sections alone did not stop on air. Same dual-layer pattern as June-16 stock fix for calendar/merch; entity lock backs Nov-13 one-telling.'
     status: applied
   agent_cost_usd: 0.1866
+- date: '2026-12-05'
+  pr: null
+  doc: docs/reviews/fascinating_frontiers_review_2026_12_05.md
+  generated_by: grok-4.5
+  summary: Post–Dec-4 window still ships REPETITIVE audio from deep-dive body retells and a digest 450–550w deep-dive quota that fights fact-only growth, 0/10 Tomorrow Teaser chapters (scripts often omit the beat), and 10/10 under-floor length—remove the deep-dive word quota, require a real teaser line, and broaden chapter metadata without re-filing already-applied Dec-4 bans/filters.
+  scored_prior_predictions:
+  - metric: Episodes with Tomorrow Teaser immediately before Closing in chapters_ep*.json
+    verdict: miss
+    evidence: 0/10 chapters_ep265–274.json include Tomorrow Teaser; body/Also Today/Dive → Closing
+  - metric: intra-episode repeated fact blocks (same name+date+finding spoken ≥3 times) in EN _tts.txt
+    verdict: partial
+    evidence: ep269/270 facts×2=6/7; ep271–274 facts×2=1 — loops cooled mid-window, not absent
+  - metric: deep dive restating a body-covered named sample/mission/paper (manual)
+    verdict: miss
+    evidence: Ep272 Bennu phosphoesters body+dive; Ep273 Winchcombe sulfonates body+dive
+  - metric: spoken section titles (Cosmic Spotlight, Cosmic Deep Dive, Top 12/15, Also Today as labels)
+    verdict: miss
+    evidence: Ep272 EN ‘then cosmic spotlight’; Ep273 EN ‘then the cosmic deep dive’
+  - metric: pure retail-merch / LEGO / calendar-only (solstice, supermoon-as-event, named-shower peak) items
+    verdict: partial
+    evidence: ep265 LEGO chapter + ep271 Geminids/solstice/supermoon still in window; live YAML has excludes; ep274 clean
+  - metric: REPETITIVE AI-audit flags in next 10 audited episodes
+    verdict: miss
+    evidence: Ep271, Ep272, Ep273 all flagged Repetitive (Ep273 also Incoherent)
+  - metric: episodes below 1400-word floor (digest ceiling; no podcast lever)
+    verdict: hit
+    evidence: 10/10 ep265–274 under 1400w (957–1366)
+  - metric: successor teaser-tic single-shape rate ≥6/10
+    verdict: hit
+    evidence: No single teaser opener ≥6/10; several episodes omit teaser line entirely
+  - metric: 0 market-action items / 0 launch false-drops (June-16 lineage)
+    verdict: hit
+    evidence: No SPCX/IPO/funding ticker in EN window; Falcon/mission coverage retained
+  shipped: []
+  deferred:
+  - 'OPERATOR DECISION (since 2026-06-12): Cosmic Deep Dive thin-day fetched-depth enforcement vs accept ~900–1400w podcasts — only sanctioned length path; no podcast-side word pressure (do_not_retry)'
+  - 'OPERATOR DECISION (Aug-9→Dec multi-pass): full NO SKY-ALMANAC / NO THIS-DAY-IN-HISTORY digest backstop beside NO STOCK (narrow title excludes already live)'
+  - 'OPERATOR DECISION: promote deep_dive_distinct measure→fire when digest_structural_regen_share_7d allows; rescore deep_dive_contains_body_item with sidecars (prompt entity lock missed on-air again Ep272/273)'
+  - 'OPERATOR DECISION: if spoken section-label rundowns remain ≥3/10 after Dec-4 ban, data-side scrub/lint — do not re-file identical prompt ban'
+  - Align min_podcast_words cosmetically if ops want fewer below-target flags — does not add facts
+  - Mid-section digest-driven chapter titles (network lever)
+  - Theme residual science nasa (low-harm adjacency)
+  - 'Curated narrative-tracker status pass (operator: scripts/update_tesla_narrative.py --slug fascinating_frontiers)'
+  - review_snapshot missing-Teaser-before-Closing detector (Ep265–274 false clean) — network tooling
+  - Data-side teaser-frame memory if a successor opener later hits ≥6/10
+  - Routine comsat/Falcon cadence de-prioritization vs SpaceX Daily (editorial monitor)
+  - Score digest_expansion_fired and source_integrity_claims with sidecars next pass
+  predictions:
+  - metric: Cosmic Deep Dive sections whose word count is driven by a numeric 450–550 target (prompt compliance) / deep dive restating body-covered named sample in next 10
+    baseline: digest prompt still states 450-550 words; 2/3 sampled (Ep272/273) body+dive retells
+    expected: 0 numeric 450–550 deep-dive demand in prompt; ≤1/10 body-entity deep-dive retells after fact-driven dive length merges
+    verdict: pending
+    evidence: null
+  - metric: Episodes with Tomorrow Teaser immediately before Closing in chapters_ep*.json
+    baseline: 0/10 (ep265–274)
+    expected: ≥7/10 Teaser→Closing after mandatory teaser + pattern broaden; Closing remains last
+    verdict: pending
+    evidence: null
+  - metric: pure university-center-opening / student outreach call-in / embassy Space Day briefing-logistics items as full Top-list or dive substrate
+    baseline: Ep272 CTV student ISS call + Ep274 Rice center / Italian Space Day logistics in EN audio
+    expected: 0 such items as full list/dive substrate after curation bullet (Also Today at most)
+    verdict: pending
+    evidence: null
+  - metric: REPETITIVE AI-audit flags in next 10 audited episodes
+    baseline: 3/3 Ep271–273
+    expected: ≤4/10 after deep-dive word-quota removal + entity lock retained
+    verdict: pending
+    evidence: null
+  - metric: episodes below 1400-word floor (digest ceiling; no podcast lever)
+    baseline: 10/10 (ep265–274)
+    expected: still ≥7/10 below floor unless operator ships deep-dive depth decision or richer full-text substrate
+    verdict: pending
+    evidence: null
+  - metric: spoken section-label rundowns in next 10 _tts.txt (monitor; no new identical ban filed)
+    baseline: Ep272+Ep273
+    expected: flag for operator data-side decision if still ≥3/10 — Dec-4 ban already live
+    verdict: pending
+    evidence: null
+  proposed_changes_in_pr:
+  - file: shows/prompts/fascinating_frontiers_digest.txt
+    kind: prompt
+    ab_listen_required: true
+    rationale: Ep272/273 still retell Bennu/Winchcombe in the dive after Dec-4 entity lock; the remaining 450–550w quota fights fact-only growth and is the digest-side pressure left after Nov-13 removed scale-seed padding. Fact-driven length only.
+    status: applied
+  - file: shows/prompts/fascinating_frontiers_digest.txt
+    kind: prompt
+    ab_listen_required: true
+    rationale: Ep272 EN aired CTV/Let’s Talk Science student ISS call and Expedition milestone nostalgia; Ep274 EN aired Rice center opening and Italian Space Day briefing logistics — weak science-briefing substrate (same family as prior museum/expo curation).
+    status: applied
+  - file: shows/prompts/fascinating_frontiers_podcast.txt
+    kind: prompt
+    ab_listen_required: true
+    rationale: 0/10 Teaser chapters; Ep271/272/274 EN omit any teaser line so markers cannot fire. Dec-4 regex alone cannot title a missing beat. Shape-only mandate, no quotable example phrase (de-seed rule).
+    status: applied
+  - file: shows/fascinating_frontiers.yaml
+    kind: config
+    ab_listen_required: false
+    rationale: 'Ep273 speaks “Tomorrow''s Cape Canaveral liftoff will show whether both radar spacecraft made it into orbit” but chapters_ep273.json still has no Teaser row despite Dec-4 anchors. Metadata-only: unanchored Tomorrow + made-it-into-orbit/both-radar alternates; Closing stays listed before Teaser with where:end.'
+    status: applied
+  agent_cost_usd: 0.1886
 do_not_retry:
 - idea: Phonetic respellings or programmatic speech-tag injection.
   evidence: 'Landmine #17 — 100% regression rate on the custom voice kdif6sqjcyiq. NOTE: this pass''s garble repair is the OPPOSITE (it removes a phonetic respelling the model emitted, restoring the standard spelling TTS handles) and is allowed.'
