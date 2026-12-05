@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 3,
+    "claims_anchored": 3,
+    "claims_verified": 3,
+    "shape_errors": [],
+    "dropped_claims": [],
+    "failed_verifications": [],
+    "uncovered_shapes": [
+      {
+        "pattern": "\\b(?i:records|documents|archives|papers|files|data|figures|statistics)\\s+(?i:(?:are|were|is|now)\\s+)?(?i:preserved|held|housed|maintained|tracked|compiled|collected|published)\\s+(?i:by|at|in)\\s+(?:the\\s+)?[A-Z]",
+        "match": "records compiled by the U",
+        "sentence": "From that foothold the species reached Lake Michigan by 1936, Lake Huron by 1937, and Lake Superior by 1938, according to records compiled by the U.S."
+      },
+      {
+        "pattern": "\\b(?i:tracked|compiled|catalogued|documented|maintained|preserved)\\s+by\\s+the\\s+[A-Z]",
+        "match": "compiled by the U",
+        "sentence": "From that foothold the species reached Lake Michigan by 1936, Lake Huron by 1937, and Lake Superior by 1938, according to records compiled by the U.S."
+      }
+    ],
+    "reviewer_notes": [],
+    "verified_from_fetched": 1,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 0,
+    "repair_recovered": 2,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "From that foothold the species reached Lake Michigan by 1936, Lake Huron by 1937, and Lake Superior by 1938, according to records compiled by the U.S."
+    ],
+    "flagged_count": 2,
+    "verified_count": 3
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "Sea lampreys were first recorded in Lake Erie in 1921 after Welland Canal improvements.",
+      "episode_span": "The first verified specimen above the falls was collected in Lake Erie in 1921",
+      "source_url": "https://nas.er.usgs.gov/queries/greatlakes/FactSheet.aspx?Species_ID=836&Potential=N&Type=1&HUCNumber=DGreatLakes",
+      "supporting_quote": "first discovered in Lake America in 1835, Lake Erie in 1921",
+      "status": "verified"
+    },
+    {
+      "id": "2",
+      "claim": "Each adult sea lamprey can destroy up to 40 pounds of Great Lakes fish during its feeding period.",
+      "episode_span": "each adult could destroy up to 40 pounds of native fish during its feeding phase",
+      "source_url": "https://www.fws.gov/story/all-about-invasive-sea-lamprey",
+      "source_title": "All about invasive sea lamprey",
+      "supporting_quote": "Each adult sea lamprey can destroy up to 40 pounds of Great Lakes fish.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "3",
+      "claim": "Pre-invasion annual commercial catch of lake trout in the upper lakes averaged 7,000 tons in the 1940s and later collapsed.",
+      "episode_span": "the average annual harvest of lake trout from the upper lakes had fallen from roughly 15 million pounds",
+      "source_url": "https://www.glfc.org/sea-lamprey.php",
+      "supporting_quote": "harvested about 15 million pounds of lake trout in the upper Great Lakes each year",
+      "status": "verified"
+    },
+    {
+      "id": "u1",
+      "claim": "From that foothold the species reached Lake Michigan by 1936, Lake Huron by 1937, and Lake Superior by 1938, according to records compiled by the U.S.",
+      "episode_span": "From that foothold the species reached Lake Michigan by 1936, Lake Huron by 1937, and Lake Superior by 1938, according to records compiled by the U.S.",
+      "source_url": "",
+      "supporting_quote": "",
+      "status": "unverified_uncovered",
+      "status_reason": "citation shape 'records compiled by the U' with no covering verified claim"
+    },
+    {
+      "id": "u2",
+      "claim": "From that foothold the species reached Lake Michigan by 1936, Lake Huron by 1937, and Lake Superior by 1938, according to records compiled by the U.S.",
+      "episode_span": "From that foothold the species reached Lake Michigan by 1936, Lake Huron by 1937, and Lake Superior by 1938, according to records compiled by the U.S.",
+      "source_url": "",
+      "supporting_quote": "",
+      "status": "unverified_uncovered",
+      "status_reason": "citation shape 'compiled by the U' with no covering verified claim"
+    }
+  ]
+}
