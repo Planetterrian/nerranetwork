@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 3,
+    "claims_anchored": 3,
+    "claims_verified": 0,
+    "shape_errors": [],
+    "dropped_claims": [],
+    "failed_verifications": [
+      {
+        "id": "1",
+        "url": "https://www.cambridge.org/core/journals/journal-of-economic-history/article/mechanization-takes-command-powered-machinery-and-production-times-in-late-nineteenthcentury-american-manufacturing/073137E9CE46A7C14BC8D19ECF904160",
+        "resolved": true,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": false,
+        "reason": "supporting_quote not found in source",
+        "via": "http"
+      },
+      {
+        "id": "2",
+        "url": "https://www.researchgate.net/publication/370047205_Digitizing_Carroll_D_Wright's_Hand_and_Machine_Labor_Study",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": true,
+        "reason": "HTTP 403",
+        "via": "http"
+      },
+      {
+        "id": "3",
+        "url": "https://www.britannica.com/biography/Isaac-Singer",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": true,
+        "reason": "HTTP 403",
+        "via": "http"
+      }
+    ],
+    "uncovered_shapes": [],
+    "reviewer_notes": [],
+    "verified_from_fetched": 0,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 0,
+    "repair_recovered": 0,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "The 1899 study showed that machine methods across many operations required only 17 percent of the time needed by hand.",
+      "In the cotton-garment industry the sewing department alone dropped from 3,540 minutes to 283 minutes per dozen shirts.",
+      "Singer placed a straight vertical needle above the work, added a reciprocating shuttle below, and introduced tension controls and a treadle drive."
+    ],
+    "flagged_count": 3,
+    "verified_count": 0
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "The 1899 Hand and Machine Labor study recorded that machine methods required only 17 percent of the time needed by hand across many operations.",
+      "episode_span": "The 1899 study showed that machine methods across many operations required only 17 percent of the time needed by hand.",
+      "source_url": "https://www.cambridge.org/core/journals/journal-of-economic-history/article/mechanization-takes-command-powered-machinery-and-production-times-in-late-nineteenthcentury-american-manufacturing/073137E9CE46A7C14BC8D19ECF904160",
+      "supporting_quote": "machine methods required only about 17 percent as much labor time",
+      "status": "unverified_quote_mismatch",
+      "status_reason": "supporting_quote not found in source"
+    },
+    {
+      "id": "2",
+      "claim": "In the cotton-garment industry sewing department times dropped from 3,540 to 283 minutes per dozen shirts when machine methods replaced hand methods.",
+      "episode_span": "In the cotton-garment industry the sewing department alone dropped from 3,540 minutes to 283 minutes per dozen shirts.",
+      "source_url": "https://www.researchgate.net/publication/370047205_Digitizing_Carroll_D_Wright's_Hand_and_Machine_Labor_Study",
+      "supporting_quote": "sewing department: hand 3540 minutes, machine 283 minutes per dozen",
+      "status": "unverified_unreachable",
+      "status_reason": "HTTP 403"
+    },
+    {
+      "id": "3",
+      "claim": "Isaac Singer rebuilt the sewing machine mechanism in Orson Phelps's Boston workshop with a straight vertical needle, reciprocating shuttle, tension controls, and treadle drive.",
+      "episode_span": "Singer placed a straight vertical needle above the work, added a reciprocating shuttle below, and introduced tension controls and a treadle drive.",
+      "source_url": "https://www.britannica.com/biography/Isaac-Singer",
+      "supporting_quote": "Singer redesigned the machine with a straight needle and shuttle",
+      "status": "unverified_unreachable",
+      "status_reason": "HTTP 403"
+    }
+  ]
+}
