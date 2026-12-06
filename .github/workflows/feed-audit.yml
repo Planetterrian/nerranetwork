@@ -48,7 +48,7 @@ jobs:
       - uses: ./.github/actions/safe-commit-push
         with:
           add-paths: "data/feed_audit_*.json"
-          commit-message: "Feed audit report $(date +%Y-%m-%d)"
+          commit-message: "Feed audit report {date}"
 
       - name: Warn if unhealthy feeds
         if: steps.audit.outputs.exit_code == '1'

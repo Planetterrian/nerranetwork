@@ -84,11 +84,17 @@ def weekly_series(history: Optional[dict], weeks: int = WEEKS) -> Dict[str, List
             if not a or not b:
                 continue
             try:
+                views = int(b["total_views"]) - int(a["total_views"])
                 rows.append({
                     "week_ending": end.isoformat(),
                     "subscribers": int(b["subscribers"]),
                     "net_subscribers": int(b["subscribers"]) - int(a["subscribers"]),
-                    "views": int(b["total_views"]) - int(a["total_views"]),
+                    # Dec 6 2026: the channel total FALLS when videos are
+                    # deleted (EN lost 26,533 between Nov 29 and Dec 1, the
+                    # RSS-copy removal), and the week read -22,274 views.
+                    # A negative difference is not a week's views: null,
+                    # never a number (the four-week sums go null with it).
+                    "views": views if views >= 0 else None,
                 })
             except (KeyError, TypeError, ValueError):
                 continue
@@ -99,7 +105,9 @@ def weekly_series(history: Optional[dict], weeks: int = WEEKS) -> Dict[str, List
 def growth_summary(series: List[dict]) -> dict:
     """The last four weeks against the four before them."""
     def _sum(rows, key):
-        return sum(r[key] for r in rows) if len(rows) == 4 else None
+        if len(rows) != 4 or any(r.get(key) is None for r in rows):
+            return None
+        return sum(r[key] for r in rows)
 
     recent, prior = series[-4:], series[-8:-4]
     return {

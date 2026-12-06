@@ -20,6 +20,9 @@ ROOT = Path(__file__).resolve().parent.parent
 _ABBREVIATIONS = frozenset({
     "al", "etc", "e.g", "i.e", "inc", "co", "corp", "ltd", "jr", "sr",
     "st", "vs", "no", "dr", "mr", "mrs", "ms", "prof", "approx", "ca",
+    # Degrees inside a cited title (UC Ep195, Dec 6 2026: "Dr. S. B.
+    # Schryver, D.Sc., on the application of Formaldehyde to meat").
+    "d.sc", "ph.d", "m.d", "b.sc", "m.sc",
 })
 UC_DIR = ROOT / "digests" / "unintended_consequences"
 VOLS = ROOT / "books" / "volumes"

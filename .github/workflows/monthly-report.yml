@@ -105,7 +105,7 @@ jobs:
       - uses: ./.github/actions/safe-commit-push
         with:
           add-paths: "outputs/monthly_reports/ outputs/briefings/"
-          commit-message: "Add monthly reports for $(date +%Y-%m)"
+          commit-message: "Add monthly reports for {month}"
 
   publish-mit-monthly:
     # Fires every weekday at 22:00 UTC but the script's
@@ -159,6 +159,6 @@ jobs:
       - uses: ./.github/actions/safe-commit-push
         with:
           add-paths: "digests/modern_investing/ modern_investing_podcast.rss"
-          commit-message: "MIT monthly recap — $(date -u +%Y-%m)"
+          commit-message: "MIT monthly recap — {month}"
           recovery-on-failure: "true"
           recovery-show: "mit-monthly"

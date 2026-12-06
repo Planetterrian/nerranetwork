@@ -1310,6 +1310,23 @@ class TestOneAskClosing:
                 assert hit["raw_seconds"] >= kept - 0.5, (ask, hit)
         assert len(seen) >= 5
 
+    @pytest.mark.parametrize("heard", [
+        # Whisper's Dec 6 2026 spellings (Models & Agents Ep256, Unintended
+        # Consequences Ep195): both fell to the disclosure-only trim.
+        "Prefer reading. Using today's full write-up, sources, and transcript "
+        "are on the episode blog at narennetwork.com. Same briefing, readable format.",
+        "The due positive pod is the club for people who do something about it. "
+        "Episodes and the dispatch wall at narennetwork.com, the DP pod.",
+    ])
+    def test_whisper_spellings_of_the_ask_still_anchor(self, heard):
+        body = "The contract paid for the thing it could count. " * 12
+        sign_off = "See you tomorrow."
+        disclosure = "This episode used AI voice synthesis of my voice."
+        hit = find_promo_cut(self._transcript(f"{body} {sign_off} {heard} {disclosure}"))
+        assert hit and hit.get("anchor") == "one_ask", hit
+        kept = len(f"{body} {sign_off}".split()) * 0.35
+        assert hit["raw_seconds"] >= kept - 0.5, hit
+
     def test_a_body_mention_far_from_the_end_is_not_an_ask(self):
         text = ("If you want another show, try this one. "
                 + "The story went on for a long while after that. " * 20

@@ -38,6 +38,19 @@ class TestWeeks:
         s = g.growth_summary(weeks)
         assert s["net_subscribers_4w"] == 56 and s["net_subscribers_prior_4w"] is None
 
+    def test_a_falling_channel_total_is_not_negative_views(self):
+        # Dec 6 2026: deleting videos lowers the channel total; EN's week to
+        # Dec 5 read -22,274 views and its four weeks -329.
+        hist = _history(days=36)
+        for r in hist["rows"]:
+            if r["date"] >= "2026-10-05":
+                r["total_views"] -= 26_000
+        weeks = g.weekly_series(hist)["en"]
+        assert all(w["views"] is None or w["views"] >= 0 for w in weeks)
+        assert any(w["views"] is None for w in weeks)
+        s = g.growth_summary(weeks)
+        assert s["views_4w"] is None and s["net_subscribers_4w"] is not None
+
 
 def _short(channel, show, views, published="2026-11-20", window="hook_open"):
     return {"kind": "short", "channel": channel, "show": show, "window": window,
