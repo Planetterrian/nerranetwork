@@ -83,7 +83,7 @@ jobs:
       - uses: ./.github/actions/safe-commit-push
         with:
           add-paths: "reports/source_discovery_*.md"
-          commit-message: "Monthly source discovery report $(date +%Y-%m)"
+          commit-message: "Monthly source discovery report {month}"
 
       - name: Create PR if sources were auto-applied
         if: ${{ github.event.inputs.auto_apply == 'true' }}

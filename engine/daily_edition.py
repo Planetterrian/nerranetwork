@@ -717,6 +717,15 @@ def _one_ask_patterns() -> List[re.Pattern]:
         # ``engine.intros.SPACEX_ASK_A_END_STING``). Whisper writes the
         # name "SpaceX" or "Space X".
         re.compile(r"\bif space\s?x daily helps you stay curious\b"),
+        # Dec 6 2026: the surface lines' first four words are spoken
+        # pipeline text, but Whisper broke both of that day's asks — "Prefer
+        # reading. USING today's full write-up" (Models & Agents Ep256) and
+        # "The DUE Positive Pod is the club" (Unintended Consequences Ep195)
+        # — so both segments fell to the disclosure-only trim and aired
+        # their ask inside Nerra Daily Ep108. The distinctive opening words
+        # anchor alone; the disclosure must still follow within the tail.
+        re.compile(r"\bprefer reading\b"),
+        re.compile(r"\bthe\s+(?:do|due|dew|doo)\s+positive\s+pod\b"),
     ]
     try:
         from engine.network_promo import NETWORK_SURFACES

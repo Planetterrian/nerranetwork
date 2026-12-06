@@ -1004,6 +1004,12 @@ _PHONETIC_GARBLES = {
     "kar-pathy": "Karpathy",
     "mid-journey": "Midjourney",
     "notpower": "NatPower",
+    # Dec 6 2026 weekly review: the script stage wrote the broadcaster's
+    # name in French on two English shows the same morning (Omni View Ep258
+    # twice, Top World Ep075 twice: "France vingt-quatre reported...") while
+    # both digests said "France 24". The phrase has no English use; the
+    # digits reach the TTS as every other "France 24" in 100 scripts does.
+    "france vingt-quatre": "France 24",
 }
 
 _PHONETIC_GARBLE_RE = re.compile(

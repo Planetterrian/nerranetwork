@@ -15,7 +15,10 @@ inputs:
           site/data/gallery-manifest.json
     required: true
   commit-message:
-    description: "Commit message"
+    description: |
+      Commit message. It is passed through the environment and never run by a
+      shell, so `$(date ...)` stays literal; write {date} (YYYY-MM-DD),
+      {month} (YYYY-MM) or {stamp} (YYYY-MM-DDTHH:MMZ), all UTC, instead.
     required: true
   create-branch:
     description: "If true, create a new branch instead of pushing directly to main (for PR-creating jobs)"
@@ -171,7 +174,13 @@ runs:
       run: |
         # Use a temp file for the commit message to safely support
         # multi-line messages and special characters.
-        printf '%s\n' "$COMMIT_MESSAGE" > /tmp/commit-msg.txt
+        # Date placeholders (Dec 6 2026: since the env hardening, six
+        # workflows committed a literal "$(date +%Y-%m-%d)").
+        msg="$COMMIT_MESSAGE"
+        msg="${msg//\{date\}/$(date -u +%Y-%m-%d)}"
+        msg="${msg//\{month\}/$(date -u +%Y-%m)}"
+        msg="${msg//\{stamp\}/$(date -u +%Y-%m-%dT%H:%MZ)}"
+        printf '%s\n' "$msg" > /tmp/commit-msg.txt
         git commit -F /tmp/commit-msg.txt
 
     - name: Push to main (with retry)

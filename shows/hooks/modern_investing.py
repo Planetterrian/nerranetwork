@@ -3718,6 +3718,23 @@ def _build_trade_review(tracker: dict, episode_num: int | None = None) -> str:
             )
     except ValueError:
         pass
+    # Dec 6 2026 (Ep252, IBM covered call): an option position opens at the
+    # contract's live quote, never at a session open, and is held to its
+    # expiry, never the share horizon. The block said "Saturday open", a
+    # 20-session hold against "the rule is 5" and "$+1490.00 on $1,000
+    # position" for $24,500 of committed capital, and the episode aired
+    # "the Saturday open"; the audit flagged the arithmetic as wrong.
+    option = last.get("option") if isinstance(last.get("option"), dict) else None
+    if option:
+        try:
+            _q = str(option.get("quoted_at") or last.get("entry_bar_date") or "")[:10]
+            entry_label = (
+                datetime.date.fromisoformat(_q).strftime("%A")
+                + " quote when the contract was opened"
+            )
+        except ValueError:
+            entry_label = "quote when the contract was opened"
+        exit_label = exit_label + " at expiry"
 
     if entry is None or exit_ is None:
         return void_note + (
@@ -3746,15 +3763,20 @@ def _build_trade_review(tracker: dict, episode_num: int | None = None) -> str:
             if not isinstance(_sessions, int):
                 _sessions = _sessions_between(_in, _out)
             _horizon = last.get("horizon_sessions") or horizon_sessions(trade_type)
-            if last.get("stopped_out"):
+            if option:
+                _shape = (f"held to the contract's expiry "
+                          f"{option.get('expiry') or ''}".rstrip()
+                          + "; the share horizon does not apply")
+            elif last.get("stopped_out"):
                 _shape = "stopped out before the horizon"
             elif _sessions == _horizon:
                 _shape = "the full horizon"
             else:
                 _shape = f"the rule is {_horizon}"
+            _open_word = "quote" if option else "open"
             hold_note = (
                 f"**Hold:** {_sessions} session{'s' if _sessions != 1 else ''} "
-                f"({_in.strftime('%A')} open → {_out.strftime('%A')} close) — "
+                f"({_in.strftime('%A')} {_open_word} → {_out.strftime('%A')} close) — "
                 f"{_shape}. Describe the sessions actually held, never calendar days.\n"
             )
     except ValueError:
@@ -3827,13 +3849,17 @@ def _build_trade_review(tracker: dict, episode_num: int | None = None) -> str:
     # — the blend the Aug 18 restart exists to prevent. The record belongs
     # to Portfolio Performance alone.
     del summary
+    _capital = _finite((option or {}).get("capital_usd")) if option else None
+    _capital_txt = (f"${_capital:,.0f} of capital committed to the contract"
+                    if _capital else "$1,000 position")
     return void_note + (
         f"{head} {symbol} — {strategy}\n"
         f"{hold_note}"
         f"{forecast_note}"
         f"{stop_note}"
         f"**Entry:** ${entry:.2f} ({entry_label}) → **Exit:** ${exit_:.2f} ({exit_label})\n"
-        f"**Result:** {direction} {abs(pnl_pct):.2f}% (${pnl_dollars:+.2f} on $1,000 position)\n"
+        f"**Result:** {direction} {abs(pnl_pct):.2f}% (${pnl_dollars:+.2f} on "
+        f"{_capital_txt})\n"
         f"{bench_note}"
     )
 
