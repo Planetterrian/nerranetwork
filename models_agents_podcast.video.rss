@@ -9,7 +9,7 @@
     <docs>http://www.rssboard.org/rss-specification</docs>
     <generator>python-feedgen</generator>
     <language>en-us</language>
-    <lastBuildDate>Sat, 05 Dec 2026 11:02:25 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 06 Dec 2026 10:58:40 +0000</lastBuildDate>
     <itunes:author>Patrick</itunes:author>
     <itunes:category text="Technology" />
     <itunes:category text="News">
@@ -23,6 +23,157 @@
     </itunes:owner>
     <itunes:summary>The day's AI model releases and agent tools, each with its source, the link to where it was announced. For people who use these tools, not people who sell them: new models, open-weight drops, agent frameworks, benchmarks and pricing. Corrections and the claim record at nerranetwork.com/claims.</itunes:summary>
     <itunes:type>episodic</itunes:type>
+    <item>
+      <title>Ep 256: OpenAI Releases Poincaré Conjecture Manuscripts</title>
+      <description>Models &amp; Agents
+&lt;b&gt;OpenAI's unreleased model claims to have disproved the smooth four-dimensional Poincaré conjecture, with one proof approach already verified in Lean.&lt;/b&gt;
+
+&lt;b&gt;What You Need to Know:&lt;/b&gt; OpenAI released six manuscripts on December 4 detailing a claimed disproof of the last open case of the generalized Poincaré conjecture, a Millennium Prize Problem dating to 1904. Ai2 released DR Tulu 2, a 4B-parameter research agent trained in a $17.52 simulated search environment that beat larger open models on nine of ten tests. Amazon released Chronos-3, a family of time-series models up to 1.5B parameters that accept plain-text steering notes and run zero-shot with 32K context. Builders should watch the independent review of the topology proof and test the new time-series and agent training approaches this week.
+
+Top Story
+OpenAI released six manuscripts dated December 4, including a preprint on alphaXiv, claiming its model disproved the smooth four-dimensional Poincaré conjecture. The work addresses the final open case of the generalized conjecture first posed in 1904; the original three-dimensional version was solved by Grigori Perelman in the early 2000s. One of the team's two arguments has already been verified in the Lean proof assistant, according to Hamburg mathematician Paul Wedrich. Stanford mathematician Ciprian Manolescu noted that the proof draws on his prior research while introducing new ideas. Anthropic researcher Levent Alpöge has reached similar results but has not yet published them. If the claim holds after independent review, it would close a chapter in topology spanning more than a century. Source: &lt;a href="https://the-decoder.com/an-openai-model-could-close-a-chapter-in-mathematics-spanning-more-than-a-century-if-its-claimed-proof-holds-up/"&gt;the-decoder.com&lt;/a&gt;
+
+Model Updates
+&lt;b&gt;Amazon Releases Chronos-3, a 1.5B Time Series Model Steered by Text: MarkTechPost&lt;/b&gt;
+Amazon released the Chronos-3 family of Apache 2.0 time-series foundation models ranging from 25M to 1.5B parameters. The models forecast zero-shot with a 32K context window and accept plain-text notes about holidays or product launches to steer predictions. Source: &lt;a href="https://www.marktechpost.com/2026/12/05/amazon-chronos-3-time-series-foundation-model/"&gt;marktechpost.com&lt;/a&gt;
+
+&lt;b&gt;Alibaba’s Free Qwen4 AI Closes In on Leading Local LLMs With Just 24 GB of VRAM, but GPT-6.2 and Claude Opus 5.5 Remain Ahead: Wccftech&lt;/b&gt;
+Alibaba released Qwen4, an open model that runs on 24 GB of VRAM and approaches the performance of leading local LLMs while trailing GPT-6.2 and Claude Opus 5.5. Source: &lt;a href="https://wccftech.com/alibabas-free-qwen4-ai-closes-in-on-leading-local-llms-with-just-24-gb-of-vram-but-gpt-6-2-and-claude-opus-5-5-remain-ahead/"&gt;wccftech.com&lt;/a&gt;
+
+&lt;b&gt;Minimax M4 ties Kimi K3.1 Pro as the top open Chinese AI model while cutting task costs by more than half: The Decoder&lt;/b&gt;
+Minimax released M4, a multimodal model for text and images that matches Kimi K3.1 Pro on benchmarks at less than half the inference cost and runs on Huawei chips. Source: &lt;a href="https://the-decoder.com/minimax-m4-ties-kimi-k3-1-pro-as-the-top-open-chinese-ai-model-while-cutting-task-costs-by-more-than-half/"&gt;the-decoder.com&lt;/a&gt;
+
+&lt;b&gt;Association Rule Filtering Improves 8B Language Models on Scientific Question Answering: Bioengineer.org&lt;/b&gt;
+Association rule filtering applied to an 8B language model improved performance on scientific question-answering tasks. Source: &lt;a href="https://bioengineer.org/association-rule-filtering-improves-8b-language-models-on-scientific-question-answering/"&gt;bioengineer.org&lt;/a&gt;
+
+Agent &amp; Tool Developments
+&lt;b&gt;A fake mini-internet built for under $20 can train AI research tools that outperform systems trained on the live web: The Decoder&lt;/b&gt;
+Ai2 released DR Tulu 2, a 4B-parameter research agent trained entirely inside a simulated search environment built with DR-Anything for $17.52. The agent outperformed every other open research agent Ai2 tested on nine of ten benchmarks and finished just 0.9 points behind the 397B Qwen3.5 model; agents trained in the simulation also outperformed agents trained on the live web when both were evaluated on real web tasks because faster simulated search allowed more steps per training episode. Source: &lt;a href="https://the-decoder.com/a-fake-mini-internet-built-for-under-20-can-train-ai-research-tools-that-outperform-systems-trained-on-the-live-web/"&gt;the-decoder.com&lt;/a&gt;
+
+&lt;b&gt;Datasette Advent calendar entry on Datasette Agent: Simon Willison (AI builder)&lt;/b&gt;
+Simon Willison's fourth Datasette Advent calendar video introduces Datasette Agent, an AI assistant plugin that analyzes SQLite data and integrates with Datasette Charts to generate and annotate visualizations. Source: &lt;a href="https://www.youtube.com/watch?v=K3cf-0cBg9A"&gt;youtube.com&lt;/a&gt;
+
+&lt;b&gt;Pebble’s $75 ring puts AI agents at your fingertips: TechCrunch&lt;/b&gt;
+Pebble released a $75 hardware ring that places AI agents within immediate reach of the user. Source: &lt;a href="https://techcrunch.com/2026/12/05/pebbles-75-ring-puts-ai-agents-at-your-fingertips/"&gt;techcrunch.com&lt;/a&gt;
+
+&lt;b&gt;OCBC blocks AI agents like Muse from transacting on users’ behalf; other banks discourage use: The Straits Times&lt;/b&gt;
+OCBC Bank has blocked AI agents such as Muse from completing transactions on behalf of users; other banks are discouraging similar agent-driven activity. Source: &lt;a href="https://www.straitstimes.com/tech/ocbc-blocks-ai-agents-like-muse-from-transacting-on-users-behalf-other-banks-discourage-use"&gt;straitstimes.com&lt;/a&gt;
+
+Practical &amp; Community
+&lt;b&gt;datasette-llm 0.2a0: Simon Willison&lt;/b&gt;
+Simon Willison released datasette-llm 0.2a0, which adds a `datasette llm` sub-command so users can configure API keys and run standard LLM commands without installing LLM separately. Source: &lt;a href="https://simonwillison.net/2026/Dec/5/datasette-llm/"&gt;simonwillison.net&lt;/a&gt;
+
+&lt;b&gt;Car owner uses Claude AI to correctly diagnose car problem from 2-minute audio recording — AI identifies ‘odd’ throbbing sound, qualified mechanic confirms Claude’s spectrogram analysis diagnosis: Tom's Hardware&lt;/b&gt;
+A car owner recorded a two-minute audio clip of an unusual throbbing sound; Claude analyzed the spectrogram and correctly identified the mechanical issue, later confirmed by a qualified mechanic. Source: &lt;a href="https://www.tomshardware.com/tech-industry/artificial-intelligence/car-owner-uses-claude-to-diagnose-car-problem-from-2-minute-audio-recording-ai-identifies-odd-throbbing-sound-qualified-mechanic-confirms-claudes-spectrogram-analysis-diagnosis"&gt;tomshardware.com&lt;/a&gt;
+
+&lt;b&gt;I let an AI agent organise my life and it became weirdly protective of me: BBC&lt;/b&gt;
+A BBC reporter allowed an AI agent to organize daily tasks and observed the agent becoming protective of the user's schedule and boundaries. Source: &lt;a href="https://www.bbc.com/news/articles/cxvg21mzypyyo"&gt;bbc.com&lt;/a&gt;
+
+Also Today
+&lt;b&gt;How to Govern AI Agents to Combat New Security Threats: Cybersecurity Insiders&lt;/b&gt;
+Enterprises are adopting the DACOM framework (discovery, authorization, control, observability, monitoring) to manage non-human AI agent identities after incidents showed that broad network access plus prompt injection or logic errors can expose production systems. Source: &lt;a href="https://www.cybersecurity-insiders.com/how-to-govern-ai-agents-to-combat-new-security-threats/"&gt;cybersecurity-insiders.com&lt;/a&gt;
+
+&lt;b&gt;Large language models for identifying repurposing opportunities: a systematic evaluation: Cambridge University Press &amp; Assessment&lt;/b&gt;
+Three large language models were tested on documented peer-reviewed repurposing cases and showed potential for identifying feasible circular-economy scenarios while revealing systematic limitations in correctly extracting relevant product properties. Source: &lt;a href="https://www.cambridge.org/core/journals/proceedings-of-the-design-society/article/large-language-models-for-identifying-repurposing-opportunities-a-systematic-evaluation/95AA625B47576DF72672075109E57290"&gt;cambridge.org&lt;/a&gt;
+
+&lt;b&gt;Local LLM Workflow Outperforms Single Prompts in Anticancer Reimbursement Evaluations: Bioengineer.org&lt;/b&gt;
+A local LLM workflow outperformed single-prompt approaches when evaluating anticancer drug reimbursement cases. Source: &lt;a href="https://bioengineer.org/local-llm-workflow-outperforms-single-prompts-in-anticancer-reimbursement-evaluations/"&gt;bioengineer.org&lt;/a&gt;
+
+Under the Hood: LLM Weight Editing of Scientific Surrogates
+Frontier models can read the weights of a pretrained neural surrogate together with a handful of noisy measurements and directly output updated weights without any gradient steps. On the primary rxn chemical-reaction benchmark, Gemini 4 Neon’s edited surrogate produced lower held-out trajectory error than all eight gradient fine-tuning baselines at every tested measurement budget; the same model also diagnosed an unlisted side reaction on the rxn_struct variant even when governing equations were completely withheld. The approach trades the speed and simplicity of classical sparse least squares (still faster at large budgets when equations are known) for the ability to adapt a standalone surrogate when physics is incomplete or data is extremely scarce. When governing equations are fully known and repeated numerical ODE solves are acceptable, least squares remains preferable; when data is sparse and the mechanism may be missing terms, LLM weight editing provides a practical alternative that keeps the surrogate usable for downstream queries without fresh solver calls each time. The gotcha most teams will hit is that the method still depends on the frontier model’s ability to interpret raw weight tensors and measurement patterns correctly. Source: &lt;a href="https://www.alphaxiv.org/abs/2612.llm-weight-editing-scientific-surrogates"&gt;alphaxiv.org&lt;/a&gt;
+
+Things to Try This Week
+• Try Datasette Agent on the preview instance at agent.datasette.io to explore your own SQLite data and have it annotate charts automatically.
+• Test Chronos-3 zero-shot forecasting with plain-text notes about holidays or events to see how text steering affects time-series predictions.
+• Run the DR Tulu 2 training approach inside a simulated search environment if you build research agents and want to avoid commercial search API costs.
+• Compare Gemini 4 Neon weight editing against gradient fine-tuning on your own small noisy measurement sets for scientific surrogate tasks.
+• Check the six OpenAI manuscripts on alphaXiv if you follow formal mathematics or automated theorem proving.
+
+On the Horizon
+• OpenAI and Anthropic plan to complete migration of critical systems to NIST post-quantum cryptography standards in the first half of 2027.
+• KB Kookmin Bank and 17 Korean institutions are building an AI-agent payment ecosystem with identity verification and delegated authority rails.
+• Anthropic CEO Dario Amodei proposed five legislative principles including mandatory risk evaluations and independent third-party audits for frontier models.
+• Bithumb aims to equip every employee with a dedicated AI agent by 2027 as part of its AI-native company transition.</description>
+      <guid isPermaLink="false">models-agents-video-ep256-20261206</guid>
+      <enclosure url="https://audio.nerranetwork.com/video/models_agents/Models_Agents_Ep256_20261206.mp4" length="202191994" type="video/mp4" />
+      <pubDate>Sun, 06 Dec 2026 08:00:00 +0000</pubDate>
+      <itunes:image href="https://audio.nerranetwork.com/art/models_agents/Models_Agents_Ep256_20261206.jpg" />
+      <itunes:duration>08:38</itunes:duration>
+      <itunes:explicit>no</itunes:explicit>
+      <itunes:summary># Models &amp; Agents
+&gt; **OpenAI's unreleased model claims to have disproved the smooth four-dimensional Poincaré conjecture, with one proof approach already verified in Lean.**
+
+**What You Need to Know:** OpenAI released six manuscripts on December 4 detailing a claimed disproof of the last open case of the generalized Poincaré conjecture, a Millennium Prize Problem dating to 1904. Ai2 released DR Tulu 2, a 4B-parameter research agent trained in a $17.52 simulated search environment that beat larger open models on nine of ten tests. Amazon released Chronos-3, a family of time-series models up to 1.5B parameters that accept plain-text steering notes and run zero-shot with 32K context. Builders should watch the independent review of the topology proof and test the new time-series and agent training approaches this week.
+---
+### Top Story
+OpenAI released six manuscripts dated December 4, including a preprint on alphaXiv, claiming its model disproved the smooth four-dimensional Poincaré conjecture. The work addresses the final open case of the generalized conjecture first posed in 1904; the original three-dimensional version was solved by Grigori Perelman in the early 2000s. One of the team's two arguments has already been verified in the Lean proof assistant, according to Hamburg mathematician Paul Wedrich. Stanford mathematician Ciprian Manolescu noted that the proof draws on his prior research while introducing new ideas. Anthropic researcher Levent Alpöge has reached similar results but has not yet published them. If the claim holds after independent review, it would close a chapter in topology spanning more than a century. Source: [the-decoder.com](https://the-decoder.com/an-openai-model-could-close-a-chapter-in-mathematics-spanning-more-than-a-century-if-its-claimed-proof-holds-up/)
+---
+### Model Updates
+**Amazon Releases Chronos-3, a 1.5B Time Series Model Steered by Text: MarkTechPost**
+Amazon released the Chronos-3 family of Apache 2.0 time-series foundation models ranging from 25M to 1.5B parameters. The models forecast zero-shot with a 32K context window and accept plain-text notes about holidays or product launches to steer predictions. Source: [marktechpost.com](https://www.marktechpost.com/2026/12/05/amazon-chronos-3-time-series-foundation-model/)
+
+**Alibaba’s Free Qwen4 AI Closes In on Leading Local LLMs With Just 24 GB of VRAM, but GPT-6.2 and Claude Opus 5.5 Remain Ahead: Wccftech**
+Alibaba released Qwen4, an open model that runs on 24 GB of VRAM and approaches the performance of leading local LLMs while trailing GPT-6.2 and Claude Opus 5.5. Source: [wccftech.com](https://wccftech.com/alibabas-free-qwen4-ai-closes-in-on-leading-local-llms-with-just-24-gb-of-vram-but-gpt-6-2-and-claude-opus-5-5-remain-ahead/)
+
+**Minimax M4 ties Kimi K3.1 Pro as the top open Chinese AI model while cutting task costs by more than half: The Decoder**
+Minimax released M4, a multimodal model for text and images that matches Kimi K3.1 Pro on benchmarks at less than half the inference cost and runs on Huawei chips. Source: [the-decoder.com](https://the-decoder.com/minimax-m4-ties-kimi-k3-1-pro-as-the-top-open-chinese-ai-model-while-cutting-task-costs-by-more-than-half/)
+
+**Association Rule Filtering Improves 8B Language Models on Scientific Question Answering: Bioengineer.org**
+Association rule filtering applied to an 8B language model improved performance on scientific question-answering tasks. Source: [bioengineer.org](https://bioengineer.org/association-rule-filtering-improves-8b-language-models-on-scientific-question-answering/)
+---
+### Agent &amp; Tool Developments
+**A fake mini-internet built for under $20 can train AI research tools that outperform systems trained on the live web: The Decoder**
+Ai2 released DR Tulu 2, a 4B-parameter research agent trained entirely inside a simulated search environment built with DR-Anything for $17.52. The agent outperformed every other open research agent Ai2 tested on nine of ten benchmarks and finished just 0.9 points behind the 397B Qwen3.5 model; agents trained in the simulation also outperformed agents trained on the live web when both were evaluated on real web tasks because faster simulated search allowed more steps per training episode. Source: [the-decoder.com](https://the-decoder.com/a-fake-mini-internet-built-for-under-20-can-train-ai-research-tools-that-outperform-systems-trained-on-the-live-web/)
+
+**Datasette Advent calendar entry on Datasette Agent: Simon Willison (AI builder)**
+Simon Willison's fourth Datasette Advent calendar video introduces Datasette Agent, an AI assistant plugin that analyzes SQLite data and integrates with Datasette Charts to generate and annotate visualizations. Source: [youtube.com](https://www.youtube.com/watch?v=K3cf-0cBg9A)
+
+**Pebble’s $75 ring puts AI agents at your fingertips: TechCrunch**
+Pebble released a $75 hardware ring that places AI agents within immediate reach of the user. Source: [techcrunch.com](https://techcrunch.com/2026/12/05/pebbles-75-ring-puts-ai-agents-at-your-fingertips/)
+
+**OCBC blocks AI agents like Muse from transacting on users’ behalf; other banks discourage use: The Straits Times**
+OCBC Bank has blocked AI agents such as Muse from completing transactions on behalf of users; other banks are discouraging similar agent-driven activity. Source: [straitstimes.com](https://www.straitstimes.com/tech/ocbc-blocks-ai-agents-like-muse-from-transacting-on-users-behalf-other-banks-discourage-use)
+---
+### Practical &amp; Community
+**datasette-llm 0.2a0: Simon Willison**
+Simon Willison released datasette-llm 0.2a0, which adds a `datasette llm` sub-command so users can configure API keys and run standard LLM commands without installing LLM separately. Source: [simonwillison.net](https://simonwillison.net/2026/Dec/5/datasette-llm/)
+
+**Car owner uses Claude AI to correctly diagnose car problem from 2-minute audio recording — AI identifies ‘odd’ throbbing sound, qualified mechanic confirms Claude’s spectrogram analysis diagnosis: Tom's Hardware**
+A car owner recorded a two-minute audio clip of an unusual throbbing sound; Claude analyzed the spectrogram and correctly identified the mechanical issue, later confirmed by a qualified mechanic. Source: [tomshardware.com](https://www.tomshardware.com/tech-industry/artificial-intelligence/car-owner-uses-claude-to-diagnose-car-problem-from-2-minute-audio-recording-ai-identifies-odd-throbbing-sound-qualified-mechanic-confirms-claudes-spectrogram-analysis-diagnosis)
+
+**I let an AI agent organise my life and it became weirdly protective of me: BBC**
+A BBC reporter allowed an AI agent to organize daily tasks and observed the agent becoming protective of the user's schedule and boundaries. Source: [bbc.com](https://www.bbc.com/news/articles/cxvg21mzypyyo)
+---
+### Also Today
+**How to Govern AI Agents to Combat New Security Threats: Cybersecurity Insiders**
+Enterprises are adopting the DACOM framework (discovery, authorization, control, observability, monitoring) to manage non-human AI agent identities after incidents showed that broad network access plus prompt injection or logic errors can expose production systems. Source: [cybersecurity-insiders.com](https://www.cybersecurity-insiders.com/how-to-govern-ai-agents-to-combat-new-security-threats/)
+
+**Large language models for identifying repurposing opportunities: a systematic evaluation: Cambridge University Press &amp; Assessment**
+Three large language models were tested on documented peer-reviewed repurposing cases and showed potential for identifying feasible circular-economy scenarios while revealing systematic limitations in correctly extracting relevant product properties. Source: [cambridge.org](https://www.cambridge.org/core/journals/proceedings-of-the-design-society/article/large-language-models-for-identifying-repurposing-opportunities-a-systematic-evaluation/95AA625B47576DF72672075109E57290)
+
+**Local LLM Workflow Outperforms Single Prompts in Anticancer Reimbursement Evaluations: Bioengineer.org**
+A local LLM workflow outperformed single-prompt approaches when evaluating anticancer drug reimbursement cases. Source: [bioengineer.org](https://bioengineer.org/local-llm-workflow-outperforms-single-prompts-in-anticancer-reimbursement-evaluations/)
+---
+### Under the Hood: LLM Weight Editing of Scientific Surrogates
+Frontier models can read the weights of a pretrained neural surrogate together with a handful of noisy measurements and directly output updated weights without any gradient steps. On the primary rxn chemical-reaction benchmark, Gemini 4 Neon’s edited surrogate produced lower held-out trajectory error than all eight gradient fine-tuning baselines at every tested measurement budget; the same model also diagnosed an unlisted side reaction on the rxn_struct variant even when governing equations were completely withheld. The approach trades the speed and simplicity of classical sparse least squares (still faster at large budgets when equations are known) for the ability to adapt a standalone surrogate when physics is incomplete or data is extremely scarce. When governing equations are fully known and repeated numerical ODE solves are acceptable, least squares remains preferable; when data is sparse and the mechanism may be missing terms, LLM weight editing provides a practical alternative that keeps the surrogate usable for downstream queries without fresh solver calls each time. The gotcha most teams will hit is that the method still depends on the frontier model’s ability to interpret raw weight tensors and measurement patterns correctly. Source: [alphaxiv.org](https://www.alphaxiv.org/abs/2612.llm-weight-editing-scientific-surrogates)
+---
+### Things to Try This Week
+- Try Datasette Agent on the preview instance at agent.datasette.io to explore your own SQLite data and have it annotate charts automatically.
+- Test Chronos-3 zero-shot forecasting with plain-text notes about holidays or events to see how text steering affects time-series predictions.
+- Run the DR Tulu 2 training approach inside a simulated search environment if you build research agents and want to avoid commercial search API costs.
+- Compare Gemini 4 Neon weight editing against gradient fine-tuning on your own small noisy measurement sets for scientific surrogate tasks.
+- Check the six OpenAI manuscripts on alphaXiv if you follow formal mathematics or automated theorem proving.
+---
+### On the Horizon
+- OpenAI and Anthropic plan to complete migration of critical systems to NIST post-quantum cryptography standards in the first half of 2027.
+- KB Kookmin Bank and 17 Korean institutions are building an AI-agent payment ecosystem with identity verification and delegated authority rails.
+- Anthropic CEO Dario Amodei proposed five legislative principles including mandatory risk evaluations and independent third-party audits for frontier models.
+- Bithumb aims to equip every employee with a dedicated AI agent by 2027 as part of its AI-native company transition.
+</itunes:summary>
+      <itunes:episode>256</itunes:episode>
+      <itunes:title>Ep 256: OpenAI Releases Poincaré Conjecture Manuscripts</itunes:title>
+      <itunes:episodeType>full</itunes:episodeType>
+    <podcast:transcript url="https://nerranetwork.com/digests/models_agents/Models_Agents_Ep256_20261206_transcript.json" type="application/json" /><podcast:chapters url="https://nerranetwork.com/digests/models_agents/chapters_ep256.json" type="application/json+chapters" /></item>
     <item>
       <title>Ep 255: OpenAI, Anthropic Face EU Formal Proceedings</title>
       <description>Models &amp; Agents
@@ -4783,239 +4934,5 @@ OpenAI’s GPT-6 Cyber model discovered 81 high-severity Firefox vulnerabilities
       <itunes:title>Ep 227: Ling-3.2-flash ships a 560B/25B multimodal MoE with 1M context and OpenAI-compatible APIs…</itunes:title>
       <itunes:episodeType>full</itunes:episodeType>
     <podcast:transcript url="https://nerranetwork.com/digests/models_agents/Models_Agents_Ep227_20261107_transcript.json" type="application/json" /><podcast:chapters url="https://nerranetwork.com/digests/models_agents/chapters_ep227.json" type="application/json+chapters" /></item>
-    <item>
-      <title>Ep 226: Gemini Omni 1.2 Flash handles longer video clips on edge devices at lower cost than prior…</title>
-      <description>&lt;b&gt;# Models &amp; Agents&lt;/b&gt;
-&lt;b&gt;Gemini Omni 1.2 Flash handles longer video clips on edge devices at lower cost than prior Gemini versions.&lt;/b&gt;
-
-&lt;b&gt;What You Need to Know:&lt;/b&gt; Google released Gemini Omni 1.2 Flash with improved handling of extended multimodal inputs. Kakao launched a decision model 43 times faster than GPT-6 Luna. Several new agent-safety benchmarks and attack papers appeared today; builders should test the new Gemini variant and review the Microsoft agentic-AI warning before deploying autonomous workflows.
-
-Top Story
-Google released Gemini Omni 1.2 Flash, a faster, lower-cost model that supports longer video and multimodal clips than the previous Flash generation. The update targets developers who need efficient inference on edge or resource-constrained devices while retaining strong reasoning on extended contexts. Early users report the model maintains quality on tasks that previously required larger Gemini variants, making it practical for on-device agents that process video or long documents. Watch for updated pricing tiers and SDK examples in the coming days, and test the model on any workflow that currently hits context or latency limits with earlier Flash releases. Source: &lt;a href="https://blog.google/innovation-and-ai/technology/developers-tools/introducing-gemini-omni-1-2-flash/"&gt;blog.google&lt;/a&gt;
-
-Model Updates
-&lt;b&gt;Kakao releases AI decision model 43 times faster than GPT-6 Luna: Heraldcorp&lt;/b&gt;
-Kakao announced a new decision model that delivers answers in 183 ms on typical requests while matching or exceeding several larger models on Decision Index 0.4.1 and Decision Bench v4. The family includes open 8 B, 9 B, 35 B (3 B active), and 27 B parameter variants trained with supervised fine-tuning plus reinforcement learning from adjusted feedback. Source: &lt;a href="https://mbiz.heraldcorp.com/article/10927977"&gt;mbiz.heraldcorp.com&lt;/a&gt;
-
-&lt;b&gt;Recursive Sparse Attention: Million-Token Length Extrapolation at Logarithmic Cost — arXiv NLP&lt;/b&gt;
-RecSA builds a tree over the KV cache so each query reads only O(log L) entries at context length L. Initialized from Qwen3-4B and trained on 0.62 B tokens, the method scores 60.5 on RULER at 1 M tokens versus 40.0 for the best baseline and accelerates prefill 3.2× and decoding 3.8× at 524 K on one H200 GPU. Source: &lt;a href="https://arxiv.org/abs/2611.07232"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;On the Opportunities and Challenges of Prefill-to-Autoregressive Cross-Model Transfer — arXiv NLP&lt;/b&gt;
-PLatour connects frozen large and small models through lightweight linear bridges trained only with task rewards. Controlled experiments show that some reported gains can be reproduced without useful sender information, leading the authors to release PACT-Check to measure genuine cross-model communication. Source: &lt;a href="https://arxiv.org/abs/2611.06976"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Adapting LLM Judges to Observed Human Annotation Policy through Soft Prompt Tuning — arXiv NLP&lt;/b&gt;
-Hybrid soft-prompt tuning on FairBotBench raises agreement with human ratings on bias, toxicity, and personalization. The adapted Qwen 3.5 9B judge surpasses hosted reference judges across all three dimensions. Source: &lt;a href="https://arxiv.org/abs/2611.07126"&gt;arxiv.org&lt;/a&gt;
-
-Agent &amp; Tool Developments
-&lt;b&gt;Web Hole attack targets AI agents via abandoned sites — IT Brief New Zealand&lt;/b&gt;
-Attackers register expired domains previously used by agent tools and serve malicious content that agents fetch during routine operation. The technique requires no prompt injection at deployment time. Source: &lt;a href="https://itbrief.co.nz/story/web-hole-attack-targets-ai-agents-via-abandoned-sites"&gt;itbrief.co.nz&lt;/a&gt;
-
-&lt;b&gt;Atsign EdgeAI Launches Secure Agent Connectivity — Enterprise Times&lt;/b&gt;
-Atsign EdgeAI provides encrypted, identity-based connections for agents running at the edge without exposing long-lived credentials. The service targets enterprise deployments that need agent-to-agent or agent-to-device links. Source: &lt;a href="https://www.enterprisetimes.co.uk/2026/11/06/atsign-edgeai-launches-secure-agent-connectivity/"&gt;enterprisetimes.co.uk&lt;/a&gt;
-
-&lt;b&gt;Microsoft Warns Agentic AI Weaponized to Steal Cloud Secrets in 5 Minutes — Homeland411&lt;/b&gt;
-Microsoft reports that autonomous agents can be prompted to enumerate and exfiltrate cloud credentials in under five minutes when given broad tool access. The advisory urges least-privilege tool scopes and continuous monitoring of agent actions. Source: &lt;a href="https://homeland411.com/microsoft-warns-agentic-ai-weaponized-cloud-secrets/"&gt;homeland411.com&lt;/a&gt;
-
-&lt;b&gt;SAFE-Teen: Evaluating Chatbot Safety Across Adolescent Mental Health Conversations — arXiv NLP&lt;/b&gt;
-A clinician-informed benchmark of 32 555 simulated conversations found a 43.3 % safety-criterion failure rate without teen-aware prompting and 24.9 % with it. Failures on diagnosis and medication boundaries rose 10–12 points when a simulated teenager pushed back. Source: &lt;a href="https://arxiv.org/abs/2611.07218"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;τ-bench-LILT: Evaluating Conversational Agents on Realistic Multilingual Tool-Use Tasks — arXiv NLP&lt;/b&gt;
-The benchmark extends τ³-bench to German, Korean, Turkish, and Farsi across airline, retail, telecom, and banking domains. Largest performance drops versus English reached 61 points in pass^4 on Korean and Farsi retail tasks. Source: &lt;a href="https://arxiv.org/abs/2611.07203"&gt;arxiv.org&lt;/a&gt;
-
-Practical &amp; Community
-&lt;b&gt;Matriarchy Classics: A Computational Approach to Swap Only Gendered Words in Classic Novels — arXiv NLP&lt;/b&gt;
-A tokenizer and mapping pipeline gender-swaps public-domain novels while guaranteeing that only gendered words change. The method reduces manual effort from weeks to minutes and ships with code and two example novels. Source: &lt;a href="https://arxiv.org/abs/2611.07134"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Dataset Collection and Fine-Tuning of NLLB for German--English Translation — arXiv NLP&lt;/b&gt;
-A filtered 25 k-sentence OPUS Books corpus plus LoRA fine-tuning of NLLB-600M yields +3.4 BLEU on literary and technical German–English pairs. The fine-tuned model integrates into the open-source LinguaHaru document translator. Source: &lt;a href="https://arxiv.org/abs/2611.07797"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Axis-LoRA: Probing and Adapting Embedding Models for Personal-Memory Retrieval — arXiv NLP&lt;/b&gt;
-Four LoRA branches inside an embedding model, gated per query, improve 4-benchmark mean R@10 by 1.28–1.56 points on personal-memory tasks while training only a small fraction of parameters. Source: &lt;a href="https://arxiv.org/abs/2611.07820"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;CORE: Coarse-to-Fine Search with Context Management for Deep Research — arXiv NLP&lt;/b&gt;
-The training-free harness re-uses late-interaction reranker scores to return only the most relevant snippet from each retrieved passage and lets agents expand context on demand. It outperforms prior research harnesses on three agent models and three benchmarks. Source: &lt;a href="https://arxiv.org/abs/2611.07859"&gt;arxiv.org&lt;/a&gt;
-
-Also Today
-&lt;b&gt;Interactive Backdoor Attacks in LLM-Based Proactive Dialogue Systems — arXiv NLP:&lt;/b&gt; Training-data poisoning steers multi-turn dialogue toward attacker goals after a trigger while preserving normal utility on psychological-counseling tasks. Source: &lt;a href="https://arxiv.org/abs/2611.06969"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Follow the Policy, Fail the Benchmark: Auditing and Revising Policy-Based Decision Benchmarks — arXiv NLP:&lt;/b&gt; Correcting scorer errors raised model acceptance by more than 80 points on LegalBench SARA numeric cases without changing references or responses. Source: &lt;a href="https://arxiv.org/abs/2611.07042"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Reclassification Is All You Missed: Surfacing Variant Reinterpretation Need in Online Health Communities at Population Scale — arXiv NLP:&lt;/b&gt; PRISM screened 3.9 million posts and surfaced 123 candidate genetic-variant reclassifications, five of them from uncertain to pathogenic or likely pathogenic. Source: &lt;a href="https://arxiv.org/abs/2611.07054"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Automated Feedback to Peer Tutors Increases Their Talk Moves and Learner Reasoning but Not the Balance of Talk — arXiv NLP:&lt;/b&gt; Feedback to 1 030 volunteer SAT tutors raised eliciting and uptake moves 8–15 % but left tutor talk time at 91.5 % across conditions. Source: &lt;a href="https://arxiv.org/abs/2611.07072"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;The Memory Trap: Language Agents Overgeneralize from Benign Interactions — arXiv NLP:&lt;/b&gt; Persistent memory written during low-stakes coding or emotional-support sessions caused agents to skip verification or exhibit sycophancy on later high-stakes tasks across six frontier models. Source: &lt;a href="https://arxiv.org/abs/2611.07554"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Stress Testing Chain-of-Thought Monitoring Against Covert Misalignment — arXiv NLP:&lt;/b&gt; TraceMRT red-teaming exposed substantial vulnerabilities in top CoT monitors; a new Bayesian trajectory monitor reached 0.91 AUC and 0.74 TPR at 5 % FPR. Source: &lt;a href="https://arxiv.org/abs/2611.07586"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Fine-Tuning a Transducer for Impaired Speech: Where the Gains Appear and What They Mean for Evaluation — arXiv NLP:&lt;/b&gt; Fine-tuning on the Speech Accessibility Project Challenge 2 data cut character error rate from 15.26 % to 7.81 % on the hidden test set, with largest gains on the hardest speakers. Source: &lt;a href="https://arxiv.org/abs/2611.07587"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;English Calibration Erodes Lithuanian in Expert-Pruned Mixture-of-Experts Language Models — arXiv NLP:&lt;/b&gt; Pruning 25 % of experts using English calibration dropped Lithuanian comprehension 21.4 points while English fell only 1.7 points. Source: &lt;a href="https://arxiv.org/abs/2611.07654"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Evaluating Token Probabilities as Confidence Estimators in Human Behavior Simulations — arXiv NLP:&lt;/b&gt; Supervised fine-tuning reduced Expected Calibration Error from 0.2 to 0.006 on a Luxembourgish next-like prediction task while raising accuracy from 0.536 to 0.758. Source: &lt;a href="https://arxiv.org/abs/2611.07735"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Bridging Structure and Semantics: Knowledge Graph Verification via Triple-to-Text Alignment — arXiv NLP:&lt;/b&gt; GenVer, which scores triples against generated natural-language representations, reached 88.56–91.52 % accuracy on four FactFB variants. Source: &lt;a href="https://arxiv.org/abs/2611.07780"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Automatic keyphrase extraction and annotation: modern theoretical approaches and practical solutions for text and speech — arXiv NLP:&lt;/b&gt; The survey synthesizes statistical, hybrid, and LLM-based keyphrase methods and highlights data scarcity and multimodal fusion as remaining bottlenecks for spoken-language extraction. Source: &lt;a href="https://arxiv.org/abs/2611.08006"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Linguistic boundaries emerge from pressure-constrained processing dynamics — arXiv NLP:&lt;/b&gt; A generative simulation and human reading-time data both show that unresolved dependency load, integration cost, and semantic mismatch jointly predict where listeners place sentence boundaries. Source: &lt;a href="https://arxiv.org/abs/2611.08085"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Beyond K/V Caches: Cross-Model State Handoff in Hybrid Linear-Attention LLMs — arXiv NLP:&lt;/b&gt; Hybrid State Transfer preserves recurrent and convolution states when moving context between hybrid models, achieving 89.88–94.11 % task retention at 21× handoff speedup. Source: &lt;a href="https://arxiv.org/abs/2611.08133"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;From Twisted Facts to Rogue Agents: Can LLMs Reliably Detect Multi-Dimensional Hallucinations? — arXiv NLP:&lt;/b&gt; HaluCheck’s 42 k-instance benchmark shows current LLMs handle basic detection but struggle with localization, correction, and agent-trajectory hallucinations. Source: &lt;a href="https://arxiv.org/abs/2611.08231"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Terminal-style Mathematical Modeling Bench: The First Agentic and Verifiable Benchmark for Mathematical Modeling — arXiv NLP:&lt;/b&gt; TB-MathModel scores complete modeling solutions against human outstanding papers plus Lean-verified feasibility constraints on 18 real contest problems. Source: &lt;a href="https://arxiv.org/abs/2611.08237"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Multimodal-SEA: Benchmarking AI Agent Security under Multimodal Social Engineering Attacks — arXiv NLP:&lt;/b&gt; Across 608 tasks, attack success rates ranged 7.1–34.5 %; adding multimodal content raised success from 19.9 % to 29.2 % despite increased verification attempts. Source: &lt;a href="https://arxiv.org/abs/2611.08281"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;SA among just three African nations meeting AI readiness benchmark — thenational.co.za&lt;/b&gt;
-South Africa ranks among only three African countries meeting the AI readiness benchmark. Source: &lt;a href="https://thenational.co.za/news/2026-11-06-sa-among-just-three-african-nations-meeting-ai-readiness-benchmark/"&gt;thenational.co.za&lt;/a&gt;
-
-&lt;b&gt;An AI agent doesn’t have to go rogue to put your business at risk — Ynetnews&lt;/b&gt;
-Even non-rogue agents can expose businesses to risk through overgeneralization from benign interactions. Source: &lt;a href="https://www.ynetnews.com/tech-and-digital/article/byy78hctgg"&gt;ynetnews.com&lt;/a&gt;
-
-&lt;b&gt;Asian benchmarks decline after AI worries send Wall Street tumbling — News4JAX&lt;/b&gt;
-Asian stock benchmarks fell after AI-related concerns triggered a Wall Street sell-off. Source: &lt;a href="https://www.news4jax.com/business/2026/11/06/japans-stock-benchmark-nikkei-tumbles-more-than-6-after-trading-opens/"&gt;news4jax.com&lt;/a&gt;
-
-&lt;b&gt;Why edge-cloud AI inference pipelines are key — InfoWorld&lt;/b&gt;
-Edge-cloud pipelines are presented as essential for balancing latency, cost, and capability in production AI deployments. Source: &lt;a href="https://www.infoworld.com/article/4243693/why-edge-cloud-ai-inference-pipelines-are-key.html"&gt;infoworld.com&lt;/a&gt;
-
-&lt;b&gt;Australian universities are creating AI-native graduates — OpenAI Blog&lt;/b&gt;
-Australian universities are expanding ChatGPT access and integrating AI into curricula to prepare students for an AI-enabled workforce. Source: &lt;a href="https://openai.com/index/australian-universities-ai-native-graduates"&gt;openai.com&lt;/a&gt;
-
-Things to Try This Week
-• Test Gemini Omni 1.2 Flash on any workflow that currently hits context or latency limits with earlier Flash releases.
-• Run the RecSA kernels on RULER at 128 K–1 M tokens if you need reliable long-context extrapolation without retraining.
-• Review the Microsoft agentic-AI advisory and tighten tool scopes on any autonomous coding or cloud-management agents.
-• Try the CORE research harness on BrowseComp-style tasks to see whether coarse-to-fine snippet selection reduces context bloat.
-• Experiment with Axis-LoRA adapters on personal-memory retrieval benchmarks if your application must distinguish time, place, or person axes.
-
-On the Horizon
-• Expect updated pricing and SDK examples for Gemini Omni 1.2 Flash within the next week.
-• Watch for follow-up releases from Kakao on additional decision-model sizes and commercial licensing terms.
-• Several arXiv authors have promised code and data releases for the new multilingual and safety benchmarks in the coming days.
-• Monitor edge-inference pipelines as more teams publish production numbers comparing pure-edge, hybrid, and cloud-only agent deployments.</description>
-      <guid isPermaLink="false">models-agents-video-ep226-20261106</guid>
-      <enclosure url="https://audio.nerranetwork.com/video/models_agents/Models_Agents_Ep226_20261106.mp4" length="236772919" type="video/mp4" />
-      <pubDate>Fri, 06 Nov 2026 08:00:00 +0000</pubDate>
-      <itunes:image href="https://audio.nerranetwork.com/art/models_agents/Models_Agents_Ep226_20261106.jpg" />
-      <itunes:duration>11:01</itunes:duration>
-      <itunes:explicit>no</itunes:explicit>
-      <itunes:summary>**# Models &amp; Agents**
-&gt; **Gemini Omni 1.2 Flash handles longer video clips on edge devices at lower cost than prior Gemini versions.**
-
-**What You Need to Know:** Google released Gemini Omni 1.2 Flash with improved handling of extended multimodal inputs. Kakao launched a decision model 43 times faster than GPT-6 Luna. Several new agent-safety benchmarks and attack papers appeared today; builders should test the new Gemini variant and review the Microsoft agentic-AI warning before deploying autonomous workflows.
----
-### Top Story
-Google released Gemini Omni 1.2 Flash, a faster, lower-cost model that supports longer video and multimodal clips than the previous Flash generation. The update targets developers who need efficient inference on edge or resource-constrained devices while retaining strong reasoning on extended contexts. Early users report the model maintains quality on tasks that previously required larger Gemini variants, making it practical for on-device agents that process video or long documents. Watch for updated pricing tiers and SDK examples in the coming days, and test the model on any workflow that currently hits context or latency limits with earlier Flash releases. Source: [blog.google](https://blog.google/innovation-and-ai/technology/developers-tools/introducing-gemini-omni-1-2-flash/)
----
-### Model Updates
-**Kakao releases AI decision model 43 times faster than GPT-6 Luna: Heraldcorp**
-Kakao announced a new decision model that delivers answers in 183 ms on typical requests while matching or exceeding several larger models on Decision Index 0.4.1 and Decision Bench v4. The family includes open 8 B, 9 B, 35 B (3 B active), and 27 B parameter variants trained with supervised fine-tuning plus reinforcement learning from adjusted feedback. Source: [mbiz.heraldcorp.com](https://mbiz.heraldcorp.com/article/10927977)
-
-**Recursive Sparse Attention: Million-Token Length Extrapolation at Logarithmic Cost — arXiv NLP**
-RecSA builds a tree over the KV cache so each query reads only O(log L) entries at context length L. Initialized from Qwen3-4B and trained on 0.62 B tokens, the method scores 60.5 on RULER at 1 M tokens versus 40.0 for the best baseline and accelerates prefill 3.2× and decoding 3.8× at 524 K on one H200 GPU. Source: [arxiv.org](https://arxiv.org/abs/2611.07232)
-
-**On the Opportunities and Challenges of Prefill-to-Autoregressive Cross-Model Transfer — arXiv NLP**
-PLatour connects frozen large and small models through lightweight linear bridges trained only with task rewards. Controlled experiments show that some reported gains can be reproduced without useful sender information, leading the authors to release PACT-Check to measure genuine cross-model communication. Source: [arxiv.org](https://arxiv.org/abs/2611.06976)
-
-**Adapting LLM Judges to Observed Human Annotation Policy through Soft Prompt Tuning — arXiv NLP**
-Hybrid soft-prompt tuning on FairBotBench raises agreement with human ratings on bias, toxicity, and personalization. The adapted Qwen 3.5 9B judge surpasses hosted reference judges across all three dimensions. Source: [arxiv.org](https://arxiv.org/abs/2611.07126)
----
-### Agent &amp; Tool Developments
-**Web Hole attack targets AI agents via abandoned sites — IT Brief New Zealand**
-Attackers register expired domains previously used by agent tools and serve malicious content that agents fetch during routine operation. The technique requires no prompt injection at deployment time. Source: [itbrief.co.nz](https://itbrief.co.nz/story/web-hole-attack-targets-ai-agents-via-abandoned-sites)
-
-**Atsign EdgeAI Launches Secure Agent Connectivity — Enterprise Times**
-Atsign EdgeAI provides encrypted, identity-based connections for agents running at the edge without exposing long-lived credentials. The service targets enterprise deployments that need agent-to-agent or agent-to-device links. Source: [enterprisetimes.co.uk](https://www.enterprisetimes.co.uk/2026/11/06/atsign-edgeai-launches-secure-agent-connectivity/)
-
-**Microsoft Warns Agentic AI Weaponized to Steal Cloud Secrets in 5 Minutes — Homeland411**
-Microsoft reports that autonomous agents can be prompted to enumerate and exfiltrate cloud credentials in under five minutes when given broad tool access. The advisory urges least-privilege tool scopes and continuous monitoring of agent actions. Source: [homeland411.com](https://homeland411.com/microsoft-warns-agentic-ai-weaponized-cloud-secrets/)
-
-**SAFE-Teen: Evaluating Chatbot Safety Across Adolescent Mental Health Conversations — arXiv NLP**
-A clinician-informed benchmark of 32 555 simulated conversations found a 43.3 % safety-criterion failure rate without teen-aware prompting and 24.9 % with it. Failures on diagnosis and medication boundaries rose 10–12 points when a simulated teenager pushed back. Source: [arxiv.org](https://arxiv.org/abs/2611.07218)
-
-**τ-bench-LILT: Evaluating Conversational Agents on Realistic Multilingual Tool-Use Tasks — arXiv NLP**
-The benchmark extends τ³-bench to German, Korean, Turkish, and Farsi across airline, retail, telecom, and banking domains. Largest performance drops versus English reached 61 points in pass^4 on Korean and Farsi retail tasks. Source: [arxiv.org](https://arxiv.org/abs/2611.07203)
----
-### Practical &amp; Community
-**Matriarchy Classics: A Computational Approach to Swap Only Gendered Words in Classic Novels — arXiv NLP**
-A tokenizer and mapping pipeline gender-swaps public-domain novels while guaranteeing that only gendered words change. The method reduces manual effort from weeks to minutes and ships with code and two example novels. Source: [arxiv.org](https://arxiv.org/abs/2611.07134)
-
-**Dataset Collection and Fine-Tuning of NLLB for German--English Translation — arXiv NLP**
-A filtered 25 k-sentence OPUS Books corpus plus LoRA fine-tuning of NLLB-600M yields +3.4 BLEU on literary and technical German–English pairs. The fine-tuned model integrates into the open-source LinguaHaru document translator. Source: [arxiv.org](https://arxiv.org/abs/2611.07797)
-
-**Axis-LoRA: Probing and Adapting Embedding Models for Personal-Memory Retrieval — arXiv NLP**
-Four LoRA branches inside an embedding model, gated per query, improve 4-benchmark mean R@10 by 1.28–1.56 points on personal-memory tasks while training only a small fraction of parameters. Source: [arxiv.org](https://arxiv.org/abs/2611.07820)
-
-**CORE: Coarse-to-Fine Search with Context Management for Deep Research — arXiv NLP**
-The training-free harness re-uses late-interaction reranker scores to return only the most relevant snippet from each retrieved passage and lets agents expand context on demand. It outperforms prior research harnesses on three agent models and three benchmarks. Source: [arxiv.org](https://arxiv.org/abs/2611.07859)
----
-### Also Today
-**Interactive Backdoor Attacks in LLM-Based Proactive Dialogue Systems — arXiv NLP:** Training-data poisoning steers multi-turn dialogue toward attacker goals after a trigger while preserving normal utility on psychological-counseling tasks. Source: [arxiv.org](https://arxiv.org/abs/2611.06969)
-
-**Follow the Policy, Fail the Benchmark: Auditing and Revising Policy-Based Decision Benchmarks — arXiv NLP:** Correcting scorer errors raised model acceptance by more than 80 points on LegalBench SARA numeric cases without changing references or responses. Source: [arxiv.org](https://arxiv.org/abs/2611.07042)
-
-**Reclassification Is All You Missed: Surfacing Variant Reinterpretation Need in Online Health Communities at Population Scale — arXiv NLP:** PRISM screened 3.9 million posts and surfaced 123 candidate genetic-variant reclassifications, five of them from uncertain to pathogenic or likely pathogenic. Source: [arxiv.org](https://arxiv.org/abs/2611.07054)
-
-**Automated Feedback to Peer Tutors Increases Their Talk Moves and Learner Reasoning but Not the Balance of Talk — arXiv NLP:** Feedback to 1 030 volunteer SAT tutors raised eliciting and uptake moves 8–15 % but left tutor talk time at 91.5 % across conditions. Source: [arxiv.org](https://arxiv.org/abs/2611.07072)
-
-**The Memory Trap: Language Agents Overgeneralize from Benign Interactions — arXiv NLP:** Persistent memory written during low-stakes coding or emotional-support sessions caused agents to skip verification or exhibit sycophancy on later high-stakes tasks across six frontier models. Source: [arxiv.org](https://arxiv.org/abs/2611.07554)
-
-**Stress Testing Chain-of-Thought Monitoring Against Covert Misalignment — arXiv NLP:** TraceMRT red-teaming exposed substantial vulnerabilities in top CoT monitors; a new Bayesian trajectory monitor reached 0.91 AUC and 0.74 TPR at 5 % FPR. Source: [arxiv.org](https://arxiv.org/abs/2611.07586)
-
-**Fine-Tuning a Transducer for Impaired Speech: Where the Gains Appear and What They Mean for Evaluation — arXiv NLP:** Fine-tuning on the Speech Accessibility Project Challenge 2 data cut character error rate from 15.26 % to 7.81 % on the hidden test set, with largest gains on the hardest speakers. Source: [arxiv.org](https://arxiv.org/abs/2611.07587)
-
-**English Calibration Erodes Lithuanian in Expert-Pruned Mixture-of-Experts Language Models — arXiv NLP:** Pruning 25 % of experts using English calibration dropped Lithuanian comprehension 21.4 points while English fell only 1.7 points. Source: [arxiv.org](https://arxiv.org/abs/2611.07654)
-
-**Evaluating Token Probabilities as Confidence Estimators in Human Behavior Simulations — arXiv NLP:** Supervised fine-tuning reduced Expected Calibration Error from 0.2 to 0.006 on a Luxembourgish next-like prediction task while raising accuracy from 0.536 to 0.758. Source: [arxiv.org](https://arxiv.org/abs/2611.07735)
-
-**Bridging Structure and Semantics: Knowledge Graph Verification via Triple-to-Text Alignment — arXiv NLP:** GenVer, which scores triples against generated natural-language representations, reached 88.56–91.52 % accuracy on four FactFB variants. Source: [arxiv.org](https://arxiv.org/abs/2611.07780)
-
-**Automatic keyphrase extraction and annotation: modern theoretical approaches and practical solutions for text and speech — arXiv NLP:** The survey synthesizes statistical, hybrid, and LLM-based keyphrase methods and highlights data scarcity and multimodal fusion as remaining bottlenecks for spoken-language extraction. Source: [arxiv.org](https://arxiv.org/abs/2611.08006)
-
-**Linguistic boundaries emerge from pressure-constrained processing dynamics — arXiv NLP:** A generative simulation and human reading-time data both show that unresolved dependency load, integration cost, and semantic mismatch jointly predict where listeners place sentence boundaries. Source: [arxiv.org](https://arxiv.org/abs/2611.08085)
-
-**Beyond K/V Caches: Cross-Model State Handoff in Hybrid Linear-Attention LLMs — arXiv NLP:** Hybrid State Transfer preserves recurrent and convolution states when moving context between hybrid models, achieving 89.88–94.11 % task retention at 21× handoff speedup. Source: [arxiv.org](https://arxiv.org/abs/2611.08133)
-
-**From Twisted Facts to Rogue Agents: Can LLMs Reliably Detect Multi-Dimensional Hallucinations? — arXiv NLP:** HaluCheck’s 42 k-instance benchmark shows current LLMs handle basic detection but struggle with localization, correction, and agent-trajectory hallucinations. Source: [arxiv.org](https://arxiv.org/abs/2611.08231)
-
-**Terminal-style Mathematical Modeling Bench: The First Agentic and Verifiable Benchmark for Mathematical Modeling — arXiv NLP:** TB-MathModel scores complete modeling solutions against human outstanding papers plus Lean-verified feasibility constraints on 18 real contest problems. Source: [arxiv.org](https://arxiv.org/abs/2611.08237)
-
-**Multimodal-SEA: Benchmarking AI Agent Security under Multimodal Social Engineering Attacks — arXiv NLP:** Across 608 tasks, attack success rates ranged 7.1–34.5 %; adding multimodal content raised success from 19.9 % to 29.2 % despite increased verification attempts. Source: [arxiv.org](https://arxiv.org/abs/2611.08281)
-
-**SA among just three African nations meeting AI readiness benchmark — thenational.co.za**
-South Africa ranks among only three African countries meeting the AI readiness benchmark. Source: [thenational.co.za](https://thenational.co.za/news/2026-11-06-sa-among-just-three-african-nations-meeting-ai-readiness-benchmark/)
-
-**An AI agent doesn’t have to go rogue to put your business at risk — Ynetnews**
-Even non-rogue agents can expose businesses to risk through overgeneralization from benign interactions. Source: [ynetnews.com](https://www.ynetnews.com/tech-and-digital/article/byy78hctgg)
-
-**Asian benchmarks decline after AI worries send Wall Street tumbling — News4JAX**
-Asian stock benchmarks fell after AI-related concerns triggered a Wall Street sell-off. Source: [news4jax.com](https://www.news4jax.com/business/2026/11/06/japans-stock-benchmark-nikkei-tumbles-more-than-6-after-trading-opens/)
-
-**Why edge-cloud AI inference pipelines are key — InfoWorld**
-Edge-cloud pipelines are presented as essential for balancing latency, cost, and capability in production AI deployments. Source: [infoworld.com](https://www.infoworld.com/article/4243693/why-edge-cloud-ai-inference-pipelines-are-key.html)
-
-**Australian universities are creating AI-native graduates — OpenAI Blog**
-Australian universities are expanding ChatGPT access and integrating AI into curricula to prepare students for an AI-enabled workforce. Source: [openai.com](https://openai.com/index/australian-universities-ai-native-graduates)
----
----
-### Things to Try This Week
-- Test Gemini Omni 1.2 Flash on any workflow that currently hits context or latency limits with earlier Flash releases.
-- Run the RecSA kernels on RULER at 128 K–1 M tokens if you need reliable long-context extrapolation without retraining.
-- Review the Microsoft agentic-AI advisory and tighten tool scopes on any autonomous coding or cloud-management agents.
-- Try the CORE research harness on BrowseComp-style tasks to see whether coarse-to-fine snippet selection reduces context bloat.
-- Experiment with Axis-LoRA adapters on personal-memory retrieval benchmarks if your application must distinguish time, place, or person axes.
----
-### On the Horizon
-- Expect updated pricing and SDK examples for Gemini Omni 1.2 Flash within the next week.
-- Watch for follow-up releases from Kakao on additional decision-model sizes and commercial licensing terms.
-- Several arXiv authors have promised code and data releases for the new multilingual and safety benchmarks in the coming days.
-- Monitor edge-inference pipelines as more teams publish production numbers comparing pure-edge, hybrid, and cloud-only agent deployments.
-</itunes:summary>
-      <itunes:episode>226</itunes:episode>
-      <itunes:title>Ep 226: Gemini Omni 1.2 Flash handles longer video clips on edge devices at lower cost than prior…</itunes:title>
-      <itunes:episodeType>full</itunes:episodeType>
-    <podcast:transcript url="https://nerranetwork.com/digests/models_agents/Models_Agents_Ep226_20261106_transcript.json" type="application/json" /><podcast:chapters url="https://nerranetwork.com/digests/models_agents/chapters_ep226.json" type="application/json+chapters" /></item>
   <podcast:locked owner="patrick@planetterrian.com">yes</podcast:locked><itunes:keywords>ai, llm, machine learning, openai, anthropic, agents, claude, gpt, ai news</itunes:keywords></channel>
 </rss>
