@@ -2708,6 +2708,31 @@ def _linkify_summary_md_links(html: str) -> str:
     return _SUMMARY_MD_LINK_RE.sub(_repl, html)
 
 
+def summaries_page_seo(slug: str) -> tuple[str, str]:
+    """The ``<title>`` and meta description of a show's summaries page.
+
+    Dec 7 2026 (weekly SEO run): every English summaries page inherited its
+    show page's approved meta description through ``**cfg`` and was titled
+    "<Show> | Summaries", so 29 pairs of indexed pages (both in
+    sitemap.xml) asked Google to choose between two identical snippets for
+    the same show query. The show page keeps the approved copy in
+    docs/seo-titles-final.md; the summaries page describes what it is, the
+    most recent episodes summarised, in the one page-title shape
+    (``engine.titles.web_page_title``). A page in another language keeps the
+    show's own-language copy until a translated line is written for it.
+    """
+    cfg = NETWORK_SHOWS[slug]
+    name = cfg["name"]
+    if _show_lang.page_lang(slug) != "en":
+        return f"{name} | Summaries", cfg.get("meta_description", "")
+    title = _titles.web_page_title("Latest episodes, summarised", name)
+    meta = (
+        f"Summaries of the latest {name} episodes, each with a player and "
+        f"its sources. Every episode and transcript is in the archive."
+    )
+    return title, meta
+
+
 def generate_summaries_page(slug, *, dry_run=False, output_dir=None):
     """Render and write a summaries page for a single show.
 
@@ -2725,13 +2750,15 @@ def generate_summaries_page(slug, *, dry_run=False, output_dir=None):
         og_image_url = podcast_logo_url
 
     prefix = _path_prefix(cfg["summaries_page"])
+    page_title, meta_description = summaries_page_seo(slug)
 
     context = {
         **cfg,
         "path_prefix": prefix,
         "show_name": cfg["name"],
         "show_slug": cfg["slug"],
-        "page_title": f"{cfg['name']} | Summaries",
+        "page_title": page_title,
+        "meta_description": meta_description,
         "podcast_logo_url": podcast_logo_url,
         "og_image": og_image_url,
         "show_color": cfg["brand_color"],
