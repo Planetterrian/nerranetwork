@@ -430,4 +430,83 @@ reviews:
     rationale: ep85–94 still omit or mis-title Практические/Коротко because body uses «практическим шагам» / «Практически шаг» / «коротко о других новостях» which current regex misses. Metadata-only chapter fix; no audio change.
     status: applied
   agent_cost_usd: 0.114
+- date: '2026-12-07'
+  pr: null
+  doc: docs/reviews/finansy_prosto_review_2026_12_07.md
+  generated_by: grok-4.5
+  summary: Digest-side length lever and chapter-pattern broaden from Dec 1 are live, but scripts remain 10/10 under 1000w, ep95 still ships source-scaffold and body-title chapters, and fact-free density keeps driving Incoherent/Repetitive flags—refine digest floor + chapter markers only; engine scrub and prompt de-seeds stay deferred.
+  scored_prior_predictions:
+  - metric: podcast_expand_below_target flag on finansy_prosto.yaml
+    verdict: hit
+    evidence: YAML false; avg $0.207/ep ep91–95 with no expand-burn spike
+  - metric: FP episodes whose chapters omit Практические советы or Коротко when those segments exist in transcript
+    verdict: partial
+    evidence: Patterns shipped; ep90/91 sometimes mark tips/Коротко but ep95 still body titles and ep88/92/93 collapses
+  - metric: spoken Russian source-scaffold lines in FP _tts.txt (track-only until code scrub ships)
+    verdict: miss
+    evidence: Scrub absent; ep95 Согласно <outlet>, ep93 По данным MoneySense/Globe/BNN, ep87 Сорс still on air
+  - metric: median FP _tts.txt words after operator length decision
+    verdict: miss
+    evidence: Digest lever live at min_digest_words 800; still 10/10 <1000w, last-5 median ~637w
+  - metric: successor scene/transition tic rate (bank-counter / kitchen-table / под капотом openers)
+    verdict: partial
+    evidence: No de-seed shipped; scene/под капотом/step-stack still ep87/88/91/93/94
+  - metric: source_integrity_claims median
+    verdict: miss
+    evidence: No integrity-claims metric in snapshot; cannot confirm >=2
+  shipped: []
+  deferred:
+  - P0 engine Russian source-scaffold scrub (Источник/Информация/По данным/Согласно <outlet>/Сорс/bare outlet hosts) — code in engine/generator.py script-save path; not show-file editable this pass; highest-yield garble class
+  - 'Prompt A/B de-seed by shape + last-N MEMORY: bank/kitchen «Представьте…» scene openers, «под капотом», rote numbered step-stacks — no quotable replacement examples; fp_podcast.txt exact body not in this context'
+  - 'Prompt A/B: every Коротко beat needs a household-finance hook in sentence one; drop pure tech/geo/corp (ep93 robots/NL charity, ep95 NATO/Estonia, ep87 UVIP)'
+  - 'Prompt A/B: deep-dive must not re-teach the episode main topic'
+  - 'Operator A/B: fully localized AI-disclosure wording on Olya (garble «с помощью и синтеза» / Иисинта) — no phonetic respelling / speech-tag injection (landmine #17)'
+  - 'If min_digest_words 950 still leaves 10/10 scripts under 1000w after a full window: operator product decision (accept ~5–6 min + lower honest min_podcast_words metadata vs restructure segments) — do not re-file podcast expand/word-floor'
+  - 'Optional later: pure-Cyrillic spoken brand «Нерра РУ» if handle garble persists after source scrub (A/B; no respelling)'
+  - 'Optional: first-use Russian expansion of RRSP/TFSA/FHSA then short Russian name (A/B; no letter-salad Latin)'
+  - YouTube remains paused (Sep-9); re-enable only with YOUTUBE_REFRESH_TOKEN_RU + retention plan
+  - Closing-pool advisor disclaimer already on most paths; only chase short closer if advisor line drops after other edits
+  predictions:
+  - metric: median FP _tts.txt words, last ~5 episodes after min_digest_words 950
+    baseline: median ~637w (ep91–95); 10/10 below 1000w
+    expected: median >=850w and not lower than baseline on normal news weeks; >=2/5 episodes >=1000w if digest actually expands — if still 10/10 under, score miss and escalate to operator accept-short vs restructure (no further floor bump without decision)
+    verdict: pending
+    evidence: null
+  - metric: FP episodes whose chapters use body-sentence titles or omit Практические/Коротко when those segments exist (post pattern broaden v2)
+    baseline: ep95 body titles; majority ep86–94 missing or mis-titled practical/коротко
+    expected: fewer body-clause mid titles on full five-segment scripts; Практические/Коротко present when tip/news blocks exist in transcript
+    verdict: pending
+    evidence: null
+  - metric: show description cadence wording vs RSS/actual
+    baseline: YAML description Ежедневный; RSS Еженедельный; pubs weekly
+    expected: description says Еженедельный; no daily claim on public show blurb
+    verdict: pending
+    evidence: null
+  - metric: spoken Russian source-scaffold lines in FP _tts.txt (track-only until engine scrub)
+    baseline: ep95/93/89/87 still carry Согласно/По данным/Сорс/outlet hosts
+    expected: unchanged until engine scrub merges; score n/a-lever-not-shipped if scrub still absent next pass
+    verdict: pending
+    evidence: null
+  - metric: successor scene/step/under-hood tic rate without prompt de-seed
+    baseline: '>=4/10 ep86–95 carry bank/kitchen/под капотом/step-stack'
+    expected: track only — unchanged until podcast shape-ban ships; if >=4/10 after a de-seed, next pass bans the third-generation shape
+    verdict: pending
+    evidence: null
+  proposed_changes_in_pr:
+  - file: shows/finansy_prosto.yaml
+    kind: config
+    ab_listen_required: true
+    rationale: Dec-1 digest lever at 800 missed length (10/10 still under 1000w, last-5 median ~637w). Network policy = digest-substrate only. Refine floor 800→950 once; A/B because spoken length/content may change. If this window still misses, operator accept-short vs restructure — do not keep bumping.
+    status: breaks_guards
+  - file: shows/finansy_prosto.yaml
+    kind: config
+    ab_listen_required: false
+    rationale: ep95 still body-titles mid chapters; transcripts use «практических шагах», numbered советы, «в новостях коротко» which Dec-1 patterns miss. Metadata-only; no audio change.
+    status: applied
+  - file: shows/finansy_prosto.yaml
+    kind: config
+    ab_listen_required: false
+    rationale: Actual cadence and rss_description are weekly; description still claimed daily — discoverability/honesty metadata fix only.
+    status: applied
+  agent_cost_usd: 0.1198
 do_not_retry: []
