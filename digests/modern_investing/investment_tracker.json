@@ -6,7 +6,7 @@
     "position_size": 1000,
     "currency": "USD",
     "created": "2026-03-16",
-    "last_updated": "2026-12-06",
+    "last_updated": "2026-12-07",
     "inception_date": "2026-03-16",
     "benchmark_symbol": "^IXIC",
     "nasdaq_inception_close": 22374.18,
@@ -5529,7 +5529,8 @@
         "nasdaq": -0.31,
         "sp500": -0.43,
         "tsx": 1.92
-      }
+      },
+      "reviewed_in_episode": 254
     },
     {
       "episode_num": 248,
@@ -5752,14 +5753,49 @@
         "premium_received_usd": 2260.0,
         "quoted_at": "2026-12-06T11:05:42.807409+00:00",
         "quote_source": "yahoo_option_chain"
-      }
+      },
+      "current_price": 1014.52
+    },
+    {
+      "episode_num": 254,
+      "date": "2026-12-07",
+      "symbol": "LULU",
+      "market": "NASDAQ",
+      "strategy": "Valuation reset play on a name trading 50 percent below recent highs ahead of the new CEO's first earnings report",
+      "confidence": "Medium",
+      "target_range": "+3% to +7% over the five-session window if the earnings reaction is neutral to positive.",
+      "invalidation": "New CEO's first earnings report shows same-store sales growth below 2 percent",
+      "structure": "long_equity",
+      "sector": "consumer",
+      "strategy_family": "valuation",
+      "trade_type": "weekly",
+      "policy_version": 2,
+      "horizon_sessions": 5,
+      "status": "open",
+      "entry_price": null,
+      "exit_price": null,
+      "pnl_pct": null,
+      "pnl_dollars": null,
+      "lesson": "",
+      "stop_loss": {
+        "pct": 8.0
+      },
+      "rules_in_effect": [
+        "LL-068",
+        "LL-067",
+        "LL-066",
+        "LL-002",
+        "LL-028"
+      ],
+      "resolved_symbol": "LULU",
+      "pick_reference_price": 102.56
     }
   ],
   "benchmark": {
     "current_close": 24186.78,
     "inception_to_date_pct": 8.1,
     "ytd_pct": 4.09,
-    "last_updated": "2026-12-06"
+    "last_updated": "2026-12-07"
   },
   "alpha": {
     "inception_to_date_pct": -7.22,
@@ -5767,11 +5803,6 @@
     "monthly": {}
   },
   "sectors": {
-    "precious_metals": {
-      "trade_count": 1,
-      "exposure_pct": 10.0,
-      "cumulative_pnl": 106.49
-    },
     "energy": {
       "trade_count": 2,
       "exposure_pct": 20.0,
@@ -5788,8 +5819,8 @@
       "cumulative_pnl": -8.92
     },
     "consumer": {
-      "trade_count": 1,
-      "exposure_pct": 10.0,
+      "trade_count": 2,
+      "exposure_pct": 20.0,
       "cumulative_pnl": 35.98
     },
     "utilities": {
@@ -5904,7 +5935,6 @@
     }
   ],
   "used_segment_ids": [
-    "mit_crypto_portfolio_v2",
     "mit_profile_buffett_v2",
     "mit_profile_cathie_wood_v2",
     "mit_history_dotcom",
@@ -5963,6 +5993,7 @@
     "mit_asset_allocation",
     "mit_dividend_investing_v2",
     "mit_options_intro",
-    "mit_technical_analysis_v2"
+    "mit_technical_analysis_v2",
+    "mit_tax_loss_harvesting"
   ]
 }
