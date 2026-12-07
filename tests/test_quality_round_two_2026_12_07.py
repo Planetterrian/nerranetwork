@@ -40,3 +40,14 @@ def test_the_swedish_power_post_is_dropped_and_ai_posts_kept():
     ]
     kept = [p["title"] for p in filter_x_posts_on_topic(posts, kws)]
     assert len(kept) == 2 and not any("Sweden" in t for t in kept)
+
+
+def test_feeds_dead_from_the_runners_are_replaced():
+    """Nov 29 and Dec 6 audits plus the Dec 7 probe: 403/404 every time."""
+    dead = ("positive.news/feed", "arabnews.com/rss.xml", "theeastafrican.co.ke/rss.xml")
+    for slug in ("dp_pod", "omni_view_africa_mideast"):
+        urls = [s.url for s in load_config(ROOT / "shows" / f"{slug}.yaml").sources]
+        assert not [u for u in urls if any(d in u for d in dead)], slug
+    desk = [s.url for s in load_config(ROOT / "shows" / "omni_view_africa_mideast.yaml").sources]
+    assert any("site:arabnews.com" in u for u in desk)
+    assert any("site:theeastafrican.co.ke" in u for u in desk)
