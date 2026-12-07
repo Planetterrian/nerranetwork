@@ -98,6 +98,18 @@ const TIMED_DISPATCHES = <TimedDispatch[]>[
     workflow: "nerra_voices_prep_briefs.yml", inputs: {} },
   { label: "producer-daily", tz: "America/Vancouver", time: [18, 0],
     workflow: "nerra_producer_daily.yml", inputs: {} },
+  // Dec 7 2026 (weekly review): GitHub's cron ran Nightly Maintenance at
+  // 22:54, 14:09, 18:29, 23:32 and 22:51 UTC in the week to Dec 6 and not at
+  // all on Nov 30 or Dec 1, so api/* and the dashboards were two days stale.
+  // The same crons were the restock's and the catalog's. Nightly's late cron
+  // skips itself after a success in 20 h; the restock is trigger-gated and
+  // the catalog idempotent, so a second run of either is a no-op.
+  { label: "story-catalog", tz: "America/New_York", time: [0, 23],
+    workflow: "story-catalog.yml", inputs: {} },
+  { label: "restock-topic-queues", tz: "America/New_York", time: [8, 37],
+    workflow: "restock-topic-queues.yml", inputs: {} },
+  { label: "nightly-maintenance", tz: "America/New_York", time: [11, 45],
+    workflow: "nightly-maintenance.yml", inputs: {} },
 ];
 
 function xQueueDue(eh: number, em: number): boolean {
