@@ -93,7 +93,10 @@ sources:
   label: DW Africa
 - url: https://www.aljazeera.com/xml/rss/all.xml
   label: Al Jazeera
-- url: https://www.arabnews.com/rss.xml
+# Dec 7 2026: arabnews.com answers 403 to the runners (Nov 29 and Dec 6
+# audits, Dec 7 probe, both feed paths); its stories arrive through
+# Google News' copy of the site instead.
+- url: https://news.google.com/rss/search?q=site:arabnews.com+when:1d&hl=en-US&gl=US&ceid=US:en
   label: Arab News
 - url: https://www.thenationalnews.com/arc/outboundfeeds/rss/?outputType=xml
   label: The National
@@ -111,7 +114,8 @@ sources:
   label: Premium Times
 - url: https://nation.africa/kenya/rss.xml
   label: Nation (Kenya)
-- url: https://www.theeastafrican.co.ke/rss.xml
+# Dec 7 2026: theeastafrican.co.ke's feed is 404 (Nov 29, Dec 6, Dec 7).
+- url: https://news.google.com/rss/search?q=site:theeastafrican.co.ke+when:2d&hl=en-US&gl=US&ceid=US:en
   label: The East African
 - url: https://allafrica.com/tools/headlines/rdf/latest/headlines.rdf
   label: AllAfrica
