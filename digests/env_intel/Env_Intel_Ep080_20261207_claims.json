@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 4,
+    "claims_anchored": 4,
+    "claims_verified": 3,
+    "shape_errors": [],
+    "dropped_claims": [],
+    "failed_verifications": [
+      {
+        "id": "2",
+        "url": "https://www.canada.ca/en/environment-climate-change/news/2026/12/siltech-corporation-fined-400000-for-violating-the-canadian-environmental-protection-act-1999.html",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": true,
+        "reason": "fetch failed: HTTPSConnectionPool(host='www.canada.ca', port=443): Read timed out. (read timeout=20)",
+        "via": "http"
+      }
+    ],
+    "uncovered_shapes": [
+      {
+        "pattern": "(?i)\\baccording to (?:a|an|the) [a-z]",
+        "match": "according to the T",
+        "sentence": "Natural gas demand exceeding all forecasts, according to the TC Energy CEO, adds pressure on project timelines and associated environmental reviews."
+      }
+    ],
+    "reviewer_notes": [],
+    "verified_from_fetched": 3,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 1,
+    "repair_recovered": 0,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "The offences involved failure to provide required information to Environment and Climate Change Canada before selling Perfluorononyl Dimethicone, a PFAS subject to Significant New Activity provisions, to a cosmetic manufacturer on July 14, 2022."
+    ],
+    "flagged_count": 1,
+    "verified_count": 3
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "Siltech Corporation was fined $400,000 on December 3, 2026 after pleading guilty to two offences under the Canadian Environmental Protection Act, 1999 for failing to notify before selling Perfluorononyl Dimethicone.",
+      "episode_span": "Siltech Corporation pleaded guilty to two offences under the Canadian Environmental Protection Act, 1999 at the Ontario Court of Justice in Toronto on December 3, 2026.",
+      "source_url": "https://www.canada.ca/en/environment-climate-change/news/2026/12/siltech-corporation-fined-400000-for-violating-the-canadian-environmental-protection-act-1999.html",
+      "source_title": "Siltech Corporation fined $400,000 for violating the Canadian Environmental Protection Act, 1999",
+      "supporting_quote": "On December 3, 2026, at the Ontario Court of Justice in Toronto, Siltech Corporation, a specialty chemical manufacturer, was fined $400,000 after pleading guilty to two offences under the Canadian Environmental Protection Act, 1999.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "2",
+      "claim": "The July 14, 2022 sale of Perfluorononyl Dimethicone occurred without prior notification to Environment and Climate Change Canada.",
+      "episode_span": "The offences involved failure to provide required information to Environment and Climate Change Canada before selling Perfluorononyl Dimethicone, a PFAS subject to Significant New Activity provisions, to a cosmetic manufacturer on July 14, 2022.",
+      "source_url": "https://www.canada.ca/en/environment-climate-change/news/2026/12/siltech-corporation-fined-400000-for-violating-the-canadian-environmental-protection-act-1999.html",
+      "source_title": "Siltech Corporation fined $400,000 for violating the Canadian Environmental Protection Act, 1999",
+      "supporting_quote": "The resulting investigation revealed that on July 14, 2022, Siltech Corporation sold Perfluorononyl Dimethicone to a cosmetic manufacturer in Canada without providing the necessary information to Environment and Climate Change Canada before the sale occurred.",
+      "confidence": "high",
+      "status": "unverified_unreachable",
+      "status_reason": "fetch failed: HTTPSConnectionPool(host='www.canada.ca', port=443): Read timed out. (read timeout=20)"
+    },
+    {
+      "id": "cov2",
+      "claim": "Groups continue to challenge permits for Enbridge's Line 5 reroute in Wisconsin and redesign work in Michigan.",
+      "episode_span": "Groups continue to challenge permits for Enbridge's Line 5 reroute in Wisconsin and redesign work in Michigan.",
+      "source_url": "https://insideclimatenews.org/news/04122026/line-5-pipeline-permit-challenges/",
+      "supporting_quote": "continuing to challenge construction projects associated with Enbridge Energy’s Line 5 oil pipeline",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov3",
+      "claim": "The federal Environment and Climate Change Minister declined to confirm whether the Carney government will establish new emissions reduction targets.",
+      "episode_span": "The federal Environment and Climate Change Minister declined to confirm whether the Carney government will establish new emissions reduction targets.",
+      "source_url": "https://www.ctvnews.ca/politics/article/will-carney-government-ever-set-emissions-reduction-targets-minister-wont-say/",
+      "supporting_quote": "Environment and Climate Change Minister won’t say whether Carney government will set new emissions targets",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    }
+  ]
+}
