@@ -2343,6 +2343,63 @@ def close_superseded_daily_issues(client: "GhIssues", rolling_url: str,
     return closed
 
 
+#: Dec 7 2026: a repeated-critical issue closes itself once the show's
+#: next CLEAR_AFTER_EPISODES reviewed episodes, all reviewed after the issue
+#: opened, are free of that critical. 24 such issues (Nov 4 - Dec 6) had been
+#: opened and never closed, so the list said nothing about which shows were
+#: still failing. A critical that returns opens a fresh issue at its next
+#: streak, carrying the current episodes.
+CLEAR_AFTER_EPISODES = 3
+_REPEAT_ISSUE_RE = re.compile(
+    r"^Daily Review (\d{4}-\d{2}-\d{2}): " + re.escape(_REPEAT_TITLE_MARK)
+    + r"(\S+): (.+)$"
+)
+
+
+def cleared_repeated_criticals(open_issues: List[dict], rows: List[dict],
+                               n: int = CLEAR_AFTER_EPISODES) -> List[dict]:
+    """The open repeated-critical issues whose show has *n* reviewed episodes
+    dated after the issue, the newest *n* of them all free of its critical.
+    Each result is the issue dict plus ``show``, ``key`` and ``episodes``."""
+    out: List[dict] = []
+    for issue in open_issues or []:
+        m = _REPEAT_ISSUE_RE.match(str(issue.get("title") or ""))
+        if not m:
+            continue
+        opened, show, key = m.groups()
+        later = sorted((r for r in rows or []
+                        if isinstance(r, dict) and r.get("show") == show
+                        and str(r.get("date") or "") > opened),
+                       key=lambda r: (str(r.get("date") or ""), int(r.get("episode") or 0)))
+        last = later[-n:]
+        if len(last) < n:
+            continue
+        if any(key in (r.get("criticals") or []) for r in last):
+            continue
+        out.append({**issue, "show": show, "key": key,
+                    "episodes": [int(r.get("episode") or 0) for r in last]})
+    return out
+
+
+def close_cleared_repeated_criticals(client: "GhIssues", rows: List[dict],
+                                     open_issues: Optional[List[dict]] = None) -> int:
+    """Close each issue ``cleared_repeated_criticals`` returns, with one
+    comment naming the clean episodes. Best-effort; returns the count."""
+    if open_issues is None:
+        open_issues = client.list_open("automated-review")
+    closed = 0
+    for issue in cleared_repeated_criticals(open_issues, rows):
+        eps = ", ".join(f"Ep{e:03d}" for e in issue["episodes"])
+        comment = (f"Cleared: {issue['key']} is absent from {issue['show']}'s last "
+                   f"{len(issue['episodes'])} reviewed episodes ({eps}). The audit "
+                   "opens a fresh issue if the critical repeats again.")
+        if client.close(int(issue.get("number") or 0), comment):
+            closed += 1
+    if closed:
+        logger.info("Closed %d cleared repeated-critical issue(s)", closed)
+    return closed
+
+
 def create_github_issue(
     target_date: str,
     episodes: List[EpisodeReview],
@@ -2422,6 +2479,7 @@ def create_github_issue(
             open_titles.add(f"Daily Review {target_date}: {mark}")
             logger.info("Opened a repeated-critical issue: %s", url)
 
+    close_cleared_repeated_criticals(client, rows, open_issues)
     if edit_rolling and rolling_url:
         close_superseded_daily_issues(client, rolling_url or "", open_issues)
     return rolling_url
