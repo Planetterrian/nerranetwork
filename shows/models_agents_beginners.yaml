@@ -75,10 +75,28 @@ web_search_queries:
 - AI news for beginners today
 - ChatGPT update news
 - AI tools new features today
+# Dec 7 2026 (weekly review): Ep247 aired a Linus Ekenstam post about
+# Swedish electricity prices as a story, X-only, with no AI in it. The
+# three people who post about everything keep only posts that name the
+# show's keywords or an AI word (engine.fetcher.filter_x_posts_on_topic);
+# company accounts stay unfiltered. Replay over Ep220-249: all 17
+# commentator items kept (the AI words catch "AI just built ..."), and the
+# Swedish power post is dropped.
 x_accounts:
 - handle: emollick
   label: Ethan Mollick (One Useful Thing)
   max_posts: 4
+  on_topic_only: true
+  topic_keywords: &mab_ai_words
+  - "ai "
+  - " ai,"
+  - " ai."
+  - artificial intelligence
+  - openai
+  - anthropic
+  - llm
+  - chatbot
+  - robot
 - handle: OpenAI
   label: OpenAI
   max_posts: 3
@@ -88,9 +106,13 @@ x_accounts:
 - handle: LinusEkenstam
   label: Linus Ekenstam (daily AI tools)
   max_posts: 3
+  on_topic_only: true
+  topic_keywords: *mab_ai_words
 - handle: MKBHD
   label: Marques Brownlee (consumer tech)
   max_posts: 3
+  on_topic_only: true
+  topic_keywords: *mab_ai_words
 - handle: GoogleAI
   label: Google AI
   max_posts: 3
