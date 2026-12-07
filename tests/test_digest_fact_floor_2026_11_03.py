@@ -339,7 +339,8 @@ class TestTheRollout:
     def test_planetterrian_alone_runs_the_fact_floor(self):
         from engine.config import load_config
         cfg = load_config(ROOT / "shows" / "planetterrian.yaml")
-        assert cfg.llm.min_digest_facts == 18
+        # Dec 7 2026: 18 -> 11 (weekly review; 18 fired 8 of 8, register MISS).
+        assert cfg.llm.min_digest_facts == 11
         assert cfg.llm.digest_expand_below_target is True and cfg.llm.min_digest_words == 1400
         assert cfg.llm.min_podcast_publish_words == 850  # the skip floor never moves
         others = []

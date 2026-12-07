@@ -208,7 +208,11 @@ llm:
   podcast_expand_below_target: false
   # July 2026 improvements pack: digest ceiling was capping beginner scripts.
   digest_expand_below_target: true
-  min_digest_words: 1000
+  # Dec 7 2026 (weekly review): 1000 fired on 21 of the last 21 episodes
+  # (first drafts 662-963 words, median 787) and the audit scored this show
+  # second lowest (Repetitive 9 of 14): the retry restated the draft. 750
+  # fires on the thin days only (about 1 in 4). ⚠️ AUDIO: shorter days.
+  min_digest_words: 750
 tts: {}
 audio:
   music_file: assets/music/ModelsAgents.mp3

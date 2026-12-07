@@ -17,7 +17,7 @@ class TestDigestExpandOptIns:
     @pytest.mark.parametrize("slug,min_words", [
         ("planetterrian", 1400),
         ("unintended_consequences", 770),  # Nov 29 2026: the thin-day tripwire
-        ("models_agents_beginners", 1000),
+        ("models_agents_beginners", 750),  # Dec 7 2026: thin days only
     ])
     def test_digest_expand_enabled(self, slug, min_words):
         from engine.config import load_config

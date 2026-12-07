@@ -6820,6 +6820,13 @@ experiments:
       extending the fact floor to Tesla yet; the Repetitive quotes this week
       are within-item paraphrase (a second sentence restating the first).
       Left at decide: keep on Planetterrian, extend nowhere.
+    update_2026_12_07: >
+      Read Dec 6 (docs/reviews/weekly_review_2026_12_06.md): MISS. The
+      retry fired on 8 of 8 episodes Nov 29-Dec 6 (14 of the last 21) because
+      first drafts carry 5-22 fact sentences (median 12) and the retry adds
+      about 3, so 18 was unreachable. Floor moved to 11 on Dec 7, which
+      would have fired on 4 of the last 14; read again under
+      weekly-review-fixes-2026-12-07.
     metric: digest_expansion_fired_share_7d
     baseline: >
       The word floor (min_digest_words 1,400) fired the expansion retry on
@@ -9975,3 +9982,50 @@ experiments:
       Top News; Tesla's price line says flat for a move that rounds to 0.0%.
       Review docs/reviews/flagship_news_review_2026_12_04.md. Guards
       tests/test_story_breadth_2026_12_04.py, tests/test_flagship_wires_2026_12_04.py.
+  - id: weekly-review-fixes-2026-12-07
+    title: "Planetterrian and Beginners stop padding every day; First Principles stops doing sums aloud; three nightly jobs leave GitHub's cron"
+    area: shows
+    shipped: 2026-12-07
+    readout: 2026-12-21
+    status: reading
+    baseline: >
+      Week to Dec 6 (docs/reviews/weekly_review_2026_12_06.md): the digest
+      expansion retry fired on 8 of 8 Planetterrian episodes (fact floor 18,
+      first drafts median 12 facts) and 21 of 21 Beginners episodes (word
+      floor 1,000, first drafts 662-963 words, median 787). Planetterrian was
+      the lowest-scoring daily show (mean 6.29, Repetitive 13 of 14, script
+      73% fact-free), Beginners second lowest (6.43, Repetitive 9 of 14).
+      First Principles redid its ratio arithmetic aloud in long hand (Ep180
+      "is forty-four as well if you treat the ceiling as the divisor's top";
+      Ep182 multiplied back and carried remainders over three paragraphs)
+      while both briefs had the arithmetic right. Nightly Maintenance ran at
+      22:54-23:32 UTC most days and not at all on Nov 30 or Dec 1.
+    target: >
+      Over Dec 8-21: the expansion retry fires on at most 4 of 14 episodes
+      on each of Planetterrian and Beginners; neither show skips for length;
+      each show's Repetitive flags fall below 9 of 14 and its mean audit
+      score rises; no First Principles script redoes a sum or a division
+      aloud; Nightly Maintenance runs every day within an hour of 11:45
+      Eastern once the scheduler Worker is deployed.
+    criteria: >
+      HIT when the retry share, the no-skip line and the Repetitive line all
+      hold on both shows and no FPD script carries long-hand arithmetic. MISS
+      when either show skips for length twice, or the Repetitive count does
+      not move on either show. Else INCONCLUSIVE. The Nightly line is read
+      only after the Worker deploy.
+    readout_plan: >
+      Read digest_expansion_fired, digest_expansion_facts_before and
+      script_words from digests/{planetterrian,models_agents_beginners}/metrics_ep*.json
+      for Dec 8-21; Repetitive and score from api/editorial_score_history.json
+      and the Daily Audit issue; grep First Principles _tts.txt for
+      "divided by", "times", "minus" and "over" next to a number word; the
+      Nightly Maintenance run start times from the Actions API.
+    notes: >
+      shows/planetterrian.yaml min_digest_facts 18 -> 11;
+      shows/models_agents_beginners.yaml min_digest_words 1000 -> 750 and the
+      thin-day line in mab_podcast.txt; first_principles_podcast.txt says the
+      brief's totals and ratio and never redoes them; TIMED_DISPATCHES gains
+      story-catalog, restock-topic-queues and nightly-maintenance (the
+      nightly's late cron skips itself after a success in 20 h). ⚠️ AUDIO on
+      the three shows: rehearsed before merge. Guards
+      tests/test_weekly_review_fixes_2026_12_07.py.

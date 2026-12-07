@@ -41,7 +41,36 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Dec 7 2026: the scheduler Worker dispatches this at 11:45 Eastern
+  # (TIMED_DISPATCHES). GitHub's cron stays as the fallback, so a cron run
+  # is skipped when a run already succeeded in the last 20 h. A dispatch
+  # always runs.
+  once:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      skip: ${{ steps.once.outputs.skip }}
+    steps:
+      - name: Already ran today?
+        id: once
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          since=$(date -u -d '20 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          n=$(gh api "repos/${{ github.repository }}/actions/workflows/nightly-maintenance.yml/runs?status=success&created=>=${since}&per_page=5" \
+                --jq '.total_count' 2>/dev/null || echo 0)
+          if [ "${n:-0}" -gt 0 ]; then
+            echo "A run succeeded since $since; the late cron has nothing to do."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
   generate-artifacts:
+    needs: once
+    # Runs on a dispatch (once is skipped) and on a cron nobody beat to it.
+    if: ${{ always() && needs.once.outputs.skip != 'true' }}
     runs-on: ubuntu-26.04
     # 6 external API fetches + site regen; the connector budget bounds
     # the fetchers (docs/analytics.md) but nothing bounded the job.
