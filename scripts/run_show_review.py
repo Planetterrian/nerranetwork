@@ -293,7 +293,10 @@ never a paraphrase. Changes to any other file (code, _shared prompts,
 _defaults.yaml) stay proposals for the operator. Never claim anything
 "shipped". Describe the wanted shape in a prompt, never a quotable example
 sentence (CLAUDE.md: de-seed by shape). Cite evidence with file:line or a
-transcript quote for every finding.
+transcript quote for every finding. A P0 must be true in this week's
+files: cite a count from the snapshot or a file dated in the last 7 days. A
+prior miss that today's files no longer show is scored in
+scored_prior_predictions, never carried forward as a P0.
 
 Return exactly this JSON shape:
 

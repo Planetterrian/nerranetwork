@@ -449,6 +449,78 @@ def email_line(em: dict, marker: dict | None) -> str:
     )
 
 
+#: Dec 7 2026: the network review's P0s are the ledger's tracked spoken
+#: shapes, scored from THIS week's files. The Dec 4 review listed sourcing
+#: talk and the Starlink/.TO ticker shapes as P0 from older ledger rows while
+#: the week's 133 committed scripts carried none of them. Each entry is
+#: (label, compiled pattern); a count is the number of matching lines.
+_NUMBER_WORD = (r"(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|"
+                r"thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|"
+                r"thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[- ](?:one|two|three|"
+                r"four|five|six|seven|eight|nine))?")
+SPOKEN_SHAPES = (
+    ("'<Outlet> is the source for' / sourcing talk",
+     re.compile(r"\b(?:is|was|are) the source (?:for|of|behind)\b|"
+                r"\baccording to (?:the|our) sources? (?:list|line)\b|"
+                r"\bthe source (?:line|list) (?:says|shows|reads)\b|Источник", re.I)),
+    ("'Starlink <number> to <number>' read as a range",
+     re.compile(r"\bStarlink(?: Group)? " + _NUMBER_WORD + r" to " + _NUMBER_WORD + r"\b", re.I)),
+    ("bare Toronto ticker '[A-Z]{1,5}.TO'", re.compile(r"\b[A-Z]{1,5}\.TO\b")),
+)
+SPOKEN_SHAPES_DAYS = 7
+_SCRIPT_DATE_RE = re.compile(r"_(\d{8})_tts\.txt$")
+
+
+def spoken_shape_counts(root: Path, today=None, days: int = SPOKEN_SHAPES_DAYS) -> dict:
+    """Count each ``SPOKEN_SHAPES`` pattern in the ``_tts.txt`` scripts dated
+    within the last *days* days (by the date in the file name). Returns
+    ``{"files": n, "since": "YYYY-MM-DD", "shapes": [(label, count, [hits])]}``
+    with at most three example hits per shape."""
+    import datetime as _dt
+    today = today or _dt.date.today()
+    since = today - _dt.timedelta(days=days - 1)
+    files = []
+    for path in sorted((root / "digests").glob("*/*_tts.txt")):
+        m = _SCRIPT_DATE_RE.search(path.name)
+        if not m:
+            continue
+        try:
+            day = _dt.datetime.strptime(m.group(1), "%Y%m%d").date()
+        except ValueError:
+            continue
+        if since <= day <= today:
+            files.append(path)
+    shapes = []
+    for label, pattern in SPOKEN_SHAPES:
+        count, hits = 0, []
+        for path in files:
+            try:
+                text = path.read_text(encoding="utf-8")
+            except OSError:
+                continue
+            for line in text.splitlines():
+                m = pattern.search(line)
+                if m:
+                    count += 1
+                    if len(hits) < 3:
+                        hits.append(f"{path.relative_to(root)}: …{line[max(0, m.start() - 40):m.end() + 40].strip()}…")
+        shapes.append((label, count, hits))
+    return {"files": len(files), "since": since.isoformat(), "shapes": shapes}
+
+
+def spoken_shapes_section(root: Path, today=None) -> list[str]:
+    doc = spoken_shape_counts(root, today)
+    lines = [f"## Spoken shapes in this week's scripts ({doc['files']} `_tts.txt` "
+             f"dated {doc['since']} on)",
+             "A P0 about one of these shapes needs a non-zero count here; a prior "
+             "miss whose count is 0 this week is scored against today's files, "
+             "not carried forward."]
+    for label, count, hits in doc["shapes"]:
+        lines.append(f"- {label}: {count}")
+        lines.extend(f"  - {h}" for h in hits)
+    return lines
+
+
 def network_snapshot(root: Path | None = None) -> str:
     """The ``network`` target's snapshot: the audience headline's network
     line and the email (there is no show directory to read)."""
@@ -474,6 +546,11 @@ def network_snapshot(root: Path | None = None) -> str:
     except Exception:  # noqa: BLE001 — an unreadable record prints a dash
         marker = None
     lines.append(email_line(em, marker))
+    lines.append("")
+    try:
+        lines += spoken_shapes_section(root)
+    except Exception as exc:  # noqa: BLE001 — the snapshot must always render
+        lines.append(f"## Spoken shapes in this week's scripts\n(unavailable: {exc})")
     lines.append("")
     return "\n".join(lines)
 
