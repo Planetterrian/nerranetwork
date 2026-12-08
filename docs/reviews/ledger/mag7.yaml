@@ -511,6 +511,88 @@ reviews:
     predictions: []
     proposed_changes_in_pr: []
     agent_cost_usd: 0.1504
+  - date: '2026-12-08'
+    pr: null
+    doc: docs/reviews/mag7_review_2026_12_08.md
+    generated_by: grok-4.5
+    summary: Prior Nov 1 predictions mostly hold (digest floor shipped, watch-whether teasers gone, Tesla boundary and length median hold) while this window’s live problems are spoken digest Thread headers (ep73/76), bare Top News chapter titles (ep69/74), elevated script fact-free / audit Incoherent-Repetitive flags, and a still-live post-identity segment-menu tic—plus one under-floor script (ep75).
+    scored_prior_predictions:
+    - metric: min_digest_words >= min_podcast_words in shows/mag7.yaml
+      verdict: hit
+      evidence: shows/mag7.yaml min_digest_words 1300 >= min_podcast_words 1250 (operator ship 2026-11-02)
+    - metric: closing host line 'I'm Patrick and Vancouver' in next 7 _tts/transcripts
+      verdict: partial
+      evidence: 'Withdrawn by operator 2026-11-02: _tts says in; Whisper and — do_not_retry; not re-scored as open'
+    - metric: teaser opening continuation matching shape 'watch whether'
+      verdict: hit
+      evidence: ep68-77 teasers are dated next steps or omitted; no watch-whether lock after cause de-seed
+    - metric: Tesla vehicle/product/FSD/Semi/robotaxi/Cybercab as Top News, Company Desk, or Thread (next 7 after digest reject list)
+      verdict: hit
+      evidence: 'ep68-77: no vehicle/FSD/Semi/robotaxi/Cybercab lead or Thread; company/capital/regulatory only'
+    - metric: fetch-filter leakage rows on upgrade/downgrade pattern vs product 'upgrade … buy' prose (next 10 digests)
+      verdict: partial
+      evidence: Withdrawn 2026-11-02 as snapshot FP; ep72/73/76 leakage rows are same detector class, not fetch drops
+    - metric: script word-count median and under-floor count next 7 _tts.txt (digest-side only)
+      verdict: partial
+      evidence: last-10 median ~1710 holds; 1/10 under 1250 (ep75 1097) — not a clean ≤1/7 across the full window
+    shipped: []
+    deferred:
+    - Live-prune x_accounts after per-handle fetch counts (ledger carry)
+    - Network-wide absence-sentence filter default (still opt-in on mag7)
+    - Dedicated music_file (still assets/music/ModernInvesting.mp3)
+    - Hard drop of Tesla product URLs in hooks/mag7.py pre_fetch — only if boundary misses again (operator decision)
+    - 'OPERATOR DECISION — explicit digest TST product reject list + Thread multi-company pin: proposed four cycles; boundary held ep34-77 without shipping — do not third-file identical prompt; ship only if a product Thread/lead returns'
+    - 'Optional engine/generator.py strip of ### The Tape from script briefing if close boards return (quiet ep68-77)'
+    - 'Code fix: chapter title path must not emit bare role name Top News when lead headline exists (ep69/74; Nov 12 ep51 class)'
+    - Deterministic strip/reject of digest heading lines from script path before TTS (prompt reinforced this pass; generator strip is defense-in-depth)
+    - Opaque source-garble class (Ep026/Ep49 domain-as-subject) — monitor without specimen ban
+    - Successor-tic watch after segment-menu de-seed (next fixed post-identity shape)
+    - 'If ≥2/7 scripts under 1250 next window: escalate digest section substance / full-text yield only — never podcast_expand or higher min_podcast_words'
+    - Sticky cross-promo weighting toward AI Chips / Modern Investing / TST on genuine overlap
+    - YouTube long-form retention (12.7%) packaging review — separate from prompt identity work
+    predictions:
+    - metric: 'episodes whose _tts.txt copies a digest section header/title line (The Thread: … / ### heading) into spoken script (next 7)'
+      baseline: 2/10 (ep73, ep76 copied-sections)
+      expected: 0/7 after podcast header-speech ban ships
+      verdict: pending
+      evidence: null
+    - metric: episodes whose first body chapter title is the bare role name Top News (next 7 chapter JSON files)
+      baseline: 2/10 (ep69, ep74)
+      expected: 0/7 once chapter title prefers lead headline (code path; score even if deferred)
+      verdict: pending
+      evidence: null
+    - metric: post-identity openers that menu segment role-names (counterpoint/thread/calendar) before the lead's next fact (next 7)
+      baseline: ≥5/10 in ep68-77 (ep68/69/70/72/76 explicit)
+      expected: 0/7 after shape ban; watch successor tic
+      verdict: pending
+      evidence: null
+    - metric: script fact-free share median (density column) next 7
+      baseline: last-10 script fact-free ~22-41% with four ⚠ ≥34%
+      expected: median ≤30% and ≤1/7 at ≥40% after zero-commentary reinforce
+      verdict: pending
+      evidence: null
+    - metric: script word-count under min_podcast_words 1250 (next 7 _tts.txt, digest-side only)
+      baseline: 1/10 (ep75 1097)
+      expected: ≤1/7 under 1250; if ≥2/7, escalate digest substance only (no podcast_expand)
+      verdict: pending
+      evidence: null
+    - metric: Tesla vehicle/product/FSD/Semi/robotaxi/Cybercab as Top News, Desk, or Thread (next 7 hold)
+      baseline: 0/10 in ep68-77
+      expected: 0/7 hold without new reject-list ship
+      verdict: pending
+      evidence: null
+    proposed_changes_in_pr:
+    - file: shows/prompts/mag7_podcast.txt
+      kind: prompt
+      ab_listen_required: true
+      rationale: P0 ep73/ep76 spoke Thread header fragments into _tts (density copied-sections); P1 post-identity menus still name counterpoint/thread/calendar (ep68/69/70/72/76) despite existing one-line ban. Shape ban + header-speech ban, no specimen replacement sentence (de-seed-by-shape meta-rule).
+      status: applied
+    - file: shows/prompts/mag7_podcast.txt
+      kind: prompt
+      ab_listen_required: true
+      rationale: ep70/73/76/77 script fact-free 34-41% with audit Incoherent/Repetitive on ep74-76; podcast stage is padding without new facts. Reinforce floor shape without length levers or specimen sentences.
+      status: applied
+    agent_cost_usd: 0.1515
 do_not_retry:
 - 'A memory fence or prompt ban against the Sunday week-in-review on mag7: it is the designed weekly_summary_segment (landmine #19), not leaked memory.'
 - 'A prompt or template change for "I''m Patrick and Vancouver" on mag7: every _tts.txt says "in"; the "and" is Whisper. Read the _tts.txt before scoring a spoken line from a transcript.'
