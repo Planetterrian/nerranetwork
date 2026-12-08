@@ -2488,6 +2488,13 @@ def split_combined_output(text: str) -> Tuple[str, Optional[str]]:
         _clean_script, _claims = extract_claims_block(script)
         if _claims is not None:
             import json as _json
+            # Dec 8 2026: when the digest half carries its own ledger too,
+            # the two are ONE ledger — appending a second block left the
+            # first in the published digest (only the last is extracted).
+            _digest_clean, _digest_claims = extract_claims_block(digest)
+            if _digest_claims is not None:
+                digest = _digest_clean.rstrip()
+                _claims = list(_digest_claims) + list(_claims)
             digest = digest + "\n\n```claims\n" + _json.dumps(_claims, ensure_ascii=False) + "\n```"
             script = _clean_script.strip()
     return digest, script
@@ -3160,7 +3167,13 @@ def generate_digest(
                         config.name, _dig_dup,
                     )
                 if _si_enabled:
+                    _uncarried = expanded
                     expanded = _carry_claims_ledger(text, expanded, config.name)
+                    # Dec 8 2026: the carry rewrites the text the combined
+                    # script is keyed on, so a kept expansion "returned no
+                    # script" and paid for a second script call.
+                    if expanded is not _uncarried:
+                        _script_for[expanded] = _script_for.get(_uncarried)
                 expanded_wc = digest_prose_word_count(expanded)
                 if _fact_floor:
                     # Judged on FACTS: a retry that grew by restating is
@@ -3317,8 +3330,18 @@ _TIMESTAMP_STAMP_RE = re.compile(
        (?:\s*[AP]M)?            # optional AM/PM
        (?:\s+[A-Z]{2,4})?       # optional timezone abbrev like PDT
     )?
+    (?=\s*\*\*|\s*$)              # Dec 8 2026: only at the line's (or bold's) TAIL
     """,
     re.VERBOSE,
+)
+#: Dec 8 2026: a headline line that ENDS on a date is still a real date
+#: when the words before it name one ("Comment deadline: December 18,
+#: 2026", "Effective date — January 1, 2027"). The stamp the model invents
+#: follows a headline, never one of these.
+_DATE_LABEL_TAIL_RE = re.compile(
+    r"\b(?:deadline|date|dated|due|effective|expires?|closes?|opens?|until|"
+    r"by|on|from|starting|starts?|ends?|window|scheduled|set for|launch(?:es)?)\W*$",
+    re.IGNORECASE,
 )
 
 
@@ -3346,7 +3369,11 @@ def _strip_hallucinated_timestamps(text: str) -> str:
         # or markdown-bold lines. Leave body prose untouched.
         is_headline = bool(re.match(r"^\s*([-*•]|\d+\.|\*\*)", line))
         if is_headline:
-            stripped = _TIMESTAMP_STAMP_RE.sub("", line).rstrip()
+            m = _TIMESTAMP_STAMP_RE.search(line)
+            if m is None or _DATE_LABEL_TAIL_RE.search(line[:m.start()]):
+                cleaned_lines.append(line)
+                continue
+            stripped = (line[:m.start()] + line[m.end():]).rstrip()
             # Don't strip if it'd leave the line empty or just punctuation.
             if stripped and re.search(r"\w", stripped):
                 cleaned_lines.append(stripped)
