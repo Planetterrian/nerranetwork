@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 4,
+    "claims_anchored": 4,
+    "claims_verified": 1,
+    "shape_errors": [],
+    "dropped_claims": [],
+    "failed_verifications": [
+      {
+        "id": "1",
+        "url": "https://spectrum.ieee.org/eben-upton-the-raspberry-pi-pioneer",
+        "resolved": true,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": false,
+        "reason": "supporting_quote not found in source",
+        "via": "http"
+      },
+      {
+        "id": "2",
+        "url": "https://www.zdnet.com/article/inside-the-raspberry-pi-the-story-of-the-35-computer-that-changed-the-world/",
+        "resolved": true,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": false,
+        "reason": "supporting_quote not found in source",
+        "via": "http"
+      },
+      {
+        "id": "3",
+        "url": "https://electronics360.globalspec.com/article/23042/techinsights-teardown-raspberry-pi-5-8-gb-ai-kit",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": true,
+        "reason": "HTTP 403",
+        "via": "http"
+      }
+    ],
+    "uncovered_shapes": [],
+    "reviewer_notes": [],
+    "verified_from_fetched": 1,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 0,
+    "repair_recovered": 0,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "Upton had watched Cambridge computer-science applications fall from roughly six hundred to under two hundred fifty a year",
+      "They chose Broadcom’s BCM2835, a part originally designed for mobile phones, because its volume pricing already sat far below desktop processors.",
+      "TechInsights later published a detailed Raspberry Pi 5 8 GB breakdown that listed the 8 GB LPDDR4X SDRAM at $16.54, the quad-core ARM Cortex-A76 at $9.07"
+    ],
+    "flagged_count": 3,
+    "verified_count": 1
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "Eben Upton founded the Raspberry Pi Foundation in 2008 with the goal of reversing declining computer-science applications at Cambridge by providing an affordable programmable computer.",
+      "episode_span": "Upton had watched Cambridge computer-science applications fall from roughly six hundred to under two hundred fifty a year",
+      "source_url": "https://spectrum.ieee.org/eben-upton-the-raspberry-pi-pioneer",
+      "supporting_quote": "Upton founded the Raspberry Pi Foundation in 2008",
+      "status": "unverified_quote_mismatch",
+      "status_reason": "supporting_quote not found in source"
+    },
+    {
+      "id": "2",
+      "claim": "The original Raspberry Pi Model B launched at a thirty-five-dollar price point using a Broadcom mobile phone system-on-chip.",
+      "episode_span": "They chose Broadcom’s BCM2835, a part originally designed for mobile phones, because its volume pricing already sat far below desktop processors.",
+      "source_url": "https://www.zdnet.com/article/inside-the-raspberry-pi-the-story-of-the-35-computer-that-changed-the-world/",
+      "supporting_quote": "Broadcom BCM2835, a chip designed for mobile phones",
+      "status": "unverified_quote_mismatch",
+      "status_reason": "supporting_quote not found in source"
+    },
+    {
+      "id": "3",
+      "claim": "TechInsights teardown lists the 8 GB LPDDR4X SDRAM at $16.54 and the quad-core ARM Cortex-A76 processor at $9.07 for the Raspberry Pi 5.",
+      "episode_span": "TechInsights later published a detailed Raspberry Pi 5 8 GB breakdown that listed the 8 GB LPDDR4X SDRAM at $16.54, the quad-core ARM Cortex-A76 at $9.07",
+      "source_url": "https://electronics360.globalspec.com/article/23042/techinsights-teardown-raspberry-pi-5-8-gb-ai-kit",
+      "source_title": "TechInsights Teardown: Raspberry Pi 5 8 GB AI Kit",
+      "supporting_quote": "Detailed component cost breakdown including $16.54 for 8GB LPDDR4X SDRAM (Micron), $9.07 for quad-core ARM Cortex-A76 processor (Broadcom)",
+      "confidence": "high",
+      "status": "unverified_unreachable",
+      "status_reason": "HTTP 403"
+    },
+    {
+      "id": "4",
+      "claim": "On November 2, 2026, Raspberry Pi raised the price of the 16 GB Raspberry Pi 5 from $305 to $385 due to rising LPDDR4 memory costs.",
+      "episode_span": "The November 2026 price increase on the 16 GB Raspberry Pi 5 to three hundred eighty-five dollars shows how quickly commodity DRAM can push the finished price away from the floor.",
+      "source_url": "https://welovelinux.com/hardware/raspberry-pi-5-16gb-price-increase",
+      "source_title": "Raspberry Pi 5 16GB Price Increase",
+      "supporting_quote": "On November 2, 2026, Raspberry Pi raised the price of the 16GB Raspberry Pi 5 by $80, to $385.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    }
+  ]
+}

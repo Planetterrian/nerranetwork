@@ -298,6 +298,16 @@ jobs:
           PERSONAL_ADMIN_TOKEN: ${{ secrets.PERSONAL_ADMIN_TOKEN }}
         run: python scripts/sync_email_tags.py || echo "::warning::email tag sync failed (non-fatal)"
 
+      # Dec 8 2026: GA4 never sees a first visit that did not accept
+      # cookies, so the email ask's clicks read 0. The Worker counts tagged
+      # and spoken landings and new signups by campaign with no identifier;
+      # this reads them for the funnel. Counts-only token; clean no-op
+      # (file untouched) without it or before the Worker is deployed.
+      - name: Fetch first-party landing counts
+        env:
+          PERSONAL_DEMAND_TOKEN: ${{ secrets.PERSONAL_DEMAND_TOKEN }}
+        run: python scripts/fetch_land_counts.py --out api/land_counts.json || echo "::warning::Landing counts fetch failed (non-fatal)"
+
       - name: Build the funnel (reach -> click -> visit -> capture)
         run: python scripts/build_funnel.py --out api/funnel.json || echo "::warning::Funnel build failed (non-fatal)"
 
@@ -627,6 +637,7 @@ jobs:
             api/x_posts.json
             api/gallery_retention.json
             api/funnel.json
+            api/land_counts.json
             api/mit_trade_ledger.json
             api/mit_trade_ledger.csv
             api/shorts_ab.json
