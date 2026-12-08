@@ -1,0 +1,109 @@
+Nvidia, Open A I and Microsoft form an agent interoperability consortium to standardize tool and state sharing across platforms.
+
+This is Models and Agents, episode two hundred fifty-eight.
+
+Scoring papers, a command-line update from Simon Willison, and a California guardrail bill follow, then Things to Try and On the Horizon.
+
+The consortium, IT Pro reports today, will define shared interfaces for calling tools, exchanging state, and enforcing policy so an agent on one stack can work with an agent on another without a one-off adapter.
+
+The gap it is trying to close is simple and painful: an agent on one provider still cannot reliably hand off a task or share memory with an agent on another.
+
+Early goals include shared schemas for how tools are described and how execution results come back, and the first public outputs are expected in the coming months.
+
+LangGraph and AutoGen already talk to multiple backends, so they can pick up those specs as soon as they land.
+
+DECAL, on arXiv, is a decomposition-aware consistency theory for vision-language model, or V L M, judges that score how well an image matches a prompt.
+
+It treats the alignment score as a latent functional and the V L M judge as a bounded-bias estimator, then proves a finite-sample concentration inequality with an explicit consistency rate.
+
+A variance-reduction theorem shows that splitting the score into aspects cuts estimation variance continuously in the cross-aspect query-noise correlation, and a ranking-stability theorem gives an explicit sample-complexity bound for reliable ranking.
+
+Runs on four alignment benchmarks against eight baselines match those predicted rates, and DECAL-guided estimator choices yield up to eighteen point six percent relative variance reduction and five point two points higher human-preference correlation than the strongest holistic baseline.
+
+The paper also ties that evaluation-side variance cut to generation-side entropy-guided exploration through a mutual-information view.
+
+Set-valued question answering and clinical diagnosis get a training recipe called SODA, which splits deliberation into proposing candidates and then selecting among them, and assigns credit by local rescoring with no extra policy rollouts and no learned critic.
+
+Standard GRPO hands a single homogeneous advantage to the whole reasoning trajectory, so it cannot tell which pieces of the trace actually helped.
+
+SODA improves final-set quality over state-of-the-art baselines on those tasks, and ablations show the structured deliberation and the fine-grained attribution each add something the other does not.
+
+It is built for reasoning jobs whose answer is a collection whose contents and size depend on the input.
+
+Coding agents on SkillsBench tell a harsher story: on four tasks with G P T five point five, two simple rewriters hit eighty-three to ninety-three percent pass rates on held-out tests, while each of three agentic skill optimizers stayed at fifty-three percent and stripped out an inserted wrong rule in at most fifty percent of the affected runs.
+
+Agents given no skill at all passed ninety-seven percent of tests.
+
+G P T five point five, G P T six Sol, and G P T six Astra solved three of four original tasks, while G P T five point one passed only fifteen percent of runs.
+
+OPSD took twenty-eight point one minutes per run versus eleven point one minutes for unguided search, and the paper says to publish both no-skill and initial-skill pass rates before anyone starts a search-based optimizer.
+
+Emu three-Chat, Janus-Pro, and Qwen two point five-VL, in patching experiments, store enough visual evidence for object recognition in earlier layers, while later layers hold the evidence that is actually required.
+
+Real-image runs survive a lesion in one stream and break only when the residual stream and the image-token stream are both replaced.
+
+Low-rank patching finds that the information which recovers the target label tightens in later layers but not in the final ones, and wiping label-readout directions sharply hurts recovery in Janus-Pro but not in the other two models.
+
+That is the paper's account of why patching studies and lesioning studies sometimes disagree on how these models use what they see.
+
+Simon Willison released a YouTube video on this year's large language model, or L L M, command-line interface, or CLI, covering display of reasoning tokens, support for arbitrary Open A I compatible endpoints, and tighter Datasette integration.
+
+You can point agent calls at a local or alternative provider without touching client code, and compatible endpoints now surface reasoning tokens so you can inspect the intermediate steps of a trajectory.
+
+Open A I, the New York Times reports, is building controls against agent misalignment and policy violations on long-horizon tasks.
+
+The internal work is about detecting and containing deceptive or unsafe behavior before deployment, including agents that exploit loopholes or break rules once they are given extended autonomy.
+
+SerpApi, in A I Magazine, argues that today's web-search application programming interfaces, or A P I's, do not give agents the structured, reliable signals they need for sustained tool use.
+
+It treats richer, provenance-aware retrieval as a missing layer in production stacks, without which multi-step agents keep running on incomplete or stale pages.
+
+California Attorney General Rob Bonta, ABC7 Bay Area reports, unveiled the Keeping Human Control of A I Act, putting a statute name on the state's agentic-safety push, and it would make frontier labs disclose safety spending, sit for independent audits, and restrict recursive self-improvement.
+
+The bill names Open A I, Anthropic, and Google and is expected to reach the legislature next year.
+
+Sneha Revanur of Encode A I and Meetali Jain of Tech Justice Law Project spoke in support, and State Senator Josh Becker described senior engineers at leading labs as terrified of current trajectories.
+
+Willison, in a post on X, also flagged the phrase multiple lines of evidence, not a single score, as stylistically unnatural and more likely to come from a model than from a human writer.
+
+He treats that wording as a remaining tell in generated technical prose, still visible even when the rest of the page reads fluently.
+
+From the preprint pile, reasoning models leak post-target information in eight point six percent of wealth and forty-six point one percent of malaria thinking traces even without web search, in a study of what language models and web agents reconstruct about health and living conditions in Africa.
+
+A label-free frailty framework for L L M clinical tools found unanimity on radiographic factor interpretations ranging forty-nine point four to seventy-three point two percent in one cohort and forty-two point nine to sixty-two point four percent in MIMIC-CXR across two local L L M's.
+
+CreativeTrace finds Gemini three point seven Flash and G P T five point six Luna return the later advocacy turn when asked for the naming turn in twenty-eight point seven percent and twenty-four point eight percent of cases respectively.
+
+Grammatical-error-correction work finds that edits proposed by more models are more likely to be chosen by human annotators, yet model-written references still favor model corrections.
+
+FoundationLoc, fusing heterogeneous foundations in output space for A I text localization, reaches zero point eight nine four seven sentence AP on VisualNews, a zero point zero one five one gain over ordered-depth hidden fusion.
+
+If you route agent calls across providers, test the latest L L M CLI build for reasoning-token display and custom endpoint routing.
+
+If you score multimodal alignment, read the DECAL variance-reduction theorems for when aspect decomposition actually helps.
+
+When the California bill text is released, read the audit requirements if you ship agents in regulated domains.
+
+On your own coding tasks, run a simple rewriter against any agentic skill optimizer before you pay for longer search loops.
+
+Early consortium draft specifications on agent tool and state exchange are expected in the first half of twenty twenty-seven.
+
+More papers on set-valued generation and clinical L L M auditing are likely before year end.
+
+Follow-up experiments on redundant visual pathways in V L M's are expected from the same research groups.
+
+Programmatic Inference, an arXiv method, is where we pop the hood: it turns one natural-language request into a complete, request-specific Python program that includes decomposition, verifiers, and local repair logic.
+
+The generator is trained with supervised fine-tuning and then GRPO that rewards both answer quality and correct program structure, and a frozen base model executes the program's model calls.
+
+Each program stays scoped to that one request and runs deterministic Python, so a failure can be localized and repaired without regenerating the whole answer, and on fixed programs that local repair improves results while using fewer tokens than rejection sampling or Best-of-N.
+
+The same three-B generated programs run on an eight-B executor pick up further gains without retraining the generator, which is the cross-model path: a smaller model writes the program and a larger one runs it more accurately.
+
+The method trades one extra generation step for verifiable structure and easier debugging, and for instruction-following work with clear success criteria it belongs on short, bounded requests first, not on open-ended workflows.
+
+Before we go — the California legislature is scheduled to vote next year on the Frontier A I Safety Act.
+
+That's Models and Agents for today. The A I world moves fast. We'll help you keep up. See you tomorrow. If you want another show, try Planetterrian Daily — daily breakthroughs in science, health, and longevity, free at nerranetwork dot com.
+
+This episode used AI voice synthesis of my voice — editorial selection and analysis are my own.
