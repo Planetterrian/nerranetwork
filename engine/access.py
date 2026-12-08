@@ -422,11 +422,6 @@ def mode_for_slug(slug: str, root: Path = PROJECT_ROOT) -> str:
     return "public" if config is None else access_mode(config)
 
 
-def is_slug_public_on(slug: str, day: dt.date, root: Path = PROJECT_ROOT) -> bool:
-    config = _config_for(slug, str(root))
-    return True if config is None else is_public_on(config, day)
-
-
 def gated_shows(root: Path = PROJECT_ROOT) -> Dict[str, str]:
     """``{slug: mode}`` for every show that is not plain public."""
     from engine.config import discover_show_slugs

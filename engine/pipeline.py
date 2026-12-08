@@ -14,7 +14,6 @@ Completed as part of finishing Item 1:
 
 Major phases (as of this commit):
 - Generation Phase      → run_generation_phase (skeleton)
-- TTS + Audio Phase     → run_tts_and_audio_phase (skeleton + boundary)
 - Publish Phase         → run_publish_phase
 
 Remaining work for full extraction is now much smaller and can be done
@@ -1081,27 +1080,3 @@ def run_generation_phase(
         )
 
     return x_thread, podcast_script, episode_chapters, effective_hook
-
-
-# ---------------------------------------------------------------------------
-# TTS + Audio Phase
-# ---------------------------------------------------------------------------
-
-def run_tts_and_audio_phase(
-    config: Any,
-    *,
-    podcast_script: str,
-    final_mp3: Path,
-    digests_dir: Path,
-    episode_num: int,
-    today: datetime.date,
-    metrics: Any,
-) -> None:
-    """Run TTS synthesis + audio mixing phase.
-
-    Delegates to current implementation in run_show for now.
-    Full move of the TTS call + mixing logic will happen in a follow-up.
-    """
-    # For this iteration we keep the actual synthesis call in run_show.py
-    # to avoid a massive diff. The phase boundary is established.
-    pass  # Logic remains in run_show for now; will be moved next.

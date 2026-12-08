@@ -134,36 +134,6 @@ def correct_words(words: Sequence[str], script: str) -> Tuple[List[str], List[Tu
     return out, swaps
 
 
-def corrected_segment_texts(segments: Sequence[dict], script: Optional[str]
-                            ) -> Tuple[Optional[List[Optional[str]]], List[Tuple[str, str]]]:
-    """One text per segment (``None`` keeps the segment's own text), or
-    ``(None, [])`` when there is no script or no word timings to align."""
-    if not script or not segments:
-        return None, []
-    flat: List[str] = []
-    owner: List[int] = []
-    for si, seg in enumerate(segments):
-        if not isinstance(seg, dict):
-            continue
-        for w in seg.get("words") or []:
-            if isinstance(w, dict) and w.get("word") is not None:
-                flat.append(str(w["word"]))
-                owner.append(si)
-    if not flat:
-        return None, []
-    fixed, swaps = correct_words(flat, script)
-    if not swaps:
-        return [None] * len(segments), []
-    from engine.captions import join_split_text
-    texts: List[Optional[str]] = [None] * len(segments)
-    touched = {owner[i] for i, (a, b) in enumerate(zip(flat, fixed)) if a != b}
-    for si in touched:
-        texts[si] = join_split_text(" ".join(
-            fixed[i].strip() for i in range(len(fixed))
-            if owner[i] == si and fixed[i].strip()))
-    return texts, swaps
-
-
 def captioned_transcript(transcript_path, script: Optional[str], out_dir=None):
     """``(path, swaps)``: a copy of the Whisper transcript JSON whose word
     and segment texts carry the script's spelling of names, for the caption
