@@ -2992,7 +2992,7 @@ def generate_digest(
         )
         lower_temp = max(0.1, config.llm.digest_temperature * 0.7)
         try:
-            text_retry, _ = _digest_call(
+            text_retry, meta_rep = _digest_call(
                 prompt,
                 model=config.llm.model,
                 system_prompt=system_prompt,
@@ -3001,6 +3001,10 @@ def generate_digest(
                 cache_key=_show_cache_key(config),
                 reasoning_effort=_llm_reasoning_effort(config),
             )
+            # Billed whether or not the retry wins, so it is recorded
+            # either way, under its own step (it used to vanish).
+            _record_discarded_call(
+                tracker, "x_thread_generation_repetition_retry", meta_rep, config)
             _rep_retry = _validate_llm_output(
                 text_retry, stage="digest", show_name=config.name,
                 known_entities=tuple(getattr(config, "keywords", ()) or ()),
@@ -3129,6 +3133,8 @@ def generate_digest(
                 item_shortfalls=_shortfalls,
                 fact_floor=(fact_count, min_digest_facts) if _fact_floor else None,
             )
+            meta_exp = None
+            _exp_kept = False
             try:
                 expanded, meta_exp = _digest_call(
                     expansion_prompt,
@@ -3179,6 +3185,7 @@ def generate_digest(
                     text = expanded
                     _LAST_DIGEST_EXPANSION["words_after"] = expanded_wc
                     _LAST_DIGEST_EXPANSION["improved"] = True
+                    _exp_kept = True
                     if tracker and "usage" in meta_exp:
                         try:
                             from engine.tracking import record_llm_usage
@@ -3212,6 +3219,13 @@ def generate_digest(
                     config.name, exc,
                 )
                 break
+            finally:
+                # A rejected expansion (no fact added, not longer, or a
+                # refusal after the call returned) was still billed.
+                if meta_exp is not None and not _exp_kept:
+                    _record_discarded_call(
+                        tracker, "x_thread_generation_expansion_discarded",
+                        meta_exp, config)
 
     # Combined generation: the script paired with the digest that won the
     # retries above (None when that call carried no marker).
