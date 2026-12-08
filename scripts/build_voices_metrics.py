@@ -217,6 +217,11 @@ def grades_block(grades: Rows, slug: str) -> Optional[List[Dict[str, Any]]]:
     } for g in rows[:GRADE_ROOMS]]
 
 
+#: Rates the room writes to ``episode_metrics.notes`` (pipelines/voices/
+#: audio_metrics.py); read label and bare together, one-liner beside them.
+NOTE_RATES = ("label_open_rate", "bare_question_rate", "one_liner_rate")
+
+
 def audio_block(reader: Reader, graded: Optional[List[Dict[str, Any]]]) -> Optional[Dict[str, Any]]:
     """Medians of audio_metrics.COLUMNS over the graded rooms."""
     if graded is None:
@@ -225,7 +230,7 @@ def audio_block(reader: Reader, graded: Optional[List[Dict[str, Any]]]) -> Optio
     if not ids:
         return {"rooms": 0, "basis_audio": 0, "medians": {}}
     from audio_metrics import COLUMNS  # type: ignore
-    select = ",".join(("interview_id",) + tuple(COLUMNS))
+    select = ",".join(("interview_id",) + tuple(COLUMNS) + ("notes",))
     rows = reader.rows("episode_metrics", f"select={select}&interview_id=in.({','.join(ids)})")
     if rows is None:
         return None
@@ -240,6 +245,16 @@ def audio_block(reader: Reader, graded: Optional[List[Dict[str, Any]]]) -> Optio
             continue
         values = [v for v in (_num(r.get(col)) for r in rows) if v is not None]
         medians[col] = _median(values)
+    # Dec 8 2026: the room's turn-shape rates are written to
+    # ``episode_metrics.notes``, never a column, so no committed file carried
+    # them and three register entries (mira-react-builds, the Nov 3 beat,
+    # mira-rooms) could not be read from the repo. Medians over the same rooms;
+    # null, never 0, when no room recorded the rate.
+    for key in NOTE_RATES:
+        values = [v for v in (_num((r.get("notes") or {}).get(key))
+                              for r in rows if isinstance(r.get("notes"), dict))
+                  if v is not None]
+        medians[key] = _median(values)
     return {
         "rooms": len(rows),
         "basis_audio": sum(1 for r in rows if r.get("metrics_basis") == "audio"),

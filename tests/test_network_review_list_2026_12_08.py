@@ -216,11 +216,12 @@ class TestNerraDailyHandoffNamesDecide:
         from engine.daily_edition import realign_handoffs
         good = self._handoffs()
         # The model skipped MAG 7's handoff and padded the end (Oct 16 shape).
-        shifted = [good[0]] + good[2:] + ["Age of AI did not air today."]
+        # handoffs[i] is spoken before segments[i + 1]: good[0] introduces MAG 7.
+        shifted = good[1:] + ["Age of AI did not air today."]
         out = realign_handoffs({"handoffs": shifted}, self._segments())
         new = out["handoffs"]
-        assert new[1].startswith("Next: MAG 7 Daily.")
-        assert new[2:] == good[2:]
+        assert new[0].startswith("Next: MAG 7 Daily.")
+        assert new[1:] == good[1:]
 
     def test_longest_show_name_wins(self):
         from engine.daily_edition import _named_segment
@@ -229,3 +230,31 @@ class TestNerraDailyHandoffNamesDecide:
         assert _named_segment("Omni View closes the edition.", segs) == 5
         assert _named_segment("Then Models and Agents for Beginners.", segs) == 4
         assert _named_segment("No show named here.", segs) is None
+
+
+class TestVoicesNoteRatesReachTheCommittedFile:
+    def test_note_rates_are_medianed(self, monkeypatch):
+        import importlib.util
+        import sys
+        monkeypatch.syspath_prepend(str(ROOT / "pipelines" / "voices"))
+        spec = importlib.util.spec_from_file_location(
+            "bvm_dec8", ROOT / "scripts" / "build_voices_metrics.py")
+        bm = importlib.util.module_from_spec(spec)
+        sys.modules["bvm_dec8"] = bm
+        spec.loader.exec_module(bm)
+        rows = [
+            {"interview_id": "a", "notes": {"one_liner_rate": 0.4, "bare_question_rate": 0.2}},
+            {"interview_id": "b", "notes": {"one_liner_rate": 0.2, "label_open_rate": 0.1}},
+            {"interview_id": "c", "notes": None},
+        ]
+        seen = {}
+
+        def select(table, query):
+            seen["q"] = query
+            return rows
+        block = bm.audio_block(bm.Reader(select), [{"interview_id": i} for i in "abc"])
+        assert "notes" in seen["q"]
+        med = block["medians"]
+        assert med["one_liner_rate"] == 0.4  # upper median of [0.2, 0.4], the builder's rule
+        assert med["bare_question_rate"] == 0.2
+        assert med["label_open_rate"] == 0.1
