@@ -204,3 +204,13 @@ Where the frozen short-script retry fired in the window it accounts for few
 flags outside Planetterrian/FF/FPD: Tesla 1 of 10, SpaceX 1 of 6, Beginners
 1 of 10, M&A/MIT/MAG7/AI Chips/PM 0. Its trace is the `podcast_script_retry`
 row in `credit_usage_*.json`; the metrics files carry no flag for it.
+
+### Part two rehearsals (Dec 8)
+
+All passed, `rehearse: true`. Lesson: on a show near its short-script retry
+line, removing a length floor (SpaceX's deep-dive floor, Tesla's essay quota)
+drafted under the line (SpaceX 785/858, Tesla 771/924), and the frozen retry
+then wrote the restatement back in. Those floors are restored with only the
+"never a second telling" rule added; both re-runs drafted above the line.
+Beginners drafts under its line on main as well today (720 vs 681 on the
+branch), so that is the thin day, not this change.
