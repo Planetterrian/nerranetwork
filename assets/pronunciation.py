@@ -1506,11 +1506,18 @@ def replace_units(text: str) -> str:
             text,
         )
         # Also match unit after a word-form number (e.g. "five hundred thousand km")
-        # A one-letter unit ("m") only after a spoken quantity; any other
-        # unit after a word of two or more letters ("per kWh", "in MW"),
-        # never after a lone letter ("h m t p", "p m").
+        # A one-letter unit ("m") only after a spoken quantity, never after a
+        # lone letter ("h m t p", "p m"). Dec 8 2026 (fact-check, Vancouver
+        # Ep063): a longer unit after ANY word aired the Tsetsaut Skii km Lax
+        # Ha Nation as "Skii kilometers" — now every unit needs a spoken
+        # quantity too ("70-plus GWh", "83 sq mi", "tens of km/s"); "per",
+        # "every", "each" and "in" ("per kWh", "in MW") are the only other
+        # words a unit follows. The committed-corpus sweep that set this is
+        # in tests/test_factcheck_code_2026_12_08.py (GW Orionis, a GW
+        # seminar and the nation's name were the false expansions).
         before = (_UNIT_AFTER_WORD_RE if len(abbr) == 1
-                  else r"(?<![\w'])(?:\w\w+|\d)")
+                  else rf"(?:{_UNIT_AFTER_WORD_RE}|\b(?i:per|every|each|in|sq)"
+                       rf"|\d-plus|\b(?i:tens|dozens|hundreds|thousands|millions|few)\s+of|\d)")
         text = re.sub(
             rf"({before})\s+{re.escape(abbr)}(?!\w)",
             rf"\1 {expansion}",

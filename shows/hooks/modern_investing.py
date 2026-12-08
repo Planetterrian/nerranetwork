@@ -5077,9 +5077,40 @@ def _build_narrative_callback(tracker: dict, episode_num: int | None = None) -> 
         if isinstance(pnl, (int, float))
         else "was closed with unavailable data"
     )
+    # Dec 8 2026 fact-check (Nov 24-30 week): the callback asked for "a
+    # one-sentence lesson" from the symbol and the return alone, so the model
+    # wrote a plausible rotation moral — ED "lagged" at +7.94 alpha, STT's
+    # -8% "when rotation shifted" in a week the NASDAQ fell 9%, and COST was
+    # handed another trade's rule. The recorded outcome now rides along and
+    # the lesson has to agree with it.
+    alpha = trade.get("alpha_pct")
+    index_ret = trade.get("nasdaq_return_pct")
+    outcome = []
+    if isinstance(index_ret, (int, float)) and math.isfinite(index_ret):
+        outcome.append(f"the NASDAQ {index_ret:+.2f}% over the same window")
+    if isinstance(alpha, (int, float)) and math.isfinite(alpha):
+        verdict = ("BEAT the index" if alpha > 0
+                   else "TRAILED the index" if alpha < 0 else "matched the index")
+        outcome.append(f"alpha {alpha:+.2f} points — it {verdict}")
+    outcome_txt = f" Recorded outcome: {'; '.join(outcome)}." if outcome else ""
+    recorded = (trade.get("lesson") or "").strip()
+    if recorded:
+        lesson_txt = (
+            f" Recorded lesson for this trade: \"{recorded}\". If you give a "
+            "lesson, it is this one, in your own words."
+        )
+    else:
+        lesson_txt = (
+            " No lesson was recorded for this trade: give no cause the record "
+            "does not show and never borrow another trade's rule."
+        )
     return (
         f"About {days} days ago (Ep{trade.get('episode_num', '?')}) we picked {symbol} "
-        f"({sector}) — {strategy}. It {result}. Reference it once and draw a one-sentence lesson."
+        f"({sector}) — {strategy}. It {result}.{outcome_txt}{lesson_txt} "
+        "Reference it once. Describe the result by its alpha as well as its "
+        "return, and any one-sentence takeaway must agree with them: a trade "
+        "that beat the index is never told as a setup that failed or lagged, "
+        "and a loss in a falling market is the market's, not the pick's."
     )
 
 

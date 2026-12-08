@@ -55,3 +55,15 @@
 ## Left for later
 
 A ledger status for headline-only quotes, covering the hook's causal claim and context paragraphs in the ledger, a cross-episode consistency check for figures and dates, an FPD ratio lint, and a same-launch-twice guard on SpaceX. Each is a larger change worth its own pass.
+
+## The week before (Nov 24-30): the causes hold
+
+The same check on 120 episodes from Nov 24-30 found **33 HIGH, 109 MED and 101 LOW errors**. The three main causes recur: fixed slots and quotas filled from memory (the largest group again), day words not anchored to the episode date (MAG 7, Top World, SpaceX, Prediction Markets), and the Sunday recap re-reading hooks. Fascinating Frontiers, Models & Agents and Beginners had no day-word errors that week.
+
+New causes found in that week, now fixed in the same PR:
+- **Prediction Markets, Friday Week's Board (code):** the matcher treated "Democratic 2028 nominee" and "Republican 2028 nominee" as the same market, so Vance's Republican price aired as leading the Democratic race. It also missed "vs"/"versus" and read nested date buckets as a leadership change. Markets now match by their own id first.
+- **Modern Investing:** a forced daily "what's priced in" line invented a Bank of Canada cut, then a hold, then easing, after the Bank had raised rates. The 14-day callback invented lessons that contradicted the trade's own alpha. Both now come from sources and the trade record.
+- **Models & Agents "On the Horizon":** a fixed three-to-four forecast slot produced about 11 invented dates or forecasts. Each bullet now needs a source.
+- **Offshore North tracker (code):** the newest position was always called a berth, so a boat at sea off Morocco was reported as arrived.
+- **Unit expansion (code):** "km" after any word became "kilometers", which garbled a First Nation's name on Vancouver. Units now expand only after a quantity (⚠️ AUDIO).
+- **AI Chips calendar (code):** a stamp-stripping regex deleted the dates from dated calendar bullets in the written digest on 10 episodes since Oct 1. The spoken script was unaffected.

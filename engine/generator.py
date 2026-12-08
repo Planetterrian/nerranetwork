@@ -3314,9 +3314,15 @@ def _strip_duplicate_stories(
 #   ": Friday, May 6, 2026 at 9:04 PM"
 # The leading ``: `` (or ``: ``-with-space) plus the date+time pattern
 # is what we want to strip — keep the headline body, drop the stamp.
+# The separator must FOLLOW headline text (``(?<=\S)``): a ``- `` that opens
+# the line is the list marker, and a date right after it is the bullet's own
+# date, never a stamp. Without that, AI Chips' "On the Horizon" calendar
+# ("- December 3, 2026: Huang testifies") shipped as ": Huang testifies" in
+# 15 bullets across 10 digests, Ep010-Ep073 (fact-check 2026-12-08; guard
+# tests/test_factcheck_calendar_dates_2026_12_08.py).
 _TIMESTAMP_STAMP_RE = re.compile(
     r"""
-    \s*[:\-—]\s*                # leading separator (colon, dash, em-dash)
+    (?<=\S)\s*[:\-—]\s*         # separator after headline text (colon, dash, em-dash)
     (?:[A-Z][a-z]+,?\s+)?       # optional weekday like ``Monday,``
     [A-Z][a-z]+\s+\d{1,2},?     # month + day-number
     \s+\d{4}                    # year

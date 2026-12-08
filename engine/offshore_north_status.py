@@ -148,6 +148,13 @@ def _tracker_lines(tracker: Dict[str, Any], today: _dt.date) -> List[str]:
         f"Every position sentence carries its date and its source; {tense}. "
         f"This outranks any blog post about where the boat was going."
     ]
+    if tracker.get("underway"):
+        # Dec 8 2026 fact-check (Ep015): the newest fix is not at a berth,
+        # so the boat is on passage. No arrival and no "has not left the
+        # berth" line: the position sentence above already says under way.
+        lines.append("ON PASSAGE: the newest tracker fix is not at a berth; the boat is under "
+                     "way on that date. Never describe it as arrived, moored or in port.")
+        return lines
     outs = tracker.get("outings") or []
     since = (f"since it arrived on {tracker['arrived']}" if tracker.get("arrived")
              else f"in the tracker's window from {tracker.get('window_start', '')}")
