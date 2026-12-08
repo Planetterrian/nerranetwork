@@ -1114,7 +1114,9 @@ def run(args: argparse.Namespace) -> None:
             "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         }
         try:
-            marker_path.write_text(json.dumps(marker_data, indent=2))
+            # skips_today counts the date's retryable skips (engine/skip_retry.py)
+            from engine.skip_retry import write_skip_marker
+            write_skip_marker(marker_path, marker_data)
             logger.info("Skip marker written: %s (%s)", marker_path.name, reason)
         except OSError as exc:
             logger.warning("Failed to write skip marker: %s", exc)
@@ -4537,7 +4539,8 @@ def run(args: argparse.Namespace) -> None:
                         "word_count": _script_word_count,
                         "hard_floor": _HARD_FLOOR,
                     }
-                    marker_path.write_text(json.dumps(marker_data, indent=2))
+                    from engine.skip_retry import write_skip_marker
+                    write_skip_marker(marker_path, marker_data)
                     logger.info("Skip marker written for thin podcast script: %s", marker_path.name)
                 except Exception as exc:
                     logger.warning("Failed to write thin-script skip marker: %s", exc)
@@ -4565,7 +4568,8 @@ def run(args: argparse.Namespace) -> None:
                         "word_count": _script_word_count,
                         "soft_floor": _SOFT_FLOOR,
                     }
-                    marker_path.write_text(json.dumps(marker_data, indent=2))
+                    from engine.skip_retry import write_skip_marker
+                    write_skip_marker(marker_path, marker_data)
                     logger.info("Skip marker written for thin podcast script: %s", marker_path.name)
                 except Exception as exc:
                     logger.warning("Failed to write thin-script skip marker: %s", exc)
