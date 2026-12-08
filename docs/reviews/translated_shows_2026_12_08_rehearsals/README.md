@@ -3,7 +3,8 @@
 Text of what each rehearsal synthesized. Nothing here was published.
 
 - `*.before.txt`: the first rehearsal, on this branch's first commit.
-- `*.after.txt`: the rehearsal after the second round of fixes.
+- `*.after.txt`: the last rehearsal, on the final prompts (Финансы and Привет
+  ran three times; the middle run's text is in its job log).
 
 Финансы Просто and Привет, Русский! ran through Actions "Run show" with
 `rehearse: true` (a new Ep096 and Ep082 from today's sources, so the two
