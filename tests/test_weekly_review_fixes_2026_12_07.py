@@ -77,8 +77,13 @@ class TestNightlyJobsOnTheWorkerClock:
     def test_three_jobs_dispatched(self):
         e = self._entries()
         assert e["nightly-maintenance"] == ("America/New_York", (11, 45), "nightly-maintenance.yml")
-        assert e["restock-topic-queues"] == ("America/New_York", (8, 37), "restock-topic-queues.yml")
-        assert e["story-catalog"] == ("America/New_York", (0, 23), "story-catalog.yml")
+        assert e["restock-topic-queues"] == ("America/New_York", (8, 35), "restock-topic-queues.yml")
+        assert e["story-catalog"] == ("America/New_York", (0, 25), "story-catalog.yml")
+
+    def test_every_timed_minute_is_on_the_five_minute_cron(self):
+        # Dec 8 2026: the Worker's one cron is */5; :23 and :37 never matched.
+        for label, (_tz, (_h, m), _wf) in self._entries().items():
+            assert m % 5 == 0, label
 
     def test_the_late_nightly_cron_skips_itself(self):
         data = yaml.safe_load((ROOT / ".github/workflows/nightly-maintenance.yml").read_text())
