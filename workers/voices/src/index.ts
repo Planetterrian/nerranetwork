@@ -957,13 +957,11 @@ async function handleInterviewComplete(req: Request, env: Env): Promise<Response
   // A rehearsal (the harness's fixture guest in a real room) is stored and
   // stopped there: no post-interview processing, no email, no Slack.
   if (String(existingRows?.[0]?.session_kind ?? "") === "rehearsal") {
-    await sb(env, "PATCH", `interview_runs?id=eq.${payload.run_id}`, {
-      status: payload.status === "failed" ? "failed" : "completed",
-      disconnect_reason: payload.disconnect_reason ?? payload.reason ?? null,
-      duration_sec: payload.duration_sec ?? null,
-      ...(payload.voximplant_mira_record_url ? { recording_mira_url: payload.voximplant_mira_record_url } : {}),
-      grok_session_log: {
-        ...existingLog,
+    // Dec 8 2026: only the keys this webhook owns are merged into the log,
+    // inside the database (mergeSessionLog). Writing back `...existingLog`
+    // read before several awaits erased takes that /voices/upload-done
+    // appended in between.
+    await mergeSessionLog(env, payload.run_id, {
         ...(payload.grok_session_log ? { log: payload.grok_session_log } : {}),
         ...(payload.voximplant_record_url ? { voximplant_record_url: payload.voximplant_record_url } : {}),
         ...(payload.voximplant_mira_record_url ? { voximplant_mira_record_url: payload.voximplant_mira_record_url } : {}),
@@ -972,7 +970,12 @@ async function handleInterviewComplete(req: Request, env: Env): Promise<Response
         call_mode: payload.call_mode ?? existingLog.call_mode ?? null,
         rehearsal: true,
         ...roomCounters,
-      },
+    });
+    await sb(env, "PATCH", `interview_runs?id=eq.${payload.run_id}`, {
+      status: payload.status === "failed" ? "failed" : "completed",
+      disconnect_reason: payload.disconnect_reason ?? payload.reason ?? null,
+      duration_sec: payload.duration_sec ?? null,
+      ...(payload.voximplant_mira_record_url ? { recording_mira_url: payload.voximplant_mira_record_url } : {}),
     });
     return json({ ok: true, rehearsal: true });
   }
@@ -987,12 +990,9 @@ async function handleInterviewComplete(req: Request, env: Env): Promise<Response
   // a five-minute hello under about 4:15 was read as a failed join, so the
   // agenda it exists to produce was never made.
   const runKind = String(existingRows?.[0]?.session_kind ?? "interview");
-  const patch: Record<string, unknown> = {
-    status: payload.status === "failed" ? "failed" : "completed",
-    disconnect_reason: payload.disconnect_reason ?? payload.reason ?? null,
-    duration_sec: payload.duration_sec ?? null,
-    grok_session_log: {
-      ...existingLog,
+  // Dec 8 2026: the log keys this webhook owns, merged in the database just
+  // before the PATCH (never `...existingLog` written back; see above).
+  const logPatch: Record<string, unknown> = {
       ...(payload.grok_session_log ? { log: payload.grok_session_log } : {}),
       ...(payload.voximplant_record_url ? { voximplant_record_url: payload.voximplant_record_url } : {}),
       ...(payload.voximplant_video_url ? { voximplant_video_url: payload.voximplant_video_url } : {}),
@@ -1001,7 +1001,11 @@ async function handleInterviewComplete(req: Request, env: Env): Promise<Response
       ...(payload.speech_events !== undefined ? { speech_events: Number(payload.speech_events) || 0 } : {}),
       call_mode: payload.call_mode ?? existingLog.call_mode ?? null,
       ...roomCounters,
-    },
+  };
+  const patch: Record<string, unknown> = {
+    status: payload.status === "failed" ? "failed" : "completed",
+    disconnect_reason: payload.disconnect_reason ?? payload.reason ?? null,
+    duration_sec: payload.duration_sec ?? null,
     // Per-leg Voximplant recordings and the host timeline the room
     // reports. Columns from supabase/migrations/20260906_cohost_conference.sql;
     // the post-interview pipeline reads them to build three clean tracks.
@@ -1024,10 +1028,10 @@ async function handleInterviewComplete(req: Request, env: Env): Promise<Response
   // failed to start at all (Oct 27 2026) is the same kind of fault.
   const platformFault = PLATFORM_FAULT_REASONS.has(String(payload.disconnect_reason ?? "")) || roomStartFailed;
   if (browserRoom && platformFault) {
+    await mergeSessionLog(env, payload.run_id, { last_platform_fault: {
+      reason: payload.disconnect_reason ?? endReason, duration_sec: dur, at: new Date().toISOString() } });
     await sb(env, "PATCH", `interview_runs?id=eq.${payload.run_id}`, {
       status: "awaiting_guest", duration_sec: null, disconnect_reason: null,
-      grok_session_log: { ...existingLog, last_platform_fault: {
-        reason: payload.disconnect_reason ?? endReason, duration_sec: dur, at: new Date().toISOString() } },
     });
     try {
       await email(env, operatorEmail(env),
@@ -1085,16 +1089,17 @@ async function handleInterviewComplete(req: Request, env: Env): Promise<Response
       }
     }
 
+    // Merge, never replace: the log already holds per-leg recording URLs
+    // and hand-over history that a short run must not wipe out — merged in
+    // the database (Dec 8 2026), so a take appended meanwhile survives too.
+    await mergeSessionLog(env, payload.run_id, { aborted_attempts: attempts,
+      last_aborted: { duration_sec: dur,
+        record_url: payload.voximplant_record_url ?? null,
+        at: new Date().toISOString() } });
     await sb(env, "PATCH", `interview_runs?id=eq.${payload.run_id}`, {
       status: "awaiting_guest",
       duration_sec: null,
       disconnect_reason: null,
-      // Merge, never replace: the log already holds per-leg recording URLs
-      // and hand-over history that a short run must not wipe out.
-      grok_session_log: { ...existingLog, aborted_attempts: attempts,
-        last_aborted: { duration_sec: dur,
-          record_url: payload.voximplant_record_url ?? null,
-          at: new Date().toISOString() } },
     });
     await slack(env, `${show.shortLabel}: studio call ended after ${dur}s (attempt ${attempts}) — studio reopened for retry${guestEmailed ? "; guest emailed the phone-browser link and a move link" : ""}.`);
     try {
@@ -1110,6 +1115,7 @@ async function handleInterviewComplete(req: Request, env: Env): Promise<Response
     return json({ ok: true, aborted_join: true, attempt: attempts });
   }
 
+  await mergeSessionLog(env, payload.run_id, logPatch);
   await sb(env, "PATCH", `interview_runs?id=eq.${payload.run_id}`, patch);
 
   // Oct 27 2026: the retry ladder for failed phone dials is gone with the
@@ -4187,8 +4193,8 @@ async function handleStudioSilence(req: Request, env: Env): Promise<Response> {
     seconds: Number(body?.seconds) || null,
     level_db: Number.isFinite(Number(body?.level_db)) ? Math.round(Number(body.level_db)) : null,
   };
-  await sb(env, "PATCH", `interview_runs?id=eq.${runId}`,
-    { grok_session_log: { ...log, silence_alerts: [...alerts, entry].slice(-10) } }).catch(() => null);
+  await mergeSessionLog(env, runId, { silence_alerts: [...alerts, entry].slice(-10) })
+    .catch(() => null);
   if (alerts.length) return json({ ok: true, already_alerted: true });
 
   const { iv, app, show } = await interviewGuest(env, run.interview_id);
@@ -4523,13 +4529,16 @@ async function handleLegEvent(req: Request, env: Env): Promise<Response> {
   if (role === "probe") {
     // Diagnostics: the synthetic participant's room-leg recording.
     if (typeof body?.record_url === "string" && body.record_url) {
-      await sb(env, "PATCH", `interview_runs?id=eq.${runId}`,
-        { grok_session_log: { ...(run.grok_session_log ?? {}), probe_record_url: body.record_url } });
+      await mergeSessionLog(env, runId, { probe_record_url: body.record_url });
     }
     return json({ ok: true, run_id: runId, role, event });
   }
   const now = new Date().toISOString();
   const patch: Record<string, unknown> = {};
+  // Dec 8 2026: only the log keys this event changes, merged in the database
+  // (mergeSessionLog) — the whole log read above and written back erased a
+  // take /voices/upload-done appended in the same moment.
+  const logPatch: Record<string, unknown> = {};
   if (role === "guest" && event === "joined" && !run.guest_joined_at) patch.guest_joined_at = now;
   if (role === "host" && event === "joined") {
     if (!run.host_joined_at) patch.host_joined_at = now;
@@ -4544,29 +4553,29 @@ async function handleLegEvent(req: Request, env: Env): Promise<Response> {
       // the end of the Hogan Shrum episode overwrote the forty-minute leg it
       // was recorded on. Same rule as the guest now: first leg wins the
       // primary track, later ones are kept rather than thrown away.
-      const log = { ...(run.grok_session_log ?? {}) };
+      const log = run.grok_session_log ?? {};
       if (!run.recording_host_url) {
         patch.recording_host_url = recordUrl;
       } else {
-        log.extra_host_record_urls = [...(log.extra_host_record_urls ?? []), recordUrl];
-        patch.grok_session_log = log;
+        logPatch.extra_host_record_urls = [...(log.extra_host_record_urls ?? []), recordUrl];
       }
     }
     if (role === "guest") {
       // First guest wins the primary track; extra guests are kept in the log.
-      const log = { ...(run.grok_session_log ?? {}) };
+      const log = run.grok_session_log ?? {};
       if (recordUrl && !run.recording_guest_url && !log.voximplant_record_url) {
         patch.recording_guest_url = recordUrl;
-        log.voximplant_record_url = recordUrl;
+        logPatch.voximplant_record_url = recordUrl;
       } else if (recordUrl) {
-        log.extra_guest_record_urls = [...(log.extra_guest_record_urls ?? []), recordUrl];
+        logPatch.extra_guest_record_urls = [...(log.extra_guest_record_urls ?? []), recordUrl];
       }
-      if (videoUrl && !log.voximplant_video_url) log.voximplant_video_url = videoUrl;
-      patch.grok_session_log = log;
+      if (videoUrl && !log.voximplant_video_url) logPatch.voximplant_video_url = videoUrl;
     }
   }
+  if (Object.keys(logPatch).length) await mergeSessionLog(env, runId, logPatch);
   if (Object.keys(patch).length) await sb(env, "PATCH", `interview_runs?id=eq.${runId}`, patch);
-  return json({ ok: true, run_id: runId, role, event, patched: Object.keys(patch) });
+  const patched = [...Object.keys(patch), ...(Object.keys(logPatch).length ? ["grok_session_log"] : [])];
+  return json({ ok: true, run_id: runId, role, event, patched });
 }
 
 const LOCAL_CHUNK_MAX_BYTES = 10 * 1024 * 1024;
@@ -4746,6 +4755,30 @@ async function handleUploadDone(req: Request, env: Env): Promise<Response> {
   }
   await sb(env, "PATCH", `interview_runs?id=eq.${runId}`, { [`local_${gate.role}_url`]: manifestKey });
   return json({ ok: true, key: manifestKey, chunks: keys.length, missing, bytes });
+}
+
+/** Merge top-level keys into interview_runs.grok_session_log inside the
+ *  database (Dec 8 2026; migration 20261208_voices_merge_session_log.sql).
+ *
+ *  Every webhook here used to read the whole log, await other work, and
+ *  PATCH `{...log, its_keys}` back — so a take /voices/upload-done appended
+ *  in between (voices_append_take) was erased: the Oct 28 bug, through the
+ *  interview-complete and leg-event doors. Only the keys a caller owns are
+ *  sent now, and `||` keeps every other key as the row holds it. A database
+ *  without the function yet falls back to the old read-and-write. */
+export async function mergeSessionLog(env: Env, runId: string,
+                                      keys: Record<string, unknown>): Promise<void> {
+  if (!Object.keys(keys).length) return;
+  try {
+    await sb(env, "POST", "rpc/voices_merge_session_log", { p_run: runId, p_patch: keys });
+    return;
+  } catch (err) {
+    console.log(`voices_merge_session_log unavailable (${String(err).slice(0, 160)}); read-and-write instead`);
+  }
+  const existing = (await sb(env, "GET",
+    `interview_runs?id=eq.${runId}&select=grok_session_log`))?.[0]?.grok_session_log ?? {};
+  await sb(env, "PATCH", `interview_runs?id=eq.${runId}`,
+    { grok_session_log: { ...existing, ...keys } });
 }
 
 /** Add one take to grok_session_log.<field>.<role> atomically (deduplicated
