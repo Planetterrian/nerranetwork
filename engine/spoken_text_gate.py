@@ -107,6 +107,7 @@ CALIBRATED_LANGUAGES = ("en", "fr")
 
 _TAG_RE = re.compile(r"<[^>]+>|\[[^\]]+\]")
 _NON_WORD_RE = re.compile(r"[^\w\s']", flags=re.UNICODE)
+_APOSTROPHES = str.maketrans({"\u2019": "'", "\u2018": "'", "\u02bc": "'"})
 
 
 def normalize_words(text: str) -> List[str]:
@@ -121,6 +122,11 @@ def normalize_words(text: str) -> List[str]:
     if not text:
         return []
     text = _TAG_RE.sub(" ", text.lower())
+    # Dec 8 2026: one apostrophe. Scripts carry the typographic ’ and
+    # Whisper writes ', so "didn’t" split into "didn t" against "didn't" —
+    # every contraction counted as a mismatch (Fascinating Frontiers Ep112
+    # failed on it alone).
+    text = text.translate(_APOSTROPHES)
     text = _NON_WORD_RE.sub(" ", text)
     return text.split()
 
