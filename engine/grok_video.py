@@ -521,68 +521,6 @@ def _request_one_video(
     return request_id
 
 
-def _poll_video_status(
-    request_id: str,
-    *,
-    api_key: str,
-    poll_interval_s: float = DEFAULT_POLL_INTERVAL_S,
-    max_attempts: int = MAX_POLL_ATTEMPTS,
-    timeout_s: int = DEFAULT_TIMEOUT_S,
-) -> dict:
-    """Poll the status endpoint until the video is ready or fails.
-
-    Returns the final response body when status is 'completed'.
-    Raises GrokVideoError if the video generation fails or times out.
-    """
-    headers = {"Authorization": f"Bearer {api_key}"}
-    url = f"{GROK_VIDEO_STATUS_ENDPOINT}/{request_id}"
-
-    for attempt in range(max_attempts):
-        try:
-            resp = requests.get(url, headers=headers, timeout=timeout_s)
-            if resp.status_code >= 400:
-                raise GrokVideoError(
-                    f"Grok Video status HTTP {resp.status_code}: {resp.text[:300]}"
-                )
-
-            body = resp.json()
-            status = body.get("status", "unknown")
-
-            logger.debug(
-                "Grok Video %s status check (attempt %d/%d): %s",
-                request_id, attempt + 1, max_attempts, status,
-            )
-
-            if _is_terminal_success(status):
-                logger.info("Grok Video %s completed (status=%s)", request_id, status)
-                return body
-
-            if _is_terminal_failure(status):
-                error = body.get("error", {}) if isinstance(body.get("error"), dict) else {}
-                msg = error.get("message", status)
-                raise GrokVideoError(f"Grok Video generation failed: {msg}")
-
-            # Still pending — wait and retry
-            if attempt < max_attempts - 1:
-                time.sleep(poll_interval_s)
-
-        except requests.exceptions.RequestException as exc:
-            if attempt < max_attempts - 1:
-                logger.warning(
-                    "Grok Video status check failed (attempt %d/%d): %s",
-                    attempt + 1, max_attempts, exc,
-                )
-                time.sleep(poll_interval_s)
-            else:
-                raise GrokVideoError(
-                    f"Grok Video status polling failed: {exc}"
-                ) from exc
-
-    raise GrokVideoError(
-        f"Grok Video {request_id} timed out after {max_attempts} attempts"
-    )
-
-
 def _check_video_status_once(
     request_id: str,
     *,

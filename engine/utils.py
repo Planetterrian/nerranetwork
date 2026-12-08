@@ -2,15 +2,13 @@
 
 Extracted from the 4 show runner scripts to eliminate duplication.
 Canonical versions chosen for robustness:
-  - env_float/int/bool: from planetterrian.py (handles None, strips whitespace)
   - number_to_words: identical across all 4 scripts
   - calculate_similarity / remove_similar_items: identical across TST/FF/PT
-  - norm_headline_for_similarity / filter_articles_by_recent_stories: from TST
+  - norm_headline_for_similarity: from TST
 """
 
 import datetime
 import logging
-import os
 import re
 from difflib import SequenceMatcher
 from typing import Optional, Tuple
@@ -19,45 +17,8 @@ logger = logging.getLogger(__name__)
 
 
 # ---------------------------------------------------------------------------
-# Environment variable helpers
+# Prompt helpers
 # ---------------------------------------------------------------------------
-
-def env_float(name: str, default: float) -> float:
-    """Read an env var as a float, returning *default* on missing/invalid."""
-    raw = os.getenv(name)
-    if raw is None or not str(raw).strip():
-        return default
-    try:
-        return float(str(raw).strip())
-    except ValueError:
-        logger.warning("Invalid %s='%s' (expected float). Using default %s.", name, raw, default)
-        return default
-
-
-def env_int(name: str, default: int) -> int:
-    """Read an env var as an int, returning *default* on missing/invalid."""
-    raw = os.getenv(name)
-    if raw is None or not str(raw).strip():
-        return default
-    try:
-        return int(str(raw).strip())
-    except ValueError:
-        logger.warning("Invalid %s='%s' (expected int). Using default %s.", name, raw, default)
-        return default
-
-
-def env_bool(name: str, default: bool) -> bool:
-    """Read an env var as a bool, returning *default* on missing/invalid."""
-    raw = os.getenv(name)
-    if raw is None:
-        return default
-    v = str(raw).strip().lower()
-    if v in {"1", "true", "t", "yes", "y", "on"}:
-        return True
-    if v in {"0", "false", "f", "no", "n", "off"}:
-        return False
-    return default
-
 
 def prompt_pub_date(pub: Optional[str]) -> str:
     """Date-only stamp for LLM news blocks.
@@ -246,48 +207,6 @@ def norm_headline_for_similarity(text: str) -> str:
     t = re.sub(r"\d{1,2}/\d{1,2}/\d{2,4}[^*]*$", "", t)
     t = " ".join(t.lower().split())
     return t.strip()
-
-
-def filter_articles_by_recent_stories(
-    articles: list,
-    recent_headlines: list,
-    similarity_threshold: float = 0.72,
-) -> list:
-    """Drop articles whose title is too similar to a recently covered story.
-
-    Used for cross-day deduplication so the same headline doesn't appear in
-    consecutive episodes.
-    """
-    if not recent_headlines or not articles:
-        return articles
-    filtered = []
-    recent_norm = [norm_headline_for_similarity(h) for h in recent_headlines if h]
-    for article in articles:
-        title = (article.get("title") or "").strip()
-        if not title:
-            filtered.append(article)
-            continue
-        norm_title = norm_headline_for_similarity(title)
-        is_covered = False
-        for r in recent_norm:
-            if not r:
-                continue
-            if calculate_similarity(norm_title, r) >= similarity_threshold:
-                is_covered = True
-                logger.debug(
-                    "Skipping already-covered story (similar to recent): %s...",
-                    title[:60],
-                )
-                break
-        if not is_covered:
-            filtered.append(article)
-    dropped = len(articles) - len(filtered)
-    if dropped:
-        logger.info(
-            "Filtered %d articles that were too similar to recently covered stories",
-            dropped,
-        )
-    return filtered
 
 
 # ---------------------------------------------------------------------------
@@ -706,60 +625,6 @@ def adaptive_cutoff_hours(articles: list, base_hours: int = 24) -> int:
     if base_hours < 72:
         return 72
     return base_hours
-
-
-# ---------------------------------------------------------------------------
-# Science / content keyword filtering
-# ---------------------------------------------------------------------------
-
-SCIENCE_CONTENT_KEYWORDS = [
-    "longevity", "anti-aging", "aging", "lifespan", "healthspan",
-    "biotechnology", "genetics", "genomics", "CRISPR", "gene therapy",
-    "medicine", "medical", "health", "wellness", "nutrition", "diet",
-    "research", "study", "clinical trial", "discovery", "breakthrough",
-    "science", "scientific", "biotech",
-    "cancer", "disease", "treatment", "therapy", "vaccine",
-    "brain", "neuroscience", "cognitive", "mental health",
-]
-
-
-def is_science_related(text: str) -> bool:
-    """Check if post text contains science/longevity/health keywords."""
-    if not text:
-        return False
-
-    text_lower = text.lower()
-    for keyword in SCIENCE_CONTENT_KEYWORDS:
-        if keyword.lower() in text_lower:
-            return True
-
-    return False
-
-
-# ---------------------------------------------------------------------------
-# X / Twitter character-limit enforcement
-# ---------------------------------------------------------------------------
-
-def enforce_x_char_limit(text: str, max_chars: int = 280) -> str:
-    """Ensure text fits within X's 280-char limit (non-subscribed accounts).
-
-    If too long, progressively compress, then truncate with an ellipsis.
-    """
-    t = (text or "").strip()
-    if len(t) <= max_chars:
-        return t
-
-    # Collapse excessive blank lines / whitespace first
-    t = re.sub(r"[ \t]+\n", "\n", t)
-    t = re.sub(r"\n{3,}", "\n\n", t).strip()
-    if len(t) <= max_chars:
-        return t
-
-    # If still too long, truncate safely
-    suffix = "\u2026"
-    if max_chars <= len(suffix):
-        return suffix[:max_chars]
-    return t[: max_chars - len(suffix)].rstrip() + suffix
 
 
 # ---------------------------------------------------------------------------

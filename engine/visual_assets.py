@@ -23,7 +23,6 @@ keeps working, just less visually varied.
 
 from __future__ import annotations
 
-import hashlib
 import json
 import logging
 import os
@@ -457,14 +456,3 @@ def fetch_scene_images(
     _save_manifest(cache_dir, scene_set)
     return scene_set
 
-
-def keyword_cache_key(keywords: List[str]) -> str:
-    """Stable hash of the keyword list. Used for cache invalidation.
-
-    Currently informational — the per-episode cache key already
-    keys on the episode number, but if a show's keywords change
-    mid-episode we want manual invalidation to be a single delete.
-    """
-    return hashlib.sha1(
-        ",".join(sorted(k.lower() for k in keywords)).encode("utf-8"),
-    ).hexdigest()[:8]

@@ -6922,13 +6922,6 @@ def _count_total_episodes() -> int:
     return total
 
 
-def _count_languages() -> int:
-    """Count distinct languages across shows (en / ru currently)."""
-    langs = {_show_lang.page_lang(cfg.get("slug"))
-             for cfg in NETWORK_SHOWS.values()}
-    return len(langs)
-
-
 # ---------------------------------------------------------------------------
 # Russian funnel landing pages (July 2026 pilot)
 # ---------------------------------------------------------------------------
