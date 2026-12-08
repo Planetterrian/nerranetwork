@@ -109,3 +109,39 @@ class TestWiring:
     def test_worker_routes(self):
         idx = _read("workers/gallery/src/index.ts")
         assert '"POST /api/land"' in idx and '"GET /api/land-counts"' in idx
+
+
+class TestYouTubeAskPlacement:
+    """Dec 8 2026: the ask where a viewer can see it and tap it."""
+
+    def _cfg(self):
+        from types import SimpleNamespace
+        return SimpleNamespace(slug="tesla", newsletter=SimpleNamespace(delivery="nerra_daily"))
+
+    def test_a_short_gives_a_typed_address_not_a_dead_link(self):
+        from engine.video_metadata import email_signup_line
+        from engine import funnel as F
+        line = email_signup_line(self._cfg(), 700, kind="short", typed=True)
+        assert F.NERRA_DAILY_TYPED_ADDRESS in line and "utm_" not in line
+        assert "/" + F.NERRA_DAILY_TYPED_ADDRESS.split("/", 1)[1] in _js_list(
+            _read("assets/js/footer-subscribe.js"), "SPOKEN_PATHS")
+        src = _read("engine/video_metadata.py")
+        short = src[src.index('kind="short", placement="description"'):][:120]
+        assert "typed=True" in short
+
+    def test_long_form_asks_right_under_the_hook(self):
+        src = _read("engine/video_metadata.py")
+        head = src[src.index("pieces: List[str] = []\n    if hook:"):][:400]
+        assert head.index("_email_line") < head.index("subscribe_line")
+
+    def test_pinned_comment_asks_first(self):
+        src = _read("engine/video_metadata.py")
+        assert "pinned = email + " in src
+
+    def test_channel_profile_link_parses(self):
+        from engine import funnel as F
+        url = F.channel_profile_signup_link()
+        camp = url.split("utm_campaign=")[1].split("&")[0]
+        parsed = F.parse_campaign_id(camp)
+        assert parsed and parsed.show == "network" and parsed.variant == F.SIGNUP_VARIANT
+        assert "utm_content=channel" in url
