@@ -168,3 +168,39 @@ All on Dec 8 news, `rehearse: true` (nothing committed). Scripts and the fact pl
 | Planetterrian | SKIP, thin digest (13 facts): first draft 646, retry 789, re-roll 657, final 686 < 850. | SKIP too: first draft 694, retry 811, re-roll 681, final 664 < 850. |
 
 Reading: the Planetterrian skip is today's thin news, not the change; main skips the same day by the same path. The fact plan and the one-telling rule do not make the final script shorter than main on the same digest size. The frozen short-script retry (Patrick, Dec 6-7: leave it) fired in every rehearsal on both branches and is where most of the remaining restatement comes from; this pass does not touch it.
+
+## Part two: every other English show (same day)
+
+The audit's REPETITIVE quotes for Nov 24 to Dec 7 (Nov 9 for the weeklies) were
+read against each show's `_tts.txt`, digest and prompts. The causes, and the
+edit that removes each one, by show:
+
+| Show | Share | Cause found | Change |
+|---|---|---|---|
+| First Principles | 0.77 | Cost stages told in Segment 2, again as the gap's slices in Segment 3, again as Segment 4's levers; each objection answered twice; a short line re-saying the number just given | Segment 3 sizes the stages Segment 2 named by name and number only; each move names its stage in a clause; one answer per objection; the "Not" fragment ban covers every short re-saying line; `podcast_outline: facts` |
+| Tesla | 0.69 | The First Principles essay's "5-7 sentences each, 400-500 words" quota met by restating its thesis; Also Today retelling an item from a second outlet; teaser re-reading a next step; empty story slots filled by paraphrase | Essay at most three paragraphs, as long as its figures; built from an item's facts never; Also Today excludes stories already told; teaser only a step not yet spoken; a slot the source leaves empty is skipped |
+| MIT | 0.69 (0 of the 4 since Dec 1) | One lesson said in the pick, as the Trade Review rule and in Portfolio Performance; Risk restating the stop; Why This Teaches re-explaining the Confidence factors | The lesson has one home; the other sections name it in a clause; the stop is not restated |
+| Beginners | 0.69 | Explain Like I'm 14 on the Big Story's own concept (6 of 7 such days flagged); a second analogy for one idea; link-back and payoff re-saying the mechanism; sentence quotas with a "so what" slot | The deep dive is never the Big Story's mechanism; one analogy per idea (two quoted specimens removed); steps as many as the mechanism has; the payoff names no part of the mechanism again |
+| MAG7 | 0.62 | Calendar re-reading dates the body gave; Counterpoint restating the lead's caveat; the Thread built from the lead's article; one figure from two sources kept twice | Calendar never a date already given (omitted when none is left); Counterpoint only from facts the lead lacks; the Thread's article is no item's source; a figure two sources give is stated once |
+| SpaceX | 0.46 | Deep dive with a "250-350 words, do not ship a short stub" floor retelling the body; Counterpoint repeating a Top News item | Deep dive ends when its numbers run out; Counterpoint from an article no other section uses, else no Counterpoint |
+| AI Chips | 0.38 | On the Horizon re-reading body dates; the Teardown re-walking its own figures | Horizon never a date already given; the mechanism carries no figure, each figure said once in the worked example |
+| Prediction Markets | 0.31 | How It Works telling the mechanism, then a worked example re-telling it when the paper has no figures | No worked example without the source's figures; the dispute part needs a fact not yet given |
+| Models & Agents | 0.31 | A fact said again as its mechanism or result; Under the Hood's close re-saying the tradeoff (one quoted specimen) | The per-item rule covers any re-saying sentence, not only the closer; the close adds a condition not yet stated |
+| Env Intel | weekly | Practitioner Deep Dive built from the Lead's own release (Ep80) | Never the page an item is told from |
+| Offshore North | weekly | The item's own "why it matters" re-naming its credentials; Plain Sailing on the lead's boat | Why-it-matters from a consequence not yet stated; Plain Sailing never on the lead's boat, team or skipper |
+| Vancouver | 0.25 | A one-fact item filling the five-slot shape by saying its fact twice | An empty slot is left out |
+| Longevity | weekly | Worth Knowing "restates by design" | It never restates; omitted when every meaning is said |
+| DP Pod | weekly | "the other repeats or sharpens it" | The other host adds a comparison or consequence |
+| Top World | 0.31 | Every Saturday flagged: the single-story edition stretched to the ten-story length | Its length is the story's facts |
+
+Shared: the news word-floor branch of the DIGEST expansion retry (not the
+podcast retry Patrick kept) told the explainer to "LENGTHEN THAT SECTION
+first" and allowed "a mechanism in general terms"; the added sentences were
+the audit's repeats on AI Chips Ep65, Prediction Markets Ep75 and MIT
+Ep250-251. It now says each fact once and grows the explainer only by
+mechanism steps not yet given, like the fact-floor branch already did.
+
+Where the frozen short-script retry fired in the window it accounts for few
+flags outside Planetterrian/FF/FPD: Tesla 1 of 10, SpaceX 1 of 6, Beginners
+1 of 10, M&A/MIT/MAG7/AI Chips/PM 0. Its trace is the `podcast_script_retry`
+row in `credit_usage_*.json`; the metrics files carry no flag for it.
