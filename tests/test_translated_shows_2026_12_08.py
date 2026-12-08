@@ -375,3 +375,36 @@ class TestPrivetRusskiy:
         txt = (ROOT / "shows" / "prompts" / "privet_russian_digest.txt").read_text(encoding="utf-8")
         assert "Include at least one false friend" not in txt
         assert "ONLY when a real one exists" in txt
+
+
+class TestDubRehearsal:
+    """A dub rehearsal translates and voices one episode and publishes nothing."""
+
+    def _doc(self):
+        import yaml
+        root = Path(__file__).resolve().parent.parent
+        return yaml.safe_load((root / ".github/workflows/multilingual.yml").read_text(encoding="utf-8"))
+
+    def test_rehearsal_skips_the_publishing_jobs(self):
+        jobs = self._doc()["jobs"]
+        assert "rehearse_episode != ''" in jobs["rehearse"]["if"]
+        assert "rehearse_episode == ''" in jobs["resolve"]["if"]
+        assert jobs["translate"]["needs"] == "resolve"
+
+    def test_rehearsal_job_cannot_write_or_publish(self):
+        job = self._doc()["jobs"]["rehearse"]
+        assert job["permissions"] == {"contents": "read"}
+        text = str(job)
+        for secret in ("R2_", "YOUTUBE_", "BUTTONDOWN", "X_"):
+            assert secret not in text
+        assert "rehearse_translation.py" in text
+
+    def test_rehearsal_output_stays_outside_digests(self, tmp_path):
+        import subprocess
+        import sys
+        root = Path(__file__).resolve().parent.parent
+        r = subprocess.run([sys.executable, "scripts/rehearse_translation.py", "tesla",
+                            "--episode", "688", "--text-only", "--out", "digests/x"],
+                           cwd=root, capture_output=True, text=True)
+        assert r.returncode == 1
+        assert "outside digests" in r.stdout
