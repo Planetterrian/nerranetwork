@@ -51,6 +51,7 @@
  * (under the free tier). Documented in docs/gallery_storage.md.
  */
 
+import { countSignup, countsKv } from "./landings";
 import { corsHeaders, jsonResponse } from "./cors";
 import { signJwt, verifyJwt } from "./jwt";
 import { buildMagicLinkEmail } from "./magic-email";
@@ -544,9 +545,12 @@ export async function handleSubscribe(
   // Durable daily counter (PII-free): only brand-new subscribes
   // (already=false). Fire via waitUntil so a KV blip never breaks the
   // response. KV read-modify-write is not atomic — fine at this volume.
-  if (result.alreadySubscribed !== true && env.SUB_COUNTS) {
+  // Dec 8 2026: the counters use the shared namespace when SUB_COUNTS was
+  // never provisioned (it never was), so they actually count.
+  const subCounts = countsKv(env);
+  if (result.alreadySubscribed !== true && subCounts) {
     const day = utcDateString();
-    const bump = incrementSubCount(env.SUB_COUNTS, list, day).catch((e) => {
+    const bump = incrementSubCount(subCounts, list, day).catch((e) => {
       console.warn("subscribe: count increment failed", (e as Error).message);
     });
     if (ctx) {
@@ -555,6 +559,15 @@ export async function handleSubscribe(
       // Unit tests that omit ExecutionContext still exercise the path.
       void bump;
     }
+  }
+
+  // Dec 8 2026: a brand-new subscriber is counted under the tagged link or
+  // the spoken address that first brought them (landings.ts), so a signup
+  // is attributable whatever the visitor's analytics consent.
+  if (result.alreadySubscribed !== true) {
+    const counted = countSignup(env, firstTouch);
+    if (ctx) ctx.waitUntil(counted);
+    else void counted;
   }
 
   // The welcome email (Dec 1 2026): brand-new subscribers only, off

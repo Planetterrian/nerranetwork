@@ -472,12 +472,37 @@ def _salient_tokens(text: str) -> set:
 # Ledger shape + anchoring
 # ---------------------------------------------------------------------------
 
+def claim_ids(claims: List[dict]) -> List[str]:
+    """One UNIQUE id per ledger entry, by position.
+
+    Dec 8 2026: the model writes the ids itself, and two entries sharing
+    one (``c1`` twice) shared one verdict — every map keyed on the id kept
+    the last entry's, so a claim whose source 404'd could be published as
+    ``verified`` beside the one that did verify (and cover citation
+    shapes it never earned). The first entry keeps its id; a later
+    duplicate becomes ``<id>~<n>`` (n = its 1-based position). An entry
+    with no id is ``c<n>`` as before. Every reader that maps a verdict back
+    to an entry (the gate, :func:`strip_unverified`,
+    :func:`flag_unverified`) derives ids here, from the same raw list.
+    """
+    out: List[str] = []
+    seen: set = set()
+    for i, claim in enumerate(claims):
+        cid = str((claim.get("id") if isinstance(claim, dict) else "") or f"c{i + 1}")
+        if cid in seen:
+            cid = f"{cid}~{i + 1}"
+        seen.add(cid)
+        out.append(cid)
+    return out
+
+
 def validate_ledger_shape(claims: List[dict]) -> Tuple[List[dict], List[str]]:
     """Keep well-formed entries; report what was dropped and why."""
     valid: List[dict] = []
     errors: List[str] = []
+    ids = claim_ids(claims)
     for i, claim in enumerate(claims):
-        cid = str(claim.get("id") or f"c{i + 1}")
+        cid = ids[i]
         missing = [k for k in REQUIRED_CLAIM_KEYS
                    if not str(claim.get(k) or "").strip()]
         if missing:
@@ -1588,7 +1613,8 @@ def strip_unverified(
 
     # Ids as validate_ledger_shape derives them — an entry the model left
     # without an id is reported as ``c<n>`` and must still be found here.
-    _cid = lambda i, c: str(c.get("id") or f"c{i + 1}")  # noqa: E731
+    _ids = claim_ids(claims)
+    _cid = lambda i, c: _ids[i]  # noqa: E731
     by_id = {_cid(i, c): c for i, c in enumerate(claims)}
     to_remove: List[str] = []
     bad_ids: set = set()
@@ -1849,7 +1875,8 @@ def flag_unverified(
         status, body = _cache[url]
         return status is not None and 200 <= status < 300 and bool((body or "").strip())
 
-    _cid = lambda i, c: str(c.get("id") or f"c{i + 1}")  # noqa: E731
+    _ids = claim_ids(claims)
+    _cid = lambda i, c: _ids[i]  # noqa: E731
     verdict_by_id = {str(v.get("id", "")): v for v in gate.verifications}
     failed_ids = {str(v.get("id", "")) for v in gate.failed_verifications}
     verified_ids = {str(c.get("id", "")) for c in gate.verified_claims}

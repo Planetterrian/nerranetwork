@@ -376,6 +376,14 @@
         {%- endif %}
     </form>
     <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"></p>
+    {#- Dec 8 2026: show the email before asking for an address. The most
+        recent send's public archive copy (generate_html._nerra_daily_recent_email). -#}
+    {%- set _recent = nerra_daily_recent_email or {} %}
+    {%- if _recent.url %}
+    <p class="show-hero-email-fine show-hero-email-sample">See one first:
+        <a href="{{ _recent.url }}" target="_blank" rel="noopener"
+           onclick="if(typeof gtag==='function'){gtag('event','newsletter_sample_open',{show:'{{ show_slug }}',placement:'show_hero'});}">“{{ _recent.subject }}” →</a></p>
+    {%- endif %}
     <p class="show-hero-email-fine">One email a day. Unsubscribe anytime.
         <a href="{{ path_prefix }}privacy-policy.html">Privacy policy</a>.</p>
 </div>
