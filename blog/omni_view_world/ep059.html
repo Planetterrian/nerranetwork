@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="Omni View Top World News Blog RSS" href="https://nerranetwork.com/blog_omni_view_world.rss">
@@ -349,7 +349,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1101,6 +1101,34 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow Omni View Top World News</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="omni_view_world"
+                   href="https://podcasts.apple.com/us/podcast/id6818851123?utm_source=nerranetwork&utm_medium=blog&utm_campaign=omni_view_world"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="omni_view_world"
+                   href="../../omni_view_world_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/omni_view_world/ep059.html"
+                        data-share-title="Almost one hundred Russian missiles hit three Kyiv bridges, killing people and closing the capital&#39;s routes.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1138,38 +1166,93 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get Omni View Top World News in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="omni_view_world"
+                      data-form-id="blog-omni_view_world-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="Omni View Top World News">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>Ukraine's air force said Russia launched almost 100 missiles and around 400 drones. <a href="https://www.bbc.co.uk/news/articles/c6x29gn4pdn9o?at_medium=RSS&at_campaign=rss" target="_blank" rel="noopener" class="blog-key-facts-src">bbc.co.uk</a></li>
+                    <li>Trump told NBC the meeting was a 12 on a scale of zero to 10 and told Reuters it was bigger than Yalta. <a href="https://www.hawaiitribune-herald.com/2026/11/20/nation-world-news/trump-xi-and-putin-release-peace-declaration-from-unprecedented-summit/" target="_blank" rel="noopener" class="blog-key-facts-src">hawaiitribune-herald.com</a></li>
+                    <li>The expected UK-EU package would allow up to 100,000 young adults from each side to live and work in the other for up to three years. <a href="https://www.theglobeandmail.com/world/article-uk-eu-summit-burnham-brexit/" target="_blank" rel="noopener" class="blog-key-facts-src">theglobeandmail.com</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">10 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-three-kyiv-bridges-hit-during-major-russian-missile-attack">Three Kyiv bridges hit during major Russian missile attack</a></li>
+                    <li><a href="#story-trump-xi-and-putin-release-peace-declaration-from-unpreceden">Trump, Xi and Putin release ‘peace declaration’ from unprecedented summit</a></li>
+                    <li><a href="#story-uk-and-eu-hold-rare-summit-as-burnham-seeks-to-mend-brexit-d">U.K. and EU hold rare summit as Burnham seeks to mend Brexit damage</a></li>
+                    <li><a href="#story-liberals-2026-budget-passes-in-house-of-commons">Liberals’ 2026 budget passes in House of Commons</a></li>
+                    <li><a href="#story-former-french-prime-minister-dominique-de-villepin-announces">Former French prime minister Dominique de Villepin announces presidential bid</a></li>
+                </ol>
+                <details class="blog-stories-more">
+                    <summary>All 10 stories</summary>
+                    <ol start="6">
+                        <li><a href="#story-iraqi-forces-strike-compromise-with-powerful-pro-iran-militi">Iraqi forces strike compromise with powerful pro-Iran militia</a></li>
+                        <li><a href="#story-pakistan-minister-visits-india-for-first-time-since-2025-war">Pakistan minister visits India for first time since 2025 war: Al Jazeera</a></li>
+                        <li><a href="#story-democrats-want-to-force-trump-to-end-the-iran-war-when-they">Democrats want to force Trump to end the Iran war when they take Congress. Can they?</a></li>
+                        <li><a href="#story-4-british-men-convicted-of-sexually-assaulting-joanne-young">4 British Men Convicted of Sexually Assaulting Joanne Young</a></li>
+                        <li><a href="#story-thailand-opens-door-to-us-pork-raising-risks-for-farmers">Thailand Opens Door to US Pork, Raising Risks for Farmers</a></li>
+                    </ol>
+                </details>
+            </nav>
+            
             <p><strong>What You Need to Know:</strong> Almost one hundred Russian missiles hit three Kyiv bridges, killing people and closing the capital's routes. The United States, China and Russia then issued a symbolic peace declaration in Shenzhen, while Britain and the European Union moved toward easier food trade and youth travel. This edition also draws on the Omni View Omni View North America desk.</p>
 <h2 id="the-ten">The Ten</h2>
-<p><strong>Three Kyiv bridges hit during major Russian missile attack: BBC World</strong></p>
+<p id="story-three-kyiv-bridges-hit-during-major-russian-missile-attack"><strong>Three Kyiv bridges hit during major Russian missile attack: BBC World</strong></p>
 <p>In Ukraine, Russia hit three bridges in Kyiv overnight, the BBC reports, in a nationwide assault that also struck railway stations days after Ukraine damaged the Crimean Bridge. President Volodymyr Zelensky called it one of the most massive strikes of the war and said it left at least eight dead; the BBC reported five people killed. Ukraine's air force said Russia launched almost 100 missiles and around 400 drones, and air force spokesman Yuriy Ignat called the attack one of the most powerful yet. The Podilsko-Voskresensky, Darnytskyi and Southern bridges were closed, and Mayor Vitali Klitschko urged people to avoid driving into the city unless necessary, saying a critical facility was damaged and seven medical personnel were injured. Prime Minister Serhiy Koretsky said 28 people were injured across nine regions, including an ambulance hospital in Kharkiv. In Lviv, Mayor Andriy Sadovyi said two people were killed at the Sknyliv railway station and ten were injured, with rescue work still going on. Polish Defence Minister Wladyslaw Kosiniak-Kamysz said a Russian cruise missile landed about 50 kilometres, or 31 miles, from Poland's border with Ukraine, and that two further projectiles fell in nearby villages and harmed no one; Polish and Swedish jets scrambled and were later stood down. President Vladimir Putin had said retaliation for the Crimean Bridge strike would be far more painful, after Zelensky said Ukraine's operation had been weeks in the making. The barrage began hours after UK Prime Minister Andy Burnham, French President Emmanuel Macron and German Chancellor Friedrich Merz said they were ready for talks with Moscow, as the Kremlin pushed back on a US claim that Russia could accept Western-backed security guarantees for Ukraine. US envoy Jared Kushner said the United States wants to make a deal with Europe by his side.</p>
 <p>Ranks: people in Kyiv, nine Ukrainian regions, and villages in southeast Poland · bridges shut, deaths and injuries, a missile on NATO territory · overnight, and still this morning Source: <a href="https://www.bbc.co.uk/news/articles/c6x29gn4pdn9o" target="_blank" rel="noopener">bbc.co.uk</a></p>
-<p><strong>Trump, Xi and Putin release ‘peace declaration’ from unprecedented summit: Hawaii Tribune-Herald</strong></p>
+<p id="story-trump-xi-and-putin-release-peace-declaration-from-unpreceden"><strong>Trump, Xi and Putin release ‘peace declaration’ from unprecedented summit: Hawaii Tribune-Herald</strong></p>
 <p>In China, the United States, China and Russia agreed a symbolic peace declaration on Thursday at a three-way summit in Shenzhen, the Hawaii Tribune-Herald reports, and reaffirmed that a nuclear war cannot be won and must never be fought. The leaders pledged United Nations reforms, larger supplies of fuel products for all countries, and the immunity of state officials in international courts, and said they would discuss cutting nuclear risks, with no date set. President Vladimir Putin said the declaration set no ambitious goals and that nobody would be forced to comply with it. Trump greeted Putin as his friend, was hugged by President Xi Jinping, told NBC the meeting rated a 12 on a scale of zero to 10, and told Reuters the summit was bigger than Yalta. He said it is better to have people with 4,000 nuclear weapons as a friend than as an enemy, and that giving those weapons up is not easy. Foreign Minister Wang Yi said the three would keep coordinating at working level, and Trump said he would hold a news conference in Washington at noon today. The Reuters account said the three-day Asia trip yielded few tangible victories despite Trump's claims of making history.</p>
 <p>Ranks: governments and publics tied to US, Chinese and Russian nuclear and oil policy · a symbolic text, not a binding arms deal or a Ukraine settlement · already issued; Trump's Washington briefing is set for noon today Source: <a href="https://www.hawaiitribune-herald.com/2026/11/20/nation-world-news/trump-xi-and-putin-release-peace-declaration-from-unprecedented-summit/" target="_blank" rel="noopener">hawaiitribune-herald.com</a></p>
-<p><strong>U.K. and EU hold rare summit as Burnham seeks to mend Brexit damage: The Globe and Mail</strong></p>
+<p id="story-uk-and-eu-hold-rare-summit-as-burnham-seeks-to-mend-brexit-d"><strong>U.K. and EU hold rare summit as Burnham seeks to mend Brexit damage: The Globe and Mail</strong></p>
 <p>In Belgium, Prime Minister Andy Burnham met European Council President António Costa and European Commission President Ursula von der Leyen in Brussels on Friday for only the second UK-EU summit since Britain left the bloc, The Globe and Mail reports. The package on the table would let up to 100,000 young adults from each side live and work in the other for up to three years, link emissions trading, and drop checks on food and farm goods. Burnham said the deals could add 0.5 percent to Britain's economy, up from an earlier 0.4 percent, and he cited Treasury analysis putting the gain at up to 0.5 percent, calling it the largest growth step of this Parliament. An EU official, speaking on condition of not being named, said nothing takes effect unless the two sides agree university tuition fees within six months; EU negotiators want European students in Britain to pay domestic rather than foreign fees, which the UK has resisted. EU sources told The Guardian that tying the food deal to fees is meant to offset leverage London would gain from a six-month delay on tuition while Britain seeks a place in Made in Europe rules aimed at supply chains and China. France has insisted the UK cannot have a vote on food and drink legislation, and talks continue on access to those manufacturing rules. The deals require Britain to accept some EU standards it does not help write, and Burnham has said rejoining is one option, not a near one, and would need British voters plus every EU government's support. Von der Leyen said she wanted more chances for young people, easier agrifood trade and closer economic-security cooperation; Burnham pitched the package as a way to cut supermarket prices.</p>
 <p>Ranks: shoppers, exporters and young adults in Britain and the EU, on the order of 100,000 each way · cheaper food trade and temporary work rights, if a fee deal follows · Friday's summit now; fee talks over the next six months Source: <a href="https://www.theglobeandmail.com/world/article-uk-eu-summit-burnham-brexit/" target="_blank" rel="noopener">theglobeandmail.com</a> Source: <a href="https://www.theguardian.com/world/live/2026/nov/20/uk-eu-european-union-brexit-deal-andy-burnham-latest-news-updates" target="_blank" rel="noopener">theguardian.com</a></p>
-<p><strong>Liberals’ 2026 budget passes in House of Commons: Global News</strong></p>
+<p id="story-liberals-2026-budget-passes-in-house-of-commons"><strong>Liberals’ 2026 budget passes in House of Commons: Global News</strong></p>
 <p>In Canada, the House of Commons passed the 2026 federal budget by 162 votes to 151, Global News reports, after it was tabled on November 5. The plan sets out billions of dollars in new borrowing and tax measures aimed mainly at infrastructure and other capital projects, including a $36-billion productivity deduction meant to push firms to buy machinery. Liberals now hold a majority after byelections and floor-crossings, unlike last year, when Green leader Elizabeth May cast the deciding vote and two New Democrat and two Conservative MPs abstained or were absent. Conservative Leader Pierre Poilievre has argued the borrowing hands costs to Canadians and does not make life more affordable. Parliamentary budget officer Annette Ryan warned about the scale of borrowing but found the government narrowly on track to keep its fiscal anchors, with higher oil prices and stronger revenues improving the books since spring. Finance Minister François-Philippe Champagne said confident countries invest, and that Canada is one of the few G7 countries able to fund growth and affordability measures at the same time. New Democrat Leader Avi Lewis said his MPs would vote against a plan he argues serves big business rather than groceries, phones, housing and health care, and Bloc Québécois Leader Yves-François Blanchet criticized the title Maîtres Chez Nous as failing to give Quebec more control of its affairs. Implementation bills can still be amended in committee, and the second implementation act for the 2025 budget, tabled in May, is still before Parliament.</p>
 <p>Ranks: taxpayers, firms and lower-income households across Canada · billions in new borrowing, a capital push, and benefit top-ups, still short of final law · the House vote is done; implementation bills follow Source: <a href="https://globalnews.ca/news/12158925/budget-2026-passes/" target="_blank" rel="noopener">globalnews.ca</a></p>
-<p><strong>Former French prime minister Dominique de Villepin announces presidential bid: France 24</strong></p>
+<p id="story-former-french-prime-minister-dominique-de-villepin-announces"><strong>Former French prime minister Dominique de Villepin announces presidential bid: France 24</strong></p>
 <p>In France, former prime minister Dominique de Villepin said on Friday he will run for president in 2027, France 24 reports, joining an already crowded field. He announced the bid at Paris's Maison de l'Amérique Latine and, through his team, set himself against three forces he said are cutting the country apart: the National Rally, France Unbowed, and the Macronist centre, which he accused of France's decay. He asked voters not to accept what he called a death foretold, and offered himself as renewal. His party is Humanist France; he has published a book, expanded his social media presence and spoken around the country after more than two years of preparing a run. His team says he has pledges from 300 mayors toward the 500 signatures needed to get on the ballot, the same hurdle that kept him off it in 2012. He was a chief strategist for Jacques Chirac from the 1980s and foreign minister during France's opposition to the US-led invasion of Iraq in 2003, and he has never been elected to public office. His opposition to Israel's campaign in Gaza has drawn attention from younger and more left-leaning voters who once would have dismissed a conservative former premier.</p>
 <p>Ranks: French voters weighing the 2027 field · another declared candidate, still short of the signatures required to stand · the announcement is today; the election is in 2027 Source: <a href="https://www.france24.com/en/france/20261120-former-french-prime-minister-dominique-de-villepin-to-announce-presidential-bid" target="_blank" rel="noopener">france24.com</a></p>
-<p><strong>Iraqi forces strike compromise with powerful pro-Iran militia: France 24</strong></p>
+<p id="story-iraqi-forces-strike-compromise-with-powerful-pro-iran-militi"><strong>Iraqi forces strike compromise with powerful pro-Iran militia: France 24</strong></p>
 <p>In Iraq, government forces were expected on Friday to enter the Kataib Hezbollah stronghold of Jurf al-Sakhar under a compromise over alleged state-oil smuggling.</p>
 <p>Ranks: residents of Jurf al-Sakhar and Iraq's oil receipts · a clash put off, forces still due to move in · Friday Source: <a href="https://www.france24.com/en/video/20261120-iraqi-forces-strike-compromise-with-powerful-pro-iran-militia" target="_blank" rel="noopener">france24.com</a></p>
-<p><strong>Pakistan minister visits India for first time since 2025 war: Al Jazeera</strong></p>
+<p id="story-pakistan-minister-visits-india-for-first-time-since-2025-war"><strong>Pakistan minister visits India for first time since 2025 war: Al Jazeera</strong></p>
 <p>In India, a Pakistani minister is visiting for the first time since the 2025 war, and both governments call the trip strictly multilateral.</p>
 <p>Ranks: officials in Islamabad and New Delhi · a first visit since the war, with no bilateral channel announced · underway now Source: <a href="https://www.aljazeera.com/news-analysis/2026/11/20/pakistan-minister-visits-india-for-first-time-since-2025-war?traffic_source=rss" target="_blank" rel="noopener">aljazeera.com</a></p>
-<p><strong>Democrats want to force Trump to end the Iran war when they take Congress. Can they?: CBS News</strong></p>
+<p id="story-democrats-want-to-force-trump-to-end-the-iran-war-when-they"><strong>Democrats want to force Trump to end the Iran war when they take Congress. Can they?: CBS News</strong></p>
 <p>In the United States, Democrats due to take Congress are split, CBS News reports, on using December 11 to restrict Iran-war funds.</p>
 <p>Ranks: US agencies, troops and taxpayers funding the Iran war · a possible curb on war money, or a stopgap without one · the deadline is December 11 Source: <a href="https://www.cbsnews.com/news/iran-war-democrats-congress-trump/" target="_blank" rel="noopener">cbsnews.com</a></p>
-<p><strong>4 British Men Convicted of Sexually Assaulting Joanne Young: The New York Times</strong></p>
+<p id="story-4-british-men-convicted-of-sexually-assaulting-joanne-young"><strong>4 British Men Convicted of Sexually Assaulting Joanne Young: The New York Times</strong></p>
 <p>In Britain, a jury convicted four men of sexually assaulting Joanne Young, rejecting a claim that her husband had assured them she consented.</p>
 <p>Ranks: Joanne Young and the four convicted men · a jury verdict after the husband pleaded guilty to rape · the conviction is in Source: <a href="https://www.nytimes.com/2026/11/19/world/europe/uk-joanne-young-abuse-conviction.html" target="_blank" rel="noopener">nytimes.com</a></p>
-<p><strong>Thailand Opens Door to US Pork, Raising Risks for Farmers: Bloomberg</strong></p>
+<p id="story-thailand-opens-door-to-us-pork-raising-risks-for-farmers"><strong>Thailand Opens Door to US Pork, Raising Risks for Farmers: Bloomberg</strong></p>
 <p>In Thailand, the government has opened the door to US pork, a step that raises risks for Thai farmers.</p>
 <p>Ranks: Thai pig farmers and US pork exporters · new market access, with income at risk on the Thai side · the opening is announced Source: <a href="https://www.bloomberg.com/news/articles/2026-11-20/thailand-opens-door-to-us-pork-raising-risks-for-farmers" target="_blank" rel="noopener">bloomberg.com</a></p>
 <h2 id="both-sides-should-britain-accept-eu-rules-to-reset-post-brexit-trade">Both Sides: Should Britain accept EU rules to reset post-Brexit trade?</h2>
@@ -1186,62 +1269,62 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://www.bbc.co.uk/news/articles/c6x29gn4pdn9o" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=bbc.co.uk&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">bbc.co.uk</span>
+                        <img src="https://www.google.com/s2/favicons?domain=bbc.co.uk&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Three Kyiv bridges hit during major Russian missile attack</span><span class="source-domain source-domain--sub">bbc.co.uk</span></span>
                     </a>
                     
                     <a href="https://www.hawaiitribune-herald.com/2026/11/20/nation-world-news/trump-xi-and-putin-release-peace-declaration-from-unprecedented-summit/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=hawaiitribune-herald.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">hawaiitribune-herald.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=hawaiitribune-herald.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Trump, Xi and Putin release ‘peace declaration’ from unprecedented summit</span><span class="source-domain source-domain--sub">hawaiitribune-herald.com</span></span>
                     </a>
                     
                     <a href="https://www.theglobeandmail.com/world/article-uk-eu-summit-burnham-brexit/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=theglobeandmail.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">theglobeandmail.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=theglobeandmail.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">U.K. and EU hold rare summit as Burnham seeks to mend Brexit damage</span><span class="source-domain source-domain--sub">theglobeandmail.com</span></span>
                     </a>
                     
                     <a href="https://www.theguardian.com/world/live/2026/nov/20/uk-eu-european-union-brexit-deal-andy-burnham-latest-news-updates" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=theguardian.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">theguardian.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=theguardian.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">U.K. and EU hold rare summit as Burnham seeks to mend Brexit damage</span><span class="source-domain source-domain--sub">theguardian.com</span></span>
                     </a>
                     
                     <a href="https://globalnews.ca/news/12158925/budget-2026-passes/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=globalnews.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">globalnews.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=globalnews.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Liberals’ 2026 budget passes in House of Commons</span><span class="source-domain source-domain--sub">globalnews.ca</span></span>
                     </a>
                     
                     <a href="https://www.france24.com/en/france/20261120-former-french-prime-minister-dominique-de-villepin-to-announce-presidential-bid" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=france24.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">france24.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=france24.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Former French prime minister Dominique de Villepin announces presidential bid</span><span class="source-domain source-domain--sub">france24.com</span></span>
                     </a>
                     
                     <a href="https://www.france24.com/en/video/20261120-iraqi-forces-strike-compromise-with-powerful-pro-iran-militia" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=france24.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">france24.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=france24.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Iraqi forces strike compromise with powerful pro-Iran militia</span><span class="source-domain source-domain--sub">france24.com</span></span>
                     </a>
                     
                     <a href="https://www.aljazeera.com/news-analysis/2026/11/20/pakistan-minister-visits-india-for-first-time-since-2025-war?traffic_source=rss" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=aljazeera.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">aljazeera.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=aljazeera.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Pakistan minister visits India for first time since 2025 war</span><span class="source-domain source-domain--sub">aljazeera.com</span></span>
                     </a>
                     
                     <a href="https://www.cbsnews.com/news/iran-war-democrats-congress-trump/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=cbsnews.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">cbsnews.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=cbsnews.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Democrats want to force Trump to end the Iran war when they take Congress. Can they?</span><span class="source-domain source-domain--sub">cbsnews.com</span></span>
                     </a>
                     
                     <a href="https://www.nytimes.com/2026/11/19/world/europe/uk-joanne-young-abuse-conviction.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=nytimes.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">nytimes.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=nytimes.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">4 British Men Convicted of Sexually Assaulting Joanne Young</span><span class="source-domain source-domain--sub">nytimes.com</span></span>
                     </a>
                     
                     <a href="https://www.bloomberg.com/news/articles/2026-11-20/thailand-opens-door-to-us-pork-raising-risks-for-farmers" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=bloomberg.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">bloomberg.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=bloomberg.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Thailand Opens Door to US Pork, Raising Risks for Farmers</span><span class="source-domain source-domain--sub">bloomberg.com</span></span>
                     </a>
                     
                     <a href="https://www.theguardian.com/society/2026/nov/20/pill-pancreatic-cancer-breakthrough-daraxonrasib" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=theguardian.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=theguardian.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">theguardian.com</span>
                     </a>
                     
@@ -1588,48 +1671,6 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 13 sources</span> <span aria-hidden="true">·</span> <span>24 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>hosted by an AI, voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20Omni%20View%20Top%20World%20News%20Ep59&body=Re%3A%20https%3A//nerranetwork.com/blog/omni_view_world/ep059.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get Nerra Daily, the free 7:00 AM Eastern email with the day’s stories from every show. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-              data-newsletter="1"
-          data-source="src-nerranetwork"
-          data-show="omni_view_world"
-          data-form-id="blog-omni_view_world-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Send me Nerra Daily"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-omni_view_world"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-omni_view_world" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-omni_view_world">Company</label>
-            <input type="text" id="spi-post-company-omni_view_world" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Send me Nerra Daily
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        One email a day. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-        <a href="../../personal-interest.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra Personal →</a>
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20Omni%20View%20Top%20World%20News%20Ep59&body=Re: https://nerranetwork.com/blog/omni_view_world/ep059.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1662,6 +1703,7 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1713,7 +1755,7 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
                     
                     <a href="ep058.html" class="blog-related-card" style="--card-show-color: #0B6FD6">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #0B6FD6, white 35%)">Ep 58</span>
-                        <h3>10,000 Rohingya were killed, the world court says, in… · Omni View Top World News</h3>
+                        <h3>10,000 Rohingya were killed, the world court says · Omni View Top World News</h3>
                     </a>
                     
                     <a href="ep061.html" class="blog-related-card" style="--card-show-color: #0B6FD6">
@@ -1723,7 +1765,7 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
                     
                     <a href="ep057.html" class="blog-related-card" style="--card-show-color: #0B6FD6">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #0B6FD6, white 35%)">Ep 57</span>
-                        <h3>Mary Peltola’s Alaska win gives Democrats a fifty-six to… · Omni View Top World News</h3>
+                        <h3>Mary Peltola’s Alaska win gives Democrats a fifty-six · Omni View Top World News</h3>
                     </a>
                     
                     <a href="ep062.html" class="blog-related-card" style="--card-show-color: #0B6FD6">
@@ -2216,7 +2258,7 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=7c005f65" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>

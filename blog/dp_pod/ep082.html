@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="The DP Pod: The Do Positive Podcast Blog RSS" href="https://nerranetwork.com/blog_dp_pod.rss">
@@ -349,7 +349,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1101,6 +1101,38 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow The DP Pod: The Do Positive Podcast</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="dp_pod"
+                   href="https://podcasts.apple.com/us/podcast/id6794047720?utm_source=nerranetwork&utm_medium=blog&utm_campaign=dp_pod"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="spotify" data-show="dp_pod"
+                   href="https://open.spotify.com/show/033UC79Eurv33jiy2ikhgd?utm_source=nerranetwork&utm_medium=blog&utm_campaign=dp_pod"
+                   target="_blank" rel="noopener">Spotify</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="dp_pod"
+                   href="../../dp_pod_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/dp_pod/ep082.html"
+                        data-share-title="China&#39;s clean tech exports could cut 8.4 billion tonnes of CO2, giving every buyer a direct lever in the energy transition.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1140,17 +1172,59 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get The DP Pod: The Do Positive Podcast in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="dp_pod"
+                      data-form-id="blog-dp_pod-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="The DP Pod: The Do Positive Podcast">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>China's clean technology exports reached record levels and are projected to avoid 8.4 billion tonnes of CO2 emissions over the equipment lifetimes. <a href="https://www.euronews.com/2026/11/02/chinas-record-breaking-clean-tech-exports-could-cut-co2-emissions-by-8400-million-tonnes-r" target="_blank" rel="noopener" class="blog-key-facts-src">euronews.com</a></li>
+                    <li>Abbott's TECTONIC trial reported strong 30-day patient outcomes with the SonicForce Coronary Intravascular Lithotripsy System and high procedural success rates. <a href="https://finance.yahoo.com/healthcare/articles/abbotts-tectonic-clinical-trial-demonstrates-204500964.html" target="_blank" rel="noopener" class="blog-key-facts-src">finance.yahoo.com</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">3 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-chinas-record-clean-tech-exports-help-slash-global-emissions">China's record clean tech exports help slash global emissions</a></li>
+                    <li><a href="#story-abbotts-tectonic-clinical-trial-demonstrates-strong-30-day-o">Abbott's TECTONIC clinical trial demonstrates strong 30-day outcomes and high procedural success for its investigational SonicForce™ Coronary Intravascular Lithotripsy System</a></li>
+                    <li><a href="#story-how-the-biggest-renewable-energy-project-in-us-history-final">How the biggest renewable energy project in US history finally got built</a></li>
+                </ol>
+            </nav>
+            
             <h2 id="the-positive-papers">The Positive Papers</h2>
 <ol>
-<li><strong>China's record clean tech exports help slash global emissions - report</strong>
+<li id="story-chinas-record-clean-tech-exports-help-slash-global-emissions"><strong>China's record clean tech exports help slash global emissions - report</strong>
 <p class="blog-list-cont">China's clean technology exports reached record levels according to the latest analysis. The exports are projected to avoid 8.4 billion tonnes of CO2 emissions over the equipment lifetimes. The mechanism works through rapid deployment of solar, wind, and battery systems manufactured at scale in China and installed worldwide. Early results suggest the largest single-year impact yet recorded from trade in these technologies. The honest caveat is that actual realized reductions depend on installation quality, grid integration, and equipment longevity in each recipient country. Regular households and businesses gain from lower equipment prices that these exports help sustain. The open question is how quickly other manufacturing regions can match the cost and volume to broaden the supply base. The report specifically ties these exports to measurable global emissions reductions. Equipment covered includes solar panels, wind turbines, and battery storage units. Deployment occurs across multiple continents through commercial trade channels. The analysis accounts for full equipment lifetimes when calculating avoided emissions. Installation quality varies by region and affects final outcomes. Grid integration challenges remain a variable in different markets. Equipment longevity determines how long the emissions benefit persists. Price effects reach end users through increased global supply. Other regions face pressure to scale their own production capabilities. The data reflect trade volumes from the most recent reporting period. Source: <a href="https://www.euronews.com/2026/11/02/chinas-record-breaking-clean-tech-exports-could-cut-co2-emissions-by-8400-million-tonnes-r" target="_blank" rel="noopener">euronews.com</a></p>
 </li>
-<li><strong>Abbott's TECTONIC clinical trial demonstrates strong 30-day outcomes and high procedural success for its investigational SonicForce™ Coronary Intravascular Lithotripsy System</strong>
+<li id="story-abbotts-tectonic-clinical-trial-demonstrates-strong-30-day-o"><strong>Abbott's TECTONIC clinical trial demonstrates strong 30-day outcomes and high procedural success for its investigational SonicForce™ Coronary Intravascular Lithotripsy System</strong>
 <p class="blog-list-cont">Abbott's TECTONIC trial reported strong 30-day patient outcomes with the SonicForce Coronary Intravascular Lithotripsy System. Procedural success rates were high in the studied cases of calcified coronary lesions. The system uses sonic pressure waves to fracture calcium deposits inside arteries, allowing stents to expand more effectively. The honest caveat is that these are early 30-day results from an investigational device and longer-term safety and efficacy data are still needed. Patients with severe coronary calcification stand to benefit if the system reaches approval and widespread use. The open question is how this approach compares with existing atherectomy tools in larger head-to-head studies. The trial focused on coronary artery disease cases involving heavy calcification. Thirty-day follow-up data showed consistent procedural success across participants. Sonic pressure waves target calcium without traditional mechanical cutting. Stent expansion improves once calcium is fractured. Longer-term data collection continues beyond the initial thirty days. Regulatory approval pathways require additional evidence of sustained results. Patient populations with advanced calcification represent a specific clinical need. Head-to-head comparisons would clarify advantages over current methods. The device remains investigational pending further review. Source: <a href="https://finance.yahoo.com/healthcare/articles/abbotts-tectonic-clinical-trial-demonstrates-204500964.html" target="_blank" rel="noopener">finance.yahoo.com</a></p>
 </li>
-<li><strong>How the biggest renewable energy project in US history finally got built</strong>
+<li id="story-how-the-biggest-renewable-energy-project-in-us-history-final"><strong>How the biggest renewable energy project in US history finally got built</strong>
 <p class="blog-list-cont">The largest renewable energy project in US history has now reached completion after years of planning and construction. The project adds substantial new clean power capacity to the grid. Builders overcame regulatory, supply-chain, and local permitting hurdles to deliver the full installation. The honest caveat is that transmission connections and long-term grid stability benefits will take additional time to fully materialize. Communities near the site gain from construction jobs and ongoing operations work. The open question is whether similar scale projects can be replicated faster in other regions facing comparable approval delays. Planning spanned multiple years before construction began. Supply-chain coordination involved sourcing components at unprecedented volumes. Local permitting processes required sustained negotiation with authorities. The completed installation now feeds power into the national grid. Transmission infrastructure upgrades continue separately from the generation site. Operations roles support maintenance and monitoring on an ongoing basis. Construction employment provided temporary regional economic activity. Replication depends on streamlining similar regulatory steps elsewhere. Grid stability contributions will be measured over coming years. Source: <a href="https://grist.org/solutions/how-the-biggest-renewable-energy-project-in-us-history-finally-got-built/" target="_blank" rel="noopener">grist.org</a></p>
 </li>
 </ol>
@@ -1176,18 +1250,18 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://www.euronews.com/2026/11/02/chinas-record-breaking-clean-tech-exports-could-cut-co2-emissions-by-8400-million-tonnes-r" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=euronews.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">euronews.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=euronews.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">China's record clean tech exports help slash global emissions</span><span class="source-domain source-domain--sub">euronews.com</span></span>
                     </a>
                     
                     <a href="https://finance.yahoo.com/healthcare/articles/abbotts-tectonic-clinical-trial-demonstrates-204500964.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=finance.yahoo.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">finance.yahoo.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=finance.yahoo.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Abbott's TECTONIC clinical trial demonstrates strong 30-day outcomes and high procedural success for its investigational SonicForce™ Coronary Intravascular Lithotripsy System</span><span class="source-domain source-domain--sub">finance.yahoo.com</span></span>
                     </a>
                     
                     <a href="https://grist.org/solutions/how-the-biggest-renewable-energy-project-in-us-history-finally-got-built/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=grist.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">grist.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=grist.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">How the biggest renewable energy project in US history finally got built</span><span class="source-domain source-domain--sub">grist.org</span></span>
                     </a>
                     
                 </div>
@@ -1503,48 +1577,6 @@ This episode used AI voice synthesis of our voices — the editorial selection a
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 3 sources</span> <span aria-hidden="true">·</span> <span>3 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20The%20DP%20Pod%3A%20The%20Do%20Positive%20Podcast%20Ep82&body=Re%3A%20https%3A//nerranetwork.com/blog/dp_pod/ep082.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get Nerra Daily, the free 7:00 AM Eastern email with the day’s stories from every show. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-              data-newsletter="1"
-          data-source="src-nerranetwork"
-          data-show="dp_pod"
-          data-form-id="blog-dp_pod-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Send me Nerra Daily"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-dp_pod"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-dp_pod" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-dp_pod">Company</label>
-            <input type="text" id="spi-post-company-dp_pod" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Send me Nerra Daily
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        One email a day. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-        <a href="../../personal-interest.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra Personal →</a>
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20The%20DP%20Pod%3A%20The%20Do%20Positive%20Podcast%20Ep82&body=Re: https://nerranetwork.com/blog/dp_pod/ep082.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1577,6 +1609,7 @@ This episode used AI voice synthesis of our voices — the editorial selection a
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1637,17 +1670,17 @@ This episode used AI voice synthesis of our voices — the editorial selection a
                     
                     <a href="ep084.html" class="blog-related-card" style="--card-show-color: #0B7A45">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #0B7A45, white 35%)">Ep 84</span>
-                        <h3>Fifteen thousand new cosmic magnifying glasses from one… · The DP Pod: The Do Positive Podcast</h3>
+                        <h3>Fifteen thousand new cosmic magnifying glasses · The DP Pod: The Do Positive Podcast</h3>
                     </a>
                     
                     <a href="ep080.html" class="blog-related-card" style="--card-show-color: #0B7A45">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #0B7A45, white 35%)">Ep 80</span>
-                        <h3>Green turtle nests have tripled in one Malaysian… · The DP Pod: The Do Positive Podcast</h3>
+                        <h3>Green turtle nests have tripled · The DP Pod: The Do Positive Podcast</h3>
                     </a>
                     
                     <a href="ep085.html" class="blog-related-card" style="--card-show-color: #0B7A45">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #0B7A45, white 35%)">Ep 85</span>
-                        <h3>India hit its highest-ever solar generation in October… · The DP Pod: The Do Positive Podcast</h3>
+                        <h3>India hit its highest-ever solar generation in October · The DP Pod: The Do Positive Podcast</h3>
                     </a>
                     
                 </div>
@@ -2135,7 +2168,7 @@ This episode used AI voice synthesis of our voices — the editorial selection a
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=7c005f65" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>

@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="Planetterrian Daily Blog RSS" href="https://nerranetwork.com/blog_planetterrian.rss">
@@ -349,7 +349,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1106,6 +1106,42 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow Planetterrian Daily</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="planetterrian"
+                   href="https://podcasts.apple.com/us/podcast/planetterrian-daily/id1857782085?utm_source=nerranetwork&utm_medium=blog&utm_campaign=planetterrian"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="spotify" data-show="planetterrian"
+                   href="https://open.spotify.com/show/0GgrsEDFLaZfTOQkQm5DI2?utm_source=nerranetwork&utm_medium=blog&utm_campaign=planetterrian"
+                   target="_blank" rel="noopener">Spotify</a>
+                
+                <a class="blog-follow-chip" data-follow="youtube" data-show="planetterrian"
+                   href="https://www.youtube.com/playlist?list=PLRHMnzNNXPYD3F_DWI36sW4YCEeocVqz4"
+                   target="_blank" rel="noopener">YouTube</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="planetterrian"
+                   href="../../planetterrian_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/planetterrian/ep236.html"
+                        data-share-title="A Neurology study linked greater lifetime estrogen exposure to lower cerebrovascular pathology in women.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1145,53 +1181,112 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get Planetterrian Daily in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="planetterrian"
+                      data-form-id="blog-planetterrian-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="Planetterrian Daily">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>Karolinska Institutet researchers showed that TACO1 assists mitochondrial ribosomes when translation stalls on difficult amino acid stretches. <a href="https://phys.org/news/2026-11-mitochondria-protein-production.html" target="_blank" rel="noopener" class="blog-key-facts-src">phys.org</a></li>
+                    <li>The MHRA accepted the marketing authorisation application for UX111 on October 28. <a href="https://grafa.com/en/news/united-states/ultragenyx-ux111-uk-mhra-acceptance-sanfilippo-gene-therapy" target="_blank" rel="noopener" class="blog-key-facts-src">grafa.com</a></li>
+                    <li>An infant in southwestern Wisconsin died after contracting measles, marking the state’s first death from the disease in 36 years. <a href="https://www.statnews.com/2026/11/05/child-dies-measles-wisconsin-first-death-since-1990/?utm_campaign=rss" target="_blank" rel="noopener" class="blog-key-facts-src">statnews.com</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">14 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-greater-estrogen-exposure-tied-to-less-brain-vessel-damage-i">Greater estrogen exposure tied to less brain vessel damage in women</a></li>
+                    <li><a href="#story-cancer-linked-gene-uses-shortcut-to-start-cell-division">Cancer-linked gene uses shortcut to start cell division</a></li>
+                    <li><a href="#story-taco1-protein-helps-mitochondria-finish-tricky-protein-seque">TACO1 protein helps mitochondria finish tricky protein sequences</a></li>
+                    <li><a href="#story-placenta-on-a-chip-tracks-toxin-effects-on-pregnancy">Placenta-on-a-chip tracks toxin effects on pregnancy</a></li>
+                    <li><a href="#story-antibiotic-runoff-may-drive-honeybee-colony-losses">Antibiotic runoff may drive honeybee colony losses</a></li>
+                </ol>
+                <details class="blog-stories-more">
+                    <summary>All 14 stories</summary>
+                    <ol start="6">
+                        <li><a href="#story-mouth-microbes-linked-to-colorectal-cancer-risk">Mouth microbes linked to colorectal cancer risk</a></li>
+                        <li><a href="#story-algal-group-evolved-multicellular-forms-multiple-times">Algal group evolved multicellular forms multiple times</a></li>
+                        <li><a href="#story-fish-passes-alone-insufficient-for-migration-success">Fish passes alone insufficient for migration success</a></li>
+                        <li><a href="#story-hybrid-office-schedules-show-measurable-productivity-pattern">Hybrid office schedules show measurable productivity patterns</a></li>
+                        <li><a href="#story-laser-plasma-device-could-produce-water-window-x-rays">Laser-plasma device could produce water-window X-rays</a></li>
+                        <li><a href="#story-narrow-clawed-crayfish-matches-signal-crayfish-aggression">Narrow-clawed crayfish matches signal crayfish aggression</a></li>
+                        <li><a href="#story-uk-review-begins-for-sanfilippo-gene-therapy">UK review begins for Sanfilippo gene therapy</a></li>
+                        <li><a href="#story-child-dies-of-measles-in-wisconsins-first-such-death-since-1">Child dies of measles in Wisconsin’s first such death since 1990</a></li>
+                        <li><a href="#story-twisted-atomic-layers-slide-spontaneously-at-room-temperatur">Twisted atomic layers slide spontaneously at room temperature</a></li>
+                    </ol>
+                </details>
+            </nav>
+            
             <p>🌍 <strong>Planetterrian Daily</strong> - Science, Longevity & Health Discoveries</p>
 <hr>
 <h2 id="top-12-science-health-discoveries">Top 12 Science & Health Discoveries</h2>
 <ol>
-<li><strong>Greater estrogen exposure tied to less brain vessel damage in women — Neurology</strong>
+<li id="story-greater-estrogen-exposure-tied-to-less-brain-vessel-damage-i"><strong>Greater estrogen exposure tied to less brain vessel damage in women — Neurology</strong>
 <p class="blog-list-cont">A study published in Neurology examined lifetime estrogen exposure in women. Greater endogenous and exogenous exposure correlated with lower cerebrovascular pathology. Among APOE-e4 carriers, it also associated with greater cortical thickness in regions vulnerable to Alzheimer’s disease. The work drew on data linking reproductive history and hormone use to brain imaging markers. Source: <a href="https://www.neurology.org/doi/pdf/10.1212/WNL.0000000000218706" target="_blank" rel="noopener">neurology.org</a></p>
 </li>
-<li><strong>Cancer-linked gene uses shortcut to start cell division — Phys.org</strong>
+<li id="story-cancer-linked-gene-uses-shortcut-to-start-cell-division"><strong>Cancer-linked gene uses shortcut to start cell division — Phys.org</strong>
 <p class="blog-list-cont">Researchers identified a mechanism where a gene tied to cancer bypasses normal checkpoints to trigger replication. Unregulated division from this shortcut can promote tumor growth when controls fail. The finding clarifies how cells normally restrict division to injury repair or tissue development. Source: <a href="https://phys.org/news/2026-11-cancer-linked-gene-shortcut-trigger.html" target="_blank" rel="noopener">phys.org</a></p>
 </li>
-<li><strong>TACO1 protein helps mitochondria finish tricky protein sequences — Phys.org</strong>
+<li id="story-taco1-protein-helps-mitochondria-finish-tricky-protein-seque"><strong>TACO1 protein helps mitochondria finish tricky protein sequences — Phys.org</strong>
 <p class="blog-list-cont">Karolinska Institutet researchers showed that TACO1 assists mitochondrial ribosomes when translation stalls on difficult amino acid stretches. The study, published in Nature Communications, details how this protein prevents incomplete chains in energy-producing organelles. Disruption of the process appears in certain mitochondrial diseases. Source: <a href="https://phys.org/news/2026-11-mitochondria-protein-production.html" target="_blank" rel="noopener">phys.org</a></p>
 </li>
-<li><strong>Placenta-on-a-chip tracks toxin effects on pregnancy — Phys.org</strong>
+<li id="story-placenta-on-a-chip-tracks-toxin-effects-on-pregnancy"><strong>Placenta-on-a-chip tracks toxin effects on pregnancy — Phys.org</strong>
 <p class="blog-list-cont">Engineers built a microfluidic model that exposes placental tissue to metals such as cadmium. The platform lets researchers measure changes in barrier function and cell signaling without direct human testing. Cadmium exposure has previously been linked to miscarriage and low birth weight. Exposure to toxic metals like cadmium has been associated with adverse pregnancy outcomes such as miscarriage, preterm birth and low birth weight. Source: <a href="https://phys.org/news/2026-11-placenta-chip-effects-environmental-toxins.html" target="_blank" rel="noopener">phys.org</a></p>
 </li>
-<li><strong>Antibiotic runoff may drive honeybee colony losses — Phys.org</strong>
+<li id="story-antibiotic-runoff-may-drive-honeybee-colony-losses"><strong>Antibiotic runoff may drive honeybee colony losses — Phys.org</strong>
 <p class="blog-list-cont">A Journal of the American Veterinary Medical Association article argues that agricultural antibiotic pollution represents an overlooked threat to pollinators. Bees encounter residues that can alter gut bacteria and immunity. The authors note this factor has received less attention than pesticides or pathogens. High losses of honeybee colonies have caused concern around the world. Source: <a href="https://phys.org/news/2026-11-antibiotic-pollution-key-factor-honeybee.html" target="_blank" rel="noopener">phys.org</a></p>
 </li>
-<li><strong>Mouth microbes linked to colorectal cancer risk — Harvard Gazette</strong>
+<li id="story-mouth-microbes-linked-to-colorectal-cancer-risk"><strong>Mouth microbes linked to colorectal cancer risk — Harvard Gazette</strong>
 <p class="blog-list-cont">Dental researchers will use a statewide biobank to examine whether oral bacteria influence colorectal tumor development. The project focuses on microbial communities that travel from the mouth to the gut. Statewide samples will allow comparison across populations. Dental medicine researchers will use statewide biobank to study link between microorganisms in mouth and disease. Source: <a href="https://news.harvard.edu/gazette/story/2026/11/unique-opportunity-in-study-of-colorectal-cancer/" target="_blank" rel="noopener">news.harvard.edu</a></p>
 </li>
-<li><strong>Algal group evolved multicellular forms multiple times — Phys.org</strong>
+<li id="story-algal-group-evolved-multicellular-forms-multiple-times"><strong>Algal group evolved multicellular forms multiple times — Phys.org</strong>
 <p class="blog-list-cont">University of Göttingen scientists analyzed Zygnematophyceae genomes, the closest living relatives of land plants. The group includes both single-celled and filamentous species. Genetic data indicate multicellular growth arose repeatedly within this lineage. A research team led by the University of Göttingen and including the universities of Maastricht and Innsbruck and Museo Nacional de Ciencias Naturales has now taken a detailed look at one of the most important groups for answering this question. Source: <a href="https://phys.org/news/2026-11-closest-algal-evolved-multicellular-growth.html" target="_blank" rel="noopener">phys.org</a></p>
 </li>
-<li><strong>Fish passes alone insufficient for migration success — Phys.org</strong>
+<li id="story-fish-passes-alone-insufficient-for-migration-success"><strong>Fish passes alone insufficient for migration success — Phys.org</strong>
 <p class="blog-list-cont">Wageningen University research found that river barriers require ongoing maintenance and coordinated water management beyond physical fish ladders. Individual structures often fail to restore full passage when operated independently. The study tracked migration outcomes across Dutch waterways. New Ph.D. research by Panos Panagiotopoulos of Wageningen University shows that successful fish migration requires more than making individual barriers passable. Source: <a href="https://phys.org/news/2026-11-successful-fish-migration-requires.html" target="_blank" rel="noopener">phys.org</a></p>
 </li>
-<li><strong>Hybrid office schedules show measurable productivity patterns — Phys.org</strong>
+<li id="story-hybrid-office-schedules-show-measurable-productivity-pattern"><strong>Hybrid office schedules show measurable productivity patterns — Phys.org</strong>
 <p class="blog-list-cont">Research examined how mandated office days affect output and collaboration. Employees with some remote flexibility reported different task completion rates than fully on-site groups. The analysis compared attendance rules across multiple organizations. Office attendance from Monday to Friday used to be a pretty standard requirement for many jobs. Source: <a href="https://phys.org/news/2026-11-office.html" target="_blank" rel="noopener">phys.org</a></p>
 </li>
-<li><strong>Laser-plasma device could produce water-window X-rays — Phys.org</strong>
+<li id="story-laser-plasma-device-could-produce-water-window-x-rays"><strong>Laser-plasma device could produce water-window X-rays — Phys.org</strong>
 <p class="blog-list-cont">Simulations indicate compact accelerators can generate wavelengths suited for imaging live cells in water. Current sources rely on large free-electron lasers. The approach aims to make high-resolution biological imaging more accessible. X-rays with wavelengths between approximately 2.3 and 4.4 nanometers, i.e., in the so-called water window, are particularly well suited to examining biological samples in their natural, aqueous environment.</p>
 </li>
-<li><strong>Narrow-clawed crayfish matches signal crayfish aggression — Phys.org</strong>
+<li id="story-narrow-clawed-crayfish-matches-signal-crayfish-aggression"><strong>Narrow-clawed crayfish matches signal crayfish aggression — Phys.org</strong>
 <p class="blog-list-cont">A UK study measured fighting behavior in the understudied narrow-clawed species. Results showed comparable aggression levels to the well-known invasive signal crayfish. The finding raises concerns about additional pressure on native ecosystems. A new study reveals narrow-clawed crayfish, an understudied invasive species in the U.K., to be as aggressive as the well-known signal crayfish. Source: <a href="https://phys.org/news/2026-11-hidden-ecological-overlooked-invasive-crayfish.html" target="_blank" rel="noopener">phys.org</a></p>
 </li>
-<li><strong>UK review begins for Sanfilippo gene therapy — Ultragenyx release</strong>
+<li id="story-uk-review-begins-for-sanfilippo-gene-therapy"><strong>UK review begins for Sanfilippo gene therapy — Ultragenyx release</strong>
 <p class="blog-list-cont">The MHRA accepted the marketing authorisation application for UX111 on October 28. The single-dose AAV9 therapy delivers a functional SGSH gene copy. The company aligned its NICE assessment timeline with the regulatory review. Ultragenyx Pharmaceutical received acceptance from the UK Medicines and Healthcare products Regulatory Agency for its UX111 gene therapy marketing authorisation application. The application covers mucopolysaccharidosis Type IIIA, also known as Sanfilippo syndrome Type A, a rare inherited disorder. Source: <a href="https://grafa.com/en/news/united-states/ultragenyx-ux111-uk-mhra-acceptance-sanfilippo-gene-therapy" target="_blank" rel="noopener">grafa.com</a> Source: <a href="https://www.manilatimes.net/2026/11/06/tmt-newswire/globenewswire/ultragenyx-announces-the-marketing-authorisation-application-maa-for-its-investigational-gene-therapy-for-mps-iiia-sanfilippo-syndrome-type-a-is-under-review-with-the-uk-medicines-and-healthcare-products-regulatory-agency-mhra/2463863" target="_blank" rel="noopener">manilatimes.net</a></p>
 </li>
 </ol>
 <h2 id="also-today">Also Today</h2>
-<p><strong>Child dies of measles in Wisconsin’s first such death since 1990: STAT News</strong></p>
+<p id="story-child-dies-of-measles-in-wisconsins-first-such-death-since-1"><strong>Child dies of measles in Wisconsin’s first such death since 1990: STAT News</strong></p>
 <p>An infant in southwestern Wisconsin died after contracting measles, marking the state’s first death from the disease in 36 years. Source: <a href="https://www.statnews.com/2026/11/05/child-dies-measles-wisconsin-first-death-since-1990/" target="_blank" rel="noopener">statnews.com</a></p>
-<p><strong>Twisted atomic layers slide spontaneously at room temperature: Phys.org</strong></p>
+<p id="story-twisted-atomic-layers-slide-spontaneously-at-room-temperatur"><strong>Twisted atomic layers slide spontaneously at room temperature: Phys.org</strong></p>
 <p>Simulations of twisted bilayer MoS₂ showed spontaneous long-range interlayer sliding at room temperature, with sulfur vacancies able to pin the motion into localized oscillations. Source: <a href="https://phys.org/news/2026-11-atomic-layers-spontaneously-room-temperature.html" target="_blank" rel="noopener">phys.org</a></p>
 <hr>
 <h2 id="planetterrian-spotlight">Planetterrian Spotlight</h2>
@@ -1211,73 +1306,73 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://www.neurology.org/doi/pdf/10.1212/WNL.0000000000218706" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=neurology.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">neurology.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=neurology.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Greater estrogen exposure tied to less brain vessel damage in women</span><span class="source-domain source-domain--sub">neurology.org</span></span>
                     </a>
                     
                     <a href="https://phys.org/news/2026-11-cancer-linked-gene-shortcut-trigger.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Cancer-linked gene uses shortcut to start cell division</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://phys.org/news/2026-11-mitochondria-protein-production.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">TACO1 protein helps mitochondria finish tricky protein sequences</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://phys.org/news/2026-11-placenta-chip-effects-environmental-toxins.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Placenta-on-a-chip tracks toxin effects on pregnancy</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://phys.org/news/2026-11-antibiotic-pollution-key-factor-honeybee.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Antibiotic runoff may drive honeybee colony losses</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://news.harvard.edu/gazette/story/2026/11/unique-opportunity-in-study-of-colorectal-cancer/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=news.harvard.edu&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">news.harvard.edu</span>
+                        <img src="https://www.google.com/s2/favicons?domain=news.harvard.edu&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Mouth microbes linked to colorectal cancer risk</span><span class="source-domain source-domain--sub">news.harvard.edu</span></span>
                     </a>
                     
                     <a href="https://phys.org/news/2026-11-closest-algal-evolved-multicellular-growth.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Algal group evolved multicellular forms multiple times</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://phys.org/news/2026-11-successful-fish-migration-requires.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Fish passes alone insufficient for migration success</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://phys.org/news/2026-11-office.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Hybrid office schedules show measurable productivity patterns</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://phys.org/news/2026-11-hidden-ecological-overlooked-invasive-crayfish.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Narrow-clawed crayfish matches signal crayfish aggression</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://grafa.com/en/news/united-states/ultragenyx-ux111-uk-mhra-acceptance-sanfilippo-gene-therapy" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=grafa.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">grafa.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=grafa.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">UK review begins for Sanfilippo gene therapy</span><span class="source-domain source-domain--sub">grafa.com</span></span>
                     </a>
                     
                     <a href="https://www.manilatimes.net/2026/11/06/tmt-newswire/globenewswire/ultragenyx-announces-the-marketing-authorisation-application-maa-for-its-investigational-gene-therapy-for-mps-iiia-sanfilippo-syndrome-type-a-is-under-review-with-the-uk-medicines-and-healthcare-products-regulatory-agency-mhra/2463863" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=manilatimes.net&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">manilatimes.net</span>
+                        <img src="https://www.google.com/s2/favicons?domain=manilatimes.net&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">UK review begins for Sanfilippo gene therapy</span><span class="source-domain source-domain--sub">manilatimes.net</span></span>
                     </a>
                     
                     <a href="https://www.statnews.com/2026/11/05/child-dies-measles-wisconsin-first-death-since-1990/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=statnews.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">statnews.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=statnews.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Child dies of measles in Wisconsin’s first such death since 1990</span><span class="source-domain source-domain--sub">statnews.com</span></span>
                     </a>
                     
                     <a href="https://phys.org/news/2026-11-atomic-layers-spontaneously-room-temperature.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Twisted atomic layers slide spontaneously at room temperature</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                 </div>
@@ -1654,46 +1749,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 17 sources</span> <span aria-hidden="true">·</span> <span>12 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>1 claim published and marked not yet verified</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20Planetterrian%20Daily%20Ep236&body=Re%3A%20https%3A//nerranetwork.com/blog/planetterrian/ep236.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get a quiet nudge with occasional Personal tips. No charge, no card. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-          data-source="src-nerranetwork"
-          data-show="planetterrian"
-          data-form-id="blog-planetterrian-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Shows stay free either way."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Save my email"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-planetterrian"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-planetterrian" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-planetterrian">Company</label>
-            <input type="text" id="spi-post-company-planetterrian" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Save my email
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        We’ll only email you about Nerra Personal. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20Planetterrian%20Daily%20Ep236&body=Re: https://nerranetwork.com/blog/planetterrian/ep236.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1726,6 +1781,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1811,10 +1867,10 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                 <h2>You Might Also Like</h2>
                 <div class="blog-related-grid">
                     
-                    <a href="../../blog/fascinating_frontiers/ep245.html" class="blog-related-card" style="--card-show-color: #6B47FF">
+                    <a href="../../blog/longevity/ep007.html" class="blog-related-card" style="--card-show-color: #3F6212">
                         
-                        <span class="blog-related-show" style="color: color-mix(in srgb, #6B47FF, white 35%)">Fascinating Frontiers</span>
-                        <h3>A Canadian observer tracked the Moon swallowing Jupiter by hand with an 8-inch Dobsonian.</h3>
+                        <span class="blog-related-show" style="color: color-mix(in srgb, #3F6212, white 35%)">Longevity Weekly</span>
+                        <h3>Nearly twelve thousand older adults in a randomised trial had fewer falls and injuries.</h3>
                         
                     </a>
                     
@@ -1825,10 +1881,10 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         
                     </a>
                     
-                    <a href="../../blog/first_principles/ep153.html" class="blog-related-card" style="--card-show-color: #0F766E">
+                    <a href="../../blog/unintended_consequences/ep165.html" class="blog-related-card" style="--card-show-color: #B45309">
                         
-                        <span class="blog-related-show" style="color: color-mix(in srgb, #0F766E, white 35%)">First Principles Daily</span>
-                        <h3>Paper that once cost sixteen shillings per hundredweight fell to three shillings nine pence on the Fourdrinier machine.</h3>
+                        <span class="blog-related-show" style="color: color-mix(in srgb, #B45309, white 35%)">Unintended Consequences</span>
+                        <h3>Red-light cameras cut right-angle crashes 24.6 percent yet raised rear-end crashes 14.9 percent across 132 intersections.</h3>
                         
                     </a>
                     
@@ -2072,7 +2128,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                     <p style="margin-top:0.5rem;font-size:0.85rem;">
-                        <a href="../../personal-interest.html">Personal tips by email — no charge →</a>
+                        <a href="../../personal-interest.html">Hear a Nerra Personal sample →</a>
                         <span style="opacity:0.5;margin:0 0.35rem;">·</span>
                         <a href="../../join.html">Or start Nerra Personal →</a>
                         <a class="nn-account-link" href="../../account.html" style="display:none;margin-left:0.75rem;">Your account →</a>
@@ -2282,7 +2338,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=708996ab" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
@@ -2312,7 +2368,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <button type="button" class="nn-consent-close" aria-label="Close">&times;</button>
             <div class="nn-consent-copy">
                 <h2 class="nn-consent-heading" id="nn-consent-heading">Cookies on Nerra</h2>
-                <div class="nn-consent-text">Some cookies keep the site working. Before you choose, Google gets only basic, cookie-free signals (for example, that a page loaded), with no cookies or IDs that identify you. With your OK you can also turn on: Analytics, which uses Google Analytics cookies to show us which pages and episodes are useful, and Ad measurement, which uses Google Ads to measure sign-ups from our ads. When you sign up for Personal tips, Ad measurement also sends Google a coded (hashed) version of your email. Change your mind any time from Cookie settings at the bottom of every page. <a class="nn-consent-privacy" href="../../privacy-policy.html">Privacy policy</a>.</div>
+                <div class="nn-consent-text">Some cookies keep the site working. Before you choose, Google gets only basic, cookie-free signals (for example, that a page loaded), with no cookies or IDs that identify you. With your OK you can also turn on: Analytics, which uses Google Analytics cookies to show us which pages and episodes are useful, and Ad measurement, which uses Google Ads to measure sign-ups from our ads. When you sign up from a Nerra Personal page, Ad measurement also sends Google a coded (hashed) version of your email. Change your mind any time from Cookie settings at the bottom of every page. <a class="nn-consent-privacy" href="../../privacy-policy.html">Privacy policy</a>.</div>
             </div>
             <div class="nn-consent-actions">
                 <button type="button" class="nn-consent-btn" data-nn-consent="accept-all">Accept all</button>

@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="First Principles Daily Blog RSS" href="https://nerranetwork.com/blog_first_principles.rss">
@@ -360,7 +360,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1117,6 +1117,42 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow First Principles Daily</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="first_principles"
+                   href="https://podcasts.apple.com/us/podcast/id1896908995?utm_source=nerranetwork&utm_medium=blog&utm_campaign=first_principles"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="spotify" data-show="first_principles"
+                   href="https://open.spotify.com/show/033wfQeOYMGINWvGYrz2UR?utm_source=nerranetwork&utm_medium=blog&utm_campaign=first_principles"
+                   target="_blank" rel="noopener">Spotify</a>
+                
+                <a class="blog-follow-chip" data-follow="youtube" data-show="first_principles"
+                   href="https://www.youtube.com/playlist?list=PLRHMnzNNXPYChHSTQ19lcAN_oV_yz1tsu"
+                   target="_blank" rel="noopener">YouTube</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="first_principles"
+                   href="../../first_principles_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/first_principles/ep157.html"
+                        data-share-title="Hoe&#39;s 1847 cylinder press printed eight thousand sheets an hour where flatbeds managed only a few hundred.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1150,31 +1186,55 @@
         <aside class="blog-toc">
             <div class="blog-toc-title">Contents</div>
             
-            <a href="#segment-1-the-cold-open" class="">Segment 1 — The Cold Open</a>
+            <a href="#segment-1-the-cold-open" class="">The Cold Open</a>
             
-            <a href="#segment-2-the-old-way-reasoning-by-analogy" class="">Segment 2 — The Old Way (Reasoning By Analogy)</a>
+            <a href="#segment-2-the-old-way-reasoning-by-analogy" class="">The Old Way (Reasoning By Analogy)</a>
             
-            <a href="#segment-3-the-first-principles-move" class="">Segment 3 — The First-Principles Move</a>
+            <a href="#segment-3-the-first-principles-move" class="">The First-Principles Move</a>
             
-            <a href="#segment-4-the-result-the-limits" class="">Segment 4 — The Result & The Limits</a>
+            <a href="#segment-4-the-result-the-limits" class="">The Result & The Limits</a>
             
-            <a href="#segment-5-the-lesson" class="">Segment 5 — The Lesson</a>
+            <a href="#segment-5-the-lesson" class="">The Lesson</a>
             
         </aside>
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get First Principles Daily in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="first_principles"
+                      data-form-id="blog-first_principles-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="First Principles Daily">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
-            <h2 id="segment-1-the-cold-open">Segment 1 — The Cold Open</h2>
+            <h2 id="segment-1-the-cold-open">The Cold Open</h2>
 <p>Before the cylinder press, a single newspaper page required a flatbed machine that pressed one sheet at a time against locked type. Richard March Hoe placed the type on a revolving cylinder instead, so the paper could meet the image continuously rather than in stops and starts. The change replaced repeated manual alignment with steady rotation, and circulation numbers that had been limited by press speed began to climb into the tens of thousands. The shift showed that the bottleneck had never been the paper or ink themselves but the mechanical pauses built into every prior cycle.</p>
-<h2 id="segment-2-the-old-way-reasoning-by-analogy">Segment 2 — The Old Way (Reasoning By Analogy)</h2>
+<h2 id="segment-2-the-old-way-reasoning-by-analogy">The Old Way (Reasoning By Analogy)</h2>
 <p>Newspapers had long been printed on flatbed presses descended from Gutenberg’s design. A bed held the type, a sheet of paper was laid on it by hand, and a heavy platen came down to make the impression before the sheet was lifted away. Each cycle took the coordinated effort of several workers, and the press could manage only a few hundred sheets per hour under the best conditions. The assumption was that printing remained a craft of setting type, inking, and pressing one sheet at a time. That assumption carried forward because every improvement stayed inside the same cycle of feeding, pressing, and removing. Labor costs and time per sheet therefore stayed high, and publishers accepted modest daily circulations as the natural limit of the technology. The finished cost of each page reflected the hours of skilled work rather than the price of the paper and ink alone. No one questioned the underlying sequence because it had always been done that way. The flatbed’s repeated stops also meant that any increase in demand simply required more presses and more operators rather than a change in the motion itself. This kept the entire economics of newspaper production anchored to human handling speed instead of the physical requirements of ink transfer.</p>
-<h2 id="segment-3-the-first-principles-move">Segment 3 — The First-Principles Move</h2>
+<h2 id="segment-3-the-first-principles-move">The First-Principles Move</h2>
 <p>Hoe asked what physics actually required to transfer ink to paper. The essential actions were placing ink on type and bringing paper into contact under pressure. Once those two facts were isolated, the flatbed and its repeated stopping motion looked unnecessary. Hoe mounted the type on a large revolving cylinder and added impression cylinders that pressed the paper against it as it turned. The paper now met the type in one continuous motion instead of discrete cycles. His 1847 patent and the first installation at the Philadelphia Public Ledger reached eight thousand sheets per hour on one side. The raw-material floor remained the cost of the paper, the ink, and the modest energy needed to turn the cylinder. The old flatbed design carried a high Idiot Index because most of its expense came from the repeated manual handling and the slow mechanical cycle rather than from those materials. Bullock took the same cylinder principle further in 1863 by feeding paper from a continuous roll instead of individual sheets. Curved stereotype plates replaced individual type on the cylinder, allowing both sides to be printed in one pass. The web moved through the rollers, was cut, and was folded automatically. Each of these steps removed a separate handling operation that had previously added labor and time. The trade-off was the need for precise tension control and durable stereotype plates that could survive the continuous run. Hoe later combined the web feed with perfecting in his 1870–1871 press, reaching eighteen thousand papers an hour at the New York Tribune. Every consolidation reduced the number of times a sheet had to be touched by a person or stopped by a mechanism. One objection often raised is that continuous motion would smear ink or tear paper, yet the solution lay in matching cylinder surface speeds exactly and using stereotype plates cast from the original type to withstand the run without loosening. Another concern was that feeding from a roll would require new paper-making capacity, but the press itself created the demand that justified larger rolls and faster papermaking upstream. By removing the discrete sheet-feeding station, the design also eliminated the time lost to each sheet’s acceleration and deceleration, converting that lost interval directly into additional impressions per minute.</p>
-<h2 id="segment-4-the-result-the-limits">Segment 4 — The Result & The Limits</h2>
+<h2 id="segment-4-the-result-the-limits">The Result & The Limits</h2>
 <p>The cylinder and web designs raised output from hundreds of sheets per hour to twelve thousand or more, and later to thirty thousand. Publishers could therefore support daily circulations in the hundreds of thousands without a proportional rise in labor. The Idiot Index fell because the dominant cost shifted closer to the price of paper and ink, yet it never reached the pure material floor. Mechanical wear on cylinders and plates, the need for skilled pressmen to maintain register, and the limits of paper strength at high speeds remained real constraints. Bullock himself was killed in 1867 while adjusting one of his own machines, a reminder that the new speeds introduced their own hazards. The redesign proved that the cost of a printed page was not fixed by the physics of ink and paper but by the number of manual steps that could be eliminated. Even after the gains, the process still required operators to monitor tension and plate wear, and paper breaks at speed could halt an entire run, showing that some overhead had simply moved from feeding to supervision and maintenance.</p>
-<h2 id="segment-5-the-lesson">Segment 5 — The Lesson</h2>
+<h2 id="segment-5-the-lesson">The Lesson</h2>
 <p>A press whose speed is set by how many times a sheet must be picked up and aligned is paying for handling rather than for ink transfer. Once the cylinder turns the contact into a continuous process, every added mechanical stop becomes visible as an extra cost. The same logic applies wherever a sequence of discrete hand-offs can be replaced by steady motion through a single station. Who will next treat an entire production line as one rotating surface instead of a series of separate stations?</p>
             </div>
             
@@ -1235,43 +1295,43 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://www.britannica.com/biography/Richard-March-Hoe" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=britannica.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">britannica.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=britannica.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Hoe's 1847 cylinder press printed eight thousand sheets an hour where flatbeds managed only a few hundred.</span><span class="source-domain source-domain--sub">britannica.com</span></span>
                     </a>
                     
                     <a href="https://en.wikipedia.org/wiki/William_Bullock_(inventor" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=en.wikipedia.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">en.wikipedia.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=en.wikipedia.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Hoe's 1847 cylinder press printed eight thousand sheets an hour where flatbeds managed only a few hundred.</span><span class="source-domain source-domain--sub">en.wikipedia.org</span></span>
                     </a>
                     
                     <a href="https://en.wikipedia.org/wiki/Richard_March_Hoe" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=en.wikipedia.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">en.wikipedia.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=en.wikipedia.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Hoe's 1847 cylinder press printed eight thousand sheets an hour where flatbeds managed only a few hundred.</span><span class="source-domain source-domain--sub">en.wikipedia.org</span></span>
                     </a>
                     
                     <a href="https://www.historyofinformation.com/detail.php?id=4780" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=historyofinformation.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">historyofinformation.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=historyofinformation.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Hoe's 1847 cylinder press printed eight thousand sheets an hour where flatbeds managed only a few hundred.</span><span class="source-domain source-domain--sub">historyofinformation.com</span></span>
                     </a>
                     
                     <a href="https://www.historyofinformation.com/detail.php?id=5142" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=historyofinformation.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">historyofinformation.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=historyofinformation.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Hoe's 1847 cylinder press printed eight thousand sheets an hour where flatbeds managed only a few hundred.</span><span class="source-domain source-domain--sub">historyofinformation.com</span></span>
                     </a>
                     
                     <a href="https://www.historyofinformation.com/detail.php?id=4484" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=historyofinformation.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">historyofinformation.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=historyofinformation.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Hoe's 1847 cylinder press printed eight thousand sheets an hour where flatbeds managed only a few hundred.</span><span class="source-domain source-domain--sub">historyofinformation.com</span></span>
                     </a>
                     
                     <a href="https://edwardlloyd.org/type-revolving.php" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=edwardlloyd.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">edwardlloyd.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=edwardlloyd.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Hoe's 1847 cylinder press printed eight thousand sheets an hour where flatbeds managed only a few hundred.</span><span class="source-domain source-domain--sub">edwardlloyd.org</span></span>
                     </a>
                     
                     <a href="https://edwardlloyd.org/rotary.php" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=edwardlloyd.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">edwardlloyd.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=edwardlloyd.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Hoe's 1847 cylinder press printed eight thousand sheets an hour where flatbeds managed only a few hundred.</span><span class="source-domain source-domain--sub">edwardlloyd.org</span></span>
                     </a>
                     
                 </div>
@@ -1514,48 +1574,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 9 sources</span> <span aria-hidden="true">·</span> <span>1 claim published and marked not yet verified</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20First%20Principles%20Daily%20Ep157&body=Re%3A%20https%3A//nerranetwork.com/blog/first_principles/ep157.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get Nerra Daily, the free 7:00 AM Eastern email with the day’s stories from every show. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-              data-newsletter="1"
-          data-source="src-nerranetwork"
-          data-show="first_principles"
-          data-form-id="blog-first_principles-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Send me Nerra Daily"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-first_principles"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-first_principles" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-first_principles">Company</label>
-            <input type="text" id="spi-post-company-first_principles" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Send me Nerra Daily
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        One email a day. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-        <a href="../../personal-interest.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra Personal →</a>
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20First%20Principles%20Daily%20Ep157&body=Re: https://nerranetwork.com/blog/first_principles/ep157.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1588,6 +1606,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1651,7 +1670,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep155.html" class="blog-related-card" style="--card-show-color: #0F766E">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #0F766E, white 35%)">Ep 155</span>
-                        <h3>Rail freight fell from fifteen cents to under one cent… · First Principles Daily</h3>
+                        <h3>Rail freight fell from fifteen cents · First Principles Daily</h3>
                     </a>
                     
                     <a href="ep160.html" class="blog-related-card" style="--card-show-color: #0F766E">
@@ -2144,7 +2163,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=7c005f65" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>

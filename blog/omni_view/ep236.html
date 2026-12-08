@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="Omni View Blog RSS" href="https://nerranetwork.com/blog_omni_view.rss">
@@ -349,7 +349,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1106,6 +1106,42 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow Omni View</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="omni_view"
+                   href="https://podcasts.apple.com/us/podcast/omni-view-balanced-news-perspectives/id1885661594?utm_source=nerranetwork&utm_medium=blog&utm_campaign=omni_view"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="spotify" data-show="omni_view"
+                   href="https://open.spotify.com/show/4KuOgvZMm4Mweorshrm2qR?utm_source=nerranetwork&utm_medium=blog&utm_campaign=omni_view"
+                   target="_blank" rel="noopener">Spotify</a>
+                
+                <a class="blog-follow-chip" data-follow="youtube" data-show="omni_view"
+                   href="https://www.youtube.com/playlist?list=PLRHMnzNNXPYCv9Q34Hnv9h6C3PMUpkLXo"
+                   target="_blank" rel="noopener">YouTube</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="omni_view"
+                   href="../../omni_view_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/omni_view/ep236.html"
+                        data-share-title="Russia holds a fifth of Ukraine, and Washington floated trading Donbas for NATO.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1165,8 +1201,68 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get Omni View in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="omni_view"
+                      data-form-id="blog-omni_view-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="Omni View">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>France 24 reported the US question followed peace talks in Abu Dhabi and quoted Zelensky saying real security in Europe means the EU and NATO. <a href="https://www.france24.com/en/europe/20261114-us-negotiators-suggest-ukraine-cedes-territory-in-exchange-for-nato-membership" target="_blank" rel="noopener" class="blog-key-facts-src">france24.com</a></li>
+                    <li>Sean Duffy said air-traffic systems began to falter at 3:36 p.m. and asked for another 50 billion dollars in emergency funding before the end of the year. <a href="https://www.nytimes.com/live/2026/11/13/us/ground-stop-nationwide-flights-faa/nationwide-ground-stop-flights-faa" target="_blank" rel="noopener" class="blog-key-facts-src">nytimes.com</a></li>
+                    <li>The UN humanitarian plan for Sudan needs 2.9 billion dollars to help 20.4 million people, and 47 percent has been raised, while 33.7 million people need aid. <a href="https://www.dw.com/en/sudan-misery-worsens-amid-plummeting-aid-for-displaced-people/a-79938864?maca=en-rss-en-top-1022-xml-mrss" target="_blank" rel="noopener" class="blog-key-facts-src">dw.com</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">15 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-microsoft-says-all-services-working-again-deutsche-welle">Microsoft says all services working again: Deutsche Welle</a></li>
+                    <li><a href="#story-south-sudan-postpones-first-national-elections-until-februar">South Sudan postpones first national elections until February</a></li>
+                    <li><a href="#story-india-delhi-surpasses-lahore-as-worlds-most-polluted-city-de">India: Delhi surpasses Lahore as world's most polluted city: Deutsche Welle</a></li>
+                    <li><a href="#story-hong-kong-police-to-activate-ai-facial-recognition-across-su">Hong Kong police to activate AI facial recognition across surveillance network</a></li>
+                    <li><a href="#story-nigeria-how-the-upcoming-elections-are-influenced-by-the-ris">Nigeria: How the upcoming elections are influenced by the rise of AI disinformation: Deutsche Welle</a></li>
+                </ol>
+                <details class="blog-stories-more">
+                    <summary>All 15 stories</summary>
+                    <ol start="6">
+                        <li><a href="#story-china-us-discuss-tariffs-farm-trade-ahead-of-xi-trump-meetin">China, US discuss tariffs, farm trade ahead of Xi-Trump meeting</a></li>
+                        <li><a href="#story-modis-office-summons-telecom-secretary-over-use-of-fake-cour">Modi's office summons telecom secretary over use of fake court orders, officials say</a></li>
+                        <li><a href="#story-espionage-accusations-a-pressure-tactic-for-turkish-governme">Espionage accusations: a pressure tactic for Turkish government critics: Deutsche Welle</a></li>
+                        <li><a href="#story-drone-activity-over-us-base-in-britain-prompts-security-resp">Drone activity over US base in Britain prompts security response, US military says: AP</a></li>
+                        <li><a href="#story-un-hails-progress-in-ebola-response-cites-insecurity-as-bigg">UN hails progress in Ebola response, cites insecurity as biggest challenge</a></li>
+                        <li><a href="#story-immigrant-families-detained-in-cold-and-sunless-rooms-beyond">Immigrant families detained in cold and sunless rooms beyond 72-hour limit, advocates say: AP</a></li>
+                        <li><a href="#story-young-people-should-have-legal-guarantee-of-job-or-training">Young people should have legal guarantee of job or training, Milburn tells BBC</a></li>
+                        <li><a href="#story-boe-likely-to-raise-rates-further-in-2027-pill-tells-ft">BOE likely to raise rates further in 2027, Pill tells FT</a></li>
+                        <li><a href="#story-huge-crowds-and-low-vaccination-rates-raise-measles-alarms-a">Huge crowds and low vaccination rates raise measles alarms as Pope Leo XIV visits South America: AP</a></li>
+                        <li><a href="#story-hong-kong-to-trial-electronic-proxy-voting-platform-to-curb">Hong Kong to trial electronic proxy voting platform to curb bid-rigging at estates</a></li>
+                    </ol>
+                </details>
+            </nav>
+            
             <h2 id="todays-lead-story-1">Today's lead story (1)</h2>
 <h3 id="1-washington-floats-a-donbas-withdrawal-in-exchange-for-nato">1) Washington floats a Donbas withdrawal in exchange for NATO</h3>
 <p><strong>What happened (neutral):</strong> Ukrainian President Volodymyr Zelensky said on Saturday that American negotiators asked, for the first time, whether Ukraine would pull its remaining forces out of the eastern Donbas if it could join the North Atlantic Treaty Organization, or NATO, the BBC reports. He said he would send a package to a referendum only if it included security guarantees, no limits on Ukraine's army, and money to rebuild. The BBC reports that envoys Jared Kushner and Steve Witkoff met him in Dublin on Thursday after talks with Russian President Vladimir Putin in Moscow the day before, and that Russia occupies roughly a fifth of Ukraine, including most of Donetsk and Luhansk. US officials had previously said NATO membership was off the table; Zelensky said the question made him think "Nato is back on the agenda," while calling talks with Putin "an extremely difficult conversation."</p>
@@ -1198,35 +1294,35 @@
 <p><strong>What happened (neutral):</strong> The Summer Youth Olympics in Dakar ended Friday after two weeks, the first time an African country has hosted an Olympic event, Deutsche Welle reports. Nearly 2,700 young athletes competed in 153 medal events across 25 sports, African nations took home a record medal haul, and Senegal won an Olympic gold for the first time, with 136 Senegalese athletes in the games. China led the gold table with 18, Japan took 11, Russia eight, Egypt six, and Ethiopia and Senegal five each.</p>
 <p><strong>Context & perspectives:</strong> International Olympic Committee President Kirsty Coventry said expectations had been exceeded and that the games showed what can happen "when an entire country comes together for its young people." The complication is political: it was the first Olympic event since Russia's full-scale invasion of Ukraine in February 2022 in which Russian athletes competed under their own flag. Chile, Paraguay, and Thailand have confirmed bids for the next Summer Youth Olympics, in 2030.</p>
 <h3 id="also-today">Also Today</h3>
-<p><strong>Microsoft says all services working again: Deutsche Welle</strong></p>
+<p id="story-microsoft-says-all-services-working-again-deutsche-welle"><strong>Microsoft says all services working again: Deutsche Welle</strong></p>
 <p>Microsoft said on Saturday that a global outage of its business and government apps, begun around 17:25 UTC on Thursday and logged in more than 7.4 million Downdetector reports, has ended, with the company blaming server issues and saying it was not aware of outside interference. Source: <a href="https://www.dw.com/en/microsoft-says-all-services-working-again/a-79946887?maca=en-rss-en-top-1022-xml-mrss" target="_blank" rel="noopener">dw.com</a></p>
-<p><strong>South Sudan postpones first national elections until February: The Hindu</strong></p>
+<p id="story-south-sudan-postpones-first-national-elections-until-februar"><strong>South Sudan postpones first national elections until February: The Hindu</strong></p>
 <p>Legislative and presidential elections that had been set for December 22, after several earlier delays, have been postponed until February, and the United Nations had warned a vote could set off widespread conflict. Source: <a href="https://www.thehindu.com/news/international/south-sudan-postpones-first-national-elections-until-february/article71701304.ece" target="_blank" rel="noopener">thehindu.com</a></p>
-<p><strong>India: Delhi surpasses Lahore as world's most polluted city: Deutsche Welle</strong></p>
+<p id="story-india-delhi-surpasses-lahore-as-worlds-most-polluted-city-de"><strong>India: Delhi surpasses Lahore as world's most polluted city: Deutsche Welle</strong></p>
 <p>Delhi's air quality index stood at 334 on Friday, a hazardous reading higher than Lahore's, which Swiss monitor IQAir ranked as the most polluted major city that day. Source: <a href="https://www.dw.com/en/india-delhi-surpasses-lahore-as-world-s-most-polluted-city/live-79946817?maca=en-rss-en-top-1022-xml-mrss" target="_blank" rel="noopener">dw.com</a></p>
-<p><strong>Hong Kong police to activate AI facial recognition across surveillance network: South China Morning Post</strong></p>
+<p id="story-hong-kong-police-to-activate-ai-facial-recognition-across-su"><strong>Hong Kong police to activate AI facial recognition across surveillance network: South China Morning Post</strong></p>
 <p>Commissioner Joe Chow Yat-ming said police will switch on artificial-intelligence facial recognition across the force's smart camera network on Monday, including for people wearing masks. Source: <a href="https://www.scmp.com/news/hong-kong/law-and-crime/article/3374436/hong-kong-police-activate-ai-facial-recognition-across-surveillance-network" target="_blank" rel="noopener">scmp.com</a></p>
-<p><strong>Nigeria: How the upcoming elections are influenced by the rise of AI disinformation: Deutsche Welle</strong></p>
+<p id="story-nigeria-how-the-upcoming-elections-are-influenced-by-the-ris"><strong>Nigeria: How the upcoming elections are influenced by the rise of AI disinformation: Deutsche Welle</strong></p>
 <p>Electoral chairman Joash Amupitan said the Independent National Electoral Commission is investigating voter-register images believed to be artificially generated, and has set up a unit to watch artificial-intelligence threats before the 2027 elections, with incumbent Bola Tinubu facing Atiku Abubakar and Peter Obi. Source: <a href="https://www.dw.com/en/nigeria-how-the-pcoming-elections-are-influeced-by-the-rise-of-ai-disinformation/a-79946897?maca=en-rss-en-top-1022-xml-mrss" target="_blank" rel="noopener">dw.com</a></p>
-<p><strong>China, US discuss tariffs, farm trade ahead of Xi-Trump meeting: Reuters</strong></p>
+<p id="story-china-us-discuss-tariffs-farm-trade-ahead-of-xi-trump-meetin"><strong>China, US discuss tariffs, farm trade ahead of Xi-Trump meeting: Reuters</strong></p>
 <p>Chinese and US officials discussed tariffs and farm trade at a first trade-council meeting ahead of a meeting between Xi Jinping and Donald Trump. Source: <a href="https://www.reuters.com/world/china/china-us-discuss-tariffs-farm-trade-first-trade-council-meeting-2026-11-14/" target="_blank" rel="noopener">reuters.com</a></p>
-<p><strong>Modi's office summons telecom secretary over use of fake court orders, officials say: Reuters</strong></p>
+<p id="story-modis-office-summons-telecom-secretary-over-use-of-fake-cour"><strong>Modi's office summons telecom secretary over use of fake court orders, officials say: Reuters</strong></p>
 <p>The office of Indian Prime Minister Narendra Modi summoned the telecom secretary over website takedowns that officials say used fake court orders. Source: <a href="https://www.reuters.com/world/modi-summons-telecom-secretary-over-website-takedowns-sources-say-2026-11-14/" target="_blank" rel="noopener">reuters.com</a></p>
-<p><strong>Espionage accusations: a pressure tactic for Turkish government critics: Deutsche Welle</strong></p>
+<p id="story-espionage-accusations-a-pressure-tactic-for-turkish-governme"><strong>Espionage accusations: a pressure tactic for Turkish government critics: Deutsche Welle</strong></p>
 <p>Police detained Yonca Verdioglu Sik, project coordinator for 18 years at the German Heinrich Böll Foundation, at her Istanbul home last Wednesday on a political and military espionage accusation, then released her under a travel ban; her husband, lawmaker Ahmet Sik, said taking away a state's law leaves "a gang." Source: <a href="https://www.dw.com/en/espionage-accusations-a-pressure-tactic-for-turkish-government-critics/a-79943768?maca=en-rss-en-top-1022-xml-mrss" target="_blank" rel="noopener">dw.com</a></p>
-<p><strong>Drone activity over US base in Britain prompts security response, US military says: AP</strong></p>
+<p id="story-drone-activity-over-us-base-in-britain-prompts-security-resp"><strong>Drone activity over US base in Britain prompts security response, US military says: AP</strong></p>
 <p>The US military said drone activity over an American base in Britain prompted a security response. Source: <a href="https://apnews.com/article/drone-military-base-uk-us-40644fc3f0d12f57d5c1f429d8d1d1e8" target="_blank" rel="noopener">apnews.com</a></p>
-<p><strong>UN hails progress in Ebola response, cites insecurity as biggest challenge: CBC</strong></p>
+<p id="story-un-hails-progress-in-ebola-response-cites-insecurity-as-bigg"><strong>UN hails progress in Ebola response, cites insecurity as biggest challenge: CBC</strong></p>
 <p>United Nations health officials on Friday hailed progress against Ebola six months after the outbreak first drew global concern, and said the disease is still spreading into more remote and dangerous parts of Congo. Source: <a href="https://www.cbc.ca/news/health/regional-insecurity-ebola-9.7421378" target="_blank" rel="noopener">cbc.ca</a></p>
-<p><strong>Immigrant families detained in cold and sunless rooms beyond 72-hour limit, advocates say: AP</strong></p>
+<p id="story-immigrant-families-detained-in-cold-and-sunless-rooms-beyond"><strong>Immigrant families detained in cold and sunless rooms beyond 72-hour limit, advocates say: AP</strong></p>
 <p>Advocates say immigrant families are being held in cold, sunless rooms past a 72-hour limit. Source: <a href="https://apnews.com/article/immigrant-children-border-california-texas-fsa-cbp-521cdea71f746db531c20cb9f07e371b" target="_blank" rel="noopener">apnews.com</a></p>
-<p><strong>Young people should have legal guarantee of job or training, Milburn tells BBC: BBC</strong></p>
+<p id="story-young-people-should-have-legal-guarantee-of-job-or-training"><strong>Young people should have legal guarantee of job or training, Milburn tells BBC: BBC</strong></p>
 <p>Alan Milburn, author of a youth-unemployment review due next week, told the BBC that a legal guarantee of a job or training would mean some young people losing benefits. Source: <a href="https://www.bbc.co.uk/news/articles/c69vwp09d7vvo" target="_blank" rel="noopener">bbc.co.uk</a></p>
-<p><strong>BOE likely to raise rates further in 2027, Pill tells FT: Reuters</strong></p>
+<p id="story-boe-likely-to-raise-rates-further-in-2027-pill-tells-ft"><strong>BOE likely to raise rates further in 2027, Pill tells FT: Reuters</strong></p>
 <p>Bank of England chief economist Huw Pill told the Financial Times the Bank is likely to raise rates further in 2027. Source: <a href="https://www.reuters.com/world/uk/boe-likely-raise-rates-further-2027-pill-tells-ft-2026-11-14/" target="_blank" rel="noopener">reuters.com</a></p>
-<p><strong>Huge crowds and low vaccination rates raise measles alarms as Pope Leo XIV visits South America: AP</strong></p>
+<p id="story-huge-crowds-and-low-vaccination-rates-raise-measles-alarms-a"><strong>Huge crowds and low vaccination rates raise measles alarms as Pope Leo XIV visits South America: AP</strong></p>
 <p>Huge crowds and low vaccination rates are raising measles alarms as Pope Leo XIV visits South America. Source: <a href="https://apnews.com/article/measles-pope-leo-south-america-disease-paho-fa304c2864e85e567e463cd57e618769" target="_blank" rel="noopener">apnews.com</a></p>
-<p><strong>Hong Kong to trial electronic proxy voting platform to curb bid-rigging at estates: South China Morning Post</strong></p>
+<p id="story-hong-kong-to-trial-electronic-proxy-voting-platform-to-curb"><strong>Hong Kong to trial electronic proxy voting platform to curb bid-rigging at estates: South China Morning Post</strong></p>
 <p>Home affairs secretary Alice Mak said on Saturday the government will not immediately cap proxy votes under amendments to the Building Management Ordinance, and will instead trial electronic proxy voting next year after the Tai Po fire. Source: <a href="https://www.scmp.com/news/hong-kong/society/article/3374434/hong-kong-trial-electronic-proxy-voting-platform-curb-bid-rigging-estates" target="_blank" rel="noopener">scmp.com</a></p>
 <p><strong>Can Nvidia survive without tech titan Jensen Huang?: France 24</strong></p>
 <p>The Financial Times, cited by France 24, says Nvidia has approached Arm chief executive Rene Haas as a possible successor after Jensen Huang resigned. Source: <a href="https://www.france24.com/en/can-nvidia-survive-without-tech-titan-jensen-huang" target="_blank" rel="noopener">france24.com</a></p>
@@ -1245,148 +1341,148 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://www.dw.com/en/microsoft-says-all-services-working-again/a-79946887?maca=en-rss-en-top-1022-xml-mrss" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=dw.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">dw.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=dw.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Microsoft says all services working again</span><span class="source-domain source-domain--sub">dw.com</span></span>
                     </a>
                     
                     <a href="https://www.thehindu.com/news/international/south-sudan-postpones-first-national-elections-until-february/article71701304.ece" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=thehindu.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">thehindu.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=thehindu.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">South Sudan postpones first national elections until February</span><span class="source-domain source-domain--sub">thehindu.com</span></span>
                     </a>
                     
                     <a href="https://www.dw.com/en/india-delhi-surpasses-lahore-as-world-s-most-polluted-city/live-79946817?maca=en-rss-en-top-1022-xml-mrss" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=dw.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">dw.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=dw.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">India: Delhi surpasses Lahore as world's most polluted city</span><span class="source-domain source-domain--sub">dw.com</span></span>
                     </a>
                     
                     <a href="https://www.scmp.com/news/hong-kong/law-and-crime/article/3374436/hong-kong-police-activate-ai-facial-recognition-across-surveillance-network" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=scmp.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">scmp.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=scmp.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Hong Kong police to activate AI facial recognition across surveillance network</span><span class="source-domain source-domain--sub">scmp.com</span></span>
                     </a>
                     
                     <a href="https://www.dw.com/en/nigeria-how-the-pcoming-elections-are-influeced-by-the-rise-of-ai-disinformation/a-79946897?maca=en-rss-en-top-1022-xml-mrss" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=dw.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">dw.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=dw.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Nigeria: How the upcoming elections are influenced by the rise of AI disinformation</span><span class="source-domain source-domain--sub">dw.com</span></span>
                     </a>
                     
                     <a href="https://www.reuters.com/world/china/china-us-discuss-tariffs-farm-trade-first-trade-council-meeting-2026-11-14/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=reuters.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">reuters.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=reuters.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">China, US discuss tariffs, farm trade ahead of Xi-Trump meeting</span><span class="source-domain source-domain--sub">reuters.com</span></span>
                     </a>
                     
                     <a href="https://www.reuters.com/world/modi-summons-telecom-secretary-over-website-takedowns-sources-say-2026-11-14/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=reuters.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">reuters.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=reuters.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Modi's office summons telecom secretary over use of fake court orders, officials say</span><span class="source-domain source-domain--sub">reuters.com</span></span>
                     </a>
                     
                     <a href="https://www.dw.com/en/espionage-accusations-a-pressure-tactic-for-turkish-government-critics/a-79943768?maca=en-rss-en-top-1022-xml-mrss" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=dw.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">dw.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=dw.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Espionage accusations: a pressure tactic for Turkish government critics</span><span class="source-domain source-domain--sub">dw.com</span></span>
                     </a>
                     
                     <a href="https://apnews.com/article/drone-military-base-uk-us-40644fc3f0d12f57d5c1f429d8d1d1e8" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=apnews.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">apnews.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=apnews.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Drone activity over US base in Britain prompts security response, US military says</span><span class="source-domain source-domain--sub">apnews.com</span></span>
                     </a>
                     
                     <a href="https://www.cbc.ca/news/health/regional-insecurity-ebola-9.7421378" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=cbc.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">cbc.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=cbc.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">UN hails progress in Ebola response, cites insecurity as biggest challenge</span><span class="source-domain source-domain--sub">cbc.ca</span></span>
                     </a>
                     
                     <a href="https://apnews.com/article/immigrant-children-border-california-texas-fsa-cbp-521cdea71f746db531c20cb9f07e371b" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=apnews.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">apnews.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=apnews.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Immigrant families detained in cold and sunless rooms beyond 72-hour limit, advocates say</span><span class="source-domain source-domain--sub">apnews.com</span></span>
                     </a>
                     
                     <a href="https://www.bbc.co.uk/news/articles/c69vwp09d7vvo" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=bbc.co.uk&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">bbc.co.uk</span>
+                        <img src="https://www.google.com/s2/favicons?domain=bbc.co.uk&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Young people should have legal guarantee of job or training, Milburn tells BBC</span><span class="source-domain source-domain--sub">bbc.co.uk</span></span>
                     </a>
                     
                     <a href="https://www.reuters.com/world/uk/boe-likely-raise-rates-further-2027-pill-tells-ft-2026-11-14/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=reuters.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">reuters.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=reuters.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">BOE likely to raise rates further in 2027, Pill tells FT</span><span class="source-domain source-domain--sub">reuters.com</span></span>
                     </a>
                     
                     <a href="https://apnews.com/article/measles-pope-leo-south-america-disease-paho-fa304c2864e85e567e463cd57e618769" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=apnews.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">apnews.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=apnews.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Huge crowds and low vaccination rates raise measles alarms as Pope Leo XIV visits South America</span><span class="source-domain source-domain--sub">apnews.com</span></span>
                     </a>
                     
                     <a href="https://www.scmp.com/news/hong-kong/society/article/3374434/hong-kong-trial-electronic-proxy-voting-platform-curb-bid-rigging-estates" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=scmp.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">scmp.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=scmp.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Hong Kong to trial electronic proxy voting platform to curb bid-rigging at estates</span><span class="source-domain source-domain--sub">scmp.com</span></span>
                     </a>
                     
                     <a href="https://www.france24.com/en/can-nvidia-survive-without-tech-titan-jensen-huang" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=france24.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">france24.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=france24.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Can Nvidia survive without tech titan Jensen Huang?</span><span class="source-domain source-domain--sub">france24.com</span></span>
                     </a>
                     
                     <a href="https://www.dw.com/en/gen-z-protests-do-baby-boomers-really-have-it-better-than-young-people/a-79918854?maca=en-rss-en-top-1022-xml-mrss" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=dw.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">dw.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=dw.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">How the worker-to-retiree ratio locks a national budget</span><span class="source-domain source-domain--sub">dw.com</span></span>
                     </a>
                     
                     <a href="https://www.bbc.co.uk/news/articles/cwvg2l312ylqo" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=bbc.co.uk&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">bbc.co.uk</span>
+                        <img src="https://www.google.com/s2/favicons?domain=bbc.co.uk&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Washington floats a Donbas withdrawal in exchange for NATO</span><span class="source-domain source-domain--sub">bbc.co.uk</span></span>
                     </a>
                     
                     <a href="https://www.france24.com/en/europe/20261114-us-negotiators-suggest-ukraine-cedes-territory-in-exchange-for-nato-membership" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=france24.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">france24.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=france24.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Washington floats a Donbas withdrawal in exchange for NATO</span><span class="source-domain source-domain--sub">france24.com</span></span>
                     </a>
                     
                     <a href="https://www.nytimes.com/live/2026/11/13/us/ground-stop-nationwide-flights-faa/nationwide-ground-stop-flights-faa" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=nytimes.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">nytimes.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=nytimes.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">US airspace halted after aging communications overloaded</span><span class="source-domain source-domain--sub">nytimes.com</span></span>
                     </a>
                     
                     <a href="https://www.france24.com/en/us-nationwide-flight-ground-stop-our-routers-got-overloaded-with-data" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=france24.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">france24.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=france24.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">US airspace halted after aging communications overloaded</span><span class="source-domain source-domain--sub">france24.com</span></span>
                     </a>
                     
                     <a href="https://www.dw.com/en/sudan-misery-worsens-amid-plummeting-aid-for-displaced-people/a-79938864?maca=en-rss-en-top-1022-xml-mrss" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=dw.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">dw.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=dw.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Sudan's aid plan is less than half funded</span><span class="source-domain source-domain--sub">dw.com</span></span>
                     </a>
                     
                     <a href="https://www.france24.com/en/france-protests-for-fifth-saturday-against-living-costs-and-heavy-handed-policing" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=france24.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">france24.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=france24.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">France's Saturday marches turn on pensions and policing</span><span class="source-domain source-domain--sub">france24.com</span></span>
                     </a>
                     
                     <a href="https://www.thehindu.com/news/international/riots-in-france-how-anti-government-protests-spiralled-out-of-control/article71701195.ece" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=thehindu.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">thehindu.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=thehindu.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">France's Saturday marches turn on pensions and policing</span><span class="source-domain source-domain--sub">thehindu.com</span></span>
                     </a>
                     
                     <a href="https://www.nytimes.com/2026/11/14/world/europe/student-protests-pensions-generations.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=nytimes.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">nytimes.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=nytimes.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">France's Saturday marches turn on pensions and policing</span><span class="source-domain source-domain--sub">nytimes.com</span></span>
                     </a>
                     
                     <a href="https://www.dw.com/en/us-loses-measles-elimination-status-after-26-years-wsj-reports/a-79946974?maca=en-rss-en-top-1022-xml-mrss" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=dw.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">dw.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=dw.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">The US loses its measles-elimination status</span><span class="source-domain source-domain--sub">dw.com</span></span>
                     </a>
                     
                     <a href="https://www.dw.com/en/spacex-launches-starship-rocket-fails-to-recover-booster/a-79946091?maca=en-rss-en-top-1022-xml-mrss" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=dw.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">dw.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=dw.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Starship reaches orbit; the booster does not come home</span><span class="source-domain source-domain--sub">dw.com</span></span>
                     </a>
                     
                     <a href="https://www.france24.com/en/spacex-s-starship-encounters-problems-during-15th-test-flight" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=france24.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">france24.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=france24.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Starship reaches orbit; the booster does not come home</span><span class="source-domain source-domain--sub">france24.com</span></span>
                     </a>
                     
                     <a href="https://www.dw.com/en/senegal-youth-olympics-in-dakar-end-on-high-note/a-79944820?maca=en-rss-en-top-1022-xml-mrss" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=dw.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">dw.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=dw.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Dakar closes the first Olympic event hosted in Africa</span><span class="source-domain source-domain--sub">dw.com</span></span>
                     </a>
                     
                 </div>
@@ -1730,48 +1826,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 30 sources</span> <span aria-hidden="true">·</span> <span>10 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20Omni%20View%20Ep236&body=Re%3A%20https%3A//nerranetwork.com/blog/omni_view/ep236.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get Nerra Daily, the free 7:00 AM Eastern email with the day’s stories from every show. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-              data-newsletter="1"
-          data-source="src-nerranetwork"
-          data-show="omni_view"
-          data-form-id="blog-omni_view-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Send me Nerra Daily"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-omni_view"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-omni_view" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-omni_view">Company</label>
-            <input type="text" id="spi-post-company-omni_view" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Send me Nerra Daily
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        One email a day. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-        <a href="../../personal-interest.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra Personal →</a>
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20Omni%20View%20Ep236&body=Re: https://nerranetwork.com/blog/omni_view/ep236.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1804,6 +1858,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1855,7 +1910,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep235.html" class="blog-related-card" style="--card-show-color: #0B6FD6">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #0B6FD6, white 35%)">Ep 235</span>
-                        <h3>Global Microsoft outage disrupted services for millions… · Omni View</h3>
+                        <h3>Global Microsoft outage disrupted services · Omni View</h3>
                     </a>
                     
                     <a href="ep238.html" class="blog-related-card" style="--card-show-color: #0B6FD6">
@@ -2358,7 +2413,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=7c005f65" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>

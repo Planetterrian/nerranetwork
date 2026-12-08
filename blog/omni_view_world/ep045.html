@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="Omni View Top World News Blog RSS" href="https://nerranetwork.com/blog_omni_view_world.rss">
@@ -349,7 +349,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1101,6 +1101,34 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow Omni View Top World News</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="omni_view_world"
+                   href="https://podcasts.apple.com/us/podcast/id6818851123?utm_source=nerranetwork&utm_medium=blog&utm_campaign=omni_view_world"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="omni_view_world"
+                   href="../../omni_view_world_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/omni_view_world/ep045.html"
+                        data-share-title="Forty-seven billion dollars and twenty-three American deaths mark eight months of the Iran war.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1136,38 +1164,93 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get Omni View Top World News in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="omni_view_world"
+                      data-form-id="blog-omni_view_world-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="Omni View Top World News">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>Twenty-three U.S. service members have died and more than 850 have been injured in the Iran war, according to Pentagon data as of October 30. <a href="https://www.wlwt.com/article/iran-war-timeline/74294888" target="_blank" rel="noopener" class="blog-key-facts-src">wlwt.com</a></li>
+                    <li>President Samia Suluhu Hassan won the October 2025 election with 98 percent of the vote. <a href="https://www.bbc.co.uk/news/articles/ckp8g4pm0y4lo?at_medium=RSS&at_campaign=rss" target="_blank" rel="noopener" class="blog-key-facts-src">bbc.co.uk</a></li>
+                    <li>Karachi has more than 21 million people, ranks 170th of 173 on the EIU 2026 index, gets about 55 percent of needed water, and can see power cuts of up to 19 hours. <a href="https://www.france24.com/en/tv-shows/focus/20261106-pollution-shortages-crime-daily-life-in-pakistan-s-megacity-karachi" target="_blank" rel="noopener" class="blog-key-facts-src">france24.com</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">10 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-iran-war-passes-8-month-mark">Iran War passes 8-month mark</a></li>
+                    <li><a href="#story-tanzanian-opposition-leader-found-guilty-of-inciting-unrest">Tanzanian opposition leader found guilty of inciting unrest but acquitted of treason</a></li>
+                    <li><a href="#story-employers-to-be-forced-to-put-salaries-on-job-ads-andy-burnh">Employers to be forced to put salaries on job ads, Andy Burnham announces</a></li>
+                    <li><a href="#story-two-dead-after-bus-crashes-in-france-officials-say">Two dead after bus crashes in France, officials say</a></li>
+                    <li><a href="#story-pollution-shortages-crime-daily-life-in-pakistans-megacity-k">Pollution, shortages, crime: Daily life in Pakistan's megacity Karachi</a></li>
+                </ol>
+                <details class="blog-stories-more">
+                    <summary>All 10 stories</summary>
+                    <ol start="6">
+                        <li><a href="#story-california-governor-says-commuting-all-death-sentences-in-st">California governor says commuting all death sentences in state</a></li>
+                        <li><a href="#story-mexicos-central-bank-cuts-rates-to-625-in-surprise-split-dec">Mexico’s central bank cuts rates to 6.25% in surprise split decision</a></li>
+                        <li><a href="#story-saudi-led-forces-bombed-yemeni-home-killing-nine-family-memb">Saudi-Led Forces Bombed Yemeni Home, Killing Nine Family Members, Relatives Say</a></li>
+                        <li><a href="#story-european-skies-on-high-alert-after-hoax-bomb-threats-this-we">European skies on high alert after hoax bomb threats this week</a></li>
+                        <li><a href="#story-court-grants-ex-malaysian-pm-najib-house-arrest-after-12m-ro">Court grants ex-Malaysian PM Najib house arrest after $12m royal pardon: Al Jazeera</a></li>
+                    </ol>
+                </details>
+            </nav>
+            
             <p><strong>What You Need to Know:</strong> Forty-seven billion dollars and twenty-three American deaths mark eight months of the Iran war, with the Pentagon also counting more than 850 U.S. troops injured as of October 30. Elsewhere, a Tanzanian court jailed the main opposition leader for four years after acquitting him of treason, and Britain’s prime minister said employers will have to show pay on job ads. This edition also draws on the Omni View Omni View North America desk.</p>
 <h2 id="the-ten">The Ten</h2>
-<p><strong>Iran War passes 8-month mark: WLWT</strong></p>
+<p id="story-iran-war-passes-8-month-mark"><strong>Iran War passes 8-month mark: WLWT</strong></p>
 <p>The war with Iran has passed its eighth month, and Pentagon figures now put a casualty count and a dollar cost on it for Congress and for U.S. forces. Twenty-three U.S. service members have died and more than 850 have been injured, according to Pentagon data as of October 30, WLWT reports. The latest Pentagon estimate to Congress puts the war’s cost at 47.1 billion dollars. WLWT says that bill is reaching U.S. consumers in everything from gas to mortgages. President Donald Trump has said the war will end when he can ensure that Iran will not have a nuclear weapon. At a campaign rally in Georgia two weekends ago, Trump said the country is making hundreds of billions of dollars because of what is happening in the Middle East, and that pump prices are going to come down, West Virginia Watch reports. He told that crowd he did not care if the headline was that he was talking about the money while people suffered at the pump, and said, “We’re making a freaking fortune.” That column reports that on Friday ExxonMobil’s profits doubled from the same period last year and Chevron’s nearly tripled. It says a major oil shipping lane has been closed, gas prices have risen, high diesel costs have lifted the price of goods through transport, and October inflation numbers were higher than usual. The columnist asks who is taking that fortune while U.S. soldiers have died and civilians in Iran and other Middle Eastern countries have died, and says national leaders are boasting of corporate profits while cutting food assistance and healthcare.</p>
 <p>Ranks: U.S. forces, consumers, and people living with the war · billions in cost, deaths, and higher prices · already, with no end date set Source: <a href="https://www.wlwt.com/article/iran-war-timeline/74294888" target="_blank" rel="noopener">wlwt.com</a> Source: <a href="https://westvirginiawatch.com/2026/11/06/west-virginians-footing-the-bill-for-war-and-big-oil/" target="_blank" rel="noopener">westvirginiawatch.com</a></p>
-<p><strong>Tanzanian opposition leader found guilty of inciting unrest but acquitted of treason: BBC</strong></p>
+<p id="story-tanzanian-opposition-leader-found-guilty-of-inciting-unrest"><strong>Tanzanian opposition leader found guilty of inciting unrest but acquitted of treason: BBC</strong></p>
 <p>In Tanzania, the High Court in Dar es Salaam found opposition leader Tundu Lissu guilty of inciting unrest and sentenced him to four years in jail, the BBC reports. A panel of three judges acquitted the 58-year-old of treason, saying prosecutors had failed to prove a key element of that charge. Treason is among the country’s most serious offences and can carry the death penalty. Lissu, who leads Chadema and has been detained since April last year, denied the charges and called the prosecution politically motivated. He was arrested six months before the poll, shortly after launching a campaign for changes to the electoral system. The court said his slogan “No Reforms, No Election” was enough for an incitement conviction, ruling that by uttering those words with the intention of disseminating them he incited the public to disrupt the 2025 elections. Lissu told the judges they had manufactured an offence that did not exist, on political directives, and said he had been charged only with treason, not incitement. He said he would apply for bail, which he said is available for incitement but not for treason, and he has leave to appeal to the Court of Appeal. A lawyer who represented himself, he argued that his remarks, also circulated online, were a lawful campaign, and that prosecutors had taken them out of context. Chadema’s demands included independently appointed electoral commissioners, police allowing parties to campaign free of intimidation, an end to government-appointed district chiefs acting as returning officers, party agents observing the count without harassment, and a right to challenge presidential results in court. President Samia Suluhu Hassan won the October 2025 election with 98 percent of the vote, a result the opposition called a mockery of democracy after her two main challengers, including Lissu, were excluded; her government has repeatedly denied targeting opponents. In remand at Ukonga Prison he went on hunger strike twice for brief periods, saying he was denied access to lawyers or relatives and that guards listened to consultations; the prison authorities have denied those allegations.</p>
 <p>Ranks: Tanzania’s opposition and voters in a disputed election · a four-year sentence, treason dropped · sentence now, appeal still open Source: <a href="https://www.bbc.co.uk/news/articles/ckp8g4pm0y4lo" target="_blank" rel="noopener">bbc.co.uk</a></p>
-<p><strong>Employers to be forced to put salaries on job ads, Andy Burnham announces: The Guardian</strong></p>
+<p id="story-employers-to-be-forced-to-put-salaries-on-job-ads-andy-burnh"><strong>Employers to be forced to put salaries on job ads, Andy Burnham announces: The Guardian</strong></p>
 <p>In Britain, Prime Minister Andy Burnham said his government will make it a legal requirement for employers to state what they pay when they list jobs, the Guardian reports. He said a young person starting out, or a parent supporting a family, should know the pay before spending time on an application. Officials say publishing pay will also help people already in work see whether they are paid fairly beside others. Workers’ rights campaigners say the measure will particularly help young people and women seek more equal pay. Paul Nowak, general secretary of the Trades Union Congress, said anyone who has searched for a job knows how frustrating it is to read “competitive salary.” Experts say leaving pay off an advert makes it harder for young people to know which jobs to apply for, and makes it easier for employers to offer lower pay to some candidates, including women. Burnham has used his early months for smaller changes, including removing VAT from electricity bills, reducing bus fares, and a 100-pound council-tax rebate, while he works on a 10-year plan he says is aimed at ending what he calls 40 years of neoliberalism. He said this week that plan’s publication could be delayed until next year, having originally been expected next month. Ministers consulted in July on equal-pay changes and have not yet set final plans for greater protections for disabled people and ethnic minorities. They have promised further policy changes to help young people into work after a review by former minister Alan Milburn, due in the coming weeks. The Chartered Institute of Personnel and Development found that less than half of employers always publish salary ranges, and less than a fifth always publish a specific salary. The government said 93 percent of businesses responded positively to the consultation; ministers have not yet decided what must be published, which size of company must comply, or how the rule will be enforced.</p>
 <p>Ranks: jobseekers and workers across Britain · pay hidden on ads would have to be shown · announced, not yet in force Source: <a href="https://www.theguardian.com/law/2026/nov/06/uk-employers-forced-put-salaries-job-adverts-andy-burnham" target="_blank" rel="noopener">theguardian.com</a></p>
-<p><strong>Two dead after bus crashes in France, officials say: BBC</strong></p>
+<p id="story-two-dead-after-bus-crashes-in-france-officials-say"><strong>Two dead after bus crashes in France, officials say: BBC</strong></p>
 <p>In France, one child and one young adult died after a bus crashed on Friday in Lent, in the east of the country, local authorities told the BBC. The bus was travelling between Lyon and Bourg-en-Bresse and crashed at about 7 a.m. local time, about 34 miles, or 55 kilometres, from the Swiss border. Mayor Yves Cristin told French media the bus left the road and hit a tree in a ditch. He told BFM TV he arrived minutes after the crash, that people were in shock, and that the side of the bus was torn off, so those seated on that side must have been seriously hurt. The Bourg-en-Bresse prosecutor’s office said the bus carried 43 passengers, including 15 children; three people are in a critical condition and a further 13 have sustained minor injuries. The driver was taken to hospital with injuries and has not yet been questioned by police, the prosecutor’s office said. Education Minister Édouard Geffray said the crash involved students, and told reporters it is always difficult when children are victims of accidents of this nature. Transport Minister Philippe Tabarot, on his way to the area, said more than 100 firefighters had been sent. Emergency services were at the scene, and medical helicopters took the seriously injured to a specialised hospital. The mayor said the local town hall was opened to shelter people and to coordinate with those services. Photos in French media show a blue and white bus tilted in a roadside ditch, trees along the road, and heavy damage to the front.</p>
 <p>Ranks: 43 passengers and their families in eastern France · two dead, three critical · Friday morning Source: <a href="https://www.bbc.co.uk/news/articles/cmly00l4p3lwo" target="_blank" rel="noopener">bbc.co.uk</a></p>
-<p><strong>Pollution, shortages, crime: Daily life in Pakistan's megacity Karachi: France 24</strong></p>
+<p id="story-pollution-shortages-crime-daily-life-in-pakistans-megacity-k"><strong>Pollution, shortages, crime: Daily life in Pakistan's megacity Karachi: France 24</strong></p>
 <p>In Pakistan, residents of Karachi blocked several major roads in recent days after hours of power cuts, France 24 reports. The city has more than 21 million people and is the country’s economic hub, home to a large share of its businesses, jobs, and wealth. The Economist Intelligence Unit’s 2026 Global Liveability Index ranks Karachi 170th of 173 cities, ahead of only Dhaka, Tripoli, and Damascus. France 24 calls that a striking contrast for the economic powerhouse. The city receives only about 55 percent of the water it needs. In some neighbourhoods, power cuts can last up to 19 hours a day. It generates nearly 15,000 tonnes of waste every day, and almost a quarter of that never reaches a landfill. Residents also face crippling traffic congestion, inadequate public transport, crime, and chronic shortages of basic services. Despite several major urban development projects in recent years, France 24 says the infrastructure is struggling to keep pace with rapid growth. The report is by Sonia Ghezali, Shahzaib Wahlah, Ondine de Gaulle, and Jamil Iqbal.</p>
 <p>Ranks: more than 21 million Karachi residents · water, power, and waste short every day · already, with protests this week Source: <a href="https://www.france24.com/en/tv-shows/focus/20261106-pollution-shortages-crime-daily-life-in-pakistan-s-megacity-karachi" target="_blank" rel="noopener">france24.com</a></p>
-<p><strong>California governor says commuting all death sentences in state: France 24</strong></p>
+<p id="story-california-governor-says-commuting-all-death-sentences-in-st"><strong>California governor says commuting all death sentences in state: France 24</strong></p>
 <p>California Governor Gavin Newsom said Thursday he was commuting every death sentence in the state to life imprisonment, a move France 24 reports will affect more than 500 prisoners.</p>
 <p>Ranks: more than 500 people on California’s death row · death sentences changed to life · announced Thursday Source: <a href="https://www.france24.com/en/video/20261106-california-governor-says-commuting-all-death-sentences-in-state" target="_blank" rel="noopener">france24.com</a></p>
-<p><strong>Mexico’s central bank cuts rates to 6.25% in surprise split decision: London Daily News</strong></p>
+<p id="story-mexicos-central-bank-cuts-rates-to-625-in-surprise-split-dec"><strong>Mexico’s central bank cuts rates to 6.25% in surprise split decision: London Daily News</strong></p>
 <p>Mexico’s central bank cut its key interest rate to 6.25 percent in a surprise split decision.</p>
 <p>Ranks: borrowers and savers across Mexico · a lower policy rate · the decision already taken Source: <a href="https://www.londondaily.news/mexicos-central-bank-cuts-rates-to-6-25-in-surprise-split-decision/" target="_blank" rel="noopener">londondaily.news</a></p>
-<p><strong>Saudi-Led Forces Bombed Yemeni Home, Killing Nine Family Members, Relatives Say: The New York Times</strong></p>
+<p id="story-saudi-led-forces-bombed-yemeni-home-killing-nine-family-memb"><strong>Saudi-Led Forces Bombed Yemeni Home, Killing Nine Family Members, Relatives Say: The New York Times</strong></p>
 <p>Relatives say a Saudi-led, U.S.-assisted bombing of a Yemeni home in October killed nine members of one family, in the campaign against the Houthis.</p>
 <p>Ranks: one Yemeni family, and civilians in that campaign · nine killed · the October strike, reported now Source: <a href="https://www.nytimes.com/2026/11/06/world/middleeast/saudi-arabia-bombing-yemen-civilians-houthi-war.html" target="_blank" rel="noopener">nytimes.com</a></p>
-<p><strong>European skies on high alert after hoax bomb threats this week: The Guardian</strong></p>
+<p id="story-european-skies-on-high-alert-after-hoax-bomb-threats-this-we"><strong>European skies on high alert after hoax bomb threats this week: The Guardian</strong></p>
 <p>France’s prime minister’s office said four new bomb threats against aircraft over French territory arrived today; every plane landed safely, and bomb disposal units are inspecting them while a probe looks for the origin.</p>
 <p>Ranks: passengers on those flights, and European aviation · searches after safe landings · today Source: <a href="https://www.theguardian.com/world/live/2026/nov/06/high-alert-hoax-bomb-threats-france-air-lingus-belgium-pope-leo-europe-live" target="_blank" rel="noopener">theguardian.com</a></p>
-<p><strong>Court grants ex-Malaysian PM Najib house arrest after $12m royal pardon: Al Jazeera</strong></p>
+<p id="story-court-grants-ex-malaysian-pm-najib-house-arrest-after-12m-ro"><strong>Court grants ex-Malaysian PM Najib house arrest after $12m royal pardon: Al Jazeera</strong></p>
 <p>A Malaysian court granted former prime minister Najib house arrest after a 12-million-dollar royal pardon, once his party paid the fine through crowdfunding.</p>
 <p>Ranks: Najib and Malaysia’s courts · custody moved from prison to house arrest · the court has approved it Source: <a href="https://www.aljazeera.com/news/2026/11/6/courts-grant-ex-malaysian-pm-najib-house-arrest-after-12m-royal-pardon?traffic_source=rss" target="_blank" rel="noopener">aljazeera.com</a></p>
 <h2 id="both-sides-denmarks-non-western-housing-classification">Both Sides: Denmark’s “non-western” housing classification</h2>
@@ -1185,58 +1268,58 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://www.wlwt.com/article/iran-war-timeline/74294888" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=wlwt.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">wlwt.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=wlwt.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Iran War passes 8-month mark</span><span class="source-domain source-domain--sub">wlwt.com</span></span>
                     </a>
                     
                     <a href="https://westvirginiawatch.com/2026/11/06/west-virginians-footing-the-bill-for-war-and-big-oil/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=westvirginiawatch.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">westvirginiawatch.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=westvirginiawatch.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Iran War passes 8-month mark</span><span class="source-domain source-domain--sub">westvirginiawatch.com</span></span>
                     </a>
                     
                     <a href="https://www.bbc.co.uk/news/articles/ckp8g4pm0y4lo" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=bbc.co.uk&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">bbc.co.uk</span>
+                        <img src="https://www.google.com/s2/favicons?domain=bbc.co.uk&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tanzanian opposition leader found guilty of inciting unrest but acquitted of treason</span><span class="source-domain source-domain--sub">bbc.co.uk</span></span>
                     </a>
                     
                     <a href="https://www.theguardian.com/law/2026/nov/06/uk-employers-forced-put-salaries-job-adverts-andy-burnham" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=theguardian.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">theguardian.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=theguardian.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Employers to be forced to put salaries on job ads, Andy Burnham announces</span><span class="source-domain source-domain--sub">theguardian.com</span></span>
                     </a>
                     
                     <a href="https://www.bbc.co.uk/news/articles/cmly00l4p3lwo" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=bbc.co.uk&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">bbc.co.uk</span>
+                        <img src="https://www.google.com/s2/favicons?domain=bbc.co.uk&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Two dead after bus crashes in France, officials say</span><span class="source-domain source-domain--sub">bbc.co.uk</span></span>
                     </a>
                     
                     <a href="https://www.france24.com/en/tv-shows/focus/20261106-pollution-shortages-crime-daily-life-in-pakistan-s-megacity-karachi" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=france24.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">france24.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=france24.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Pollution, shortages, crime: Daily life in Pakistan's megacity Karachi</span><span class="source-domain source-domain--sub">france24.com</span></span>
                     </a>
                     
                     <a href="https://www.france24.com/en/video/20261106-california-governor-says-commuting-all-death-sentences-in-state" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=france24.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">france24.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=france24.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">California governor says commuting all death sentences in state</span><span class="source-domain source-domain--sub">france24.com</span></span>
                     </a>
                     
                     <a href="https://www.londondaily.news/mexicos-central-bank-cuts-rates-to-6-25-in-surprise-split-decision/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=londondaily.news&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">londondaily.news</span>
+                        <img src="https://www.google.com/s2/favicons?domain=londondaily.news&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Mexico’s central bank cuts rates to 6.25% in surprise split decision</span><span class="source-domain source-domain--sub">londondaily.news</span></span>
                     </a>
                     
                     <a href="https://www.nytimes.com/2026/11/06/world/middleeast/saudi-arabia-bombing-yemen-civilians-houthi-war.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=nytimes.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">nytimes.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=nytimes.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Saudi-Led Forces Bombed Yemeni Home, Killing Nine Family Members, Relatives Say</span><span class="source-domain source-domain--sub">nytimes.com</span></span>
                     </a>
                     
                     <a href="https://www.theguardian.com/world/live/2026/nov/06/high-alert-hoax-bomb-threats-france-air-lingus-belgium-pope-leo-europe-live" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=theguardian.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">theguardian.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=theguardian.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">European skies on high alert after hoax bomb threats this week</span><span class="source-domain source-domain--sub">theguardian.com</span></span>
                     </a>
                     
                     <a href="https://www.aljazeera.com/news/2026/11/6/courts-grant-ex-malaysian-pm-najib-house-arrest-after-12m-royal-pardon?traffic_source=rss" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=aljazeera.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">aljazeera.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=aljazeera.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Court grants ex-Malaysian PM Najib house arrest after $12m royal pardon</span><span class="source-domain source-domain--sub">aljazeera.com</span></span>
                     </a>
                     
                 </div>
@@ -1548,46 +1631,6 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 14 sources</span> <span aria-hidden="true">·</span> <span>17 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>hosted by an AI, voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20Omni%20View%20Top%20World%20News%20Ep45&body=Re%3A%20https%3A//nerranetwork.com/blog/omni_view_world/ep045.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get a quiet nudge with occasional Personal tips. No charge, no card. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-          data-source="src-nerranetwork"
-          data-show="omni_view_world"
-          data-form-id="blog-omni_view_world-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Shows stay free either way."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Save my email"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-omni_view_world"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-omni_view_world" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-omni_view_world">Company</label>
-            <input type="text" id="spi-post-company-omni_view_world" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Save my email
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        We’ll only email you about Nerra Personal. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20Omni%20View%20Top%20World%20News%20Ep45&body=Re: https://nerranetwork.com/blog/omni_view_world/ep045.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1620,6 +1663,7 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1671,7 +1715,7 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
                     
                     <a href="ep044.html" class="blog-related-card" style="--card-show-color: #0B6FD6">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #0B6FD6, white 35%)">Ep 44</span>
-                        <h3>Forty-two are dead after a Russian strike on a Ukrainian… · Omni View Top World News</h3>
+                        <h3>Forty-two are dead after a Russian strike · Omni View Top World News</h3>
                     </a>
                     
                     <a href="ep047.html" class="blog-related-card" style="--card-show-color: #0B6FD6">
@@ -1681,7 +1725,7 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
                     
                     <a href="ep043.html" class="blog-related-card" style="--card-show-color: #0B6FD6">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #0B6FD6, white 35%)">Ep 43</span>
-                        <h3>Democrats seized both chambers of Congress, reshaping… · Omni View Top World News</h3>
+                        <h3>Democrats seized both chambers of Congress · Omni View Top World News</h3>
                     </a>
                     
                     <a href="ep048.html" class="blog-related-card" style="--card-show-color: #0B6FD6">
@@ -1964,7 +2008,7 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
                         <button type="submit">Subscribe</button>
                     </div>
                     <p style="margin-top:0.5rem;font-size:0.85rem;">
-                        <a href="../../personal-interest.html">Personal tips by email — no charge →</a>
+                        <a href="../../personal-interest.html">Hear a Nerra Personal sample →</a>
                         <span style="opacity:0.5;margin:0 0.35rem;">·</span>
                         <a href="../../join.html">Or start Nerra Personal →</a>
                         <a class="nn-account-link" href="../../account.html" style="display:none;margin-left:0.75rem;">Your account →</a>
@@ -2174,7 +2218,7 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=708996ab" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
@@ -2204,7 +2248,7 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
             <button type="button" class="nn-consent-close" aria-label="Close">&times;</button>
             <div class="nn-consent-copy">
                 <h2 class="nn-consent-heading" id="nn-consent-heading">Cookies on Nerra</h2>
-                <div class="nn-consent-text">Some cookies keep the site working. Before you choose, Google gets only basic, cookie-free signals (for example, that a page loaded), with no cookies or IDs that identify you. With your OK you can also turn on: Analytics, which uses Google Analytics cookies to show us which pages and episodes are useful, and Ad measurement, which uses Google Ads to measure sign-ups from our ads. When you sign up for Personal tips, Ad measurement also sends Google a coded (hashed) version of your email. Change your mind any time from Cookie settings at the bottom of every page. <a class="nn-consent-privacy" href="../../privacy-policy.html">Privacy policy</a>.</div>
+                <div class="nn-consent-text">Some cookies keep the site working. Before you choose, Google gets only basic, cookie-free signals (for example, that a page loaded), with no cookies or IDs that identify you. With your OK you can also turn on: Analytics, which uses Google Analytics cookies to show us which pages and episodes are useful, and Ad measurement, which uses Google Ads to measure sign-ups from our ads. When you sign up from a Nerra Personal page, Ad measurement also sends Google a coded (hashed) version of your email. Change your mind any time from Cookie settings at the bottom of every page. <a class="nn-consent-privacy" href="../../privacy-policy.html">Privacy policy</a>.</div>
             </div>
             <div class="nn-consent-actions">
                 <button type="button" class="nn-consent-btn" data-nn-consent="accept-all">Accept all</button>
