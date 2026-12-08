@@ -69,7 +69,7 @@
     <script defer src="assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="styles/main.css?v=7020043a">
 
     
 <!-- Schema.org PodcastSeries -->
@@ -120,21 +120,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -174,10 +176,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1377,7 +1378,7 @@
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1474,20 +1475,20 @@
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="blog/index.html">All Blog Posts</a>
                     <a href="topics/index.html">Browse by topic</a>
                     <a href="blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="network.rss">Network RSS</a>
                     <a href="how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="about.html">About Nerra Network</a>
                     <a href="start-here.html">Start Here</a>
                     <a href="mira.html">Mira, the AI host</a>
@@ -1507,7 +1508,7 @@
                     <a href="support.html">Support the Network</a><a href="management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1531,7 +1532,7 @@
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -1698,22 +1699,44 @@
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
     
+    <script type="application/json" id="nn-episode-data">[{"audio_url": "https://audio.nerranetwork.com/omni_view_asia_pacific/Omni_View_Asia_Pacific_Ep023_20261015.mp3", "content": "# Omni View Asia Pacific\n\u003e **Thirteen Chinese aircraft crossed Taiwan\u0027s median line, and Taipei\u0027s forces answered as the Liaoning entered the Pacific.**\n\n**What You Need to Know:** Thirteen Chinese military aircraft crossed the Taiwan Strait\u0027s median line overnight, and Taiwan\u0027s forces responded, as the carrier Liaoning sailed into the western Pacific. Japan has a new agriculture minister after the first scandal-linked Cabinet resignation of Sanae Takaichi\u0027s premiership. In Indonesia, a blackout across Batam and nearby islands is being tied by a minister to lightning and a possible bat in the grid.\n\n### Lead\n**Chinese naval carrier group enters western Pacific: Taipei Times**\nA Chinese naval task group led by the aircraft carrier Liaoning sailed yesterday into the western Pacific for training, Chinese state-run Xinhua quoted the People\u0027s Liberation Army Navy as saying. The navy said the drill is part of the annual routine training plan and is not directed at any specific country or target. Taiwan\u0027s Ministry of National Defense said today the group was being monitored, and Deputy Chief of the General Staff for Intelligence Pan Chun-kuang told a news conference in Taipei that the move had caused heightened t", "date": "2026-10-15", "episode_num": 23, "episode_title": "Ep 23: Thirteen Chinese aircraft crossed Taiwan\u0027s median line, and Taipei\u0027s forces answered as the…"}, {"audio_url": "https://audio.nerranetwork.com/omni_view_asia_pacific/Omni_View_Asia_Pacific_Ep022_20261014.mp3", "content": "# Omni View Asia Pacific\n\u003e **Vietnam honoured 731 war dead today, as a national search races ageing relatives to name them.**\n\n**What You Need to Know:** Vietnam honoured 731 war dead today, as a national search races ageing relatives to name them. In Ho Chi Minh City, tens of thousands watched flag-covered caskets leave a city park for a military cemetery, and officials said most of those recovered from the 1968 fighting are still unnamed. The government aims to recover 7,000 sets of remains by July 2027.\n\n### Lead\n**Vietnam mourns 700 war dead in major push to identify missing: The Straits Times**\nVietnam held funeral rites on October 14 in Ho Chi Minh City for 731 sets of remains unearthed in a national drive to identify people missing from wars with France and the United States. Tens of thousands lined the streets, some holding white flowers or praying, as buses carried caskets covered by the national flag to a cemetery for fallen soldiers on the city’s outskirts. The military said the remains came from individual and mass graves in Le Thi Rieng Park, of fighters killed when US-backed forces crushed a communist uprising in 1968. Deputy mayor Nguyen Manh Cuong said authorities “will not overlook any opp", "date": "2026-10-14", "episode_num": 22, "episode_title": "Ep 22: Vietnam honoured 731 war dead today, as a national search races ageing relatives to name…"}, {"audio_url": "https://audio.nerranetwork.com/omni_view_asia_pacific/Omni_View_Asia_Pacific_Ep021_20261013.mp3", "content": "# Omni View Asia Pacific\n\u003e **President Lee rejects a submissive line with Washington while calling the alliance essential.**\n\n**What You Need to Know:** President Lee Jae Myung told his Cabinet on Tuesday that the alliance with the United States is essential, and that Seoul should protect its interests without a submissive stance, as reported limits on U.S. intelligence sharing strain the relationship. Japan is expected to study nuclear-powered submarines rather than commit to buying them in this year\u0027s security documents. At the Bloomberg New Economy Forum, Prime Minister Narendra Modi said India grows with the world, citing 7.8 percent growth in the April-June quarter.\n\n### Lead\n**Lee stresses importance of U.S. alliance, says submissive stance should be shunned: Yonhap**\nPresident Lee Jae Myung told a Cabinet meeting on Tuesday that South Korea\u0027s alliance with the United States is very important and the main axis of its diplomacy, and that it needs to be further advanced. He said diplomacy should uphold the country\u0027s dignity and national interests, and that any submissive or kowtowing stance should be shunned. Yonhap reports his remarks come amid concerns over friction, highlighted by limitations on int", "date": "2026-10-13", "episode_num": 21, "episode_title": "Ep 21: President Lee rejects a submissive line with Washington while calling the alliance essential."}, {"audio_url": "https://audio.nerranetwork.com/omni_view_asia_pacific/Omni_View_Asia_Pacific_Ep020_20261012.mp3", "content": "# Omni View Asia Pacific\n\u003e **Sixteen people drowned in Bihar while collecting festival river water, and police say more may die.**\n\n**What You Need to Know:** Sixteen people drowned in Bihar while collecting festival river water, and police say more may die. Police link the Sunday deaths to high water after recent flooding, on the first day of Dussehra. Two children under fifteen died by electrocution in West Champaran on the way to a river.\n\n### Lead\n**16 people drowned to death in Bihar on the first day of Dussehra festival: The Hindu**\nAt least 16 people are feared to have drowned in Bihar on Sunday, October 11, the first day of the 10-day Dussehra festival, while collecting river water for Kalash Sthapana, a ceremonial pot installed for prayers to Durga. A senior police official at Patna police headquarters, who asked not to be named, told The Hindu on Monday that recent flooding had raised river levels and that people had gone into deep water. He said 16 deaths occurred across the state on Sunday and that the toll may rise. Police officials said most drowning reports came from Muzaffarpur, Darbhanga and Sitamarhi; the official said three death incidents were reported from those districts and one death", "date": "2026-10-12", "episode_num": 20, "episode_title": "Ep 20: Sixteen people drowned in Bihar while collecting festival river water, and police say more…"}, {"audio_url": "https://audio.nerranetwork.com/omni_view_asia_pacific/Omni_View_Asia_Pacific_Ep019_20261011.mp3", "content": "# Omni View Asia Pacific\n\u003e **Nine people are dead in fresh Manipur clashes, and the chief minister wants restraint.**\n\n**What You Need to Know:** Nine people are dead after fresh clashes in Manipur’s hill districts, and Chief Minister Y. Khemchand Singh has appealed for restraint. A court has ordered the release of Cockroach movement leaders as Delhi faces a second day of protests over the election chief. In Western Australia, a new snapshot puts 456,000 people in poverty.\n\n### Lead\n**Situation remains tense in violence-hit Manipur as toll rises to nine, CM calls for peace: The Hindu**\nThe toll from fresh clashes between Kuki and Naga armed groups in Kamjong, Ukhrul and Kangpokpi has risen to nine, with the killings reported on Friday, October 9, and Saturday, October 10. Chief Minister Y. Khemchand Singh said he condemned the killing of civilians, instructed authorities to restore order and protect citizens, and appealed to all communities for restraint, dialogue and harmony. Officials said the violence followed the shooting, on the night of October 9 in Kuki-dominated Chassad village in Naga-majority Kamjong, of a 22-year-old mother of five by unknown assailants; a 42-year-old man was then killed and 10 ", "date": "2026-10-11", "episode_num": 19, "episode_title": "Ep 19: Nine people are dead in fresh Manipur clashes, and the chief minister wants restraint."}, {"audio_url": "https://audio.nerranetwork.com/omni_view_asia_pacific/Omni_View_Asia_Pacific_Ep018_20261010.mp3", "content": "# Omni View Asia Pacific\n\u003e **Taiwan’s president asks Indo-Pacific democracies to stand against China’s threats to the island.**\n\n**What You Need to Know:** President Lai Ching-te used Taiwan’s National Day to ask Indo-Pacific democracies to take a clear stand against China’s threats, and said more defence spending is meant to deter war. In Delhi, police detained Cockroach Janta Party leaders and said about five hundred people were held ahead of an unauthorised rally demanding the election chief’s resignation. In Daegu, a ceiling collapse left thirty-eight people with minor injuries.\n\n### Lead\n**Taiwan\u0027s president calls for clear stance against China\u0027s threats: Yahoo**\nOn Saturday, President Lai Ching-te used his National Day address in Taipei to call on Indo-Pacific democracies to take a clear stance against China’s threats to Taiwan. He said there must be respect for the right of the people of Taiwan to exist, and that those democracies should join forces so the status quo of peace and stability is not changed. Lai said the question was not only Taiwan’s survival but whether the international community still believed force must not override rules; he said Taiwan cherishes peace but will not give up its fr", "date": "2026-10-10", "episode_num": 18, "episode_title": "Ep 18: Taiwan’s president asks Indo-Pacific democracies to stand against China’s threats to the…"}, {"audio_url": "https://audio.nerranetwork.com/omni_view_asia_pacific/Omni_View_Asia_Pacific_Ep017_20261009.mp3", "content": "# Omni View Asia Pacific\n\u003e **A 63,701-vote BJP lead in Assam opens counting that tests Bengal and Tamil Nadu.**\n\n**What You Need to Know:** A 63,701-vote lead for the BJP in Assam’s Nagaon seat opened Friday’s counting of bypolls that test the new governments in West Bengal and Tamil Nadu. Early rounds also put the ruling AINRC ahead in Puducherry and TVK ahead in one Tamil Nadu seat. None of those figures is a final result.\n\n### Lead\n**Bypoll results LIVE: BJP widens lead in West Bengal; TVK leads in Tamil Nadu: The Hindu**\nCounting began on Friday, October 9, 2026, for bypolls to five Assembly seats in Tamil Nadu, West Bengal and Puducherry, and for Assam’s Nagaon Lok Sabha seat. The Hindu reported that BJP candidate Devasish Sharma led AIUDF’s Mohammed Badruddin Ajmal by 63,701 votes in Nagaon, with Congress candidate Sibamoni Bora third. In Tamil Nadu’s Dharapuram (SC) seat, the ninth round had TVK’s P. Sathyabama on 24,047, AIADMK’s K. Bhanumathi on 21,935, DMK’s S. Suganya on 19,972, Naam Tamilar Katchi’s M. Karthika on 1,891 and the CPI’s P. Lakshmanan on 442. In Puducherry’s Thattanchavady, ruling AINRC candidate Ashok Anand held a clear, consistent lead over the Congress and DMK candidates, and pa", "date": "2026-10-09", "episode_num": 17, "episode_title": "Ep 17: A 63,701-vote BJP lead in Assam opens counting that tests Bengal and Tamil Nadu."}, {"audio_url": "https://audio.nerranetwork.com/omni_view_asia_pacific/Omni_View_Asia_Pacific_Ep016_20261008.mp3", "content": "\u003e **Seventeen older Australians a day died last year still waiting for home care.**\n\n**What You Need to Know:** Seventeen older Australians a day died last year still waiting for home care. ABC News reports more than 6,400 older people died on that home-care wait, an increase of more than a third on the year before.\n\n### Lead\n**An average of 17 older Australians died each day last year waiting for home care: ABC News Australia**\nABC News reports that more than 6,400 older Australians died last year while waiting to receive home care. The toll was higher by more than a third than the previous year. Spread across the year, that was an average of 17 deaths a day. Those deaths were among people still waiting for care at home. Source: [abc.net.au](https://www.abc.net.au/news/2026-10-08/more-australians-died-on-aged-care-waitlist-figures-reveal/107243522)\n\n### Across the Region\n**North Korea decries medical aid, says ‘nothing to give or receive’ from Seoul: South China Morning Post**\nKim Yo-jong, sister of leader Kim Jong-un, denounced on Thursday South Korea’s plan to provide medical equipment, in a KCNA statement reported by the South China Morning Post, a separate step from the ballis", "date": "2026-10-08", "episode_num": 16, "episode_title": "Ep 16: Seventeen older Australians a day died last year still waiting for home care."}, {"audio_url": "https://audio.nerranetwork.com/omni_view_asia_pacific/Omni_View_Asia_Pacific_Ep015_20261007.mp3", "content": "# Omni View Asia Pacific\n\u003e **Japan’s new ten-year bonds now pay 3.1 percent, squeezing the budget set for debt.**\n\n**What You Need to Know:** Japan’s new ten-year bonds now pay 3.1 percent, squeezing the budget set for debt. Investigators in India say a Pakistan-linked network sought ship and submarine movements from naval personnel. Indonesia’s Constitutional Court has refused to disqualify the vice-president over his schooling papers.\n\n### Lead\n**Japan’s 10-year bond coupon tops budgeted rate in ‘sci-fi’ spike: Asahi**\nJapan’s Finance Ministry set the coupon on newly issued 10-year government bonds at 3.1 percent a year at an auction on October 6, the highest level in 30 years. The rate is above the 3 percent the ministry assumed when it calculated debt-servicing costs for the fiscal 2026 budget. The coupon is the interest the government promises investors, so the rise means higher payments on new debt and could narrow fiscal room. Long-term rates have risen by more than one percentage point since Prime Minister Sanae Takaichi took office last October, which the report says is due in part to market concerns over her fiscal stance. A senior Finance Ministry official said he had thought it was “something o", "date": "2026-10-07", "episode_num": 15, "episode_title": "Ep 15: Japan’s new ten-year bonds now pay 3.1 percent, squeezing the budget set for debt."}, {"audio_url": "https://audio.nerranetwork.com/omni_view_asia_pacific/Omni_View_Asia_Pacific_Ep014_20261006.mp3", "content": "# Omni View Asia Pacific\n\u003e **A 43,500-tonne ship, Surya, now lets Indian warships refuel at sea without returning to port.**\n\n**What You Need to Know:** India launched Surya, a 43,500-tonne fleet support ship, so warships can refuel and resupply at sea instead of turning back to port. The same day, Southeast Asian exporters were being pressed to account for Chinese links in goods bound for the United States, and South Korea’s justice ministry counted 52 people still on death row nearly 30 years after the last execution. In Sydney, OpenAI told a parliamentary hearing its response to a June breach of Australian government sites was not good enough.\n\n### Lead\n**Rajnath Singh launches Navy’s first indigenous fleet support ship ‘Surya’ at Visakhapatnam: The Hindu**\nUnion Defence Minister Rajnath Singh on Tuesday launched the Indian Navy’s first indigenously built Fleet Support Ship, FSS-1 Surya, at Hindustan Shipyard Limited in Visakhapatnam, and laid the keel for the fifth ship in the series, FSS-5. The five ships are being built under one contract with 82 percent indigenous content; Hindustan Shipyard says integrated modular construction is cutting build time while meeting naval specifications. Surya is 223.6", "date": "2026-10-06", "episode_num": 14, "episode_title": "Ep 14: A 43,500-tonne ship, Surya, now lets Indian warships refuel at sea without returning to port."}, {"audio_url": "https://audio.nerranetwork.com/omni_view_asia_pacific/Omni_View_Asia_Pacific_Ep013_20261005.mp3", "content": "# Omni View Asia Pacific\n\u003e **Cabinet cleared one point eight six lakh crore rupees to move India\u0027s renewable power to users.**\n\n**What You Need to Know:** India\u0027s Union Cabinet has approved a ₹1.86 lakh crore Green Energy Corridor so renewable electricity can move from generation-rich states to the places that use it. The FBI arrested a California woman accused of spying on the son of Taiwan\u0027s president before a flight to China. A Karnataka drought survey put chilli losses at 12,603 hectares.\n\n### Lead\n**Union Cabinet approves ₹1.86 lakh crore Green Energy Corridor Phase-III: The Hindu**\nThe Union Cabinet has approved the ₹1.86 lakh crore Green Energy Corridor Phase-III, meant to close the geographic and temporal gap between renewable generation and use. Almost three-fourths of that sum, ₹1.36 lakh crore, is for intra-state transmission, and ₹50,000 crore is for 50 gigawatt-hours of battery storage. The Hindu reports the project is meant to move renewable power from generation-rich states to consuming centres, evacuate up to 135 gigawatts, and finish in financial year 2032-33. Central financial support is ₹54,082 crore, with viability-gap funding intended to draw private capital into storage. The Internati", "date": "2026-10-05", "episode_num": 13, "episode_title": "Ep 13: Cabinet cleared one point eight six lakh crore rupees to move India\u0027s renewable power to…"}, {"audio_url": "https://audio.nerranetwork.com/omni_view_asia_pacific/Omni_View_Asia_Pacific_Ep012_20261004.mp3", "content": "# Omni View Asia Pacific\n\u003e **Twenty-five thousand Korean bank customers had data leaked, and the president ordered a probe.**\n\n**What You Need to Know:** Twenty-five thousand Korean bank customers had data leaked, and the president ordered a probe. President Lee Jae Myung told authorities to investigate hacking at major banks and other financial firms after a run of breaches. The Financial Services Commission says payment data does not appear to have leaked, but warns the stolen details could still be used in scams.\n\n### Lead\n**Lee calls for thorough probe into personal data leaks at financial institutions: Yonhap**\nPresident Lee Jae Myung on Sunday called for a thorough investigation into hacking attacks that leaked personal information at major banks and other financial institutions, presidential spokesperson Kang Yu-jung said. She said he was briefed on breaches at financial and public institutions and on the measures already taken, and that he told authorities to treat the matter seriously and spare no effort on a response. Yonhap reports that the firms include Hana Bank, KB Kookmin Bank and Shinhan Bank. Shinhan said on Thursday that names, phone numbers and annual income were among the details taken ", "date": "2026-10-04", "episode_num": 12, "episode_title": "Ep 12: Twenty-five thousand Korean bank customers had data leaked, and the president ordered a…"}, {"audio_url": "https://audio.nerranetwork.com/omni_view_asia_pacific/Omni_View_Asia_Pacific_Ep011_20261003.mp3", "content": "# Omni View Asia Pacific\n\u003e **More than 700 kilometres toward the sea, North Korea\u0027s missile test leaves Seoul analysing the flight.**\n\n**What You Need to Know:** A North Korean ballistic missile flew more than 700 kilometres toward the sea on Saturday, and Seoul is analysing the test. The same day, India\u0027s home minister said a man accused in drug cases had been deported from Turkiye and jailed. In Newcastle, a car struck a grand-final crowd.\n\n### Lead\n**North Korea launches ballistic missile after Seoul demands apology over wounded soldiers: The Guardian**\nSouth Korea\u0027s military said North Korea fired a ballistic missile from the Wonsan area at about 6:30 a.m. Saturday toward the East Sea, also known as the Sea of Japan, and that it flew more than 700 kilometres. South Korea and Japan both reported the launch. The Guardian tied the firing to the previous day, when Seoul demanded an apology over wounded soldiers, Pyongyang rejected the accusation that its mines had wounded South Korean soldiers, and the sister of Kim Jong-un denounced that claim about the DMZ. The South Korean military said Seoul and Washington were analysing the test for details. Source: [theguardian.com](https://www.theguardian.com/world/", "date": "2026-10-03", "episode_num": 11, "episode_title": "Ep 11: More than 700 kilometres toward the sea, North Korea\u0027s missile test leaves Seoul analysing…"}]</script>
     <script>
         const JSON_URL = 'digests/omni_view_asia_pacific/summaries_omni_view_asia_pacific.json';
         const JSON_FORMAT = 'wrapped';
@@ -1920,7 +1943,18 @@
                not evidence about the data, and falling back on it means a DOM
                bug gets announced to the reader as an empty show. */
             let episodes;
-            try {
+            /* Dec 8 2026: the records this page draws are inlined at build
+               (generate_html._show_page_episode_payload) — the full summaries
+               file was 423 KB on Tesla for 13 cards. The fetch stays as the
+               fallback for a page built without them. */
+            const inlined = document.getElementById('nn-episode-data');
+            if (inlined) {
+                try {
+                    const rows = JSON.parse(inlined.textContent);
+                    if (Array.isArray(rows) && rows.length) { episodes = rows; }
+                } catch (e) { episodes = undefined; }
+            }
+            if (!episodes) try {
                 const resp = await fetch(JSON_URL);
                 if (!resp.ok) throw new Error('JSON not found');
                 const data = await resp.json();
@@ -2185,8 +2219,8 @@
     <!-- Centralized, improved global search -->
     <script src="assets/js/search.js?v=eca36a37" defer></script>
     <script src="assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"
