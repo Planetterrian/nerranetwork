@@ -482,3 +482,39 @@ class TestFinansyAndPrivetNovemberPrompts:
         root = Path(__file__).resolve().parent.parent
         assert {e["episode"] for e in load_corrections(root / "digests/finansy_prosto")} >= {90, 91, 92, 93, 95}
         assert {e["episode"] for e in load_corrections(root / "digests/privet_russian")} >= {76, 77, 78, 79}
+
+
+class TestFrenchCaptionNumbers:
+    """Whisper heard French numbers ten off; the dub script has the value."""
+
+    @pytest.mark.parametrize("heard,script,want", [
+        ([" épisode", " 671."], "épisode six cent soixante et un.", [" épisode", " 661."]),
+        ([" en", " 2017,"], "en deux mille vingt-sept,", [" en", " 2027,"]),
+        ([" à", " 393$", " en"], "à trois cent quatre-vingt-trois dollars en", [" à", " 383$", " en"]),
+        ([" environ", " 147", " emplois"], "environ mille cent quarante-sept emplois",
+         [" environ", " 1147", " emplois"]),
+    ])
+    def test_a_misheard_number_takes_the_script_value(self, heard, script, want):
+        from engine.caption_text import correct_words
+        assert correct_words(heard, script, "fr")[0] == want
+
+    @pytest.mark.parametrize("heard,script,lang", [
+        ([" en", " 2027,"], "en deux mille vingt-sept,", "fr"),       # already right
+        ([" de", " 3,3", " pour"], "de trois virgule trois pour", "fr"),  # a decimal
+        ([" en", " 2017,"], "en deux mille vingt-sept,", None),     # English path unchanged
+    ])
+    def test_left_alone(self, heard, script, lang):
+        from engine.caption_text import correct_words
+        assert correct_words(heard, script, lang)[0] == heard
+
+    def test_value_parser(self):
+        from engine.caption_text import french_number_value
+        assert french_number_value(["quatre-vingts"]) == 80
+        assert french_number_value(["deux-mille-vingt-sept"]) == 2027
+        assert french_number_value(["deux", "cents"]) == 200
+        assert french_number_value(["virgule"]) is None
+
+    def test_both_dub_engines_respell_their_caption_track(self):
+        root = Path(__file__).resolve().parent.parent
+        for name in ("ru_dub.py", "lang_dub.py"):
+            assert "dub_caption_transcript(" in (root / "engine" / name).read_text(encoding="utf-8")

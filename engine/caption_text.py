@@ -103,10 +103,75 @@ def _takes_script(ws: Sequence[str], ss: Sequence[str],
     return True
 
 
-def correct_words(words: Sequence[str], script: str) -> Tuple[List[str], List[Tuple[str, str]]]:
+# Dec 8 2026 (translated shows review): the French dub's caption track is
+# Whisper's transcript, and Whisper "base" heard French numbers ten off: 18
+# of 84 episode numbers (TST 661-669 captioned 671-679), about 40 of ~200
+# years (2027 -> 2017), one closing price (393 for 383). The dub script spells
+# every number out, so a single digit group Whisper wrote against a run of
+# French number words in the script takes the script's VALUE (still digits).
+# A run the parser cannot read, or two digit groups (a decimal), is left
+# alone. French only: the Russian script declines its numbers.
+_FR_NUMBER_WORDS = {
+    "zéro", "zero", "un", "une", "deux", "trois", "quatre", "cinq", "six", "sept",
+    "huit", "neuf", "dix", "onze", "douze", "treize", "quatorze", "quinze",
+    "seize", "vingt", "trente", "quarante", "cinquante", "soixante", "cent",
+    "mille", "et",
+}
+_FR_VALUES: Optional[dict] = None
+MAX_NUMBER_RUN = 7
+
+
+def _fr_number_key(text: str) -> str:
+    parts = re.split(r"[\s\-]+", (text or "").lower().strip())
+    norm = [p[:-1] if p in ("vingts", "cents", "milles") else p for p in parts if p]
+    return " ".join(norm)
+
+
+def french_number_value(tokens: Sequence[str]) -> Optional[int]:
+    """0..9999 from French number words, or None."""
+    global _FR_VALUES
+    if _FR_VALUES is None:
+        from engine.translate import french_cardinal
+        _FR_VALUES = {_fr_number_key(french_cardinal(n)): n for n in range(10000)}
+    return _FR_VALUES.get(_fr_number_key(" ".join(tokens)))
+
+
+def _fr_number_prefix(ss: Sequence[str]) -> int:
+    k = 0
+    for t in ss:
+        if all(p in _FR_NUMBER_WORDS or p in ("vingts", "cents")
+               for p in re.split(r"[\-]+", t.lower()) if p):
+            k += 1
+        else:
+            break
+    return k
+
+
+def _number_fix(ws: Sequence[str], ss: Sequence[str]) -> Optional[str]:
+    if not ws or len(ws) > MAX_NUMBER_RUN:
+        return None
+    joined = " ".join(ws)
+    groups = re.findall(r"\d[\d\u202f\u00a0 ]*\d|\d", joined)
+    if len(groups) != 1:
+        return None
+    k = _fr_number_prefix(ss)
+    if k == 0 or k > MAX_NUMBER_RUN or len(ss) - k > 1:
+        return None
+    value = french_number_value(ss[:k])
+    if value is None:
+        return None
+    heard = int(re.sub(r"\D", "", groups[0]))
+    if heard == value:
+        return None
+    return joined.replace(groups[0], str(value), 1)
+
+
+def correct_words(words: Sequence[str], script: str,
+                  lang: Optional[str] = None) -> Tuple[List[str], List[Tuple[str, str]]]:
     """``(words, swaps)``: Whisper's words (each with its own leading space)
     with name runs spelled as the script spells them; a run's later slots
-    become ``""``. Same length as *words*, so timings are kept."""
+    become ``""``. Same length as *words*, so timings are kept. With
+    ``lang="fr"`` a misheard number takes the script's value too."""
     out = list(words)
     swaps: List[Tuple[str, str]] = []
     stoks = script_tokens(script)
@@ -121,6 +186,15 @@ def correct_words(words: Sequence[str], script: str) -> Tuple[List[str], List[Tu
             continue
         ws = [w.strip() for w in words[i1:i2]]
         ss = stoks[j1:j2]
+        if lang == "fr":
+            fixed = _number_fix(ws, ss)
+            if fixed is not None:
+                lead = " " if str(words[i1]).startswith(" ") else ""
+                out[i1] = lead + fixed
+                for k in range(i1 + 1, i2):
+                    out[k] = ""
+                swaps.append((" ".join(ws), fixed))
+                continue
         if not _takes_script(ws, ss, initial[j1:j2]):
             continue
         last = ws[-1]
@@ -164,7 +238,8 @@ def corrected_segment_texts(segments: Sequence[dict], script: Optional[str]
     return texts, swaps
 
 
-def captioned_transcript(transcript_path, script: Optional[str], out_dir=None):
+def captioned_transcript(transcript_path, script: Optional[str], out_dir=None,
+                         lang: Optional[str] = None):
     """``(path, swaps)``: a copy of the Whisper transcript JSON whose word
     and segment texts carry the script's spelling of names, for the caption
     builders only. The timings are the transcript's own; a swapped run's
@@ -190,7 +265,7 @@ def captioned_transcript(transcript_path, script: Optional[str], out_dir=None):
                         flat.append(w)
         if not flat:
             return transcript_path, 0
-        fixed, swaps = correct_words([str(w["word"]) for w in flat], script)
+        fixed, swaps = correct_words([str(w["word"]) for w in flat], script, lang)
         if not swaps:
             return transcript_path, 0
         keep = set()

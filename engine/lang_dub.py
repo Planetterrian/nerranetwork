@@ -600,8 +600,11 @@ def publish_lang_dub(
                     from engine.captions import transcript_to_srt
                     from engine.youtube import upload_caption_track
                     _srt = tmp / f"{lang.code}_ep{episode_num:03d}_long.srt"
-                    transcript_to_srt(tr_json, _srt,
-                                      audio_offset_seconds=base_offset)
+                    from engine.multilingual import dub_caption_transcript
+                    transcript_to_srt(
+                        dub_caption_transcript(config, tr_json, episode_num,
+                                               lang.code, tmp),
+                        _srt, audio_offset_seconds=base_offset)
                     if _srt.exists() and _srt.stat().st_size > 0:
                         _cc_ok = upload_caption_track(
                             credentials=creds, video_id=long_video_id,
