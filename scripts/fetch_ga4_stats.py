@@ -245,6 +245,42 @@ def web_vitals_summary(rows: Any) -> Any:
     return out
 
 
+# ---- The app offer sheet (Dec 8 2026) ---------------------------------------
+# assets/js/nn-app.js sends ``app_sheet`` with ``action`` = shown | install |
+# how | dismiss. The engagement report counts the event by page only, so the
+# readout of markets-mira-app-2026-10-29 saw 25 app_sheet events and could
+# not tell one install press from a sheet that was merely shown. ``action``
+# is queryable only as ``customEvent:action`` once it is registered as an
+# event-scoped custom dimension on the property — until then the report is
+# None ("not read"), never zeros.
+APP_SHEET_ACTIONS = ("shown", "install", "how", "dismiss")
+APP_SHEET_UNREGISTERED_HINT = (
+    "register the app_sheet event parameter 'action' as an event-scoped "
+    "custom dimension (GA Admin -> Custom definitions -> Create custom "
+    "dimension, scope Event, event parameter action)")
+
+
+def app_sheet_summary(rows: Any) -> Any:
+    """Counts of the app offer sheet by ``action`` from the
+    ``app_sheet_actions`` report, plus ``other`` (GA4's "(not set)" and any
+    action the sheet does not send) and ``total``. ``None`` when the report
+    was not read, so an unregistered dimension never reads as "nobody
+    installed"."""
+    if not isinstance(rows, list):
+        return None
+    out: Dict[str, int] = {a: 0 for a in APP_SHEET_ACTIONS}
+    out["other"] = 0
+    for row in rows:
+        action = str(row.get("customEvent:action") or row.get("action") or "").lower()
+        try:
+            count = int(row.get("eventCount") or 0)
+        except (TypeError, ValueError):
+            count = 0
+        out[action if action in APP_SHEET_ACTIONS else "other"] += count
+    out["total"] = sum(out[a] for a in (*APP_SHEET_ACTIONS, "other"))
+    return out
+
+
 def _session():
     from google.oauth2 import service_account
     from google.auth.transport.requests import AuthorizedSession
@@ -467,6 +503,25 @@ def fetch(prop: str, days: int) -> Dict[str, Any]:
                        "custom dimensions): %s", exc)
         web_vitals = None
 
+    # The app offer sheet by action (Dec 8 2026; see APP_SHEET_ACTIONS).
+    try:
+        app_sheet_actions = _rows(_run_report(session, prop, {
+            "dateRanges": date_range,
+            "dimensions": [{"name": "customEvent:action"}],
+            "metrics": [{"name": "eventCount"}],
+            "dimensionFilter": {
+                "filter": {
+                    "fieldName": "eventName",
+                    "stringFilter": {"value": "app_sheet"},
+                },
+            },
+            "limit": 50,
+        }))
+    except Exception as exc:  # noqa: BLE001 — never fail the whole fetch
+        logger.warning("GA4 app_sheet action report unavailable (%s): %s",
+                       APP_SHEET_UNREGISTERED_HINT, exc)
+        app_sheet_actions = None
+
     totals = {
         "active_users": sum(int(r.get("activeUsers", 0)) for r in day_series),
         "sessions": sum(int(r.get("sessions", 0)) for r in day_series),
@@ -508,6 +563,9 @@ def fetch(prop: str, days: int) -> Dict[str, Any]:
         "landing_anomalies": anomalies,
         "web_vitals": web_vitals,
         "web_vitals_summary": web_vitals_summary(web_vitals),
+        # v5 (Dec 8 2026) — the app offer sheet by action. None when unread.
+        "app_sheet_actions": app_sheet_actions,
+        "app_sheet_summary": app_sheet_summary(app_sheet_actions),
     }
 
 

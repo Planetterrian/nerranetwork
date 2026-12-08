@@ -337,6 +337,7 @@ def _visits(ga4: Optional[dict], destinations: Dict[str, str]) -> Dict[str, Any]
     out["personal_sample_plays"] = _sample_plays(ga4)
     out["checkout_starts"] = _checkout_starts(ga4)
     out["youtube_watch_clicks"] = _site_event_counts(ga4, "watch_on_youtube")
+    out["app"] = _app_installs(ga4)
     if not out["configured"]:
         return out
     wanted = {}
@@ -412,6 +413,34 @@ def _site_event_counts(ga4: Optional[dict], event_name: str) -> Dict[str, Any]:
         "configured": True,
         "total": total,
         "by_page": dict(sorted(by_page.items(), key=lambda kv: -kv[1])),
+    }
+
+
+def _app_installs(ga4: Optional[dict]) -> Dict[str, Any]:
+    """The web app's installs, and the offer sheet's presses beside them
+    (Dec 8 2026).
+
+    ``installed`` is the browser's own ``appinstalled`` (nn-app.js sends
+    ``app_installed``), counted like every other engagement event: null
+    when the report was not read, 0 when it was read and nobody installed.
+    ``sheet`` is the offer sheet by action from ``app_sheet_summary`` — null
+    while the ``action`` parameter is not registered on the property, never
+    zeros, because the event count alone cannot tell an install press from a
+    sheet that was only shown (the markets-mira-app-2026-10-29 readout).
+    """
+    installed = _site_event_counts(ga4, "app_installed")
+    opens = _site_event_counts(ga4, "app_open")
+    sheet_events = _site_event_counts(ga4, "app_sheet")
+    summary = (ga4 or {}).get("app_sheet_summary")
+    sheet = dict(summary) if isinstance(summary, dict) else None
+    return {
+        "installed": installed.get("total"),
+        "installed_by_page": installed.get("by_page") or {},
+        "opens": opens.get("total"),
+        "sheet_events": sheet_events.get("total"),
+        "sheet": sheet,
+        "sheet_install_presses": (sheet or {}).get("install") if sheet else None,
+        "sheet_shown": (sheet or {}).get("shown") if sheet else None,
     }
 
 

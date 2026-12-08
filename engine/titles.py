@@ -40,6 +40,7 @@ __all__ = [
     "ELLIPSIS",
     "clip_words",
     "fit_first_clause",
+    "whole_clause",
     "episode_title",
     "fits",
     "web_page_title",
@@ -362,11 +363,29 @@ def fit_first_clause(text: str, limit: int, *, ellipsis: str = ELLIPSIS) -> str:
     >>> fit_first_clause("Short enough already", 50)
     'Short enough already'
     """
+    if limit <= 0:
+        return ""
+    return whole_clause(text, limit) or clip_words(
+        (text or "").strip(), limit, ellipsis=ellipsis)
+
+
+def whole_clause(text: str, limit: int, *, min_words: int = 0) -> str:
+    """*text* whole when it fits *limit*, else its first clause that fits
+    (the rules of :func:`fit_first_clause`), else ``""`` — never a clip.
+
+    Dec 8 2026: a caller that has a second source for the same slot (an
+    interview title can fall back to the guest's own topic or role) asks
+    this first, so it can try that source before accepting the ellipsis
+    (Age of AI Ep18 shipped "...advisor maps why…" with a whole topic and
+    a whole role line unused beside it). *min_words* > 0 also refuses a
+    result shorter than that many words (a one-word topic is a tag, not a
+    title).
+    """
     text = (text or "").strip()
     if limit <= 0:
         return ""
     if len(text) <= limit:
-        return text
+        return text if len(text.split()) >= min_words else ""
     for sep in CLAUSE_SEPARATORS:
         head, found, _tail = text.partition(sep)
         if found:
@@ -378,9 +397,7 @@ def fit_first_clause(text: str, limit: int, *, ellipsis: str = ELLIPSIS) -> str:
         head = text[:at].rstrip(_TRAILING)
         if _whole_clause(head, limit) and len(head) > len(best):
             best = head
-    if best:
-        return best
-    return clip_words(text, limit, ellipsis=ellipsis)
+    return best
 
 
 #: A Short title shorter than this many words is a fragment, not a headline.
