@@ -54,6 +54,9 @@ MIN_ASSIGN_SCORE = 4.0
 #: ...and share at least this many distinct words with it (the identity
 #: line "This is <Show>, episode N" shares only the show's own name).
 MIN_ASSIGN_TOKENS = 3
+#: A one-line story opening a new section gets a beat only when its line is
+#: this confidently on that story (twice ``MIN_ASSIGN_SCORE``; Dec 8 2026).
+SECTION_TURN_MIN_SCORE = 2 * MIN_ASSIGN_SCORE
 #: Characters of a line's opening matched against the transcript stream.
 CHAR_PROBE = 24
 CHAR_PROBE_MIN = 12
@@ -317,6 +320,7 @@ def story_boundary_lines(script: str, digest_md: str) -> List[int]:
     # of the next three lines are on it.
     narrative = all(u.label == "essay" or u.section == "sources" for u in units)
     breaks: List[int] = []
+    section_turns: List[int] = []
     current: Optional[int] = None
     furthest = -1
     run = 0  # confident lines told so far in the current story
@@ -344,7 +348,7 @@ def story_boundary_lines(script: str, digest_md: str) -> List[int]:
         if first_story and run < 2 and nxt == unit:
             current, run, first_story = unit, 1, False
             continue
-        first_story = False
+        was_first, first_story = first_story, False
         # A one-line detour that returns to the story being told (A B A) is
         # a passing reference, not a new story.
         if nxt == current:
@@ -371,8 +375,27 @@ def story_boundary_lines(script: str, digest_md: str) -> List[int]:
         # together, with a break before it and after it.
         if run >= 2 or nxt == unit:
             breaks.append(idx)
+        elif (not was_first and units[unit].section and units[current].section
+              and units[unit].section != units[current].section
+              and assigned[idx][1] >= SECTION_TURN_MIN_SCORE):
+            section_turns.append(idx)
         current, run = unit, 1
-    return _settle_adjacent(breaks, lines, units, assigned)
+    settled = _settle_adjacent(breaks, lines, units, assigned)
+    # Dec 8 2026: a one-line story that opens a NEW SECTION is a story change
+    # even between one-liners. Prediction Markets tells each Ecosystem and
+    # Also Today item in one script line, so the list rule above swallowed
+    # the turn from the Top Story into the Ecosystem and from the Ecosystem
+    # into Also Today (Ep069: two beats for ten stories). The list rule is
+    # for a run of one-liners under ONE heading. A section turn is only ever
+    # ADDED: it never sits next to a beat the rules above placed (so no
+    # existing beat moves), it needs a confident line (a market-pulse figure
+    # leaning weakly on another section is not a turn), and the line after
+    # the lead's first line is exempt (the map sentence names a later story).
+    for idx in section_turns:
+        if not any(abs(idx - b) <= 1 for b in settled):
+            settled.append(idx)
+            settled.sort()
+    return settled
 
 
 def _unit_score(line: str, units: Sequence[StoryUnit], unit: int) -> float:

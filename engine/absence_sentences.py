@@ -483,6 +483,15 @@ def drop_empty_sections(text: str) -> Tuple[str, int]:
             fenced[i] = True
             continue
         fenced[i] = in_fence
+    # Dec 8 2026: the level the digest's FIRST section heading uses is its
+    # top level. Tesla opens on "### Top 12 News Items" and later writes
+    # "## Short Spot", so a "###" after a "##" there is a sibling section,
+    # not a child: an emptied Short Spot directly over "### Tesla First
+    # Principles" was read as a parent and shipped bare (Ep651-675, nine
+    # digests Oct 31-Nov 24). A digest that opens on "##" keeps its "###"
+    # children (Nerra Daily's rundown).
+    top_level = next((len(m.group(1)) for i, ln in enumerate(lines)
+                      if not fenced[i] and (m := _MD_HEADING_RE.match(ln))), 2)
     removed = 0
     for i, line in enumerate(lines):
         m = _MD_HEADING_RE.match(line)
@@ -500,7 +509,16 @@ def drop_empty_sections(text: str) -> Tuple[str, int]:
             # A ``---`` rule closes the section (Tesla's "## Short Spot" /
             # "---" / "### Tesla First Principles"), so the deeper heading
             # after it is not this one's child.
-            empty = bool(n) and (ruled or len(n.group(1)) <= len(m.group(1)))
+            empty = bool(n) and (ruled or len(n.group(1)) <= len(m.group(1))
+                                 or len(n.group(1)) <= top_level)
+            # Dec 8 2026: a heading, a ``---`` rule, then ONE line that runs
+            # to the end of the digest is an empty section over the closing
+            # line (Planetterrian Ep235/239/248 "### Science Deep Dive: …",
+            # Fascinating Frontiers Ep267 "### Cosmic Deep Dive: …"). The
+            # rule closed the section; the line after it is the sign-off.
+            if not n and ruled and not empty:
+                rest = [ln for ln in lines[j:] if ln.strip()]
+                empty = len(rest) == 1
         if empty:
             keep[i] = False
             removed += 1

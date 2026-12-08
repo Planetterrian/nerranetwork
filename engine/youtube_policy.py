@@ -293,6 +293,16 @@ def resolve_publish_plan(
     return plan
 
 
+def _is_weekly_show(slug: str) -> bool:
+    """True when the registry schedule says the show runs once a week.
+    Unknown or unreadable schedules are not weekly (the hashed day)."""
+    try:
+        from engine.cadence import cadence_adjective, schedule_for_slug
+        return cadence_adjective(schedule_for_slug(slug)) == "weekly"
+    except Exception:  # noqa: BLE001 — a lookup never decides a publish
+        return False
+
+
 def _is_probe_day(today: Optional["datetime.date"],
                   slug: str = "", channel: str = "en") -> bool:
     """True on this show's weekly long-form probe day.
@@ -307,5 +317,12 @@ def _is_probe_day(today: Optional["datetime.date"],
     day = today or datetime.datetime.now(datetime.timezone.utc).date()
     if not slug:
         return day.weekday() == 0
+    if _is_weekly_show(slug):
+        # Dec 8 2026: a weekly show runs once a week, so every run IS its
+        # weekly probe. The hashed weekday ignored the cadence: DP Pod
+        # (Mondays) hashed to Tuesday and shipped no Short and no long for
+        # ten weeks on the dead-Shorts tier, a one-way door the tier exists
+        # to prevent (Env Intel, Offshore North and Peptides miss too).
+        return True
     digest = hashlib.sha1(f"{channel}/{slug}".encode("utf-8")).hexdigest()
     return day.weekday() == int(digest, 16) % 7

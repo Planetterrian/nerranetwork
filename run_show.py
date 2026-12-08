@@ -565,7 +565,8 @@ def run_video_phase(args: argparse.Namespace) -> None:
     pending = _video_marker(digests_dir, VIDEO_PENDING_PREFIX, today)
     done = _video_marker(digests_dir, VIDEO_DONE_PREFIX, today)
     logger.info("=== %s — video job for %s ===", config.name, today.isoformat())
-    if done.exists() and not getattr(args, "force_video", False):
+    from engine.video_markers import done_covers
+    if done_covers(done, pending) and not getattr(args, "force_video", False):
         logger.info("Video job: %s is already done for %s — nothing to do "
                     "(pass --force-video to render again)", config.slug, today)
         return
@@ -1842,16 +1843,21 @@ def run(args: argparse.Namespace) -> None:
         if _gl_cfg is not None and getattr(_gl_cfg, "enabled", False) and not narrative_topic:
             try:
                 from engine.grok_leads import fetch_grok_leads, ground_leads, render_leads_block
+                _gl_stats: dict = {}
                 with metrics.stage("grok_leads"):
                     _gl_raw = fetch_grok_leads(
                         _gl_cfg.topics, max_leads=int(_gl_cfg.max_leads or 2),
-                        lookback_hours=int(_gl_cfg.lookback_hours or 48))
+                        lookback_hours=int(_gl_cfg.lookback_hours or 48),
+                        stats=_gl_stats)
                     _gl_kept, _grok_lead_sources = ground_leads(
                         _gl_raw, max_leads=int(_gl_cfg.max_leads or 2),
                         min_sources=int(_gl_cfg.min_sources or 2),
                         research_max=int(_gl_cfg.research_max or 4), slug=config.slug)
                 deep_dive_leads_block = render_leads_block(_gl_kept)
                 metrics.record("grok_leads_found", len(_gl_raw))
+                # Dec 8 2026: 2 = the first request found nothing and the
+                # reordered retry ran (engine.grok_leads.fetch_grok_leads).
+                metrics.record("grok_leads_requests", int(_gl_stats.get("requests", 0)))
                 metrics.record("grok_leads_kept", len(_gl_kept))
                 metrics.record("grok_lead_sources", len(_grok_lead_sources))
                 logger.info("Grok leads: %d found, %d kept with %d fetched source(s)",
@@ -3299,6 +3305,13 @@ def run(args: argparse.Namespace) -> None:
         _lint_findings: list = []
         _lint_names = list(getattr(config, "digest_lints", []) or [])
         _lint_ctx: dict = {"articles": articles}
+        # Dec 8 2026 (readout of content-followups-2026-10-17): the lint
+        # record of the digest that SHIPS. The post-retry lint used to be the
+        # last thing recorded even when the retry was REJECTED, so the
+        # per-lint counters and ``digest_lints_fired_after_retry`` described
+        # a digest nobody published (MIT Ep217/241/253 read "hook_supported
+        # still fired" while the original that shipped passed it).
+        _shipped_lints = None  # (lint names, lint metrics) or None
         if _lint_names and not is_deep_dive:
             from engine.digest_lint import run_digest_lints
             _lint_ctx = _digest_lint_context(
@@ -3308,6 +3321,7 @@ def run(args: argparse.Namespace) -> None:
             for _lk, _lv in _lint_metrics.items():
                 metrics.record(_lk, _lv)
             metrics.record("digest_lints_fired", [f.lint for f in _lint_findings])
+            _shipped_lints = ([f.lint for f in _lint_findings], dict(_lint_metrics))
         # Oct 13 2026: the hook led with a story the show had already told
         # on three recent days (Tesla Ep632 — Solar Roof, an August event,
         # hook + essay for a third of the episode) with the ALREADY-COVERED
@@ -3493,6 +3507,8 @@ def run(args: argparse.Namespace) -> None:
                             )
                             x_thread = _candidate
                             _retry_accepted = True
+                            if _lint_names:
+                                _shipped_lints = ([f.lint for f in _after], dict(_after_m))
                     else:
                         logger.warning(
                             "Structural retry did not restore a usable HOOK — "
@@ -3525,6 +3541,13 @@ def run(args: argparse.Namespace) -> None:
                     _stash_claims_mod.restore_stashed_claims(_pre_retry_claims)
                     _stash_gen_mod.restore_combined_script(_pre_retry_combined)
                     metrics.record("digest_structural_retry_stash_restored", True)
+
+        if _shipped_lints is not None:
+            # Re-record the shipped digest's counters last so a rejected
+            # retry's values never stand in for the published digest's.
+            for _lk, _lv in _shipped_lints[1].items():
+                metrics.record(_lk, _lv)
+            metrics.record("digest_lints_shipped", list(_shipped_lints[0]))
 
         # Blocking lints (Sep 24 2026): a finding that survives the one-shot
         # structural regeneration above skips the episode — never a strip
@@ -4696,6 +4719,17 @@ def run(args: argparse.Namespace) -> None:
             # lines BEFORE pronunciation — FP Ep059 voiced "Сорс MoneySense…"
             # because a digest "Source:" line reached TTS.
             podcast_script = _strip_source_scaffold_lines(podcast_script)
+
+            # Dec 8 2026: a Russian script names an outlet by its NAME, never
+            # its web address (Olya read "kalkine.ca" as "колкаин.c" on
+            # Finansy Prosto Ep095; engine/spoken_outlets.py).
+            try:
+                from engine.spoken_outlets import applies_to, speak_outlet_names
+                if applies_to(getattr(config.tts, "language_code", "")):
+                    podcast_script, _outlets_n = speak_outlet_names(podcast_script)
+                    metrics.record("spoken_outlet_domains_named", _outlets_n)
+            except Exception as _out_exc:  # noqa: BLE001 — never block a run
+                logger.warning("spoken outlet naming failed (non-fatal): %s", _out_exc)
 
             # Listener noise (Oct 10 2026): engagement counts and post
             # metadata, plus a closing-price TAPE read aloud — two or more
