@@ -258,7 +258,7 @@
     {% if interview and interview.guest_name %}
     <header class="nn-iv-hero">
         <div class="nn-iv-eyebrow">
-            <a href="{{ blog_index_url }}">
+            <a href="{{ blog_index_url }}" aria-label="{{ show_name | e }} episodes">
                 {{ cover_img(path_prefix ~ podcast_image, '', width=28, height=28, loading='', sizes='60px') }}
             </a>
             <a href="{{ path_prefix }}{{ show_page }}">{{ show_name }}</a>
@@ -693,7 +693,7 @@
                         {%- for c in verified_claims %}
                         <li>{{ claims_badge(c.status) }} {{ c.claim }}
                             {%- if c.source_url %}
-                            <span class="claim-source"><a href="{{ c.source_url }}" target="_blank" rel="noopener"{% if c.source_title %} title="{{ c.source_title }}"{% endif %}>{{ c.source_domain }}</a></span>
+                            <span class="claim-source"><a href="{{ c.source_url }}" target="_blank" rel="noopener"{% if c.source_title %} title="{{ c.source_title | replace('"', '&quot;') }}"{% endif %}>{{ c.source_domain }}</a></span>
                             {%- endif %}
                             {%- if not c.is_verified and c.status_meaning %}
                             <span class="claim-why">{{ c.status_meaning }}</span>
@@ -821,7 +821,7 @@
                 share-intent query string. -#}
             <div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url={{ share_urls.x | default(canonical_url, true) | urlencode }}&text={{ page_title | urlencode }}" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url={{ share_urls.x | default(canonical_url, true) | urlencode }}&text={{ page_title | urlencode }}" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ share_urls.linkedin | default(canonical_url, true) | urlencode }}" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u={{ share_urls.facebook | default(canonical_url, true) | urlencode }}" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text={{ (page_title ~ ' \u2014 ' ~ (share_urls.whatsapp | default(canonical_url, true))) | urlencode }}" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>

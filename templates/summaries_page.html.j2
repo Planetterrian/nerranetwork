@@ -153,7 +153,7 @@
                         </div>
                         {%- if card.audio_url %}
                         <div class="nn-summary-actions">
-                            <audio class="nn-summary-audio" controls preload="none" src="{{ card.audio_url }}" aria-label="{{ card.title or 'Episode' }} audio"></audio>
+                            <audio class="nn-summary-audio" controls preload="none" src="{{ card.audio_url }}" aria-label="{{ (card.title or 'Episode') | replace('"', '&quot;') }} audio"></audio>
                             <a class="nn-summary-link" href="{{ card.audio_url }}" target="_blank" rel="noopener">Download</a>
                             {%- if card.blog_url %}
                             <a class="nn-summary-link" href="{{ path_prefix }}{{ card.blog_url }}">Read transcript</a>

@@ -85,6 +85,8 @@
     background: var(--nn-surface, #0f1830); border:1px solid rgba(120,160,255,0.16);
     border-radius:16px; padding:1.1rem 1.2rem;
   }
+  /* Dec 8 2026: links in a sentence carry an underline, not colour alone (WCAG 1.4.1). */
+  .spx-panel p a:not([class]), main p a:not([class]) { text-decoration: underline; text-underline-offset: 2px; }
   .spx-panel h2 { font-size:1.05rem; margin:0 0 0.9rem; letter-spacing:-0.01em; }
 
   .spx-stats { display:grid; grid-template-columns: repeat(auto-fit,minmax(120px,1fr)); gap:0.8rem; }

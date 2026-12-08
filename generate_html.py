@@ -6290,8 +6290,9 @@ def generate_llms_txt(*, dry_run=False):
         "- How it is made, and what a human does and does not check, is stated "
         f"in full at {base}/ai-disclosure.html — including that no person "
         "reads every episode before it publishes.",
-        "- Sources: episodes carry a verified claim ledger. A statement whose "
-        "source cannot be checked is removed before publication, not softened. "
+        "- Sources: episodes carry a public claim ledger. A statement the check "
+        "cannot confirm is published with its status marked, not removed and "
+        "not softened. "
         f"Method: {base}/editorial.html",
         "- Languages: English, plus French and Russian dubs and two "
         "Russian-original shows.",

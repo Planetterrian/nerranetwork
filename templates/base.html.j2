@@ -9,9 +9,13 @@
     {#- Oct 18 2026: a page with no description of its own introduces the
         network by its tagline and promise (engine.brand), never by one show. -#}
     {%- set _nn_default_desc = (network_tagline ~ ' ' ~ network_promise()) if network_promise is defined else 'News and podcasts from Nerra Network.' -%}
-    <meta name="description" content="{{ meta_description | default(_nn_default_desc, true) }}">
+    {#- Dec 8 2026: generate_html renders with autoescape=False, so a quoted
+        word in an episode hook ("Assisted Driving") closed the attribute and
+        Google read a description cut at the first quote. Only the quote is
+        escaped here, so a value that already carries &amp; is not doubled. -#}
+    <meta name="description" content="{{ meta_description | default(_nn_default_desc, true) | replace('"', '&quot;') }}">
     {% if marketing.gsc_verification %}<meta name="google-site-verification" content="{{ marketing.gsc_verification }}">{% endif %}
-    {% if meta_keywords %}<meta name="keywords" content="{{ meta_keywords }}">{% endif %}
+    {% if meta_keywords %}<meta name="keywords" content="{{ meta_keywords | replace('"', '&quot;') }}">{% endif %}
     {#- Templates may override ``block title``; the default is the
         ``page_title`` context value. Six templates declared a title
         block that nothing rendered (Sep 2026 review) — the MIT
@@ -26,8 +30,8 @@
         below are only for pages that forget to set them — never a second
         copy of the approved search strings. -#}
     <!-- Open Graph -->
-    <meta property="og:title" content="{{ page_title | default('Nerra Network — Independent Podcast Network') }}">
-    <meta property="og:description" content="{{ page_description | default(meta_description | default(_nn_default_desc, true), true) }}">
+    <meta property="og:title" content="{{ page_title | default('Nerra Network — Independent Podcast Network') | replace('"', '&quot;') }}">
+    <meta property="og:description" content="{{ page_description | default(meta_description | default(_nn_default_desc, true), true) | replace('"', '&quot;') }}">
     <meta property="og:type" content="{% block og_type %}website{% endblock %}">
     {#- Oct 18 2026: one decision about the share card, engine.share_cards.
         resolve_og_image — a square cover becomes its show's 1200x630 card,
@@ -48,8 +52,8 @@
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="{% block twitter_card %}summary_large_image{% endblock %}">
-    <meta name="twitter:title" content="{{ page_title | default('Nerra Network') }}">
-    <meta name="twitter:description" content="{{ page_description | default(meta_description | default(_nn_default_desc, true), true) }}">
+    <meta name="twitter:title" content="{{ page_title | default('Nerra Network') | replace('"', '&quot;') }}">
+    <meta name="twitter:description" content="{{ page_description | default(meta_description | default(_nn_default_desc, true), true) | replace('"', '&quot;') }}">
     <meta name="twitter:image" content="{{ _og.url }}">
     {% if _og.alt %}<meta name="twitter:image:alt" content="{{ _og.alt | e }}">{% endif %}
     {#- Until Sep 2026 no page on this site named an account on its share card,
@@ -175,7 +179,9 @@
     }</style>
     {% endif %}
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
             .nn-footer-col h4 {
                 cursor: pointer;
@@ -387,10 +393,14 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="{{ t.lang_menu_label }}" title="{{ t.lang_menu_title }}"
+                        title="{{ t.lang_menu_title }}"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">{{ _chrome_lang | upper }}</span>
+                    {#- Dec 8 2026: the name was aria-label "Language" while the
+                        button showed "EN" (axe label-content-name-mismatch on
+                        every page; a voice-control user saying "EN" hit
+                        nothing). The label is now hidden TEXT before the code. -#}
+                    <span class="sr-only">{{ t.lang_menu_label }}: </span><span id="nn-lang-current">{{ _chrome_lang | upper }}</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="{{ t.lang_menu_label }}"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -853,19 +863,38 @@
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     {% block scripts %}{% endblock %}
 

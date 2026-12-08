@@ -534,7 +534,7 @@
                             <td style="padding:6px 12px;">{% if t.episode_num %}<a href="{{ path_prefix }}blog/modern_investing/ep{{ "%03d" % t.episode_num }}.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;" title="Read full trade setup and analysis">Ep{{ t.episode_num }}</a>{% else %}—{% endif %}</td>
                             <td style="padding:6px 12px;font-weight:600;">{{ t.symbol or "" }}</td>
                             <td style="padding:6px 12px;color:var(--nn-text-muted);font-size:0.82rem;">{{ t.sector or "" }}</td>
-                            <td style="padding:6px 12px;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ t.strategy or '' }}">{{ t.strategy or "" }}</td>
+                            <td style="padding:6px 12px;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ (t.strategy or '') | replace('"', '&quot;') }}">{{ t.strategy or "" }}</td>
                             <td style="padding:6px 12px;text-align:right;font-variant-numeric:tabular-nums;">{% if t.entry_price %}${{ "{:.2f}".format(t.entry_price) }}{% else %}—{% endif %}</td>
                             <td style="padding:6px 12px;text-align:right;font-variant-numeric:tabular-nums;">{% if t.exit_price %}${{ "{:.2f}".format(t.exit_price) }}{% elif t.status == 'open' %}Open{% elif t.status == 'voided' %}Voided{% else %}—{% endif %}</td>
                             <td style="padding:6px 12px;text-align:right;font-variant-numeric:tabular-nums;color:{% if (t.pnl_pct or 0) >= 0 %}#10b981{% else %}#ef4444{% endif %};">{% if t.pnl_pct is not none %}{{ "{:+.2f}".format(t.pnl_pct) }}%{% else %}—{% endif %}</td>
@@ -813,7 +813,7 @@
             <div class="section-label" style="margin-top:var(--sp-8);">How an interview works</div>
             {{ mira_steps_list(compact=true) }}
             <p style="margin:var(--sp-4) 0 0;font-family:var(--font-ui);font-size:0.9rem;">
-                <a href="{{ path_prefix }}mira.html" style="color:var(--show-color);text-decoration:none;font-weight:600;">All eight steps, and what Mira is not &rarr;</a>
+                <a href="{{ path_prefix }}mira.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">All eight steps, and what Mira is not &rarr;</a>
             </p>
             {% endif %}
         </div>

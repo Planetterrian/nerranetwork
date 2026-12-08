@@ -1619,6 +1619,32 @@ def _cite_html(url: str) -> str:
     )
 
 
+_CITE_PAIR_RE = re.compile(
+    r'aria-describedby="cite-card">(.*?)<span class="cite-card" id="cite-card"',
+    re.S,
+)
+
+
+def _number_cite_cards(html: str) -> str:
+    """Give every citation pill its OWN popover id (Dec 8 2026).
+
+    ``_cite_html`` writes ``id="cite-card"`` on every pill, so a post with
+    sixteen sources had sixteen elements with one id and every pill's
+    ``aria-describedby`` pointed at the FIRST popover: a screen reader read
+    the first source's URL on every pill. Numbered in document order.
+    """
+    counter = iter(range(1, 10_000))
+
+    def _sub(m: re.Match) -> str:
+        n = next(counter)
+        return (
+            f'aria-describedby="cite-card-{n}">{m.group(1)}'
+            f'<span class="cite-card" id="cite-card-{n}"'
+        )
+
+    return _CITE_PAIR_RE.sub(_sub, html)
+
+
 def convert_md_to_blog_html(md_text: str) -> tuple[str, list[dict]]:
     """Convert cleaned markdown to semantic HTML body content.
 
@@ -1639,6 +1665,7 @@ def convert_md_to_blog_html(md_text: str) -> tuple[str, list[dict]]:
     # h3 on nearly every post. A heading is h2 plus the number of OPEN
     # shallower headings above it, so a level is never skipped (capped h4).
     _open_levels: list = []
+    _used_heading_ids: set = set()
     in_code_block = False
     code_block_lines: list[str] = []
     in_blockquote = False
@@ -1736,6 +1763,16 @@ def convert_md_to_blog_html(md_text: str) -> tuple[str, list[dict]]:
             level = min(2 + len(_open_levels), 4)
             _open_levels.append(md_level)
             slug = _slugify(text)
+            # Dec 8 2026: two headings with the same text ("Also Today" in
+            # the digest and again in the Sunday segment) gave two elements
+            # the same id, so the table of contents' second link landed on
+            # the first. The first keeps the bare slug (no old link breaks).
+            if slug in _used_heading_ids:
+                n = 2
+                while f"{slug}-{n}" in _used_heading_ids:
+                    n += 1
+                slug = f"{slug}-{n}"
+            _used_heading_ids.add(slug)
             # Dec 1 2026: the narrative shows' headings carry the writer's
             # running order ("Segment 3 — The Implementation"); a reader
             # sees the section's name. The anchor keeps the full text so
@@ -1792,7 +1829,7 @@ def convert_md_to_blog_html(md_text: str) -> tuple[str, list[dict]]:
     if in_code_block and code_block_lines:
         from html import escape as _html_escape
         html_parts.append("<pre><code>" + _html_escape("\n".join(code_block_lines)) + "</code></pre>")
-    return "\n".join(html_parts), toc
+    return _number_cite_cards("\n".join(html_parts)), toc
 
 
 # ---------------------------------------------------------------------------

@@ -104,11 +104,13 @@
             .blog-filter-bar::-webkit-scrollbar { display: none; }
             .blog-filter-bar .blog-filter-btn { flex: 0 0 auto; white-space: nowrap; }
         }
-        /* Card text in the show colour: the AA-lightened variant (same
-           formula as --show-color-text), never the raw brand colour. */
+        /* Card text in the show colour: the AA-lightened variant, never the
+           raw brand colour. Dec 8 2026: 35% white (the --show-color-text
+           formula) left the darkest navy show at 3.9:1 on the card; 50%
+           clears 4.5:1 for every show colour in the registry. */
         .blog-idx-card .blog-idx-ep,
         .blog-idx-card .blog-idx-read-more {
-            color: color-mix(in srgb, var(--card-accent), white 35%);
+            color: color-mix(in srgb, var(--card-accent), white 50%);
         }
 
         /* Blog search */
@@ -244,7 +246,7 @@
            data-show="{{ post.show_slug }}"
            style="--card-show-color: {{ post.show_color }}">
             <div class="blog-idx-card-top">
-                <span class="blog-idx-show-badge" style="background: color-mix(in srgb, {{ post.show_color }} 15%, transparent); color: color-mix(in srgb, {{ post.show_color }}, white 35%)">{{ post.show_name }}</span>
+                <span class="blog-idx-show-badge" style="background: color-mix(in srgb, {{ post.show_color }} 15%, transparent); color: color-mix(in srgb, {{ post.show_color }}, white 50%)">{{ post.show_name }}</span>
                 <span class="blog-idx-date">{{ post.date }}</span>
                 <span class="blog-idx-ep">Ep {{ post.episode_num }}</span>
                 <span class="blog-idx-reading">{{ post.reading_time_min }} min</span>

@@ -290,7 +290,9 @@ a.lt-media:hover img { transform: scale(1.03); }
 }
 .lt-btn:hover { border-color: var(--lt-cyan); }
 /* Nov 24 2026: white, not --nn-white, on the accent (4.46:1 measured). */
-.lt-btn--primary { background: var(--lt-accent); border-color: var(--lt-accent); color: #fff; }
+/* Dec 8 2026: ".lt-page a" (inherit) outranked this rule, so the label was
+   the page ink #e8ecf4 at 4.47:1 on the purple. White is 5.3:1. */
+.lt-btn--primary, .lt-page a.lt-btn--primary { background: var(--lt-accent); border-color: var(--lt-accent); color: #fff; }
 .lt-btn--primary:hover { background: var(--nn-accent-hover); }
 
 .lt-latest { border-left: 1px solid var(--lt-rule); padding-left: var(--sp-6); min-width: 0; }
@@ -587,7 +589,8 @@ a.lt-media:hover img { transform: scale(1.03); }
   display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-ui); font-weight: 700; font-size: 0.9rem; padding: 11px 16px;
   border-radius: 9px; color: var(--nn-white); background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.18); text-decoration: none;
 }
-.lt-player-fallback .lt-btn--primary { background: var(--nn-purple); border-color: var(--nn-purple); }
+/* Dec 8 2026: --nn-white (#e8ecf4) on the purple was 4.47:1; pure white is 5.3:1. */
+.lt-player-fallback .lt-btn--primary { background: var(--nn-purple); border-color: var(--nn-purple); color: #fff; }
 .lt-player-fallback .lt-btn:hover { border-color: var(--nn-cyan); }
 .lt-player-step {
   position: absolute; top: 50%; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%;
@@ -614,7 +617,7 @@ a.lt-media:hover img { transform: scale(1.03); }
   border: 1px solid rgba(255, 255, 255, 0.16); color: var(--nn-white); background: rgba(255, 255, 255, 0.04); text-decoration: none;
 }
 .lt-player-actions .lt-btn:hover { border-color: var(--nn-cyan); }
-.lt-player-actions .lt-btn--primary { background: var(--nn-purple); border-color: var(--nn-purple); }
+.lt-player-actions .lt-btn--primary { background: var(--nn-purple); border-color: var(--nn-purple); color: #fff; }
 .lt-player-actions .lt-btn--primary:hover { background: var(--nn-accent-hover); }
 .lt-player-note { margin: var(--sp-5) 0 0; font-size: 0.78rem; line-height: 1.5; color: var(--nn-text-muted); }
 .lt-player-note a { color: var(--nn-cyan); text-decoration: underline; text-underline-offset: 2px; }
