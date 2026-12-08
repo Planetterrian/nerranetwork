@@ -88,7 +88,7 @@ class TestTheFooterStillCollapsesOnAPhone:
     list is fine. What is NOT fine is a direct child of any other kind.
     """
 
-    ALLOWED = {"h4", "a", "ul", "p", "form", "div", "span", "svg", "script"}
+    ALLOWED = {"h2", "a", "ul", "p", "form", "div", "span", "svg", "script"}
     COLLAPSIBLE = {"a", "ul"}
 
     def test_the_accordion_css_hides_lists_as_well_as_links(self):
@@ -99,7 +99,7 @@ class TestTheFooterStillCollapsesOnAPhone:
     def test_no_group_label_sits_outside_a_collapsible_child(self, tmp_path):
         """A label as a direct child would stay visible when collapsed."""
         home = _fresh_chrome(tmp_path)
-        i = home.find('<h4>Shows</h4>')
+        i = home.find('<h2>Shows</h2>')
         assert i != -1, "footer Shows column not found"
         column = home[i:home.find("</div>", i + 200)]
         for match in re.finditer(r'class="[^"]*nn-footer-grouplabel[^"]*"', column):
@@ -113,7 +113,7 @@ class TestTheFooterStillCollapsesOnAPhone:
         parser = _FooterColumns()
         parser.feed(_fresh_chrome(tmp_path))
         shows_col = next(
-            (c for c in parser.columns if "ul" in c and c[:1] == ["h4"]), None)
+            (c for c in parser.columns if "ul" in c and c[:1] == ["h2"]), None)
         assert shows_col, "no footer column with a grouped list"
         for tag in shows_col[1:]:
             assert tag in self.COLLAPSIBLE, (
@@ -141,7 +141,7 @@ class TestTheFooterRepeatsLessOnEveryPage:
 
     def test_per_show_blog_links_left_the_footer(self):
         base = (TEMPLATES / "base.html.j2").read_text(encoding="utf-8")
-        footer = base.split("<h4>{{ t.footer_blog }}</h4>")[1][:900]
+        footer = base.split("<h2>{{ t.footer_blog }}</h2>")[1][:900]
         assert "{{ s.blog_page }}" not in footer
         assert "blog/index.html" in footer
 

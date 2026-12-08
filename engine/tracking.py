@@ -40,6 +40,10 @@ _STEP_LABELS = {
     "x_thread_generation_truncated": "Digest (truncated, discarded)",
     "podcast_script_generation_truncated": "Podcast script (truncated, discarded)",
     "x_thread_generation_expansion": "Digest expansion retry",
+    # Dec 8 2026: billed calls whose output was thrown away (or kept) that
+    # used to be recorded nowhere.
+    "x_thread_generation_expansion_discarded": "Digest expansion retry (rejected, discarded)",
+    "x_thread_generation_repetition_retry": "Digest repetition retry",
     "x_thread_generation_retry": "Digest retry",
     "x_thread_generation_retry_edu": "Digest retry (edu)",
     "x_thread_generation_retry_fallback_model": "Digest retry (fallback model)",

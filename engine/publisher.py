@@ -96,8 +96,11 @@ def _markdown_to_rss_html(md: str) -> str:
     text = _re.sub(r"^[ \t]*[-—━_]{3,}[ \t]*$", "", text, flags=_re.MULTILINE)
 
     # Markdown links → real anchors.
+    # Dec 8 2026: a URL may carry balanced parentheses (Wikipedia's
+    # "Foo_(bar)", Cell's "S0092-8674(24)…"); the old ``[^\)]+`` stopped at
+    # the first ")" and 28 committed feed links pointed at "…/Foo_(bar".
     text = _re.sub(
-        r"\[([^\]]+)\]\((https?://[^\)]+)\)",
+        r"\[([^\]]+)\]\((https?://(?:[^()\s]|\([^()\s]*\))+)\)",
         r'<a href="\2">\1</a>',
         text,
     )
@@ -410,6 +413,32 @@ def _add_new_episode(
 # RSS feed update
 # ---------------------------------------------------------------------------
 
+#: How run_show's channel AI disclosure opens (``_AI_DISCLOSURE_RSS*``). A
+#: caller that passes the bare ``rss_description`` keeps the disclosure the
+#: feed on disk already carries -- and only that, so a shortened
+#: description is never resurrected.
+_CHANNEL_DISCLOSURE_OPENERS = ("AI Disclosure:", "Дисклеймер об ИИ:")
+
+
+def _existing_channel_meta(channel) -> dict:
+    """The channel fields a partial caller of :func:`update_rss_feed` would
+    otherwise drop: description, funding, host person, keywords."""
+    itunes = "{http://www.itunes.com/dtds/podcast-1.0.dtd}"
+    pod = "{https://podcastindex.org/namespace/1.0}"
+    out = {"description": (channel.findtext("description") or "").strip(),
+           "keywords": (channel.findtext(f"{itunes}keywords") or "").strip()}
+    funding = channel.find(f"{pod}funding")
+    if funding is not None and funding.get("url"):
+        out["funding_url"] = funding.get("url")
+        out["funding_label"] = (funding.text or "").strip()
+    person = channel.find(f"{pod}person")
+    if person is not None and (person.text or "").strip():
+        out["person_name"] = person.text.strip()
+        out["person_url"] = person.get("href", "")
+        out["person_img"] = person.get("img", "")
+    return out
+
+
 def update_rss_feed(
     rss_path: Path,
     episode_num: int,
@@ -505,6 +534,7 @@ def update_rss_feed(
     # rebuild, so it is carried over from the feed on disk here — never
     # re-derived while one exists, even if the feed URL later moves.
     existing_podcast_guid = ""
+    existing_channel: dict = {}
     preserved_trailers = _unnumbered_trailer_items(rss_path)
     if rss_path.exists():
         try:
@@ -515,6 +545,7 @@ def update_rss_feed(
                 existing_podcast_guid = (
                     channel.findtext("{https://podcastindex.org/namespace/1.0}guid") or ""
                 ).strip()
+                existing_channel = _existing_channel_meta(channel)
                 for item in channel.findall("item"):
                     ep_data: dict = {}
                     for elem in item:
@@ -656,6 +687,26 @@ def update_rss_feed(
                 pass
 
     # --- Set channel metadata ---------------------------------------------
+    # Dec 8 2026: only run_show supplies the whole channel (the description
+    # with its AI disclosure, funding, host, keywords). Every other writer
+    # (resynthesize_episode, run_monthly_mit_episode, publish_recovered_episode)
+    # rebuilt the channel without them until the show's next run -- up to a
+    # week on a Monday show. What a caller leaves out is carried from disk.
+    _old_desc = existing_channel.get("description", "")
+    _base = channel_description.rstrip()
+    if _old_desc.startswith(_base) and _old_desc[len(_base):].strip().startswith(
+            _CHANNEL_DISCLOSURE_OPENERS):
+        channel_description = _old_desc
+    if not funding_url and existing_channel.get("funding_url"):
+        funding_url = existing_channel["funding_url"]
+        funding_label = existing_channel.get("funding_label") or funding_label
+    if not person_name and existing_channel.get("person_name"):
+        person_name = existing_channel["person_name"]
+        person_url = person_url or existing_channel.get("person_url", "")
+        person_img = person_img or existing_channel.get("person_img", "")
+    if not channel_keywords and existing_channel.get("keywords"):
+        channel_keywords = existing_channel["keywords"]
+
     fg.title(channel_title)
     fg.description(channel_description)
     fg.language(channel_language)
@@ -702,9 +753,24 @@ def update_rss_feed(
     current_time_str = datetime.datetime.now().strftime("%H%M%S%f")
     new_guid = f"{guid_prefix}-ep{episode_num:03d}-{episode_date:%Y%m%d}-{current_time_str}"
     if keep_existing_guid:
-        _published = (episodes_by_number.get(episode_num) or {}).get("guid", "")
+        _prior = episodes_by_number.get(episode_num) or {}
+        _published = _prior.get("guid", "")
         if _published:
             new_guid = _published
+            # Dec 8 2026: a refresh on the same GUID keeps the item's
+            # chapters and transcripts unless the caller passes new ones.
+            # The re-inject pass skips this GUID (it is "the new item"), so
+            # a refresh without the URLs -- resynthesize_episode when the
+            # transcript or chapters file is not in its checkout -- dropped
+            # them from the published item.
+            chapters_url = chapters_url or _prior.get("podcast_chapters_url")
+            if not transcript_url:
+                _prior_tx = _prior.get("podcast_transcripts") or []
+                transcript_url = next((t["url"] for t in _prior_tx
+                                       if t.get("type") != "text/vtt"), None) \
+                    or _prior.get("podcast_transcript_url")
+                transcript_vtt_url = transcript_vtt_url or next(
+                    (t["url"] for t in _prior_tx if t.get("type") == "text/vtt"), None)
 
     # --- Collect all episodes, then add in descending order ----------------
     # Podcast clients expect the newest episode first in the RSS feed.
@@ -1630,6 +1696,20 @@ def get_next_episode_number(
 # GitHub Pages summary saving
 # ---------------------------------------------------------------------------
 
+def _atomic_write_text(path: Path, text: str) -> None:
+    """Write *text* to a temporary sibling and ``os.replace`` it over *path*."""
+    import tempfile
+    fd, tmp = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=str(path.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        os.chmod(tmp, 0o644)  # mkstemp creates 0600
+        os.replace(tmp, path)
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
+
+
 def save_summary_to_github_pages(
     summary_text: str,
     summaries_json_path: Path,
@@ -1675,9 +1755,14 @@ def save_summary_to_github_pages(
                         data = {"podcast": podcast_name, "summaries": existing}
                     data["summaries"].insert(0, entry)
                     data["summaries"] = data["summaries"][:max_summaries]
-                    f.seek(0)
-                    f.truncate()
-                    json.dump(data, f, indent=2, ensure_ascii=False)
+                    # Dec 8 2026: written whole to a sibling and swapped in.
+                    # Truncating and streaming in place meant a run killed
+                    # mid-dump (the 80-minute hard kill) left a file every
+                    # later run failed to parse, and every episode after it
+                    # silently missed summaries and Nerra Daily.
+                    _atomic_write_text(
+                        summaries_json_path,
+                        json.dumps(data, indent=2, ensure_ascii=False))
                 finally:
                     fcntl.flock(f.fileno(), fcntl.LOCK_UN)
         else:
@@ -2588,80 +2673,6 @@ def format_tst_digest_for_x(digest: str, *, max_chars: int = 25000) -> str:
             text = text[:max_chars - 50] + "\n\n... (truncated for length)"
 
     return text
-
-
-# ---------------------------------------------------------------------------
-# Scan existing episode MP3 files
-# ---------------------------------------------------------------------------
-
-def scan_existing_episodes_from_files(
-    digests_dir: Path,
-    base_url: str,
-    *,
-    mp3_glob: str = "*_Ep*_*.mp3",
-    filename_pattern: str = r".*_Ep(\d+)_(\d{8})",
-    audio_subdir: str = "digests",
-    get_audio_duration_func=None,
-) -> list:
-    """Scan for existing episode MP3 files and return episode data.
-
-    Parameters
-    ----------
-    digests_dir:
-        Directory containing the MP3 files.
-    base_url:
-        GitHub raw content base URL for constructing download URLs.
-    mp3_glob:
-        Glob pattern to find MP3 files in *digests_dir*.
-    filename_pattern:
-        Regex to extract ``(episode_num, date_str)`` groups from filenames.
-        The date group is expected in ``%Y%m%d`` format.
-    audio_subdir:
-        Path segment appended to *base_url* for the episode URL.
-    get_audio_duration_func:
-        Optional callable ``(Path) -> float`` for reading audio duration.
-        Defaults to ``engine.audio.get_audio_duration``.
-
-    Returns
-    -------
-    list[dict]
-        Sorted by episode number (ascending).  Each dict has keys:
-        ``episode_num``, ``date``, ``filename``, ``path``, ``size``,
-        ``duration``, ``url``.
-    """
-    if get_audio_duration_func is None:
-        from engine.audio import get_audio_duration as _gad
-        get_audio_duration_func = _gad
-
-    import datetime as _dt
-
-    episodes: list = []
-    compiled_pattern = re.compile(filename_pattern)
-
-    for mp3_file in digests_dir.glob(mp3_glob):
-        match = compiled_pattern.match(mp3_file.name)
-        if match:
-            try:
-                ep_num = int(match.group(1))
-                date_str = match.group(2)
-                episode_date = _dt.datetime.strptime(date_str, "%Y%m%d").date()
-
-                file_size = mp3_file.stat().st_size if mp3_file.exists() else 0
-                duration = get_audio_duration_func(mp3_file) or 0.0
-
-                episodes.append({
-                    "episode_num": ep_num,
-                    "date": episode_date,
-                    "filename": mp3_file.name,
-                    "path": mp3_file,
-                    "size": file_size,
-                    "duration": duration,
-                    "url": f"{base_url}/{audio_subdir}/{mp3_file.name}",
-                })
-            except (ValueError, Exception) as exc:
-                logger.warning("Could not parse episode from file %s: %s", mp3_file.name, exc)
-
-    return sorted(episodes, key=lambda x: x["episode_num"])
 
 
 # ---------------------------------------------------------------------------

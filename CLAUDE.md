@@ -1377,20 +1377,7 @@ decision); everything else has a live status card.
 
 25. **The TTS engine can speak text we never sent — the spoken-text gate
     is the only thing standing between that and a listener (Sep 14
-    2026, Tesla Ep605).** The first 45 s of the published Ep605 are Grok
-    TTS reading its own text-normalizer's chain of thought in the host's
-    voice ("One thing, the input has line breaks, preserve them … Rules.
-    Do not convert at sign in code … So the output should be the entire
-    text unchanged") in place of the hook and the identity line. The
-    saved `_tts.txt` was clean: the defect was injected SERVER-SIDE by
-    the `text_normalization: true` LLM stage (the same component that
-    merged "S P C X" into "S&P CX" on SpaceX Ep051), and every check the
-    episode passed measured something else — `tag_leak_detector` is a
-    registry of tag WORDS (read 0), the opt-in `validate_transcription`
-    scores the WHOLE episode (a 50-word leak in 1,083 scores ~0.9), and
-    `script_audit` reads the script, never the audio. It shipped to RSS,
-    both Shorts (the hook-first Short IS the leak), the Apple video feed
-    and Nerra Daily Ep025. Unique across 1,709 committed transcripts.
+    2026, Tesla Ep605).** [What Ep605 aired](docs/claude_md_history/active_issue_25_ep605.md).
     Now: `engine/spoken_text_gate.py` compares the Whisper transcript
     (already produced for every episode, BEFORE mix and publish) with the
     in-memory script — the opening must match (`opening_match` ≥ 0.5;
@@ -1418,6 +1405,11 @@ decision); everything else has a live status card.
     **Repairing such an episode: never clip, always re-synthesize** (`scripts/resynthesize_episode.py`, Actions "Re-synthesize Episode": dry run by default, the SAME R2 key, refuses audio the gate has not passed; the dubs are never listed for deletion). [history](docs/claude_md_history/active_issue_25_repair.md); guards `tests/test_resynthesize_episode.py`.
     Review: [`docs/reviews/tesla_ep605_spoken_text_gate_2026_09_14.md`](docs/reviews/tesla_ep605_spoken_text_gate_2026_09_14.md).
     Guards: `tests/test_spoken_text_gate.py`.
+    **Dec 8 2026: a script that tells a passage twice is not a leak** (OVNA Ep068 blocked twice
+    on a correct read): an unaligned word counts when a counted four-word phrase the alignment
+    left unused vouches for it (`ngram_cover`); a re-read still fails. **A chance skip retries
+    ONCE at once** (`engine/skip_retry.py`, `skips_today`; never a content decision). **Every
+    scheduler Worker time sits on its `*/5` tick.** Guards `tests/test_lost_episodes_2026_12_08.py`.
 
 ### Resolved Issues (Feb 2026)
 

@@ -146,7 +146,8 @@ class TestTheScriptReadsWhatTheServerRead:
 
 class TestEveryEpisodeCardOffersItsArticle:
     @pytest.fixture(scope="class")
-    def pages(self, tmp_path_factory):
+    @classmethod
+    def pages(cls, tmp_path_factory):
         out = tmp_path_factory.mktemp("cardlinks")
         return {
             slug: Path(G.generate_show_page(slug, output_dir=out)).read_text(

@@ -179,15 +179,18 @@ class TestSharedStylesAreShared:
 
 class TestInterviewPost:
     @pytest.fixture(scope="class")
-    def ep4(self):
+    @classmethod
+    def ep4(cls):
         return _post(4, 3, 5)
 
     @pytest.fixture(scope="class")
-    def ep7(self):
+    @classmethod
+    def ep7(cls):
         return _post(7, 6, None)
 
     @pytest.fixture(scope="class")
-    def tesla(self):
+    @classmethod
+    def tesla(cls):
         nums = sorted(int(re.search(r"Ep(\d+)_", p.name).group(1))
                       for p in (ROOT / "digests" / "tesla_shorts_time").glob("*Ep*_*.md"))
         return _post(nums[-1], nums[-2], None, slug="tesla")

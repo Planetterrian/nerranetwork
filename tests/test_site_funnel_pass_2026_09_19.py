@@ -47,7 +47,8 @@ from engine.funnel import parse_campaign_id  # noqa: E402
 
 class TestRedirectStubs:
     @pytest.fixture(scope="class")
-    def redirects(self):
+    @classmethod
+    def redirects(cls):
         data = yaml.safe_load((ROOT / "site" / "redirects.yaml").read_text())
         return data["redirects"], data.get("accepted_404") or []
 
@@ -111,7 +112,8 @@ class TestRedirectStubs:
 
 class TestDeadUrlAudit:
     @pytest.fixture(scope="class")
-    def audit(self):
+    @classmethod
+    def audit(cls):
         sys.path.insert(0, str(ROOT / "scripts"))
         import audit_dead_urls
         return audit_dead_urls
@@ -412,7 +414,8 @@ class TestAllMeansAll:
 
 class TestLlmsTxt:
     @pytest.fixture(scope="class")
-    def text(self):
+    @classmethod
+    def text(cls):
         return (ROOT / "llms.txt").read_text(encoding="utf-8")
 
     def test_names_every_show(self, text):

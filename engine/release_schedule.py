@@ -50,7 +50,11 @@ from typing import Iterable, List, Optional
 from zoneinfo import ZoneInfo
 
 EASTERN = ZoneInfo("America/New_York")
-PACIFIC = ZoneInfo("America/Los_Angeles")
+# Dec 8 2026: Vancouver's own clock, never California's. B.C. stays on
+# UTC-7 all year from Nov 1 2026, so in winter America/Los_Angeles is an
+# hour behind Vancouver: the "7:00 Pacific" Short went public at 8:00 and the
+# "6:00 Pacific" newsletter at 7:00 Vancouver time.
+PACIFIC = ZoneInfo("America/Vancouver")
 UTC = dt.timezone.utc
 
 # News and markets first: the listener deciding what to hear at 7 AM wants

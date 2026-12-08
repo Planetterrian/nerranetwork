@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""
+r"""
 Operator tooling for The DP Pod's Dispatch Wall.
 
 Appends a REAL listener dispatch to ``digests/dp_pod/dispatches.json`` — the

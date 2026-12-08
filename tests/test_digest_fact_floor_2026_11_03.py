@@ -379,3 +379,33 @@ class TestTheRollout:
         for key in ("digest_expansion_floor_facts", "digest_expansion_facts_before",
                     "digest_expansion_facts_after"):
             assert f'metrics.record("{key}"' in src, key
+
+
+class TestDiscardedRetriesAreCosted:
+    """Dec 8 2026: a rejected expansion was billed and recorded nowhere."""
+
+    def _run_tracked(self, monkeypatch, cfg, answers):
+        from engine.tracking import create_tracker
+
+        queue = list(answers)
+
+        def fake_call(prompt, **kw):
+            return queue.pop(0), {"finish_reason": "stop",
+                                  "usage": {"prompt_tokens": 100, "completion_tokens": 50}}
+
+        monkeypatch.setattr(gen, "_call_grok", fake_call)
+        gen._STASHED_COMBINED = None
+        gen._LAST_DIGEST_EXPANSION = None
+        tracker = create_tracker("Fact Floor Test Show", 233)
+        gen.generate_digest({"today_str": "2026-11-03", "episode_num": 233}, cfg, tracker=tracker)
+        return tracker["services"]["grok_api"]
+
+    def test_rejected_expansion_is_recorded_as_discarded(self, monkeypatch, tmp_path):
+        steps = self._run_tracked(monkeypatch, _Cfg(tmp_path, facts=3), [ONE_FACT, ONE_FACT_LONGER])
+        assert steps["x_thread_generation_expansion_discarded"]["prompt_tokens"] == 100
+        assert "x_thread_generation_expansion" not in steps
+
+    def test_kept_expansion_is_recorded_once_as_kept(self, monkeypatch, tmp_path):
+        steps = self._run_tracked(monkeypatch, _Cfg(tmp_path, facts=3), [ONE_FACT, THREE_FACTS])
+        assert steps["x_thread_generation_expansion"]["prompt_tokens"] == 100
+        assert "x_thread_generation_expansion_discarded" not in steps

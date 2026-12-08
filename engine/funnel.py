@@ -843,3 +843,80 @@ def cross_brand_link(
     scheme, netloc, path, params, query, fragment = urlparse(dest)
     query = "&".join([q for q in (query, "&".join(parts)) if q])
     return urlunparse((scheme, netloc, path, params, query, fragment))
+
+
+# ---------------------------------------------------------------------------
+# Sponsor links (Dec 8 2026, ``engine.sponsors``)
+# ---------------------------------------------------------------------------
+#
+# A link to an OUTSIDE sponsor or affiliate partner uses the same convention
+# v1 shape as a sister-brand link, with the sponsor's id in the destination
+# slot, so the sponsor's own analytics (and ours, if they share it) can say
+# which show and surface sent the visit:
+#
+#     utm_source=nerra
+#     utm_medium=show_notes | video | referral
+#     utm_campaign=<sponsor id>_x_nerra[_<push>]     e.g. groundnews_x_nerra
+#     utm_content=<show slug>
+#
+# ``parse_cross_campaign`` reads it back. A sponsor id is ``[a-z0-9]`` only
+# (no ``_``, so the campaign still splits) and never one of the studio's
+# prefixes, so a sponsor visit can never be scored as a sister brand's.
+# An affiliate URL keeps its own query (the partner's ref code); a URL that
+# already carries ``utm_source`` is the partner's own tracked link and is
+# used as given.
+
+_SPONSOR_ID_RE = re.compile(r"^[a-z0-9]+$")
+
+
+def sponsor_id_ok(sponsor_id: str) -> bool:
+    """True for a usable sponsor id: ``[a-z0-9]+`` and not a studio prefix."""
+    sid = (sponsor_id or "").strip()
+    if not _SPONSOR_ID_RE.match(sid):
+        return False
+    studio = {p for p, _s in CROSS_BRANDS.values()} | set(CROSS_BRANDS)
+    return sid not in studio
+
+
+def sponsor_campaign(sponsor_id: str, push: str = "") -> str:
+    """``("groundnews", "spring")`` -> ``"groundnews_x_nerra_spring"``;
+    ``""`` for an id :func:`sponsor_id_ok` refuses."""
+    if not sponsor_id_ok(sponsor_id):
+        return ""
+    campaign = f"{sponsor_id.strip()}_x_{CROSS_BRANDS[CROSS_SENDER][0]}"
+    slug = _cross_slug(push)
+    return f"{campaign}_{slug}" if slug else campaign
+
+
+def sponsor_link(
+    url: str,
+    sponsor_id: str,
+    *,
+    medium: str,
+    placement: str,
+    push: str = "",
+) -> str:
+    """The tagged URL for a sponsor or affiliate link, or ``""`` when the
+    id, URL or medium is unusable (the caller then ships no line)."""
+    dest = (url or "").strip()
+    campaign = sponsor_campaign(sponsor_id, push)
+    med = _cross_slug(medium)
+    if not dest.startswith("https://") or not campaign:
+        return ""
+    if med not in CROSS_MEDIA:
+        logger.warning("funnel: sponsor medium %r is not one of %s — no link",
+                       medium, sorted(CROSS_MEDIA))
+        return ""
+    if "utm_source=" in dest:
+        return dest
+    parts = [
+        f"utm_source={CROSS_BRANDS[CROSS_SENDER][1]}",
+        f"utm_medium={med}",
+        f"utm_campaign={campaign}",
+    ]
+    content = _cross_slug(placement)
+    if content:
+        parts.append(f"utm_content={content}")
+    scheme, netloc, path, params, query, fragment = urlparse(dest)
+    query = "&".join([q for q in (query, "&".join(parts)) if q])
+    return urlunparse((scheme, netloc, path, params, query, fragment))

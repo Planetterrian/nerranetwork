@@ -20,7 +20,30 @@ FEEDS = [
     "unintended_consequences_podcast.rss",
     "dp_pod_podcast.rss",
     "offshore_north_podcast.rss",
+    # Dec 8 2026: the feed stopped at the thirteen shows of July. Every
+    # public show since is listed here; tests/test_site_audit_2026_12_08.py
+    # fails when a public show's feed is missing. Left out on purpose:
+    # nerra_daily (it splices the episodes already here) and the five
+    # members-only Omni View desks.
+    "first_principles_podcast.rss",
+    "spacex_podcast.rss",
+    "ai_chips_podcast.rss",
+    "mag7_podcast.rss",
+    "peptides_podcast.rss",
+    "longevity_podcast.rss",
+    "vancouver_podcast.rss",
+    "collingwood_podcast.rss",
+    "prediction_markets_podcast.rss",
+    "omni_view_world_podcast.rss",
+    "age_of_ai_podcast.rss",
+    "nerra_voices_podcast.rss",
 ]
+
+# Deliberately not in FEEDS (see above).
+EXCLUDED_FEEDS = frozenset({
+    "nerra_daily_podcast.rss",
+    "tesla_podcast.rss",  # byte alias of podcast.rss
+})
 
 MAX_EPISODES = 50
 OUTPUT = "network.rss"
@@ -33,7 +56,12 @@ NETWORK_DESCRIPTION = (
     "and the unintended consequences of well-meant ideas."
 )
 NETWORK_LINK = "https://nerranetwork.com/"
-NETWORK_IMAGE = "https://nerranetwork.com/assets/covers/svg/Nerra-Network-Logo.svg"
+# Dec 8 2026: was the 1200x400 SVG wordmark. Apple and most podcast apps
+# accept only a square JPEG/PNG of 1400-3000 px, so the feed showed no art.
+NETWORK_IMAGE = "https://nerranetwork.com/assets/covers/nerra-network.jpg"
+NETWORK_FEED_URL = "https://nerranetwork.com/network.rss"
+ITUNES = "{http://www.itunes.com/dtds/podcast-1.0.dtd}"
+ATOM = "{http://www.w3.org/2005/Atom}"
 
 
 def parse_pub_date(text: str) -> datetime:
@@ -82,6 +110,10 @@ def main() -> None:
     rss = ET.Element("rss", version="2.0")
 
     channel = ET.SubElement(rss, "channel")
+    self_link = ET.SubElement(channel, ATOM + "link")
+    self_link.set("href", NETWORK_FEED_URL)
+    self_link.set("rel", "self")
+    self_link.set("type", "application/rss+xml")
     ET.SubElement(channel, "title").text = NETWORK_TITLE
     ET.SubElement(channel, "description").text = NETWORK_DESCRIPTION
     ET.SubElement(channel, "link").text = NETWORK_LINK
@@ -97,8 +129,22 @@ def main() -> None:
 
     itunes_image = ET.SubElement(channel, "{http://www.itunes.com/dtds/podcast-1.0.dtd}image")
     itunes_image.set("href", NETWORK_IMAGE)
+    ET.SubElement(channel, ITUNES + "author").text = NETWORK_TITLE
+    owner = ET.SubElement(channel, ITUNES + "owner")
+    ET.SubElement(owner, ITUNES + "name").text = NETWORK_TITLE
+    ET.SubElement(channel, ITUNES + "explicit").text = "false"
+    ET.SubElement(channel, ITUNES + "type").text = "episodic"
+    category = ET.SubElement(channel, ITUNES + "category")
+    category.set("text", "News")
 
     for _, item in episodes:
+        # Each show numbers its own episodes, so a merged feed carried
+        # "episode 70" seven times; apps that sort by number scrambled it.
+        # The title is left as the show wrote it (engine/titles.py owns
+        # the 100-character budget, and a show-name prefix would break it).
+        for tag in ("episode", "season", "episodeType"):
+            for el in item.findall(ITUNES + tag):
+                item.remove(el)
         channel.append(item)
 
     tree = ET.ElementTree(rss)

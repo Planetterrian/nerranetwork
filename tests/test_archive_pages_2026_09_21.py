@@ -134,7 +134,8 @@ class TestSummaryCards:
 
 class TestRenderedSummariesPage:
     @pytest.fixture(scope="module")
-    def daily_page(self, tmp_path_factory):
+    @classmethod
+    def daily_page(cls, tmp_path_factory):
         out = tmp_path_factory.mktemp("summaries")
         return G.generate_summaries_page(
             "nerra_daily", output_dir=out).read_text(encoding="utf-8")
@@ -196,7 +197,8 @@ class TestBlogPagination:
         assert blog_index_page_path("tesla", 2) == "blog/tesla/page2.html"
 
     @pytest.fixture(scope="module")
-    def tesla_blog(self, tmp_path_factory):
+    @classmethod
+    def tesla_blog(cls, tmp_path_factory):
         out = tmp_path_factory.mktemp("blogidx")
         G.generate_blog_index("tesla", output_dir=out)
         return out / "blog" / "tesla"

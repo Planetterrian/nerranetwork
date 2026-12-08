@@ -548,7 +548,11 @@ describe("rehearsal runs", () => {
     expect(patch?.body.status).toBe("completed");
     expect(patch?.body.duration_sec).toBe(600);
     expect(patch?.body.recording_mira_url).toBe("https://r/mira.mp3");
-    expect(patch?.body.grok_session_log).toMatchObject({ rehearsal: true, voximplant_mix_record_url: "https://r/mix.mp3", log: { x: 1 }, ...counters });
+    // Dec 8 2026: the log keys are merged in the database, never PATCHed whole.
+    expect(patch?.body.grok_session_log).toBeUndefined();
+    const merge = calls.find((c) => c.method === "POST" && c.url.endsWith("/rpc/voices_merge_session_log"));
+    expect(merge?.body.p_run).toBe(RUN);
+    expect(merge?.body.p_patch).toMatchObject({ rehearsal: true, voximplant_mix_record_url: "https://r/mix.mp3", log: { x: 1 }, ...counters });
     expect(calls.some((c) => c.url.endsWith("/dispatches"))).toBe(false);
     expect(calls.some((c) => c.url.startsWith("https://api.resend.com/"))).toBe(false);
   });
@@ -565,7 +569,9 @@ describe("rehearsal runs", () => {
       { run_id: RUN, status: "completed", duration_sec: 2400, ...counters, unexpected_field: "ignored" }), env());
     expect(resp.status).toBe(200);
     const patch = calls.find((c) => c.method === "PATCH" && sbTable(c.url) === "interview_runs");
-    expect(patch?.body.grok_session_log).toMatchObject(counters);
+    expect(patch?.body.grok_session_log).toBeUndefined();
+    const merge = calls.find((c) => c.method === "POST" && c.url.endsWith("/rpc/voices_merge_session_log"));
+    expect(merge?.body.p_patch).toMatchObject(counters);
     expect(calls.some((c) => c.url.endsWith("/dispatches") && c.body.event_type === "interview-complete")).toBe(true);
   });
 

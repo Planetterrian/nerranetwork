@@ -483,8 +483,19 @@ def amend_rss_feed(rss_path: Union[str, Path], episode: int, entry: dict,
     slices = _rss_item_slices(raw, episode)
     if not slices:
         return 0
+    # Dec 8 2026: the feed is XML. A title's text and the escaped HTML of a
+    # description both hold ``&``, ``<`` and ``>`` as entities, so a
+    # find/replace pair and the headline are matched and written in their
+    # escaped form. Written raw, a headline with "&" left the whole feed
+    # unparseable (every app stops updating it), and the description's hook
+    # (``&lt;b&gt;...&lt;/b&gt;``) never matched the ``<b>`` it looked for.
+    from xml.sax.saxutils import escape as _xml
+
     headline = (entry.get("headline") or "").strip()
-    replacements = entry.get("replacements") or []
+    replacements = [
+        {"find": _xml(r.get("find") or ""), "replace": _xml(r.get("replace") or "")}
+        for r in (entry.get("replacements") or []) if r.get("find")
+    ]
     total = 0
     pieces: List[str] = []
     cursor = 0
@@ -503,20 +514,23 @@ def amend_rss_feed(rss_path: Union[str, Path], episode: int, entry: dict,
                 em = re.match(r"(Ep\s+\d+:\s*)(.*)", inner, re.I)
                 if em:
                     room = PODCAST_EPISODE_TITLE_MAX - len(em.group(1))
-                    return f"{m.group(1)}{em.group(1)}{clip_words(headline, room)}{m.group(3)}"
-                return f"{m.group(1)}{clip_words(headline, PODCAST_EPISODE_TITLE_MAX)}{m.group(3)}"
+                    return f"{m.group(1)}{em.group(1)}{_xml(clip_words(headline, room))}{m.group(3)}"
+                return f"{m.group(1)}{_xml(clip_words(headline, PODCAST_EPISODE_TITLE_MAX))}{m.group(3)}"
             new_block, n_title = _RSS_TITLE_RE.subn(_title_sub, new_block)
             hits += n_title
-            # Description often opens with <b>hook</b>
-            bold_re = re.compile(r"(<b>)(.*?)(</b>)", re.IGNORECASE | re.DOTALL)
+            # The description opens with the hook in bold: escaped HTML in a
+            # feed the publisher wrote (``&lt;b&gt;``), literal in a CDATA one.
+            bold_re = re.compile(r"(<b>|&lt;b&gt;)(.*?)(</b>|&lt;/b&gt;)", re.IGNORECASE | re.DOTALL)
+            headline_x = _xml(headline)
 
             def _bold_sub(m: re.Match) -> str:
                 inner = m.group(2)
                 if any(r["find"] in inner for r in replacements) or (
-                    len(inner) > 40 and headline not in inner
+                    len(inner) > 40 and headline_x not in inner and headline not in inner
                 ):
                     # Only rewrite the first bold if it looks like the hook.
-                    return f"{m.group(1)}{headline}{m.group(3)}"
+                    body = headline if m.group(1) == "<b>" else headline_x
+                    return f"{m.group(1)}{body}{m.group(3)}"
                 return m.group(0)
 
             new_block, n_bold = bold_re.subn(_bold_sub, new_block, count=1)

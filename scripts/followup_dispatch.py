@@ -24,7 +24,14 @@ answer, so it decides here and dispatches only the workflow that has work:
       and at the end of the hold, so only a straggler landing inside the
       hold (or a late re-run after a failed morning) has to wake it.
 
-Both need GH_TOKEN (actions: write) and GITHUB_REPOSITORY; without them the
+  retry --show X --run-id N [--retry-of R] [--deep-dive D] [--rehearsal]
+      dispatch run-show.yml for X once more, at once, when this run skipped
+      today for a chance reason (engine.skip_retry: a thin script, a
+      spoken-text gate block, ...). Dec 8 2026: in the 30 days to Dec 7 every
+      skipped episode that came back did so only on GitHub's 8-12 h late
+      fallback cron, after the edition; Offshore North Nov 16 never did.
+
+All need GH_TOKEN (actions: write) and GITHUB_REPOSITORY; without them the
 decision is printed and nothing is dispatched (a local run).
 """
 
@@ -46,6 +53,7 @@ if str(ROOT) not in sys.path:
 API = "https://api.github.com"
 MULTILINGUAL_WORKFLOW = "multilingual.yml"
 EDITION_WORKFLOW = "nerra-daily.yml"
+SHOW_WORKFLOW = "run-show.yml"
 VIDEO_PENDING_PREFIX = ".video_pending_"
 VIDEO_DONE_PREFIX = ".video_done_"
 
@@ -174,6 +182,48 @@ def cmd_nerra_daily(args) -> int:
     return 0
 
 
+def skip_marker_path(out_dir: Path, today: dt.date) -> Path:
+    return out_dir / f".skip_{today:%Y%m%d}.json"
+
+
+def read_skip_marker(out_dir: Path, today: dt.date) -> Optional[dict]:
+    try:
+        data = json.loads(skip_marker_path(out_dir, today).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def published_on(out_dir: Path, today: dt.date) -> bool:
+    stamp = today.strftime("%Y%m%d")
+    return any(out_dir.glob(f"*_{stamp}.md")) or any(
+        (out_dir / "members").glob(f"*_{stamp}.md"))
+
+
+def cmd_retry(args) -> int:
+    from engine.skip_retry import retry_decision
+
+    today = dt.datetime.now(dt.timezone.utc).date()
+    config = _show_config(args.show)
+    out_dir = ROOT / config.episode.output_dir
+    go, why = retry_decision(
+        read_skip_marker(out_dir, today),
+        today_iso=today.isoformat(),
+        published_today=published_on(out_dir, today),
+        is_retry=bool((args.retry_of or "").strip()),
+        deep_dive=bool((args.deep_dive or "").strip()),
+        rehearsal=args.rehearsal,
+    )
+    print(f"retry {args.show}: {'dispatch' if go else 'skip'} — {why}")
+    if not go:
+        return 0
+    # A failed dispatch is not the show's failure: the GitHub fallback cron
+    # for the slot is still behind it, as before.
+    if dispatch_workflow(SHOW_WORKFLOW, {"show": args.show, "retry_of": args.run_id}):
+        print(f"::notice::{args.show} skipped ({why}); one automatic retry dispatched.")
+    return 0
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -183,7 +233,15 @@ def main(argv=None) -> int:
                    help="called by the video job: the scenes are on main")
     n = sub.add_parser("nerra-daily", help="wake the Nerra Daily ready gate")
     n.add_argument("--show", required=True)
+    r = sub.add_parser("retry", help="run a skipped show once more, at once")
+    r.add_argument("--show", required=True)
+    r.add_argument("--run-id", required=True, help="this run's id (recorded on the retry)")
+    r.add_argument("--retry-of", default="", help="set when this run is itself the retry")
+    r.add_argument("--deep-dive", default="")
+    r.add_argument("--rehearsal", action="store_true")
     args = parser.parse_args(argv)
+    if args.cmd == "retry":
+        return cmd_retry(args)
     return cmd_multilingual(args) if args.cmd == "multilingual" else cmd_nerra_daily(args)
 
 

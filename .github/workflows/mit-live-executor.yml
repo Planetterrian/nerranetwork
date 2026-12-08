@@ -22,6 +22,9 @@ on:
 
 permissions:
   contents: write
+  # recovery-on-failure opens a draft PR (scripts/create_recovery_pr.sh);
+  # without this the PR create 403s and the job still goes green.
+  pull-requests: write
 
 concurrency:
   group: mit-live-executor

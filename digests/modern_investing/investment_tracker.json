@@ -6,7 +6,7 @@
     "position_size": 1000,
     "currency": "USD",
     "created": "2026-03-16",
-    "last_updated": "2026-12-07",
+    "last_updated": "2026-12-08",
     "inception_date": "2026-03-16",
     "benchmark_symbol": "^IXIC",
     "nasdaq_inception_close": 22374.18,
@@ -5137,7 +5137,7 @@
         "quoted_at": "2026-11-20T11:09:00.310047+00:00",
         "quote_source": "yahoo_option_chain"
       },
-      "current_price": 267.31
+      "current_price": 245.47
     },
     {
       "episode_num": 238,
@@ -5281,7 +5281,8 @@
         "sp500": 2.4,
         "tsx": 3.1
       },
-      "reviewed_in_episode": 248
+      "reviewed_in_episode": 248,
+      "callback_in_episode": 255
     },
     {
       "episode_num": 242,
@@ -5602,7 +5603,7 @@
       ],
       "resolved_symbol": "CM.TO",
       "pick_reference_price": 147.4,
-      "current_price": 155.69
+      "current_price": 155.42
     },
     {
       "episode_num": 250,
@@ -5637,7 +5638,7 @@
       ],
       "resolved_symbol": "FTS.TO",
       "pick_reference_price": 84.65,
-      "current_price": 85.75
+      "current_price": 85.96
     },
     {
       "episode_num": 251,
@@ -5672,7 +5673,7 @@
       ],
       "resolved_symbol": "MFC.TO",
       "pick_reference_price": 60.57,
-      "current_price": 60.02
+      "current_price": 59.91
     },
     {
       "episode_num": 252,
@@ -5707,7 +5708,7 @@
       ],
       "resolved_symbol": "TPZ.TO",
       "pick_reference_price": 29.05,
-      "current_price": 29.05
+      "current_price": 28.92
     },
     {
       "episode_num": 253,
@@ -5754,7 +5755,7 @@
         "quoted_at": "2026-12-06T11:05:42.807409+00:00",
         "quote_source": "yahoo_option_chain"
       },
-      "current_price": 1014.52
+      "current_price": 1007.85
     },
     {
       "episode_num": 254,
@@ -5788,29 +5789,59 @@
         "LL-028"
       ],
       "resolved_symbol": "LULU",
-      "pick_reference_price": 102.56
+      "pick_reference_price": 102.56,
+      "current_price": 96.89
+    },
+    {
+      "episode_num": 255,
+      "date": "2026-12-08",
+      "symbol": "AMD",
+      "market": "NASDAQ",
+      "strategy": "Catalyst play on robotics and autonomous-vehicle simulation acquisition strengthening the physical AI platform",
+      "confidence": "High",
+      "target_range": "+3% to +7% over the five-session window if robotics catalyst draws sector rotation support",
+      "invalidation": "Failure of the stock to hold above its 20-day average volume on the first two sessions after the announcement",
+      "structure": "long_equity",
+      "sector": "tech",
+      "strategy_family": "catalyst_event",
+      "trade_type": "weekly",
+      "policy_version": 2,
+      "horizon_sessions": 5,
+      "status": "open",
+      "entry_price": null,
+      "exit_price": null,
+      "pnl_pct": null,
+      "pnl_dollars": null,
+      "lesson": "",
+      "stop_loss": {
+        "pct": 8.0
+      },
+      "rules_in_effect": [
+        "LL-068",
+        "LL-067",
+        "LL-066",
+        "LL-002",
+        "LL-069"
+      ],
+      "resolved_symbol": "AMD",
+      "pick_reference_price": 428.69
     }
   ],
   "benchmark": {
-    "current_close": 24186.78,
-    "inception_to_date_pct": 8.1,
-    "ytd_pct": 4.09,
-    "last_updated": "2026-12-07"
+    "current_close": 23826.04,
+    "inception_to_date_pct": 6.49,
+    "ytd_pct": 2.54,
+    "last_updated": "2026-12-08"
   },
   "alpha": {
-    "inception_to_date_pct": -7.22,
-    "ytd_pct": -3.21,
+    "inception_to_date_pct": -5.61,
+    "ytd_pct": -1.66,
     "monthly": {}
   },
   "sectors": {
-    "energy": {
+    "tech": {
       "trade_count": 2,
       "exposure_pct": 20.0,
-      "cumulative_pnl": 57.13
-    },
-    "tech": {
-      "trade_count": 1,
-      "exposure_pct": 10.0,
       "cumulative_pnl": 166.94
     },
     "financials": {
@@ -5824,6 +5855,11 @@
       "cumulative_pnl": 35.98
     },
     "utilities": {
+      "trade_count": 1,
+      "exposure_pct": 10.0,
+      "cumulative_pnl": 0.0
+    },
+    "energy": {
       "trade_count": 1,
       "exposure_pct": 10.0,
       "cumulative_pnl": 0.0
@@ -5935,7 +5971,6 @@
     }
   ],
   "used_segment_ids": [
-    "mit_profile_buffett_v2",
     "mit_profile_cathie_wood_v2",
     "mit_history_dotcom",
     "mit_history_index_fund",
@@ -5994,6 +6029,7 @@
     "mit_dividend_investing_v2",
     "mit_options_intro",
     "mit_technical_analysis_v2",
-    "mit_tax_loss_harvesting"
+    "mit_tax_loss_harvesting",
+    "mit_real_estate_investing"
   ]
 }
