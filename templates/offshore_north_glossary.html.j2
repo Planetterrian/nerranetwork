@@ -97,7 +97,7 @@
           <p class="body">{{ t.body }}</p>
           {% if t.repeat %}<div class="repeat">{{ t.repeat }}</div>{% endif %}
           <div class="foot">
-            {% for h in t.heard %}<a href="{{ path_prefix }}{{ h.url }}" title="{{ h.title }}">▶ Heard on Ep {{ h.episode_num }}{% if h.at %} at {{ h.at }}{% endif %}</a>{% endfor %}
+            {% for h in t.heard %}<a href="{{ path_prefix }}{{ h.url }}" title="{{ h.title | replace('"', '&quot;') }}">▶ Heard on Ep {{ h.episode_num }}{% if h.at %} at {{ h.at }}{% endif %}</a>{% endfor %}
             {% if t.source %}<a href="{{ t.source }}" target="_blank" rel="noopener">Source ↗</a>{% endif %}
           </div>
         </article>

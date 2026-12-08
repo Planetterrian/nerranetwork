@@ -366,3 +366,11 @@ class TestAuditScript:
     def test_audit_script_exists_and_imports_the_gate(self):
         src = (ROOT / "scripts" / "audit_spoken_text.py").read_text(encoding="utf-8")
         assert "from engine.spoken_text_gate import check_transcript_files" in src
+
+
+def test_typographic_apostrophes_match_whisper_dec_8_2026():
+    """Scripts carry ’ and Whisper writes '; "didn’t" split in two and every
+    contraction counted against the script (FF Ep112 failed on it alone)."""
+    from engine.spoken_text_gate import normalize_words
+    assert normalize_words("It didn’t, she’d ‘said’") == normalize_words("It didn't, she'd 'said'")
+    assert normalize_words("didn’t") == ["didn't"]

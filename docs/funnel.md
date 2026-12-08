@@ -338,3 +338,36 @@ first-touch source, first-touch SHOW (parsed from the campaign with
 checkout page. Beside them is GA4 `begin_checkout` for the window. Anything
 unread is null, never 0. `acquisition_configured` is false until the Worker
 that records touches is deployed. See `docs/nerra_personal.md`.
+
+## First-party landing counts (Dec 8 2026)
+
+GA4 runs in Consent Mode v2 (Advanced). A visitor who has not pressed
+Accept sends only cookieless pings, which never become a session in GA4's
+reports, and that visitor is exactly the newcomer from a YouTube
+description or a podcast note. A week after the Nerra Daily ask went into
+every description, `click.by_campaign` held 0 sessions on any `-email`
+campaign: that read could not tell "nobody clicked" from "unmeasured".
+
+Now, with no cookie and no identifier:
+
+- `assets/js/footer-subscribe.js` sends one beacon per tab to
+  `POST /api/land` when the page was opened from one of our own tagged links
+  (an `nn-...` campaign or a cross-brand `<x>_x_<y>` campaign, with its
+  `utm_content` placement) or from an address a show says on air typed in
+  by hand (extensionless `/nerra-daily`, `/join`... with no referrer; every
+  link on the site ends in `.html`). Nothing under Global Privacy Control.
+- The gallery Worker (`workers/gallery/src/landings.ts`) adds one to
+  `land:<day>:<campaign>~<placement>` or `land:<day>:spoken:<path>`, and a
+  brand-new subscriber adds one to `landsub:<day>:<key>` for their first
+  touch. Counts live in `SUB_COUNTS` when bound, else `RATE_LIMIT_KV`
+  (which also turns on the old `subs:` counters that never had a namespace).
+- `scripts/fetch_land_counts.py` (nightly, counts-only token) writes
+  `api/land_counts.json`; `scripts/build_funnel.py` reads it into
+  `stages.click.first_party` (by surface, by show, the email ask's landings
+  and signups) and `stages.capture.first_party_signups`. Beside GA4's
+  numbers, never added to them. `configured: false` until the Worker is
+  deployed: unmeasured, never 0.
+
+The spoken path counts start without changing a word of audio: the promos
+already say `nerranetwork.com/nerra-daily` and `/join`. Guards:
+`tests/test_land_counts_2026_12_08.py`, `workers/gallery/test/landings.test.ts`.

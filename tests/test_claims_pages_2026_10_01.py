@@ -480,7 +480,7 @@ class TestSitemapAndContracts:
         assert 'href="{{ path_prefix }}claims.html"' in more
         mobile = base.split('<div class="nn-mobile-shows-title">{{ t.nav_more }}</div>')[1][:1200]
         assert 'href="{{ path_prefix }}claims.html"' in mobile
-        about = base.split("<h4>{{ t.footer_about }}</h4>")[1][:2500]
+        about = base.split("<h2>{{ t.footer_about }}</h2>")[1][:2500]
         assert '<a href="{{ path_prefix }}claims.html">{{ t.nav_claims }}</a>' in about
         # Rendered fresh, with the link where a reader looks, and no UTM.
         page = Path(G.generate_explore_page(output_dir=str(tmp_path))).read_text(encoding="utf-8")
@@ -617,15 +617,13 @@ class TestThePerShowPathNeverWritesTheNetworkPage:
                 return []
             return f
 
-        for name in ("generate_network_page", "generate_claims_pages",
-                     "generate_spacex_dashboard", "generate_tesla_dashboard",
-                     "generate_offshore_north_dashboard",
-                     "generate_offshore_north_glossary", "generate_data_hub_page",
-                     "generate_join_page", "generate_personal_interest_page",
-                     "generate_account_page", "generate_support_page",
-                     "generate_explore_page", "generate_mira_page",
-                     "generate_blog_index"):
-            if hasattr(G, name):
+        # Dec 8 2026: EVERY page writer is stubbed, not a hand-kept list.
+        # The list missed generate_login_page and seven other static pages,
+        # so each run of this test rewrote them in the repository root
+        # (the "a test writes login.html" puzzle of the Nov 30 review) --
+        # and on xdist, under the feet of tests reading those pages.
+        for name in dir(G):
+            if name.startswith("generate_") and callable(getattr(G, name)):
                 monkeypatch.setattr(G, name, _rec(name))
         monkeypatch.setattr(sys, "argv", ["generate_html.py", "--network"])
         G.main()

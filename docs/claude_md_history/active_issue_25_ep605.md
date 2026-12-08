@@ -1,0 +1,5 @@
+# Landmine #25: what Tesla Ep605 aired (Sep 14 2026)
+
+Moved verbatim from CLAUDE.md on Dec 8 2026 (size cap).
+
+The first 45 s of the published Ep605 are Grok TTS reading its own text-normalizer's chain of thought in the host's voice ("One thing, the input has line breaks, preserve them … Rules. Do not convert at sign in code … So the output should be the entire text unchanged") in place of the hook and the identity line. The saved `_tts.txt` was clean: the defect was injected SERVER-SIDE by the `text_normalization: true` LLM stage (the same component that merged "S P C X" into "S&P CX" on SpaceX Ep051), and every check the episode passed measured something else — `tag_leak_detector` is a registry of tag WORDS (read 0), the opt-in `validate_transcription` scores the WHOLE episode (a 50-word leak in 1,083 scores ~0.9), and `script_audit` reads the script, never the audio. It shipped to RSS, both Shorts (the hook-first Short IS the leak), the Apple video feed and Nerra Daily Ep025. Unique across 1,709 committed transcripts.

@@ -849,6 +849,8 @@ class DeepDiveContainment:
     #: 1-based position of that item among the digest's story items.
     item_number: int
     item_title: str
+    #: The item's own block (head line and body), as the digest carries it.
+    item_text: str = ""
 
 
 def deep_dive_section(digest: str) -> Optional[Tuple[str, str]]:
@@ -899,7 +901,7 @@ def deep_dive_item_containment(digest: str) -> Optional[DeepDiveContainment]:
             return
         share = round(len(toks & essay) / len(toks), 3)
         if best is None or share > best.share:
-            best = DeepDiveContainment(name, share, n, _item_title(head))
+            best = DeepDiveContainment(name, share, n, _item_title(head), text)
 
     # The items are read in every shape the shows write (``story_item_count``,
     # Oct 21 2026 — the two-shape reader "read every inline-headed item as

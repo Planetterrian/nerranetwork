@@ -45,6 +45,19 @@
     if (/^(\.\.?\/|[a-z0-9_-]+[/.])/i.test(u) && !/^[a-z]+:/i.test(u)) { return u; }
     return '';
   }
+  // Dec 8 2026: the player draws the cover at 48-64 px, but every page
+  // handed it the 1400 px show JPEG (330 KB on Tesla) on a phone. Every
+  // show cover ships a 400 px WebP beside it; the full file is the fallback
+  // if that one is missing.
+  function thumb(u) {
+    return /(^|\/)assets\/covers\/[^\/?#]+\.jpg(\?.*)?$/.test(u) ? u.replace(/\.jpg(?=\?|$)/, '-400.webp') : u;
+  }
+  function setCover(img, u) {
+    var t = thumb(u);
+    if (img.getAttribute('src') === t) { return; }
+    img.onerror = t !== u ? function () { img.onerror = null; img.setAttribute('src', u); } : null;
+    img.setAttribute('src', t);
+  }
   function clock(s) {
     s = Math.max(0, Math.floor(s || 0));
     var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
@@ -115,7 +128,7 @@
           '<button type="button" class="nn-gp-btn nn-gp-skip-sm" data-gp="fwd" aria-label="Forward 30 seconds">+30</button></div>' +
         '<div class="nn-gp-side"><span class="nn-gp-queue"></span>' +
           '<a class="nn-read nn-gp-read" href="#" hidden><span class="ic" aria-hidden="true"></span><span class="t">Read</span></a>' +
-          '<button type="button" class="nn-gp-btn" data-gp="rate" aria-label="Playback speed">' + RATES[rateAt] + '×</button>' +
+          '<button type="button" class="nn-gp-btn" data-gp="rate" aria-label="Playback speed, ' + RATES[rateAt] + '×">' + RATES[rateAt] + '×</button>' +
           '<button type="button" class="nn-gp-btn" data-gp="close" aria-label="Close the player">✕</button></div>' +
       '</div>';
     document.body.appendChild(bar);
@@ -153,8 +166,9 @@
     var it = current();
     if (!it || !bar) { return; }
     bar.style.setProperty('--show-color', it.color || '#6B47FF');
-    ui.cover.src = safeUrl(it.cover) || '';
-    ui.cover.hidden = !ui.cover.src;
+    var coverUrl = safeUrl(it.cover);
+    if (coverUrl) { setCover(ui.cover, coverUrl); } else { ui.cover.removeAttribute('src'); }
+    ui.cover.hidden = !coverUrl;
     ui.show.textContent = it.show || '';
     ui.title.textContent = it.title || '';
     ui.title.href = safeUrl(it.post) || '#';
@@ -308,7 +322,7 @@
     next: function () { if (at < queue.length - 1) { cue(at + 1, true); } },
     rate: function () {
       rateAt = (rateAt + 1) % RATES.length; audio.playbackRate = RATES[rateAt];
-      if (ui.rate) { ui.rate.textContent = RATES[rateAt] + '×'; ui.rate.setAttribute('aria-label', 'Playback speed, ' + RATES[rateAt] + ' times'); }
+      if (ui.rate) { ui.rate.textContent = RATES[rateAt] + '×'; ui.rate.setAttribute('aria-label', 'Playback speed, ' + RATES[rateAt] + '×'); }
       save(RATE_KEY, RATES[rateAt]); progress();
     },
     // Oct 29 2026: signing out forgets anything private this browser kept —
@@ -460,7 +474,7 @@
     if (p.ui.title && p.ui.title.textContent !== it.title) { p.ui.title.textContent = it.title; }
     if (p.ui.show && p.ui.show.textContent !== it.show) { p.ui.show.textContent = it.show; p.ui.show.hidden = !it.show; }
     if (p.ui.cover) {
-      if (it.cover) { if (p.ui.cover.getAttribute('src') !== it.cover) { p.ui.cover.setAttribute('src', it.cover); } p.ui.cover.hidden = false; } else { p.ui.cover.hidden = true; }
+      if (it.cover) { setCover(p.ui.cover, it.cover); p.ui.cover.hidden = false; } else { p.ui.cover.hidden = true; }
     }
     p.root.hidden = !it.url;
   }
@@ -483,6 +497,7 @@
       p.ui.seek.setAttribute('aria-valuetext', clock(t) + (d ? ' of ' + clock(d) : ''));
       p.ui.seek.disabled = !d;
       p.ui.rate.textContent = RATES[rateAt] + '×';
+      p.ui.rate.setAttribute('aria-label', 'Playback speed, ' + RATES[rateAt] + '×');
       p.ui.back.disabled = !cur; p.ui.fwd.disabled = !cur;
       if (p.ui.state) { p.ui.state.textContent = playing ? 'Playing' : cur ? 'Paused' : isPlayed(url) ? 'Played' : t > 30 ? 'Resume at ' + clock(t) : ''; }
     });
@@ -537,7 +552,7 @@
         '<div class="nn-ip-track"><input type="range" class="nn-ip-seek" min="0" max="1000" value="0" step="1" aria-label="Seek">' +
           '<span class="nn-ip-times"><span class="nn-ip-cur">0:00</span><span class="nn-ip-dur"></span></span></div>' +
         '<button type="button" class="nn-ip-skip" data-ip="fwd" aria-label="Forward 30 seconds">+30</button>' +
-        '<button type="button" class="nn-ip-rate" data-ip="rate" aria-label="Playback speed">1×</button>' +
+        '<button type="button" class="nn-ip-rate" data-ip="rate" aria-label="Playback speed, 1×">1×</button>' +
       '</div>';
     var p = { native: a, root: root, card: isCard, ui: {}, knownDur: 0, seeking: false };
     ['cover', 'show', 'title', 'state', 'play', 'seek', 'cur', 'dur'].forEach(function (k) { p.ui[k] = root.querySelector('.nn-ip-' + k); });

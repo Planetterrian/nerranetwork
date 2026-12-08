@@ -2488,6 +2488,13 @@ def split_combined_output(text: str) -> Tuple[str, Optional[str]]:
         _clean_script, _claims = extract_claims_block(script)
         if _claims is not None:
             import json as _json
+            # Dec 8 2026: when the digest half carries its own ledger too,
+            # the two are ONE ledger — appending a second block left the
+            # first in the published digest (only the last is extracted).
+            _digest_clean, _digest_claims = extract_claims_block(digest)
+            if _digest_claims is not None:
+                digest = _digest_clean.rstrip()
+                _claims = list(_digest_claims) + list(_claims)
             digest = digest + "\n\n```claims\n" + _json.dumps(_claims, ensure_ascii=False) + "\n```"
             script = _clean_script.strip()
     return digest, script
@@ -2992,7 +2999,7 @@ def generate_digest(
         )
         lower_temp = max(0.1, config.llm.digest_temperature * 0.7)
         try:
-            text_retry, _ = _digest_call(
+            text_retry, meta_rep = _digest_call(
                 prompt,
                 model=config.llm.model,
                 system_prompt=system_prompt,
@@ -3001,6 +3008,10 @@ def generate_digest(
                 cache_key=_show_cache_key(config),
                 reasoning_effort=_llm_reasoning_effort(config),
             )
+            # Billed whether or not the retry wins, so it is recorded
+            # either way, under its own step (it used to vanish).
+            _record_discarded_call(
+                tracker, "x_thread_generation_repetition_retry", meta_rep, config)
             _rep_retry = _validate_llm_output(
                 text_retry, stage="digest", show_name=config.name,
                 known_entities=tuple(getattr(config, "keywords", ()) or ()),
@@ -3129,6 +3140,8 @@ def generate_digest(
                 item_shortfalls=_shortfalls,
                 fact_floor=(fact_count, min_digest_facts) if _fact_floor else None,
             )
+            meta_exp = None
+            _exp_kept = False
             try:
                 expanded, meta_exp = _digest_call(
                     expansion_prompt,
@@ -3160,7 +3173,13 @@ def generate_digest(
                         config.name, _dig_dup,
                     )
                 if _si_enabled:
+                    _uncarried = expanded
                     expanded = _carry_claims_ledger(text, expanded, config.name)
+                    # Dec 8 2026: the carry rewrites the text the combined
+                    # script is keyed on, so a kept expansion "returned no
+                    # script" and paid for a second script call.
+                    if expanded is not _uncarried:
+                        _script_for[expanded] = _script_for.get(_uncarried)
                 expanded_wc = digest_prose_word_count(expanded)
                 if _fact_floor:
                     # Judged on FACTS: a retry that grew by restating is
@@ -3179,6 +3198,7 @@ def generate_digest(
                     text = expanded
                     _LAST_DIGEST_EXPANSION["words_after"] = expanded_wc
                     _LAST_DIGEST_EXPANSION["improved"] = True
+                    _exp_kept = True
                     if tracker and "usage" in meta_exp:
                         try:
                             from engine.tracking import record_llm_usage
@@ -3212,6 +3232,13 @@ def generate_digest(
                     config.name, exc,
                 )
                 break
+            finally:
+                # A rejected expansion (no fact added, not longer, or a
+                # refusal after the call returned) was still billed.
+                if meta_exp is not None and not _exp_kept:
+                    _record_discarded_call(
+                        tracker, "x_thread_generation_expansion_discarded",
+                        meta_exp, config)
 
     # Combined generation: the script paired with the digest that won the
     # retries above (None when that call carried no marker).
@@ -3317,8 +3344,18 @@ _TIMESTAMP_STAMP_RE = re.compile(
        (?:\s*[AP]M)?            # optional AM/PM
        (?:\s+[A-Z]{2,4})?       # optional timezone abbrev like PDT
     )?
+    (?=\s*\*\*|\s*$)              # Dec 8 2026: only at the line's (or bold's) TAIL
     """,
     re.VERBOSE,
+)
+#: Dec 8 2026: a headline line that ENDS on a date is still a real date
+#: when the words before it name one ("Comment deadline: December 18,
+#: 2026", "Effective date — January 1, 2027"). The stamp the model invents
+#: follows a headline, never one of these.
+_DATE_LABEL_TAIL_RE = re.compile(
+    r"\b(?:deadline|date|dated|due|effective|expires?|closes?|opens?|until|"
+    r"by|on|from|starting|starts?|ends?|window|scheduled|set for|launch(?:es)?)\W*$",
+    re.IGNORECASE,
 )
 
 
@@ -3346,7 +3383,11 @@ def _strip_hallucinated_timestamps(text: str) -> str:
         # or markdown-bold lines. Leave body prose untouched.
         is_headline = bool(re.match(r"^\s*([-*•]|\d+\.|\*\*)", line))
         if is_headline:
-            stripped = _TIMESTAMP_STAMP_RE.sub("", line).rstrip()
+            m = _TIMESTAMP_STAMP_RE.search(line)
+            if m is None or _DATE_LABEL_TAIL_RE.search(line[:m.start()]):
+                cleaned_lines.append(line)
+                continue
+            stripped = (line[:m.start()] + line[m.end():]).rstrip()
             # Don't strip if it'd leave the line empty or just punctuation.
             if stripped and re.search(r"\w", stripped):
                 cleaned_lines.append(stripped)

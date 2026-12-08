@@ -278,7 +278,8 @@ class TestFPOmnibus:
     on The Price of Light."""
 
     @pytest.fixture(scope="class")
-    def fp_vol(self):
+    @classmethod
+    def fp_vol(cls):
         from engine.book_compiler import collect_chapters, load_volume
         vol = load_volume(VOLS / "first_principles_collected.yaml")
         return vol, collect_chapters(vol)
@@ -520,7 +521,8 @@ class TestWO6CombinedVolume:
     """The combined 30-chapter edition + the parts/front-matter machinery."""
 
     @pytest.fixture(scope="class")
-    def built(self, tmp_path_factory):
+    @classmethod
+    def built(cls, tmp_path_factory):
         import zipfile
         from engine.book_compiler import (build_epub, collect_chapters,
                                           load_volume)
