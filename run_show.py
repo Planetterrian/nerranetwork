@@ -3303,6 +3303,13 @@ def run(args: argparse.Namespace) -> None:
         _lint_findings: list = []
         _lint_names = list(getattr(config, "digest_lints", []) or [])
         _lint_ctx: dict = {"articles": articles}
+        # Dec 8 2026 (readout of content-followups-2026-10-17): the lint
+        # record of the digest that SHIPS. The post-retry lint used to be the
+        # last thing recorded even when the retry was REJECTED, so the
+        # per-lint counters and ``digest_lints_fired_after_retry`` described
+        # a digest nobody published (MIT Ep217/241/253 read "hook_supported
+        # still fired" while the original that shipped passed it).
+        _shipped_lints = None  # (lint names, lint metrics) or None
         if _lint_names and not is_deep_dive:
             from engine.digest_lint import run_digest_lints
             _lint_ctx = _digest_lint_context(
@@ -3312,6 +3319,7 @@ def run(args: argparse.Namespace) -> None:
             for _lk, _lv in _lint_metrics.items():
                 metrics.record(_lk, _lv)
             metrics.record("digest_lints_fired", [f.lint for f in _lint_findings])
+            _shipped_lints = ([f.lint for f in _lint_findings], dict(_lint_metrics))
         # Oct 13 2026: the hook led with a story the show had already told
         # on three recent days (Tesla Ep632 — Solar Roof, an August event,
         # hook + essay for a third of the episode) with the ALREADY-COVERED
@@ -3497,6 +3505,8 @@ def run(args: argparse.Namespace) -> None:
                             )
                             x_thread = _candidate
                             _retry_accepted = True
+                            if _lint_names:
+                                _shipped_lints = ([f.lint for f in _after], dict(_after_m))
                     else:
                         logger.warning(
                             "Structural retry did not restore a usable HOOK — "
@@ -3529,6 +3539,13 @@ def run(args: argparse.Namespace) -> None:
                     _stash_claims_mod.restore_stashed_claims(_pre_retry_claims)
                     _stash_gen_mod.restore_combined_script(_pre_retry_combined)
                     metrics.record("digest_structural_retry_stash_restored", True)
+
+        if _shipped_lints is not None:
+            # Re-record the shipped digest's counters last so a rejected
+            # retry's values never stand in for the published digest's.
+            for _lk, _lv in _shipped_lints[1].items():
+                metrics.record(_lk, _lv)
+            metrics.record("digest_lints_shipped", list(_shipped_lints[0]))
 
         # Blocking lints (Sep 24 2026): a finding that survives the one-shot
         # structural regeneration above skips the episode — never a strip
