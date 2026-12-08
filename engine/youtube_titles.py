@@ -318,26 +318,3 @@ def generate_title_bundle(
                          range(len(windows))],
     }
 
-
-def best_youtube_title(
-    *,
-    hook: str,
-    digest_text: str,
-    show_name: str,
-    episode_num: int,
-    keywords: Optional[List[str]] = None,
-    model: str = "grok-4.6",
-    perf_dir: Optional[Path] = None,
-) -> Optional[str]:
-    """Convenience: the single best candidate, or ``None`` on failure."""
-    cands = generate_youtube_titles(
-        hook=hook,
-        digest_text=digest_text,
-        show_name=show_name,
-        episode_num=episode_num,
-        keywords=keywords,
-        n=1,
-        model=model,
-        perf_dir=perf_dir,
-    )
-    return cands[0] if cands else None

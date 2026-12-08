@@ -502,3 +502,44 @@ class TestWorkflow:
 
     def test_the_runner_is_pinned(self, wf):
         assert wf["jobs"]["remaster"]["runs-on"] == "ubuntu-26.04"
+
+
+class TestTheFeedEditLandsOnTheLiveTip:
+    """Dec 8 2026: the workflow checks out main's feed just before the commit
+    and re-applies this run's edits to it (--refresh-feed-from)."""
+
+    def test_apply_records_results_and_the_refresh_reapplies_them(self, repo, uc_config, monkeypatch, tmp_path):
+        stubs = _Stubs(monkeypatch)
+        results = tmp_path / "results.json"
+        assert rm.main(["--show", SLUG, "--episode", "161", "--apply", "--results", str(results)]) == 0
+        rec = json.loads(results.read_text(encoding="utf-8"))
+        assert rec == [{"episode": 161, "guid": GUID_161, "duration_s": 421.7,
+                        "url": f"{uc_config.storage.public_base_url}/{SLUG}/{EP161}"}]
+        # main's feed came back (the checkout); the edit is applied again.
+        (repo / uc_config.publishing.rss_file).write_text(FEED, encoding="utf-8")
+        stubs.feed_writes.clear()
+        assert rm.main(["--show", SLUG, "--refresh-feed-from", str(results)]) == 0
+        assert len(stubs.feed_writes) == 1
+        seen = stubs.feed_writes[0]
+        assert seen["keep_existing_guid"] is True and seen["audio_url"] == ENCLOSURE_161
+        assert seen["mp3_duration"] == 421.7
+        assert stubs.uploads and len(stubs.uploads) == 1  # nothing uploaded again
+
+    def test_a_guid_gone_from_the_live_feed_is_left_alone(self, repo, monkeypatch, tmp_path):
+        stubs = _Stubs(monkeypatch)
+        results = tmp_path / "results.json"
+        results.write_text(json.dumps([{"episode": 5, "guid": "nope", "duration_s": 1.0, "url": ""}]))
+        assert rm.main(["--show", SLUG, "--refresh-feed-from", str(results)]) == 0
+        assert stubs.feed_writes == []
+
+    def test_a_missing_mp3_is_an_error_not_a_zero_length(self, repo, monkeypatch, tmp_path):
+        stubs = _Stubs(monkeypatch)
+        results = tmp_path / "results.json"
+        results.write_text(json.dumps([{"episode": 161, "guid": GUID_161, "duration_s": 1.0, "url": ""}]))
+        assert rm.main(["--show", SLUG, "--refresh-feed-from", str(results)]) == 1
+        assert stubs.feed_writes == []
+
+    def test_the_workflow_refreshes_on_the_live_tip_before_committing(self):
+        wf = (Path(__file__).resolve().parent.parent / ".github/workflows/remaster-episodes.yml").read_text()
+        refresh = wf.index("--refresh-feed-from")
+        assert wf.index("git checkout FETCH_HEAD -- '*.rss'") < refresh < wf.index("- name: Commit the feed and the log")

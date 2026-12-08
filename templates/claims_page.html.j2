@@ -201,7 +201,7 @@
                     <li>
                         <div class="nn-claims-claim-head">
                             {{ claims_badge(c.status) }}
-                            {%- if c.source_url %}<span class="nn-claims-source"><a href="{{ c.source_url }}" target="_blank" rel="noopener"{% if c.source_title %} title="{{ c.source_title }}"{% endif %}>{{ c.source_domain }}</a></span>{% endif %}
+                            {%- if c.source_url %}<span class="nn-claims-source"><a href="{{ c.source_url }}" target="_blank" rel="noopener"{% if c.source_title %} title="{{ c.source_title | replace('"', '&quot;') }}"{% endif %}>{{ c.source_domain }}</a></span>{% endif %}
                             {%- if c.status == 'verified_later' and c.verified_at %}<span class="nn-claims-null">verified {{ c.verified_at }}{% if c.first_label %}, first {{ c.first_label | lower }}{% endif %}</span>{% endif %}
                         </div>
                         {{ c.claim }}

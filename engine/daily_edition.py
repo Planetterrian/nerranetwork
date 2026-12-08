@@ -733,12 +733,35 @@ def _one_ask_patterns() -> List[re.Pattern]:
         return pats
     seen = set()
     for surface in NETWORK_SURFACES:
-        tokens = _TOKEN_CLEAN_RE.sub(" ", str(surface.get("spoken", "")).lower()).split()[:4]
-        key = " ".join(tokens)
-        if len(tokens) == 4 and key not in seen:
+        words = _CASED_TOKEN_RE.sub(" ", str(surface.get("spoken", ""))).split()[:4]
+        key = " ".join(w.lower() for w in words)
+        if len(words) == 4 and key not in seen:
             seen.add(key)
-            pats.append(re.compile(r"\b" + r"\s+".join(map(re.escape, tokens)) + r"\b"))
+            pats.append(re.compile(
+                r"\b" + r"\s+".join(_spoken_token_pattern(w) for w in words) + r"\b"
+            ))
     return pats
+
+
+_CASED_TOKEN_RE = re.compile(r"[^A-Za-z0-9]+")
+
+
+def _spoken_token_pattern(word: str) -> str:
+    """Regex for one surface-line word as Whisper writes it back.
+
+    Dec 8 2026: the data-hub line opens "Live dashboards — TSLA, SpaceX";
+    the TTS script spells the ticker "T S L A" and Whisper wrote "T-S-L-A"
+    (Omni View Ep259), so a literal ``tsla`` token never matched and the
+    segment fell to the disclosure-only trim with the plug left inside
+    Nerra Daily. An all-caps acronym matches spelled or glued, and a
+    CamelCase brand ("SpaceX") matches with or without the space."""
+    low = word.lower()
+    if len(word) >= 2 and word.isalpha() and word.isupper():
+        return r"\s*".join(map(re.escape, low))
+    parts = re.findall(r"[A-Z]?[a-z0-9]+|[A-Z]+(?![a-z])", word)
+    if len(parts) > 1 and "".join(parts).lower() == low:
+        return r"\s?".join(re.escape(p.lower()) for p in parts)
+    return re.escape(low)
 
 
 #: Weaker evidence, used only when no frame matched.

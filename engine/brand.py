@@ -447,7 +447,7 @@ SPONSOR_FOUNDING_PLACES = 3
 #: whose measured audience is the package's reach; ``price`` is per month in
 #: :data:`SPONSOR_CURRENCY`; ``from_price`` marks a starting rate.
 SPONSOR_PACKAGES = (
-    {"id": "founding", "name": "Founding partner", "price": 5000,
+    {"id": "founding", "name": "Founding partner", "price": 750,
      "term": "three-month minimum",
      "summary": ("The network's first partners: the two flagship shows, the "
                  "daily edition and your category to yourself."),
@@ -459,7 +459,7 @@ SPONSOR_PACKAGES = (
          "The founding rate held for twelve months from your first booking",
      ),
      "shows": ("spacex", "tesla", "nerra_daily"), "featured": True},
-    {"id": "spacex", "name": "SpaceX Daily", "price": 2500,
+    {"id": "spacex", "name": "SpaceX Daily", "price": 300,
      "term": "one-month minimum",
      "summary": ("The network's largest show: the engineering and business "
                  "of SpaceX, every morning."),
@@ -469,7 +469,7 @@ SPONSOR_PACKAGES = (
          "A credit in the show notes and on every episode page",
      ),
      "shows": ("spacex",)},
-    {"id": "tesla", "name": "Tesla Shorts Time", "price": 1500,
+    {"id": "tesla", "name": "Tesla Shorts Time", "price": 150,
      "term": "one-month minimum",
      "summary": "Tesla's news, filings and products, every morning.",
      "includes": (
@@ -478,7 +478,7 @@ SPONSOR_PACKAGES = (
          "A credit in the show notes and on every episode page",
      ),
      "shows": ("tesla",)},
-    {"id": "nerra_daily", "name": "Nerra Daily, presented by you", "price": 1500,
+    {"id": "nerra_daily", "name": "Nerra Daily, presented by you", "price": 75,
      "term": "one-month minimum",
      "summary": ("The day's shows in one edition, out by 7am Eastern, with "
                  "Mira introducing each one."),
@@ -488,7 +488,7 @@ SPONSOR_PACKAGES = (
          "A credit in the show notes and on the edition's page",
      ),
      "shows": ("nerra_daily",)},
-    {"id": "ai", "name": "The AI shows", "price": 1500,
+    {"id": "ai", "name": "The AI shows", "price": 150,
      "term": "one-month minimum",
      "summary": ("Every show on models, agents and the chips and data "
                  "centres behind them."),
@@ -498,7 +498,7 @@ SPONSOR_PACKAGES = (
          "Your category kept exclusive across these shows",
      ),
      "shows": ("models_agents", "models_agents_beginners", "ai_chips")},
-    {"id": "space_science", "name": "Space, science and ideas", "price": 1200,
+    {"id": "space_science", "name": "Space, science and ideas", "price": 100,
      "term": "one-month minimum",
      "summary": ("The frontier shows: space and astronomy, the life "
                  "sciences, first principles and unintended consequences."),
@@ -509,7 +509,7 @@ SPONSOR_PACKAGES = (
      ),
      "shows": ("fascinating_frontiers", "planetterrian", "first_principles",
                "unintended_consequences")},
-    {"id": "markets_world", "name": "Markets and the world", "price": 1000,
+    {"id": "markets_world", "name": "Markets and the world", "price": 100,
      "term": "one-month minimum",
      "summary": ("Investing, the largest tech companies, prediction markets "
                  "and the day's world news."),
@@ -520,7 +520,7 @@ SPONSOR_PACKAGES = (
      ),
      "shows": ("modern_investing", "mag7", "prediction_markets", "omni_view",
                "omni_view_world")},
-    {"id": "single", "name": "Any other free show", "price": 500,
+    {"id": "single", "name": "Any other free show", "price": 50,
      "from_price": True, "term": "one-month minimum",
      "summary": ("One show to yourself, from the local and weekly shows to "
                  "the Russian-language ones. Ask for the show you want."),
@@ -1274,3 +1274,73 @@ SISTER_BRAND_HEADING = {
 def sister_brand_label(language: str = "en", *, heading: bool = False) -> str:
     table = SISTER_BRAND_HEADING if heading else SISTER_BRAND_LABEL
     return table.get((language or "en").lower()[:2]) or table["en"]
+
+
+# --- Sponsor and affiliate messages (Dec 8 2026) ----------------------------
+#
+# ``engine.sponsors`` places a booked sponsor's message on an episode. These
+# labels open every one of them, in the notes, the video description, the
+# blog panel and the audio, so the SPONSOR_POLICY_RULES promise ("labelled,
+# every time") is kept in code: the booking supplies the copy, never the
+# label. An affiliate partner pays per sign-up, so its label says Nerra earns
+# a commission (the plain disclosure the FTC and Competition Bureau expect).
+
+SPONSOR_KINDS = ("sponsor", "affiliate")
+
+#: Opens a description line, per kind and language.
+SPONSOR_LINE_LABEL = {
+    "sponsor": {"en": "Sponsor", "ru": "Спонсор"},
+    "affiliate": {
+        "en": "Affiliate link (Nerra earns a commission if you sign up)",
+        "ru": "Партнёрская ссылка (Nerra получает комиссию, если вы зарегистрируетесь)",
+    },
+}
+
+#: Heading of the blog panel, per kind and language.
+SPONSOR_PANEL_HEADING = {
+    "sponsor": {"en": "Sponsored", "ru": "Спонсорский материал"},
+    "affiliate": {"en": "Affiliate partner", "ru": "Партнёр"},
+}
+
+#: The note under the blog panel's copy, per kind and language.
+SPONSOR_PANEL_NOTE = {
+    "sponsor": {
+        "en": "Sponsors support the network and have no say over what any show covers.",
+        "ru": "Спонсоры поддерживают сеть и не влияют на содержание выпусков.",
+    },
+    "affiliate": {
+        "en": ("Nerra earns a commission if you sign up through this link. "
+               "Partners have no say over what any show covers."),
+        "ru": ("Nerra получает комиссию, если вы зарегистрируетесь по этой ссылке. "
+               "Партнёры не влияют на содержание выпусков."),
+    },
+}
+
+#: Opens a spoken read, per kind and language. ``{name}`` is the sponsor.
+SPONSOR_SPOKEN_LABEL = {
+    "sponsor": {
+        "en": "This episode is sponsored by {name}.",
+        "ru": "Спонсор этого выпуска: {name}.",
+    },
+    "affiliate": {
+        "en": ("A message from one of our partners, {name}. Nerra earns a "
+               "commission if you sign up through the link in the show notes."),
+        "ru": ("Сообщение от нашего партнёра, {name}. Nerra получает комиссию, "
+               "если вы зарегистрируетесь по ссылке в описании выпуска."),
+    },
+}
+
+
+def sponsor_label(kind: str, language: str = "en", *, table: str = "line") -> str:
+    """The label for one sponsor kind. *table* is ``line``, ``heading``,
+    ``note`` or ``spoken``. An unknown kind gets the sponsor label (the
+    stronger disclosure is never dropped); an unknown language, English."""
+    tables = {
+        "line": SPONSOR_LINE_LABEL,
+        "heading": SPONSOR_PANEL_HEADING,
+        "note": SPONSOR_PANEL_NOTE,
+        "spoken": SPONSOR_SPOKEN_LABEL,
+    }
+    by_kind = tables[table]
+    entry = by_kind.get(kind) or by_kind["sponsor"]
+    return entry.get((language or "en").lower()[:2]) or entry["en"]

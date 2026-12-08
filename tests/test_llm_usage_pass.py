@@ -274,7 +274,7 @@ class TestGrok46FunnelAndOpsWave:
     def test_title_bundle_runs_on_46(self):
         src = (REPO_ROOT / "engine" / "youtube_titles.py").read_text(
             encoding="utf-8")
-        assert src.count('model: str = "grok-4.6"') == 3
+        assert src.count('model: str = "grok-4.6"') == 2
         assert 'model: str = "grok-4.3"' not in src
 
     def test_restock_runs_on_46_with_env_rollback(self):

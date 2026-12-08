@@ -69,8 +69,13 @@ jobs:
         run: python scripts/build_gallery_manifest.py --full --out site/data/gallery-manifest.json
 
       - name: Build global search index (Content Lake FTS)
-        # No secrets needed — purely local lake + metadata. Safe even if lake is empty.
-        run: python scripts/build_search_index.py --out site/data/search-index.json
+        # No secrets needed. The lake is gitignored, so a fresh checkout's is
+        # EMPTY and build_search_index keeps the old index (its empty-lake
+        # guard) — this step never changed anything until the backfill ran
+        # first, as run-show and nightly-maintenance do (Dec 8 2026).
+        run: |
+          python scripts/backfill_content_lake.py
+          python scripts/build_search_index.py --out site/data/search-index.json
 
       - uses: ./.github/actions/safe-commit-push
         with:

@@ -167,7 +167,8 @@ class TestMitStopParser:
     pattern wanted 'stop-loss' + a '%' sign; the digests spell the number."""
 
     @pytest.fixture(scope="class")
-    def mi(self):
+    @classmethod
+    def mi(cls):
         from shows.hooks import modern_investing
         return modern_investing
 

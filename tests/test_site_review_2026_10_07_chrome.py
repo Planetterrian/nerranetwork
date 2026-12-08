@@ -158,7 +158,8 @@ class TestShowRegistryCopy:
 
 class TestShowPageRender:
     @pytest.fixture(scope="class")
-    def rendered(self, tmp_path_factory):
+    @classmethod
+    def rendered(cls, tmp_path_factory):
         import generate_html as gh
 
         out = tmp_path_factory.mktemp("shows")

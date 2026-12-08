@@ -163,7 +163,7 @@ class TestNavigationChrome:
     def test_footer_about_column_inside_grid(self):
         src = _read("templates/base.html.j2")
         grid_start = src.index('<div class="nn-footer-grid">')
-        about = src.index("<h4>{{ t.footer_about }}</h4>")
+        about = src.index("<h2>{{ t.footer_about }}</h2>")
         subscribe = src.index("nn-footer-subscribe")
         # The About column must appear before the grid closes (before the
         # subscribe block, which follows the grid).

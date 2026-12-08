@@ -98,7 +98,11 @@ _SLUG_ISO_DATE_RE = re.compile(
 )
 _PATH_DATE_RE = re.compile(r"/20[0-9]{2}/(?:0[1-9]|1[0-2])(?:/|$)")
 _URL_PATH_DATE_RE = re.compile(
-    r"/(20[0-9]{2})/(0[1-9]|1[0-2])(?:/(0[1-9]|[12][0-9]|3[01]))?(?=/|$)")
+    # Dec 8 2026: a day may also end at a query, a fragment, an extension or
+    # a slug ("/2026/09/02?utm=", "/2026/09/02.html", "/2026/09/02-slug").
+    # With ``(?=/|$)`` alone the day failed and the match backtracked to
+    # the MONTH, reading a Sep 2 article as "no later than Sep 30".
+    r"/(20[0-9]{2})/(0[1-9]|1[0-2])(?:/(0[1-9]|[12][0-9]|3[01]))?(?=[/?#._-]|$)")
 
 
 def url_path_date(url: str) -> Optional[_dt.datetime]:

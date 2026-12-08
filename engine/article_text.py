@@ -334,18 +334,6 @@ def fetch_article(
     return clip_text(extract_article_text(html), max_chars), extract_published_date(html, url)
 
 
-def fetch_article_text(
-    url: str,
-    *,
-    fetch: Optional[Callable[[str], Tuple[int, str]]] = None,
-    max_chars: int = DEFAULT_MAX_CHARS,
-) -> str:
-    """Open *url* and return its main text, clipped to *max_chars*.
-
-    ``""`` on any failure (transport error, non-200, empty extraction)."""
-    return fetch_article(url, fetch=fetch, max_chars=max_chars)[0]
-
-
 def clip_text(text: str, max_chars: int) -> str:
     """Clip at a sentence/paragraph boundary near *max_chars*."""
     text = (text or "").strip()

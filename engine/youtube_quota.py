@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 from pathlib import Path
-from typing import List, Optional
+from typing import Optional
 
 import yaml
 
@@ -118,26 +118,6 @@ def estimate_episode_units(
         units=units,
         shorts_count=shorts_count if publish_shorts else 0,
     )
-
-
-def list_youtube_enabled_slugs(shows_dir: Path) -> List[str]:
-    """Return slugs with ``youtube.enabled: true``."""
-    from engine.config import discover_show_slugs, load_config
-
-    enabled: List[str] = []
-    for slug in discover_show_slugs(shows_dir):
-        yaml_path = shows_dir / f"{slug}.yaml"
-        try:
-            cfg = load_config(yaml_path)
-            if getattr(getattr(cfg, "youtube", None), "enabled", False):
-                enabled.append(slug)
-        except Exception:
-            # Fall back to raw parse if config load fails
-            raw = yaml.safe_load(yaml_path.read_text(encoding="utf-8")) or {}
-            yt = raw.get("youtube") or {}
-            if yt.get("enabled") is True:
-                enabled.append(slug)
-    return enabled
 
 
 def estimate_network_daily_units(

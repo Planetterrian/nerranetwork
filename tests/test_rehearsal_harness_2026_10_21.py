@@ -208,7 +208,8 @@ class TestRunRow:
 
 class TestFixtureScenario:
     @pytest.fixture(scope="class")
-    def js(self):
+    @classmethod
+    def js(cls):
         return FIXTURE_JS.read_text(encoding="utf-8")
 
     def test_same_deploy_placeholders_and_nothing_else(self, js):

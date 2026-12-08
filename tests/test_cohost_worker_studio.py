@@ -167,7 +167,10 @@ def test_interview_complete_merges_and_never_nulls_per_leg_urls():
     body = _fn("async function handleInterviewComplete")
     # Room model: per-person URLs arrive via leg-event; the completion
     # payload merges into grok_session_log and only sets what it carries.
-    assert "...existingLog," in body
+    # Dec 8 2026: only its own keys, merged in the database, never the stale
+    # copy written back (that erased takes upload-done appended meanwhile).
+    assert "grok_session_log: {\n" not in body and "grok_session_log: { ...existingLog" not in body
+    assert "mergeSessionLog(env, payload.run_id, logPatch)" in body
     assert "payload.voximplant_mira_record_url ? { recording_mira_url:" in body
     assert "payload.voximplant_host_record_url ? { recording_host_url:" in body
     assert "payload.host_joined_at ? { host_joined_at:" in body
@@ -184,8 +187,9 @@ def test_leg_event_left_carries_recording_urls():
     body = _fn("async function handleLegEvent")
     assert "patch.recording_host_url = recordUrl" in body
     assert "patch.recording_guest_url = recordUrl" in body
-    assert "log.voximplant_record_url = recordUrl" in body
-    assert "log.voximplant_video_url = videoUrl" in body
+    assert "logPatch.voximplant_record_url = recordUrl" in body
+    assert "logPatch.voximplant_video_url = videoUrl" in body
+    assert "mergeSessionLog(env, runId, logPatch)" in body
     assert "extra_guest_record_urls" in body
     # Participant sessions send them.
     assert 'event: "left"' in SCENARIO and "record_url: pRecordUrl, video_url: pVideoUrl" in SCENARIO

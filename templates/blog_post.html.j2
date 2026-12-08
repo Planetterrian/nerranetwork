@@ -258,7 +258,7 @@
     {% if interview and interview.guest_name %}
     <header class="nn-iv-hero">
         <div class="nn-iv-eyebrow">
-            <a href="{{ blog_index_url }}">
+            <a href="{{ blog_index_url }}" aria-label="{{ show_name | e }} episodes">
                 {{ cover_img(path_prefix ~ podcast_image, '', width=28, height=28, loading='', sizes='60px') }}
             </a>
             <a href="{{ path_prefix }}{{ show_page }}">{{ show_name }}</a>
@@ -693,7 +693,7 @@
                         {%- for c in verified_claims %}
                         <li>{{ claims_badge(c.status) }} {{ c.claim }}
                             {%- if c.source_url %}
-                            <span class="claim-source"><a href="{{ c.source_url }}" target="_blank" rel="noopener"{% if c.source_title %} title="{{ c.source_title }}"{% endif %}>{{ c.source_domain }}</a></span>
+                            <span class="claim-source"><a href="{{ c.source_url }}" target="_blank" rel="noopener"{% if c.source_title %} title="{{ c.source_title | replace('"', '&quot;') }}"{% endif %}>{{ c.source_domain }}</a></span>
                             {%- endif %}
                             {%- if not c.is_verified and c.status_meaning %}
                             <span class="claim-why">{{ c.status_meaning }}</span>
@@ -821,7 +821,7 @@
                 share-intent query string. -#}
             <div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url={{ share_urls.x | default(canonical_url, true) | urlencode }}&text={{ page_title | urlencode }}" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url={{ share_urls.x | default(canonical_url, true) | urlencode }}&text={{ page_title | urlencode }}" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ share_urls.linkedin | default(canonical_url, true) | urlencode }}" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u={{ share_urls.facebook | default(canonical_url, true) | urlencode }}" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text={{ (page_title ~ ' \u2014 ' ~ (share_urls.whatsapp | default(canonical_url, true))) | urlencode }}" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -992,6 +992,18 @@
                     <a href="{{ path_prefix }}{{ l.href }}" style="display:inline-flex;align-items:center;gap:6px;padding:.5rem .9rem;border-radius:10px;border:1px solid color-mix(in srgb, var(--show-color), transparent 60%);color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;font-size:.9rem;">{{ l.label }}</a>
                     {% endfor %}
                 </div>
+            </section>
+            {% endif %}
+            {#- Sponsor (Dec 8 2026, engine.sponsors): a booked sponsor's panel,
+                labelled with its kind (engine.brand.sponsor_label), only on
+                episodes dated inside the booking. rel="sponsored" marks the
+                link as paid for search engines. Empty for every other post. -#}
+            {% if sponsor and sponsor.href %}
+            <section class="blog-related" style="margin-top:1.4rem;" data-sponsor="{{ sponsor.sponsor | e }}" data-sponsor-kind="{{ sponsor.kind | e }}">
+                <h2>{{ sponsor.heading | e }}</h2>
+                <p style="color:var(--nn-text-muted);font-size:.95rem;line-height:1.55;margin:0 0 .8rem;"><strong>{{ sponsor.name | e }}.</strong> {{ sponsor.blurb | e }}</p>
+                <a href="{{ sponsor.href | e }}" rel="sponsored noopener" style="display:inline-flex;align-items:center;gap:6px;padding:.5rem .9rem;border-radius:10px;border:1px solid var(--nn-border);color:var(--nn-text);text-decoration:none;font-weight:600;font-size:.9rem;">{{ sponsor.button | e }} &rarr;</a>
+                <p style="color:var(--nn-text-muted);font-size:.8rem;line-height:1.5;margin:.7rem 0 0;">{{ sponsor.note | e }}</p>
             </section>
             {% endif %}
             {#- Sister brand (Dec 1 2026, engine.sister_brands): the studio's own
