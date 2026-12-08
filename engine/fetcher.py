@@ -5,6 +5,7 @@ Provides:
 """
 
 import datetime
+import html
 import logging
 import re
 import time
@@ -53,11 +54,10 @@ def _strip_html(text: str) -> str:
     if not text or "<" not in text:
         return text
     clean = re.sub(r"<[^>]+>", " ", text)
-    clean = re.sub(r"&amp;", "&", clean)
-    clean = re.sub(r"&lt;", "<", clean)
-    clean = re.sub(r"&gt;", ">", clean)
-    clean = re.sub(r"&nbsp;", " ", clean)
-    clean = re.sub(r"&#\d+;", "", clean)
+    # Dec 8 2026: every entity is DECODED. The hand-written list deleted
+    # numeric ones ("Tesla&#8217;s" -> "Teslas", "&#8212;" -> nothing) and
+    # left &quot; / &#x27; in the prompt and the stored body.
+    clean = html.unescape(clean).replace("\xa0", " ")
     clean = re.sub(r"\s+", " ", clean).strip()
     return clean
 
@@ -1091,7 +1091,11 @@ def _parse_structured_blocks(
 
     posts: List[Dict] = []
     blocks = re.split(r"(?=POST_(?:AUTHOR|TITLE)\s*:)", text.strip())
-    current_author = handles[0] if handles else "unknown"
+    # Lowercased like a POST_AUTHOR line below and like every caller's
+    # ``labels`` keys. Dec 8 2026: the live path never asks for POST_AUTHOR,
+    # so a YAML handle with a capital ("BBCAfrica", "Teslarati") missed its
+    # curated label and the post was credited to the raw "@BBCAfrica".
+    current_author = handles[0].lower() if handles else "unknown"
 
     for block in blocks:
         block = block.strip()
