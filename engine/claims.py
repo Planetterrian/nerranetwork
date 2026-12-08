@@ -2209,7 +2209,7 @@ def _digest_items_with_source(text: str) -> List[Tuple[str, str]]:
             if head.startswith(("- ", "* ")) or "read more" in head:
                 continue  # a "Read more" link list, not a story
             prose = _coverage_item_prose(block)
-            first = re.split(r"(?<=[.!?])\s+", prose, 1)[0].strip() if prose else ""
+            first = re.split(r"(?<=[.!?])\s+", prose, maxsplit=1)[0].strip() if prose else ""
             if len(first) >= 40:
                 out.append((first, block))
     return out
