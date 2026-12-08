@@ -284,12 +284,15 @@ class TestSmallFixes:
         # names measure (flagship quality pass; records, never fires).
         # + Nov 29 2026 hook_led_sibling and hook_price_move_measure.
         # + Dec 4 2026 broad_story_told (flagship news review).
+        # Dec 8 2026: the firing deep_dive_distinct is replaced by
+        # deep_dive_claims_item (engine/deep_dive_claim.py).
         assert tesla.digest_lints == [
             "broad_story_told", "hook_led_sibling", "hook_price_move_measure",
             "items_without_source", "hook_supported",
             "item_names_sourced_measure",
-            "deep_dive_distinct_measure", "deep_dive_distinct",
+            "deep_dive_distinct_measure",
             "deep_dive_fetched_source"]
+        assert tesla.deep_dive_claims_item is True
         assert tesla.x_posts_as_sources == "any" and tesla.region_allowlist == []
 
     def test_run_show_is_wired(self):
