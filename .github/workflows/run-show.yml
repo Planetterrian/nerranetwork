@@ -150,6 +150,11 @@ on:
         required: false
         type: boolean
         default: false
+      retry_of:
+        description: 'Set by the run itself (Dec 8 2026): the run id whose chance skip this run retries. A retry never dispatches another. Leave empty.'
+        required: false
+        type: string
+        default: ''
       deep_dive:
         description: 'Deep-dive topic id — runs a standalone SPECIAL episode via --deep-dive (bypasses the news fetch; single-show dispatch only, ignored for show=all). Example: show=spacex, deep_dive=q2-2026-earnings'
         required: false
@@ -905,6 +910,35 @@ jobs:
           git clean -fdq -- digests/ 2>/dev/null || true
           git status --short | head -20 || true
 
+      - name: Keep the evidence of a spoken-text gate block
+        # Dec 8 2026: Omni View North America Ep068 (Dec 5) was blocked twice
+        # and the run kept nothing: the script and the two transcripts died
+        # with the runner, so the cause had to be reconstructed. A block now
+        # keeps the TTS script and the last transcript for 14 days.
+        id: gate_evidence
+        if: always() && steps.pipeline.outputs.skipped == 'true' && github.event.inputs.test_mode != 'true'
+        run: |
+          OUT_DIR="digests/${{ matrix.show }}"
+          [ "${{ matrix.show }}" = "tesla" ] && OUT_DIR="digests/tesla_shorts_time"
+          STAMP=$(date -u +%Y%m%d)
+          MARKER="$OUT_DIR/.skip_${STAMP}.json"
+          if [ -f "$MARKER" ] && grep -q '"spoken_text_gate"' "$MARKER"; then
+            mkdir -p /tmp/gate_evidence
+            cp "$MARKER" /tmp/gate_evidence/ 2>/dev/null || true
+            find "$OUT_DIR" -maxdepth 2 \( -name "*_${STAMP}_tts.txt" -o -name "*_${STAMP}_transcript.json" -o -name "*_${STAMP}_transcript.txt" -o -name "*_${STAMP}.md" \) -exec cp {} /tmp/gate_evidence/ \; 2>/dev/null || true
+            ls -la /tmp/gate_evidence
+            echo "keep=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload the gate-block evidence
+        if: always() && steps.gate_evidence.outputs.keep == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: spoken-text-gate-${{ matrix.show }}-${{ github.run_id }}
+          path: /tmp/gate_evidence/
+          retention-days: 14
+          if-no-files-found: ignore
+
       - name: Commit skip state (queue cooldown + skip marker)
         # A source_integrity_failed skip publishes nothing and the normal
         # commit step is skipped — so the ONLY durable records of the skip
@@ -950,6 +984,27 @@ jobs:
           done
           echo "::warning::Could not push topic-queue cooldown state (non-fatal; a rerun re-records it)"
           exit 0
+
+      - name: Retry a chance skip once
+        # Dec 8 2026: a run that skipped for a chance reason (a script a few
+        # words under its floor, a spoken-text gate block) dispatches ONE
+        # more run of the show at once, after the skip marker above is on
+        # main. In the 30 days to Dec 7 every skipped episode that came back
+        # did so on GitHub's 8-12 h late fallback cron, after the edition;
+        # Offshore North Nov 16 never did. engine/skip_retry.py owns which
+        # reasons and the one-a-day cap (skips_today on the marker).
+        if: always() && steps.pipeline.outputs.skipped == 'true' && github.event.inputs.test_mode != 'true' && github.event.inputs.rehearse != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RETRY_OF: ${{ github.event.inputs.retry_of }}
+          DEEP_DIVE: ${{ github.event.inputs.deep_dive }}
+        run: |
+          git fetch origin main --depth=1 -q 2>/dev/null || true
+          OUT_DIR="digests/${{ matrix.show }}"
+          [ "${{ matrix.show }}" = "tesla" ] && OUT_DIR="digests/tesla_shorts_time"
+          git checkout origin/main -- "$OUT_DIR" 2>/dev/null || true
+          python scripts/followup_dispatch.py retry --show "${{ matrix.show }}" \
+            --run-id "${{ github.run_id }}" --retry-of "$RETRY_OF" --deep-dive "$DEEP_DIVE" || true
 
       - name: Validate output
         # test_mode is fetch + digest only: there is no audio to validate.
