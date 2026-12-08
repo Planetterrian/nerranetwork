@@ -545,6 +545,89 @@ def _captures(bd: Optional[dict], ga4: Optional[dict]) -> Dict[str, Any]:
 # Pilots
 # ---------------------------------------------------------------------------
 
+
+def _first_party(lc: Optional[dict], window_days: int,
+                 today: Optional[dt.date] = None) -> Dict[str, Any]:
+    """First-party landing and signup counts (Dec 8 2026).
+
+    GA4's click stage cannot see a first visit that never accepted
+    analytics cookies, which is every newcomer from a YouTube description
+    or a podcast note. The gallery Worker counts those landings, and each
+    new subscriber under their first touch, with no cookie or identifier
+    (``scripts/fetch_land_counts.py``). Read over the funnel's own window.
+    ``configured`` is False until the Worker answers: unmeasured, never 0.
+    """
+    if not lc:
+        return {"configured": False,
+                "reason": "api/land_counts.json missing (Worker /api/land-counts not deployed or no token)"}
+    today = today or dt.datetime.now(dt.timezone.utc).date()
+    start = today - dt.timedelta(days=window_days - 1)
+
+    def window(by_day: Dict[str, Dict[str, int]]) -> Dict[str, int]:
+        out: Dict[str, int] = defaultdict(int)
+        for day, counts in (by_day or {}).items():
+            try:
+                d = dt.date.fromisoformat(day)
+            except ValueError:
+                continue
+            if d < start or d > today:
+                continue
+            for key, n in (counts or {}).items():
+                if isinstance(n, int) and n > 0:
+                    out[key] += n
+        return dict(out)
+
+    landings = window(lc.get("landings_by_day") or {})
+    signups = window(lc.get("signups_by_day") or {})
+
+    def surface(key: str) -> str:
+        """``email/long/comment``, ``spoken:/nerra-daily``, ``cross``..."""
+        if key.startswith("spoken:"):
+            return key
+        campaign, _, placement = key.partition("~")
+        parsed = F.parse_campaign_id(campaign)
+        if parsed is None:
+            return "cross" if "_x_" in campaign else "other"
+        return "/".join(p for p in (parsed.variant or "-", parsed.kind, placement) if p)
+
+    by_surface: Dict[str, Dict[str, int]] = defaultdict(lambda: {"landings": 0, "signups": 0})
+    by_show: Dict[str, Dict[str, int]] = defaultdict(lambda: {"landings": 0, "signups": 0})
+    for field, counts in (("landings", landings), ("signups", signups)):
+        for key, n in counts.items():
+            by_surface[surface(key)][field] += n
+            parsed = F.parse_campaign_id(key.partition("~")[0])
+            if parsed is not None:
+                by_show[parsed.show][field] += n
+
+    def is_email_ask(key: str) -> bool:
+        parsed = F.parse_campaign_id(key.partition("~")[0])
+        return parsed is not None and parsed.variant == F.SIGNUP_VARIANT
+
+    email_landings = sum(n for k, n in landings.items() if is_email_ask(k))
+    email_signups = sum(n for k, n in signups.items() if is_email_ask(k))
+    started = min((d for d in list((lc.get("landings_by_day") or {}).keys())
+                   + list((lc.get("signups_by_day") or {}).keys())), default=None)
+    return {
+        "configured": True,
+        "fetched_at": lc.get("fetched_at"),
+        "window_days": window_days,
+        "first_counted_day": started,
+        "landings_total": sum(landings.values()),
+        "signups_total": sum(signups.values()),
+        "email_ask": {
+            "landings": email_landings,
+            "signups": email_signups,
+            "landing_to_signup_pct": _rate(email_signups, email_landings or None),
+        },
+        "by_surface": dict(sorted(by_surface.items(), key=lambda kv: -kv[1]["landings"])),
+        "by_show": dict(sorted(by_show.items(), key=lambda kv: -kv[1]["landings"])),
+        "by_key": {
+            "landings": dict(sorted(landings.items(), key=lambda kv: -kv[1])[:50]),
+            "signups": dict(sorted(signups.items(), key=lambda kv: -kv[1])[:50]),
+        },
+    }
+
+
 def _show_funnel_configs() -> Dict[str, Any]:
     """Every show's funnel destinations + capture tag, from the YAMLs."""
     import yaml
@@ -735,6 +818,15 @@ def build(window_days: int = 30) -> Dict[str, Any]:
     visits = _visits(ga4, destinations)
     captures = _captures(bd, ga4)
     pay = _pay(_read_json(_API / "member_metrics.json"), ga4)
+    # Dec 8 2026: the consent-independent counts ride beside GA4's, never
+    # merged into its totals (they count different things).
+    first_party = _first_party(_read_json(_API / "land_counts.json"), window_days)
+    clicks["first_party"] = first_party
+    captures["first_party_signups"] = {
+        "configured": first_party.get("configured", False),
+        "total": first_party.get("signups_total"),
+        "email_ask": (first_party.get("email_ask") or {}).get("signups"),
+    }
 
     # Null-vs-0 rule applied precisely: only an UNMEASURED input (or a
     # denominator below the floor) yields null — a measured zero in the

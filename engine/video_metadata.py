@@ -392,7 +392,8 @@ def channel_subscribe_url(channel: str = "en") -> str:
 
 def email_signup_line(config, episode_num: int, *, channel: str = "en",
                       kind: str = "long",
-                      placement: str = "description") -> str:
+                      placement: str = "description",
+                      typed: bool = False) -> str:
     """The Nerra Daily email ask for one video surface, or ``""``.
 
     Dec 1 2026: ~89,000 YouTube views a month and no description, Short or
@@ -406,6 +407,14 @@ def email_signup_line(config, episode_num: int, *, channel: str = "en",
     (``newsletter.delivery: nerra_daily``): the dub channels' viewers read
     Russian or French and Nerra Daily is English; the Russian shows send
     their own email. Never raises.
+
+    ``typed=True`` (Dec 8 2026) is for a Short: YouTube does not make links
+    in a Short's description or comments tappable (since Aug 2023), so the
+    tagged URL there was dead text nobody would copy. A Short gives the
+    short address a viewer can type, the one the shows already say on air
+    (a typed extensionless address is counted as ``spoken:/nerra-daily``),
+    and points at the channel page's own link, the one tappable link a
+    Shorts viewer has (``engine.funnel.channel_profile_signup_link``).
     """
     try:
         if (channel or "en").lower() != "en":
@@ -414,7 +423,10 @@ def email_signup_line(config, episode_num: int, *, channel: str = "en",
         if str(getattr(newsletter, "delivery", "") or "").lower() != "nerra_daily":
             return ""
         from engine.brand import NERRA_DAILY_SIGNUP_LINE
-        from engine.funnel import nerra_daily_signup_link
+        from engine.funnel import NERRA_DAILY_TYPED_ADDRESS, nerra_daily_signup_link
+        if typed:
+            return (f"📬 {NERRA_DAILY_SIGNUP_LINE}: {NERRA_DAILY_TYPED_ADDRESS} "
+                    "(the tappable link is on our channel page)")
         url = nerra_daily_signup_link(
             getattr(config, "slug", "") or "", episode_num, channel="en",
             kind=kind, placement=placement,
@@ -531,10 +543,13 @@ def build_pinned_comment_text(
         return ""
     # Dec 1 2026: the channel's own comment asks for the email too. Added in
     # code, not in the template, so it carries the right link or nothing.
+    # Dec 8 2026: first, not last. A pinned comment shows its first lines
+    # and folds the rest behind "Read more"; at the bottom the ask was the
+    # line nobody unfolded to.
     email = email_signup_line(config, episode_num, channel="en", kind="long",
                               placement="comment")
     if email and "nerra-daily.html" not in pinned:
-        pinned = pinned.rstrip() + "\n" + email
+        pinned = email + "\n\n" + pinned.strip()
     return pinned.strip()
 
 
@@ -748,21 +763,25 @@ def build_long_form_metadata(
     except Exception:  # noqa: BLE001 — never block an upload
         _topics_block = ""
 
+    # Dec 1 2026: the free email. Dec 8 2026: moved from fifth (after the
+    # subscribe line, hashtags, the topic list and the show page, i.e. below
+    # "...more" on every screen) to second, right under the hook, where the
+    # collapsed description still shows it. A week at fifth earned no
+    # measured click. The head is clipped to fit before the tail, so it is
+    # never the line lost.
+    _email_line = email_signup_line(config, episode_num, channel=channel,
+                                    kind="long", placement="description")
     pieces: List[str] = []
     if hook:
         pieces.append(hook.strip())
+    if _email_line:
+        pieces.append(_email_line)
     pieces.append(subscribe_line)
     if _hashtag_line:
         pieces.append(_hashtag_line)
     if _topics_block:
         pieces.append(_topics_block)
     pieces.append(show_page_line)
-    # Dec 1 2026: the free email, next to the show page, above the body (the
-    # head is clipped to fit before the tail, so it is never the line lost).
-    _email_line = email_signup_line(config, episode_num, channel=channel,
-                                    kind="long", placement="description")
-    if _email_line:
-        pieces.append(_email_line)
     # The rotation's own Nerra Daily plug would link the same page twice.
     if discovery_line and not (_email_line and "nerra-daily.html" in discovery_line):
         pieces.append(discovery_line)
@@ -981,7 +1000,8 @@ def build_short_metadata(
     # Dec 1 2026: the free email (English channel only; see
     # ``email_signup_line``). Shorts carry most of the network's views.
     _email_line = email_signup_line(config, episode_num, channel=channel,
-                                    kind="short", placement="description")
+                                    kind="short", placement="description",
+                                    typed=True)
     if _email_line:
         pieces.append(_email_line)
     disclosure = video_disclosure_for(config)

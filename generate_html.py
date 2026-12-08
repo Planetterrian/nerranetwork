@@ -2572,6 +2572,10 @@ def _get_jinja_env():
     # structurally incapable of ever holding a row: the Worker accepted the
     # whole allow-list and nothing exercised it.
     env.globals["capture_source_site"] = F.source_tag(F.SOURCE_SITE)
+    # Dec 8 2026: a reason to subscribe you can check first. Every ask for
+    # the email lands on a form that described the email but never showed
+    # one; the most recent send's public archive copy is the sample.
+    env.globals["nerra_daily_recent_email"] = _nerra_daily_recent_email()
     # One listener-facing address, owned by engine.brand (Oct 1 2026: the
     # editorial page said one address and the FAQ/contact pages another).
     from engine.brand import CONTACT_EMAIL as _contact_email
@@ -10439,6 +10443,26 @@ def main():
     if args.redirects:
         generate_redirect_stubs(dry_run=args.dry_run)
 
+
+
+def _nerra_daily_recent_email() -> dict:
+    """The newest Nerra Daily send's archive copy, or ``{}`` (Dec 8 2026).
+
+    Read from the committed send records (``digests/nerra_daily/email/
+    <date>.json``, written by ``scripts/send_nerra_daily_email.py``), so the
+    link is only ever to an email that was really scheduled. Never raises.
+    """
+    try:
+        folder = Path(__file__).resolve().parent / "digests" / "nerra_daily" / "email"
+        for path in sorted(folder.glob("20??-??-??.json"), reverse=True):
+            rec = json.loads(path.read_text(encoding="utf-8"))
+            url = str(rec.get("archive_url") or "")
+            subject = str(rec.get("subject") or "").replace(" · Nerra Daily", "").strip()
+            if url.startswith("https://buttondown.com/") and subject:
+                return {"url": url, "subject": subject, "date": str(rec.get("date") or path.stem)}
+    except Exception:  # noqa: BLE001 — a sample link must never break a page
+        pass
+    return {}
 
 if __name__ == "__main__":
     main()

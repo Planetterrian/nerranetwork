@@ -157,10 +157,13 @@ PLACEMENT_WEEK = "week"
 # (the card's own headline) so the two kinds of click read separately.
 PLACEMENT_MORE = "more"
 
+# Dec 8 2026: the link in a YouTube channel's own profile ("Links" in
+# Studio), the one tappable link a Shorts viewer has.
+PLACEMENT_CHANNEL = "channel"
 PLACEMENTS = frozenset({
     PLACEMENT_DESCRIPTION, PLACEMENT_COMMENT, PLACEMENT_ENDCARD,
     PLACEMENT_SHOWNOTES, PLACEMENT_BODY, PLACEMENT_OUTRO,
-    PLACEMENT_REPLY, PLACEMENT_WEEK, PLACEMENT_MORE,
+    PLACEMENT_REPLY, PLACEMENT_WEEK, PLACEMENT_MORE, PLACEMENT_CHANNEL,
 })
 
 # The ``kind`` component of a campaign id — the asset that carried the link.
@@ -494,6 +497,27 @@ def nerra_daily_signup_link(
         placement=placement, variant=SIGNUP_VARIANT, source=source,
         medium=medium,
     )
+
+
+#: The address a person can type (and the shows say on air). GitHub Pages
+#: serves it without a redirect, so the landing path stays extensionless and
+#: the site counts it as ``spoken:/nerra-daily`` (landings.ts).
+NERRA_DAILY_TYPED_ADDRESS = "nerranetwork.com/nerra-daily"
+
+
+def channel_profile_signup_link(channel: str = "en") -> str:
+    """The tagged signup link for a YouTube channel's own profile (Dec 8 2026).
+
+    Pasted by hand in YouTube Studio > Customization > Links (and the
+    banner), so it names no show and no episode: ``nn-network-<ch>-long-
+    ep000-email``, ``utm_content=channel``. Links in a Short are not
+    tappable; the channel's profile link is, and Shorts viewers land on it.
+
+    >>> channel_profile_signup_link()
+    'https://nerranetwork.com/nerra-daily.html?utm_source=youtube&utm_medium=long&utm_campaign=nn-network-en-long-ep000-email&utm_content=channel#show-nerra_daily-hero-newsletter'
+    """
+    return nerra_daily_signup_link("network", 0, channel=channel, kind="long",
+                                   placement=PLACEMENT_CHANNEL)
 
 
 def network_link(
