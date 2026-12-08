@@ -146,7 +146,8 @@ def _essay_start(lines: List[str], essay_body: str) -> Optional[int]:
             if gap > 1:
                 break
         k -= 1
-    if count < ESSAY_MIN_LINES or start < PROTECTED_OPENING_LINES:
+    nonblank = [i for i, ln in enumerate(lines) if ln.strip()]
+    if count < ESSAY_MIN_LINES or start in nonblank[:PROTECTED_OPENING_LINES]:
         return None
     return start
 
@@ -159,7 +160,11 @@ def _item_lines(lines: List[str], end: int, targets: List[frozenset],
     (Ep684: the Hong Kong registrations lines carried the Korea item's
     sentence shape and belonged to item 1)."""
     hits = []
-    for i in range(PROTECTED_OPENING_LINES, end):
+    # The opening lines are counted without the blank lines between them
+    # (Ep656's map sentence was raw line 4).
+    nonblank = [i for i, ln in enumerate(lines) if ln.strip()]
+    first = nonblank[PROTECTED_OPENING_LINES] if len(nonblank) > PROTECTED_OPENING_LINES else len(lines)
+    for i in range(first, end):
         sents = [s for s in _SENT_SPLIT_RE.split(lines[i].strip())
                  if len(s.split()) >= 8]
         if not sents:
@@ -215,7 +220,14 @@ def claim_deep_dive_item(
                                  reason="essay_not_in_script")
         others = [_telling_tokens(b) for i, b in enumerate(blocks)
                   if i != idx and _ITEM_BLOCK_RE.match(b)]
-        hit = _item_lines(lines, start, _sentence_targets(best.item_text),
+        # The headline is a target of its own: a script often opens the item
+        # on a paraphrase of it (Ep651), and the head line's first "sentence"
+        # runs on into the body, too long for the half-share test.
+        targets = _sentence_targets(best.item_text)
+        title_toks = _telling_tokens(best.item_title)
+        if len(title_toks) >= 4:
+            targets.append(title_toks)
+        hit = _item_lines(lines, start, targets,
                           _telling_tokens(best.item_text), others)
         if not hit:
             # The item's telling cannot be found in the script: the digest

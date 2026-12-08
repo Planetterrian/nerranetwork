@@ -128,6 +128,15 @@ class TestItDeclinesRatherThanHalfEdits:
         r = claim_deep_dive_item(DIGEST, script)
         assert r.reason == "essay_not_in_script" and r.text == DIGEST
 
+    def test_map_sentence_is_never_removed(self):
+        # Ep656: the map named the claimed item and sat on raw line 4 (the
+        # opening lines are separated by blank lines).
+        script = SCRIPT.replace(
+            "South Korea's import race and Hong Kong sales follow, then First Principles.",
+            "Tesla recorded 111,019 new registrations in Korea and Hong Kong sales follow, then First Principles.")
+        r = claim_deep_dive_item(DIGEST, script)
+        assert "Hong Kong sales follow" in r.script
+
     def test_cap_on_script_lines(self):
         assert MAX_SCRIPT_LINES == 4
 
