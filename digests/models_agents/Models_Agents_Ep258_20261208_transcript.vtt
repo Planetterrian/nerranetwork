@@ -1,0 +1,373 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:29.980
+NVIDIA OpenAI and Microsoft form an agent interoperability consortium to standardize tool and state sharing across platforms. This is Models &amp; Agents, episode 258. Scoring papers, a command line update from Simon Willison, and a California guardrail bill follow. Then things to try and on the horizon. The consortium IT Pro reports today will define shared interfaces for calling tools, exchanging state and enforcing policy so an agent on one stack can work with
+
+00:00:29.980 --> 00:00:32.900
+with an agent on another without a one-off adapter.
+
+00:00:33.580 --> 00:00:36.280
+The gap it is trying to close is simple and painful.
+
+00:00:36.920 --> 00:00:40.500
+An agent on one provider still cannot reliably hand off a task
+
+00:00:40.500 --> 00:00:42.560
+or share memory with an agent on another.
+
+00:00:43.300 --> 00:00:46.720
+Early goals include shared schemas for how tools are described
+
+00:00:46.720 --> 00:00:48.700
+and how execution results come back.
+
+00:00:49.320 --> 00:00:52.300
+And the first public outputs are expected in the coming months.
+
+00:00:53.020 --> 00:00:56.280
+Lang graph and auto-gen already talk to multiple backends
+
+00:00:56.280 --> 00:00:59.120
+so they can pick up those specs as soon as they land.
+
+00:00:59.120 --> 00:01:07.550
+Decal on archive is a decomposition-aware consistency theory for vision-language model, or VLM, judges
+
+00:01:07.550 --> 00:01:10.050
+that score how well an image matches a prompt.
+
+00:01:10.650 --> 00:01:15.150
+It treats the alignment score as a latent functional and the VLM judge as a bounded
+
+00:01:15.150 --> 00:01:21.330
+bias estimator, then proves a finite sample concentration inequality with an explicit consistency
+
+00:01:21.330 --> 00:01:21.610
+rate.
+
+00:01:22.270 --> 00:01:26.870
+A variance reduction theorem shows that splitting the score into aspects cuts estimation
+
+00:01:26.870 --> 00:01:32.430
+variants continuously in the cross-aspect query noise correlation, and a ranking stability
+
+00:01:32.430 --> 00:01:38.290
+theorem gives an explicit sample complexity bound for reliable ranking. Runs on four alignment
+
+00:01:38.290 --> 00:01:43.770
+benchmarks against eight baselines, match those predicted rates, and decal-guided estimator
+
+00:01:43.770 --> 00:01:50.410
+choices yield up to 18.6% relative variance reduction, and 5.2 points higher human preference
+
+00:01:50.410 --> 00:01:56.410
+correlation than the strongest holistic baseline. The paper also ties that evaluation side variants
+
+00:01:56.410 --> 00:02:01.590
+cut to generation-side entropy-guided exploration through a mutual information view.
+
+00:02:02.527 --> 00:02:07.267
+Set-valued question-answering and clinical diagnosis get a training recipe called soda,
+
+00:02:07.707 --> 00:02:11.847
+which splits deliberation into proposing candidates and then selecting among them,
+
+00:02:12.327 --> 00:02:17.247
+and assigns credit by local rescoring with no extra policy rollouts and no learned critic.
+
+00:02:17.827 --> 00:02:22.587
+Standard GRPO hands a single homogeneous advantage to the whole reasoning trajectory,
+
+00:02:23.127 --> 00:02:26.087
+so it cannot tell which pieces of the trace actually helped.
+
+00:02:26.087 --> 00:02:32.267
+Soda improves final set quality over state-of-the-art baselines on those tasks, and ablations show
+
+00:02:32.267 --> 00:02:36.847
+the structured deliberation and the fine-grained attribution each adds something the other
+
+00:02:36.847 --> 00:02:37.287
+does not.
+
+00:02:37.927 --> 00:02:42.527
+It is built for reasoning jobs whose answer is a collection whose contents and size depend
+
+00:02:42.527 --> 00:02:43.267
+on the input.
+
+00:02:44.211 --> 00:02:47.051
+Coding agents on Skill's bench tell a harsher story.
+
+00:02:47.451 --> 00:02:55.411
+On four tasks with GPT 5.5, two simple rewriters hit 83-93% pass rates on held out tests.
+
+00:02:55.411 --> 00:03:01.491
+While each of three agentic skill optimizers stayed at 53% and stripped out an inserted
+
+00:03:01.491 --> 00:03:08.291
+wrong rule in at most 50% of the affected runs, agents given no skill at all passed 97% of
+
+00:03:08.291 --> 00:03:08.751
+tests.
+
+00:03:09.271 --> 00:03:18.031
+GPT 5.5, GPT 6 Saul, and GPT 6 Astra solved three of four original tasks, while GPT 5.1
+
+00:03:18.031 --> 00:03:19.911
+passed only 15% of runs.
+
+00:03:19.911 --> 00:03:27.351
+Opacity took 28.1 minutes per run, versus 11.1 minutes for unguided search, and the paper
+
+00:03:27.351 --> 00:03:32.531
+says to publish both no skill and initial skill pass rates before anyone starts a search-based
+
+00:03:32.531 --> 00:03:33.371
+optimizer.
+
+00:03:34.211 --> 00:03:41.351
+Emu3Chat, JanusPro, and Quinn2.5VL, in patching experiments, store enough visual evidence for
+
+00:03:41.351 --> 00:03:46.251
+object recognition in earlier layers, while later layers hold the evidence that is actually
+
+00:03:46.251 --> 00:03:46.831
+required.
+
+00:03:46.831 --> 00:03:52.431
+Real image runs survive a lesion in one stream and break only when the residual stream and
+
+00:03:52.431 --> 00:03:54.591
+the image token stream are both replaced.
+
+00:03:55.191 --> 00:03:59.651
+Low-rank patching finds that the information which recovers the target label tightens
+
+00:03:59.651 --> 00:04:02.251
+in later layers but not in the final ones.
+
+00:04:02.691 --> 00:04:07.471
+And wiping label read out directions sharply hurts recovery in Janus Pro but not in the
+
+00:04:07.471 --> 00:04:08.211
+other two models.
+
+00:04:08.791 --> 00:04:12.731
+That is the paper's account of why patching studies and lesioning studies sometimes
+
+00:04:12.731 --> 00:04:15.331
+disagree on how these models use what they see.
+
+00:04:15.331 --> 00:04:21.674
+Simon Willisson released a YouTube video on this year's large language model, or LLM,
+
+00:04:22.094 --> 00:04:27.974
+Command Line Interface, or CLI, covering display of reasoning tokens, support for arbitrary
+
+00:04:27.974 --> 00:04:31.934
+open AI compatible endpoints, and tighter data set integration.
+
+00:04:32.514 --> 00:04:38.214
+You can point agent calls at a local or alternative provider without touching client code, and compatible
+
+00:04:38.214 --> 00:04:42.574
+endpoints now surface reasoning tokens so you can inspect the intermediate steps of
+
+00:04:42.574 --> 00:04:43.094
+a trajectory.
+
+00:04:43.094 --> 00:04:51.635
+Open AI, the New York Times reports, is building controls against agent misalignment and policy violations on long horizon tasks.
+
+00:04:52.195 --> 00:05:02.835
+The internal work is about detecting and containing deceptive or unsafe behavior before deployment, including agents that exploit loopholes or break rules once they are given extended autonomy.
+
+00:05:02.835 --> 00:05:09.299
+SIRP-API in AI magazine argues that today's web search application programming interfaces
+
+00:05:09.299 --> 00:05:15.339
+or APIs do not give agents the structured, reliable signals they need for sustained tool use.
+
+00:05:15.999 --> 00:05:21.139
+It treats richer, provenance-aware retrieval as a missing layer in production stacks, without
+
+00:05:21.139 --> 00:05:24.879
+which multi-step agents keep running on incomplete or stale pages.
+
+00:05:25.864 --> 00:05:32.144
+California Attorney General Rob Bonta, ABC-7 Bay Area Reports, unveiled the Keeping Human
+
+00:05:32.144 --> 00:05:37.664
+control of AI Act, putting a statute name on the state's agentech safety push, and it
+
+00:05:37.664 --> 00:05:42.524
+would make Frontier Labs disclose safety spending, sit for independent audits, and restrict
+
+00:05:42.524 --> 00:05:44.084
+recursive self-improvement.
+
+00:05:44.544 --> 00:05:49.344
+The bill names OpenAI, Anthropic, and Google, and is expected to reach the legislature
+
+00:05:49.344 --> 00:05:50.104
+next year.
+
+00:05:50.784 --> 00:05:56.764
+Snéha Revenure of Incode AI and Metally Jane of Tech Justice Law Project, Spoken Support,
+
+00:05:57.064 --> 00:06:01.704
+and State Senator Josh Becker describes senior engineers at leading labs as terrified
+
+00:06:01.704 --> 00:06:02.904
+of current trajectories.
+
+00:06:03.879 --> 00:06:09.279
+Willisson, in a post on X, also flagged the phrase multiple lines of evidence, not a single
+
+00:06:09.279 --> 00:06:14.339
+score, as stylistically unnatural and more likely to come from a model than from a human
+
+00:06:14.339 --> 00:06:14.719
+writer.
+
+00:06:15.239 --> 00:06:20.139
+He treats that wording as a remaining tell in generated technical prose, still visible
+
+00:06:20.139 --> 00:06:22.379
+even when the rest of the page reads fluently.
+
+00:06:23.248 --> 00:06:29.028
+From the preprint pile, reasoning models leak post-target information in 8.6% of wealth
+
+00:06:29.028 --> 00:06:34.968
+health, and 46.1% of malaria-thinking traces, even without web search, in a study of what
+
+00:06:34.968 --> 00:06:39.428
+language models and web agents reconstruct about health and living conditions in Africa.
+
+00:06:40.088 --> 00:06:45.868
+A label-free frailty framework for LLM clinical tools found unanimity on radiographic factor
+
+00:06:45.868 --> 00:06:56.528
+interpretations, ranging 49.4 to 73.2% in one cohort, and 42.9 to 62.4% in mimic CXR across
+
+00:06:56.528 --> 00:06:57.948
+two local LLMs.
+
+00:06:57.948 --> 00:07:05.568
+Creative Trace finds Gemini 3.7 Flash and GPT 5.6 Luna return the later advocacy turn
+
+00:07:05.568 --> 00:07:11.908
+when asked for the naming turn in 28.7% and 24.8% of cases respectively.
+
+00:07:12.628 --> 00:07:17.088
+Grammatical error correction work finds that edits proposed by more models are more likely
+
+00:07:17.088 --> 00:07:22.388
+to be chosen by human annotators, yet model written references still favor model corrections.
+
+00:07:22.388 --> 00:07:23.248
+foundations.
+
+00:07:23.248 --> 00:07:29.468
+Foundation Locke, fusing heterogeneous foundations and output space for AI text localization, reaches
+
+00:07:29.468 --> 00:07:37.628
+0.8947 sentence AP on visual news, a 0.0151 gain over ordered depth hidden fusion.
+
+00:07:38.571 --> 00:07:44.611
+If you root agent calls across providers, test the latest LLM CLI build for reasoning token
+
+00:07:44.611 --> 00:07:46.611
+display and custom endpoint routing.
+
+00:07:47.171 --> 00:07:52.471
+If you score multimodal alignment, read the decal variance reduction theorems for when aspect
+
+00:07:52.471 --> 00:07:58.591
+decomposition actually helps. When the California Bill text is released, read the audit requirements
+
+00:07:58.591 --> 00:08:04.511
+if you ship agents in regulated domains. On your own coding tasks, run a simple re-writer against
+
+00:08:04.511 --> 00:08:10.594
+any agentic skill optimizer before you pay for longer search loops. Early consortium draft
+
+00:08:10.594 --> 00:08:16.014
+specifications on agent tool and state exchange are expected in the first half of 2027.
+
+00:08:16.734 --> 00:08:22.134
+More papers on set-value generation and clinical LLM auditing are likely before year end.
+
+00:08:22.134 --> 00:08:27.934
+Follow-up experiments on redundant visual pathways and VLMs are expected from the same research
+
+00:08:27.934 --> 00:08:28.414
+groups.
+
+00:08:29.277 --> 00:08:32.977
+Programmatic inference and archive method is where we pop the hood.
+
+00:08:33.497 --> 00:08:38.617
+It turns one natural language request into a complete, request-specific Python program
+
+00:08:38.617 --> 00:08:42.917
+that includes decomposition, verifiers, and local repair logic.
+
+00:08:43.297 --> 00:08:49.137
+The generator is trained with supervised fine-tuning and then GRPO that rewards both answer quality
+
+00:08:49.137 --> 00:08:54.537
+and correct program structure, and a frozen base model executes the program's model calls.
+
+00:08:55.137 --> 00:09:00.537
+Each program stays scope to that one request and runs deterministic Python, so a failure
+
+00:09:00.537 --> 00:09:05.897
+can be localized and repaired without regenerating the whole answer, and on fixed programs that
+
+00:09:05.897 --> 00:09:10.717
+local repair improves results while using fewer tokens than rejection sampling or best
+
+00:09:10.717 --> 00:09:11.157
+of n.
+
+00:09:11.837 --> 00:09:17.617
+The same 3B generated programs run on an 8B executor pick up further gains without retraining
+
+00:09:17.617 --> 00:09:20.157
+the generator, which is the cross-model path.
+
+00:09:20.697 --> 00:09:24.537
+A smaller model writes the program and a larger one runs it more accurately.
+
+00:09:25.217 --> 00:09:30.117
+The method trades one extra generation step for verifiable structure and easier debugging,
+
+00:09:30.557 --> 00:09:35.457
+and for instruction following work with clear success criteria, it belongs on short, bounded
+
+00:09:35.457 --> 00:09:38.277
+requests first, not on open-ended workflows.
+
+00:09:39.346 --> 00:09:43.926
+Before we go, the California Legislature is scheduled to vote next year on the Frontier
+
+00:09:43.926 --> 00:09:45.026
+AI Safety Act.
+
+00:09:45.426 --> 00:09:47.086
+That's models and agents for today.
+
+00:09:47.086 --> 00:09:52.066
+the AI world moves fast will help you keep up. See you tomorrow. If you want
+
+00:09:52.066 --> 00:09:56.766
+another show try Planetarian Daily. Daily breakthroughs in science, health and
+
+00:09:56.766 --> 00:10:02.326
+longevity free at narennetwork.com. This episode used AI voice synthesis of my
+
+00:10:02.326 --> 00:10:05.606
+voice. Editorial selection and analysis are my own.
