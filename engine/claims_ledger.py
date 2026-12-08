@@ -142,6 +142,20 @@ def show_dir_for(slug: str, *, digests_root: Union[str, Path, None] = None,
 # Sidecar reading
 # ---------------------------------------------------------------------------
 
+def _public_reason(raw: object) -> str:
+    """The gate's reason as a reader sees it. A transport failure records
+    the library's exception text (``fetch failed: HTTPSConnectionPool(host=
+    ..., port=443): Read timed out...``) -- the page says what happened,
+    never the stack's wording."""
+    reason = " ".join(str(raw or "").split())
+    if reason.lower().startswith("fetch failed"):
+        low = reason.lower()
+        if "timed out" in low or "timeout" in low:
+            return "the source timed out"
+        return "the source could not be reached"
+    return reason
+
+
 def _domain(url: str) -> str:
     try:
         host = (urlparse(url).hostname or "").lower()
@@ -189,7 +203,11 @@ def normalise_entry(entry: dict, *, legacy: bool) -> Optional[dict]:
         status = raw_status or "malformed"
     verified_at = str(entry.get("verified_at") or "").strip()[:10]
     first_status = str(entry.get("first_status") or "").strip().lower()
-    reason = " ".join(str(entry.get("reason") or "").split())
+    # The flag writer stores the reason as ``status_reason``
+    # (engine.claims.flag_unverified); ``reason`` is the older key. Until
+    # Dec 8 2026 only ``reason`` was read, so no claims page ever said why a
+    # claim was unverified (469 committed entries carried one).
+    reason = _public_reason(entry.get("status_reason") or entry.get("reason"))
     return {
         "id": str(entry.get("id") or ""),
         "claim": claim,
