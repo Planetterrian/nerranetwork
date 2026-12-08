@@ -21,7 +21,7 @@
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Nerra Network по-русски | Подкасты на русском языке">
-    <meta name="twitter:description" content="Подкасты Nerra Network на русском: Финансы Просто, Привет, Русский! и русская озвучка SpaceX Daily, Tesla Shorts Time и других шоу. Бесплатно.">
+    <meta name="twitter:description" content="Подкасты Nerra Network на русском языке: Финансы Просто и Привет, Русский!, а также русская озвучка SpaceX Daily, Tesla Shorts Time, Fascinating Frontiers и Modern Investing. Бесплатно, из Ванкувера.">
     <meta name="twitter:image" content="https://nerranetwork.com/assets/share/pages/ru.jpg">
     <meta name="twitter:image:alt" content="Nerra Network по-русски: Питайте любопытство, а не тревогу. Два подкаста на русском и русская озвучка SpaceX Daily, Tesla Shorts Time и Fascinating Frontiers. Бесплатно."><meta name="twitter:site" content="@nerranetwork">
     <meta name="twitter:creator" content="@nerranetwork">
@@ -78,8 +78,8 @@
     <script defer src="../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../styles/main.css?v=a40c16ac">
-    <script type="application/ld+json">
+    <link rel="stylesheet" href="../styles/main.css?v=7020043a">
+<script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","@id":"https://nerranetwork.com/ru/index.html#webpage","url":"https://nerranetwork.com/ru/index.html","name":"Nerra Network по-русски | Подкасты на русском языке","inLanguage":"ru","isPartOf":{"@type":"WebSite","name":"Nerra Network","url":"https://nerranetwork.com/"},"publisher":{"@type":"Organization","name":"Nerra Network","url":"https://nerranetwork.com/"},"description":"Подкасты Nerra Network на русском: Финансы Просто, Привет, Русский! и русская озвучка SpaceX Daily, Tesla Shorts Time и других шоу. Бесплатно."}]}
     </script>
 
@@ -372,7 +372,9 @@ a.lt-media:hover img { transform: scale(1.03); }
 }
 .lt-btn:hover { border-color: var(--lt-cyan); }
 /* Nov 24 2026: white, not --nn-white, on the accent (4.46:1 measured). */
-.lt-btn--primary { background: var(--lt-accent); border-color: var(--lt-accent); color: #fff; }
+/* Dec 8 2026: ".lt-page a" (inherit) outranked this rule, so the label was
+   the page ink #e8ecf4 at 4.47:1 on the purple. White is 5.3:1. */
+.lt-btn--primary, .lt-page a.lt-btn--primary { background: var(--lt-accent); border-color: var(--lt-accent); color: #fff; }
 .lt-btn--primary:hover { background: var(--nn-accent-hover); }
 
 .lt-latest { border-left: 1px solid var(--lt-rule); padding-left: var(--sp-6); min-width: 0; }
@@ -669,7 +671,8 @@ a.lt-media:hover img { transform: scale(1.03); }
   display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-ui); font-weight: 700; font-size: 0.9rem; padding: 11px 16px;
   border-radius: 9px; color: var(--nn-white); background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.18); text-decoration: none;
 }
-.lt-player-fallback .lt-btn--primary { background: var(--nn-purple); border-color: var(--nn-purple); }
+/* Dec 8 2026: --nn-white (#e8ecf4) on the purple was 4.47:1; pure white is 5.3:1. */
+.lt-player-fallback .lt-btn--primary { background: var(--nn-purple); border-color: var(--nn-purple); color: #fff; }
 .lt-player-fallback .lt-btn:hover { border-color: var(--nn-cyan); }
 .lt-player-step {
   position: absolute; top: 50%; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%;
@@ -696,7 +699,7 @@ a.lt-media:hover img { transform: scale(1.03); }
   border: 1px solid rgba(255, 255, 255, 0.16); color: var(--nn-white); background: rgba(255, 255, 255, 0.04); text-decoration: none;
 }
 .lt-player-actions .lt-btn:hover { border-color: var(--nn-cyan); }
-.lt-player-actions .lt-btn--primary { background: var(--nn-purple); border-color: var(--nn-purple); }
+.lt-player-actions .lt-btn--primary { background: var(--nn-purple); border-color: var(--nn-purple); color: #fff; }
 .lt-player-actions .lt-btn--primary:hover { background: var(--nn-accent-hover); }
 .lt-player-note { margin: var(--sp-5) 0 0; font-size: 0.78rem; line-height: 1.5; color: var(--nn-text-muted); }
 .lt-player-note a { color: var(--nn-cyan); text-decoration: underline; text-underline-offset: 2px; }
@@ -1077,21 +1080,23 @@ body.lt-player-open { overflow: hidden; }
 
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -1131,10 +1136,9 @@ body.lt-player-open { overflow: hidden; }
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Язык" title="Язык сайта и язык аудио выпусков"
+                        title="Язык сайта и язык аудио выпусков"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">RU</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Язык: </span><span id="nn-lang-current">RU</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Язык"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1804,7 +1808,7 @@ body.lt-player-open { overflow: hidden; }
                     <p class="nn-footer-desc">Питайте любопытство, а не тревогу. Независимая сеть из Ванкувера, Канада.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Подкасты</h4>
+                    <h2>Подкасты</h2>
                     
                     <ul class="nn-footer-showlist">
                         
@@ -1816,20 +1820,20 @@ body.lt-player-open { overflow: hidden; }
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Блог</h4>
+                    <h2>Блог</h2>
                     <a href="../blog/index.html">Все статьи блога</a>
                     <a href="../topics/index.html">Темы</a>
                     <a href="../blog.rss">RSS блога (все подкасты)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Слушать</h4>
+                    <h2>Слушать</h2>
                     <a href="../how-to-listen.html" style="font-weight:600">Где слушать</a>
                     <a href="../player.html" style="font-weight:600">Плеер сети</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../network.rss">RSS сети</a>
                     <a href="../how-to-listen.html#feeds">Все RSS-ленты</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Другие языки: <a href="/" lang="en" hreflang="en">English</a> · <a href="../fr/index.html" lang="fr" hreflang="fr">Français</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>О сети</h4>
+                    <h2>О сети</h2>
                     <a href="../about.html">О Nerra Network</a>
                     <a href="../start-here.html">Начало</a>
                     <a href="../mira.html">Мира — ИИ-ведущая</a>
@@ -1849,7 +1853,7 @@ body.lt-player-open { overflow: hidden; }
                     <a href="../support.html">Поддержать сеть</a><a href="../management.html?view=sponsor">Статус сети</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Контакты</h4>
+                    <h2>Контакты</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1873,7 +1877,7 @@ body.lt-player-open { overflow: hidden; }
                       data-label-done="Проверьте почту ✓"
                       data-label-idle="Подписаться"
                       data-label-error="Не удалось — попробуйте ещё раз">
-                    <h4>Подписка на обновления</h4>
+                    <h2>Подписка на обновления</h2>
                     <p>Выберите подкасты, которые хотите получать на почту:</p><details class="nn-subscribe-pick">
                     <summary>Выбрать подкасты <span>(2)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -1986,19 +1990,40 @@ body.lt-player-open { overflow: hidden; }
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     <script src="../assets/js/live-ticker.js?v=3a512398" defer></script>
 
@@ -2007,7 +2032,7 @@ body.lt-player-open { overflow: hidden; }
     <script src="../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../assets/js/language-control.js?v=38af1572" defer></script>
     <script src="../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

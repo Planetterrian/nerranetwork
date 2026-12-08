@@ -67,7 +67,7 @@
     <script defer src="assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="styles/main.css?v=7020043a">
 
     
 <style>
@@ -114,21 +114,23 @@
 
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -168,10 +170,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -903,6 +904,21 @@
         <span class="wt-when">Dec 8, 5:56 AM ET</span>
     </span>
 </a><a class="nn-read" href="blog/omni_view/ep260.html" aria-label="Read: Pentagon draft would halt Ukraine support and start redeploying some US troops in Europe if government funding lapses."><span class="ic" aria-hidden="true"></span>Read the story</a>
+</div><div class="wt-item" data-slug="models_agents_beginners" style="--show-color:#C2410C;">
+<a class="wt-card is-short" href="https://www.youtube.com/watch?v=SZ31t97uJCc" target="_blank" rel="noopener"
+   data-nn-watch="https://www.youtube.com/watch?v=SZ31t97uJCc" data-kind="short" data-title="AI just built a whole underwater city using only math — and you can watch 86 different versions show how fast the tech is improving." data-show="Models &amp; Agents for Beginners"
+   data-post="blog/models_agents_beginners/ep251.html" data-slug="models_agents_beginners" style="--show-color:#C2410C;">
+    <span class="wt-pic">
+        <img src="https://gallery.nerranetwork.com/models_agents_beginners/2026-12-08/ep251/5b4b48b56d5f.thumb.webp" alt="" loading="lazy" decoding="async">
+        <span class="wt-tag">▶ Short</span>
+        
+    </span>
+    <span class="wt-body">
+        <span class="wt-show">Models &amp; Agents for Beginners</span>
+        <span class="wt-title">AI just built a whole underwater city using only math — and you can watch 86 different versions show how fast the tech is improving.</span>
+        <span class="wt-when">Dec 8, 5:38 AM ET</span>
+    </span>
+</a><a class="nn-read" href="blog/models_agents_beginners/ep251.html" aria-label="Read: AI just built a whole underwater city using only math — and you can watch 86 different versions show how fast the tech is improving."><span class="ic" aria-hidden="true"></span>Read the story</a>
 </div><div class="wt-item" data-slug="models_agents" style="--show-color:#7C3AED;">
 <a class="wt-card is-short" href="https://www.youtube.com/watch?v=glW7poBEiag" target="_blank" rel="noopener"
    data-nn-watch="https://www.youtube.com/watch?v=glW7poBEiag" data-kind="short" data-title="Nvidia, OpenAI and Microsoft form an agent interoperability consortium to standardize tool and state sharing across platforms." data-show="Models &amp; Agents"
@@ -978,6 +994,21 @@
         <span class="wt-when">Dec 8, 4:12 AM ET</span>
     </span>
 </a><a class="nn-read" href="blog/first_principles/ep185.html" aria-label="Read: Eben Upton priced the Raspberry Pi at thirty-five dollars by using only a mobile processor and bare board."><span class="ic" aria-hidden="true"></span>Read the story</a>
+</div><div class="wt-item" data-slug="unintended_consequences" style="--show-color:#B45309;">
+<a class="wt-card is-short" href="https://www.youtube.com/watch?v=GwWlaZvL1JI" target="_blank" rel="noopener"
+   data-nn-watch="https://www.youtube.com/watch?v=GwWlaZvL1JI" data-kind="short" data-title="Mexican ejido grants distributed nearly one million square kilometers of land, yet common pastures suffered overuse and erosion." data-show="Unintended Consequences"
+   data-post="blog/unintended_consequences/ep197.html" data-slug="unintended_consequences" style="--show-color:#B45309;">
+    <span class="wt-pic">
+        <img src="https://gallery.nerranetwork.com/unintended_consequences/2026-12-08/ep197/7127c3ec64c0.thumb.webp" alt="" loading="lazy" decoding="async">
+        <span class="wt-tag">▶ Short</span>
+        
+    </span>
+    <span class="wt-body">
+        <span class="wt-show">Unintended Consequences</span>
+        <span class="wt-title">Mexican ejido grants distributed nearly one million square kilometers of land, yet common pastures suffered overuse and erosion.</span>
+        <span class="wt-when">Dec 8, 4:07 AM ET</span>
+    </span>
+</a><a class="nn-read" href="blog/unintended_consequences/ep197.html" aria-label="Read: Mexican ejido grants distributed nearly one million square kilometers of land, yet common pastures suffered overuse and erosion."><span class="ic" aria-hidden="true"></span>Read the story</a>
 </div><div class="wt-item" data-slug="mag7" style="--show-color:#334155;">
 <a class="wt-card is-short" href="https://www.youtube.com/watch?v=PfZjcyJhTOw" target="_blank" rel="noopener"
    data-nn-watch="https://www.youtube.com/watch?v=PfZjcyJhTOw" data-kind="short" data-title="Brave sued Google Friday, asking a court to open default search to rivals." data-show="MAG 7 Daily"
@@ -1188,36 +1219,6 @@
         <span class="wt-when">Dec 6, 5:42 AM ET</span>
     </span>
 </a><a class="nn-read" href="blog/models_agents_beginners/ep249.html" aria-label="Read: An AI just tackled a math puzzle that’s stumped humans for more than a century."><span class="ic" aria-hidden="true"></span>Read the story</a>
-</div><div class="wt-item" data-slug="models_agents" style="--show-color:#7C3AED;">
-<a class="wt-card is-short" href="https://www.youtube.com/watch?v=TE3vFoBA9nU" target="_blank" rel="noopener"
-   data-nn-watch="https://www.youtube.com/watch?v=TE3vFoBA9nU" data-kind="short" data-title="OpenAI&#39;s unreleased model claims to have disproved the smooth four-dimensional Poincaré conjecture, with one proof approach already verified in Lean." data-show="Models &amp; Agents"
-   data-post="blog/models_agents/ep256.html" data-slug="models_agents" style="--show-color:#7C3AED;">
-    <span class="wt-pic">
-        <img src="https://gallery.nerranetwork.com/models_agents/2026-12-06/ep256/6bc9b13bbbfb.thumb.webp" alt="" loading="lazy" decoding="async">
-        <span class="wt-tag">▶ Short</span>
-        
-    </span>
-    <span class="wt-body">
-        <span class="wt-show">Models &amp; Agents</span>
-        <span class="wt-title">OpenAI&#39;s unreleased model claims to have disproved the smooth four-dimensional Poincaré conjecture, with one proof approach already verified in Lean.</span>
-        <span class="wt-when">Dec 6, 5:37 AM ET</span>
-    </span>
-</a><a class="nn-read" href="blog/models_agents/ep256.html" aria-label="Read: OpenAI&#39;s unreleased model claims to have disproved the smooth four-dimensional Poincaré conjecture, with one proof approach already verified in Lean."><span class="ic" aria-hidden="true"></span>Read the story</a>
-</div><div class="wt-item" data-slug="ai_chips" style="--show-color:#4338CA;">
-<a class="wt-card is-short" href="https://www.youtube.com/watch?v=mEwdQkm-GTw" target="_blank" rel="noopener"
-   data-nn-watch="https://www.youtube.com/watch?v=mEwdQkm-GTw" data-kind="short" data-title="TSMC&#39;s fifth Arizona fab breaks ground to bring 1.4-nanometer chips by 2028." data-show="AI Chips &amp; Data Centres Daily"
-   data-post="blog/ai_chips/ep076.html" data-slug="ai_chips" style="--show-color:#4338CA;">
-    <span class="wt-pic">
-        <img src="assets/covers/ai-chips-400.webp" alt="" loading="lazy" decoding="async">
-        <span class="wt-tag">▶ Short</span>
-        
-    </span>
-    <span class="wt-body">
-        <span class="wt-show">AI Chips &amp; Data Centres Daily</span>
-        <span class="wt-title">TSMC&#39;s fifth Arizona fab breaks ground to bring 1.4-nanometer chips by 2028.</span>
-        <span class="wt-when">Dec 6, 5:31 AM ET</span>
-    </span>
-</a><a class="nn-read" href="blog/ai_chips/ep076.html" aria-label="Read: TSMC&#39;s fifth Arizona fab breaks ground to bring 1.4-nanometer chips by 2028."><span class="ic" aria-hidden="true"></span>Read the story</a>
 </div>
     </div>
     
@@ -1300,6 +1301,21 @@
         <span class="wt-when">Dec 8, 5:56 AM ET</span>
     </span>
 </a><a class="nn-read" href="blog/omni_view/ep260.html" aria-label="Read: Pentagon draft would halt Ukraine support and start redeploying some US troops in Europe if government funding lapses."><span class="ic" aria-hidden="true"></span>Read the story</a>
+</div><div class="wt-item" data-slug="models_agents_beginners" style="--show-color:#C2410C;">
+<a class="wt-card" href="https://www.youtube.com/watch?v=6PIURQd_jeg" target="_blank" rel="noopener"
+   data-nn-watch="https://www.youtube.com/watch?v=6PIURQd_jeg" data-kind="long" data-title="AI just built a whole underwater city using only math — and you can watch 86 different versions show how fast the tech is improving." data-show="Models &amp; Agents for Beginners"
+   data-post="blog/models_agents_beginners/ep251.html" data-slug="models_agents_beginners" style="--show-color:#C2410C;">
+    <span class="wt-pic">
+        <img src="https://gallery.nerranetwork.com/models_agents_beginners/2026-12-08/ep251/5b4b48b56d5f.thumb.webp" alt="" loading="lazy" decoding="async">
+        <span class="wt-tag">▶ Episode</span>
+        <span class="wt-dur">5 min</span>
+    </span>
+    <span class="wt-body">
+        <span class="wt-show">Models &amp; Agents for Beginners</span>
+        <span class="wt-title">AI just built a whole underwater city using only math — and you can watch 86 different versions show how fast the tech is improving.</span>
+        <span class="wt-when">Dec 8, 5:38 AM ET</span>
+    </span>
+</a><a class="nn-read" href="blog/models_agents_beginners/ep251.html" aria-label="Read: AI just built a whole underwater city using only math — and you can watch 86 different versions show how fast the tech is improving."><span class="ic" aria-hidden="true"></span>Read the story</a>
 </div><div class="wt-item" data-slug="models_agents" style="--show-color:#7C3AED;">
 <a class="wt-card" href="https://www.youtube.com/watch?v=L--cn2POZ9s" target="_blank" rel="noopener"
    data-nn-watch="https://www.youtube.com/watch?v=L--cn2POZ9s" data-kind="long" data-title="Nvidia, OpenAI and Microsoft form an agent interoperability consortium to standardize tool and state sharing across platforms." data-show="Models &amp; Agents"
@@ -1360,6 +1376,21 @@
         <span class="wt-when">Dec 8, 4:12 AM ET</span>
     </span>
 </a><a class="nn-read" href="blog/first_principles/ep185.html" aria-label="Read: Eben Upton priced the Raspberry Pi at thirty-five dollars by using only a mobile processor and bare board."><span class="ic" aria-hidden="true"></span>Read the story</a>
+</div><div class="wt-item" data-slug="unintended_consequences" style="--show-color:#B45309;">
+<a class="wt-card" href="https://www.youtube.com/watch?v=nHtIbNfppak" target="_blank" rel="noopener"
+   data-nn-watch="https://www.youtube.com/watch?v=nHtIbNfppak" data-kind="long" data-title="Mexican ejido grants distributed nearly one million square kilometers of land, yet common pastures suffered overuse and erosion." data-show="Unintended Consequences"
+   data-post="blog/unintended_consequences/ep197.html" data-slug="unintended_consequences" style="--show-color:#B45309;">
+    <span class="wt-pic">
+        <img src="https://gallery.nerranetwork.com/unintended_consequences/2026-12-08/ep197/7127c3ec64c0.thumb.webp" alt="" loading="lazy" decoding="async">
+        <span class="wt-tag">▶ Episode</span>
+        <span class="wt-dur">7 min</span>
+    </span>
+    <span class="wt-body">
+        <span class="wt-show">Unintended Consequences</span>
+        <span class="wt-title">Mexican ejido grants distributed nearly one million square kilometers of land, yet common pastures suffered overuse and erosion.</span>
+        <span class="wt-when">Dec 8, 4:07 AM ET</span>
+    </span>
+</a><a class="nn-read" href="blog/unintended_consequences/ep197.html" aria-label="Read: Mexican ejido grants distributed nearly one million square kilometers of land, yet common pastures suffered overuse and erosion."><span class="ic" aria-hidden="true"></span>Read the story</a>
 </div><div class="wt-item" data-slug="modern_investing" style="--show-color:#047857;">
 <a class="wt-card" href="https://www.youtube.com/watch?v=ngXgHp0kD1E" target="_blank" rel="noopener"
    data-nn-watch="https://www.youtube.com/watch?v=ngXgHp0kD1E" data-kind="long" data-title="BRP&#39;s fresh 2027 revenue target of $9.575 billion resets valuation math for Canadian investors holding the name at CA$83.23." data-show="Modern Investing Techniques"
@@ -1555,36 +1586,6 @@
         <span class="wt-when">Dec 6, 6:13 AM ET</span>
     </span>
 </a><a class="nn-read" href="blog/modern_investing/ep253.html" aria-label="Read: Data center operators now bear their own grid upgrade costs under the BAJAA law signed December 3, shifting expenses previously shared with ratepayers."><span class="ic" aria-hidden="true"></span>Read the story</a>
-</div><div class="wt-item" data-slug="tesla" style="--show-color:#E31937;">
-<a class="wt-card" href="https://www.youtube.com/watch?v=BRzJE1E5luE" target="_blank" rel="noopener"
-   data-nn-watch="https://www.youtube.com/watch?v=BRzJE1E5luE" data-kind="long" data-title="NHTSA rejected a petition to recall 2.2 million Teslas after finding driver error, not electronics, caused the acceleration incidents." data-show="Tesla Shorts Time"
-   data-post="blog/tesla/ep687.html" data-slug="tesla" style="--show-color:#E31937;">
-    <span class="wt-pic">
-        <img src="https://gallery.nerranetwork.com/tesla/2026-12-06/ep687/64b9f6d64fea.thumb.webp" alt="" loading="lazy" decoding="async">
-        <span class="wt-tag">▶ Episode</span>
-        <span class="wt-dur">7 min</span>
-    </span>
-    <span class="wt-body">
-        <span class="wt-show">Tesla Shorts Time</span>
-        <span class="wt-title">NHTSA rejected a petition to recall 2.2 million Teslas after finding driver error, not electronics, caused the acceleration incidents.</span>
-        <span class="wt-when">Dec 6, 6:03 AM ET</span>
-    </span>
-</a><a class="nn-read" href="blog/tesla/ep687.html" aria-label="Read: NHTSA rejected a petition to recall 2.2 million Teslas after finding driver error, not electronics, caused the acceleration incidents."><span class="ic" aria-hidden="true"></span>Read the story</a>
-</div><div class="wt-item" data-slug="mag7" style="--show-color:#334155;">
-<a class="wt-card" href="https://www.youtube.com/watch?v=qfZ3Batx1nQ" target="_blank" rel="noopener"
-   data-nn-watch="https://www.youtube.com/watch?v=qfZ3Batx1nQ" data-kind="long" data-title="Meta removed over one million under-16 Instagram accounts in Australia, cutting those teens off the app." data-show="MAG 7 Daily"
-   data-post="blog/mag7/ep075.html" data-slug="mag7" style="--show-color:#334155;">
-    <span class="wt-pic">
-        <img src="https://gallery.nerranetwork.com/mag7/2026-12-06/ep075/ac3e3c168b82.thumb.webp" alt="" loading="lazy" decoding="async">
-        <span class="wt-tag">▶ Episode</span>
-        <span class="wt-dur">7 min</span>
-    </span>
-    <span class="wt-body">
-        <span class="wt-show">MAG 7 Daily</span>
-        <span class="wt-title">Meta removed over one million under-16 Instagram accounts in Australia, cutting those teens off the app.</span>
-        <span class="wt-when">Dec 6, 6:03 AM ET</span>
-    </span>
-</a><a class="nn-read" href="blog/mag7/ep075.html" aria-label="Read: Meta removed over one million under-16 Instagram accounts in Australia, cutting those teens off the app."><span class="ic" aria-hidden="true"></span>Read the story</a>
 </div>
     </div>
     
@@ -1614,7 +1615,7 @@
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1711,20 +1712,20 @@
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="blog/index.html">All Blog Posts</a>
                     <a href="topics/index.html">Browse by topic</a>
                     <a href="blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="network.rss">Network RSS</a>
                     <a href="how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="about.html">About Nerra Network</a>
                     <a href="start-here.html">Start Here</a>
                     <a href="mira.html">Mira, the AI host</a>
@@ -1744,7 +1745,7 @@
                     <a href="support.html">Support the Network</a><a href="management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1768,7 +1769,7 @@
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -1935,19 +1936,40 @@
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -1968,7 +1990,7 @@
     <script src="assets/js/search.js?v=eca36a37" defer></script>
     <script src="assets/js/language-control.js?v=38af1572" defer></script>
     <script src="assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"
