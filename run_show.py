@@ -4966,6 +4966,27 @@ def run(args: argparse.Namespace) -> None:
                 from engine.russian_text import russify_english_dates
                 podcast_script = russify_english_dates(podcast_script)
 
+            # Sponsor read (Dec 8 2026, engine.sponsors): a booked sponsor's
+            # verbatim read in its own slot, after the closing and before the
+            # AI disclosure, never inside a story. "" unless a booking lists
+            # the ``spoken`` surface, which waits for a listen (landmine #17).
+            try:
+                from engine.sponsors import spoken_read as _sponsor_read
+                _sp_read = _sponsor_read(
+                    config.slug, episode_num, on=today,
+                    language=str(getattr(config.tts, "language_code", "") or "en"))
+            except Exception as _sp_exc:  # noqa: BLE001 — a read never breaks a run
+                logger.warning("Sponsor read failed (non-fatal): %s", _sp_exc)
+                _sp_read = ""
+            if _sp_read and _sp_read not in podcast_script:
+                if config.tts.dialogue_mode:
+                    _sp_read = (
+                        f"{(config.publishing.host_name or 'PATRICK').upper()}: "
+                        f"{_sp_read}"
+                    )
+                podcast_script = podcast_script.rstrip() + "\n\n" + _sp_read
+                logger.info("Sponsor read placed (%d chars)", len(_sp_read))
+
             # Append AI disclosure at the end of the episode (localized for
             # the Russian shows — an English sentence on the Russian voice
             # was the worst audio moment of every FP/PR episode).
@@ -5221,6 +5242,16 @@ def run(args: argparse.Namespace) -> None:
                 # stripped of speech tags, so the on-page transcript matches
                 # the episode ending listeners hear.
                 _reader_body = _reader_body.rstrip()
+                # The sponsor read the audio carries, in the same place.
+                try:
+                    from engine.sponsors import spoken_read as _sponsor_read_r
+                    _reader_sp = _sponsor_read_r(
+                        config.slug, episode_num, on=today,
+                        language=str(getattr(config.tts, "language_code", "") or "en"))
+                except Exception:  # noqa: BLE001
+                    _reader_sp = ""
+                if _reader_sp and _reader_sp not in _reader_body:
+                    _reader_body = _reader_body + "\n\n" + _reader_sp
                 _reader_disclosure = _strip_tags_for_reader(
                     _spoken_disclosure(config, args.show)
                 )
@@ -6492,6 +6523,21 @@ def _make_feed_writer(
         )
         if _notes_footer:
             episode_desc += "\n\n" + _notes_footer
+        # Sponsor (Dec 8 2026, engine.sponsors): a booked sponsor's labelled
+        # line, after the network's own links and before the sister brand.
+        # "" when nothing is booked, which is every show until one is.
+        try:
+            from engine.sponsors import description_line as _sponsor_line
+            _sponsor_md = _sponsor_line(
+                config.slug, episode_num, surface="podcast", on=today,
+                language=str(getattr(config.publishing, "rss_language", "en") or "en"),
+                markdown=True,
+            )
+        except Exception as _sponsor_exc:  # noqa: BLE001 — never block publish
+            logger.warning("Sponsor line failed (non-fatal): %s", _sponsor_exc)
+            _sponsor_md = ""
+        if _sponsor_md:
+            episode_desc += "\n\n" + _sponsor_md
         # Sister brand (Dec 1 2026, engine.sister_brands): one labelled line
         # for the studio product paired with this show, LAST, after the
         # network's own links and signup ask. "" for an unpaired show.

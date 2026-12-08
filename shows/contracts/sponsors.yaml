@@ -1,0 +1,61 @@
+# Sponsor and affiliate bookings (Dec 8 2026). Read by engine/sponsors.py.
+#
+# This file ships EMPTY: no sponsor is booked, so no episode changes. A
+# booking is a sponsor (below, under ``sponsors``) plus one or more dated
+# entries under ``bookings``. The sister-brand promotions
+# (shows/contracts/sister_brands.yaml) run alongside and are unaffected.
+#
+# Rules that bind (engine.brand.SPONSOR_POLICY_RULES; enforced by the loader
+# and tests/test_sponsors_2026_12_08.py):
+# - The label is never the booking's. Every line, panel and read opens with
+#   engine.brand.sponsor_label for its kind: ``sponsor`` (a flat booking) or
+#   ``affiliate`` (paid per sign-up; the label says Nerra earns a commission).
+# - Never on The Age of AI or Nerra Daily, and never on a members-only show.
+# - A booking needs ``from``; ``until`` is the last day (inclusive). Nothing
+#   published before ``from`` changes; the blog panel is keyed by the
+#   episode's date, so the nightly rebuild leaves older pages alone.
+# - At most one sponsor per surface per episode: the first live booking in
+#   file order wins.
+# - ``spoken`` changes the audio (landmine #17): add it to a booking's
+#   surfaces only after one rehearsal listen ("Run show", rehearse: true).
+#   The read is spoken verbatim after the closing, before the AI disclosure,
+#   so write it for the ear ("ground news dot com", not "ground.news").
+# - Copy is the sponsor's own claim, checked by Patrick before booking; it
+#   is never put through the model and never presented as reporting.
+# - Sponsor ids are [a-z0-9] only and never a studio prefix (sp, lw, nov...).
+#   Links follow attribution convention v1 (engine.funnel.sponsor_link):
+#   utm_source=nerra, utm_medium=show_notes|video|referral,
+#   utm_campaign=<id>_x_nerra[_<push>], utm_content=<show slug or placement>.
+#   An affiliate URL keeps its own ref code; a URL that already carries
+#   utm_source is used exactly as given.
+#
+# Shape (an example, NOT a booking):
+#
+#   sponsors:
+#     examplepartner:
+#       name: Example Partner
+#       kind: affiliate              # sponsor | affiliate
+#       enabled: true                # false pauses every booking at once
+#       url: https://example.com/?ref=nerra
+#       copy:
+#         en:
+#           line: Example Partner, one sentence on what the product does.
+#           blurb: Two or three sentences for the episode page.
+#           button: Try Example Partner
+#           spoken: >-
+#             One or two sentences written for the ear. Find it at example
+#             dot com, or tap the link in the show notes.
+#
+#   bookings:
+#     - sponsor: examplepartner
+#       shows: [mag7, ai_chips]
+#       from: "2027-01-05"
+#       until: "2027-02-04"
+#       surfaces: [podcast, youtube, blog]     # add spoken after a listen
+#       push: winter                           # optional campaign tail
+#       url: https://example.com/nerra         # optional per-booking landing
+#       placement: mag7                        # optional utm_content override
+
+sponsors: {}
+
+bookings: []

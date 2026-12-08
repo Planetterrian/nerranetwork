@@ -1234,6 +1234,21 @@ def _sister_brand_panel(show_slug: str, episode_num: int, metadata: dict) -> dic
         return {}
 
 
+def _sponsor_panel(show_slug: str, episode_num: int, metadata: dict) -> dict:
+    """The booked sponsor's panel for one post (engine.sponsors), ``{}`` when
+    nothing is booked for the episode's date. Never raises."""
+    try:
+        from engine.sponsors import blog_panel
+
+        return blog_panel(
+            show_slug, int(episode_num or 0),
+            on=metadata.get("date_obj") or metadata.get("date_iso") or None,
+            language=_show_lang.page_lang(show_slug) or "en",
+        )
+    except Exception:  # noqa: BLE001 — a panel never blocks a page
+        return {}
+
+
 # ---------------------------------------------------------------------------
 # Markdown cleaning
 # ---------------------------------------------------------------------------
@@ -2472,6 +2487,9 @@ def generate_blog_post_html(
         # (engine.sister_brands), keyed by the EPISODE's date so the nightly
         # rebuild never adds it to a page published before the pairing.
         "sister_brand": _sister_brand_panel(show_slug, ep_num, metadata),
+        # Dec 8 2026: a booked sponsor's panel (engine.sponsors), keyed by the
+        # episode's date like the sister brand. {} when nothing is booked.
+        "sponsor": _sponsor_panel(show_slug, ep_num, metadata),
         # Sep 2026: per-show rating/review ask (SpaceX Ask B from Ep 99).
         # Owned by engine.episode_ask so RSS show notes and the blog footer
         # cannot drift. None for shows/episodes without an entry.
