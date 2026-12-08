@@ -364,30 +364,13 @@ today's work, not just explain yesterday's):
   window discipline: verified-window trades when there are enough,
   otherwise labelled indicative-only and explicitly not for air. Guards:
   `TestStrategyFamilies`.
-- **MIT accounts on air for the number that DISAPPEARED** (2026-08-20).
-  Ep141-143 all announced the new era-scoped record; one of three said
-  why, none pointed at the rulebook or ledger, and none mentioned the
-  **+9.28% across forty-five trades** the show had been quoting — which
-  simply stopped appearing. A strong figure that quietly vanishes is
-  indistinguishable from one being buried, and here the truth is the
-  opposite (it could not be reproduced, so it was not ours to claim).
-  `_build_methodology_disclosure` is a SELF-RETIRING correction —
-  `METHODOLOGY_DISCLOSURE_EPISODES = 3` airings, stamped as a list of
-  episode numbers so a second `get_prompt_context` call in one episode
-  cannot burn two, never consumed by read-only runs — and it is NOT a
-  recurring changelog: do not extend it, and keep pipeline internals
-  (rule rotation, review coverage, scoreboard mechanics) out of it. Its
-  payload is the transferable skill, not the apology: the four questions
-  that audit ANY track record (when did it start and was the date chosen
-  after the fact; what is the exit rule and was it fixed in advance; are
-  losers and abandoned positions included; are individual trades
-  published or only the summary). The segment claims the rules and
-  ledger are "published for anyone to check" — that claim was FALSE in
-  practice until this pass, because `api/mit_trade_ledger.*` was built
-  nightly and linked from nowhere; the performance page now carries a
-  *Verify this record yourself* panel and a guard asserts the links and
-  the files both exist. Prompt change => A/B-listen per landmine #17.
-  Guards: `TestMethodologyDisclosure`.
+- **MIT accounts on air for the number that DISAPPEARED** (2026-08-20):
+  `_build_methodology_disclosure` is a SELF-RETIRING correction
+  (`METHODOLOGY_DISCLOSURE_EPISODES = 3`, stamped per episode, never consumed
+  by read-only runs): do not extend it, keep pipeline internals out of it, and
+  the performance page keeps its *Verify this record yourself* panel. Prompt
+  change => landmine #17 A/B. Guards: `TestMethodologyDisclosure`.
+  [history](docs/claude_md_history/2026_08_20_mit_methodology_disclosure.md)
 - **The daily audit reviews late episodes on a CATCH-UP pass** — it runs
   at a fixed 16:15 UTC while shows finish anywhere from 09:32 to 19:41,
   and anything later was logged "critical: Missed episode" then
@@ -1290,6 +1273,11 @@ Opt-in per show (`youtube.multi_platform_enabled`, default false → no-op); bes
 
 [history](docs/claude_md_history/2026_06_multilingual_distribution.md); docs [`docs/multilingual.md`](docs/multilingual.md), [`docs/ru_youtube_dubs.md`](docs/ru_youtube_dubs.md), [`docs/lang_youtube_dubs.md`](docs/lang_youtube_dubs.md), [`docs/video_podcasts.md`](docs/video_podcasts.md); guards `tests/test_{multilingual,language_feeds,ru_dub,lang_dub,video_podcast,youtube_feedback_loop}.py`.
 English is the canonical master and the fallback everywhere. A channel invisible to the analytics loop can never earn a promotion. **Video podcasts → Apple**: **the audio feeds are never touched and no published enclosure URL changes**; `content_type="video/mp4"` EXPLICITLY on upload and enclosure; R2 key `video/<slug>/…` outside the audio keyspace; NOT OP3-prefixed. **The YouTube → titles loop** touches ONLY the YouTube title.
+
+### @NerraRU's asks (Dec 8 2026)
+
+Doc [`docs/ru_audience.md`](docs/ru_audience.md); register `ru-audience-capture-2026-12-08`; guards `tests/test_ru_audience_2026_12_08.py`.
+**`engine/ru_audience.py` owns what the RU channel asks for** (the Short comment, the landers' Telegram button, the profile text, the Telegram post); **its Telegram switch off is byte-identical**; every new Russian string is on `NATIVE_READ` and is read by a native speaker before it ships. **Still no email ask on a RU surface.** Each @NerraRU show has its own Russian lander.
 
 ## Refactoring record
 

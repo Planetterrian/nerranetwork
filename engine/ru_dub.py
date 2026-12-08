@@ -1143,24 +1143,19 @@ def publish_ru_dub(
                             from engine.youtube import post_video_comment
                             from engine import funnel as _funnel
 
-                            if long_url:
-                                _text = ("▶ Полный выпуск: " + long_url
-                                         + "\n🔔 Подпишитесь — новые выпуски "
-                                           "каждый день")
-                            else:
-                                _dest = _funnel.episode_link(
-                                    _funnel.destination_for(
-                                        config, channel="ru"),
-                                    getattr(config, "slug", ""), episode_num,
-                                    channel="ru", kind="short",
-                                    placement=_funnel.PLACEMENT_COMMENT,
-                                )
-                                _text = (
-                                    "▶ Полный выпуск и все эпизоды "
-                                    "по-русски: " + _dest
-                                    + "\n🔔 Подпишитесь — новые выпуски "
-                                      "каждый день"
-                                ) if _dest else ""
+                            # Dec 8 2026: the text lives in
+                            # engine.ru_audience (byte-identical while its
+                            # Telegram switch is off).
+                            from engine.ru_audience import short_comment
+                            _dest = "" if long_url else _funnel.episode_link(
+                                _funnel.destination_for(
+                                    config, channel="ru"),
+                                getattr(config, "slug", ""), episode_num,
+                                channel="ru", kind="short",
+                                placement=_funnel.PLACEMENT_COMMENT,
+                            )
+                            _text = short_comment(long_url=long_url or "",
+                                                  lander_link=_dest or "")
                             if _text and _publish_at is not None:
                                 # Can't comment on a private (scheduled)
                                 # video — queue for the post-publish sweep.

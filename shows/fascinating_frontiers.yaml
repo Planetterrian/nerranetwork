@@ -639,3 +639,14 @@ apple_show_ids:
   video: 6795237021
   fr: 6794048504
   ru: 1896938152
+
+# ---- Funnel destinations (Dec 8 2026 — @NerraRU's biggest show) ----
+# Read only via engine/funnel.py. Fascinating Frontiers' RU Shorts carry 65%
+# of @NerraRU's per-video views and linked the Russian hub; they now link
+# the show's own Russian page (ru/fascinating-frontiers.html, built from
+# generate_html._RU_LANDING_COPY). English keeps its show page: with no
+# `default` here, the English channel still falls through to rss_link.
+funnel:
+  enabled: true
+  destinations:
+    ru: https://nerranetwork.com/ru/fascinating-frontiers.html

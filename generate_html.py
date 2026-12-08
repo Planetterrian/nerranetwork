@@ -7003,6 +7003,33 @@ _RU_LANDING_COPY = {
         ),
         "launches": False,
     },
+    # Dec 8 2026 — the shape's third show, and the one that matters most:
+    # Fascinating Frontiers' RU Shorts carry 65% of @NerraRU's per-video
+    # views (api/youtube_stats.json, Dec 7), yet they were the only one of
+    # the three @NerraRU shows with no page of its own, so every link sent a
+    # space audience to the Russian hub, whose lead and footer are about
+    # Canadian money and learning Russian. NATIVE READ PENDING: this copy
+    # goes public on merge, so a native speaker reads it first.
+    "fascinating_frontiers": {
+        "show_name_ru": "Космос по-русски",
+        "hero_title": "Космос. Каждый день. По-русски.",
+        "hero_description": (
+            "Что нового увидели Webb и Hubble, куда летят зонды, что "
+            "запустили и что открыли астрономы — 10–13 минут каждый день. "
+            "Источники названы, факты отделены от догадок."
+        ),
+        "ask_title": "Новый выпуск — каждый день",
+        "ask_description": (
+            "Подпишитесь на канал @NerraRU, где каждый выпуск о космосе "
+            "выходит по-русски, или добавьте RSS-ленту в своё "
+            "подкаст-приложение."
+        ),
+        "listen_note": (
+            "Русская озвучка выходит вслед за английским выпуском — "
+            "тот же сценарий, тот же день."
+        ),
+        "launches": True,
+    },
 }
 
 _RU_AI_DISCLOSURE = (
@@ -7224,6 +7251,13 @@ def generate_ru_landing_page(slug, *, dry_run=False):
             "url": ru_feed,
             "external": False,
         })
+    # Dec 8 2026: a Telegram channel beside the subscribe, only once the
+    # operator has made it (engine.ru_audience; off = no button).
+    from engine.ru_audience import lander_ask_link
+    from engine.ru_audience import lander_ask_note as _ru_ask_note
+    _tg = lander_ask_link()
+    if _tg:
+        ask_links.append(_tg)
     hub_path = _show_lang.language_hub_path("ru")
     hub_link = ({"label": _RU_LANDING_ASK["hub_label"],
                  "url": f"{prefix}{hub_path}"} if hub_path else None)
@@ -7248,7 +7282,7 @@ def generate_ru_landing_page(slug, *, dry_run=False):
         "episodes": _ru_landing_episodes(slug),
         "listen_links": listen_links,
         "ask_links": ask_links,
-        "ask_note": _RU_LANDING_ASK["ask_note"],
+        "ask_note": _ru_ask_note(_RU_LANDING_ASK["ask_note"]),
         "hub_link": hub_link,
         # One ask per landing page. The footer's show-picker offers
         # fifteen English show names and would tag a Russian visitor
