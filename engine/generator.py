@@ -1935,9 +1935,10 @@ def _build_digest_expansion_retry_prompt(
     brief caps the episode no matter how well the podcast-stage retry works
     (First Principles briefs shipped 848-1116w against a 1600-word prompt
     floor). ``narrative=True`` shows have exactly ONE topic, so the retry
-    DEEPENS the existing segments — walk the arithmetic out number by number,
-    name the specific parts/materials/processes, address the obvious
-    objection — rather than asking for more stories. Opt-in via
+    DEEPENS the existing segments from what the research sources carry that
+    the brief left out, saying each fact once (Dec 8 2026: the old
+    "arithmetic number by number / the obvious objection" wording padded
+    by paraphrase) — rather than asking for more stories. Opt-in via
     ``llm.digest_expand_below_target``; mirrors
     ``_build_expansion_retry_prompt`` for the podcast stage.
 
@@ -1955,9 +1956,23 @@ def _build_digest_expansion_retry_prompt(
             f"reasoning already present — this brief covers ONE subject, so go "
             f"deeper, do NOT invent a second topic:\n"
             f"- Keep the exact same structure, segment markers, and HOOK line\n"
-            f"- For each segment, walk the reasoning out further: spell the "
-            f"arithmetic out number by number, name the specific parts, materials, "
-            f"and processes, and address the obvious 'but what about...' objection\n"
+            # Dec 8 2026 (script repetition pass): this branch asked every
+            # segment to "spell the arithmetic out number by number" and
+            # answer "the obvious objection" with only a verbatim-sentence
+            # guard, and Unintended Consequences briefs it lengthened were
+            # flagged Repetitive 7 of 9 times (2 of 6 without it): the
+            # planners' rationale said four ways, the verdict re-stated in
+            # every segment. The podcast branch got SAY EACH FACT ONCE on
+            # Dec 1; this one now matches it.
+            f"- Find what the research sources and the topic brief above carry "
+            f"that your brief left out: each figure with its unit and source, "
+            f"named person, place, date, quoted source and link in the causal "
+            f"chain. Add those, in the segment and the order the story needs them\n"
+            f"- SAY EACH FACT ONCE. A sentence that says an earlier point again "
+            f"in new words — the planners' reasoning a second time, the verdict "
+            f"again at the end of a segment, a figure re-said as arithmetic — is "
+            f"not depth: leave it out. When the sources have run out, stop; a "
+            f"shorter brief beats a padded one\n"
             f"- Preserve every hedge exactly as the brief hedges it — keep "
             f"approximate figures approximate, never swap in a stock hedge "
             f"phrase of your own\n"
@@ -3355,18 +3370,51 @@ def _strip_hallucinated_timestamps(text: str) -> str:
     return "\n".join(cleaned_lines)
 
 
-def _generate_podcast_outline(
-    digest: str,
-    config,
-    system_prompt: Optional[str] = None,
-    tracker: Optional[dict] = None,
-) -> str:
-    """Generate a story-by-story outline before expanding into a full script.
+#: Dec 8 2026 — the outline shapes ``llm.podcast_outline`` accepts.
+PODCAST_OUTLINE_STYLES = ("legacy", "facts")
 
-    This is the first stage of prompt chaining — it produces a structured
-    outline that the second call uses as scaffolding for the full script.
+
+def _outline_style(config) -> str:
+    style = getattr(getattr(config, "llm", None), "podcast_outline", "legacy")
+    return style if style in PODCAST_OUTLINE_STYLES else "legacy"
+
+
+def build_podcast_outline_prompt(digest: str, style: str = "legacy") -> str:
+    """The chain's stage-1 prompt (``llm.podcast_outline``).
+
+    ``legacy`` is the prompt every chained show ran until Dec 8 2026, byte
+    for byte. It hands the script writer a SECOND summary of every story (two
+    or three key points, an angle, a transition) beside the digest, and on
+    Planetterrian the script then told stories twice: the facts, then a
+    paragraph re-reading them under a label, then a bridge line naming both
+    stories. ``facts`` makes the outline the episode's ownership plan: every
+    fact once, under the one story or section that tells it, so the deep
+    dive, the teaser and the close are planned with only what no story owns.
+    Shapes are described, never a quotable line (CLAUDE.md, de-seed by shape).
     """
-    outline_prompt = (
+    if style not in PODCAST_OUTLINE_STYLES:
+        logger.warning("Unknown llm.podcast_outline %r — using 'legacy'", style)
+        style = "legacy"
+    if style == "facts":
+        return (
+            "Read the digest below and produce the episode's FACT PLAN: a list, "
+            "in the order the episode tells them, of every story and special "
+            "section in the digest (Spotlight, deep dive, explainer, teaser, "
+            "Also Today run).\n"
+            "Under each one, list the facts it OWNS, one short line per fact: "
+            "the number with what it measures, the named person, institution, "
+            "journal or place, the method, the mechanism, the dated next step. "
+            "Every fact appears under exactly ONE story or section — the first "
+            "one that tells it. A later section (deep dive, teaser, closing) "
+            "lists only facts no story above it owns; when it has none, write "
+            "'nothing new' under it.\n"
+            "Do NOT write key points, summaries, angles, takeaways, themes or "
+            "transition ideas, and never a line that sums up a story or links "
+            "two stories: this plan says which facts go where, never how to "
+            "frame them.\n\n"
+            f"DIGEST:\n{digest}"
+        )
+    return (
         "Read the digest below and produce a concise story-by-story outline "
         "for a podcast episode.  For each story include:\n"
         "1. Story title (one line)\n"
@@ -3379,13 +3427,30 @@ def _generate_podcast_outline(
         f"DIGEST:\n{digest}"
     )
 
+
+def _generate_podcast_outline(
+    digest: str,
+    config,
+    system_prompt: Optional[str] = None,
+    tracker: Optional[dict] = None,
+) -> str:
+    """Generate a story-by-story outline before expanding into a full script.
+
+    This is the first stage of prompt chaining — it produces a structured
+    outline that the second call uses as scaffolding for the full script.
+    """
+    outline_prompt = build_podcast_outline_prompt(
+        digest, getattr(config.llm, "podcast_outline", "legacy"))
+
     logger.info("Generating podcast outline for '%s' (chain stage 1) ...", config.name)
     text, meta = _call_grok(
         outline_prompt,
         model=config.llm.model,
         system_prompt=system_prompt,
         temperature=config.llm.digest_temperature,  # Lower temp for planning
-        max_tokens=2500,
+        # A fact plan lists every fact once, so it runs longer than the
+        # legacy bullets; a truncated one is dropped below.
+        max_tokens=(4000 if _outline_style(config) == "facts" else 2500),
         cache_key=_show_cache_key(config),
         reasoning_effort=_llm_reasoning_effort(config),
     )
@@ -3417,6 +3482,9 @@ def _generate_podcast_outline(
             logger.warning("Failed to record outline LLM usage: %s", e)
 
     logger.info("Podcast outline generated (%d chars)", len(text))
+    if text and _outline_style(config) == "facts":
+        # The plan is read in a rehearsal's job log beside the script.
+        logger.info("Fact plan:\n%s", text[:6000])
     return text
 
 
@@ -3487,8 +3555,14 @@ def generate_podcast_script(
         )
         if outline:
             # Prepend the outline to the podcast prompt so the model follows it
+            _header = (
+                "FACT PLAN (follow this order; each fact is spoken once, in the "
+                "story or section it is listed under, and never again)"
+                if _outline_style(config) == "facts"
+                else "STORY OUTLINE (follow this structure and order)"
+            )
             prompt = (
-                f"STORY OUTLINE (follow this structure and order):\n{outline}\n\n"
+                f"{_header}:\n{outline}\n\n"
                 f"---\n\n{prompt}"
             )
             logger.info("Using prompt chaining for '%s' — outline prepended to podcast prompt",

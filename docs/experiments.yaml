@@ -10029,3 +10029,49 @@ experiments:
       nightly's late cron skips itself after a success in 20 h). ⚠️ AUDIO on
       the three shows: rehearsed before merge. Guards
       tests/test_weekly_review_fixes_2026_12_07.py.
+
+  - id: script-repetition-2026-12-08
+    title: "One telling per fact: Planetterrian, Fascinating Frontiers, Omni View and Unintended Consequences stop saying stories twice"
+    area: shows
+    shipped: 2026-12-08
+    readout: 2026-12-22
+    status: reading
+    metric: repetitive_share_14d_planetterrian
+    baseline: 0.923
+    target: >
+      Over the 14 days after merge, the daily audit's REPETITIVE flag falls
+      from 12 of 13 to at most half of Planetterrian's reviews
+      (repetitive_share_14d_planetterrian <= 0.5), and on Omni View (0.769),
+      Unintended Consequences (0.615) and Fascinating Frontiers (0.615) by at
+      least a quarter of its baseline each; no show skips an episode for
+      length that it would not have skipped before; mean audit scores rise.
+    target_rule: "<= 0.5"  # restates this entry's own Planetterrian target
+    criteria: >
+      HIT when Planetterrian's share is at or under 0.5 and two of the other
+      three shows fall by a quarter, with no new length skip. MISS when
+      Planetterrian stays above 0.75 or any of the four loses a day to the
+      publication floor twice. Else INCONCLUSIVE. weekly-review-fixes-2026-12-07
+      (Planetterrian fact floor 18 -> 11, shipped Dec 7) moves the same flag
+      on the same show: read its retry share beside this one and name it as a
+      confound, never credit either alone.
+    readout_plan: >
+      repetitive_share_14d_<slug> from api/dashboard.json live metrics (the
+      dashboard computes it from api/editorial_score_history.json); then read
+      the audit's quoted REPETITIVE sentences in the Daily Review issue and
+      classify each by the shapes in docs/reviews/script_repetition_2026_12_08.md
+      (recap after a story, second telling, deep dive on a body story, closing
+      roll-call, teaser re-read, side re-reading the facts, Go deeper recap,
+      verdict re-stated); a shape this pass removed must not come back.
+    notes: >
+      Review docs/reviews/script_repetition_2026_12_08.md. Planetterrian and
+      FF script prompts ban the three recap shapes, skip the digest sign-off
+      and a teaser that re-reads a story's own next step; Planetterrian's
+      digest chooses its deep-dive article first and never from a listed
+      story (FF's lock, ported); llm.podcast_outline: facts on PT/FF/UC (the
+      chain's outline is a one-owner-per-fact plan, "legacy" restores it);
+      Omni View never speaks Go deeper, a side argues from a reason never
+      the item's facts, a question never re-cites a date or figure; UC
+      states its verdict once (the Cold Open), segment sentence counts are
+      ceilings, and the narrative digest expansion retry says each fact once.
+      ⚠️ AUDIO on all four shows: rehearsed before merge. Guards
+      tests/test_script_repetition_2026_12_08.py.
