@@ -3551,6 +3551,13 @@ def run(args: argparse.Namespace) -> None:
                     f"{_names} still fired after the one-shot regeneration",
                 )
 
+        # Dec 8 2026: the deep dive keeps the story it re-tells; the body item
+        # and its earlier telling in the script go (engine/deep_dive_claim.py,
+        # opt-in ``deep_dive_claims_item``). The regeneration cleared the
+        # re-telling on 1 of 9 Tesla firings.
+        if getattr(config, "deep_dive_claims_item", False) and not is_deep_dive:
+            x_thread = _claim_deep_dive_item(x_thread, config, metrics)
+
         # Extract the daily hook (headline) from the digest
         hook = _extract_hook(x_thread)
         if hook:
@@ -7978,6 +7985,41 @@ def _promote_hook_item(x_thread, config, metrics):
     if moved_from:
         logger.info("Hook item: moved item %d to the top of its section", moved_from)
     return out
+
+
+def _claim_deep_dive_item(x_thread, config, metrics):
+    """Remove the body item the deep dive re-tells, and its telling in the
+    combined script (engine.deep_dive_claim). Records
+    ``deep_dive_claimed_item`` (the containment, 0 when nothing moved),
+    ``deep_dive_claim_reason`` and ``deep_dive_claim_script_lines_removed``.
+    Never raises; any failure ships the digest and script as they were."""
+    if not x_thread:
+        return x_thread
+    try:
+        from engine.deep_dive_claim import claim_deep_dive_item
+        from engine.generator import amend_combined_script, peek_combined_script
+        script = peek_combined_script()
+        result = claim_deep_dive_item(x_thread, script)
+    except Exception as exc:  # noqa: BLE001 — a claim must never break a run
+        logger.warning("Deep-dive claim failed (non-fatal): %s", exc)
+        return x_thread
+    metrics.record("deep_dive_claim_reason", result.reason or "claimed")
+    metrics.record("deep_dive_claimed_item", 0 if result.reason else result.share)
+    metrics.record("deep_dive_claim_script_lines_removed", result.script_lines_removed)
+    if result.reason:
+        return x_thread
+    if script and result.script and result.script != script:
+        if not amend_combined_script(result.script):
+            logger.warning("Deep-dive claim: no stashed script to amend; "
+                           "keeping the digest as it was")
+            return x_thread
+    logger.info(
+        "Deep dive keeps its story: removed body item %r (%.0f%% of its "
+        "vocabulary in the essay) and %d script line(s)",
+        result.item_title[:80], 100 * result.share, result.script_lines_removed)
+    for line in result.removed_lines:
+        logger.info("  removed script line: %s", line[:200])
+    return result.text
 
 
 def _dedupe_digest_sections(x_thread, config, metrics):
