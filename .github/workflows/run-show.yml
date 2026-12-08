@@ -916,7 +916,7 @@ jobs:
         # with the runner, so the cause had to be reconstructed. A block now
         # keeps the TTS script and the last transcript for 14 days.
         id: gate_evidence
-        if: always() && steps.pipeline.outputs.skipped == 'true' && github.event.inputs.test_mode != 'true'
+        if: always() && steps.pipeline.outputs.skipped == 'true' && github.event.inputs.test_mode != 'true' && github.event.inputs.rehearse != 'true'
         run: |
           OUT_DIR="digests/${{ matrix.show }}"
           [ "${{ matrix.show }}" = "tesla" ] && OUT_DIR="digests/tesla_shorts_time"
