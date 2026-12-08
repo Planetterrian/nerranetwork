@@ -25,7 +25,27 @@
 
 {% block og_type %}website{% endblock %}
 
+{#- Dec 8 2026: this template writes its own JSON-LD above; the base block
+    adds only the breadcrumb trail (engine/page_schema.py). -#}
+{% block page_schema %}{% if page_schema_json is defined and canonical_url %}{% set _ps = page_schema_json(canonical_url, page_title | default('', true), lang=page_lang | default('en', true), name=schema_name | default(show_name | default('', true), true), main=false) %}{% if _ps %}
+<script type="application/ld+json">
+{{ _ps }}
+</script>{% endif %}{% endif %}{% endblock %}
+
 {% block head_extra %}
+{#- Dec 8 2026: the DP Pod page carried no PodcastSeries schema; same block as show_page.html.j2. -#}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "PodcastSeries",
+  "name": {{ show_name | tojson }},
+  "description": {{ meta_description | tojson }},
+  "url": {{ canonical_url | tojson }}{% if has_feed %},
+  "webFeed": {{ schema_web_feed | tojson }}{% endif %}{% if schema_image_url %},
+  "image": {{ schema_image_url | tojson }}{% endif %}{% if apple_podcasts_url %},
+  "sameAs": [{{ apple_podcasts_url | tojson }}]{% endif %}
+}
+</script>
 <style>
   /* ---- The Do Positive Club design system (scoped .dpc-) ---- */
   .dpc-page { --dp-green:#12B76A; --dp-green-deep:#0B7A45; --dp-ink:#07130C;

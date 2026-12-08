@@ -1,5 +1,12 @@
 {% extends "base.html.j2" %}
 
+{#- Dec 8 2026: this template writes its own JSON-LD above; the base block
+    adds only the breadcrumb trail (engine/page_schema.py). -#}
+{% block page_schema %}{% if page_schema_json is defined and canonical_url %}{% set _ps = page_schema_json(canonical_url, page_title | default('', true), lang=page_lang | default('en', true), name=schema_name | default('', true), main=false) %}{% if _ps %}
+<script type="application/ld+json">
+{{ _ps }}
+</script>{% endif %}{% endif %}{% endblock %}
+
 {% block head_extra %}
     <script type="application/ld+json">
 {

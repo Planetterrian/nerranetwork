@@ -158,6 +158,15 @@
     <!-- Shared CSS -->
     <link rel="stylesheet" href="{{ path_prefix }}{{ asset_v("styles/main.css") }}">
 
+    {#- Dec 8 2026: a page whose template writes no JSON-LD of its own still
+        says what it is and where it sits (engine/page_schema.py: kind and
+        trail from the canonical URL; ``schema_items`` = the list the page
+        shows). A template with its own schema overrides this block. -#}
+    {% block page_schema %}{% if page_schema_json is defined and canonical_url %}{% set _ps = page_schema_json(canonical_url, page_title | default('', true), meta_description | default('', true), lang=page_lang | default('en', true), items=schema_items | default(none), name=schema_name | default('', true)) %}{% if _ps %}
+    <script type="application/ld+json">
+{{ _ps }}
+    </script>{% endif %}{% endif %}{% endblock %}
+
     {% block head_extra %}{% endblock %}
 
     {% if show_color %}

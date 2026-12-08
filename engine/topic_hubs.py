@@ -93,8 +93,8 @@ TOPIC_HUBS: Tuple[Dict[str, Any], ...] = (
         ),
         "meta_description": (
             "Daily AI podcasts from Nerra Network: model and agent releases, "
-            "the same news explained for beginners, and interviews conducted "
-            "by an AI host. Free, sources named."
+            "the same news explained for beginners, and interviews by an AI "
+            "host. Free."
         ),
         "keywords": "AI podcast, artificial intelligence podcast, LLM podcast, AI agents, AI news daily",
     },
@@ -140,9 +140,9 @@ TOPIC_HUBS: Tuple[Dict[str, Any], ...] = (
             "track record can be audited instead of taken on trust."
         ),
         "meta_description": (
-            "Investing podcasts from Nerra Network: daily market coverage for "
-            "Canadian and US investors, a fully published practice-portfolio "
-            "record, and financial literacy in Russian."
+            "Investing podcasts from Nerra Network: daily markets for Canadian "
+            "and US investors, a published practice-portfolio record, and "
+            "finance in Russian."
         ),
         "keywords": "investing podcast, Canadian investing podcast, TFSA, RRSP, stock market podcast, personal finance podcast",
     },
@@ -164,8 +164,8 @@ TOPIC_HUBS: Tuple[Dict[str, Any], ...] = (
         ),
         "meta_description": (
             "A daily Tesla podcast from Nerra Network: software releases, "
-            "factory ramps, hardware revisions and filings, with the ongoing "
-            "programs tracked across months. Free to listen."
+            "factory ramps, hardware revisions and filings, each program "
+            "tracked across months. Free."
         ),
         "keywords": "Tesla podcast, Tesla daily news, Cybertruck, Optimus, EV podcast, TSLA",
     },
@@ -275,9 +275,9 @@ TOPIC_HUBS: Tuple[Dict[str, Any], ...] = (
             "cut from it or refuse it, and a takedown afterwards."
         ),
         "meta_description": (
-            "Interview podcasts from Nerra Network, hosted by Mira, an AI: "
-            "real guests, a human editorial review, and a week for every guest "
-            "to approve, cut from or refuse their transcript before it publishes."
+            "Interview podcasts hosted by Mira, an AI: real guests, a human "
+            "editorial review, and a week for each guest to approve, cut from "
+            "or refuse their transcript."
         ),
         "keywords": "interview podcast, AI host, AI interviewer, guest podcast, Nerra Voices, The Age of AI",
         # Below the depth bar today (4 published interviews). That is the
@@ -350,9 +350,9 @@ TOPIC_HUBS: Tuple[Dict[str, Any], ...] = (
             "strongest case on each side."
         ),
         "meta_description": (
-            "Local news podcasts from Nerra Network: a daily morning brief for "
-            "Metro Vancouver and a weekly round-up for Collingwood and the "
-            "south Georgian Bay, read by an AI host with every source named."
+            "Local news podcasts: a daily morning brief for Metro Vancouver and "
+            "a weekly round-up for Collingwood and the south Georgian Bay, "
+            "every source named."
         ),
         "keywords": "vancouver news podcast, local news podcast, collingwood news, georgian bay, metro vancouver",
         "alternative": {"label": "Vancouver Daily News", "href": "vancouver.html"},
@@ -380,9 +380,9 @@ TOPIC_HUBS: Tuple[Dict[str, Any], ...] = (
             "questions against their latest readings."
         ),
         "meta_description": (
-            "Prediction markets podcast from Nerra Network: a daily read of "
-            "Polymarket, Kalshi and Manifold, the rules behind the prices, and "
-            "the research on how forecasting markets work."
+            "A prediction markets podcast: a daily read of Polymarket, Kalshi "
+            "and Manifold, the rules behind the prices, and the research on "
+            "how they work."
         ),
         "keywords": "prediction markets podcast, polymarket, kalshi, forecasting, event contracts, manifold markets",
         "alternative": {"label": "Prediction Markets Daily", "href": "prediction-markets.html"},
@@ -410,9 +410,9 @@ TOPIC_HUBS: Tuple[Dict[str, Any], ...] = (
             "filing before any analyst note."
         ),
         "meta_description": (
-            "AI infrastructure podcast from Nerra Network: GPUs and custom "
-            "silicon, data-centre builds with their megawatts, grid and "
-            "cooling constraints, and the supply chain behind them."
+            "AI infrastructure podcast: GPUs and custom silicon, data-centre "
+            "builds and their megawatts, grid and cooling limits, and the "
+            "supply chain behind them."
         ),
         "keywords": "ai chips podcast, data centre podcast, gpu supply chain, ai data centers power, semiconductor podcast",
         "alternative": {"label": "AI Chips & Data Centres Daily", "href": "ai-chips.html"},

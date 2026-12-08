@@ -30,6 +30,10 @@
       script only rewrites timestamps to "2 hours ago" and retires a "Today"
       marker or a launch once they no longer hold. -#}
 
+{#- Dec 8 2026: this template writes its own JSON-LD, breadcrumbs included;
+    the base block's fallback schema (engine/page_schema.py) stays off. -#}
+{% block page_schema %}{% endblock %}
+
 {% block head_extra %}
 {#- Built as dicts in generate_html and piped through tojson (always-valid
     JSON, <>& escaped). Organization (with every public show as a
