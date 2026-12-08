@@ -67,7 +67,7 @@
     <script defer src="assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="styles/main.css?v=7020043a">
 
     
     <style>
@@ -358,7 +358,9 @@ a.lt-media:hover img { transform: scale(1.03); }
 }
 .lt-btn:hover { border-color: var(--lt-cyan); }
 /* Nov 24 2026: white, not --nn-white, on the accent (4.46:1 measured). */
-.lt-btn--primary { background: var(--lt-accent); border-color: var(--lt-accent); color: #fff; }
+/* Dec 8 2026: ".lt-page a" (inherit) outranked this rule, so the label was
+   the page ink #e8ecf4 at 4.47:1 on the purple. White is 5.3:1. */
+.lt-btn--primary, .lt-page a.lt-btn--primary { background: var(--lt-accent); border-color: var(--lt-accent); color: #fff; }
 .lt-btn--primary:hover { background: var(--nn-accent-hover); }
 
 .lt-latest { border-left: 1px solid var(--lt-rule); padding-left: var(--sp-6); min-width: 0; }
@@ -655,7 +657,8 @@ a.lt-media:hover img { transform: scale(1.03); }
   display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-ui); font-weight: 700; font-size: 0.9rem; padding: 11px 16px;
   border-radius: 9px; color: var(--nn-white); background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.18); text-decoration: none;
 }
-.lt-player-fallback .lt-btn--primary { background: var(--nn-purple); border-color: var(--nn-purple); }
+/* Dec 8 2026: --nn-white (#e8ecf4) on the purple was 4.47:1; pure white is 5.3:1. */
+.lt-player-fallback .lt-btn--primary { background: var(--nn-purple); border-color: var(--nn-purple); color: #fff; }
 .lt-player-fallback .lt-btn:hover { border-color: var(--nn-cyan); }
 .lt-player-step {
   position: absolute; top: 50%; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%;
@@ -682,7 +685,7 @@ a.lt-media:hover img { transform: scale(1.03); }
   border: 1px solid rgba(255, 255, 255, 0.16); color: var(--nn-white); background: rgba(255, 255, 255, 0.04); text-decoration: none;
 }
 .lt-player-actions .lt-btn:hover { border-color: var(--nn-cyan); }
-.lt-player-actions .lt-btn--primary { background: var(--nn-purple); border-color: var(--nn-purple); }
+.lt-player-actions .lt-btn--primary { background: var(--nn-purple); border-color: var(--nn-purple); color: #fff; }
 .lt-player-actions .lt-btn--primary:hover { background: var(--nn-accent-hover); }
 .lt-player-note { margin: var(--sp-5) 0 0; font-size: 0.78rem; line-height: 1.5; color: var(--nn-text-muted); }
 .lt-player-note a { color: var(--nn-cyan); text-decoration: underline; text-underline-offset: 2px; }
@@ -1205,21 +1208,23 @@ body.lt-player-open { overflow: hidden; }
 
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -1259,10 +1264,9 @@ body.lt-player-open { overflow: hidden; }
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1937,7 +1941,7 @@ body.lt-player-open { overflow: hidden; }
                 <li style="--show-color:#E31937;">
                     <img src="assets/covers/tesla-shorts-time-400.webp" alt="" loading="lazy" width="34" height="34">
                     <span class="nm">Tesla Shorts Time</span>
-                    <span class="ln">8 min</span>
+                    <span class="ln">7 min</span>
                 </li>
                 
                 <li style="--show-color:#7C3AED;">
@@ -1953,7 +1957,7 @@ body.lt-player-open { overflow: hidden; }
                 </li>
                 
             </ol>
-            <div class="jn-ed-foot"><span data-jn-shows>4 shows · starter lineup</span><span>about <strong data-jn-total>34</strong> min</span></div>
+            <div class="jn-ed-foot"><span data-jn-shows>4 shows · starter lineup</span><span>about <strong data-jn-total>33</strong> min</span></div>
             <p class="jn-ed-note">Lengths are each show's typical episode this week. The edition plays every show in full; Mira's handoffs are seconds long.</p>
         </div>
     </div>
@@ -1962,7 +1966,7 @@ body.lt-player-open { overflow: hidden; }
 <div class="jn-wrap">
 <div class="np-stats" aria-label="Network stats">
     <div class="np-stat"><strong>26</strong><span>shows to pick from</span></div>
-    <div class="np-stat"><strong>3447+</strong><span>episodes shipped</span></div><div class="np-stat"><strong>7</strong><span>days free to try</span></div>
+    <div class="np-stat"><strong>3463+</strong><span>episodes shipped</span></div><div class="np-stat"><strong>7</strong><span>days free to try</span></div>
     
     <div class="np-stat"><strong>1</strong><span>feed made for you</span></div>
 </div>
@@ -1997,7 +2001,7 @@ body.lt-player-open { overflow: hidden; }
                 
                 <span>
                     <strong>Tesla Shorts Time</strong>
-                    <em>Daily · about 8 min</em>
+                    <em>Daily · about 7 min</em>
                     
                     <span class="jn-tag">Every Tesla story that matters, every day.</span><a class="jn-hear" href="tesla.html">Hear it free</a>
                 </span>
@@ -2062,7 +2066,7 @@ body.lt-player-open { overflow: hidden; }
                 
                 <span>
                     <strong>MAG 7 Daily</strong>
-                    <em>Daily · about 12 min</em>
+                    <em>Daily · about 11 min</em>
                     
                     <span class="jn-tag">Seven companies, one daily desk.</span><a class="jn-hear" href="mag7.html">Hear it free</a>
                 </span>
@@ -2166,7 +2170,7 @@ body.lt-player-open { overflow: hidden; }
                 
                 <span>
                     <strong>Prediction Markets Daily</strong>
-                    <em>Daily · about 9 min</em>
+                    <em>Daily · about 11 min</em>
                     
                     <span class="jn-tag">Where forecasting meets the market.</span><a class="jn-hear" href="prediction-markets.html">Hear it free</a>
                 </span>
@@ -2179,7 +2183,7 @@ body.lt-player-open { overflow: hidden; }
                 
                 <span>
                     <strong>Models & Agents for Beginners</strong>
-                    <em>Daily · about 6 min</em>
+                    <em>Daily · about 5 min</em>
                     
                     <span class="jn-tag">AI explained simply — for beginners and teens.</span><a class="jn-hear" href="models-agents-beginners.html">Hear it free</a>
                 </span>
@@ -2231,7 +2235,7 @@ body.lt-player-open { overflow: hidden; }
                 
                 <span>
                     <strong>Omni View</strong>
-                    <em>Daily · about 14 min</em>
+                    <em>Daily · about 16 min</em>
                     
                     <span class="jn-tag">See every side. Decide for yourself.</span><a class="jn-hear" href="omni-view.html">Hear it free</a>
                 </span>
@@ -2309,7 +2313,7 @@ body.lt-player-open { overflow: hidden; }
                 
                 <span>
                     <strong>Vancouver Daily News</strong>
-                    <em>Daily · about 9 min</em>
+                    <em>Daily · about 10 min</em>
                     
                     <span class="jn-tag">The morning brief for Metro Vancouver.</span><a class="jn-hear" href="vancouver.html">Hear it free</a>
                 </span>
@@ -2640,7 +2644,7 @@ body.lt-player-open { overflow: hidden; }
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -2737,20 +2741,20 @@ body.lt-player-open { overflow: hidden; }
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="blog/index.html">All Blog Posts</a>
                     <a href="topics/index.html">Browse by topic</a>
                     <a href="blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="network.rss">Network RSS</a>
                     <a href="how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="about.html">About Nerra Network</a>
                     <a href="start-here.html">Start Here</a>
                     <a href="mira.html">Mira, the AI host</a>
@@ -2770,7 +2774,7 @@ body.lt-player-open { overflow: hidden; }
                     <a href="support.html">Support the Network</a><a href="management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -2794,7 +2798,7 @@ body.lt-player-open { overflow: hidden; }
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2961,19 +2965,40 @@ body.lt-player-open { overflow: hidden; }
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script src="assets/js/checkout-touch.js"></script>
@@ -2983,12 +3008,12 @@ body.lt-player-open { overflow: hidden; }
   var SHOWS = ["spacex", "tesla", "planetterrian", "models_agents", "fascinating_frontiers", "omni_view_world", "mag7", "modern_investing", "longevity", "peptides", "offshore_north", "ai_chips", "first_principles", "unintended_consequences", "prediction_markets", "models_agents_beginners", "collingwood", "env_intel", "dp_pod", "omni_view", "omni_view_north_america", "omni_view_europe", "omni_view_asia_pacific", "omni_view_africa_mideast", "omni_view_latam", "vancouver"];
   var META = {};
   META["spacex"] = { name: "SpaceX Daily", cover: "assets/covers/spacex-400.webp", minutes: 7, color: "#1A5CFF", members: false };
-  META["tesla"] = { name: "Tesla Shorts Time", cover: "assets/covers/tesla-shorts-time-400.webp", minutes: 8, color: "#E31937", members: false };
+  META["tesla"] = { name: "Tesla Shorts Time", cover: "assets/covers/tesla-shorts-time-400.webp", minutes: 7, color: "#E31937", members: false };
   META["planetterrian"] = { name: "Planetterrian Daily", cover: "assets/covers/planetterrian-daily-400.webp", minutes: 10, color: "#017A99", members: false };
   META["models_agents"] = { name: "Models \u0026 Agents", cover: "assets/covers/models-agents-400.webp", minutes: 9, color: "#7C3AED", members: false };
   META["fascinating_frontiers"] = { name: "Fascinating Frontiers", cover: "assets/covers/fascinating-frontiers-400.webp", minutes: 7, color: "#6B47FF", members: false };
   META["omni_view_world"] = { name: "Omni View Top World News", cover: "assets/covers/omni-view-world-400.webp", minutes: 9, color: "#0B6FD6", members: false };
-  META["mag7"] = { name: "MAG 7 Daily", cover: "assets/covers/mag7-400.webp", minutes: 12, color: "#334155", members: false };
+  META["mag7"] = { name: "MAG 7 Daily", cover: "assets/covers/mag7-400.webp", minutes: 11, color: "#334155", members: false };
   META["modern_investing"] = { name: "Modern Investing Techniques", cover: "assets/covers/modern-investing-400.webp", minutes: 9, color: "#047857", members: false };
   META["longevity"] = { name: "Longevity Weekly", cover: "assets/covers/longevity-400.webp", minutes: 11, color: "#3F6212", members: false };
   META["peptides"] = { name: "Peptides Weekly", cover: "assets/covers/peptides-400.webp", minutes: 10, color: "#9D174D", members: false };
@@ -2996,18 +3021,18 @@ body.lt-player-open { overflow: hidden; }
   META["ai_chips"] = { name: "AI Chips \u0026 Data Centres Daily", cover: "assets/covers/ai-chips-400.webp", minutes: 13, color: "#4338CA", members: false };
   META["first_principles"] = { name: "First Principles Daily", cover: "assets/covers/first-principles-daily-400.webp", minutes: 9, color: "#0F766E", members: false };
   META["unintended_consequences"] = { name: "Unintended Consequences", cover: "assets/covers/unintended-consequences-400.webp", minutes: 6, color: "#B45309", members: false };
-  META["prediction_markets"] = { name: "Prediction Markets Daily", cover: "assets/covers/prediction-markets-400.webp", minutes: 9, color: "#A21CAF", members: false };
-  META["models_agents_beginners"] = { name: "Models \u0026 Agents for Beginners", cover: "assets/covers/models-agents-beginners-400.webp", minutes: 6, color: "#C2410C", members: false };
+  META["prediction_markets"] = { name: "Prediction Markets Daily", cover: "assets/covers/prediction-markets-400.webp", minutes: 11, color: "#A21CAF", members: false };
+  META["models_agents_beginners"] = { name: "Models \u0026 Agents for Beginners", cover: "assets/covers/models-agents-beginners-400.webp", minutes: 5, color: "#C2410C", members: false };
   META["collingwood"] = { name: "Collingwood Weekly", cover: "assets/covers/collingwood-400.webp", minutes: 9, color: "#0D6E8C", members: false };
   META["env_intel"] = { name: "Environmental Intelligence", cover: "assets/covers/environmental-intelligence-400.webp", minutes: 5, color: "#1B5E20", members: false };
   META["dp_pod"] = { name: "The DP Pod: The Do Positive Podcast", cover: "assets/covers/dp-pod-400.webp", minutes: 10, color: "#0B7A45", members: false };
-  META["omni_view"] = { name: "Omni View", cover: "assets/covers/omni-view-400.webp", minutes: 14, color: "#0B6FD6", members: false };
+  META["omni_view"] = { name: "Omni View", cover: "assets/covers/omni-view-400.webp", minutes: 16, color: "#0B6FD6", members: false };
   META["omni_view_north_america"] = { name: "Omni View North America", cover: "assets/covers/omni-view-north-america-400.webp", minutes: 0, color: "#0B6FD6", members: true };
   META["omni_view_europe"] = { name: "Omni View Europe", cover: "assets/covers/omni-view-europe-400.webp", minutes: 0, color: "#0B6FD6", members: true };
   META["omni_view_asia_pacific"] = { name: "Omni View Asia Pacific", cover: "assets/covers/omni-view-asia-pacific-400.webp", minutes: 0, color: "#0B6FD6", members: true };
   META["omni_view_africa_mideast"] = { name: "Omni View Africa \u0026 Middle East", cover: "assets/covers/omni-view-africa-mideast-400.webp", minutes: 0, color: "#0B6FD6", members: true };
   META["omni_view_latam"] = { name: "Omni View Central \u0026 South America", cover: "assets/covers/omni-view-latam-400.webp", minutes: 0, color: "#0B6FD6", members: true };
-  META["vancouver"] = { name: "Vancouver Daily News", cover: "assets/covers/vancouver-400.webp", minutes: 9, color: "#0D6E8C", members: false };
+  META["vancouver"] = { name: "Vancouver Daily News", cover: "assets/covers/vancouver-400.webp", minutes: 10, color: "#0D6E8C", members: false };
   // The Worker's DEFAULT_LINEUP: what a new member hears before choosing.
   var STARTER = ['spacex', 'tesla', 'models_agents', 'planetterrian', 'dp_pod'];
   var DRAFT = 'nnMe.draft';
@@ -3126,8 +3151,8 @@ body.lt-player-open { overflow: hidden; }
     <!-- Centralized, improved global search -->
     <script src="assets/js/search.js?v=eca36a37" defer></script>
     <script src="assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"
