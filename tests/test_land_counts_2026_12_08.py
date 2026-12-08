@@ -145,3 +145,20 @@ class TestYouTubeAskPlacement:
         parsed = F.parse_campaign_id(camp)
         assert parsed and parsed.show == "network" and parsed.variant == F.SIGNUP_VARIANT
         assert "utm_content=channel" in url
+
+
+class TestSeeOneFirst:
+    """Dec 8 2026: the signup form shows a real email before asking."""
+
+    def test_recent_email_is_a_real_send(self):
+        import generate_html as G
+        rec = G._nerra_daily_recent_email()
+        assert rec == {} or (rec["url"].startswith("https://buttondown.com/")
+                             and " · Nerra Daily" not in rec["subject"])
+
+    def test_the_form_links_it_and_the_event_is_read(self):
+        macro = _read("templates/_macros.html.j2")
+        hero = macro[macro.index("macro hero_email_signup"):]
+        hero = hero[:hero.index("endmacro")]
+        assert "nerra_daily_recent_email" in hero and "newsletter_sample_open" in hero
+        assert '"newsletter_sample_open"' in _read("scripts/fetch_ga4_stats.py")
