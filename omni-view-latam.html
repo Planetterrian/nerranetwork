@@ -69,7 +69,7 @@
     <script defer src="assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="styles/main.css?v=7020043a">
 
     
 <!-- Schema.org PodcastSeries -->
@@ -120,21 +120,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -174,10 +176,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1377,7 +1378,7 @@
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1474,20 +1475,20 @@
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="blog/index.html">All Blog Posts</a>
                     <a href="topics/index.html">Browse by topic</a>
                     <a href="blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="network.rss">Network RSS</a>
                     <a href="how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="about.html">About Nerra Network</a>
                     <a href="start-here.html">Start Here</a>
                     <a href="mira.html">Mira, the AI host</a>
@@ -1507,7 +1508,7 @@
                     <a href="support.html">Support the Network</a><a href="management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1531,7 +1532,7 @@
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -1698,22 +1699,44 @@
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
     
+    <script type="application/json" id="nn-episode-data">[{"audio_url": "https://audio.nerranetwork.com/omni_view_latam/Omni_View_LatAm_Ep023_20261015.mp3", "content": "# Omni View Central \u0026 South America\n\u003e **Anses raises November pensions 1.93 percent, so the minimum reaches 514,158 pesos.**\n\nLa Nación ties the adjustment to September inflation of 1.9 percent as Indec published it, applied to two decimal places, while a 70,000-peso bonus frozen since March 2024 still tops up the minimum and several non-contributory benefits. Elsewhere on October 15, El País reports the Colombian left’s first marches against De la Espriella and the release of people held after Guadalajara’s clean-water march, and O Globo reports federal police action in São Paulo against a suspected appliance-shipping drug network.\n\n### Lead\n**Jubilaciones de Anses: cuánto cobro en noviembre 2026, con el bono oficial y el aumento confirmado: La Nación**\nLa Nación reports that older adults paid through Anses, the National Social Security Administration, receive a 1.93 percent rise on the pensions and benefits the agency pays in November, the eleventh month of the year. The paper says the monthly formula follows the price increase to two decimal places, which is why a September inflation reading of 1.9 percent, as Indec published it, becomes a 1.93 percent adjustment of benefits. After that rise, the minimum pension s", "date": "2026-10-15", "episode_num": 23, "episode_title": "Ep 23: Anses raises November pensions 1.93 percent, so the minimum reaches 514,158 pesos."}, {"audio_url": "https://audio.nerranetwork.com/omni_view_latam/Omni_View_LatAm_Ep022_20261014.mp3", "content": "# Omni View Central \u0026 South America\n\u003e **Nine hundred fired Oi workers lose their severance schedule after Rio\u0027s bankruptcy ruling.**\n\n**What You Need to Know:** About nine hundred people dismissed by Oi in August must wait for a new severance deal after the company\u0027s bankruptcy changed the rules on an installment agreement already approved in court. In Bahia, a jury cleared the man charged with the 2024 killing of former child actor João Rebello. In Buenos Aires province, former world champion Jorge \"Locomotora\" Castro died overnight at 59.\n\n### Lead\n**Falência da Oi muda acordo de rescisões e trabalhadores terão de negociar novo pagamento: O Globo**\nJudicial administrator Bruno Rezende says Oi\u0027s bankruptcy decree changed the company\u0027s regime, so an installment agreement on severance has to be remade under the new rules. About 900 people dismissed in August, who had expected payment in six to ten installments, now wait for that new deal, and unions say they were not told beforehand. The court approved 98.5 million reais for Rezende while he made that argument. O Globo asked the Rio de Janeiro Court of Justice about breach of the agreement homologated by the 7th Business Court, the same court that authorized that pay,", "date": "2026-10-14", "episode_num": 22, "episode_title": "Ep 22: Nine hundred fired Oi workers lose their severance schedule after Rio\u0027s bankruptcy ruling."}, {"audio_url": "https://audio.nerranetwork.com/omni_view_latam/Omni_View_LatAm_Ep021_20261013.mp3", "content": "# Omni View Central \u0026 South America\n\u003e **Forty-nine Senate votes could end Brazil’s six-day workweek before October twenty-fifth.**\n\n**What You Need to Know:** Forty-nine Senate votes could end Brazil’s six-day workweek before October twenty-fifth. Uruguay’s cabinet is sending Parliament a bill to reopen retirement at sixty after thirty years of work. At Buenos Aires, a shortened runway at Ezeiza will limit long-haul flying from October 25 to November 11.\n\n### Lead\n**Brazil’s Senate may free party lines on a vote to end the 6x1 workweek: O Globo**\nThe Liberal Party is expected to release its senators on the constitutional amendment that would end the six-days-on, one-day-off schedule, Senator Wellington Fagundes, leader of the Senate opposition bloc, said. Campaign coordination for Flávio Bolsonaro prefers abstention, he said, but most of the bench believes senators should take a position; Senator Tereza Cristina said other opposition parties will also free their members, with the line to be set at a Wednesday lunch. The text would swap that week for five days of work and two of rest, cutting weekly hours from 44 to 42 sixty days after enactment and to 40 a year later. Each round needs 49 of the Senate’s 81 votes. Gov", "date": "2026-10-13", "episode_num": 21, "episode_title": "Ep 21: Forty-nine Senate votes could end Brazil’s six-day workweek before October twenty-fifth."}, {"audio_url": "https://audio.nerranetwork.com/omni_view_latam/Omni_View_LatAm_Ep020_20261012.mp3", "content": "# Omni View Central \u0026 South America\n\u003e **Ten years on, Haiti’s December thirteenth presidential vote is now likely to slip again.**\n\n**What You Need to Know:** Ten years on, Haiti’s December thirteenth presidential vote is now likely to slip again. The electoral body is preparing a revised calendar after officials, in July, set that date for the first presidential election in a decade. Mission Network News reports that gang violence and low registration have made the date unlikely.\n\n### Lead\n**Haiti’s elections face another delay, but Christians point to a more lasting hope: Mission Network News**\nHaiti’s electoral governing body says it is preparing a revised electoral calendar, which likely means another delay. In July, officials scheduled the country’s first presidential election in ten years for December 13. Security worries tied to gang violence, plus low voter registration, have made that date unlikely. Greg Yoder of Christian World Outreach said security and safety are the biggest issue, especially in Port-au-Prince and the surrounding areas. In an October 2026 report, experts appointed by the United Nations Secretary-General said some gang alliances in Haiti have fractured and that this has exposed civilians t", "date": "2026-10-12", "episode_num": 20, "episode_title": "Ep 20: Ten years on, Haiti’s December thirteenth presidential vote is now likely to slip again."}, {"audio_url": "https://audio.nerranetwork.com/omni_view_latam/Omni_View_LatAm_Ep019_20261011.mp3", "content": "# Omni View Central \u0026 South America\n\u003e **Twenty-eight municipalities face maximum alert as category-four Hurricane Simón nears Jalisco and Colima.**\n\n**What You Need to Know:** Twenty-eight municipalities face maximum alert as category-four Hurricane Simón nears Jalisco and Colima. Protección Civil set that alert for the two states, and Puerto Vallarta has suspended flights until Monday. Argentina has priced citizenship by decree, and Brazil’s electoral court has given Meta forty-eight hours.\n\n### Lead\n**Jalisco y Colima se preparan para la embestida del huracán ‘Simón’, de categoría cuatro: El País**\nProtección Civil has decreed the maximum alert for twenty-eight municipalities in Jalisco and Colima as the two states prepare for Hurricane Simón, a category-four storm. Puerto Vallarta has suspended flights until Monday. The alert covers municipalities in both states. Source: [elpais.com](https://elpais.com/mexico/2026-10-11/jalisco-y-colima-se-preparan-para-la-embestida-del-huracan-simon-de-categoria-cuatro.html)\n\n### Across the Region\n**Milei vende la ciudadanía argentina a 350.000 dólares por persona y oferta descuentos para familias: El País**\nEl País reports that a new regime approved by decree under Javier Milei ", "date": "2026-10-11", "episode_num": 19, "episode_title": "Ep 19: Twenty-eight municipalities face maximum alert as category-four Hurricane Simón nears…"}, {"audio_url": "https://audio.nerranetwork.com/omni_view_latam/Omni_View_LatAm_Ep018_20261010.mp3", "content": "# Omni View Central \u0026 South America\n\u003e **At least twenty-seven people are injured and towns are cut off after Panama’s magnitude seven-point-seven quake.**\n\n**What You Need to Know:** At least twenty-seven people are injured and towns are cut off after Panama’s magnitude seven-point-seven quake on Friday, with damage listed across four provinces and the canal still running. Costa Rica’s state oil company has filed estimates that would lift November fuel prices, pending the regulator. In Brazil, one Supreme Court justice has ordered access to confidential inquiries another justice is reporting.\n\n### Lead\n**Terremoto no Panamá deixa cidades isoladas e moradores com medo de voltar para casa: O Globo**\nOn Friday, October 9, at 12:56 Panama time, a quake struck about 10 kilometers from Pitaloza Arriba in Herrera province and about 196 kilometers from Panama City; the US Geological Survey revised the magnitude to 7.7 after an initial estimate of 8 and a second assessment of 7.6, O Globo reports. The National Civil Protection System said 27 people were injured nationwide, with damage to homes, schools, hospitals, churches, government buildings, ports and roads, while René García, head of the Emergency Operations Center, told", "date": "2026-10-10", "episode_num": 18, "episode_title": "Ep 18: At least twenty-seven people are injured and towns are cut off after Panama’s magnitude…"}, {"audio_url": "https://audio.nerranetwork.com/omni_view_latam/Omni_View_LatAm_Ep017_20261009.mp3", "content": "# Omni View Central \u0026 South America\n\u003e **Brazil\u0027s gasoline tax exemption of eighty-nine centavos zeros PIS and Cofins before the runoff.**\n\n**What You Need to Know:** Brazil\u0027s government has announced a gasoline tax exemption of eighty-nine centavos that it says wipes out PIS and Cofins on the fuel, days before the presidential runoff. In Argentina, federal justice charged a former prisons chief over phones that let jailed bosses keep giving orders. Brazil\u0027s health regulator ordered every lot of the supplement Peptistrong off the market.\n\n### Lead\n**Governo amplia subsídio para gasolina às vésperas do segundo turno das eleições: O Globo**\nThe government of Luiz Inácio Lula da Silva announced on Friday an expansion of the gasoline subsidy, on the eve of the second round. The exemption will be 0.89 reais. O Globo reports that this zeros all PIS/Cofins on the fuel. The change is aimed at the tax taken on gasoline as voters head toward the runoff. The announcement is a government decision on the levy, not a published pump-price survey. Source: [oglobo.globo.com](https://oglobo.globo.com/economia/noticia/2026/10/09/governo-subsidio-gasolina-e-etanol.ghtml)\n\n### Across the Region\n**Procesaron a la exjueza María Laura Garrig", "date": "2026-10-09", "episode_num": 17, "episode_title": "Ep 17: Brazil\u0027s gasoline tax exemption of eighty-nine centavos zeros PIS and Cofins before the…"}, {"audio_url": "https://audio.nerranetwork.com/omni_view_latam/Omni_View_LatAm_Ep016_20261008.mp3", "content": "# Omni View Central \u0026 South America\n\u003e **More than one hundred millimeters of rain are forecast for Misiones as maize planting continues.**\n\n**What You Need to Know:** The Bolsa de Cereales de Buenos Aires forecasts more than one hundred millimeters of rain for Misiones between October 8 and 14, while maize planting is underway and most of the farm belt is put at a lighter 10 to 25 millimeters. In Brazil, Luiz Inácio Lula da Silva has recorded his first selfie-format campaign videos, a little more than two weeks before the runoff. Cilia Flores is to press for release from a United States jail, as government supporters rally in Caracas.\n\n### Lead\n**Heavy rain for Argentina’s northeast, lighter totals for the maize belt: La Nación**\nThe Bolsa de Cereales de Buenos Aires, in an agroclimatic outlook by Eduardo Sierra, forecasts rain over most of the country’s productive area from October 8 to October 14. Sierra says a storm front finishing its crossing will leave an uneven pattern: strong storms and torrential downpours on the northern Fluvial Litoral, moderate totals over the rest of the farm area, and some isolated heavier pockets. For most of that area the outlook is 10 to 25 millimeters, with the larger accumulations ", "date": "2026-10-08", "episode_num": 16, "episode_title": "Ep 16: More than one hundred millimeters of rain are forecast for Misiones as maize planting…"}, {"audio_url": "https://audio.nerranetwork.com/omni_view_latam/Omni_View_LatAm_Ep015_20261007.mp3", "content": "# Omni View Central \u0026 South America\n\u003e **Fifteen hundred Devoto inmates are slated for Marcos Paz as Argentina launches the move.**\n\n**What You Need to Know:** Argentina has started the operation to empty the Devoto federal prison in Buenos Aires and shift an estimated 1,500 inmates to a new complex in Marcos Paz. The move is a security plan, not a completed transfer: a federal command will run it, and the government says the Villa Devoto site is to be urbanized once it is clear. Elsewhere, a blast has stopped Venezuela’s Cardón refinery, and Tulum is down a third in traveler arrivals.\n\n### Lead\n**1. El Gobierno puso en marcha el operativo para desalojar el penal de Devoto y trasladar a los presos a Marcos Paz: La Nación**\n\nArgentina’s national government has launched the operation to move every inmate out of the Complejo Penitenciario Federal in the city of Buenos Aires, known as Devoto prison, to the new federal complex in Marcos Paz, in Buenos Aires province. Resolution 1018/2026, published Tuesday in the Boletín Oficial, has the Ministry of National Security convene the Comando Unificado Federal and create a specific command inside it to plan, coordinate and carry out the transfer. That device draws representative", "date": "2026-10-07", "episode_num": 15, "episode_title": "Ep 15: Fifteen hundred Devoto inmates are slated for Marcos Paz as Argentina launches the move."}, {"audio_url": "https://audio.nerranetwork.com/omni_view_latam/Omni_View_LatAm_Ep014_20261006.mp3", "content": "# Omni View Central \u0026 South America\n\u003e **Sixty million reais yielded about two hundred fifty thousand votes and no Chamber seats for Cidadania.**\n\n**What You Need to Know:** Cidadania took about two hundred fifty thousand votes after sixty million reais in public campaign money and won no seats in Brazil’s Chamber of Deputies. Elsewhere, marchers in Chubut protested a move to open Argentine land and natural resources to foreign owners, and Niterói opens a national power-soccer championship. Uruguay’s president says friendship with Lula will not set relations with Brazil after the October 25 runoff.\n\n### Lead\n**Cidadania caminha para desaparecer do mapa político nacional: O Globo**\nAfter a run of court fights over who commands the party, Cidadania reached the end of the first round of Brazil’s 2026 elections in steep decline, O Globo reports. Federated with the PSDB, the party began as the PCB, became the PPS, and later took the name Cidadania as it moved away from its communist origins. It received 60 million reais from the Electoral Fund and gathered only about 250,000 votes nationwide. It elected one candidate to a state assembly and none to the Chamber of Deputies. In 2002, still as the PPS, it elected 15 federal d", "date": "2026-10-06", "episode_num": 14, "episode_title": "Ep 14: Sixty million reais yielded about two hundred fifty thousand votes and no Chamber seats for…"}, {"audio_url": "https://audio.nerranetwork.com/omni_view_latam/Omni_View_LatAm_Ep013_20261005.mp3", "content": "# Omni View Central \u0026 South America\n\u003e **Falkland lawmakers may curb Argentine visitors after flag protests on the islands.**\n\n**What You Need to Know:** Falkland Islands lawmakers are examining whether they can legally limit Argentine visitors after residents objected to flags and banners rejecting British sovereignty. Separately, Argentina’s cassation court has a 15 October hearing on rejoining two cases against Cristina Kirchner and Máximo Kirchner, and Sunday’s Brazilian count sent the presidency to a 25 October runoff.\n\n### Lead\n**Falklands weighs curbs on Argentine visitors after flag-waving incidents: MercoPress**\nResidents of the Falkland Islands have been angered by Argentine visitors waving Argentine flags and banners denying British sovereignty, and members of the community are calling for such visits to be restricted. Argentine nationals can currently enter with a valid passport, proof of return travel, confirmed accommodation, health insurance and sufficient funds. Michael Goss, a Member of the Legislative Assembly, said he is personally not opposed to restrictions, but that “we can’t turn around and directly stop people coming in at this moment in time,” because it comes down to what can be done legally.", "date": "2026-10-05", "episode_num": 13, "episode_title": "Ep 13: Falkland lawmakers may curb Argentine visitors after flag protests on the islands."}, {"audio_url": "https://audio.nerranetwork.com/omni_view_latam/Omni_View_LatAm_Ep012_20261004.mp3", "content": "\u003e **Thirteen Argentine governors want agreements, not Paris photos, on the twenty twenty-seven budget.**\n\n**What You Need to Know:** Thirteen Argentine governors are pressing for agreements, not more Paris photographs, before they move on the twenty twenty-seven budget. Cabinet chief Diego Santilli is opening one-on-one talks on that budget, decree 70, and a political reform that would eliminate the PASO primaries. Brazilians are voting today in a first round polls still put short of an outright winner, and families of miners missing in Sinaloa are pressing a Canadian company over a pit, a mine, and 42,000 dollars.\n\n# Omni View Central \u0026 South America\n\n### Lead\n**Tras la distención del clima en París, llegó el momento de transformar los gestos de los gobernadores en votos: La Nación**\nAfter Argentina Week in Paris, Cabinet chief Diego Santilli is opening a new round of one-on-one contacts for agreements on decree 70, the 2027 budget, and a political reform that includes eliminating the PASO primaries, La Nación reports. President Javier Milei greeted each of the 13 governors who were there, thanked them for joining meetings with investors, and told them that appearing together was ", "date": "2026-10-04", "episode_num": 12, "episode_title": "Ep 12: Thirteen Argentine governors want agreements, not Paris photos, on the twenty twenty-seven…"}, {"audio_url": "https://audio.nerranetwork.com/omni_view_latam/Omni_View_LatAm_Ep011_20261003.mp3", "content": "# Omni View Central \u0026 South America\n\u003e **Three hundred fifty thousand dollars now buys Argentine citizenship for foreigners paying the treasury.**\n\n**What You Need to Know:** Argentina’s government has unveiled a citizenship-by-investment programme: a non-refundable payment of 350,000 US dollars to the Treasury, or 800,000 US dollars in a seven-year bond, in exchange for an Argentine passport, with applications due to open before the end of the year. Across Brazil, O Globo finds that six of every ten reais in individual parliamentary amendments over three years went to the towns where those deputies took their largest local vote shares. In Costa Rica, fuel prices rose on Saturday, led by a 97-colón increase in diesel.\n\n### Lead\n**Argentina to sell citizenship to foreigners for US$350,000 to raise dollars: MercoPress**\nArgentina’s government has unveiled a citizenship-by-investment programme that will let foreigners obtain an Argentine passport. One path is a non-refundable contribution of 350,000 US dollars to the Treasury. The other is the purchase of 800,000 US dollars in a seven-year government bond. MercoPress frames the programme as a way to raise dollars. Applications would open before the end of the year. Sourc", "date": "2026-10-03", "episode_num": 11, "episode_title": "Ep 11: Three hundred fifty thousand dollars now buys Argentine citizenship for foreigners paying…"}]</script>
     <script>
         const JSON_URL = 'digests/omni_view_latam/summaries_omni_view_latam.json';
         const JSON_FORMAT = 'wrapped';
@@ -1920,7 +1943,18 @@
                not evidence about the data, and falling back on it means a DOM
                bug gets announced to the reader as an empty show. */
             let episodes;
-            try {
+            /* Dec 8 2026: the records this page draws are inlined at build
+               (generate_html._show_page_episode_payload) — the full summaries
+               file was 423 KB on Tesla for 13 cards. The fetch stays as the
+               fallback for a page built without them. */
+            const inlined = document.getElementById('nn-episode-data');
+            if (inlined) {
+                try {
+                    const rows = JSON.parse(inlined.textContent);
+                    if (Array.isArray(rows) && rows.length) { episodes = rows; }
+                } catch (e) { episodes = undefined; }
+            }
+            if (!episodes) try {
                 const resp = await fetch(JSON_URL);
                 if (!resp.ok) throw new Error('JSON not found');
                 const data = await resp.json();
@@ -2185,8 +2219,8 @@
     <!-- Centralized, improved global search -->
     <script src="assets/js/search.js?v=eca36a37" defer></script>
     <script src="assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

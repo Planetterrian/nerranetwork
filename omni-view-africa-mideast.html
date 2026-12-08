@@ -69,7 +69,7 @@
     <script defer src="assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="styles/main.css?v=7020043a">
 
     
 <!-- Schema.org PodcastSeries -->
@@ -120,21 +120,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -174,10 +176,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1377,7 +1378,7 @@
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1474,20 +1475,20 @@
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="blog/index.html">All Blog Posts</a>
                     <a href="topics/index.html">Browse by topic</a>
                     <a href="blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="network.rss">Network RSS</a>
                     <a href="how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="about.html">About Nerra Network</a>
                     <a href="start-here.html">Start Here</a>
                     <a href="mira.html">Mira, the AI host</a>
@@ -1507,7 +1508,7 @@
                     <a href="support.html">Support the Network</a><a href="management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1531,7 +1532,7 @@
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -1698,22 +1699,44 @@
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
     
+    <script type="application/json" id="nn-episode-data">[{"audio_url": "https://audio.nerranetwork.com/omni_view_africa_mideast/Omni_View_Africa_Mideast_Ep023_20261015.mp3", "content": "# Omni View Africa \u0026 Middle East\n\u003e **All twenty-one crew survived a ship sunk in Hormuz, a war chokepoint for oil.**\n\n**What You Need to Know:** All twenty-one crew survived after a Singapore-registered container ship caught fire and sank in the Strait of Hormuz. Singapore’s maritime authority said there were no injuries. The sinking, confirmed on Wednesday, sharpens the risk to commercial shipping on a route that carries a large share of the world’s energy.\n\n### Lead\n**Fire, sinking and reported scramble for cargo: what we know about ship lost in Strait of Hormuz: The National**\nA Singapore-registered container ship, the GFS Pride, caught fire and sank in the Strait of Hormuz after being struck by an unidentified projectile. Singapore’s maritime authority said all 21 crew were evacuated safely and that no injuries were reported. The UK Maritime Trade Operations agency reported the attack on Tuesday; the sinking was confirmed on Wednesday. A sister ship, the GFS Giselle, was damaged in the same wave of attacks but reached anchorage. Singapore condemned the strikes as a breach of international law. The GFS Pride had capacity for 2,824 standard containers; it was not clear how many were aboard, and no manifest was p", "date": "2026-10-15", "episode_num": 23, "episode_title": "Ep 23: All twenty-one crew survived a ship sunk in Hormuz, a war chokepoint for oil."}, {"audio_url": "https://audio.nerranetwork.com/omni_view_africa_mideast/Omni_View_Africa_Mideast_Ep022_20261014.mp3", "content": "# Omni View Africa \u0026 Middle East\n\u003e **One death sentence is set aside in Saudi Arabia, changing a Sri Lankan worker\u0027s fate.**\n\n**What You Need to Know:** Saudi Arabia\u0027s Supreme Court has set aside the death sentence of Sri Lankan migrant worker Anojan Sivarasa, 27, over a Facebook comment, Colombo\u0027s deputy foreign minister said. Four Syrian security personnel were killed in an ambush in Hama province, and a record 962,832 candidates have begun South Africa\u0027s matric examinations. In Gqeberha, residents are pressing the municipality over 2.4 million rand spent on a historic bridge that heavy trucks are still using.\n\n### Lead\n**Saudi Arabia overturns death sentence for man over Facebook comment: BBC**\nSaudi Arabia\u0027s Supreme Court has set aside the death sentence handed to Anojan Sivarasa, 27, a Sri Lankan migrant worker, over a comment on Facebook, Colombo\u0027s Deputy Foreign Minister Arun Hemachandra said. A Saudi appellate court sentenced him to death in September after convicting him of blasphemy against Islam and the Prophet Muhammad. Hemachandra said on Wednesday, in a Facebook post, that the top court had set the sentence aside, and he thanked the authorities and legal teams of both countries. Sivarasa was arrested", "date": "2026-10-14", "episode_num": 22, "episode_title": "Ep 22: One death sentence is set aside in Saudi Arabia, changing a Sri Lankan worker\u0027s fate."}, {"audio_url": "https://audio.nerranetwork.com/omni_view_africa_mideast/Omni_View_Africa_Mideast_Ep021_20261013.mp3", "content": "# Omni View Africa \u0026 Middle East\n\u003e **Four Gulf states face double-digit GDP drops as the IMF says war will shrink the region’s economy.**\n\n**What You Need to Know:** Four Gulf states face double-digit GDP drops as the IMF says war will shrink the region’s economy. The Fund’s October outlook, reported today, ties a Gulf downgrade to the prolonged closure of the Strait of Hormuz, puts the UAE on course for a 3.9 percent contraction this year, and calls for cash transfers to Nigeria’s poorest while living costs stay high. It also says oil prices are up 32 percent this year and global inflation is 4.7 percent.\n\n### Lead\n**Middle East and Central Asia’s economy to shrink in 2026 amid war, IMF says: Al Jazeera**\nThe International Monetary Fund says the Middle East and Central Asia economy will shrink in 2026 amid war, and Al Jazeera reports that Iraq, Bahrain, Kuwait and Qatar face double-digit declines in GDP amid the fallout from the US-Israel war on Iran. The National reports that the Fund has sharply downgraded its Gulf forecasts because of the prolonged closure of the Strait of Hormuz and projects a 3.9 percent contraction in the UAE economy this year. In the October World Economic Outlook, the IMF said an energy-s", "date": "2026-10-13", "episode_num": 21, "episode_title": "Ep 21: Four Gulf states face double-digit GDP drops as the IMF says war will shrink the region’s…"}, {"audio_url": "https://audio.nerranetwork.com/omni_view_africa_mideast/Omni_View_Africa_Mideast_Ep020_20261012.mp3", "content": "# Omni View Africa \u0026 Middle East\n\u003e **Seventy-two Sudanese miners are dead after a border gold-mine strike Egypt has not confirmed.**\n\n**What You Need to Know:** Seventy-two Sudanese miners are dead after a border gold-mine strike Egypt has not confirmed. Emergency Lawyers accuse the Egyptian military of the Saturday strike; Cairo has not commented, and AFP says it could not verify the claim. It is the second attack this year on the informal site at Jabal al-Uqaydat, after 23 deaths in June.\n\n### Lead\n**Airstrike kills 72 Sudanese workers at Egypt-Sudan border gold mine: Pajhwok Afghan News**\nAn airstrike on Saturday killed at least 72 Sudanese workers at a gold mine near the Egypt-Sudan border, Pajhwok Afghan News reported, citing Agence France-Presse. Emergency Lawyers, which documents abuses in Sudan’s war, accused the Egyptian military of carrying out the attack. AFP said it had been unable to independently verify that allegation, and the Egyptian government had not issued an official comment. Two survivors said many workers were at the site, that people fled toward the mountains, and that they had seen bodies and feared others were still under the rubble. The report called this the second attack this year on a", "date": "2026-10-12", "episode_num": 20, "episode_title": "Ep 20: Seventy-two Sudanese miners are dead after a border gold-mine strike Egypt has not confirmed."}, {"audio_url": "https://audio.nerranetwork.com/omni_view_africa_mideast/Omni_View_Africa_Mideast_Ep019_20261011.mp3", "content": "# Omni View Africa \u0026 Middle East\n1.5 million Kenyans may face El Niño floods, with 500,000 at risk of displacement.\n\n**What You Need to Know:** 1.5 million Kenyans may face El Niño floods, with 500,000 at risk of displacement. Kenya\u0027s National Disaster Operations Centre says the threat covers 18 counties, with Nairobi, Kisumu, Busia and Mandera named at highest risk, after a meteorological warning of above-normal rain from October to December. Nigeria\u0027s ruling-party chairman set out a fibre build aimed at 2028, and Gaza\u0027s health authorities gave a death toll for the year since the ceasefire\u0027s first phase.\n\n### Lead\n**In Kenya, 1.5 million people may be affected by El Niño rains: UA.NEWS**\nAbout 1.5 million people in Kenya may be affected by forecast above-normal rainfall from October to December, and up to 500,000 residents may be forced to leave their homes, UA.NEWS reports, citing Nation Kenya. Authorities have identified Nairobi, Kisumu, Busia and Mandera as the four counties at highest risk. Kenya\u0027s National Disaster Operations Centre said the potential danger from heavy rainfall concerns 18 counties. Its director, David Samoei, said the government is already taking measures to", "date": "2026-10-11", "episode_num": 19, "episode_title": "Ep 19: 1.5 million Kenyans may face El Niño floods, with 500,000 at risk of displacement."}, {"audio_url": "https://audio.nerranetwork.com/omni_view_africa_mideast/Omni_View_Africa_Mideast_Ep018_20261010.mp3", "content": "# Omni View Africa \u0026 Middle East\n\u003e **Pezeshkian asks CIS leaders to route Central Asian trade through Iran\u0027s ports.**\n\n**What You Need to Know:** Iranian President Masoud Pezeshkian asked leaders at the Commonwealth of Independent States summit to treat Iran as Central Asia\u0027s route to the sea. The Saudi-led coalition said it destroyed 136 targets after an airport attack that Saudi aviation authorities say killed three citizens, and the UAE\u0027s top prosecutor said a flydubai co-pilot planned to crash into Tel Aviv airport. A fire-damaged containership is now seeking refuge in South Africa.\n\n### Lead\n**Pezeshkian pitches a \u0027CIS + Iran\u0027 bloc at the Turkmenistan summit: Middle East Eye**\nIranian President Masoud Pezeshkian, in his first appearance as a special guest at the Commonwealth of Independent States summit in Turkmenistan, called for a new \"CIS + Iran\" format and pitched Tehran as the region\u0027s gateway to open waters. He said war, external pressure and disrupted trade routes make regional resilience more urgent, called Iran a \"natural route\" to the sea for Central Asia, and said southern ports, notably Chabahar, could link the region to South Asia, Africa and Europe. \"Our common interests lie not in competition a", "date": "2026-10-10", "episode_num": 18, "episode_title": "Ep 18: Pezeshkian asks CIS leaders to route Central Asian trade through Iran\u0027s ports."}, {"audio_url": "https://audio.nerranetwork.com/omni_view_africa_mideast/Omni_View_Africa_Mideast_Ep017_20261009.mp3", "content": "# Omni View Africa \u0026 Middle East\n\u003e **South Africa withdrew its 28 September asylum directive, stalling intake after protests in two cities.**\n\n**What You Need to Know:** South Africa withdrew its 28 September asylum directive, stalling intake after protests in two cities. The July Constitutional Court ruling that lets people apply however they entered still stands, and Home Affairs says it will design another way to carry that ruling out. Guinea-Bissau’s prime minister says 6 December elections lack the conditions to go ahead.\n\n### Lead\n**Home Affairs withdraws asylum directive after protests in Durban and Soweto: AllAfrica**\nThe Department of Home Affairs withdrew a directive on the intake of asylum applications after violent anti-immigration protests in Durban and Soweto. The directive, issued on 28 September, followed a July Constitutional Court judgment in the Scalabrini Centre of Cape Town case. That ruling struck down Refugees Act provisions that had stopped some asylum seekers on procedural grounds before their claims could be assessed on the merits. The judgment lets people apply for protection regardless of how they entered South Africa, but it does not automatically grant refugee status or permanent resi", "date": "2026-10-09", "episode_num": 17, "episode_title": "Ep 17: South Africa withdrew its 28 September asylum directive, stalling intake after protests in…"}, {"audio_url": "https://audio.nerranetwork.com/omni_view_africa_mideast/Omni_View_Africa_Mideast_Ep016_20261008.mp3", "content": "# Omni View Africa \u0026 Middle East\n\u003e **Three killed and thirty-six injured as Saudi airport attacks delay flights.**\n\n**What You Need to Know:** Three people were killed and thirty-six injured in attacks on Saudi airports, and flights at Riyadh were delayed and cancelled. Yemen\u0027s Houthis say they hit the capital\u0027s airport with a ballistic missile; Yemen\u0027s government says its forces have hit Houthi positions in a large targeting campaign. Elsewhere, Nigeria\u0027s auditor-general flags more than 245 billion naira in disputed census contracts, and the World Bank says faster African growth still will not cut poverty by much.\n\n### Lead\n**Three killed, 36 injured in Saudi airport attacks: Gulf Business**\nGulf Business reports that three people were killed and 36 injured in attacks on Saudi airports. Yemen\u0027s Houthis said they attacked King Khalid International Airport in Riyadh with a ballistic missile, and separately said they downed a Saudi drone over Taiz while it was on what they called hostile missions, according to Middle East Eye. The National reports that flights at Riyadh\u0027s airport were delayed and cancelled after the Houthi attacks. Yemen\u0027s government forces say they have \"neutralised\" 1,860 Houthi fighters in 2,103 ", "date": "2026-10-08", "episode_num": 16, "episode_title": "Ep 16: Three killed and thirty-six injured as Saudi airport attacks delay flights."}, {"audio_url": "https://audio.nerranetwork.com/omni_view_africa_mideast/Omni_View_Africa_Mideast_Ep015_20261007.mp3", "content": "# Omni View Africa \u0026 Middle East\n\u003e **Twenty-seven flight contacts are being traced after Kenya\u0027s first imported Ebola death.**\n\n**What You Need to Know:** Twenty-seven flight contacts are being traced after Kenya\u0027s first imported Ebola death. President William Ruto has ordered a security-committee review, and authorities say one sample among 267 tests was positive. The patient died in Nairobi after travelling from the Democratic Republic of Congo.\n\n### Lead\n**Kenya: Ruto Orders Enhanced Ebola Response As Kenya Traces 27 Passengers: AllAfrica**\nPresident William Ruto has directed the National Security Council Committee to assess Kenya\u0027s Ebola situation and recommend further measures after the country\u0027s first confirmed imported Ebola Virus Disease case died. The patient had travelled from the Democratic Republic of Congo through Uganda to Nairobi and died on Monday evening at The Nairobi Hospital, two days after admission to its isolation unit; the hospital said the patient tested positive for Bundibugyo Ebola virus disease. State House spokesperson Hussein Mohamed said that as of October 6 the government had screened 652,584 travellers and tested 267 samples in five laboratories, with only the deceased patient\u0027s sa", "date": "2026-10-07", "episode_num": 15, "episode_title": "Ep 15: Twenty-seven flight contacts are being traced after Kenya\u0027s first imported Ebola death."}, {"audio_url": "https://audio.nerranetwork.com/omni_view_africa_mideast/Omni_View_Africa_Mideast_Ep014_20261006.mp3", "content": "# Omni View Africa \u0026 Middle East\n\u003e **Thirty-two people are dead after a Nigerian military plane crashed in Ondo, and the nation is in mourning.**\n\n**What You Need to Know:** Thirty-two people are dead after a Nigerian military plane crashed in Ondo, and the nation is in mourning. President Bola Tinubu has ordered three days of national mourning and a full Air Force investigation. A Kenyan appeal court has also upheld a compensation order against a bank that sold a customer\u0027s car, and Syria\u0027s UN ambassador has demanded an Israeli withdrawal.\n\n### Lead\n**Nigeria mourns as 32 killed in military plane crash: BBC Africa**\nPresident Bola Tinubu has declared three days of national mourning after a military aircraft crashed in southern Ondo State on Monday morning. Authorities say the plane was on a routine mission from Benin City to Lagos and came down near a naval base. Tinubu offered condolences for the 25 passengers and seven crew and ordered flags flown at half-mast. Aviation Minister Festus Keyamo said tail number NGR 931 left Benin for Lagos at 0913 hours, radio contact failed, and the crash was then confirmed near a naval base in Igbokoda. The aircraft is described as an ATR-42, which its manufacturers say carries", "date": "2026-10-06", "episode_num": 14, "episode_title": "Ep 14: Thirty-two people are dead after a Nigerian military plane crashed in Ondo, and the nation…"}, {"audio_url": "https://audio.nerranetwork.com/omni_view_africa_mideast/Omni_View_Africa_Mideast_Ep013_20261005.mp3", "content": "# Omni View Africa \u0026 Middle East\n\u003e **Tigray\u0027s capital Mekelle is now under army control after rebels withdrew.**\n\n**What You Need to Know:** Tigray\u0027s capital Mekelle is now under army control after rebels withdrew. The Tigray People\u0027s Liberation Front says the move is temporary and meant to limit risk to civilians, while two residents told the BBC that pro-government forces hold the city. In El-Alamein, the presidents of Egypt, Eritrea, Somalia and Sudan called for sovereignty and a peaceful settlement; Ethiopia accuses Egypt, Eritrea and Sudan of backing the rebels, which they deny.\n\n### Lead\n**Ethiopian rebel forces withdraw from Tigray regional capital: BBC Africa**\nThe Tigray People\u0027s Liberation Front says it has temporarily withdrawn from Mekelle as fighting with Ethiopia\u0027s national army moves toward the city, citing concern about risks to civilians. Two residents told the BBC that pro-government forces now control the city and that TPLF fighters have left it; one also said mobile phone service appears to have resumed in parts of Mekelle. Fighting in recent weeks has involved the TPLF and allied groups against government forces in Tigray, Afar and Amhara. The US Department of State called for restraint and di", "date": "2026-10-05", "episode_num": 13, "episode_title": "Ep 13: Tigray\u0027s capital Mekelle is now under army control after rebels withdrew."}, {"audio_url": "https://audio.nerranetwork.com/omni_view_africa_mideast/Omni_View_Africa_Mideast_Ep012_20261004.mp3", "content": "# Omni View Africa \u0026 Middle East\n\u003e **Two million barrels left Iraq past Hormuz, securing sales while the strait stays shut.**\n\n**What You Need to Know:** Iraq’s state tanker company has moved two million barrels of crude beyond the Strait of Hormuz, so some sales can clear while the war keeps the usual route shut. Catholic bishops in Ethiopia have asked all parties to stop the fighting in Tigray, Afar, Amhara and Oromia and choose dialogue. In South Africa, Metier has put fresh growth capital into Frogfoot and Vox to extend fibre into underserved regions.\n\n### Lead\n**Iraq transports its oil past Hormuz for first time in decades as war with Iran chokes exports: The National**\nThe state-run Iraqi Oil Tankers Company shipped two million barrels of crude on a very large crude carrier to a point outside the Strait of Hormuz, director general Ali Qais told the Iraqi News Agency. Qais said the task was assigned for the first time in decades, shifting part of Iraqi sales from free-on-board loading at Basra to delivery outside the strait. The National reports that oil provides at least 90 percent of state revenue, and that most exports — roughly 3.3 million barrels a day before the war — left southern Basra terminals throu", "date": "2026-10-04", "episode_num": 12, "episode_title": "Ep 12: Two million barrels left Iraq past Hormuz, securing sales while the strait stays shut."}, {"audio_url": "https://audio.nerranetwork.com/omni_view_africa_mideast/Omni_View_Africa_Mideast_Ep011_20261003.mp3", "content": "# Omni View Africa \u0026 Middle East\n\u003e **A third US carrier is en route to the Gulf as Iran says a major fight is coming.**\n\n**What You Need to Know:** A third US carrier is en route to the Gulf as Iran says a major fight is coming. A source in Tehran says Iran is preparing a major round of fighting, while US officials met at Camp David on the war and on Yemen. Separately, the UAE prosecutor general says a flydubai co-pilot attempted a terrorist attack.\n\n### Lead\n**Iran gearing up for \u0027major round of fighting\u0027 with US, source says: The National**\nA source in Tehran said on Saturday that Iran is preparing for a major round of fighting, as diplomacy falters and the US administration considers its next steps. The two sides met in New York last month and produced no breakthrough after several meetings, The National reports. Iran\u0027s Foreign Minister Abbas Araghchi has said his country would fight even if it meant an apocalyptic war. The Tehran source said the US military option has not been abandoned and that Iran is preparing and has the capabilities to fight. A US official told The National on Thursday that a third aircraft carrier strike group, the USS Theodore Roosevelt, is en route to Central Command\u0027s area of operatio", "date": "2026-10-03", "episode_num": 11, "episode_title": "Ep 11: A third US carrier is en route to the Gulf as Iran says a major fight is coming."}]</script>
     <script>
         const JSON_URL = 'digests/omni_view_africa_mideast/summaries_omni_view_africa_mideast.json';
         const JSON_FORMAT = 'wrapped';
@@ -1920,7 +1943,18 @@
                not evidence about the data, and falling back on it means a DOM
                bug gets announced to the reader as an empty show. */
             let episodes;
-            try {
+            /* Dec 8 2026: the records this page draws are inlined at build
+               (generate_html._show_page_episode_payload) — the full summaries
+               file was 423 KB on Tesla for 13 cards. The fetch stays as the
+               fallback for a page built without them. */
+            const inlined = document.getElementById('nn-episode-data');
+            if (inlined) {
+                try {
+                    const rows = JSON.parse(inlined.textContent);
+                    if (Array.isArray(rows) && rows.length) { episodes = rows; }
+                } catch (e) { episodes = undefined; }
+            }
+            if (!episodes) try {
                 const resp = await fetch(JSON_URL);
                 if (!resp.ok) throw new Error('JSON not found');
                 const data = await resp.json();
@@ -2185,8 +2219,8 @@
     <!-- Centralized, improved global search -->
     <script src="assets/js/search.js?v=eca36a37" defer></script>
     <script src="assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"
