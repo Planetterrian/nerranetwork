@@ -10029,3 +10029,43 @@ experiments:
       nightly's late cron skips itself after a success in 20 h). ⚠️ AUDIO on
       the three shows: rehearsed before merge. Guards
       tests/test_weekly_review_fixes_2026_12_07.py.
+  - id: factcheck-2026-12-08
+    title: "A week of episodes fact-checked: number quotas, undated day words and hook-only recaps were the causes"
+    area: shows
+    shipped: 2026-12-08
+    readout: 2026-12-22
+    status: reading
+    baseline: >
+      Dec 1-7, 121 English episodes, ~1,900 spoken claims checked against
+      their own digests, sources, ledgers and the web
+      (docs/reviews/factcheck_2026_12_08.md): 47 HIGH, 122 MED, 105 LOW
+      errors. Largest causes: prompts demanding a number quota or a fixed
+      slot whatever the source holds (SpaceX, Tesla, Models & Agents,
+      Beginners, MIT, FPD, UC); day words not anchored to the episode date
+      (~25 errors, 10 shows); the Sunday recap built from one-line hooks;
+      MIT's history P&L adding covered calls at contract size (sign flipped
+      on Dec 1); Offshore North's "first Canadian to sail alone, non-stop,
+      around the world" (Bert terHart did, 2019-20).
+    target: >
+      A repeat fact-check of Dec 15-21 on the same 21 shows finds at most
+      half the HIGH errors (<= 23), no number-quota invention on SpaceX,
+      Tesla or Models & Agents, no relative-day error on MAG 7, Fascinating
+      Frontiers or Vancouver weather, and MIT's spoken history P&L equal to
+      the $1,000-basis sum of api/mit_trade_ledger.json.
+    criteria: >
+      HIT when HIGH errors fall to 23 or fewer and the MIT and Offshore North
+      lines hold. MISS when HIGH errors stay above 35. Else INCONCLUSIVE.
+    readout_plan: >
+      Re-run the same method (one checker per show, the brief in
+      docs/reviews/factcheck_2026_12_08_method.md) on the Dec 15-21 _tts.txt files;
+      recompute MIT's history from the ledger; grep Offshore North scripts
+      for "sail alone".
+    notes: >
+      Prompts lose their number quotas and gain shape rules (no example
+      sentences); engine/weekly_recap.py labels each day with weekday, date
+      and its stories; run_show.py stamps an X post's own date; local
+      conditions drop past forecast periods; prediction_board's move matches
+      the displayed price; MIT history P&L on the $1,000 basis
+      (cumulative_pnl_contract_usd keeps the raw sum). ⚠️ AUDIO on every
+      show whose prompt changed: rehearse before merge. Guards
+      tests/test_factcheck_{mit,weekly_recap,prompts,narrative,dates}_2026_12_08.py.

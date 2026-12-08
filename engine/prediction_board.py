@@ -226,6 +226,38 @@ def _poly_yes(market: Dict[str, Any]) -> Optional[float]:
         return None
 
 
+#: The most the displayed price may sit from the last trade before a 24-hour
+#: move can no longer be stated on the displayed price's own basis.
+POLY_MOVE_BASIS_TOLERANCE = 0.05
+
+
+def _poly_move(market: Dict[str, Any], displayed: float) -> Optional[float]:
+    """The 24-hour move measured on the DISPLAYED price's basis, or None.
+
+    Fact-check Dec 2026 (Ep074-Ep076): the Board printed Polymarket's
+    ``oneDayPriceChange`` — a change in the LAST TRADE price — beside the
+    ``outcomePrices`` probability, a different field, so "fell fourteen points
+    in a day" disagreed with the show's own reads (31% -> 22%, nine points).
+    When the venue gives ``lastTradePrice``, the price 24 hours ago is
+    ``lastTradePrice - oneDayPriceChange`` and the move is the displayed price
+    minus that. When the displayed price sits more than
+    ``POLY_MOVE_BASIS_TOLERANCE`` from the last trade (a wide book: the two
+    fields describe different things) no move is stated. A market without
+    ``lastTradePrice`` keeps the venue's change as before.
+    """
+    raw = market.get("oneDayPriceChange")
+    if raw is None:
+        return None
+    change = _f(raw)
+    last_raw = market.get("lastTradePrice")
+    if last_raw is None or last_raw == "":
+        return change
+    last = _f(last_raw)
+    if abs(displayed - last) > POLY_MOVE_BASIS_TOLERANCE:
+        return None
+    return displayed - (last - change)
+
+
 def _poly_outcomes(event: Dict[str, Any]) -> List[tuple]:
     """(label, yes_probability, one_day_change) for the outcomes to show.
 
@@ -242,7 +274,7 @@ def _poly_outcomes(event: Dict[str, Any]) -> List[tuple]:
         if p is None:
             continue
         label = str(m.get("groupItemTitle") or "").strip()
-        rows.append((label, p, _f(m.get("oneDayPriceChange"))))
+        rows.append((label, p, _poly_move(m, p)))
     if len(rows) == 1 and not rows[0][0]:
         return [("Yes", rows[0][1], rows[0][2])]
     rows = [r for r in rows if r[0]]
@@ -281,7 +313,7 @@ def polymarket_articles(fetch: Fetch = _http_json, now: Optional[_dt.datetime] =
                  f"Question: {title}"]
         for label, p, change in outcomes:
             line = f"- {label}: {_pct(p)} implied probability"
-            if abs(change) >= 0.03:
+            if change is not None and abs(change) >= 0.03:
                 line += f" ({_points(change)} in 24 hours)"
             lines.append(line)
         lines.append(f"24-hour trading volume: {_money(vol)} (US dollars).")
@@ -290,7 +322,14 @@ def polymarket_articles(fetch: Fetch = _http_json, now: Optional[_dt.datetime] =
             lines.append(f"Total volume since the market opened: {_money(total)}.")
         if vol < THIN_USD_VOLUME_24H:
             lines.append("This is a thin market by 24-hour volume.")
-        lines.append(f"Opened: {_date(opened)}. Scheduled to close: {_date(closes)}.")
+        if closes and closes < now:
+            # Fact-check Dec 2026 (Ep075): a close date six weeks past aired
+            # as "scheduled to close". The venue's date is stale, not a plan.
+            lines.append(f"Opened: {_date(opened)}. The close date the venue lists "
+                         f"({_date(closes)}) has already passed; the market is still "
+                         "trading.")
+        else:
+            lines.append(f"Opened: {_date(opened)}. Scheduled to close: {_date(closes)}.")
         lines.append(VENUE_ACCESS_LINE.format(venue="Polymarket"))
         out.append(_article(title=f"Polymarket: {title}",
                             url=f"https://polymarket.com/event/{slug}",

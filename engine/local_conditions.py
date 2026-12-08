@@ -296,6 +296,75 @@ def parse_weather_feed(xml: str) -> Dict[str, Any]:
     return out
 
 
+_WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+_ISSUED_RE = re.compile(
+    r"Forecast issued .*?\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\s+"
+    r"(?P<day>\d{1,2})\s+(?P<month>[A-Za-z]+)\s+(?P<year>\d{4})",
+)
+
+
+def local_date_for(lon: float, now: Optional[_dt.datetime] = None) -> _dt.date:
+    """The calendar date at longitude ``lon`` (solar offset, date precision).
+
+    Only the DATE is used (which weekday is "yesterday" for the listener), so
+    the hour-level difference between solar and civil time never matters for a
+    run scheduled in the local morning.
+    """
+    now = now or _dt.datetime.now(_dt.timezone.utc)
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=_dt.timezone.utc)
+    offset = _dt.timedelta(hours=round(float(lon) / 15.0))
+    return (now.astimezone(_dt.timezone.utc) + offset).date()
+
+
+def _issue_date(xml: str) -> Optional[_dt.date]:
+    m = _ISSUED_RE.search(xml or "")
+    if not m:
+        return None
+    try:
+        return _dt.datetime.strptime(
+            f"{m.group('day')} {m.group('month')} {m.group('year')}", "%d %B %Y").date()
+    except ValueError:
+        return None
+
+
+def is_past_period(name: str, today: _dt.date, issued: Optional[_dt.date] = None) -> bool:
+    """True when an Environment Canada period belongs to a day before ``today``.
+
+    Fact-check Dec 2026 (Vancouver Ep070/Ep071): a run that fetched before
+    EC's morning issue got the PREVIOUS night as period one ("Monday night" on
+    a Tuesday episode), and the script read it as "tonight". A period named
+    for yesterday's weekday (day or night) is over for the episode's listener.
+    "Today"/"Tonight" carry no weekday, so they are past only when the feed's
+    own issue stamp is from an earlier date.
+    """
+    low = (name or "").strip().lower()
+    first = low.split(" ", 1)[0]
+    if first in _WEEKDAYS:
+        yesterday = _WEEKDAYS[(today.weekday() - 1) % 7]
+        return first == yesterday
+    if first in ("today", "tonight"):
+        return issued is not None and issued < today
+    return False
+
+
+def drop_past_periods(
+    periods: Sequence[Tuple[str, str]],
+    today: _dt.date,
+    issued: Optional[_dt.date] = None,
+) -> List[Tuple[str, str]]:
+    """Drop periods that ended before the episode's day.
+
+    The feed's LAST period is never dropped: a real feed carries a dozen
+    periods, so only a one-period payload (a fixture or a truncated reply)
+    could otherwise lose everything, and that period keeps its own day name.
+    """
+    kept = [p for p in periods if not is_past_period(p[0], today, issued)]
+    if not kept and periods:
+        return [tuple(periods[-1])]
+    return kept
+
+
 def weather_article(
     lat: float,
     lon: float,
@@ -303,14 +372,21 @@ def weather_article(
     *,
     fetch: Callable[[str], str] = _http_text,
     max_periods: int = MAX_FORECAST_PERIODS,
+    now: Optional[_dt.datetime] = None,
 ) -> Optional[Dict[str, Any]]:
     url = weather_feed_url(lat, lon)
     try:
-        parsed = parse_weather_feed(fetch(url))
+        xml = fetch(url)
+        parsed = parse_weather_feed(xml)
     except Exception as exc:  # noqa: BLE001
         logger.warning("Environment Canada fetch failed for %s (non-fatal): %s", place, exc)
         return None
-    periods = parsed["periods"][:max_periods]
+    all_periods = parsed["periods"]
+    current = drop_past_periods(all_periods, local_date_for(lon, now), _issue_date(xml))
+    if len(current) < len(all_periods):
+        logger.info("Environment Canada: dropped %d past period(s) for %s",
+                    len(all_periods) - len(current), place)
+    periods = current[:max_periods]
     if not periods:
         logger.info("Environment Canada: no forecast periods for %s", place)
         return None

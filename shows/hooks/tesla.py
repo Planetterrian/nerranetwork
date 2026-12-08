@@ -253,7 +253,7 @@ def _fetch_tsla_price() -> tuple[float, str]:
         pct = (change / prev_close) * 100 if prev_close else 0.0
         direction = "▲" if change >= 0 else "▼"
         change_str = (
-            f"{direction} ${abs(change):.2f} ({abs(pct):.1f}%){market_status}"
+            f"{direction} ${abs(change):.2f} ({_pct_text(pct)}){market_status}"
         )
         logger.info("TSLA via %s: $%.2f %s", source_name, price, change_str)
 
@@ -606,6 +606,20 @@ def _dollar_word(n: int) -> str:
     return "dollar" if n == 1 else "dollars"
 
 
+def _pct_text(pct: float) -> str:
+    """The percent move for ``change_str``: one decimal, or two when one rounds to zero.
+
+    Fact-check Dec 2026 (Ep684/Ep685): +$0.13 on $424.46 rendered "(0.0%)"
+    and aired as "up thirteen cents, or zero percent" — a move with a zero
+    size. A move under 0.05% keeps two decimals ("0.03%") so every surface
+    that reads ``change_str`` carries a true, non-zero figure.
+    """
+    value = abs(pct)
+    if round(value, 1) == 0:
+        return f"{value:.2f}%"
+    return f"{value:.1f}%"
+
+
 def _cent_word(n: int) -> str:
     return "cent" if n == 1 else "cents"
 
@@ -655,7 +669,8 @@ def _format_change_for_speech(change_str: str) -> str:
             pct_phrase = f"{number_to_words(pct_val)} percent"
             # Dec 4 2026: Ep685 spoke "up seventeen cents, or zero percent".
             # A move that rounds to 0.0% is flat, never a zero percentage.
-            if pct_val == 0:
+            # A two-decimal sub-0.05% figure (_pct_text) is flat on air too.
+            if round(pct_val, 1) == 0:
                 if len(parts) == 2:
                     return f"{parts[0]} {parts[1]}, essentially flat"
                 return "essentially flat"

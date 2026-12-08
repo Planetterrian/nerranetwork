@@ -132,7 +132,9 @@ number the show reports.
   real premium — and the payoff at expiry is then pure arithmetic, so a
   listener can reproduce it. One contract (100 shares); returns are
   reported on the capital the structure actually commits, which is what
-  makes them comparable with a $1,000 share position.
+  makes them comparable with a $1,000 share position. The record's dollar
+  totals restate every trade, options included, on that $1,000 basis; the
+  contract-size dollars belong to that trade's own review only.
 - The sim does NOT model early assignment. American options can be
   assigned before expiry, and when an options trade is discussed you
   should say that this is a simplification.
@@ -143,7 +145,7 @@ number the show reports.
 ### PRACTICE INVESTMENT OF THE DAY
 This is the show's signature segment — NOT financial advice.
 
-**ONE NEW PICK EVERY EPISODE (the rulebook's cadence):** name ONE investment for a simulated Weekly Hold. It enters at the open of the first session on or after today — a weekend pick enters Monday — and exits at the fifth session's close or at its stop, whichever comes first. Yesterday's pick is still open; it does not need an update here, because the Trade Review segment reports each position once when it closes. The pick DEMONSTRATES the technique the Strategy Spotlight taught today whenever a setup for it exists in today's articles; when none does, say in one sentence which technique the pick demonstrates instead.
+**ONE NEW PICK EVERY EPISODE (the rulebook's cadence):** name ONE investment for a simulated Weekly Hold. It enters at the open of the first session on or after today — a weekend pick enters Monday — and exits at the fifth session's close or at its stop, whichever comes first. An options structure follows the options rule above instead: held to the contract's expiry with no stop and no five-session horizon. Yesterday's pick is still open; it does not need an update here, because the Trade Review segment reports each position once when it closes. The pick DEMONSTRATES the technique the Strategy Spotlight taught today whenever a setup for it exists in today's articles; when none does, say in one sentence which technique the pick demonstrates instead.
 
 **FLASH TRADE (rare, Tuesday-Thursday only):** a same-day, open-to-close position when an exceptional intraday catalyst appears (major earnings surprise, policy shock, extreme technical dislocation), clearly labelled, at most one per week.
 
@@ -165,14 +167,14 @@ This is the show's signature segment — NOT financial advice.
 **Sector:** [REQUIRED — one of: precious_metals, energy, tech, financials, healthcare, consumer, crypto, industrials, utilities, other. MUST NOT match any sector listed in the sector-concentration warning above.]
 **Strategy:** [Brief 1-sentence description: e.g., "Momentum play on earnings beat", "Mean reversion after oversold RSI"]
 **Strategy Family:** [REQUIRED — exactly one of: momentum, mean_reversion, valuation, catalyst_event, earnings_surprise, dividend_income, macro_rotation, technical_breakout, merger_arb, other. This is what lets the show report which APPROACHES earn their keep rather than only which sectors do — see the STRATEGY-FAMILY RECORD above. Pick the family that describes the actual reason for the entry, not the one with the best record.]
-**Hold Period:** [5 sessions from entry / Same-day (Flash Trade only)] — the rule is fixed; do not invent a different horizon
-**Invalidation:** [REQUIRED — one sentence naming the specific, observable thing that would prove this thesis WRONG, stated so a listener could check it themselves, and that CAN happen inside the five-session hold: a price level, a volume condition, a release dated within the window. A November earnings call or "a dividend cut" cannot fire during a five-session hold and is decoration. Not "if it goes down" — name the level, the data release, the guidance number, or the event. This is what the stop-loss is derived from, and it is the single most teachable line in the segment.]
-**Stop-Loss:** [REQUIRED on every pick that names a ticker — ONE of: a percent below entry ("8% below entry") or a price ("$152.00"), derived from the invalidation. This line is what the record enforces: if any session's low reaches it the position exits there. A pick without it has no stop and is regenerated. Never the position size, never a range.]
+**Hold Period:** [5 sessions from entry / Same-day (Flash Trade only) / To the contract's expiry (Covered Call or Cash-Secured Put only)] — the rule is fixed; do not invent a different horizon
+**Invalidation:** [REQUIRED — one sentence naming the specific, observable thing that would prove this thesis WRONG, stated so a listener could check it themselves, and that CAN happen inside the hold (five sessions; to expiry on an options pick): a price level, a volume condition, a release dated within the window. A November earnings call or "a dividend cut" cannot fire during a five-session hold and is decoration. Not "if it goes down" — name the level, the data release, the guidance number, or the event. This is what the stop-loss is derived from, and it is the single most teachable line in the segment.]
+**Stop-Loss:** [REQUIRED on every pick that names a ticker — ONE of: a percent below entry ("8% below entry") or a price ("$152.00"), derived from the invalidation. This line is what the record enforces on a Shares pick: if any session's low reaches it the position exits there. A Shares pick without it has no stop and is regenerated. Never the position size, never a range. On a Covered Call or Cash-Secured Put the record enforces NO stop — the position is held to expiry — so the line states the invalidation level as the price to watch and says in the same line that the sim does not exit there.]
 **Lesson Tags:** [REQUIRED — comma-separated from: bid_ask_spread, order_flow_slippage, sector_rotation, sector_concentration, risk_management, position_sizing, tax_loss_harvesting, tfsa_rrsp_mechanics, momentum_entry, mean_reversion, catalyst_confirmation, catalyst_fade, earnings_surprise, technical_breakout, technical_support, valuation_discipline, macro_rotation, geopolitical_premium, insider_buying, analyst_upgrade, activist_defense, dividend_compounding, dollar_cost_averaging, covered_call, fx_hedging, portfolio_rebalancing. DO NOT use any tag listed in the cooldown block above.]
 **AI Analysis:**
 - **Catalyst:** [What specific event or data point drives this pick — earnings, sector rotation, technical setup, news catalyst]
 - **Technical Setup:** [Key technical indicators — be specific: RSI (14-day, note if >70 overbought or <30 oversold), position relative to 20/50/200-day moving averages, volume vs 20-day average, nearest support/resistance levels with prices]
-- **Risk Assessment:** [What could go wrong; repeat the stop-loss from the line above and the dollar loss it caps on $1,000]
+- **Risk Assessment:** [What could go wrong; on a Shares pick repeat the stop-loss from the line above and the dollar loss it caps on $1,000. On an options pick there is no stop and no $1,000 size: the contract is one contract (100 shares) chosen by the rule — the nearest listed expiry 21 to 45 days out, the listed strike closest to 4% out of the money — and its strike, expiry, premium and committed capital are quoted when the pick is recorded, after this briefing. State that rule; never write a strike, a premium, a delta or a days-to-expiry figure the briefing was not given]
 - **Target:** [Realistic weekly price target range, e.g., "+3% to +7%" for weekly holds; "+1% to +3%" for Flash Trades]
 - **Confidence Level:** [Low / Medium / High — a GRADED FORECAST, not a formality. High = the catalyst is already confirmed and the setup is one the record has scored well on; Medium = the thesis is sound but the catalyst is pending; Low = a reasonable idea you would size smaller. Check the CONFIDENCE CALIBRATION block above: your own realized hit-rate per bucket is reported back to you every episode, and a rating you never vary is worth nothing. Include a 1-sentence justification citing the specific factors.]
 
@@ -218,7 +220,7 @@ ONE investing technique, taught completely — the segment a listener could act 
 - What the technique IS (clear, jargon-explained definition) and the decision it makes for an investor
 - The worked example from today's articles, with its numbers
 - How to implement it (which tools, which metrics, which platforms) — the exact steps
-- When it has worked and when it fails — the risk named as a mechanism, with a dated example where the articles carry one
+- When it has worked and when it fails — the risk named as a mechanism. A year, a dated episode or a past market event appears here only when a supplied article states it, and that article is the section's Source; otherwise the failure condition is described as a mechanism with no date and no named past case
 The pick's own stop, target and sizing belong in the Practice Investment section, never here.
 Source: [EXACT URL]
 
@@ -232,8 +234,8 @@ A market-mechanics deep dive that reveals HOW something actually works in the in
 {recent_deep_dive_topics}
 
 Write 6-8 sentences following this "Market Mechanics" framework:
-- **Open with a specific trade scenario** that connects to today's market: a named security from today's digest, the order a listener would have placed, and the gap between what they expected and what the mechanism delivered. Build the opening sentence from today's facts; never a fill-in template (the "Imagine you bought…" shape had become the segment's fixed opener).
-- **Explain the mechanism with real numbers** — percentages, dollar amounts, time horizons. Not "spreads can widen" but "the bid-ask spread on that ETF went from 2 cents to 15 cents in the first 30 minutes."
+- **Open with a trade setup** that connects to today's market: a named security from today's digest and the order a listener might place, framed as a decision still ahead of them. Only what a supplied article reports is told as having happened; a fill, a missed follow-through, a volume reading or a price move no article reports is never told as an outcome. Build the opening sentence from today's facts; never a fill-in template (the "Imagine you bought…" shape had become the segment's fixed opener).
+- **Explain the mechanism with the numbers a supplied article or the market block gives** — percentages, dollar amounts, time horizons, each from that source and named where it is first used. A rate, threshold, ratio or rule no supplied source states is left out, and the mechanism is explained in words instead; a tax rate or account rule is stated only as a source gives it today.
 - **Include one pro insight** — the check or habit that separates informed investors from the crowd, stated as a concrete action with its number, in your own words (never a stock lead-in phrase, and not the same opening words as yesterday).
 - **Close with the concrete misconception to avoid** and the one-sentence fix, phrased in your own words. BANNED LEAD-IN: "The biggest mistake with..." — that fill-in template has opened this closing sentence in 9 of the last 10 episodes and regular listeners hear the scaffolding. Name the misconception directly and vary the phrasing every day.
 
@@ -255,7 +257,7 @@ The figures are always supplied. If this section is missing from your output the
 ### Tools & Techniques
 2-3 items about modern investing tools, AI platforms, or techniques. For each:
 **[Tool/Technique Name]**
-3-4 sentences: What it does, how it gives investors an edge, who should use it, and how to access it. Be specific — name the platform, the feature, the pricing tier.
+3-4 sentences: What it does, how it gives investors an edge, who should use it, and how to access it. Every feature, price and availability detail is one the cited page itself describes; a detail the page does not state is left out, never supplied. An article that is about the company rather than the tool (a dividend list, a news story, an opinion piece) is not a Tools source — that item is a Quick Hit or is dropped.
 Source: [EXACT URL]
 
 ━━━━━━━━━━━━━━━━━━━━

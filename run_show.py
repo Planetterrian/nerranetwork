@@ -2553,6 +2553,10 @@ def run(args: argparse.Namespace) -> None:
                 + (" [preferred primary source]" if art.get("preferred_source") else "")
                 + _breadth_tag(art)
                 + (f" ({pub})" if pub else "")
+                + (f"\n   (X post published {pub}: a day word in it — today,"
+                   " tonight, tomorrow — is relative to that date, not to"
+                   " this episode's)"
+                   if pub and art.get("source_kind") == "x_post" else "")
                 + f"\n   {desc}\n   URL: {url}"
                 + (("\n" + full_text_block) if full_text_block else "")
                 + ("\n" + _recurrence_notes[i - 1]

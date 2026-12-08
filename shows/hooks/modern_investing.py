@@ -37,6 +37,35 @@ def _finite(value, default=0.0):
         return value
     return default
 
+
+def _position_pnl_usd(trade: dict, position_size: float = 1000.0) -> float:
+    """A closed trade's P&L on the show's per-trade basis (``position_size``).
+
+    Dec 8 2026 fact-check: every spoken dollar figure assumes a $1,000
+    position, but an options trade's ``pnl_dollars`` is at CONTRACT size
+    (100 shares: ALB -$902.00 on $9,367, IBM +$1,490.00 on $24,500). Summing
+    raw dollars put a full-history total of -$708.13 on air on Dec 1 when
+    the $1,000-basis figure was +$97.70. The era line already used
+    ``pnl_pct`` x 10; this is that rule, once, for the trades whose dollars
+    are not already on it. A share trade's ``pnl_dollars`` IS
+    ``position_size * pnl_pct / 100`` (from the unrounded percent), so it is
+    used as recorded; ``pnl_dollars`` stays the raw contract-size number for
+    the ledger and the review block.
+    """
+    is_option = bool(trade.get("option")) or trade.get("structure") in (
+        "covered_call", "cash_secured_put")
+    if not is_option:
+        return _finite(trade.get("pnl_dollars"))
+    pct = trade.get("pnl_pct")
+    if isinstance(pct, (int, float)) and math.isfinite(pct):
+        return position_size * pct / 100.0
+    return 0.0
+
+
+def _position_size(tracker: dict) -> float:
+    """The per-trade basis every spoken dollar figure is stated on."""
+    return float(_finite((tracker.get("metadata") or {}).get("position_size"), 1000.0) or 1000.0)
+
 logger = logging.getLogger(__name__)
 
 
@@ -643,8 +672,9 @@ def _build_regime_block(tracker: dict) -> str:
 
     # Drawdown from the cumulative-P&L high-water mark (all closed trades).
     running = peak = 0.0
+    _basis = _position_size(tracker)
     for t in closed:
-        running += _finite(t.get("pnl_dollars"))
+        running += _position_pnl_usd(t, _basis)
         peak = max(peak, running)
     drawdown = round(peak - running, 2)
 
@@ -2446,6 +2476,16 @@ def _settle_option_trade(trade: dict, option: dict, bars, tracker: dict) -> bool
         trade.get("entry_bar_date") or (_trade_pick_date(trade) or expiry).isoformat()
     )
     trade["exit_bar_date"] = settle_bar[0].isoformat()
+    # Sessions from the bars, holidays included (Dec 8 2026: the weekday
+    # count called Nov 9 - Dec 4 "20 sessions" across Thanksgiving).
+    try:
+        _held = _sessions_between(
+            datetime.date.fromisoformat(trade["entry_bar_date"]),
+            settle_bar[0], bars)
+        if isinstance(_held, int):
+            trade["sessions_held"] = _held
+    except ValueError:
+        pass
 
     try:
         _annotate_trade_with_nasdaq(trade)
@@ -2666,7 +2706,11 @@ def _recompute_summary(tracker: dict) -> None:
     losses = sum(1 for t in closed if _finite(t.get("pnl_pct")) < 0)
     breakeven = len(closed) - wins - losses
     total = len(closed)
-    cum_pnl = sum(_finite(t.get("pnl_dollars")) for t in closed)
+    # On the $1,000-per-trade basis every spoken figure uses (Dec 8 2026);
+    # the raw sum, with options at contract size, is kept beside it.
+    _basis = _position_size(tracker)
+    cum_pnl = sum(_position_pnl_usd(t, _basis) for t in closed)
+    cum_pnl_contract = sum(_finite(t.get("pnl_dollars")) for t in closed)
     pnl_pcts = [_finite(t.get("pnl_pct")) for t in closed]
     # Cumulative alpha vs NASDAQ across trades that have it — THE show
     # metric (the intro promises NASDAQ outperformance) yet it was never
@@ -2842,6 +2886,8 @@ def _recompute_summary(tracker: dict) -> None:
         "breakeven": breakeven,
         "win_rate_pct": round((wins / total) * 100, 1) if total else 0.0,
         "cumulative_pnl": round(cum_pnl, 2),
+        "cumulative_pnl_basis_usd": _basis,
+        "cumulative_pnl_contract_usd": round(cum_pnl_contract, 2),
         "best_trade_pct": round(max(pnl_pcts), 2) if pnl_pcts else 0.0,
         "worst_trade_pct": round(min(pnl_pcts), 2) if pnl_pcts else 0.0,
         "average_return_pct": round(sum(pnl_pcts) / len(pnl_pcts), 2) if pnl_pcts else 0.0,
@@ -2881,7 +2927,7 @@ def _recompute_summary(tracker: dict) -> None:
         "era_alpha_pct": round(sum(era_alphas) / n_era, 2) if n_era else None,
         "era_return_pct": round(sum(era_pnls) / n_era, 2) if n_era else None,
         "era_nasdaq_pct": round(sum(era_ndqs) / n_era, 2) if n_era else None,
-        "era_pnl_dollars": round(sum(era_pnls) * 10, 2) if n_era else None,
+        "era_pnl_dollars": round(sum(era_pnls) * _basis / 100, 2) if n_era else None,
         "era_compounded_alpha_pct": round((comp_e_port - comp_e_ndq) * 100, 2)
         if n_era else None,
         "era_beat_benchmark": era_wins,
@@ -3096,8 +3142,8 @@ def _portfolio_return_pct(tracker: dict) -> float:
     closed = [t for t in tracker.get("trades", []) if t.get("status") == "closed"]
     if not closed:
         return 0.0
-    position = tracker.get("metadata", {}).get("position_size", 1000) or 1000
-    total_pnl = sum(_finite(t.get("pnl_dollars")) for t in closed)
+    position = _position_size(tracker)
+    total_pnl = sum(_position_pnl_usd(t, position) for t in closed)
     capital = len(closed) * position
     return round((total_pnl / capital) * 100, 2) if capital else 0.0
 
@@ -3113,8 +3159,8 @@ def _portfolio_return_ytd_pct(tracker: dict) -> float:
     ]
     if not closed:
         return 0.0
-    position = tracker.get("metadata", {}).get("position_size", 1000) or 1000
-    total_pnl = sum(_finite(t.get("pnl_dollars")) for t in closed)
+    position = _position_size(tracker)
+    total_pnl = sum(_position_pnl_usd(t, position) for t in closed)
     capital = len(closed) * position
     return round((total_pnl / capital) * 100, 2) if capital else 0.0
 
@@ -3728,10 +3774,19 @@ def _build_trade_review(tracker: dict, episode_num: int | None = None) -> str:
     if option:
         try:
             _q = str(option.get("quoted_at") or last.get("entry_bar_date") or "")[:10]
-            entry_label = (
-                datetime.date.fromisoformat(_q).strftime("%A")
-                + " quote when the contract was opened"
-            )
+            _qd = datetime.date.fromisoformat(_q)
+            if _qd.weekday() >= 5:
+                # Dec 8 2026 (Ep252 aired "the Saturday open"): no session
+                # trades on a weekend, so a weekend quote carries the last
+                # weekday's close. Name that session, never the weekend day.
+                _prev = _qd - datetime.timedelta(days=_qd.weekday() - 4)
+                entry_label = (
+                    f"{_prev.strftime('%A')} close, the last price before the "
+                    f"contract was opened on {_qd.strftime('%A')}"
+                )
+            else:
+                entry_label = (_qd.strftime("%A")
+                               + " quote when the contract was opened")
         except ValueError:
             entry_label = "quote when the contract was opened"
         exit_label = exit_label + " at expiry"
@@ -3774,9 +3829,13 @@ def _build_trade_review(tracker: dict, episode_num: int | None = None) -> str:
             else:
                 _shape = f"the rule is {_horizon}"
             _open_word = "quote" if option else "open"
+            _in_day = _in.strftime('%A')
+            if option and _in.weekday() >= 5:
+                _in_day = (_in - datetime.timedelta(days=_in.weekday() - 4)).strftime('%A')
+                _open_word = "close quote"
             hold_note = (
                 f"**Hold:** {_sessions} session{'s' if _sessions != 1 else ''} "
-                f"({_in.strftime('%A')} {_open_word} → {_out.strftime('%A')} close) — "
+                f"({_in_day} {_open_word} → {_out.strftime('%A')} close) — "
                 f"{_shape}. Describe the sessions actually held, never calendar days.\n"
             )
     except ValueError:
@@ -3852,6 +3911,14 @@ def _build_trade_review(tracker: dict, episode_num: int | None = None) -> str:
     _capital = _finite((option or {}).get("capital_usd")) if option else None
     _capital_txt = (f"${_capital:,.0f} of capital committed to the contract"
                     if _capital else "$1,000 position")
+    if _capital:
+        # The record states every trade on $1,000 (Dec 8 2026); the
+        # contract-size dollars are this block's alone.
+        _basis = _position_size(tracker)
+        _capital_txt += (
+            f"; ${_basis * _finite(pnl_pct) / 100:+,.2f} on the record's "
+            f"${_basis:,.0f}-per-trade basis — the record adds this figure, "
+            f"never the contract-size dollars")
     return void_note + (
         f"{head} {symbol} — {strategy}\n"
         f"{hold_note}"
@@ -4798,7 +4865,9 @@ def _compute_sector_exposure(tracker: dict) -> dict:
             t.get("symbol", ""), t.get("strategy", ""), t.get("market", ""),
         )
         counts[sector] = counts.get(sector, 0) + 1
-        pnl[sector] = pnl.get(sector, 0.0) + _finite(t.get("pnl_dollars"))
+        # Dollars on the $1,000 basis: a share trade's own pnl_dollars, an
+        # option's percent restated on the basis (Dec 8 2026).
+        pnl[sector] = pnl.get(sector, 0.0) + _position_pnl_usd(t, _position_size(tracker))
     total = sum(counts.values())
     return {
         sector: {
@@ -4821,16 +4890,61 @@ def _open_positions_note(tracker: dict) -> str:
     if not open_trades:
         return ""
     held = []
+    option_terms = []
     for t in open_trades:
         sym = str(t.get("symbol") or "").strip()
         if sym and sym not in held:
             held.append(sym)
+        terms = _open_option_terms(t)
+        if sym and terms:
+            option_terms.append(f"- {sym}: {terms}")
     if not held:
         return ""
-    return (
+    note = (
         "\n\nOPEN POSITIONS (already held — today's Practice Investment must "
         "be a different symbol): " + ", ".join(held)
     )
+    if option_terms:
+        # Dec 8 2026 (Ep253, EQIX covered call aired as a 5-session,
+        # 8%-stop, $1,000 position): an open option is described by the
+        # contract the record holds, never by the share rules.
+        note += (
+            "\nOPEN OPTIONS POSITIONS — the terms the record holds; any "
+            "mention of these positions uses these terms and never a "
+            "session count, a stop or a $1,000 size:\n"
+            + "\n".join(option_terms)
+        )
+    return note
+
+
+def _open_option_terms(trade: dict) -> str:
+    """The recorded contract of an open option position, or ''.
+
+    Every field comes from the trade record (``shows/_trading_policy.yaml``
+    ``options``: held to expiry, no stop, capital = the structure's
+    commitment, premium a quote taken at pick time). A field the record
+    does not carry is left out, never estimated."""
+    opt = trade.get("option")
+    if not isinstance(opt, dict):
+        return ""
+    structure = str(opt.get("structure") or trade.get("structure") or "")
+    parts = [structure.replace("_", " ") or "option"]
+    if isinstance(opt.get("strike"), (int, float)):
+        parts.append(f"strike ${opt['strike']:,.2f}")
+    if opt.get("expiry"):
+        parts.append(f"expiry {opt['expiry']}")
+    if isinstance(opt.get("premium"), (int, float)):
+        _prem = f"premium ${opt['premium']:,.2f} per share"
+        if isinstance(opt.get("premium_received_usd"), (int, float)):
+            _prem += f" (${opt['premium_received_usd']:,.2f} received)"
+        _und = opt.get("underlying_entry")
+        if isinstance(_und, (int, float)) and _und > 0:
+            _prem += f", {opt['premium'] / _und * 100:.2f}% of the underlying's ${_und:,.2f}"
+        parts.append(_prem)
+    if isinstance(opt.get("capital_usd"), (int, float)):
+        parts.append(f"${opt['capital_usd']:,.2f} of capital committed")
+    parts.append("held to expiry with no stop; early assignment is not modelled")
+    return ", ".join(parts)
 
 
 def _build_sector_warning_block(tracker: dict) -> str:
