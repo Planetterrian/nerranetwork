@@ -87,6 +87,17 @@ def upload_to_r2(
     return url
 
 
+def r2_credentials_present(config) -> bool:
+    """True when the show stores audio on R2 and every credential env var
+    the config names is set — so a ``None`` from :func:`upload_episode` was
+    a failed upload, not a run with nothing to upload with."""
+    storage = getattr(config, "storage", None)
+    if not storage or getattr(storage, "provider", None) != "r2":
+        return False
+    return all(os.getenv(getattr(storage, name), "").strip()
+               for name in ("endpoint_env", "access_key_env", "secret_key_env"))
+
+
 def upload_episode(
     local_path: Path,
     config,

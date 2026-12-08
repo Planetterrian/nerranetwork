@@ -6117,6 +6117,23 @@ def run(args: argparse.Namespace) -> None:
         args=args,
     )
 
+    if publish_outcomes.get("r2_upload_failed"):
+        # Dec 8 2026: never publish an episode whose audio is not hosted.
+        # The feed and the summaries fell back to
+        # ``{base_url}/{audio_subdir}/<mp3>`` — a GitHub Pages path that is
+        # gitignored, so every app cached a dead enclosure under a GUID
+        # that can never be re-sent. Fail the run before any feed write;
+        # the rerun uploads and publishes normally.
+        try:
+            metrics.record("r2_upload_failed", 1)
+            metrics.save(digests_dir)
+        except Exception:  # noqa: BLE001 - the abort below is what matters
+            pass
+        raise RuntimeError(
+            f"R2 upload of {final_mp3.name if final_mp3 else 'the episode'} failed "
+            "after its retries; refusing to write a feed item whose enclosure "
+            "would 404. Re-run the show once R2 answers.")
+
     r2_audio_url = publish_outcomes.get("r2_audio_url")
     rss_audio_url = publish_outcomes.get("rss_audio_url") or r2_audio_url
 
