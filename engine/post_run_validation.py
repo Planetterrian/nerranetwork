@@ -20,10 +20,6 @@ from engine.audio import LOUDNESS_TOLERANCE_LU, PUBLISHED_LOUDNESS_LUFS, measure
 logger = logging.getLogger(__name__)
 
 
-class ValidationError(Exception):
-    """Raised when post-run validation detects a critical issue."""
-
-
 def validate_mp3(mp3_path: Path, min_bytes: int = 100_000, min_duration: float = 30.0) -> bool:
     """Check that an MP3 file exists, has reasonable size, and minimum duration.
 

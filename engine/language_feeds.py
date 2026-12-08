@@ -219,6 +219,62 @@ def dub_feed_disclosure(lang: str) -> str:
     from engine.brand import DUB_DISCLOSURE
     return (DUB_DISCLOSURE.get(lang) or {}).get("feed", "")
 
+_ITUNES_NS = "http://www.itunes.com/dtds/podcast-1.0.dtd"
+
+
+def _carried_items(out_path: Path, guid_prefix: str, lang: str,
+                   keep_guids: set) -> List[dict]:
+    """Episodes the feed on disk lists that the summaries no longer hold.
+
+    Dec 8 2026: the summaries file keeps the newest 30 records
+    (``save_summary_to_github_pages``), and this feed was rebuilt from it
+    alone, so every translated episode older than that LEFT its feed --
+    ``spacex_podcast.ru.rss`` listed Ep156-185 while Russian tracks exist
+    from Ep007, and Apple de-lists what leaves a feed (the problem
+    ``engine.video_index`` already solves for the video feed). An item this
+    feed published once is carried forward as it was published: same GUID,
+    same enclosure (already OP3-prefixed), same text.
+    """
+    if not out_path.exists():
+        return []
+    import email.utils
+    import xml.etree.ElementTree as ET
+
+    try:
+        root = ET.parse(out_path).getroot()
+    except (ET.ParseError, OSError) as exc:
+        logger.warning("[%s] could not read %s to carry old episodes: %s",
+                       lang, out_path.name, exc)
+        return []
+    ours = f"{guid_prefix}-{lang}-"
+    out: List[dict] = []
+    for item in root.iter("item"):
+        guid = (item.findtext("guid") or "").strip()
+        if not guid.startswith(ours) or guid in keep_guids:
+            continue
+        enc = item.find("enclosure")
+        if enc is None or not enc.get("url"):
+            continue
+        try:
+            pub = email.utils.parsedate_to_datetime(item.findtext("pubDate") or "")
+        except (TypeError, ValueError):
+            continue
+        try:
+            num = int(item.findtext(f"{{{_ITUNES_NS}}}episode") or 0)
+        except ValueError:
+            num = 0
+        out.append({
+            "guid": guid, "pub": pub, "num": num,
+            "title": item.findtext("title") or "",
+            "description": item.findtext("description") or "",
+            "summary": item.findtext(f"{{{_ITUNES_NS}}}summary") or "",
+            "duration": item.findtext(f"{{{_ITUNES_NS}}}duration") or "",
+            "url": enc.get("url"), "length": enc.get("length") or "0",
+            "type": enc.get("type") or "audio/mpeg",
+        })
+    out.sort(key=lambda d: d["pub"], reverse=True)
+    return out
+
 
 def build_language_feed(
     *,
@@ -289,6 +345,12 @@ def build_language_feed(
     apply_categories(fg, channel_category, channel_subcategory,
                      channel_category2, channel_subcategory2)
     fg.podcast.itunes_explicit("no")
+    # Dec 8 2026: the English and video feeds state it; the 36 language
+    # feeds were the only ones that left Apple to infer the show type.
+    try:
+        fg.podcast.itunes_type("episodic")
+    except Exception:  # noqa: BLE001 — advisory tag, never fatal
+        pass
 
     for rec in targets:
         track = rec["translations"][lang]
@@ -336,6 +398,28 @@ def build_language_feed(
             except Exception:  # noqa: BLE001 — duration is advisory
                 pass
 
+    new_guids = {f"{guid_prefix}-{lang}-ep{int(r.get('episode_num') or 0):03d}-{_pub_datetime(r):%Y%m%d}"
+                 for r in targets}
+    carried = _carried_items(out_path, guid_prefix, lang, new_guids)
+    for old in carried:
+        fe = fg.add_entry(order="append")
+        fe.id(old["guid"])
+        fe.guid(old["guid"], permalink=False)
+        fe.title(old["title"])
+        fe.description(old["description"])
+        fe.enclosure(old["url"], old["length"], old["type"])
+        fe.published(old["pub"])
+        fe.podcast.itunes_title(old["title"])
+        if old["summary"]:
+            fe.podcast.itunes_summary(old["summary"])
+        if old["num"]:
+            fe.podcast.itunes_episode(old["num"])
+        fe.podcast.itunes_episode_type("full")
+        fe.podcast.itunes_explicit("no")
+        if old["duration"]:
+            fe.podcast.itunes_duration(old["duration"])
+    total = len(targets) + len(carried)
+
     fg.lastBuildDate(_dt.datetime.now(_dt.timezone.utc))
 
     import os
@@ -351,12 +435,13 @@ def build_language_feed(
             old_bytes = out_path.read_bytes()
             if _normalize_for_compare(new_bytes) == _normalize_for_compare(old_bytes):
                 logger.info("[%s/%s] %s unchanged (%d episodes) — skipping write",
-                            slug, lang, out_path.name, len(targets))
-                return out_path, len(targets)
+                            slug, lang, out_path.name, total)
+                return out_path, total
         os.replace(tmp_path, str(out_path))
     finally:
         if os.path.exists(tmp_path):
             os.remove(tmp_path)
 
-    logger.info("[%s/%s] wrote %s (%d episodes)", slug, lang, out_path.name, len(targets))
-    return out_path, len(targets)
+    logger.info("[%s/%s] wrote %s (%d episodes, %d carried from the feed)",
+                slug, lang, out_path.name, total, len(carried))
+    return out_path, total

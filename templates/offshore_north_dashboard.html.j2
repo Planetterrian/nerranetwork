@@ -1,12 +1,14 @@
 {% extends "base.html.j2" %}
 
-{% block title %}Offshore North Dashboard — EMIRA IV, the Route du Rhum & the road to the Vendée Globe | Nerra Network{% endblock %}
+{% block title %}EMIRA IV Tracker & Vendée Globe Road — Offshore North | Nerra Network{% endblock %}
 
 {% block og_type %}website{% endblock %}
 
 {% block head_extra %}
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 <style>
+  /* Dec 8 2026: links in a sentence carry an underline, not colour alone (WCAG 1.4.1). */
+  #onFixMeta a, #onInstagramNote a, main p a:not([class]) { text-decoration: underline; text-underline-offset: 2px; }
   .on-map { border-radius:14px; overflow:hidden; border:1px solid rgba(91,192,235,.22); background:#061421; }
   .on-map #onMap { height:420px; width:100%; }
   .on-map .leaflet-container { background:#06131f; font-family:inherit; }

@@ -339,3 +339,37 @@ class TestChannelI18n:
         )
         assert title2 == "Demo-es"
         assert calls == ["es"]
+
+
+class TestOlderEpisodesStayInTheFeed:
+    """Dec 8 2026: the feed was rebuilt from the 30-record summaries file
+    alone, so every translated episode older than that left its feed (Apple
+    de-lists what leaves a feed). Episodes this feed published are carried
+    forward unchanged."""
+
+    def test_an_episode_that_ages_out_of_summaries_stays(self, tmp_path):
+        import xml.etree.ElementTree as ET
+        out, _ = _build(tmp_path)
+        before = {i.findtext("guid"): ET.tostring(i) for i in ET.parse(out).getroot().iter("item")}
+        assert len(before) == 2
+        newest_only = _two_lang_records()[:1]
+        out2, (_p, count) = _build(tmp_path, records=newest_only)
+        items = list(ET.parse(out2).getroot().iter("item"))
+        assert count == 2 and len(items) == 2
+        assert [i.findtext("guid") for i in items] == list(before)  # newest first
+        assert items[1].find("enclosure").get("url").endswith("Ep003.fr.mp3")
+        assert items[1].findtext("description") == ET.fromstring(before[items[1].findtext("guid")]).findtext("description")
+
+    def test_a_carried_feed_rebuilds_byte_stable(self, tmp_path):
+        _build(tmp_path)
+        out, _ = _build(tmp_path, records=_two_lang_records()[:1])
+        first = out.read_bytes()
+        out, _ = _build(tmp_path, records=_two_lang_records()[:1])
+        assert out.read_bytes() == first
+
+    def test_another_feeds_items_are_never_carried(self, tmp_path):
+        out, _ = _build(tmp_path)
+        text = out.read_text(encoding="utf-8").replace("demo-fr-ep003", "other-fr-ep003")
+        out.write_text(text, encoding="utf-8")
+        _out, (_p, count) = _build(tmp_path, records=_two_lang_records()[:1])
+        assert count == 1

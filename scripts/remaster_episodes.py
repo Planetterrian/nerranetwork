@@ -501,6 +501,7 @@ def process_item(config, item: dict, *, apply: bool, skip_upload: bool,
         "applied": True,
     }
     log_path = append_log(art.digests_dir, entry)
+    result.update({"guid": entry["guid"], "duration_s": duration, "url": url})
     logger.info("  logged to %s", log_path.relative_to(rs.ROOT) if log_path.is_relative_to(rs.ROOT) else log_path)
     result["status"] = STATUS_APPLIED
     return result
@@ -510,6 +511,43 @@ def process_item(config, item: dict, *, apply: bool, skip_upload: bool,
 # Main
 # ---------------------------------------------------------------------------
 
+def refresh_feed_from(config, rss_path: Path, results_path: Path) -> int:
+    """Re-apply this run's feed edits to the feed as it is NOW.
+
+    Dec 8 2026: a run of up to three hours edits the feed on the checkout it
+    started from; the commit action's ``pull --rebase`` then re-applies that
+    edit onto a main where a show run has usually changed the same feed. A
+    conflict there is "resolved" by restoring main's copy with a warning,
+    which drops the corrected byte lengths and durations while R2 already
+    serves the re-mastered audio. The workflow checks out main's feed just
+    before the commit and runs this, so the edits land on the live feed.
+    Items are matched by GUID; a re-mastered MP3 must still be on disk.
+    """
+    try:
+        applied = json.loads(results_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        logger.error("No re-master results at %s (%s) — nothing to refresh.", results_path, exc)
+        return 1
+    by_guid = {it["guid"]: it for it in feed_items(rss_path) if it.get("guid")}
+    bad = 0
+    for rec in applied:
+        item = by_guid.get(str(rec.get("guid") or ""))
+        if item is None:
+            logger.warning("Ep%s: GUID %r is not on the live feed — left alone",
+                           rec.get("episode"), rec.get("guid"))
+            continue
+        art = artifacts_from_item(config, item)
+        if not art.final_mp3.exists():
+            logger.error("::error::Ep%s: the re-mastered MP3 is not on disk — not refreshed",
+                         rec.get("episode"))
+            bad += 1
+            continue
+        rs.refresh_rss_item(config, art, float(rec["duration_s"]), item,
+                            uploaded_url=str(rec.get("url") or ""))
+        logger.info("Ep%s: RSS item refreshed on the live feed", rec.get("episode"))
+    return 1 if bad else 0
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--show", required=True, help="Show slug (e.g. unintended_consequences)")
@@ -518,6 +556,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     which.add_argument("--all", action="store_true", help="Every item on the show's feed")
     which.add_argument("--since", default="", metavar="YYYYMMDD",
                        help="Every item dated on or after this day")
+    which.add_argument("--refresh-feed-from", default="", metavar="RESULTS",
+                       help="Only re-apply the feed edits recorded in RESULTS to the feed "
+                            "as it is now (the workflow runs this on the live tip of main).")
+    ap.add_argument("--results", default="",
+                    help="Write every applied episode's GUID, duration and URL here (JSON) "
+                         "for --refresh-feed-from.")
     ap.add_argument("--limit", type=int, default=DEFAULT_LIMIT,
                     help=f"Episodes rendered per run (default {DEFAULT_LIMIT}; 0 = no cap)")
     ap.add_argument("--apply", action="store_true",
@@ -542,6 +586,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 1
 
     rss_path = rs.ROOT / config.publishing.rss_file
+    if args.refresh_feed_from:
+        return refresh_feed_from(config, rss_path, Path(args.refresh_feed_from))
     items = select_items(feed_items(rss_path), episode=args.episode,
                          all_items=args.all, since=args.since)
     if not items:
@@ -556,6 +602,7 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     counts: Dict[str, int] = {}
     rendered_count = 0
+    applied: List[dict] = []
     with tempfile.TemporaryDirectory(prefix="remaster_") as tmp:
         workdir = Path(tmp)
         for item in items:
@@ -566,11 +613,15 @@ def main(argv: Optional[List[str]] = None) -> int:
             result = process_item(config, item, apply=args.apply, skip_upload=args.skip_upload,
                                   workdir=workdir, force=args.force)
             counts[result["status"]] = counts.get(result["status"], 0) + 1
+            if result["status"] == STATUS_APPLIED:
+                applied.append({k: result.get(k) for k in ("episode", "guid", "duration_s", "url")})
             if result["status"] in (STATUS_PLANNED, STATUS_RENDERED, STATUS_APPLIED, STATUS_REFUSED):
                 rendered_count += 1
             for stale in workdir.glob("*.mp3"):
                 stale.unlink(missing_ok=True)
 
+    if args.results:
+        Path(args.results).write_text(json.dumps(applied), encoding="utf-8")
     if not args.apply:
         logger.info("DRY RUN — nothing written. Re-run with --apply to render, verify, "
                     "upload to the same key and refresh the feed.")

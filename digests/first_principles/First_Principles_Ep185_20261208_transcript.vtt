@@ -1,0 +1,277 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:27.420
+Eben Upton priced the Raspberry Pi at $35 by using only a mobile processor and bear board. This is First Principles Daily, Episode 185. Eben Upton and his Cambridge colleagues set out to give school children a computer they could afford to break. They refused the usual package of case, screen, keyboard, and storage that every desktop of the era carried. What they shipped instead was a bear circuit board that still ran Linux and cost the same as a textbook.
+
+00:00:27.420 --> 00:00:33.404
+desktop computers in the mid-2000s followed a pattern set decades earlier, a
+
+00:00:33.404 --> 00:00:38.784
+metal or plastic enclosure, a separate power supply, an optical drive or a hard
+
+00:00:38.784 --> 00:00:44.124
+disk, dedicated video and audio chips, enough ports to hang a full monitor and a
+
+00:00:44.124 --> 00:00:48.204
+set of peripherals. Pete Lomas and the early team at the Raspberry Pi
+
+00:00:48.204 --> 00:00:52.664
+Foundation looked at schools and hobbyists and saw that those buyers rarely
+
+00:00:52.664 --> 00:00:57.424
+needed every one of those pieces at once. The convention survived anyway because
+
+00:00:57.424 --> 00:01:01.804
+as each new model simply added to the last rather than asking which functions a student
+
+00:01:01.804 --> 00:01:02.844
+actually required.
+
+00:01:03.344 --> 00:01:08.104
+Finished machines therefore carried the full cost of all those subsystems even when most
+
+00:01:08.104 --> 00:01:09.064
+of them stayed idle.
+
+00:01:09.824 --> 00:01:13.104
+Optin had a number in front of him that made the idle cost personal.
+
+00:01:13.804 --> 00:01:18.144
+Cambridge Computer Science applications had fallen from roughly 600 a year to under
+
+00:01:18.144 --> 00:01:19.004
+250.
+
+00:01:19.664 --> 00:01:23.564
+He traced part of that drop to the fact that children no longer owned machines they
+
+00:01:23.564 --> 00:01:24.844
+could open and reprogram.
+
+00:01:24.844 --> 00:01:30.744
+The cheap alternatives on the shelf did not close the gap, underpowered netbooks on one side,
+
+00:01:31.264 --> 00:01:35.444
+locked down game consoles on the other, with no path to the command line.
+
+00:01:36.004 --> 00:01:40.164
+Everyone accepted the bundled price because that was how computers had always been sold.
+
+00:01:41.255 --> 00:01:43.595
+Upton and Pete Lomas started from the other end.
+
+00:01:44.035 --> 00:01:47.995
+They wanted the cheapest system on chip that could still run a full operating system.
+
+00:01:48.455 --> 00:01:54.355
+They chose Broadcom's BCM2835 apart originally designed for mobile phones
+
+00:01:54.355 --> 00:01:58.495
+because its volume pricing already sat far below desktop processors.
+
+00:01:59.015 --> 00:02:03.435
+Around that chip, the board carried only what the operating system still needed in Silicon.
+
+00:02:04.175 --> 00:02:11.495
+The SOC, LPDDR memory, a handful of regulators, USB and Ethernet controllers, and the connectors
+
+00:02:11.495 --> 00:02:13.915
+for an external display and external storage.
+
+00:02:14.455 --> 00:02:16.355
+Nothing else was invited onto the copper.
+
+00:02:17.075 --> 00:02:22.395
+A 2019 Financial Times tear down noted that memory and processor together accounted for
+
+00:02:22.395 --> 00:02:25.175
+almost the entire circuit board cost on early models.
+
+00:02:25.775 --> 00:02:28.395
+That is the objection the later numbers have to answer.
+
+00:02:28.915 --> 00:02:33.735
+If the board is already almost all silicon, where is the room the redesign claim to find?
+
+00:02:34.335 --> 00:02:40.335
+Tech Insights later published a detailed Raspberry Pi 5-8GB breakdown, and the line items
+
+00:02:40.335 --> 00:02:41.815
+let you walk the floor yourself.
+
+00:02:42.435 --> 00:02:47.735
+8GB of LPDDR4X SD-RAM $16.54.
+
+00:02:47.735 --> 00:02:57.515
+cents. The quad-core ARM Cortex A76, $9.07. Those two alone are $25.61, which is why
+
+00:02:57.515 --> 00:03:03.095
+the Financial Times observation still holds on a much later board. Add the 6-layer PCB
+
+00:03:03.095 --> 00:03:13.315
+at $2.92, and the subtotal is $28.53. The Wi-Fi and Bluetooth module at $2.69 takes it
+
+00:03:13.315 --> 00:03:22.455
+to $31.22. The power management I see at $1.08 takes it to $32.30. Adding the smaller
+
+00:03:22.455 --> 00:03:27.695
+passives and connectors brings the visible raw component total, today's magic wand number,
+
+00:03:28.135 --> 00:03:34.855
+to roughly $33 for that higher spec board. An earlier model B sold for $35. Its first
+
+00:03:34.855 --> 00:03:40.055
+principles ratio sat near one when only the dominant silicon and board costs are counted.
+
+00:03:40.055 --> 00:03:43.775
+That is a measurement of where that price sat against those costs.
+
+00:03:44.075 --> 00:03:48.395
+Not a claim that the Pi-5 bill of materials is the Model B's bill of materials.
+
+00:03:48.875 --> 00:03:52.255
+The $33 floor belongs to the later, higher-spec board.
+
+00:03:52.795 --> 00:03:55.635
+The $35 selling price belongs to the earlier one.
+
+00:03:56.235 --> 00:03:58.595
+What the two figures share is the shape of the gap.
+
+00:03:59.215 --> 00:04:04.155
+Once you are counting silicon and board rather than enclosure and idle subsystems, finish
+
+00:04:04.155 --> 00:04:06.935
+price and raw component floor sit close together.
+
+00:04:06.935 --> 00:04:12.135
+The omissions that produce that shape are specific, and each one removed more than a line
+
+00:04:12.135 --> 00:04:12.855
+on a spreadsheet.
+
+00:04:13.415 --> 00:04:18.475
+The redesign took out the audio codec chip and replaced it with resistors, capacitors and
+
+00:04:18.475 --> 00:04:24.275
+software PWM, a change ZDNet recorded in its 2018 account of the project.
+
+00:04:24.915 --> 00:04:29.595
+On the Model A variant, the team dropped the second USB port and eliminated the Ethernet
+
+00:04:29.595 --> 00:04:32.575
+controller, cutting both part count and power draw.
+
+00:04:33.175 --> 00:04:35.235
+Each omission removed a physical component.
+
+00:04:35.235 --> 00:04:40.495
+Its placement on the PCB, its solder joints, and its contribution to assembly time.
+
+00:04:41.015 --> 00:04:45.955
+The bareboard choice itself eliminated the case, the separate power brick, and the internal
+
+00:04:45.955 --> 00:04:48.415
+wiring harness that conventional machines carried.
+
+00:04:48.935 --> 00:04:53.775
+Those steps moved cost out of hardware and into an assumption that the user already
+
+00:04:53.775 --> 00:04:57.175
+owned a television, a USB keyboard, and an SD card.
+
+00:04:57.695 --> 00:04:59.235
+The Linux machine was still there.
+
+00:04:59.775 --> 00:05:01.095
+The box around it was not.
+
+00:05:01.095 --> 00:05:07.576
+The first production boards reached schools and hobbyists in 2012 at the planned $35 price.
+
+00:05:08.136 --> 00:05:13.556
+Within a year, the foundation had shipped a million units far beyond the original target of 1,000.
+
+00:05:14.016 --> 00:05:18.516
+The same approach later scaled into industrial controllers and laboratory instruments
+
+00:05:18.516 --> 00:05:22.596
+because the low-part count kept reliability high and repair simple.
+
+00:05:23.196 --> 00:05:27.956
+Fewer chips means fewer joints to fail, and a board you can see is a board you can fix.
+
+00:05:27.956 --> 00:05:32.216
+The ratio stays close to 1 only while memory prices stay stable.
+
+00:05:32.636 --> 00:05:40.456
+The November 2026 price increase on the 16 gigabyte Raspberry Pi 5 to $385 shows how quickly
+
+00:05:40.456 --> 00:05:43.776
+commodity DRAM can push the finished price away from the floor.
+
+00:05:44.316 --> 00:05:46.736
+That is not a hidden enclosure creeping back in.
+
+00:05:47.256 --> 00:05:51.296
+It is the dominant line item, the memory that already made up most of the circuit board
+
+00:05:51.296 --> 00:05:54.536
+cost, moving, and the selling price moving with it.
+
+00:05:54.536 --> 00:05:59.116
+and the design still requires an external display and storage, so it never
+
+00:05:59.116 --> 00:06:03.556
+replace machines that must operate as self-contained appliances. Leave the
+
+00:06:03.556 --> 00:06:07.796
+television, the keyboard, and the card at home, and the bear board is not a
+
+00:06:07.796 --> 00:06:12.816
+computer you can use. The assumption that made the $35 price possible is also the
+
+00:06:12.816 --> 00:06:17.330
+limit of what that price bought. A computer whose essential functions fit
+
+00:06:17.330 --> 00:06:21.610
+inside a phone chip shows that most of the price of earlier machines lived in
+
+00:06:21.610 --> 00:06:24.490
+the surrounding box, rather than in the silicon itself.
+
+00:06:25.130 --> 00:06:29.470
+Optin's team kept asking which physical parts could be left to the user without breaking
+
+00:06:29.470 --> 00:06:31.390
+the ability to compile and run code.
+
+00:06:32.010 --> 00:06:36.410
+The same question now sits in front of anyone building small controllers for factories or
+
+00:06:36.410 --> 00:06:37.190
+remote sensors.
+
+00:06:37.770 --> 00:06:41.670
+Which of those parts is still in the box only because the last design put it there.
+
+00:06:42.290 --> 00:06:44.530
+That's a wrap on today's first principles breakdown.
+
+00:06:45.150 --> 00:06:46.350
+I'm Patrick in Vancouver.
+
+00:06:46.850 --> 00:06:47.370
+See you tomorrow.
+
+00:06:47.370 --> 00:06:53.050
+A rating on Apple Podcasts or Spotify takes 10 seconds, and it is how new listeners find
+
+00:06:53.050 --> 00:06:53.570
+this show.
+
+00:06:54.110 --> 00:06:59.670
+This episode used AI Voice Synthesis of My Voice, Editorial Selection and Analysis are
+
+00:06:59.670 --> 00:07:00.090
+my own.

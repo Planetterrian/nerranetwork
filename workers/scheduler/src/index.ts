@@ -104,9 +104,13 @@ const TIMED_DISPATCHES = <TimedDispatch[]>[
   // The same crons were the restock's and the catalog's. Nightly's late cron
   // skips itself after a success in 20 h; the restock is trigger-gated and
   // the catalog idempotent, so a second run of either is a no-op.
-  { label: "story-catalog", tz: "America/New_York", time: [0, 23],
+  // Dec 8 2026: every time here sits on a five-minute mark. The Worker
+  // ticks on */5, so the first versions of these two rows (00:23, 08:37,
+  // copied from the GitHub crons) could never match a tick and never fired
+  // (tests/test_lost_episodes_2026_12_08.py).
+  { label: "story-catalog", tz: "America/New_York", time: [0, 25],
     workflow: "story-catalog.yml", inputs: {} },
-  { label: "restock-topic-queues", tz: "America/New_York", time: [8, 37],
+  { label: "restock-topic-queues", tz: "America/New_York", time: [8, 35],
     workflow: "restock-topic-queues.yml", inputs: {} },
   { label: "nightly-maintenance", tz: "America/New_York", time: [11, 45],
     workflow: "nightly-maintenance.yml", inputs: {} },

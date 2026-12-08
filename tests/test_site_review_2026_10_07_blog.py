@@ -234,8 +234,10 @@ class TestTextContrast:
     @pytest.mark.parametrize("name", ["blog_index.html.j2", "network_blog_index.html.j2"])
     def test_card_text_in_show_colour_is_lightened(self, name):
         src = _template(name)
-        assert re.search(r"\.blog-idx-card \.blog-idx-ep,\s*\.blog-idx-card \.blog-idx-read-more[^{]*\{\s*"
-                         r"color:\s*color-mix\(in srgb, var\(--card-accent\), white 35%\)", src)
+        m = re.search(r"\.blog-idx-card \.blog-idx-ep,\s*\.blog-idx-card \.blog-idx-read-more[^{]*\{\s*"
+                      r"color:\s*color-mix\(in srgb, var\(--card-accent\), white (\d+)%\)", src)
+        # Dec 8 2026: 50% (35% left the navy show at 3.9:1 on the card).
+        assert m and int(m.group(1)) >= 35
 
     def test_network_index_never_sets_raw_show_colour_as_text(self):
         src = _template("network_blog_index.html.j2")

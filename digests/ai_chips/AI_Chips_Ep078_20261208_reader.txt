@@ -1,0 +1,79 @@
+TSMC's $22.6 billion Brazos County plant still has no final investment decision.
+
+This is AI Chips and Data Centres, episode 78.
+
+After the town hall, a memory maker's plan to put simple math in the HBM stack, what CoreWeave's expiring GPU contracts say about older accelerators, and a White House line on export controls.
+
+College Station High School held that meeting Monday, and KBTX counted about nine hundred people from half past six until midnight. Officials told the room Brazos County is still competing with other communities for the Wellborn site.
+
+Tom Johnson of the Greater Brazos Partnership said the chase started about ten months ago, that TSMC had looked at about twenty Texas locations, and that the first visit near Wellborn was in September. KBTX listed the site rules as at least fifteen hundred acres, square or rectangular, outside a floodplain, near a major airport and Texas A&M, and free of pipelines.
+
+WTAW heard the acreage bar as at least one thousand acres, and heard TSMC representatives say no other Brazos County parcel works. The reinvestment zone KBTX described is about three thousand two hundred thirty-two acres in Precinct 1, inside College Station's extraterritorial jurisdiction and the school district.
+
+Water, WTAW reported, would come through a company called Upwell from an aquifer about thirty-five miles north, pipelines paid entirely by TSMC. A wastewater plant would also be built entirely at TSMC's cost and then run by the City of College Station.
+
+On electricity, WTAW printed the expected demand as one hundred eighty milliwatts per fab, and printed an ERCOT agreement for at least two three-hundred-forty-five-kilowatt transmission lines, with Bryan Texas Utilities managing delivery alongside the Texas Municipal Power Agency and the Lower Colorado River Authority.
+
+Those are the units as printed, not converted into the megawatt and kilovolt scales a fab and a transmission line usually use. Phase-one roads — Koppe Bridge, Capstone, and Rock Prairie — carry an anticipated finish in the first quarter of twenty twenty-eight, again at TSMC's full cost. A later phase would use a payment in lieu of taxes.
+
+A bridge across the Brazos to Highway 50 would use state money. Mayor Bobby Gutierrez asked for a show of hands. A majority in the room signaled opposition.
+
+SK hynix, Chosunbiz reported on December eighth, is considering compute on the base die, the bottom layer of high-bandwidth memory. The idea is a split: simple multiply-and-add steps in inference stay in that layer, and the GPU keeps the hard work.
+
+A person familiar with the company compared today's stack to a warehouse and the GPU to a factory far away, with the haul between them burning time and power. Three aims sit on that design: less energy because less data moves, a faster result because only the answer is read back, and less heat piled under the DRAM, which is sensitive to it.
+
+Separately, the company has released iHBM, a package with a cooling element inside. Commercialization was described as an internal talk around twenty thirty, not a launch date. The same account said a compiler and system software have to recognize the new unit first, or each customer could need a custom stack.
+
+EE Times, writing on accelerator cohorts, said CoreWeave disclosed in November twenty twenty-six that contracts covering more than one hundred thirty thousand GPUs expire in twenty twenty-seven, and about one hundred seventy thousand in twenty twenty-eight. In the same third quarter, rental prices on its Ampere and Hopper parts rose thirty to fifty percent.
+
+An A100 contract running into twenty twenty-nine is the piece's example of commercial life for a part introduced in twenty twenty. The GB200 NVL72 is described in an envelope of about one hundred twenty kilowatts per rack, with direct-to-chip liquid cooling required, while air-cooled HGX B200 boards also exist. The H100 SXM is one large logic die and eighty gigabytes of HBM3.
+
+The B200 is two reticle-scale logic dies joined by a ten-terabyte-per-second link, plus one hundred eighty gigabytes of HBM3e.
+
+Under an assumption in the article — one B200 doing the work of two H100s on a given load — the unit count drops by half, the count of large logic dies does not, and HBM capacity moves from one hundred sixty gigabytes to one hundred eighty, a twelve-and-a-half percent rise.
+
+ERCOT has asked Texas data centers to volunteer energy and water figures ahead of the twenty twenty-seven legislative session. Data Center Dynamics says six have done so.
+
+Vice President JD Vance, at a December seventh press conference of the White House anti-fraud task force, said Jensen Huang was told he is not under a Department of Justice investigation, and that he has not been. CASRAI carried the remarks.
+
+Vance asked Congress to get very serious about strengthening export controls, and said the administration is already enforcing the current rules very aggressively. Huang, the account says, testified on December first that Vance had passed assurances he could return as chief executive, in a closed House session that day and a public Senate Banking appearance on December third.
+
+Commerce Secretary Howard Lutnick is due in public before that same Senate committee on December seventeenth. The write-up also notes a Bureau of Industry and Security Entity List rule published November twenty-fifth, effective November twenty-third, that added Megaspeed International among seven entities.
+
+JKN reported a shift in how Nvidia chips headed for China are being bought. Since late last year, the route described runs through purchases in the UK, France, Germany, and Denmark, then Hong Kong, after tighter U.S. enforcement in Southeast Asia.
+
+The goods, the account says, are mostly individual chips rather than the large training servers that used to move through Southeast Asia, and they have to be built back into hardware inside China. The RTX 5090, described as barred from export to China, was reported up from twenty thousand yuan to fifty thousand yuan in five months, a one-hundred-fifty percent rise.
+
+The RTX Pro 5500, described as allowed for sale in China, was reported hard to get. A data-center executive was quoted as saying Nvidia told customers those Pro 5500 shipments would be difficult while the company re-evaluates its China business.
+
+House Foreign Affairs Committee figures released last month, as JKN cited them, show the Bureau of Industry and Security approved export, re-export, and in-country transfer of eight hundred seventy-nine thousand eight hundred sixty-eight advanced AI chips from Nvidia and AMD between December of last year and May of this year, against three million four hundred forty-four thousand one hundred sixty permit applications.
+
+Public documents in that release showed an Nvidia application, also last December, to export four hundred forty-five thousand H200 chips to Tencent. Last September the European Union announced an amendment putting advanced computing integrated circuits and electronic assemblies on its dual-use control list.
+
+Wide semiconductor tables are what PDF Solutions rebuilt its analytics engine around, Semiconductor Engineering reported from the company's CONNECT twenty twenty-six conference. A new-product lot can hold on the order of millions of parameter columns and only one or two lots of rows. Kimon Michaels said the team first expected Kubernetes and other industry parallel compute to carry that shape.
+
+The overhead ate the speedup. So they built FUSE, a distributed stack for wide, highly structured tables, including jobs that embed custom Python and custom models. The store underneath stays Cassandra, the layer customers already use to line up sub-floor, fab, test, and outsourced-assembly records.
+
+FUSE parallelizes the math and the data fetch, partitions dynamically so the handoff is not one choke point, and caches rows that later jobs will reuse. Workers can pre-compute overnight and write the intermediate result back, so the next pass does not start from raw columns. The client never gets the raw table. It gets only what the screen needs.
+
+A year earlier, Said Akar had named the opposing failure: business-intelligence tools asked to swallow hundreds of thousands to millions of columns, with the pull into a desktop tool as the choke.
+
+Internal tests of the new Exensio Aurora stack, against a standard Exensio deployment at the same compute cost, showed about twenty-five times the throughput, scaling linearly as volume grew, whatever the shape. Egress on wide sets of twenty-five thousand to two hundred fifty thousand columns ran eighteen to forty times faster.
+
+At cost parity, a five-thousand-column, five-hundred-thousand-row job was sixteen times faster, and a ten-thousand-column job twelve times faster. A million-column, sixty-thousand-row set that had been impractical became feasible. A large fabless new-product case — two million columns, a full lot of five hundred to one thousand rows — took about eight minutes to load and run basic summaries.
+
+A high-mix IDM case of five thousand to twenty thousand columns across hundreds of wafers was fifteen times faster on load, yield, Cpk, and correlation. A foundry high-volume case of two million columns and sixty thousand rows, one thousand two hundred wafers, took about ten minutes for basic summaries. The twenty-five-times figure is that same-cost internal comparison.
+
+The cost-parity jobs at five thousand and ten thousand columns returned sixteen times and twelve times, not twenty-five. The shape that made a general framework the wrong start was the extremely wide, few-row table, on the order of ten million parameters across one or two lots.
+
+A sixty-thousand-row, million-column summary that now finishes in about ten minutes shows the custom path can carry width. It does not show that a narrow parametric set, the kind a desktop tool already held, is the constraint that engine was written to remove.
+
+On the horizon, Howard Lutnick is due before the Senate Banking Committee on December seventeenth. Presenters in Brazos County put phase-one road completion in the first quarter of twenty twenty-eight if that project moves on the timetable they gave.
+
+CoreWeave coverage cited by EE Times puts more than one hundred thirty thousand GPUs at contract expiry in twenty twenty-seven and about one hundred seventy thousand in twenty twenty-eight.
+
+Before we go, SK hynix's base-die compute idea is an internal commercialization talk around twenty thirty, not a part you can order.
+
+That's AI Chips and Data Centres for today. I'm Patrick in Vancouver. Thanks for listening — see you tomorrow. A rating on Apple Podcasts or Spotify takes ten seconds, and it is how new listeners find this show.
+
+This episode used AI voice synthesis of my voice — editorial selection and analysis are my own.

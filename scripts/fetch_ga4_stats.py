@@ -94,7 +94,10 @@ ENGAGEMENT_EVENTS = ["select_personal_upsell", "soft_personal_interest_submit",
                      # speed number the network had was a lab number. It is
                      # an engagement row, never a capture; the per-rating
                      # read is the ``web_vitals`` report below.
-                     "web_vital"]
+                     "web_vital",
+                     # Dec 8 2026: "See one first" under the Nerra Daily
+                     # signup form (templates/_macros.html.j2).
+                     "newsletter_sample_open"]
 
 # ---- Landing anomalies (Nov 3 2026) -----------------------------------------
 # A landing page whose sessions are not readers. 492 of the 999 sessions in
