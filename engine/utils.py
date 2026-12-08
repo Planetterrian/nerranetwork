@@ -237,13 +237,19 @@ def norm_headline_for_similarity(text: str) -> str:
     # Remove "DD Month, YYYY, HH:MM AM/PM TZ, Source" suffixes
     t = re.sub(
         r"\d{1,2}\s+(?:January|February|March|April|May|June|July|August|"
-        r"September|October|November|December)[a-z]*\s*,?\s*\d{4}[^*]*$",
+        # Dec 8 2026: only a date that ENDS the headline (optionally with a
+        # ", 9:04 AM PDT, Reuters" tail). The old ``\d{4}[^*]*$`` also took a
+        # mid-headline date and everything after it, so "Flight 12 set for
+        # 15 December 2026 launch" and "Flight 12 scrubbed on 3 January 2027
+        # after engine fault" both became "starship flight 12 ..." and the
+        # follow-up was dropped as already covered.
+        r"September|October|November|December)[a-z]*\s*,?\s*\d{4}(?:\s*,[^*]*)?\s*$",
         "",
         text,
         flags=re.IGNORECASE,
     )
     # Remove "DD/MM/YYYY …" suffixes
-    t = re.sub(r"\d{1,2}/\d{1,2}/\d{2,4}[^*]*$", "", t)
+    t = re.sub(r"\d{1,2}/\d{1,2}/\d{2,4}(?:\s*,[^*]*)?\s*$", "", t)
     t = " ".join(t.lower().split())
     return t.strip()
 
@@ -1027,9 +1033,22 @@ def fix_phonetic_garbles(text: str) -> str:
     """
     if not text:
         return text
-    return _PHONETIC_GARBLE_RE.sub(
-        lambda m: _PHONETIC_GARBLES[m.group(1).lower()], text,
-    )
+
+    def _repair(m: "re.Match[str]") -> str:
+        found = m.group(1)
+        key = found.lower()
+        if key in _ENGLISH_WHEN_LOWERCASE and found == key:
+            return found
+        return _PHONETIC_GARBLES[key]
+
+    return _PHONETIC_GARBLE_RE.sub(_repair, text)
+
+
+#: Dec 8 2026: garbles that are ALSO ordinary English when written in lower
+#: case. "Voyager is mid-journey to the heliopause" became "Voyager is
+#: Midjourney ..." on any show; the product garble the transcripts showed
+#: is capitalised ("Mid-journey's new render mode"), so only that repairs.
+_ENGLISH_WHEN_LOWERCASE = frozenset({"mid-journey"})
 
 
 # Model control tokens (Oct 12 2026). grok-4.6 occasionally ends a
