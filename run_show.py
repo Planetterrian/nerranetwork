@@ -565,7 +565,8 @@ def run_video_phase(args: argparse.Namespace) -> None:
     pending = _video_marker(digests_dir, VIDEO_PENDING_PREFIX, today)
     done = _video_marker(digests_dir, VIDEO_DONE_PREFIX, today)
     logger.info("=== %s — video job for %s ===", config.name, today.isoformat())
-    if done.exists() and not getattr(args, "force_video", False):
+    from engine.video_markers import done_covers
+    if done_covers(done, pending) and not getattr(args, "force_video", False):
         logger.info("Video job: %s is already done for %s — nothing to do "
                     "(pass --force-video to render again)", config.slug, today)
         return
@@ -4685,6 +4686,17 @@ def run(args: argparse.Namespace) -> None:
             # lines BEFORE pronunciation — FP Ep059 voiced "Сорс MoneySense…"
             # because a digest "Source:" line reached TTS.
             podcast_script = _strip_source_scaffold_lines(podcast_script)
+
+            # Dec 8 2026: a Russian script names an outlet by its NAME, never
+            # its web address (Olya read "kalkine.ca" as "колкаин.c" on
+            # Finansy Prosto Ep095; engine/spoken_outlets.py).
+            try:
+                from engine.spoken_outlets import applies_to, speak_outlet_names
+                if applies_to(getattr(config.tts, "language_code", "")):
+                    podcast_script, _outlets_n = speak_outlet_names(podcast_script)
+                    metrics.record("spoken_outlet_domains_named", _outlets_n)
+            except Exception as _out_exc:  # noqa: BLE001 — never block a run
+                logger.warning("spoken outlet naming failed (non-fatal): %s", _out_exc)
 
             # Listener noise (Oct 10 2026): engagement counts and post
             # metadata, plus a closing-price TAPE read aloud — two or more

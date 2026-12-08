@@ -71,7 +71,8 @@ def multilingual_decision(config, out_dir: Path, today: dt.date, *,
         return False, "no episode dated today (skipped or not yet written)"
     pending = out_dir / f"{VIDEO_PENDING_PREFIX}{stamp}.json"
     done = out_dir / f"{VIDEO_DONE_PREFIX}{stamp}.json"
-    if not after_video and pending.exists() and not done.exists():
+    from engine.video_markers import done_covers
+    if not after_video and pending.exists() and not done_covers(done, pending):
         return False, "the video job is still rendering; it dispatches the sweep when done"
     return True, "published today with automatic translation"
 

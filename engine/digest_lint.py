@@ -2068,7 +2068,12 @@ def _hook_price_move(digest: str, context: Optional[dict], *, fire: bool,
                      name: str) -> Optional[LintFinding]:
     checked, bad = hook_price_move_findings(digest, context)
     if not checked:
-        return None
+        # Dec 8 2026: an empty week must read as "checked nothing", never
+        # as a lint that did not run (hook-price-move-2026-11-29 readout).
+        if not (context or {}).get("quotes"):
+            return None
+        return LintFinding(name, "", {"hook_price_move_checked": 0,
+                                      "hook_price_move_mismatch": 0})
     metrics = {"hook_price_move_checked": checked, "hook_price_move_mismatch": len(bad)}
     if not bad or not fire:
         return LintFinding(name, "", metrics)
