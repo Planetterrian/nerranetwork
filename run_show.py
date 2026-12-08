@@ -1841,16 +1841,21 @@ def run(args: argparse.Namespace) -> None:
         if _gl_cfg is not None and getattr(_gl_cfg, "enabled", False) and not narrative_topic:
             try:
                 from engine.grok_leads import fetch_grok_leads, ground_leads, render_leads_block
+                _gl_stats: dict = {}
                 with metrics.stage("grok_leads"):
                     _gl_raw = fetch_grok_leads(
                         _gl_cfg.topics, max_leads=int(_gl_cfg.max_leads or 2),
-                        lookback_hours=int(_gl_cfg.lookback_hours or 48))
+                        lookback_hours=int(_gl_cfg.lookback_hours or 48),
+                        stats=_gl_stats)
                     _gl_kept, _grok_lead_sources = ground_leads(
                         _gl_raw, max_leads=int(_gl_cfg.max_leads or 2),
                         min_sources=int(_gl_cfg.min_sources or 2),
                         research_max=int(_gl_cfg.research_max or 4), slug=config.slug)
                 deep_dive_leads_block = render_leads_block(_gl_kept)
                 metrics.record("grok_leads_found", len(_gl_raw))
+                # Dec 8 2026: 2 = the first request found nothing and the
+                # reordered retry ran (engine.grok_leads.fetch_grok_leads).
+                metrics.record("grok_leads_requests", int(_gl_stats.get("requests", 0)))
                 metrics.record("grok_leads_kept", len(_gl_kept))
                 metrics.record("grok_lead_sources", len(_grok_lead_sources))
                 logger.info("Grok leads: %d found, %d kept with %d fetched source(s)",
