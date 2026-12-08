@@ -1317,6 +1317,13 @@ class TestOneAskClosing:
         "are on the episode blog at narennetwork.com. Same briefing, readable format.",
         "The due positive pod is the club for people who do something about it. "
         "Episodes and the dispatch wall at narennetwork.com, the DP pod.",
+        # Dec 7 2026 (Omni View Ep259): the TTS script spells the ticker and
+        # Whisper hyphenated it, so the surface line's literal "TSLA" token
+        # never matched.
+        "Live dashboards, T-S-L-A, SpaceX launches, the Investing Scoreboard, "
+        "are all at narennetwork.com data.",
+        "Live dashboards, T S L A, Space X launches, the investing scoreboard, "
+        "are all at nerranetwork.com data.",
     ])
     def test_whisper_spellings_of_the_ask_still_anchor(self, heard):
         body = "The contract paid for the thing it could count. " * 12
