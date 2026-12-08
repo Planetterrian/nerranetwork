@@ -30,6 +30,49 @@
         }
     }
 
+    // ----- Landing counts (Planetterrian attribution convention v1 §4) -----
+    // A visit that arrives on a tagged link (a Super Pools or Lil Words house
+    // ad, a sibling's footer, our own show notes) adds one to that day's total
+    // for its utm_* tags and landing page in nerra-voices
+    // private.landing_daily (supabase/migrations/20261208_landing_daily.sql),
+    // so the weekly campaign review can read clicks without GA4. Independent
+    // of consent: a day's count, no cookie, no identifier, no referrer. Once
+    // per campaign per tab; untagged visits send nothing.
+    var LANDING_URL = 'https://mosbymmshvagdgcajkwr.supabase.co/rest/v1/rpc/landing_hit';
+    var LANDING_KEY = 'sb_publishable_enWcAPPXjhM2wNXlHELUmg_P3C0L2LR';
+    function countLanding() {
+        try {
+            if (!window.fetch || !window.URLSearchParams) return;
+            var q = new URLSearchParams(window.location.search);
+            var clean = function (v, n) {
+                return String(v || '').trim().toLowerCase().replace(/[^a-z0-9_.-]+/g, '_').slice(0, n);
+            };
+            var campaign = clean(q.get('utm_campaign'), 64);
+            if (!campaign) return;
+            var seen = 'pv_landed_' + campaign;
+            try {
+                if (window.sessionStorage.getItem(seen)) return;
+                window.sessionStorage.setItem(seen, '1');
+            } catch (e) { /* count it anyway */ }
+            var page = String(window.location.pathname || '/').toLowerCase()
+                .replace(/\.html$/, '').replace(/\/+$/, '')
+                .replace(/[^a-z0-9/_.-]+/g, '_').slice(0, 80) || '/';
+            window.fetch(LANDING_URL, {
+                method: 'POST',
+                keepalive: true,
+                headers: { apikey: LANDING_KEY, 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    p_source: clean(q.get('utm_source'), 40),
+                    p_medium: clean(q.get('utm_medium'), 24),
+                    p_campaign: campaign,
+                    p_content: clean(q.get('utm_content'), 64),
+                    p_page: page,
+                }),
+            }).catch(function () { /* a count missed */ });
+        } catch (e) { /* never break the page */ }
+    }
+
+
     // ----- Outbound podcast directory tracking -----
     // Detects clicks on Apple Podcasts, Spotify, and RSS subscribe
     // buttons so we can attribute subscriber acquisition channels.
@@ -175,6 +218,7 @@
         attachCheckoutTracking();
         attachAudioTracking();
         attachWebVitals();
+        countLanding();
     }
 
     if (document.readyState === 'loading') {
