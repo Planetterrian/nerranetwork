@@ -338,6 +338,9 @@ class TestPrivacyGuests:
 
     def test_every_section_heading_has_an_id(self, privacy_page):
         body = privacy_page.split('class="legal-body"')[1].split("</nav>", 1)[1]
+        # The site footer's column headings are h2 since Dec 8 2026; they
+        # are not policy sections.
+        body = body.split("<footer", 1)[0]
         for h2 in re.findall(r"<h2[^>]*>", body):
             assert "id=" in h2, h2
 

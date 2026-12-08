@@ -26,7 +26,8 @@ class TestRobotsTxtAiStance:
     a real values regression for an AI-disclosed network."""
 
     @pytest.fixture(scope="class")
-    def robots(self):
+    @classmethod
+    def robots(cls):
         path = REPO / "robots.txt"
         assert path.exists(), "robots.txt missing"
         return path.read_text()

@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 3,
+    "claims_anchored": 3,
+    "claims_verified": 0,
+    "shape_errors": [],
+    "dropped_claims": [],
+    "failed_verifications": [
+      {
+        "id": "1",
+        "url": "https://www.britannica.com/place/Mexico/Agriculture-forestry-and-fishing",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": true,
+        "reason": "HTTP 403",
+        "via": "http"
+      },
+      {
+        "id": "2",
+        "url": "https://escholarship.org/uc/item/4m81z4h1",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": true,
+        "reason": "empty or non-text body",
+        "via": "http"
+      },
+      {
+        "id": "3",
+        "url": "https://www.fao.org/3/xii/0359-b2.htm",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": false,
+        "reason": "HTTP 404",
+        "via": "http"
+      }
+    ],
+    "uncovered_shapes": [],
+    "reviewer_notes": [],
+    "verified_from_fetched": 0,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 0,
+    "repair_recovered": 0,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "Mexican ejido grants distributed nearly one million square kilometers of land, half the nation's arable area, from 1917 to 1992.",
+      "Only about 25 percent of ejidos with common pastures ever set livestock limits, according to surveys summarized in University of California working papers.",
+      "Deforestation rates reached roughly 675,000 hectares per year in the mid-1980s, much of it on ejido commons."
+    ],
+    "flagged_count": 3,
+    "verified_count": 0
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "Ejido grants distributed nearly one million square kilometers, half the nation's arable area, from 1917 to 1992.",
+      "episode_span": "Mexican ejido grants distributed nearly one million square kilometers of land, half the nation's arable area, from 1917 to 1992.",
+      "source_url": "https://www.britannica.com/place/Mexico/Agriculture-forestry-and-fishing",
+      "supporting_quote": "more than half the land area of Mexico was distributed",
+      "status": "unverified_unreachable",
+      "status_reason": "HTTP 403"
+    },
+    {
+      "id": "2",
+      "claim": "Only about 25% of ejidos with common pastures had limits on livestock numbers.",
+      "episode_span": "Only about 25 percent of ejidos with common pastures ever set livestock limits, according to surveys summarized in University of California working papers.",
+      "source_url": "https://escholarship.org/uc/item/4m81z4h1",
+      "supporting_quote": "only about one-quarter of ejidos imposed stocking limits",
+      "status": "unverified_unreachable",
+      "status_reason": "empty or non-text body"
+    },
+    {
+      "id": "3",
+      "claim": "Deforestation rates reached roughly 675,000 hectares per year in the mid-1980s on ejido commons.",
+      "episode_span": "Deforestation rates reached roughly 675,000 hectares per year in the mid-1980s, much of it on ejido commons.",
+      "source_url": "https://www.fao.org/3/xii/0359-b2.htm",
+      "supporting_quote": "annual deforestation reached 675000 ha in the mid-1980s",
+      "status": "unverified_not_found",
+      "status_reason": "HTTP 404"
+    }
+  ]
+}

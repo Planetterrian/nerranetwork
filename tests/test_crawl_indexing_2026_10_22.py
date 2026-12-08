@@ -98,7 +98,8 @@ def _sitemap_xml(tmp_path_factory):
 
 class TestSitemapCrawlPass:
     @pytest.fixture(scope="module")
-    def sitemap_xml(self, _sitemap_xml):
+    @classmethod
+    def sitemap_xml(cls, _sitemap_xml):
         return _sitemap_xml
 
     def test_no_deep_archive_pages(self, sitemap_xml):

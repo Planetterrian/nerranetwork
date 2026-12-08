@@ -117,7 +117,8 @@ class TestBlogContext:
 
 class TestBlogPostRender:
     @pytest.fixture(scope="class")
-    def html(self):
+    @classmethod
+    def html(cls):
         ep = _tesla_episode_with_transcript()
         assert ep is not None
         return _render_blog_html(ep)

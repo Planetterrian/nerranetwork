@@ -574,7 +574,7 @@ def _persist_tsla_price_json(
         "change_pct": round(pct, 2),
         "change_str": change_str,
         "market_state": market_state,
-        "fetched_at": _dt.datetime.utcnow().replace(microsecond=0).isoformat() + "Z",
+        "fetched_at": _dt.datetime.now(_dt.timezone.utc).replace(microsecond=0, tzinfo=None).isoformat() + "Z",
         "source": source,
     }
     try:

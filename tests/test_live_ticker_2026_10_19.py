@@ -138,7 +138,8 @@ class TestThePage:
 
 class TestTheScript:
     @pytest.fixture(scope="class")
-    def js(self):
+    @classmethod
+    def js(cls):
         return JS.read_text(encoding="utf-8")
 
     def test_network_data_never_becomes_markup(self, js):

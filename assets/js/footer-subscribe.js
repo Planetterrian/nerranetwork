@@ -120,6 +120,53 @@
   }
 
   firstTouchCapture();
+
+  // ---------------------------------------------------------------------
+  // Landing count (Dec 8 2026). GA4 runs in Consent Mode, so a first visit
+  // from a YouTube description or a podcast note (the visitor the email ask
+  // is for) never becomes a GA4 session until they press Accept: a week of
+  // the Nerra Daily ask read as 0 clicks, which could not be told from
+  // "unmeasured". One beacon per tab when this page was opened from one of
+  // our own tagged links, or from an address a show says on air typed in by
+  // hand (links on the site always end in .html). It carries the campaign
+  // id and its placement, or the spoken path: no cookie, no identifier, no
+  // URL, no referrer. The Worker keeps a day count per key
+  // (workers/gallery/src/landings.ts). Keep SPOKEN_PATHS in step with it.
+  // ---------------------------------------------------------------------
+  var LAND_URL = 'https://api.nerranetwork.com/api/land';
+  var SPOKEN_PATHS = ['/nerra-daily', '/join', '/gallery', '/topics', '/mira',
+    '/start-here', '/data', '/thedppod', '/age-of-ai-apply'];
+  var OUR_CAMPAIGN = /^(nn-[a-z0-9_]+-[a-z0-9_]+-[a-z0-9_]+-ep\d{1,5}(-[a-z0-9_]+)?|[a-z0-9]+_x_[a-z0-9]+(_[a-z0-9_]+)?)$/;
+
+  function landingCount() {
+    try {
+      if (navigator.globalPrivacyControl === true) return;
+      if (!navigator.sendBeacon) return;
+      var q = new URLSearchParams(window.location.search);
+      var camp = String(q.get('utm_campaign') || '').trim().toLowerCase();
+      var payload = null;
+      if (camp && OUR_CAMPAIGN.test(camp)) {
+        payload = { campaign: camp,
+                    content: String(q.get('utm_content') || '').trim().toLowerCase().slice(0, 32) };
+      } else if (!camp && !document.referrer) {
+        var path = String(window.location.pathname || '').replace(/\/+$/, '').toLowerCase();
+        if (SPOKEN_PATHS.indexOf(path) >= 0) payload = { spoken: path };
+      }
+      if (!payload) return;
+      var seen = 'nn_land:' + (payload.campaign || payload.spoken) + ':' + (payload.content || '');
+      try {
+        if (window.sessionStorage.getItem(seen)) return;
+        window.sessionStorage.setItem(seen, '1');
+      } catch (e) { /* storage blocked: may count a reload twice */ }
+      // text/plain keeps the beacon a simple request (no preflight).
+      navigator.sendBeacon(LAND_URL, new Blob([JSON.stringify(payload)],
+        { type: 'text/plain;charset=UTF-8' }));
+    } catch (e) {
+      /* a count must never break the page */
+    }
+  }
+
+  landingCount();
   if (!window.pvFirstTouch) window.pvFirstTouch = { get: firstTouchGet };
 
   function queryParams() {

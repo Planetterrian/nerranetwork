@@ -277,7 +277,7 @@ class TestStrandGrouping:
         # <ul>") as markup and passes no matter where the label actually is —
         # verified by hoisting the label out and watching this still pass.
         markup = _re.sub(r"\{#.*?#\}", "", base, flags=_re.S)
-        footer = markup.split('<h4>{{ t.footer_shows }}</h4>')[1][:1200]
+        footer = markup.split('<h2>{{ t.footer_shows }}</h2>')[1][:1200]
         assert "nn-footer-showlist" in footer, "the footer list is no longer grouped"
         label_at = footer.find("nn-footer-grouplabel")
         assert label_at != -1

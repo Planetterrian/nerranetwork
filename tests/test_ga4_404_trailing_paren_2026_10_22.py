@@ -121,11 +121,13 @@ class TestDpPodNestedBlogMatcher:
 
 class Test404HtmlShipsTheMatcher:
     @pytest.fixture(scope="class")
-    def html(self):
+    @classmethod
+    def html(cls):
         return (ROOT / "404.html").read_text(encoding="utf-8")
 
     @pytest.fixture(scope="class")
-    def tpl(self):
+    @classmethod
+    def tpl(cls):
         return (ROOT / "templates" / "404.html.j2").read_text(encoding="utf-8")
 
     def test_redirect_script_is_in_head_early(self, tpl):

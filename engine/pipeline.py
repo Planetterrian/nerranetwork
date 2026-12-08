@@ -14,7 +14,6 @@ Completed as part of finishing Item 1:
 
 Major phases (as of this commit):
 - Generation Phase      → run_generation_phase (skeleton)
-- TTS + Audio Phase     → run_tts_and_audio_phase (skeleton + boundary)
 - Publish Phase         → run_publish_phase
 
 Remaining work for full extraction is now much smaller and can be done
@@ -528,18 +527,22 @@ def run_publish_phase(
         if r2_audio_url:
             outcomes["r2_audio_url"] = r2_audio_url
         elif getattr(config.storage, "provider", None) == "r2":
-            # Critical failure path — let caller decide how to abort
-            outcomes["r2_upload_failed"] = True
+            # Dec 8 2026: no credentials (a local or --test run) is not a
+            # failed upload. Only a real failure is critical; run_show
+            # refuses to write a feed item for it (``r2_upload_failed``
+            # had no reader, so the feed fell back to a Pages URL that
+            # 404s: MP3s under digests/ are never committed).
+            from engine.storage import r2_credentials_present
+            if r2_credentials_present(config):
+                outcomes["r2_upload_failed"] = True
+            else:
+                outcomes["r2_credentials_missing"] = True
 
     # OP3 prefix
     rss_audio_url = outcomes.get("r2_audio_url")
     if getattr(config.analytics, "enabled", False) and rss_audio_url:
         rss_audio_url = apply_op3_prefix(rss_audio_url, config.analytics.prefix_url)
         outcomes["rss_audio_url"] = rss_audio_url
-
-    # YouTube (delegates to existing _publish_youtube for now)
-    _t_yt = __import__("time").monotonic()
-    outcomes["youtube_call_duration_s"] = __import__("time").monotonic() - _t_yt
 
     return outcomes
 
@@ -907,7 +910,11 @@ def run_generation_phase(
     from engine.generator import generate_digest, generate_podcast_script
 
     extra_context = extra_context or {}
-    effective_hook = hook or (x_thread.split("\n", 1)[0][:120] if x_thread else "")
+    # Dec 8 2026: no raw first line here. run_show always passes the digest,
+    # so ``x_thread.split("\n")[0]`` -- often a "# Show — Daily Digest"
+    # header -- became the spoken {hook} and the sanitised fallback below
+    # (written after DP Pod Ep001 spoke a markdown header) never ran.
+    effective_hook = hook or ""
 
     # Build or use the provided template_vars.
     # The caller (run_show.py) normally builds a rich one containing
@@ -952,15 +959,17 @@ def run_generation_phase(
         # The Do Positive Podcast") because the debut brief had no **HOOK:**
         # line and this fallback grabbed line one verbatim. Skip markdown
         # scaffolding lines and strip md decorations from whatever is used.
-        effective_hook = hook
+        effective_hook = hook or ""
         if x_thread:
             import re as _re
             for _line in x_thread.splitlines():
                 _line = _line.strip()
                 if not _line or _line.startswith(("#", "━", "---", "===")):
                     continue
-                _line = _line.lstrip(">* ").strip()
+                # Bold first, then the edges: stripping "**" from the left
+                # first left the closing pair on a whole-bold line.
                 _line = _re.sub(r"\*\*(.+?)\*\*", r"\1", _line)
+                _line = _line.strip(">* ").strip()
                 if len(_line) < 20:
                     continue
                 effective_hook = _line[:120]
@@ -1071,27 +1080,3 @@ def run_generation_phase(
         )
 
     return x_thread, podcast_script, episode_chapters, effective_hook
-
-
-# ---------------------------------------------------------------------------
-# TTS + Audio Phase
-# ---------------------------------------------------------------------------
-
-def run_tts_and_audio_phase(
-    config: Any,
-    *,
-    podcast_script: str,
-    final_mp3: Path,
-    digests_dir: Path,
-    episode_num: int,
-    today: datetime.date,
-    metrics: Any,
-) -> None:
-    """Run TTS synthesis + audio mixing phase.
-
-    Delegates to current implementation in run_show for now.
-    Full move of the TTS call + mixing logic will happen in a follow-up.
-    """
-    # For this iteration we keep the actual synthesis call in run_show.py
-    # to avoid a massive diff. The phase boundary is established.
-    pass  # Logic remains in run_show for now; will be moved next.

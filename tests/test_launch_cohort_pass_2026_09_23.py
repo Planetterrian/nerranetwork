@@ -175,8 +175,13 @@ class TestXSourcePolicy:
            "POST_LINK: https://x.com/someone/status/9\n")
 
     def _posts(self):
-        from engine.fetcher import _parse_x_posts
-        return _parse_x_posts(self.RAW, "BBCAfrica", "BBC Africa", "2026-09-23T00:00:00Z")
+        # Dec 8 2026: through the parser production calls, the way
+        # ``fetch_x_posts`` calls it (YAML-cased handle, lowercased label
+        # key). The old guard called ``_parse_x_posts``, which nothing in
+        # production uses, and missed that the live path lost the label.
+        from engine.fetcher import _parse_x_posts_multi
+        return _parse_x_posts_multi(self.RAW, ["BBCAfrica"], {"bbcafrica": "BBC Africa"},
+                                    "2026-09-23T00:00:00Z")
 
     def test_a_linked_post_is_credited_to_the_article(self):
         p = self._posts()
@@ -279,12 +284,15 @@ class TestSmallFixes:
         # names measure (flagship quality pass; records, never fires).
         # + Nov 29 2026 hook_led_sibling and hook_price_move_measure.
         # + Dec 4 2026 broad_story_told (flagship news review).
+        # Dec 8 2026: the firing deep_dive_distinct is replaced by
+        # deep_dive_claims_item (engine/deep_dive_claim.py).
         assert tesla.digest_lints == [
             "broad_story_told", "hook_led_sibling", "hook_price_move_measure",
             "items_without_source", "hook_supported",
             "item_names_sourced_measure",
-            "deep_dive_distinct_measure", "deep_dive_distinct",
+            "deep_dive_distinct_measure",
             "deep_dive_fetched_source"]
+        assert tesla.deep_dive_claims_item is True
         assert tesla.x_posts_as_sources == "any" and tesla.region_allowlist == []
 
     def test_run_show_is_wired(self):

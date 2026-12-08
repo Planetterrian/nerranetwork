@@ -94,6 +94,12 @@ MAX_WORDS_PER_SECOND = 6.0
 # Repetition-loop filter: an n-gram (n <= 3) repeated more than this
 # many times back to back is collapsed to one copy before scoring.
 MAX_LOOP_REPEATS = 3
+# Order-free confirmation (Dec 5 2026, Omni View North America Ep068): a
+# word the in-order alignment leaves unmatched still counts as the
+# script's when it sits in a phrase of this many words the other side
+# says (counted, so a re-read passage is still caught). Four words: long
+# enough that a leaked sentence does not borrow the script's phrases.
+CONFIRM_NGRAM = 4
 
 GATE_MODES = ("enforce", "shadow", "off")
 
@@ -107,6 +113,7 @@ CALIBRATED_LANGUAGES = ("en", "fr")
 
 _TAG_RE = re.compile(r"<[^>]+>|\[[^\]]+\]")
 _NON_WORD_RE = re.compile(r"[^\w\s']", flags=re.UNICODE)
+_APOSTROPHES = str.maketrans({"\u2019": "'", "\u2018": "'", "\u02bc": "'"})
 
 
 def normalize_words(text: str) -> List[str]:
@@ -121,6 +128,11 @@ def normalize_words(text: str) -> List[str]:
     if not text:
         return []
     text = _TAG_RE.sub(" ", text.lower())
+    # Dec 8 2026: one apostrophe. Scripts carry the typographic ’ and
+    # Whisper writes ', so "didn’t" split into "didn t" against "didn't" —
+    # every contraction counted as a mismatch (Fascinating Frontiers Ep112
+    # failed on it alone).
+    text = text.translate(_APOSTROPHES)
     text = _NON_WORD_RE.sub(" ", text)
     return text.split()
 
@@ -203,14 +215,81 @@ def opening_match(script_words: Sequence[str], spoken_words: Sequence[str],
     return round(matched / len(spoken), 3)
 
 
+def ngram_cover(words: Sequence[str], reference: Sequence[str],
+                n: int = CONFIRM_NGRAM, *,
+                words_used: Optional[Sequence[bool]] = None,
+                reference_used: Optional[Sequence[bool]] = None) -> List[bool]:
+    """Which of ``words`` sit inside an ``n``-word phrase ``reference`` says.
+
+    Order-free, and COUNTED: a phrase the reference says once covers one
+    occurrence. ``words_used`` / ``reference_used`` mark words the in-order
+    alignment already paired; a phrase touching one of them is neither
+    looked for nor offered, so one script passage can never vouch for two
+    spoken readings (a closing spoken twice, MAB Ep075, still measures as
+    a foreign passage).
+
+    This is the confirmation behind the in-order alignment (Dec 5 2026,
+    Omni View North America Ep068): ``difflib`` aligns greedily, longest
+    block first, and when a script tells one passage twice the
+    transcript's first telling can be paired with the script's SECOND.
+    Everything between the two tellings then reads as unspoken on one side
+    and foreign on the other: 230-323 "foreign" words and coverage
+    0.67-0.72 on a correct read, on both synthesis attempts, and the
+    episode was blocked.
+    """
+    from collections import Counter
+
+    w = list(words)
+    ref = list(reference)
+    covered = [False] * len(w)
+    if n <= 0 or len(w) < n or len(ref) < n:
+        return covered
+    wu = list(words_used) if words_used is not None else [False] * len(w)
+    ru = list(reference_used) if reference_used is not None else [False] * len(ref)
+    avail = Counter(
+        tuple(ref[i:i + n]) for i in range(len(ref) - n + 1)
+        if not any(ru[i:i + n])
+    )
+    for i in range(len(w) - n + 1):
+        if any(wu[i:i + n]):
+            continue
+        gram = tuple(w[i:i + n])
+        if avail[gram] > 0:
+            avail[gram] -= 1
+            for k in range(i, i + n):
+                covered[k] = True
+    return covered
+
+
+def _aligned_flags(a: Sequence[str], b: Sequence[str]) -> Tuple[List[bool], List[bool]]:
+    """Per-word "matched in order" flags for ``a`` and ``b`` (difflib)."""
+    fa = [False] * len(a)
+    fb = [False] * len(b)
+    matcher = difflib.SequenceMatcher(None, list(a), list(b), autojunk=False)
+    for block in matcher.get_matching_blocks():
+        for k in range(block.size):
+            fa[block.a + k] = True
+            fb[block.b + k] = True
+    return fa, fb
+
+
 def script_coverage(script_words: Sequence[str],
                     spoken_words: Sequence[str]) -> float:
-    """Share of the script's words that the transcript speaks, in order."""
+    """Share of the script's words that the transcript speaks.
+
+    A word counts when the in-order alignment matches it OR it sits in a
+    phrase the transcript says (``ngram_cover``), so a misalignment on a
+    script that repeats itself never reads as audio that stopped early.
+    Audio that really stops early (Peptides Ep008) never says the missing
+    phrases, so it reads exactly as before.
+    """
     a = list(script_words)
     if not a:
         return 0.0
-    matcher = difflib.SequenceMatcher(None, a, list(spoken_words), autojunk=False)
-    matched = sum(block.size for block in matcher.get_matching_blocks())
+    aligned, aligned_spoken = _aligned_flags(a, spoken_words)
+    phrased = ngram_cover(a, spoken_words, words_used=aligned,
+                          reference_used=aligned_spoken)
+    matched = sum(1 for x, y in zip(aligned, phrased) if x or y)
     return round(matched / len(a), 3)
 
 
@@ -224,28 +303,41 @@ def longest_unmatched_run(script_words: Sequence[str],
     the run's start as a fraction of the transcript (0.0 = the opening).
     A matched stretch of at most ``bridge`` words inside a run does not
     end it.
+
+    A spoken word is "contained" when the in-order alignment matches it
+    or it sits in a phrase the script says (``ngram_cover``, counted). A
+    leak of the Ep605 shape says no phrase of the script, so it measures
+    exactly as before; a correct read of a script that tells a passage
+    twice no longer measures as hundreds of foreign words.
     """
     a = list(script_words)
     b = list(spoken_words)
     if not b:
         return 0, "", 0.0
-    matcher = difflib.SequenceMatcher(None, a, b, autojunk=False)
+    aligned_script, aligned = _aligned_flags(a, b)
+    phrased = ngram_cover(b, a, words_used=aligned, reference_used=aligned_script)
+    matched = [x or y for x, y in zip(aligned, phrased)]
     best = 0
     best_start = 0
     cur = 0
     cur_start: Optional[int] = None
-    for tag, _i1, _i2, j1, j2 in matcher.get_opcodes():
-        if tag == "equal":
-            if (j2 - j1) <= bridge and cur > 0:
-                cur += j2 - j1
-                continue
-            if cur > best:
-                best, best_start = cur, cur_start or 0
-            cur, cur_start = 0, None
+    j = 0
+    while j < len(b):
+        k = j
+        while k < len(b) and matched[k] == matched[j]:
+            k += 1
+        if matched[j]:
+            if (k - j) <= bridge and cur > 0:
+                cur += k - j
+            else:
+                if cur > best:
+                    best, best_start = cur, cur_start or 0
+                cur, cur_start = 0, None
         else:
             if cur_start is None:
-                cur_start = j1
-            cur += j2 - j1
+                cur_start = j
+            cur += k - j
+        j = k
     if cur > best:
         best, best_start = cur, cur_start or 0
     snippet = " ".join(b[best_start:best_start + 14])

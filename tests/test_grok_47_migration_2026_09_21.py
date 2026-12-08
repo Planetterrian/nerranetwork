@@ -272,7 +272,8 @@ class TestTheExperimentIsRegistered:
     revert triggers, not only quality ones."""
 
     @pytest.fixture(scope="module")
-    def entry(self):
+    @classmethod
+    def entry(cls):
         data = yaml.safe_load(
             (ROOT / "docs" / "experiments.yaml").read_text(encoding="utf-8"))
         found = [e for e in data["experiments"]

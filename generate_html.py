@@ -2572,6 +2572,10 @@ def _get_jinja_env():
     # structurally incapable of ever holding a row: the Worker accepted the
     # whole allow-list and nothing exercised it.
     env.globals["capture_source_site"] = F.source_tag(F.SOURCE_SITE)
+    # Dec 8 2026: a reason to subscribe you can check first. Every ask for
+    # the email lands on a form that described the email but never showed
+    # one; the most recent send's public archive copy is the sample.
+    env.globals["nerra_daily_recent_email"] = _nerra_daily_recent_email()
     # One listener-facing address, owned by engine.brand (Oct 1 2026: the
     # editorial page said one address and the FAQ/contact pages another).
     from engine.brand import CONTACT_EMAIL as _contact_email
@@ -3470,6 +3474,60 @@ def _first_run_note(cfg, today=None):
     return f"First scheduled episode: {first.strftime('%A, %B')} {first.day}, {first.year}"
 
 
+# Dec 8 2026: the show page fetched the whole summaries file to draw 13
+# cards (423 KB on Tesla: every record's full digest and every translation).
+# The page now carries the records it draws, cut to what its script reads.
+SHOW_PAGE_EPISODE_RECORDS = 13
+_EPISODE_CONTENT_KEEP = 1200  # characters from the hook on; the preview is 200
+
+
+def _show_page_episode_payload(json_path: str) -> list:
+    """The newest records the show page's script renders, slimmed.
+
+    Same records, same order rules as the script (newest by date, then
+    episode number); only the fields it reads, and the digest text cut
+    after the hook line it previews from. Empty when the file is missing
+    or unreadable: the script then fetches the full file as before.
+    """
+    if not json_path:
+        return []
+    try:
+        data = json.loads((ROOT / json_path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    from engine.summaries_ssr import _records
+
+    recs = [r for r in _records(data) if isinstance(r, dict)]
+
+    def _num(r):
+        try:
+            return int(r.get("episode_num", r.get("episode")) or 0)
+        except (TypeError, ValueError):
+            return 0
+
+    recs.sort(key=lambda r: (str(r.get("date") or ""), _num(r)), reverse=True)
+    out = []
+    for r in recs[:SHOW_PAGE_EPISODE_RECORDS]:
+        slim = {k: r[k] for k in ("date", "episode_num", "episode",
+                                  "episode_title", "title", "audio_url")
+                if k in r}
+        for key in ("content", "summary"):
+            text = r.get(key)
+            if isinstance(text, str) and text:
+                hook = re.search(r"(?m)^>\s*\S", text)
+                start = hook.start() if hook else 0
+                slim[key] = text[:start + _EPISODE_CONTENT_KEEP]
+        tr = r.get("translations")
+        if isinstance(tr, dict) and tr:
+            slim["translations"] = {
+                code: {k: t[k] for k in ("audio_url", "title", "description")
+                       if k in t}
+                for code, t in tr.items() if isinstance(t, dict)
+            }
+        out.append(slim)
+    return out
+
+
 def generate_show_page(slug, *, dry_run=False, output_dir=None):
     """Render and write a show page for a single show.
 
@@ -3822,6 +3880,7 @@ def generate_show_page(slug, *, dry_run=False, output_dir=None):
         "card_preview_chars": _summaries_ssr.CARD_PREVIEW_CHARS,
         "short_hook_chars": _summaries_ssr.SHORT_HOOK_CHARS,
         "static_episodes": static_episodes,
+        "episode_payload": _show_page_episode_payload(cfg.get("json_path", "")),
         "dp_levers": dp_levers,
         "dp_mindsets": dp_mindsets,
         "dp_dispatches": dp_dispatches,
@@ -4167,6 +4226,51 @@ def _translated_bodies_for_episode(digest_dir, meta) -> dict:
     return bodies
 
 
+def _recover_translations_from_page(page_path, digest_dir, md_stem) -> dict:
+    """The language tracks an episode's committed post already lists.
+
+    Dec 8 2026: ``summaries_<show>.json`` and the language feeds keep only
+    the newest 30 episodes, so ``_attach_translations`` finds nothing for an
+    older one, and a full rebuild silently dropped its French and Russian
+    players and translated text (Tesla Ep649: 3 language pills -> 1). The
+    post written while the record was live carries every track in its
+    ``nn-i18n-tracks`` block; that block is the archive. The translated
+    script beside the digest (``<stem>.<lang>.txt``) supplies the body.
+    Empty when the page has no block, or anything in it fails to parse.
+    """
+    import json as _json
+    import re as _re
+
+    try:
+        text = Path(page_path).read_text(encoding="utf-8")
+    except OSError:
+        return {}
+    m = _re.search(
+        r'<script type="application/json" id="nn-i18n-tracks">\s*(\{.*?\})\s*</script>',
+        text, _re.S,
+    )
+    if not m:
+        return {}
+    try:
+        tracks = _json.loads(m.group(1))
+    except ValueError:
+        return {}
+    out: dict = {}
+    for code, track in tracks.items():
+        if code == "en" or not isinstance(track, dict) or not track.get("url"):
+            continue
+        entry = {
+            "audio_url": track["url"],
+            "title": track.get("title") or "",
+            "description": track.get("desc") or "",
+        }
+        script = f"{md_stem}.{code}.txt"
+        if (Path(digest_dir) / script).exists():
+            entry["script_file"] = script
+        out[code] = entry
+    return out
+
+
 def generate_blog_posts(slug, *, dry_run=False, cross_show_posts=None,
                         output_dir=None, latest=None):
     """Generate blog post HTML pages for all episodes of a show.
@@ -4184,8 +4288,10 @@ def generate_blog_posts(slug, *, dry_run=False, cross_show_posts=None,
     number plus the post before them — the neighbour whose "next episode"
     link the newest post changed — instead of the whole archive. This is
     the per-show regen every show run, video job and multilingual sweep
-    calls (``--show <slug> --blogs --latest 3``); the nightly's full
-    rebuild stays the path a template change reaches old posts by. With it
+    calls (``--show <slug> --blogs --latest 3``). Older posts reach a
+    template change through the weekly ``refresh-blog-archive.yml``
+    (``scripts/refresh_blog_archive.py``; Dec 8 2026 — before it, nothing
+    did: the nightly's ``--all`` is commented out). With it
     the returned list holds only the posts rendered.
 
     Returns list of (metadata_dict, output_path) tuples.
@@ -4265,6 +4371,12 @@ def generate_blog_posts(slug, *, dry_run=False, cross_show_posts=None,
         next_post = all_meta[i + 1] if i < len(all_meta) - 1 else None
 
         md_text = meta["_md_path"].read_text(encoding="utf-8")
+        if not meta.get("translations"):
+            _recovered = _recover_translations_from_page(
+                blog_dir / f"ep{meta['episode_num']:03d}.html",
+                digest_dir, meta["_md_path"].stem)
+            if _recovered:
+                meta["translations"] = _recovered
 
         # Pick up to 3 posts from other shows for cross-show recs: the
         # post's own week, seeded on this post's own stem so a rebuild is
@@ -6290,8 +6402,9 @@ def generate_llms_txt(*, dry_run=False):
         "- How it is made, and what a human does and does not check, is stated "
         f"in full at {base}/ai-disclosure.html — including that no person "
         "reads every episode before it publishes.",
-        "- Sources: episodes carry a verified claim ledger. A statement whose "
-        "source cannot be checked is removed before publication, not softened. "
+        "- Sources: episodes carry a public claim ledger. A statement the check "
+        "cannot confirm is published with its status marked, not removed and "
+        "not softened. "
         f"Method: {base}/editorial.html",
         "- Languages: English, plus French and Russian dubs and two "
         "Russian-original shows.",
@@ -6920,13 +7033,6 @@ def _count_total_episodes() -> int:
         except Exception:
             pass
     return total
-
-
-def _count_languages() -> int:
-    """Count distinct languages across shows (en / ru currently)."""
-    langs = {_show_lang.page_lang(cfg.get("slug"))
-             for cfg in NETWORK_SHOWS.values()}
-    return len(langs)
 
 
 # ---------------------------------------------------------------------------
@@ -10109,8 +10215,8 @@ def main():
             "With --show --blogs: render only the newest N posts and the "
             "one before them (plus the show's blog index pages), not the "
             "whole archive. The show run, the video job and the multilingual "
-            "sweep pass 3 (Nov 3 2026); the nightly's full rebuild is how a "
-            "template change reaches every old post."
+            "sweep pass 3 (Nov 3 2026); the weekly refresh-blog-archive.yml "
+            "is how a template change reaches the older posts."
         ),
     )
     parser.add_argument(
@@ -10439,6 +10545,26 @@ def main():
     if args.redirects:
         generate_redirect_stubs(dry_run=args.dry_run)
 
+
+
+def _nerra_daily_recent_email() -> dict:
+    """The newest Nerra Daily send's archive copy, or ``{}`` (Dec 8 2026).
+
+    Read from the committed send records (``digests/nerra_daily/email/
+    <date>.json``, written by ``scripts/send_nerra_daily_email.py``), so the
+    link is only ever to an email that was really scheduled. Never raises.
+    """
+    try:
+        folder = Path(__file__).resolve().parent / "digests" / "nerra_daily" / "email"
+        for path in sorted(folder.glob("20??-??-??.json"), reverse=True):
+            rec = json.loads(path.read_text(encoding="utf-8"))
+            url = str(rec.get("archive_url") or "")
+            subject = str(rec.get("subject") or "").replace(" · Nerra Daily", "").strip()
+            if url.startswith("https://buttondown.com/") and subject:
+                return {"url": url, "subject": subject, "date": str(rec.get("date") or path.stem)}
+    except Exception:  # noqa: BLE001 — a sample link must never break a page
+        pass
+    return {}
 
 if __name__ == "__main__":
     main()

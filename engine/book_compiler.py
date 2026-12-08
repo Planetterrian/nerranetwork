@@ -165,9 +165,6 @@ class BookVolume:
     def resolved_digest_dir(self) -> Path:
         return ROOT / (self.digest_dir or f"digests/{self.show_slug}")
 
-    def resolved_rss(self) -> Path:
-        return ROOT / (self.rss_file or f"{self.show_slug}_podcast.rss")
-
     @property
     def full_title(self) -> str:
         """Store-listing title: series title + volume number. Only a

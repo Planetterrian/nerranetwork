@@ -1,0 +1,92 @@
+Eben Upton priced the Raspberry Pi at $35 by using only a mobile processor and bear board. This is First Principles Daily, Episode 185. Eben Upton and his Cambridge colleagues set out to give school children a computer they could afford to break. They refused the usual package of case, screen, keyboard, and storage that every desktop of the era carried. What they shipped instead was a bear circuit board that still ran Linux and cost the same as a textbook.
+desktop computers in the mid-2000s followed a pattern set decades earlier, a
+metal or plastic enclosure, a separate power supply, an optical drive or a hard
+disk, dedicated video and audio chips, enough ports to hang a full monitor and a
+set of peripherals. Pete Lomas and the early team at the Raspberry Pi
+Foundation looked at schools and hobbyists and saw that those buyers rarely
+needed every one of those pieces at once. The convention survived anyway because
+as each new model simply added to the last rather than asking which functions a student
+actually required.
+Finished machines therefore carried the full cost of all those subsystems even when most
+of them stayed idle.
+Optin had a number in front of him that made the idle cost personal.
+Cambridge Computer Science applications had fallen from roughly 600 a year to under
+250.
+He traced part of that drop to the fact that children no longer owned machines they
+could open and reprogram.
+The cheap alternatives on the shelf did not close the gap, underpowered netbooks on one side,
+locked down game consoles on the other, with no path to the command line.
+Everyone accepted the bundled price because that was how computers had always been sold.
+Upton and Pete Lomas started from the other end.
+They wanted the cheapest system on chip that could still run a full operating system.
+They chose Broadcom's BCM2835 apart originally designed for mobile phones
+because its volume pricing already sat far below desktop processors.
+Around that chip, the board carried only what the operating system still needed in Silicon.
+The SOC, LPDDR memory, a handful of regulators, USB and Ethernet controllers, and the connectors
+for an external display and external storage.
+Nothing else was invited onto the copper.
+A 2019 Financial Times tear down noted that memory and processor together accounted for
+almost the entire circuit board cost on early models.
+That is the objection the later numbers have to answer.
+If the board is already almost all silicon, where is the room the redesign claim to find?
+Tech Insights later published a detailed Raspberry Pi 5-8GB breakdown, and the line items
+let you walk the floor yourself.
+8GB of LPDDR4X SD-RAM $16.54.
+cents. The quad-core ARM Cortex A76, $9.07. Those two alone are $25.61, which is why
+the Financial Times observation still holds on a much later board. Add the 6-layer PCB
+at $2.92, and the subtotal is $28.53. The Wi-Fi and Bluetooth module at $2.69 takes it
+to $31.22. The power management I see at $1.08 takes it to $32.30. Adding the smaller
+passives and connectors brings the visible raw component total, today's magic wand number,
+to roughly $33 for that higher spec board. An earlier model B sold for $35. Its first
+principles ratio sat near one when only the dominant silicon and board costs are counted.
+That is a measurement of where that price sat against those costs.
+Not a claim that the Pi-5 bill of materials is the Model B's bill of materials.
+The $33 floor belongs to the later, higher-spec board.
+The $35 selling price belongs to the earlier one.
+What the two figures share is the shape of the gap.
+Once you are counting silicon and board rather than enclosure and idle subsystems, finish
+price and raw component floor sit close together.
+The omissions that produce that shape are specific, and each one removed more than a line
+on a spreadsheet.
+The redesign took out the audio codec chip and replaced it with resistors, capacitors and
+software PWM, a change ZDNet recorded in its 2018 account of the project.
+On the Model A variant, the team dropped the second USB port and eliminated the Ethernet
+controller, cutting both part count and power draw.
+Each omission removed a physical component.
+Its placement on the PCB, its solder joints, and its contribution to assembly time.
+The bareboard choice itself eliminated the case, the separate power brick, and the internal
+wiring harness that conventional machines carried.
+Those steps moved cost out of hardware and into an assumption that the user already
+owned a television, a USB keyboard, and an SD card.
+The Linux machine was still there.
+The box around it was not.
+The first production boards reached schools and hobbyists in 2012 at the planned $35 price.
+Within a year, the foundation had shipped a million units far beyond the original target of 1,000.
+The same approach later scaled into industrial controllers and laboratory instruments
+because the low-part count kept reliability high and repair simple.
+Fewer chips means fewer joints to fail, and a board you can see is a board you can fix.
+The ratio stays close to 1 only while memory prices stay stable.
+The November 2026 price increase on the 16 gigabyte Raspberry Pi 5 to $385 shows how quickly
+commodity DRAM can push the finished price away from the floor.
+That is not a hidden enclosure creeping back in.
+It is the dominant line item, the memory that already made up most of the circuit board
+cost, moving, and the selling price moving with it.
+and the design still requires an external display and storage, so it never
+replace machines that must operate as self-contained appliances. Leave the
+television, the keyboard, and the card at home, and the bear board is not a
+computer you can use. The assumption that made the $35 price possible is also the
+limit of what that price bought. A computer whose essential functions fit
+inside a phone chip shows that most of the price of earlier machines lived in
+the surrounding box, rather than in the silicon itself.
+Optin's team kept asking which physical parts could be left to the user without breaking
+the ability to compile and run code.
+The same question now sits in front of anyone building small controllers for factories or
+remote sensors.
+Which of those parts is still in the box only because the last design put it there.
+That's a wrap on today's first principles breakdown.
+I'm Patrick in Vancouver.
+See you tomorrow.
+A rating on Apple Podcasts or Spotify takes 10 seconds, and it is how new listeners find
+this show.
+This episode used AI Voice Synthesis of My Voice, Editorial Selection and Analysis are
+my own.

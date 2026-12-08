@@ -732,7 +732,50 @@ def manual_followups(art: EpisodeArtifacts, config=None,
 # Main
 # ---------------------------------------------------------------------------
 
-def main() -> int:
+def write_results(path: Path, art: EpisodeArtifacts, audio_duration: float, url: str) -> None:
+    """Record what the feed edit needs, so it can be re-applied on the live tip."""
+    path.write_text(json.dumps({
+        "episode": art.episode_num, "date": art.date_str,
+        "duration": round(float(audio_duration), 3), "url": url,
+    }), encoding="utf-8")
+
+
+def refresh_feed_from(config, art: EpisodeArtifacts, results_path: Path) -> int:
+    """Re-apply the repair's feed edit to the feed as it is NOW.
+
+    Dec 8 2026: the repair edits the feed on the checkout it started from,
+    then the commit action's ``pull --rebase`` re-applies that edit onto a
+    main where a show run may have changed the same feed meanwhile. A
+    conflict there is "resolved" by restoring main's copy with a warning,
+    which drops the corrected duration and byte length while R2 already
+    serves the new audio. The workflow now checks out main's feed just
+    before the commit and runs this, so the edit lands on the live feed.
+    """
+    try:
+        rec = json.loads(results_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        logger.error("No repair results at %s (%s) — nothing to refresh.", results_path, exc)
+        return 1
+    if int(rec.get("episode", -1)) != art.episode_num or str(rec.get("date", "")) != art.date_str:
+        logger.error("Results are for Ep%s %s, not Ep%s %s — refusing.",
+                     rec.get("episode"), rec.get("date"), art.episode_num, art.date_str)
+        return 1
+    if not art.final_mp3.exists():
+        logger.error("The repaired MP3 %s is not on disk — the byte length would be 0.",
+                     art.final_mp3.name)
+        return 1
+    published = read_published_item(ROOT / config.publishing.rss_file, art.episode_num)
+    if not published:
+        logger.warning("Ep%s has no item in %s — feed left alone.",
+                       art.episode_num, config.publishing.rss_file)
+        return 0
+    refresh_rss_item(config, art, float(rec["duration"]), published,
+                     uploaded_url=str(rec.get("url") or ""))
+    logger.info("RSS item refreshed on the live feed (Ep%s).", art.episode_num)
+    return 0
+
+
+def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--show", required=True, help="Show slug (e.g. tesla)")
     ap.add_argument("--episode", type=int, required=True, help="Episode number")
@@ -743,7 +786,13 @@ def main() -> int:
                     help="Build and verify locally; do not touch R2 or the feed.")
     ap.add_argument("--retries", type=int, default=1,
                     help="Synthesis retries when the gate fails (default 1)")
-    args = ap.parse_args()
+    ap.add_argument("--results", default="",
+                    help="After a successful upload, write the repaired episode's "
+                         "duration and URL here (JSON) for --refresh-feed-from.")
+    ap.add_argument("--refresh-feed-from", default="", metavar="RESULTS",
+                    help="Only re-apply the feed edit recorded in RESULTS to the feed "
+                         "as it is now (the workflow runs this on the live tip of main).")
+    args = ap.parse_args(argv)
 
     logging.basicConfig(
         level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s",
@@ -759,6 +808,8 @@ def main() -> int:
         # crash. Say what is wrong and exit.
         logger.error("%s", exc)
         return 1
+    if args.refresh_feed_from:
+        return refresh_feed_from(config, art, Path(args.refresh_feed_from))
     script = art.script_path.read_text(encoding="utf-8")
     # Oct 20 2026: no breath-family tag reaches synthesis (the operator heard
     # the story-start [breath] as far too prominent). The committed script is
@@ -908,6 +959,9 @@ def main() -> int:
         )
         return 1
     logger.info("Uploaded to %s", url)
+
+    if args.results:
+        write_results(Path(args.results), art, audio_duration, url)
 
     # --- feed ----------------------------------------------------------------
     published = read_published_item(ROOT / config.publishing.rss_file, art.episode_num)

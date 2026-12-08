@@ -10069,3 +10069,52 @@ experiments:
       (cumulative_pnl_contract_usd keeps the raw sum). ⚠️ AUDIO on every
       show whose prompt changed: rehearse before merge. Guards
       tests/test_factcheck_{mit,weekly_recap,prompts,narrative,dates}_2026_12_08.py.
+  - id: lost-episodes-2026-12-08
+    title: "A script that repeats itself no longer blocks its episode; a chance skip retries at once; two Worker jobs fire"
+    area: pipeline
+    shipped: 2026-12-08
+    readout: 2026-12-22
+    status: reading
+    baseline: >
+      Nov 8 - Dec 7 (docs/reviews/lost_episodes_2026_12_08.md): five
+      scheduled episodes skipped at their slot. Offshore North Nov 16 was
+      never published; Offshore North Nov 23 (12 h), Privet Russian Nov 23
+      (12 h) and Omni View North America Dec 5 (9 h) came back only on
+      GitHub's hours-late fallback cron, after the 7 AM edition. The Dec 5
+      block was the spoken-text gate misaligning a correct read of a script
+      that told one passage twice (230-323 "foreign" words, coverage
+      0.67-0.72, on both synthesis attempts). The Worker's story-catalog
+      (00:23) and restock (08:37) dispatches added Dec 7 never fired.
+    target: >
+      Over Dec 8-22: no English episode is blocked by the spoken-text gate
+      whose kept evidence shows the audio was the script; every chance skip
+      (engine.skip_retry.RETRYABLE_SKIP_REASONS) is followed by an
+      automatic retry run within 30 minutes; no show loses a scheduled day
+      to a chance skip; Story Catalog and Restock Topic Queues run from a
+      workflow_dispatch within 10 minutes of 00:25 and 08:35 Eastern once
+      the scheduler Worker is redeployed.
+    criteria: >
+      HIT when every chance skip in the window has its retry run and none
+      leaves its day unpublished, and no gate block is a misalignment. MISS
+      when a chance skip has no retry run, or a retry loops (two automatic
+      retries for one show and date). Else INCONCLUSIVE (no chance skip in
+      the window). The Worker line is read only after the redeploy.
+    readout_plan: >
+      List digests/*/.skip_2026121*.json and .skip_2026122*.json with their
+      reason and skips_today; for each retryable one, find the run-show.yml
+      workflow_dispatch run started after it (Actions API) and the day's
+      "Auto-generated: <show> <date>" commit; download any
+      spoken-text-gate-* artifact and re-run engine.spoken_text_gate on it;
+      Story Catalog / Restock run events and start times from the Actions API.
+    notes: >
+      engine/spoken_text_gate.py: a word the in-order alignment leaves
+      unmatched still counts when it sits in a counted four-word phrase of
+      the other side that the alignment did not use (ngram_cover); over the
+      2,625 committed pairs since June only MAB Ep075 and FF Ep112 change
+      verdict (both scripts carried their closing twice and the audio spoke
+      both), the Ep605 leak still reads 61, Peptides Ep008 still 0.564.
+      engine/skip_retry.py + scripts/followup_dispatch.py retry + run-show.yml
+      "Retry a chance skip once" (input retry_of; skips_today on the marker
+      caps it at one a day). A gate block uploads its script and transcript
+      for 14 days. Worker TIMED_DISPATCHES 00:23 -> 00:25, 08:37 -> 08:35.
+      Guards tests/test_lost_episodes_2026_12_08.py.

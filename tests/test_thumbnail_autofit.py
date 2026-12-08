@@ -150,7 +150,7 @@ def test_thumbnail_keeps_image_bright_not_full_darken(cover, tmp_path):
     with Image.open(out) as img:
         # Sample a 40×40 patch in the upper-left (below the show label
         # margin but above the scrim). Mean channel should stay high.
-        patch = list(img.crop((80, 80, 120, 120)).getdata())
+        patch = list(img.crop((80, 80, 120, 120)).get_flattened_data())
         mean_b = sum(p[2] for p in patch) / len(patch)
         assert mean_b > 150, (
             f"top-of-frame still looks darkened (mean blue={mean_b:.0f}); "

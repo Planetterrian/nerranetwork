@@ -5,6 +5,8 @@
  *
  *   POST /api/subscribe   - email gate enrolment
  *   GET  /api/subscribe-counts - durable daily subscribe totals (x-counts-key)
+ *   POST /api/land        - one beacon per tagged or spoken landing (no PII)
+ *   GET  /api/land-counts - landings + new signups by campaign (counts token)
  *   GET  /api/login       - request a magic-link email
  *   GET  /api/magic       - consume a magic-link token
  *   POST /api/login-code  - the sign-in email's six-digit code (installed app)
@@ -48,6 +50,7 @@ import {
 } from "./personal";
 import * as resend from "./resend";
 import { handleMarkets } from "./markets";
+import { handleLanding, handleLandingCounts } from "./landings";
 import type { Env, HandlerDeps } from "./types";
 
 const DEPS: HandlerDeps = { buttondown, resend };
@@ -90,6 +93,10 @@ export default {
           return await handleSubscribe(request, env, DEPS, ctx);
         case "GET /api/subscribe-counts":
           return await handleSubscribeCounts(request, env);
+        case "POST /api/land":
+          return await handleLanding(request, env, ctx);
+        case "GET /api/land-counts":
+          return await handleLandingCounts(request, env);
         case "GET /api/login":
           return await handleLogin(request, env, DEPS);
         case "GET /api/magic":
