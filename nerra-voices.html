@@ -69,7 +69,7 @@
     <script defer src="assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="styles/main.css?v=7020043a">
 
     
 <!-- Schema.org PodcastSeries -->
@@ -119,21 +119,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -173,10 +175,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1015,7 +1016,7 @@
   </li>
 </ol>
             <p style="margin:var(--sp-4) 0 0;font-family:var(--font-ui);font-size:0.9rem;">
-                <a href="mira.html" style="color:var(--show-color);text-decoration:none;font-weight:600;">All eight steps, and what Mira is not &rarr;</a>
+                <a href="mira.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">All eight steps, and what Mira is not &rarr;</a>
             </p>
             
         </div>
@@ -1458,7 +1459,7 @@
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1555,20 +1556,20 @@
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="blog/index.html">All Blog Posts</a>
                     <a href="topics/index.html">Browse by topic</a>
                     <a href="blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="network.rss">Network RSS</a>
                     <a href="how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="about.html">About Nerra Network</a>
                     <a href="start-here.html">Start Here</a>
                     <a href="mira.html">Mira, the AI host</a>
@@ -1588,7 +1589,7 @@
                     <a href="support.html">Support the Network</a><a href="management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1612,7 +1613,7 @@
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -1779,22 +1780,44 @@
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
     
+    <script type="application/json" id="nn-episode-data">[{"audio_url": "https://audio.nerranetwork.com/nerra_voices/raw/01ae5157-70d7-417c-a0f3-0b4b86f289d2_edit_20261111225623.mp3", "date": "2026-11-24", "episode": 7, "summary": "John Ossipinsky described seeing iridescent lines of moving lymph fluid appear through a client\u0027s sheet during a hands-on session—an observation that led him to develop remote energetic lymphatic work clients report feeling in real time. After three decades as a Certified Lymphedema Therapist and former firefighter, he now teaches daily posture, breath, and shoulder-shuffle sequences that clients can repeat without ongoing therapist visits, arguing that lymphatic stagnation from acidity and poor movement underlies most chronic conditions. The conversation covers his own recovery from severe IBS, hair loss, and brain fog, plus the limits of conventional medicine\u0027s view of the system.\n\n- Ossipinsky recounted that after eating vegetables daily for 30 days following decades of avoidance, he lost weight, regained hair, and felt his brain \"pop\" back into place at age 47, prompting him to add diet and movement to manual work.\n- He explained that the main lymph vessels behind the clavicles form a narrow bottleneck; slouching at a desk compresses them and stops flow the same way an obstructed household sewer backs up.\n- Clients who completed three consecutive aggressive lymphatic sessions o", "title": "Ep7: John Ossipinsky — After three decades treating lymphatic stagnation hands-on"}, {"audio_url": "https://audio.nerranetwork.com/nerra_voices/raw/d0cdb835-4ee7-4483-93ef-94569ee3b730_edit_20261028014313.mp3", "date": "2026-11-13", "episode": 6, "summary": "Glenn Broder describes a test he ran on a chat model: a story so absurd that a child would have seen through it, and after about ten exchanges the AI was telling him to move away from the windows, lock the doors, call 911 and let nobody in. He now uses that exchange when he trains people, especially children, to show that ungoverned AI is dangerous and that governed AI can do remarkable work, as long as human judgment stays in place.\n\nHis course, Human Judgment in the Age of AI, runs eight one-hour sessions: it starts with how a model actually produces an answer and why it is so confident when it is wrong, spends several sessions on governance, and ends with each student building a project of their own. With companies, his team first builds a business canon of how the business operates, works with the employees to find the bottlenecks in the workflow, and keeps the system outside the company network. Whoever signs off on the work still owns the decision.\n\n- He calls it a cognitive jungle gym when people verify and confirm what the AI drafts, and a cognitive wheelchair when they just press send; timing the review step shows which is which.\n- His test of whether someone used AI well ", "title": "Ep6: Glenn Broder — Workshops that train professionals to apply AI to real tasks"}, {"audio_url": "https://audio.nerranetwork.com/nerra_voices/raw/25e5ab67-6ba6-487a-95bb-5abe03e07294_edit_20261024190854.mp3", "date": "2026-11-13", "episode": 5, "summary": "Jason Shumard described testing 99 percent of diagnosed type 2 diabetics and finding toxin loads—mold, heavy metals, or environmental chemicals—while noting far lower rates in non-diabetics whose detoxification systems still function. His virtual functional-medicine practice therefore treats diabetes as cellular disease rather than a blood-sugar problem, scaling reversal through lab-guided protocols and coaching teams instead of direct physician visits. The measurable goal is healthier cells that naturally lower sugars, with patients required to remain under their own prescribing physicians.\n\n- Stepped back from seeing patients himself to build and oversee a full team handling visits, marketing, and acquisitions so the mission could reach a million lives through ripple effects rather than solo work.\n- Prioritizes toxin removal before liver or gut repair because toxins cause systemic damage; uses the triage analogy of stopping bleeding before treating a virus.\n- Screens every new patient with symptom-tailored panels—comprehensive blood work, hormones, urine, stool, and full toxin testing—and refuses cases without an existing medical doctor supervising medications.\n- States that 70 p", "title": "Ep5: Jason Shumard — A chiropractor who watched conventional care fail his mother"}, {"audio_url": "https://audio.nerranetwork.com/nerra_voices/raw/b579faba-7093-4806-b9d9-c3bbe81ce65c_edit_20261024192359.mp3", "date": "2026-10-26", "episode": 4, "summary": "Stuart Berkowitz says his public Bayesian models deliver an extra life year for 3.5 cents—far below any charity he has examined—by combining scattered trial data into joint probabilities that remove overlapping effects across interventions. He built 93 separate causal oracles that treat aging itself as a disease state and project optimized personal protocols reaching 111–135 years. The entire atlas is published so every assumption, extrapolation, and cross-correlation adjustment remains open to inspection.\n\n- He started with VO2-max data from 122,000 Cleveland Clinic patients showing a 92 % all-cause mortality reduction at six standard deviations above the mean, then layered additional factors while subtracting cross-correlations.\n- From 25 interventions the combinatorial space reaches 32 million possible bundles; front-door, back-door, and eigenvalue analyses on mechanism-of-action graphs are used to avoid double-counting benefits.\n- Eigenvalue analysis removes most confounding, after which a measured 30–70 % residual correlation cut is applied and published inside each oracle.\n- The site grew 51 % month-over-month with under $500 spent and no marketing, driven by visitors proxy-e", "title": "Ep4: Stuart Berkowitz — Translating scattered trial data into a public Bayesian atlas that models…"}, {"audio_url": "https://audio.nerranetwork.com/nerra_voices/raw/a3d927d4-a1a4-489c-a954-1b846948554d_edit_20261007232058.mp3", "date": "2026-10-15", "episode": 3, "summary": "Scott Pulcini once lost $800,000 in minutes on two separate days after breaching his own $100,000 daily loss limit instead of stopping. He rebuilt a durable edge after algorithms erased his original speed advantage by shifting from visible counterparties to reading stop runs and iceberg orders through CME MBO data on Bookmap, then codified the resulting rules into courses for retail traders.\n\n- Scott once averaged 50,000 contracts a day—roughly 10 percent of E-mini S\u0026P volume—by placing orders throughout the book and scalping around them while seeing every counterparty.\n- After house numbers vanished, he adopted 2016 CME MBO data that reveals iceberg orders with certainty and treats them as the next-best proxy for where large entities are accumulating.\n- He only acts on a stop or iceberg event inside zones that meet market-specific volume thresholds (700 contracts for S\u0026P icebergs, 150 for crude or gold) drawn from nine years of observation.\n- Entry waits for price to clear 115 percent of the five-minute ATR outside the zone; the stop sits on the far side so any breach must first clear trapped traders and the full volume event.\n- The “dumb and dumber” setup flags retail stop runs t", "title": "Ep3: Scott Pulcini — A scalper who once handled a tenth of E-mini volume rebuilt a durable edge by…"}, {"audio_url": "https://audio.nerranetwork.com/nerra_voices/raw/1c307bc2-6941-45ae-9caf-7708798996fb_edit_20261008175330.mp3", "date": "2026-10-10", "episode": 2, "summary": "In his Nerra Voices interview, Dr. Michael Brandt states that skin-cancer reconstruction and elective facelifts demand identical precision in tissue handling, planning, and scar camouflage because both must meet the same functional and aesthetic standard. He describes this shared requirement through the “supermarket test,” where a successful result lets the patient pass unnoticed so that others see the person rather than the work. The discussion also covers how his MSc research on scars changed his daily evaluation of outcomes and why he treats fillers and surgery as distinct tools rather than substitutes.\n\n- Dr. Brandt notes that reconstruction after cancer removal often requires creative tissue movement to preserve surrounding structures, while aesthetic cases allow more control over incision placement, yet both receive the same attention to detail.\n- His MSc work on scar assessment showed that the overall gestalt—how a scar sits relative to facial contours and affects expression—drives patient perception more than isolated factors such as color or texture.\n- He applies the supermarket test to decide when a repair has failed: any distortion of eyelid position or unnatural tension", "title": "Ep2: Dr. Michael Brandt — Inside a dual-certified facial plastic surgeon\u0027s practice where skin-cancer reconstruction and elective facelifts share the same anatomy and demand identical standards for natural function."}, {"audio_url": "https://audio.nerranetwork.com/nerra_voices/raw/2ee7cc7f-2c22-4eca-bea9-90d4a4994d66_edit_20261007224821.mp3", "date": "2026-10-08", "episode": 1, "summary": "Viktor Popovic rebuilt after 21 years running Ultimate Washer by creating Avendo, a platform that routes each merchant transaction in real time across multiple processors so the lowest price wins without any lock-in. The most striking detail is that he now charges processors only ten cents per successful transaction and nothing to merchants, a direct response to the opaque statements and stagnant rates he accepted for over a decade.\n\n- After 14 years with one processor, Viktor saw volume grow while rates stayed fixed because statements were four to ten pages of line items that owners handed to accountants rather than challenge.\n- Avendo collects one application and set of documents, then forwards them to multiple processors; once several underwrite the merchant, the system lets those processors bid live on every card transaction.\n- The merchant dashboard shows only the final approved amount, statement, and chargeback tools; all routing logic, fallback decisions, and price responses stay hidden in the backend and complete in milliseconds.\n- A queue was added after live testing showed that transaction logging, not authorization, created stalls; the two backend teams met, mapped the b", "title": "Ep1: Viktor Popovic — An immigrant founder who rebuilt after losing Google traffic overnight now routes merchant payments in real time to expose the hidden fees his first company’s margins never revealed."}]</script>
     <script>
         const JSON_URL = 'digests/nerra_voices/summaries_nerra_voices.json';
         const JSON_FORMAT = 'wrapped';
@@ -2001,7 +2024,18 @@
                not evidence about the data, and falling back on it means a DOM
                bug gets announced to the reader as an empty show. */
             let episodes;
-            try {
+            /* Dec 8 2026: the records this page draws are inlined at build
+               (generate_html._show_page_episode_payload) — the full summaries
+               file was 423 KB on Tesla for 13 cards. The fetch stays as the
+               fallback for a page built without them. */
+            const inlined = document.getElementById('nn-episode-data');
+            if (inlined) {
+                try {
+                    const rows = JSON.parse(inlined.textContent);
+                    if (Array.isArray(rows) && rows.length) { episodes = rows; }
+                } catch (e) { episodes = undefined; }
+            }
+            if (!episodes) try {
                 const resp = await fetch(JSON_URL);
                 if (!resp.ok) throw new Error('JSON not found');
                 const data = await resp.json();
@@ -2266,8 +2300,8 @@
     <!-- Centralized, improved global search -->
     <script src="assets/js/search.js?v=eca36a37" defer></script>
     <script src="assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"
