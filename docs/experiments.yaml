@@ -11041,6 +11041,39 @@ experiments:
       the three shows: rehearsed before merge. Guards
       tests/test_weekly_review_fixes_2026_12_07.py.
 
+  - id: readout-fixes-2026-12-08
+    title: "Readout misses fixed: Omni View stories counted, the re-check asks again, Tesla leads retried, MIT framing, section beats, empty sections, whole interview titles"
+    area: shows
+    shipped: 2026-12-08
+    readout: 2026-12-22
+    status: reading
+    baseline: >
+      Omni View claims coverage read 14.3% because its 7 main stories were
+      never counted; the nightly claims re-check verified 4 of 236 (73 were
+      403s on the gate's own request); Tesla's @grok leads found 0 on 20 of
+      39 runs; MIT hook_supported was listed after the retry on 9 of 51 (3
+      were rejected retries, 5 were TFSA framing); Prediction Markets got 2
+      beats for 10 stories (Ep069); empty Short Spot / ruled headings shipped
+      on 15 digests; Age of AI Ep18 and Ep4 titles end in an ellipsis.
+    target: >
+      Over Dec 8-22: Omni View records 10 or more items per digest in the
+      coverage count; verified_later rises above 6 (the Nov count);
+      grok_leads_found is above 0 on at least 9 of 14 Tesla runs; MIT's
+      digest_lints_shipped carries hook_supported on at most 1 in 15;
+      Prediction Markets records 5 or more story breaks on at least 10 of
+      14 episodes; no committed digest carries an empty Short Spot or a
+      heading over only a rule and the sign-off.
+    criteria: >
+      HIT when five of the six lines hold. MISS when the re-check and the
+      Tesla leads both show no change. The re-check line is read only if
+      the second request reaches the hosts from a runner.
+    readout_plan: >
+      Omni View metrics_ep*.json (claims coverage counters); the
+      *_claims.json sidecars' verified_later count; Tesla
+      grok_leads_found / grok_leads_requests; MIT digest_lints_shipped;
+      Prediction Markets story_breaks_inserted; grep the Dec 8-22 digests
+      for an empty ## Short Spot. Scorecard
+      docs/reviews/readouts_2026_12_08.md, Round two.
   - id: network-review-list-2026-12-08
     title: "Weekly shows get their YouTube probe, a same-day second episode gets its video, the hook's story leads the list, Russian outlets by name"
     area: shows
