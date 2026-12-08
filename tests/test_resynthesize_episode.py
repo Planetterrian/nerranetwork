@@ -480,3 +480,60 @@ class TestRepairNeverMovesTheFeedItem:
         wf = (ROOT / ".github" / "workflows" / "resynthesize-episode.yml").read_text(encoding="utf-8")
         for p in ("digests/**/*_tts.txt", "digests/**/*_transcript.vtt"):
             assert p in wf, p
+
+
+class TestTheFeedEditLandsOnTheLiveTip:
+    """Dec 8 2026: the workflow checks out main's feed just before the commit
+    and re-applies the repair's feed edit to it (--refresh-feed-from)."""
+
+    def _art(self, tmp_path):
+        return rs.EpisodeArtifacts(
+            slug="tesla", episode_num=640, date_str="20261020",
+            prefix="Tesla_Shorts_Time_Pod_Ep640_20261020", digests_dir=tmp_path,
+            script_path=tmp_path / "s.txt", digest_path=tmp_path / "d.md",
+            raw_mp3=tmp_path / "raw.mp3",
+            final_mp3=tmp_path / "Tesla_Shorts_Time_Pod_Ep640_20261020.mp3",
+            chapters_path=tmp_path / "chapters_ep640.json",
+            transcript_txt=tmp_path / "t.txt", transcript_json=tmp_path / "t.json")
+
+    def _setup(self, monkeypatch, tmp_path, tesla_config):
+        (tmp_path / "podcast.rss").write_text(TestRepairNeverMovesTheFeedItem.FEED, encoding="utf-8")
+        monkeypatch.setattr(rs, "ROOT", tmp_path)
+        monkeypatch.setattr(tesla_config.publishing, "rss_file", "podcast.rss")
+        seen: list = []
+        monkeypatch.setattr("engine.publisher.update_rss_feed", lambda **kw: seen.append(kw))
+        return seen
+
+    def test_results_round_trip_into_a_refresh(self, monkeypatch, tmp_path, tesla_config):
+        seen = self._setup(monkeypatch, tmp_path, tesla_config)
+        art = self._art(tmp_path)
+        art.final_mp3.write_bytes(b"\0" * 2048)
+        results = tmp_path / "r.json"
+        rs.write_results(results, art, 619.04, "https://audio.nerranetwork.com/tesla/x.mp3")
+        assert rs.refresh_feed_from(tesla_config, art, results) == 0
+        assert len(seen) == 1
+        assert seen[0]["mp3_duration"] == 619.04 and seen[0]["keep_existing_guid"] is True
+        assert seen[0]["audio_url"].endswith("/tesla/Tesla_Shorts_Time_Pod_Ep640_20261020.mp3")
+
+    def test_results_for_another_episode_are_refused(self, monkeypatch, tmp_path, tesla_config):
+        seen = self._setup(monkeypatch, tmp_path, tesla_config)
+        art = self._art(tmp_path)
+        art.final_mp3.write_bytes(b"\0" * 2048)
+        results = tmp_path / "r.json"
+        results.write_text('{"episode": 641, "date": "20261021", "duration": 1, "url": ""}')
+        assert rs.refresh_feed_from(tesla_config, art, results) == 1
+        assert seen == []
+
+    def test_a_missing_mp3_is_refused_not_a_zero_length(self, monkeypatch, tmp_path, tesla_config):
+        seen = self._setup(monkeypatch, tmp_path, tesla_config)
+        art = self._art(tmp_path)
+        results = tmp_path / "r.json"
+        rs.write_results(results, art, 1.0, "")
+        assert rs.refresh_feed_from(tesla_config, art, results) == 1
+        assert seen == []
+
+    def test_the_workflow_refreshes_on_the_live_tip_before_committing(self):
+        wf = (ROOT / ".github" / "workflows" / "resynthesize-episode.yml").read_text(encoding="utf-8")
+        refresh = wf.index("--refresh-feed-from")
+        assert wf.index("git checkout FETCH_HEAD -- '*.rss'") < refresh < wf.index("- name: Commit repaired artifacts")
+        assert "--results ${RUNNER_TEMP}/resynth_results.json" in wf
