@@ -480,7 +480,7 @@ class TestSitemapAndContracts:
         assert 'href="{{ path_prefix }}claims.html"' in more
         mobile = base.split('<div class="nn-mobile-shows-title">{{ t.nav_more }}</div>')[1][:1200]
         assert 'href="{{ path_prefix }}claims.html"' in mobile
-        about = base.split("<h4>{{ t.footer_about }}</h4>")[1][:2500]
+        about = base.split("<h2>{{ t.footer_about }}</h2>")[1][:2500]
         assert '<a href="{{ path_prefix }}claims.html">{{ t.nav_claims }}</a>' in about
         # Rendered fresh, with the link where a reader looks, and no UTM.
         page = Path(G.generate_explore_page(output_dir=str(tmp_path))).read_text(encoding="utf-8")

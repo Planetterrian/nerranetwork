@@ -219,6 +219,7 @@ class TestARenderFailureIsNotAFetchFailure:
             globalThis.JSON_FORMAT = JSON_FORMAT;
             globalThis.SHOW_NAME = SHOW_NAME;
             globalThis.recordsFrom = (d) => d.episodes || [];
+            globalThis.document = {getElementById: () => null};
             let fellBack = false;
             globalThis.loadFromRSS = () => { fellBack = true; };
             globalThis.renderEpisodes = () => { throw new TypeError("Cannot set properties of null (setting 'innerHTML')"); };
@@ -241,6 +242,7 @@ class TestARenderFailureIsNotAFetchFailure:
             globalThis.JSON_FORMAT = 'wrapped';
             globalThis.SHOW_NAME = 'T';
             globalThis.recordsFrom = (d) => d.episodes || [];
+            globalThis.document = {getElementById: () => null};
             let fellBack = false;
             globalThis.loadFromRSS = () => { fellBack = true; };
             globalThis.renderEpisodes = () => {};
@@ -249,3 +251,23 @@ class TestARenderFailureIsNotAFetchFailure:
             """
         )
         assert out["fellBack"] is True
+
+    def test_inlined_records_render_without_a_fetch(self):
+        """Dec 8 2026: the page carries its records in #nn-episode-data."""
+        out = _node(
+            _js("loadEpisodes")
+            + """
+            globalThis.JSON_URL = 'x.json';
+            globalThis.JSON_FORMAT = 'wrapped';
+            globalThis.SHOW_NAME = 'T';
+            globalThis.recordsFrom = (d) => d.episodes || [];
+            globalThis.document = {getElementById: (id) => id === 'nn-episode-data'
+                ? {textContent: JSON.stringify([{date: '2026-12-01'}])} : null};
+            let fetched = false, rendered = 0, fellBack = false;
+            globalThis.loadFromRSS = () => { fellBack = true; };
+            globalThis.renderEpisodes = (rows) => { rendered = rows.length; };
+            globalThis.fetch = async () => { fetched = true; return {ok: false}; };
+            loadEpisodes().then(() => console.log(JSON.stringify({fetched, rendered, fellBack})));
+            """
+        )
+        assert out == {"fetched": False, "rendered": 1, "fellBack": False}

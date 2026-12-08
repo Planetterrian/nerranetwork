@@ -1,0 +1,81 @@
+name: Refresh Blog Archive
+
+# Dec 8 2026: old episode posts had no path to a template change.
+#
+# Since Nov 3 2026 every show run renders only its newest posts
+# (`--blogs --latest 3`), and the nightly rebuilds the whole archive only for
+# the shows nothing else renders (scripts/list_unowned_show_pages.py); its
+# `generate_html.py --all` line is commented out. So a fix to the post
+# template — structured data, escaped meta tags, page titles, contrast —
+# reached ~4% of the 3,700 posts and never the rest. The Dec 8 site audit
+# found Tesla posts from July still on the chrome of the day they were
+# written.
+#
+# This job re-renders every show's archive once a week and commits only the
+# OLDER posts: the newest RECENT_POSTS_KEEP per show are put back as
+# committed, because the show runs own those and rewrite them every day
+# (a full commit would race them). Show pages, summaries pages, blog index
+# pages and feeds are never staged here.
+#
+# A rebuild of a post whose episode has rolled out of summaries_<show>.json
+# (30 records) keeps its language tracks: generate_html recovers them from
+# the post's own `nn-i18n-tracks` block (tests/test_site_audit_2026_12_08.py).
+
+on:
+  schedule:
+    # Sundays 05:40 UTC (00:40 Eastern): after the evening's late runs and
+    # nightly maintenance, hours before the first show slot (09:00 UTC).
+    - cron: '40 5 * * 0'
+  workflow_dispatch:
+    inputs:
+      shows:
+        description: 'Space-separated show slugs (blank = every show under blog/)'
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-blog-archive
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Shallow clone — the render reads the working tree only, and the
+          # repo carries 2.2 GB of legacy MP3 history (landmine #1).
+          fetch-depth: 1
+
+      - uses: ./.github/actions/setup-python
+        with:
+          python-version: '3.14'
+          requirements-file: 'requirements.txt'
+          skip-checkout: 'true'
+
+      - name: Re-render every show's posts
+        env:
+          GA4_MEASUREMENT_ID: ${{ secrets.GA4_MEASUREMENT_ID }}
+          GSC_VERIFICATION: ${{ secrets.GSC_VERIFICATION }}
+          GOOGLE_ADS_ID: ${{ secrets.GOOGLE_ADS_ID }}
+          GOOGLE_ADS_SIGNUP_LABEL: ${{ secrets.GOOGLE_ADS_SIGNUP_LABEL }}
+          PLAUSIBLE_DOMAIN: ${{ secrets.PLAUSIBLE_DOMAIN }}
+          STRIPE_LINK_PERSONAL: ${{ vars.STRIPE_LINK_PERSONAL || 'https://buy.stripe.com/8x26oI4Ho7Lc6Qa1VB0Ba00' }}
+          STRIPE_LINK_PERSONAL_LOCAL: ${{ vars.STRIPE_LINK_PERSONAL_LOCAL || 'https://buy.stripe.com/dRm6oI7TAfdEgqK9o30Ba01' }}
+          STRIPE_TRIAL_DAYS: ${{ vars.STRIPE_TRIAL_DAYS || '7' }}
+          STRIPE_LINK_DONATE_MONTHLY: ${{ vars.STRIPE_LINK_DONATE_MONTHLY || 'https://buy.stripe.com/7sYcN61vc6H8b6q1VB0Ba02' }}
+          STRIPE_LINK_DONATE_ONCE: ${{ vars.STRIPE_LINK_DONATE_ONCE || 'https://donate.stripe.com/7sY6oIc9Q0iK2zUbwb0Ba04' }}
+          SHOWS: ${{ inputs.shows }}
+          RECENT_POSTS_KEEP: '5'
+        run: python scripts/refresh_blog_archive.py
+
+      - uses: ./.github/actions/safe-commit-push
+        with:
+          # Older episode posts only. Every line is a pathspec.
+          add-paths: |
+            blog/*/ep*.html
+          commit-message: 'Refresh blog archive to the current post template ({date})'

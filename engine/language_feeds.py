@@ -261,6 +261,12 @@ def build_language_feed(
     apply_categories(fg, channel_category, channel_subcategory,
                      channel_category2, channel_subcategory2)
     fg.podcast.itunes_explicit("no")
+    # Dec 8 2026: the English and video feeds state it; the 36 language
+    # feeds were the only ones that left Apple to infer the show type.
+    try:
+        fg.podcast.itunes_type("episodic")
+    except Exception:  # noqa: BLE001 — advisory tag, never fatal
+        pass
 
     for rec in targets:
         track = rec["translations"][lang]
