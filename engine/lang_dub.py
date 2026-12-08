@@ -205,9 +205,16 @@ def _short_title(long_title: str, lang: DubLanguage, *,
     A headline that fits YouTube's cap whole ships whole (Oct 4 2026; see
     ``engine.ru_dub._ru_short_title``)."""
     body = lang.ep_prefix_re.sub("", (long_title or "").strip()).strip()
+    # Dec 8 2026: a long title that already ends in "…" was cut by
+    # clip_words, so its last words may dangle («…entièrement en #Shorts»,
+    # Tesla FR Ep681). Fitting the cap whole is not enough there; the
+    # dangling tail is peeled first.
+    was_clipped = body.endswith("…")
     body = body.rstrip("…").rstrip()
     cap = _YT_TITLE_MAX - len(_SHORTS_SUFFIX)
     if keep_whole_if_fits and len(body) <= cap:
+        if was_clipped:
+            body = _clause_trim(body, len(body), lang.code)
         return f"{body}{_SHORTS_SUFFIX}".strip()
     ceiling = min(body_limit, cap)
     # Clause-aware, not just word-aware: 26% of published FR Short titles

@@ -531,9 +531,16 @@ def _ru_short_title(long_title: str, *, body_limit: int = 70,
     needs room for its tail (``keep_whole_if_fits=False``).
     """
     body = _EP_PREFIX_RE.sub("", (long_title or "").strip()).strip()
+    # Dec 8 2026: a long title that already ends in "…" was cut by
+    # clip_words, so its last words may dangle («…entièrement en #Shorts»,
+    # Tesla FR Ep681). Fitting the cap whole is not enough there; the
+    # dangling tail is peeled first.
+    was_clipped = body.endswith("…")
     body = body.rstrip("…").rstrip()
     cap = _YT_TITLE_MAX - len(_SHORTS_SUFFIX)
     if keep_whole_if_fits and len(body) <= cap:
+        if was_clipped:
+            body = _clause_trim(body, len(body), "ru")
         return f"{body}{_SHORTS_SUFFIX}".strip()
     ceiling = min(body_limit, cap)
     body = _clause_trim(body, ceiling, "ru")

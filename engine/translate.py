@@ -85,20 +85,60 @@ _LANGUAGE_GUIDANCE: Dict[str, str] = {
         "sentence must have a Mandarin counterpart. Do not condense or drop "
         "segments to make it shorter."
     ),
+    # Dec 8 2026 (translated shows review, docs/reviews/translated_shows_review_2026_12_08.md):
+    # the lines after the first three in the ru and fr blocks each answer a
+    # defect counted in two weeks of shipped dubs. They describe a SHAPE and
+    # name the English idiom to avoid; none gives a sentence to copy.
     "ru": (
         "RUSSIAN GUIDANCE:\n"
         "- Decline names and nouns naturally; keep idiomatic broadcast Russian.\n"
         "- Use Russian quotation marks «…» and spell numbers, prices, and "
         "percentages the natural spoken Russian way.\n"
         "- Do not leave English clauses in the text — only the allowed proper "
-        "nouns/tickers stay in Latin."
+        "nouns/tickers stay in Latin.\n"
+        "- Decimals: always the «N целых M десятых/сотых» form with agreement "
+        "(«одна целая две десятых процента»), never «один и две десятых».\n"
+        "- People's names go in Cyrillic, as Russian news media write them, and "
+        "decline. The host is Патрик. Company and product brands follow the "
+        "overrides above; one spelling per name for the whole script.\n"
+        "- Designators with numbers are read as words in Russian: a ship, "
+        "booster, flight or chip number becomes «корабль сорок три», «ускоритель "
+        "двадцать четыре», never an English label left in Latin.\n"
+        "- Never calque an English idiom; say what it means. Known traps: "
+        "'has you covered', 'earns a spot in your feed', 'no pressure', "
+        "'a sharp briefing', 'names' meaning stocks (акции), a price 'floor' "
+        "(нижняя граница), 'against the grain', 'the tape', 'frunk' (передний "
+        "багажник), 'stacking' a rocket (установка корабля на ускоритель, never "
+        "«стыковка», which means docking), 'fleet' of cars (автопарк), 'EV' "
+        "(электромобиль), 'the AI selloff' (распродажа акций ИИ-компаний).\n"
+        "- A website is said once, the same way every time: нерранетворк точка ком."
     ),
     "fr": (
         "FRENCH GUIDANCE:\n"
         "- Natural broadcast French (radio register); use « » quotation marks "
         "and spell numbers, prices, and percentages the spoken French way.\n"
         "- Do not leave English clauses in the text — only the allowed proper "
-        "nouns/tickers stay as-is."
+        "nouns/tickers stay as-is.\n"
+        "- Units: convert every imperial unit to metric and round naturally "
+        "(miles to kilomètres, square miles to kilomètres carrés, pounds to "
+        "kilogrammes, feet and inches to mètres or centimètres, square feet to "
+        "mètres carrés, °F to °C, mph to km/h); say « environ » when you round. "
+        "Never leave « milles », « miles », « livres », « pieds » or « pouces » "
+        "as a unit. Gold stays in onces.\n"
+        "- Canadian and financial terms in French, without the English acronym "
+        "after them: TFSA is le CELI, RRSP le REER, ETF un FNB, CPI l'IPC, CEO "
+        "le PDG, AUM les actifs sous gestion.\n"
+        "- An acronym the English script spells letter by letter stays spelled "
+        "in FRENCH order: 'A I' is « I A ». Elide before a vowel: « d'un », "
+        "« l'I A », never « de un » or « le A I ».\n"
+        "- Car models are feminine (« la Model Y », « la Tesla »); say « la NASA » "
+        "and never expand it into its English long name.\n"
+        "- Never calque an English idiom; say what it means. Known traps: "
+        "Black Friday stays « le Black Friday » (« vendredi noir » means a "
+        "crash day in French); a factory bay is a « poste » or « atelier », "
+        "never « baie »; legacy is « ancien »; a stress test is a « test de "
+        "résistance »; 'put money to work' is « investir »; 'I'm Patrick' is "
+        "« Ici Patrick »; an agent 'harness' is an « environnement »."
     ),
     "es": (
         "SPANISH GUIDANCE:\n"
@@ -186,9 +226,299 @@ def apply_overrides(text: str, lang: str) -> str:
         return text
     items = overrides_for_language(lang)
     for term, spelling in items.items():
-        pattern = r"\b" + re.escape(term) + r"\b"
-        text = re.sub(pattern, spelling, text)
+        # Dec 8 2026: never inside a longer Latin name. The bare ``\bTesla\b``
+        # rewrote outlet and product names the model had rightly kept whole —
+        # «Drive Тесла Canada» (10 RU dubs), «Not A Тесла App» (7), and the
+        # identity line «Это Тесла Shorts Time» — half-Cyrillic names the
+        # voice reads half in each language. A Latin word right before or a
+        # capitalised Latin word right after means the term is part of a
+        # name; a longer key (e.g. the show name) is listed first in the
+        # YAML when that name has its own spelling.
+        pattern = re.compile(r"\b" + re.escape(term) + r"\b")
+        if " " in term:
+            # A multi-word key is a whole name already ("Space X",
+            # "Ess Pee See Ex", "Tesla Shorts Time").
+            text = pattern.sub(spelling, text)
+            continue
+        text = pattern.sub(
+            lambda m, sp=spelling: m.group(0) if _inside_latin_name(m) else sp,
+            text)
     return text
+
+
+_PREV_LATIN_CAP_RE = re.compile(r"\b[A-Z][A-Za-z]*[ \-]$")
+_NEXT_LATIN_CAP_RE = re.compile(r"^[ \-][A-Z][A-Za-z]")
+
+
+def _inside_latin_name(m: "re.Match") -> bool:
+    """True when the match sits inside a longer Latin proper name: a
+    capitalised Latin word right before it or right after it («Drive Tesla
+    Canada», «Not A Tesla App», «Tesla Shorts Time»). A lowercase French
+    word before a ticker («actions TSLA») is not a name."""
+    before = m.string[max(0, m.start() - 40):m.start()]
+    after = m.string[m.end():m.end() + 3]
+    return bool(_PREV_LATIN_CAP_RE.search(before) or _NEXT_LATIN_CAP_RE.match(after))
+
+
+# ---------------------------------------------------------------------------
+# Fixed lines — said the same way every day (Dec 8 2026)
+# ---------------------------------------------------------------------------
+# The identity line and the AI disclosure are the same English sentence in
+# every episode, but the model re-translated them freely each day: across
+# Nov 24 - Dec 7 the Russian dubs named Fascinating Frontiers two ways,
+# Modern Investing Techniques three, the episode number as an ordinal, a
+# cardinal or an «эпизод», and the disclosure nine ways (French: ten). A
+# show's name and its disclosure are brand copy, so they are written here.
+
+_EN_IDENTITY_RE = re.compile(
+    r"^This is (?P<show>.+?), episode (?P<num>[a-z][a-z \-]*)\.$")
+
+#: The show names a dub says. RU keeps the spelling the dubs already used
+#: most (and the language feed titles now use); FR keeps the English brand,
+#: as 12 of 14 French FF dubs and every TST/SpaceX dub already did.
+DUB_SHOW_NAMES: Dict[str, Dict[str, str]] = {
+    "ru": {
+        "Tesla Shorts Time": "«Тесла Шортс Тайм»",
+        "Space X Daily": "«Спейс-Экс Дейли»",
+        "SpaceX Daily": "«Спейс-Экс Дейли»",
+        "Fascinating Frontiers": "«Захватывающие рубежи»",
+        "Modern Investing Techniques": "«Современные инвестиционные техники»",
+        "First Principles Daily": "«Первые принципы»",
+        "Models and Agents": "«Модели и агенты»",
+        "Environmental Intelligence": "«Экологическая разведка»",
+    },
+    "fr": {
+        "Tesla Shorts Time": "Tesla Shorts Time",
+        "Space X Daily": "Space X Daily",
+        "SpaceX Daily": "Space X Daily",
+        "Fascinating Frontiers": "Fascinating Frontiers",
+        "Modern Investing Techniques": "Modern Investing Techniques",
+        "First Principles Daily": "First Principles Daily",
+        "Models and Agents": "Models and Agents",
+        "Environmental Intelligence": "Environmental Intelligence",
+    },
+}
+
+_EN_UNITS = {
+    "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
+    "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12,
+    "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16,
+    "seventeen": 17, "eighteen": 18, "nineteen": 19, "twenty": 20,
+    "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70,
+    "eighty": 80, "ninety": 90,
+}
+
+
+def english_words_to_int(words: str) -> Optional[int]:
+    """``"six hundred eighty-eight"`` -> 688 (0..9999); None when unsure."""
+    tokens = [t for t in re.split(r"[\s\-]+", (words or "").lower().strip())
+              if t and t != "and"]
+    if not tokens:
+        return None
+    total, current = 0, 0
+    for tok in tokens:
+        if tok in _EN_UNITS:
+            current += _EN_UNITS[tok]
+        elif tok == "hundred" and current:
+            current *= 100
+        elif tok == "thousand":
+            total += (current or 1) * 1000
+            current = 0
+        else:
+            return None
+    n = total + current
+    return n if 0 <= n <= 9999 else None
+
+
+_RU_UNITS = ["", "один", "два", "три", "четыре", "пять", "шесть", "семь",
+             "восемь", "девять", "десять", "одиннадцать", "двенадцать",
+             "тринадцать", "четырнадцать", "пятнадцать", "шестнадцать",
+             "семнадцать", "восемнадцать", "девятнадцать"]
+_RU_TENS = ["", "", "двадцать", "тридцать", "сорок", "пятьдесят", "шестьдесят",
+            "семьдесят", "восемьдесят", "девяносто"]
+_RU_HUNDREDS = ["", "сто", "двести", "триста", "четыреста", "пятьсот",
+                "шестьсот", "семьсот", "восемьсот", "девятьсот"]
+_RU_ORD_UNITS = ["", "первый", "второй", "третий", "четвёртый", "пятый",
+                 "шестой", "седьмой", "восьмой", "девятый", "десятый",
+                 "одиннадцатый", "двенадцатый", "тринадцатый", "четырнадцатый",
+                 "пятнадцатый", "шестнадцатый", "семнадцатый", "восемнадцатый",
+                 "девятнадцатый"]
+_RU_ORD_TENS = ["", "", "двадцатый", "тридцатый", "сороковой", "пятидесятый",
+                "шестидесятый", "семидесятый", "восьмидесятый", "девяностый"]
+_RU_ORD_HUNDREDS = ["", "сотый", "двухсотый", "трёхсотый", "четырёхсотый",
+                    "пятисотый", "шестисотый", "семисотый", "восьмисотый",
+                    "девятисотый"]
+_RU_THOUSANDS = ["", "тысяча", "две тысячи", "три тысячи", "четыре тысячи",
+                 "пять тысяч", "шесть тысяч", "семь тысяч", "восемь тысяч",
+                 "девять тысяч"]
+_RU_ORD_THOUSANDS = ["", "тысячный", "двухтысячный", "трёхтысячный",
+                     "четырёхтысячный", "пятитысячный", "шеститысячный",
+                     "семитысячный", "восьмитысячный", "девятитысячный"]
+
+
+def russian_ordinal(n: int) -> str:
+    """Masculine nominative ordinal, 1..9999: 688 -> «шестьсот восемьдесят восьмой»."""
+    if not 1 <= n <= 9999:
+        raise ValueError(n)
+    th, rest = divmod(n, 1000)
+    h, rest2 = divmod(rest, 100)
+    parts = [(th, "th"), (h, "h"), (rest2, "r")]
+    words: list = []
+    # Every part before the last non-zero one is a cardinal word.
+    last = max(i for i, (v, _) in enumerate(parts) if v)
+    for i, (v, kind) in enumerate(parts):
+        if not v:
+            continue
+        final = i == last
+        if kind == "th":
+            words.append(_RU_ORD_THOUSANDS[v] if final else _RU_THOUSANDS[v])
+        elif kind == "h":
+            words.append(_RU_ORD_HUNDREDS[v] if final else _RU_HUNDREDS[v])
+        else:
+            if v < 20:
+                words.append(_RU_ORD_UNITS[v] if final else _RU_UNITS[v])
+            else:
+                t, u = divmod(v, 10)
+                if u:
+                    words.extend([_RU_TENS[t], _RU_ORD_UNITS[u]])
+                else:
+                    words.append(_RU_ORD_TENS[t])
+    return " ".join(words)
+
+
+_FR_UNITS = ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept",
+             "huit", "neuf", "dix", "onze", "douze", "treize", "quatorze",
+             "quinze", "seize", "dix-sept", "dix-huit", "dix-neuf"]
+_FR_TENS = ["", "", "vingt", "trente", "quarante", "cinquante", "soixante"]
+
+
+def _fr_below_100(n: int) -> str:
+    if n < 20:
+        return _FR_UNITS[n]
+    t, u = divmod(n, 10)
+    if t in (7, 9):  # soixante-dix…, quatre-vingt-dix…
+        base = "soixante" if t == 7 else "quatre-vingt"
+        if t == 7 and u == 1:
+            return "soixante et onze"
+        return f"{base}-{_FR_UNITS[10 + u]}"
+    if t == 8:
+        return "quatre-vingts" if u == 0 else f"quatre-vingt-{_FR_UNITS[u]}"
+    if u == 0:
+        return _FR_TENS[t]
+    if u == 1:
+        return f"{_FR_TENS[t]} et un"
+    return f"{_FR_TENS[t]}-{_FR_UNITS[u]}"
+
+
+def french_cardinal(n: int) -> str:
+    """Traditional spelling, 0..9999: 688 -> « six cent quatre-vingt-huit »."""
+    if not 0 <= n <= 9999:
+        raise ValueError(n)
+    if n < 100:
+        return _fr_below_100(n)
+    th, rest = divmod(n, 1000)
+    h, r = divmod(rest, 100)
+    words: list = []
+    if th:
+        words.append("mille" if th == 1 else f"{_FR_UNITS[th]} mille")
+    if h:
+        if h == 1:
+            words.append("cent")
+        else:
+            words.append(f"{_FR_UNITS[h]} cent" + ("s" if r == 0 else ""))
+    if r:
+        words.append(_fr_below_100(r))
+    return " ".join(words)
+
+
+def _identity_line(lang: str, show_en: str, num: int) -> Optional[str]:
+    show = DUB_SHOW_NAMES.get(lang, {}).get(show_en)
+    if not show:
+        return None
+    if lang == "ru":
+        return f"Это {show}, выпуск {russian_ordinal(num)}."
+    if lang == "fr":
+        return f"Ici {show}, épisode {french_cardinal(num)}."
+    return None
+
+
+_DUB_IDENTITY_LINE_RE = {
+    "ru": re.compile(r"^\s*(Это|Вы слушаете)\b.*\b(выпуск|эпизод)\b", re.IGNORECASE),
+    "fr": re.compile(r"^\s*(Ici|C'est|C’est|Voici|Vous écoutez)\b.*\bépisode\b",
+                     re.IGNORECASE),
+}
+
+_DUB_DISCLOSURE_LINE_RE = {
+    "ru": re.compile(r"(синтез|озвуч|нейросет)", re.IGNORECASE),
+    "fr": re.compile(r"synth[eè]se vocale|synthèse de ma voix|voix de synthèse",
+                     re.IGNORECASE),
+}
+
+
+def _replace_line(dub_lines: list, en_lines: list, en_index: int,
+                  new_line: str, pattern: "re.Pattern", from_end: bool) -> bool:
+    """Put *new_line* where the English line *en_index* landed.
+
+    Line-for-line translation keeps the index; when the line count drifted,
+    the translated line is found by *pattern* (searching from the end for the
+    closing disclosure). Returns False when neither finds it.
+    """
+    def nonblank(lines):
+        return [i for i, ln in enumerate(lines) if ln.strip()]
+
+    # A line much longer than the fixed one also carries other sentences
+    # (a joined line); rewriting it would delete them.
+    limit = max(int(len(new_line) * 1.6), 120)
+
+    def fits(line: str) -> bool:
+        return bool(pattern.search(line)) and len(line.strip()) <= limit
+
+    en_nb, dub_nb = nonblank(en_lines), nonblank(dub_lines)
+    if len(en_nb) == len(dub_nb) and en_index in en_nb:
+        target = dub_nb[en_nb.index(en_index)]
+        if fits(dub_lines[target]):
+            dub_lines[target] = new_line
+            return True
+    order = reversed(dub_nb) if from_end else dub_nb
+    for i in order:
+        if fits(dub_lines[i]):
+            dub_lines[i] = new_line
+            return True
+    return False
+
+
+def localize_fixed_lines(text: str, lang: str, english_script: str) -> str:
+    """Write the identity line and the AI disclosure the same way every day.
+
+    Only a line the English script carries is touched, and only when its
+    translated counterpart is found; anything unexpected leaves the model's
+    line as it was (a dub is never broken to fix its wording).
+    """
+    if lang not in ("ru", "fr") or not text or not english_script:
+        return text
+    from engine.brand import DUB_DISCLOSURE
+
+    en_lines = english_script.split("\n")
+    dub_lines = text.split("\n")
+    changed = False
+    for i, ln in enumerate(en_lines[:8]):
+        m = _EN_IDENTITY_RE.match(ln.strip())
+        if not m:
+            continue
+        num = english_words_to_int(m.group("num"))
+        new = _identity_line(lang, m.group("show").strip(), num) if num else None
+        if new and _replace_line(dub_lines, en_lines, i, new,
+                                 _DUB_IDENTITY_LINE_RE[lang], from_end=False):
+            changed = True
+        break
+    for i in range(len(en_lines) - 1, -1, -1):
+        if en_lines[i].strip().startswith("This episode used AI voice synthesis of my voice"):
+            new = DUB_DISCLOSURE[lang]["spoken"]
+            if _replace_line(dub_lines, en_lines, i, new,
+                             _DUB_DISCLOSURE_LINE_RE[lang], from_end=True):
+                changed = True
+            break
+    return "\n".join(dub_lines) if changed else text
 
 
 # ---------------------------------------------------------------------------
@@ -329,6 +659,15 @@ def _retry_correction(lang: str) -> str:
     )
 
 
+def _line_count_drift(text: str, english_script: str) -> Optional[Tuple[int, int]]:
+    """``(english, translated)`` non-blank line counts when they differ."""
+    def count(s: str) -> int:
+        return sum(1 for ln in (s or "").split("\n") if ln.strip())
+
+    en, dub = count(english_script), count(text)
+    return (en, dub) if en and dub != en else None
+
+
 def _warn_on_line_count_drift(text: str, lang: str, english_script: str) -> None:
     """Log when the translation does not keep the English lines one for one.
 
@@ -337,14 +676,27 @@ def _warn_on_line_count_drift(text: str, lang: str, english_script: str) -> None
     makes it refuse, and that Short ships with the map (Tesla Ep679 RU,
     Nov 28 2026). Never a failure: the track itself is still good.
     """
-    def count(s: str) -> int:
-        return sum(1 for ln in (s or "").split("\n") if ln.strip())
-
-    en, dub = count(english_script), count(text)
-    if en and dub != en:
+    drift = _line_count_drift(text, english_script)
+    if drift:
         logger.warning(
             "Translation %s changed the line count (%d English, %d translated); "
-            "the dub hook Short will keep its map", lang, en, dub)
+            "the dub hook Short will keep its map", lang, drift[0], drift[1])
+
+
+def _line_count_correction(lang: str, drift: Tuple[int, int]) -> str:
+    name = language_name(lang)
+    return (
+        f"\n\nCORRECTION — your previous attempt had {drift[1]} lines where the "
+        f"English script has {drift[0]}. Re-translate the ENTIRE script into "
+        f"{name} keeping EXACTLY one translated line for each English line, in "
+        f"the same order: never split a line, never join two. Output only the "
+        f"translated script."
+    )
+
+
+def _finish_translation(text: str, lang: str, english_script: str) -> str:
+    """Overrides, then the fixed identity and disclosure lines."""
+    return localize_fixed_lines(apply_overrides(text, lang), lang, english_script)
 
 
 def translate_script(
@@ -356,8 +708,9 @@ def translate_script(
 ) -> str:
     """Localize a full English episode script into *lang* for spoken delivery.
 
-    Returns the translated script (overrides enforced). Raises if *lang* is
-    unsupported or the script is empty.
+    Returns the translated script (overrides enforced, the identity line and
+    the AI disclosure written by :func:`localize_fixed_lines`). Raises if
+    *lang* is unsupported or the script is empty.
     """
     if lang not in LANGUAGE_NAMES:
         raise ValueError(f"Unsupported language {lang!r}; supported: {supported_languages()}")
@@ -371,18 +724,41 @@ def translate_script(
     # (i.e. code-switching or a condensed/partial translation — the ZH failure
     # mode) gets ONE more attempt with a strong corrective before we give up,
     # instead of silently dropping the language for the episode.
+    #
+    # Dec 8 2026: a line-count drift also earns the second attempt (FPD Ep178
+    # FR went 23 -> 45 lines, one sentence per line), but it is never a
+    # failure: the first good translation is kept when the retry drifts too
+    # or fails validation, as before.
     last_err: Optional[Exception] = None
+    drifted: Optional[str] = None
+    correction = ""
     for attempt in range(2):
-        p = prompt if attempt == 0 else prompt + _retry_correction(lang)
+        p = prompt if attempt == 0 else prompt + correction
         text = _generate(p, model, max_tokens)
         try:
             text = validate_translation(text, lang, english_script)
-            _warn_on_line_count_drift(text, lang, english_script)
-            return apply_overrides(text, lang)
         except TranslationError as exc:
             last_err = exc
+            correction = _retry_correction(lang)
             logger.warning("Translation validation failed for %s (attempt %d/2): %s",
                            lang, attempt + 1, exc)
+            continue
+        drift = _line_count_drift(text, english_script)
+        if drift and attempt == 0:
+            _warn_on_line_count_drift(text, lang, english_script)
+            drifted = text
+            correction = _line_count_correction(lang, drift)
+            continue
+        _warn_on_line_count_drift(text, lang, english_script)
+        if drift and drifted is not None:
+            # Both drifted: keep the one closer to the English line count
+            # (the first on a tie).
+            first = _line_count_drift(drifted, english_script) or (0, 0)
+            if abs(first[1] - first[0]) <= abs(drift[1] - drift[0]):
+                text = drifted
+        return _finish_translation(text, lang, english_script)
+    if drifted is not None:
+        return _finish_translation(drifted, lang, english_script)
     assert last_err is not None
     raise last_err
 
@@ -442,10 +818,31 @@ def headline_from_excerpt(
         # treat as failure rather than hand a paragraph to the trimmer.
         if len(raw) > int(max_chars * 1.6):
             return ""
+        # Dec 8 2026: the excerpt is the dub's own Whisper transcript, so the
+        # headline inherits its spellings — «Грог Билд», «Старлинг»,
+        # «Норthrop Grumman» shipped on @NerraRU in two weeks. Known garbles
+        # are restored; a word written in two alphabets is refused (the
+        # caller keeps its clause-trim path).
+        raw = restore_brand_names(raw)
+        if _MIXED_SCRIPT_WORD_RE.search(raw):
+            return ""
         return raw
     except Exception as exc:  # noqa: BLE001 — headline is best-effort
         logger.warning("headline_from_excerpt (%s) failed: %s", lang, exc)
         return ""
+
+
+_EN_EP_PREFIX_RE = re.compile(r"^\s*Ep(?:isode)?\.?\s*(\d+)\s*[:：.\-—]\s*", re.IGNORECASE)
+
+#: How each language writes an episode number in front of a title. RU and FR
+#: are the forms the majority of shipped feed titles already used.
+_EP_PREFIX_LOCAL = {"ru": "Эп. {n}: ", "fr": "Ép. {n} : ", "es": "Ep. {n}: ",
+                    "zh": "第{n}集：", "en": "Ep {n}: "}
+
+#: The translated title is asked to fit here so the feed's 100-character
+#: clip (``engine.titles.PODCAST_EPISODE_TITLE_MAX``) rarely has to cut it:
+#: 35% of the window's language-feed titles ended on "…" mid-phrase.
+_TRANSLATED_TITLE_BUDGET = 85
 
 
 def translate_metadata(
@@ -469,13 +866,22 @@ def translate_metadata(
         return title, description
 
     name = language_name(lang)
+    # Dec 8 2026: the "Ep N:" prefix is not text to translate. Sent through
+    # the model it came back as "Ep" on ~40% of Russian titles and «Эп.» on
+    # the rest, in the same feed; it is stripped here and written in the
+    # language's own form after the call.
+    m_ep = _EN_EP_PREFIX_RE.match(title)
+    ep_num = m_ep.group(1) if m_ep else ""
+    body = title[m_ep.end():].strip() if m_ep else title
     prompt = (
         f"Translate this podcast episode title and description into {name} "
         f"(BCP-47 {lang}). Natural and idiomatic for a listing/search page; "
         "keep proper nouns, brand names and tickers (Tesla, SpaceX, TSLA…) "
-        "intact. Return ONLY a JSON object with keys \"title\" and "
+        "intact. The title must stay under "
+        f"{_TRANSLATED_TITLE_BUDGET} characters: shorten the wording rather "
+        "than cut it off. Return ONLY a JSON object with keys \"title\" and "
         "\"description\", no other text.\n\n"
-        f"TITLE: {title}\n"
+        f"TITLE: {body}\n"
         f"DESCRIPTION: {description}\n"
     )
     try:
@@ -483,8 +889,10 @@ def translate_metadata(
         # Tolerate a ```json fence around the object.
         m = re.search(r"\{.*\}", raw, re.DOTALL)
         obj = json.loads(m.group(0) if m else raw)
-        t = str(obj.get("title") or title).strip()
+        t = str(obj.get("title") or body).strip()
         d = str(obj.get("description") or description).strip()
+        if ep_num:
+            t = _EP_PREFIX_LOCAL.get(lang, "Ep {n}: ").format(n=ep_num) + t
         return restore_brand_names(t), restore_brand_names(d)
     except Exception as exc:  # noqa: BLE001 — metadata is best-effort
         logger.warning("Metadata translation (%s) failed, using English: %s", lang, exc)
@@ -501,10 +909,21 @@ def translate_metadata(
 # for brand names to be kept intact; this is the enforcement layer.
 _BRAND_RESTORES: list[tuple[re.Pattern, str]] = [
     (re.compile(r"\bGrog\b"), "Grok"),
+    # Dec 8 2026: Cyrillic garbles from the dub transcripts (window Short
+    # titles via headline_from_excerpt), all in shipped @NerraRU titles.
+    (re.compile(r"\b[Гг]р[оа]г\b"), "Grok"),
+    (re.compile(r"\b[Сс]тарлинг\b"), "Starlink"),
+    (re.compile(r"\b[Кк]юрсор\b"), "Cursor"),
     (re.compile(r"\bСпейс[\s-]?[Ээ]кс\b"), "SpaceX"),
     (re.compile(r"\bCloud Fable\b"), "Claude Fable"),
     (re.compile(r"\bGlobal ?Star\b"), "Globalstar"),
 ]
+
+
+#: A word with both Latin and Cyrillic letters («Норthrop») — never a real
+#: spelling in a title.
+_MIXED_SCRIPT_WORD_RE = re.compile(
+    r"\b(?=\w*[A-Za-z])(?=\w*[А-Яа-яЁё])\w+\b")
 
 
 def restore_brand_names(text: str) -> str:

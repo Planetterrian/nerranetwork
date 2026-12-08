@@ -59,10 +59,15 @@ class TestPersonalLine:
         assert parsed and parsed.variant == "email"
 
     def test_russian_feed_keeps_its_line(self):
+        # Dec 8 2026: the line stays, in Russian, and goes to the show's own
+        # Russian email signup instead of the English join.html
+        # (tests/test_translated_shows_2026_12_08.py).
         out = build_show_notes_footer(BASE, "finansy_prosto", 100, has_blog=True,
                                       channel="ru")
         assert "My Nerra" not in out
-        assert "join the newsletter" in out and "/join.html" in out
+        assert "подписаться на рассылку" in out
+        assert "/ru/finansy-prosto.html" in out and "#newsletter-signup" in out
+        assert "/join.html" not in out
 
     def test_signup_anchor_exists_on_the_page(self):
         from pathlib import Path

@@ -300,8 +300,12 @@ class TestChannelI18n:
 
         summaries = tmp_path / "summaries_demo.json"
         _write_summaries(summaries, [])
+        # Dec 8 2026: an entry is a hit while the English it came from is
+        # unchanged (``source_sha``; tests/test_translated_shows_2026_12_08.py).
         language_feeds.save_channel_i18n(
-            summaries, {"fr": {"title": "Démo", "description": "desc fr"}}
+            summaries, {"fr": {"title": "Démo", "description": "desc fr",
+                               "source_sha": language_feeds.channel_source_sha(
+                                   "Demo Show", "English")}}
         )
 
         def _boom(*a, **k):  # must NOT be called when cache hits
