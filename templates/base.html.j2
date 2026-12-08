@@ -183,19 +183,19 @@
         @media (max-width: 768px) {
             .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -590,7 +590,7 @@
                     <p class="nn-footer-desc">{{ t.footer_brand_desc }}</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>{{ t.footer_shows }}</h4>
+                    <h2>{{ t.footer_shows }}</h2>
                     {#- Grouped by strand, from the same ``show_groups`` the nav
                         uses. The group label lives INSIDE the <ul> on purpose:
                         the accordion CSS above hides only
@@ -609,7 +609,7 @@
                     {% endfor %}
                 </div>
                 <div class="nn-footer-col">
-                    <h4>{{ t.footer_blog }}</h4>
+                    <h2>{{ t.footer_blog }}</h2>
                     {#- The eighteen per-show blog links moved out (2026-09-21).
                         Every one of them is one click further on from the hub and
                         from the show's own page, and they were a third of the
@@ -621,7 +621,7 @@
                     <a href="{{ path_prefix }}blog.rss">{% if _is_ru %}RSS блога (все подкасты){% else %}Blog RSS (All Shows){% endif %}</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>{{ t.footer_listen }}</h4>
+                    <h2>{{ t.footer_listen }}</h2>
                     <a href="{{ path_prefix }}how-to-listen.html" style="font-weight:600">{{ t.nav_how_to_listen }}</a>
                     <a href="{{ path_prefix }}player.html" style="font-weight:600">{{ t.footer_network_player }}</a>
                     <a href="{{ 'https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939' | with_utm(campaign='tesla', medium='footer') }}" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
@@ -645,7 +645,7 @@
                     block under a 4-track grid that already had 5 children.
                     Now inside the grid, which is 5 tracks (main.css). -#}
                 <div class="nn-footer-col">
-                    <h4>{{ t.footer_about }}</h4>
+                    <h2>{{ t.footer_about }}</h2>
                     <a href="{{ path_prefix }}about.html">{{ t.footer_about_network }}</a>
                     <a href="{{ path_prefix }}start-here.html">{{ t.nav_start_here }}</a>
                     {#- Flat, like every other link in this column: the mobile
@@ -673,7 +673,7 @@
                     <a href="{{ path_prefix }}management.html?view=sponsor">{{ t.footer_network_status }}</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>{{ t.footer_connect }}</h4>
+                    <h2>{{ t.footer_connect }}</h2>
                     {#- The network's own accounts first, from NETWORK_SOCIAL
                         (@NerraFR had been live since July and was missing
                         here). The three SHOW accounts follow, labelled as
@@ -730,7 +730,7 @@
                       data-label-done="{{ t.subscribe_button_done }}"
                       data-label-idle="{{ t.subscribe_button }}"
                       data-label-error="{{ t.subscribe_button_error }}">
-                    <h4>{{ t.subscribe_h4 }}</h4>
+                    <h2>{{ t.subscribe_h4 }}</h2>
                     <p>{{ t.subscribe_subtitle }}</p>
                     {#- The 31 checkboxes open on demand (Oct 7 2026 design
                         pass): open they made the footer ~900px of form on a
@@ -863,14 +863,16 @@
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    // Dec 8 2026: the heading itself was given role="button", which strips
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
     // its heading meaning (axe: aria-allowed-role on every page), and it said
     // "collapsed" on a desktop where the links are always shown. A real
     // button now sits inside the heading, and it is a toggle only at the
     // phone width where the CSS collapses the column.
     (function () {
         var mq = window.matchMedia('(max-width: 768px)');
-        document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
             var col = h4.parentElement;
             var btn = document.createElement('button');
             btn.type = 'button';

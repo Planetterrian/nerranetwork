@@ -1036,8 +1036,8 @@ jobs:
           # --latest 3 (Nov 3 2026): the newest three posts and the one before
           # them, not the whole archive — every old post used to be rewritten
           # for its three "You Might Also Like" cards (258 of Tesla's 264
-          # files in one plain show commit). The nightly's full rebuild is the
-          # path a template change reaches old posts by.
+          # files in one plain show commit). Older posts get a template change
+          # from the weekly refresh-blog-archive.yml.
           python generate_html.py --show ${{ matrix.show }} --blogs --latest 3
 
       - name: Commit and push output

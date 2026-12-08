@@ -1240,6 +1240,7 @@
     {% if x_account %}
     <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
     {% endif %}
+    {% if episode_payload %}<script type="application/json" id="nn-episode-data">{{ episode_payload | tojson }}</script>{% endif %}
     <script>
         const JSON_URL = '{{ path_prefix }}{{ json_path }}';
         const JSON_FORMAT = '{{ json_format }}';
@@ -1446,7 +1447,18 @@
                not evidence about the data, and falling back on it means a DOM
                bug gets announced to the reader as an empty show. */
             let episodes;
-            try {
+            /* Dec 8 2026: the records this page draws are inlined at build
+               (generate_html._show_page_episode_payload) — the full summaries
+               file was 423 KB on Tesla for 13 cards. The fetch stays as the
+               fallback for a page built without them. */
+            const inlined = document.getElementById('nn-episode-data');
+            if (inlined) {
+                try {
+                    const rows = JSON.parse(inlined.textContent);
+                    if (Array.isArray(rows) && rows.length) { episodes = rows; }
+                } catch (e) { episodes = undefined; }
+            }
+            if (!episodes) try {
                 const resp = await fetch(JSON_URL);
                 if (!resp.ok) throw new Error('JSON not found');
                 const data = await resp.json();

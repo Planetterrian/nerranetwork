@@ -214,3 +214,136 @@ class TestNoSurfaceDescribesTheRetiredStripPolicy:
             text = re.sub(r"\s+", " ", path.read_text(encoding="utf-8"))
             text = text.replace('" "', "")
             assert "cannot be checked is removed before publication" not in text, path.name
+
+
+class TestOldPostsKeepTheirLanguageTracks:
+    """A full rebuild must not drop an old episode's French/Russian players.
+
+    The summaries JSON and the language feeds keep 30 episodes; the post
+    written while the record was live is the archive of its tracks.
+    """
+
+    def test_tracks_are_read_back_from_the_committed_post(self, tmp_path):
+        import generate_html
+
+        page = tmp_path / "ep100.html"
+        page.write_text(
+            '<script type="application/json" id="nn-i18n-tracks">'
+            '{"en": {"url": "https://a/en.mp3"},'
+            ' "fr": {"url": "https://a/fr.mp3", "title": "Titre", "desc": "D"},'
+            ' "ru": {"title": "no url"}}</script>',
+            encoding="utf-8")
+        (tmp_path / "ep100.fr.txt").write_text("Bonjour", encoding="utf-8")
+        got = generate_html._recover_translations_from_page(
+            page, tmp_path, "ep100")
+        assert got == {"fr": {"audio_url": "https://a/fr.mp3",
+                              "title": "Titre", "description": "D",
+                              "script_file": "ep100.fr.txt"}}
+
+    def test_a_missing_or_broken_block_recovers_nothing(self, tmp_path):
+        import generate_html
+
+        assert generate_html._recover_translations_from_page(
+            tmp_path / "nope.html", tmp_path, "x") == {}
+        bad = tmp_path / "bad.html"
+        bad.write_text('<script type="application/json" id="nn-i18n-tracks">'
+                       '{not json}</script>', encoding="utf-8")
+        assert generate_html._recover_translations_from_page(
+            bad, tmp_path, "x") == {}
+
+    def test_generate_blog_posts_uses_it_only_when_the_record_has_none(self):
+        src = (ROOT / "generate_html.py").read_text(encoding="utf-8")
+        i = src.index("def generate_blog_posts(")
+        body = src[i:i + 20000]
+        assert 'if not meta.get("translations"):' in body
+        assert "_recover_translations_from_page(" in body
+
+
+class TestShowPageInlinesItsEpisodes:
+    """The show page drew 13 cards from a 423 KB fetch (Tesla)."""
+
+    def test_payload_is_newest_first_capped_and_slim(self, tmp_path):
+        import json
+
+        import generate_html
+
+        long = "# Head\n\n> The hook line\n\n" + "x" * 5000
+        recs = [{"date": f"2026-11-{d:02d}", "episode_num": d,
+                 "content": long, "audio_url": f"https://a/{d}.mp3",
+                 "unused": "y" * 1000,
+                 "translations": {"fr": {"audio_url": "f", "script": "zzz"}}}
+                for d in range(1, 21)]
+        p = tmp_path / "summaries.json"
+        p.write_text(json.dumps({"summaries": recs}), encoding="utf-8")
+        out = generate_html._show_page_episode_payload(str(p))
+        assert len(out) == generate_html.SHOW_PAGE_EPISODE_RECORDS
+        assert [r["episode_num"] for r in out[:2]] == [20, 19]
+        assert "unused" not in out[0]
+        assert out[0]["translations"] == {"fr": {"audio_url": "f"}}
+        assert "> The hook line" in out[0]["content"]
+        assert len(out[0]["content"]) < 1400
+
+    def test_a_missing_file_falls_back_to_the_fetch(self):
+        import generate_html
+
+        assert generate_html._show_page_episode_payload("") == []
+        assert generate_html._show_page_episode_payload(
+            "does/not/exist.json") == []
+
+    def test_template_reads_the_block_before_fetching(self):
+        tpl = (TEMPLATES / "show_page.html.j2").read_text(encoding="utf-8")
+        assert 'id="nn-episode-data">{{ episode_payload | tojson }}' in tpl
+        assert tpl.index("getElementById('nn-episode-data')") < tpl.index(
+            "await fetch(JSON_URL)")
+
+
+class TestFooterHeadingsFollowThePage:
+    """Footer column headings were h4 after an h1/h2 page: heading-order."""
+
+    def test_no_footer_column_heading_is_h4(self):
+        base = (TEMPLATES / "base.html.j2").read_text(encoding="utf-8")
+        assert not re.search(r"<h4>\{\{ t\.(footer_|subscribe_h4)", base)
+        assert "querySelectorAll('.nn-footer-col h2')" in base
+
+
+class TestTheArchiveHasARefreshPath:
+    """Old posts had no path to a template change (Dec 8 2026): the show runs
+    render ``--latest 3`` and the nightly's ``--all`` is commented out."""
+
+    def test_the_weekly_job_runs_the_script_and_stages_posts_only(self):
+        wf = yaml.safe_load((ROOT / ".github" / "workflows" /
+                             "refresh-blog-archive.yml").read_text(encoding="utf-8"))
+        steps = wf["jobs"]["refresh"]["steps"]
+        runs = " ".join(str(s.get("run", "")) for s in steps)
+        assert "scripts/refresh_blog_archive.py" in runs
+        commit = next(s for s in steps
+                      if s.get("uses") == "./.github/actions/safe-commit-push")
+        assert commit["with"]["add-paths"].split() == ["blog/*/ep*.html"]
+        assert wf["jobs"]["refresh"]["runs-on"] == "ubuntu-26.04"
+
+    def test_the_newest_posts_stay_with_the_show_runs(self):
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location(
+            "refresh_blog_archive", ROOT / "scripts" / "refresh_blog_archive.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        nums = sorted(int(p.stem[2:]) for p in (ROOT / "blog" / "tesla").glob("ep*.html"))
+        newest, older = nums[-1], nums[-6]
+        changed = [f"blog/tesla/ep{newest:03d}.html",
+                   f"blog/tesla/ep{older:03d}.html",
+                   "blog/tesla/index.html", "tesla.html",
+                   "tesla-summaries.html"]
+        assert mod.owned_paths(changed, 5) == {f"blog/tesla/ep{older:03d}.html"}
+
+    def test_no_comment_still_says_the_nightly_rebuilds_old_posts(self):
+        for rel in ("generate_html.py", ".github/workflows/run-show.yml"):
+            text = (ROOT / rel).read_text(encoding="utf-8")
+            assert "nightly's full rebuild" not in text, rel
+
+    def test_the_shared_stylesheet_still_styles_old_h4_footers(self):
+        """Committed pages keep h4 footers until re-rendered and load the
+        current styles/main.css, so both levels are styled."""
+        css = (ROOT / "styles" / "main.css").read_text(encoding="utf-8")
+        for a in (".nn-footer-col", ".nn-subscribe-form"):
+            assert f"{a} h2,\n{a} h4 {{" in css
