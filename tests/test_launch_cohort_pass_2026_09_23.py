@@ -175,8 +175,13 @@ class TestXSourcePolicy:
            "POST_LINK: https://x.com/someone/status/9\n")
 
     def _posts(self):
-        from engine.fetcher import _parse_x_posts
-        return _parse_x_posts(self.RAW, "BBCAfrica", "BBC Africa", "2026-09-23T00:00:00Z")
+        # Dec 8 2026: through the parser production calls, the way
+        # ``fetch_x_posts`` calls it (YAML-cased handle, lowercased label
+        # key). The old guard called ``_parse_x_posts``, which nothing in
+        # production uses, and missed that the live path lost the label.
+        from engine.fetcher import _parse_x_posts_multi
+        return _parse_x_posts_multi(self.RAW, ["BBCAfrica"], {"bbcafrica": "BBC Africa"},
+                                    "2026-09-23T00:00:00Z")
 
     def test_a_linked_post_is_credited_to_the_article(self):
         p = self._posts()
