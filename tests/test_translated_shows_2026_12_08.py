@@ -408,3 +408,77 @@ class TestDubRehearsal:
                            cwd=root, capture_output=True, text=True)
         assert r.returncode == 1
         assert "outside digests" in r.stdout
+
+
+class TestNovemberReadFixes:
+    """Fixes from the Nov 2-23 read and the Dec 8 rehearsals."""
+
+    def test_product_names_have_one_russian_form(self):
+        from engine.translate import apply_overrides
+        out = apply_overrides("Tesla Model Y, Falcon 9, Starlink, F S D, Super Heavy", "ru")
+        assert out == "Тесла Модель Игрек, Фалкон девять, Старлинк, Эф-Эс-Ди, Супер Хэви"
+
+    def test_multi_word_names_win_before_single_words(self):
+        from engine.translate import apply_overrides
+        assert apply_overrides("Tesla Model Y", "ru") == "Тесла Модель Игрек"
+        assert apply_overrides("Drive Tesla Canada", "ru") == "Drive Tesla Canada"
+
+    def test_brands_with_a_i_keep_their_spelling_in_french(self):
+        from engine.translate import apply_overrides
+        assert apply_overrides("Open A I et Space X", "fr") == "OpenAI et SpaceX"
+
+    @pytest.mark.parametrize("lang,promo,keep", [
+        ("ru", "Если хотите ещё одно шоу, попробуйте «Ванкувер Дейли Ньюс» — что изменилось, бесплатно на нерранетворк точка ком.",
+         "Я Патрик в Ванкувере."),
+        ("fr", "Si vous voulez une autre émission, essayez Vancouver Daily News, gratuit sur nerranetwork point com.",
+         "Ici Patrick, à Vancouver."),
+    ])
+    def test_a_dub_closes_on_its_own_follow_ask(self, lang, promo, keep):
+        from engine.translate import DUB_FOLLOW_ASK, localize_fixed_lines
+        en = ("Hook.\n\nThat's it. I'm Patrick in Vancouver. If you want another show, try "
+              "Vancouver Daily News — what changed today, free at nerranetwork dot com.\n\n"
+              "This episode used AI voice synthesis of my voice.")
+        dub = f"Крюк.\n\n{keep} {promo}\n\nDisclosure."
+        out = localize_fixed_lines(dub, lang, en).split("\n")
+        assert out[2] == f"{keep} {DUB_FOLLOW_ASK[lang]}"
+
+    def test_a_rating_ask_is_left_as_translated(self):
+        from engine.translate import localize_fixed_lines
+        en = "Hook.\n\nThat's it. A rating on Apple Podcasts takes ten seconds."
+        dub = "Крюк.\n\nВсё. Оценка в Apple Podcasts занимает десять секунд."
+        assert localize_fixed_lines(dub, "ru", en) == dub
+
+    def test_guidance_covers_units_versions_and_faux_amis(self):
+        from engine.translate import _LANGUAGE_GUIDANCE
+        ru, fr = _LANGUAGE_GUIDANCE["ru"], _LANGUAGE_GUIDANCE["fr"]
+        assert "imperial unit to metric" in ru and "«точка»" in ru and "«вы»" in ru
+        assert "« point »" in fr and "matières premières" in fr and "mille milliards" in fr
+
+
+class TestFinansyAndPrivetNovemberPrompts:
+    def _read(self, name):
+        root = Path(__file__).resolve().parent.parent
+        return (root / "shows" / "prompts" / name).read_text(encoding="utf-8")
+
+    def test_no_dollar_figure_is_seeded_for_a_rate_change(self):
+        for name in ("fp_digest.txt", "fp_podcast.txt"):
+            text = self._read(name)
+            assert "30-50" not in text and "тридцать-пятьдесят" not in text
+
+    def test_system_prompt_says_where_each_figure_lives(self):
+        text = self._read("fp_system.txt")
+        assert "лимит на первое января" in text
+        assert "My Service Canada Account" in text
+        assert "Notice of Assessment" in text
+
+    def test_privet_pronunciation_and_gender_rules(self):
+        text = self._read("privet_russian_digest.txt")
+        assert "WRITE THE SOUND, NOT THE SPELLING" in text
+        assert "masculine, feminine and neuter" in text
+        assert "intermediate language" in text
+
+    def test_corrections_parse(self):
+        from engine.corrections import load_corrections
+        root = Path(__file__).resolve().parent.parent
+        assert {e["episode"] for e in load_corrections(root / "digests/finansy_prosto")} >= {90, 91, 92, 93, 95}
+        assert {e["episode"] for e in load_corrections(root / "digests/privet_russian")} >= {76, 77, 78, 79}

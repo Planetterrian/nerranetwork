@@ -44,7 +44,7 @@ import os
 import re
 import unicodedata
 from pathlib import Path
-from typing import Callable, Dict, Optional, Tuple
+from typing import Callable, Dict, List, Optional, Tuple
 
 import yaml
 from tenacity import retry, stop_after_attempt, wait_exponential
@@ -111,7 +111,23 @@ _LANGUAGE_GUIDANCE: Dict[str, str] = {
         "багажник), 'stacking' a rocket (установка корабля на ускоритель, never "
         "«стыковка», which means docking), 'fleet' of cars (автопарк), 'EV' "
         "(электромобиль), 'the AI selloff' (распродажа акций ИИ-компаний).\n"
-        "- A website is said once, the same way every time: нерранетворк точка ком."
+        "- A website is said once, the same way every time: нерранетворк точка ком.\n"
+        # Nov 10-23 read + the Dec 8 Tesla Ep688 rehearsal.
+        "- Units: convert every imperial unit to metric and round naturally "
+        "(мили в километры, квадратные мили в квадратные километры, фунты в "
+        "килограммы, футы и дюймы в метры или сантиметры, °F в °C); say "
+        "«около» when you round. Never leave мили, фунты, футы or дюймы as a unit.\n"
+        "- Software and firmware versions are read part by part with «точка» "
+        "between the numbers; they are never a decimal fraction.\n"
+        "- Address the listener as «вы» throughout, never «ты».\n"
+        "- A closing stock price is «закрылась на отметке N» or «закрылась по "
+        "цене N»; a bare «закрылась на N» reads as the size of the move.\n"
+        "- Do not glue a spoken number into a compound adjective; turn it into a "
+        "phrase («интервью длиной в N минут»).\n"
+        "- More calque traps: 'sits at' a level (составляет, находится на уровне, "
+        "never «сидит»), 'coverage' of a story (материалы, освещение, never "
+        "«покрытие»), 'long arcs' (долгие сюжеты), 'grounding' a fleet (запрет "
+        "полётов)."
     ),
     "fr": (
         "FRENCH GUIDANCE:\n"
@@ -138,7 +154,25 @@ _LANGUAGE_GUIDANCE: Dict[str, str] = {
         "crash day in French); a factory bay is a « poste » or « atelier », "
         "never « baie »; legacy is « ancien »; a stress test is a « test de "
         "résistance »; 'put money to work' is « investir »; 'I'm Patrick' is "
-        "« Ici Patrick »; an agent 'harness' is an « environnement »."
+        "« Ici Patrick »; an agent 'harness' is an « environnement ».\n"
+        # Nov 10-23 read + the Dec 8 Tesla Ep688 rehearsal.
+        "- Software and firmware versions are read part by part with « point » "
+        "between the numbers, never « virgule ».\n"
+        "- A decimal is a number after « virgule », never digit by digit: "
+        "8,68 is « huit virgule soixante-huit ».\n"
+        "- A trillion is « mille milliards »; 0 to 60 mph is « de 0 à 100 km/h ».\n"
+        "- Faux amis: commodities are « matières premières » (never "
+        "« commodités »); eventually is « finalement » or « à terme » (never "
+        "« éventuellement »); stocks are « actions » or « titres », never "
+        "« noms »; tax-loss harvesting is « vendre à perte pour réduire "
+        "l'impôt »; a free tier is « l'offre gratuite ».\n"
+        "- Starship's upper stage is « le vaisseau » and its first stage « le "
+        "propulseur », every time; never « le Ship » as a noun.\n"
+        "- The same idiom traps as Russian: 'has you covered', 'earns a spot "
+        "in your feed', 'is here for you' become what they mean, never a "
+        "word-for-word rendering.\n"
+        "- A brand that contains 'A I' keeps its own spelling (OpenAI, xAI, "
+        "The Age of AI); only the common noun becomes « I A »."
     ),
     "es": (
         "SPANISH GUIDANCE:\n"
@@ -225,7 +259,10 @@ def apply_overrides(text: str, lang: str) -> str:
     if not text:
         return text
     items = overrides_for_language(lang)
-    for term, spelling in items.items():
+    # Whole multi-word names first, so "Tesla Model Y" becomes Tesla +
+    # «Модель Игрек» before the single word "Tesla" looks at its neighbour.
+    ordered = sorted(items.items(), key=lambda kv: " " not in kv[0])
+    for term, spelling in ordered:
         # Dec 8 2026: never inside a longer Latin name. The bare ``\bTesla\b``
         # rewrote outlet and product names the model had rightly kept whole —
         # «Drive Тесла Canada» (10 RU dubs), «Not A Тесла App» (7), and the
@@ -487,6 +524,44 @@ def _replace_line(dub_lines: list, en_lines: list, en_index: int,
     return False
 
 
+# Dec 8 2026 (Nov 10-23 read: ~30 of 33 RU promo slots): the English
+# closing's one ask (engine.closing_tail) points at an English-only sibling
+# show or a site page with a spoken English URL path («…точка ком джойн»,
+# «эйдж оф эй-ай эплай»). A dub listener cannot use either, so a dub closes
+# on the follow ask in its own language instead. Only an ask that names the
+# site is replaced; a rating or follow ask is left as translated.
+DUB_FOLLOW_ASK: Dict[str, str] = {
+    "ru": ("Если выпуск был полезен, подпишитесь в своём подкаст-приложении, "
+           "чтобы не пропустить следующий."),
+    "fr": ("Si cette émission trouve sa place dans votre journée, abonnez-vous "
+           "dans votre application de balados pour ne pas manquer le prochain "
+           "épisode."),
+}
+_SITE_MENTION_RE = re.compile(
+    r"nerranetwork|нерранетворк|нерра\s*нетворк", re.IGNORECASE)
+_SENTENCE_END_RE = re.compile(r"(?<=[.!?…])\s+|(?<=[.!?…]»)\s+")
+
+
+def _localize_closing_ask(dub_lines: List[str], en_lines: List[str], lang: str) -> bool:
+    if lang not in DUB_FOLLOW_ASK or len(dub_lines) != len(en_lines):
+        return False
+    start = max(0, len(en_lines) - 6)
+    for i in range(len(en_lines) - 1, start - 1, -1):
+        en = en_lines[i].strip()
+        if en.startswith("This episode used AI voice synthesis"):
+            continue
+        en_sents = _SENTENCE_END_RE.split(en)
+        if not en_sents or not _SITE_MENTION_RE.search(en_sents[-1]):
+            continue
+        dub_sents = _SENTENCE_END_RE.split(dub_lines[i].strip())
+        if not dub_sents or not _SITE_MENTION_RE.search(dub_sents[-1]):
+            return False
+        dub_sents[-1] = DUB_FOLLOW_ASK[lang]
+        dub_lines[i] = " ".join(s for s in dub_sents if s)
+        return True
+    return False
+
+
 def localize_fixed_lines(text: str, lang: str, english_script: str) -> str:
     """Write the identity line and the AI disclosure the same way every day.
 
@@ -511,6 +586,8 @@ def localize_fixed_lines(text: str, lang: str, english_script: str) -> str:
                                  _DUB_IDENTITY_LINE_RE[lang], from_end=False):
             changed = True
         break
+    if _localize_closing_ask(dub_lines, en_lines, lang):
+        changed = True
     for i in range(len(en_lines) - 1, -1, -1):
         if en_lines[i].strip().startswith("This episode used AI voice synthesis of my voice"):
             new = DUB_DISCLOSURE[lang]["spoken"]
