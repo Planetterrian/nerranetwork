@@ -321,3 +321,49 @@ def pytest_collection_modifyitems_shard(config, items):
     if drop:
         config.hook.pytest_deselected(items=drop)
         items[:] = keep
+
+
+# ---------------------------------------------------------------------------
+# The suite never writes the repository (Dec 8 2026)
+# ---------------------------------------------------------------------------
+# The Nov 30 review found a test rewriting the root login.html on every run
+# (``TestClaimsPageWiring``'s ``--network`` dispatch stubbed a hand-kept list
+# of page writers and missed eight). A test that writes a tracked page also
+# races every xdist worker reading it. The controller snapshots
+# ``git status`` before and after the session; anything the suite changed or
+# created fails the run in CI (``CI`` set) and is printed everywhere.
+def _tree_state(root: Path) -> set[str]:
+    import subprocess
+    try:
+        out = subprocess.run(
+            ["git", "status", "--porcelain", "--untracked-files=all"],
+            cwd=root, capture_output=True, text=True, timeout=60, check=True,
+        ).stdout
+    except Exception:  # noqa: BLE001 - not a git checkout: nothing to guard
+        return set()
+    return {line for line in out.splitlines() if line.strip()}
+
+
+def pytest_sessionstart(session):
+    if hasattr(session.config, "workerinput"):
+        return
+    session.config._nn_tree_before = _tree_state(PROJECT_ROOT)
+
+
+def pytest_sessionfinish(session, exitstatus):
+    before = getattr(session.config, "_nn_tree_before", None)
+    if before is None:
+        return
+    changed = sorted(_tree_state(PROJECT_ROOT) - before)
+    if not changed:
+        return
+    msg = ("The test suite changed the repository (a test must write under "
+           "tmp_path, never the checkout):\n  " + "\n  ".join(changed[:40]))
+    reporter = session.config.pluginmanager.get_plugin("terminalreporter")
+    if reporter is not None:
+        reporter.write_sep("=", "repository written by tests", red=True)
+        reporter.write_line(msg)
+    else:
+        print(msg)
+    if os.environ.get("CI") and session.exitstatus == 0:
+        session.exitstatus = 1
