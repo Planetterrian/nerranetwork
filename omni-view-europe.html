@@ -69,7 +69,7 @@
     <script defer src="assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="styles/main.css?v=7020043a">
 
     
 <!-- Schema.org PodcastSeries -->
@@ -120,21 +120,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -174,10 +176,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1377,7 +1378,7 @@
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1474,20 +1475,20 @@
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="blog/index.html">All Blog Posts</a>
                     <a href="topics/index.html">Browse by topic</a>
                     <a href="blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="network.rss">Network RSS</a>
                     <a href="how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="about.html">About Nerra Network</a>
                     <a href="start-here.html">Start Here</a>
                     <a href="mira.html">Mira, the AI host</a>
@@ -1507,7 +1508,7 @@
                     <a href="support.html">Support the Network</a><a href="management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1531,7 +1532,7 @@
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -1698,22 +1699,44 @@
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
     
+    <script type="application/json" id="nn-episode-data">[{"audio_url": "https://audio.nerranetwork.com/omni_view_europe/Omni_View_Europe_Ep023_20261015.mp3", "content": "# Omni View Europe\n\u003e **Three hundred sixty billion euros in China deficit opens two days of Brussels talks short of a budget deal.**\n\n**What You Need to Know:** A China trade deficit of three hundred sixty billion euros is on the table as European Union leaders open two days of talks in Brussels that are not expected to settle the next long-term budget. Energy prices and Friday\u0027s session on Ukraine sit beside that argument. Elsewhere, student protests in Tirana turned violent, and a Guardian series measures how far Polish incomes have climbed since the Soviet era.\n\n### Lead\n**EU summit to focus on China, Ukraine and bloc budget: DW**\nEuropean Union leaders opened talks in Brussels on Thursday on competition from China, energy prices and the bloc budget for 2028 to 2034, with support for Ukraine due on Friday and President Volodymyr Zelenskyy invited. DW reports the deficit with China reached €360 billion ($400.4 billion) last year and is set to exceed that this year; the European Commission agreed with Beijing last week to curb hybrid-car imports, and trade chief Maroš Šefčovič\u0027s preliminary deal also covers access to rare earths. The EU accuses China of unfair state subsidies, industry groups say th", "date": "2026-10-15", "episode_num": 23, "episode_title": "Ep 23: Three hundred sixty billion euros in China deficit opens two days of Brussels talks short…"}, {"audio_url": "https://audio.nerranetwork.com/omni_view_europe/Omni_View_Europe_Ep022_20261014.mp3", "content": "# Omni View Europe\n\u003e **Four devices of up to 27 kilograms are in a Hamburg war-crimes case over Europe\u0027s Nord Stream lines.**\n\n**What You Need to Know:** A Hamburg court has opened proceedings over the 2022 Nord Stream blasts, with German prosecutors accusing a Ukrainian officer of helping plant devices of up to 27 kilograms on the Baltic pipelines. Elsewhere, Ukrainian authorities reported at least six people killed in overnight Russian strikes and President Volodymyr Zelensky said about 600,000 people were left without power. The Vatican said Pope Leo had successful surgery to remove a cancerous growth from his right lung.\n\n### Lead\n**Ukrainian soldier to go on trial over sabotage of Nord Stream gas pipelines: The Guardian**\nA Ukrainian special forces officer, Serhii Kuznetsov, went on trial in Hamburg on Wednesday, accused by German prosecutors of taking part in the blasts that damaged the Nord Stream gas pipelines on 26 September 2022. Prosecutors accuse him of being an accomplice to war crimes by attacking civilian infrastructure, causing an explosion, damaging property and disrupting public services. He denies any involvement, and Ukraine denies involvement. He will be identified in court as Se", "date": "2026-10-14", "episode_num": 22, "episode_title": "Ep 22: Four devices of up to 27 kilograms are in a Hamburg war-crimes case over Europe\u0027s Nord…"}, {"audio_url": "https://audio.nerranetwork.com/omni_view_europe/Omni_View_Europe_Ep021_20261013.mp3", "content": "# Omni View Europe\n\n\u003e **Thirty-two countries warn Iran that attacks like the RAF Fairford incident will be prosecuted.**\n\n**What You Need to Know:** Thirty-two countries warn Iran that attacks like the RAF Fairford incident will be prosecuted. Foreign ministers including those of the United Kingdom, France and Germany published a joint statement on Monday recognising the United Kingdom’s attribution of Iranian involvement in the 27 September incident at the base. The ministers said attempts to harm people on their territories through proxies would not be tolerated.\n\n### Lead\n**32 Countries Condemn Iran’s State-Backed Threats, Cite RAF Fairford Incident: Kurdistan24**\nForeign ministers from 32 countries, including the United States, the United Kingdom, France, Germany and Australia, published a joint statement on Monday condemning what they described as Iran’s use of violent attacks, covert networks and proxy actors. The ministers recognised the United Kingdom’s attribution of Iran’s involvement in an incident at RAF Fairford on 27 September, and its assessment that the event showed the Islamic Revolutionary Guard Corps’ continued willingness to act beyond Iran’s borders through covert networks and pro", "date": "2026-10-13", "episode_num": 21, "episode_title": "Ep 21: Thirty-two countries warn Iran that attacks like the RAF Fairford incident will be…"}, {"audio_url": "https://audio.nerranetwork.com/omni_view_europe/Omni_View_Europe_Ep020_20261012.mp3", "content": "# Omni View Europe\n\u003e **Forty-six new projects in sixteen EU states are meant to cut reliance on any one mineral supplier.**\n\n**What You Need to Know:** Forty-six new projects in sixteen EU states are meant to cut reliance on any one mineral supplier. The European Commission picked them from 102 applications so that, by 2030, EU capacity covers set shares of extraction, processing and recycling under the Critical Raw Materials Act. Romania accounts for two of the projects.\n\n### Lead\n**Commission selects 46 new Strategic Projects to bolster the EU’s supply of critical raw materials: The European Sting**\nThe European Commission said today it has selected 46 new Strategic Projects in 16 member states, chosen from 102 applications, to diversify supply and depend less on any single supplier of critical raw materials. Under the Critical Raw Materials Act, the 2030 benchmarks are that EU capacity meet at least 10 percent of annual consumption for extraction, 40 percent for processing and 25 percent for recycling. Eight projects are extraction, 11 processing and 19 recycling, plus eight integrated projects — three combining extraction and processing, five combining processing and recycling — covering 15 of 17", "date": "2026-10-12", "episode_num": 20, "episode_title": "Ep 20: Forty-six new projects in sixteen EU states are meant to cut reliance on any one mineral…"}, {"audio_url": "https://audio.nerranetwork.com/omni_view_europe/Omni_View_Europe_Ep019_20261011.mp3", "content": "# Omni View Europe\n\u003e **Nearly two thousand files put Germany\u0027s ex-spy chief in pretrial detention.**\n\n**What You Need to Know:** Nearly two thousand files have put Germany\u0027s former foreign-intelligence chief in pretrial detention, on charges he has denied through his lawyers. Italy has raised its deficit targets after new defense and energy borrowing, and UK drivers can now see station fuel prices inside Google Maps and Waze.\n\n### Lead\n**‘Stab to the heart’: arrest of German ex-spymaster sparks calls for reform: The Guardian**\nFederal prosecutors have charged August Hanning, who led Germany\u0027s federal foreign intelligence service, the BND, from 1998 to 2005, with treasonous espionage and with handing state secrets to a foreign power. They believe he paid his former chief of staff, identified only as Manfred D, to remove nearly 2,000 documents, at least some classified, over 12 years, and then used that intelligence for clients of a private consulting firm he started after retirement. On Tuesday, masked commandos led the 80-year-old from his estate in Nordwalde to a police van without handcuffs; experts told The Guardian the detention of someone of his former rank is a first in a western democracy. Kon", "date": "2026-10-11", "episode_num": 19, "episode_title": "Ep 19: Nearly two thousand files put Germany\u0027s ex-spy chief in pretrial detention."}, {"audio_url": "https://audio.nerranetwork.com/omni_view_europe/Omni_View_Europe_Ep018_20261010.mp3", "content": "# Omni View Europe\n\u003e **Three hundred thousand tons of Russian diesel are cleared for sale, testing Europe\u0027s sanctions on Moscow.**\n\n**What You Need to Know:** Three hundred thousand tons of Russian diesel are cleared for sale, testing Europe\u0027s sanctions on Moscow. After a Friday call with Vladimir Putin, Donald Trump said Russia would also send 500,000 tons in November and 1,000,000 tons after that, and the US Treasury moved to license the supply. Volodymyr Zelensky and the UK government rejected any easing of pressure on Moscow, while London said it still backs US-led peace efforts.\n\n### Lead\n**Ukraine War, Day 1,689: Trump — Putin Is Selling Diesel Fuel to US: EA WorldView**\nA day after US envoys briefed Donald Trump on Ukraine proposals, Trump said a Friday call with Vladimir Putin agreed that Russia will immediately supply over 300,000 tons of diesel to the American and global marketplace, another 500,000 tons in November, and 1,000,000 tons immediately thereafter. EA WorldView reports the US Treasury said the Office of Foreign Assets Control is immediately issuing a temporary general license for Russian diesel on the global market, and that US diesel reached a record $6.52 a gallon last month, m", "date": "2026-10-10", "episode_num": 18, "episode_title": "Ep 18: Three hundred thousand tons of Russian diesel are cleared for sale, testing Europe\u0027s…"}, {"audio_url": "https://audio.nerranetwork.com/omni_view_europe/Omni_View_Europe_Ep017_20261009.mp3", "content": "\u003e **A nearly forty-fold cut hits Russia’s cancer patients in twenty twenty-seven as defence takes thirty-five percent.**\n\n**What You Need to Know:** Russia’s federal cancer programme is set to shrink from 44.9 billion roubles to 3.87 billion in 2027, Euronews reports, while defence reaches 35 percent of federal spending, the highest share since the Soviet collapse. In Madrid, tens of thousands marched after the death of evicted pensioner Maricarmen Abascal. The European Commission fined Kingspan 40 million euros for misleading information in a merger review it later abandoned.\n\n### Lead\n**Russia slashes cancer care as defence spending hits post-Soviet record: Euronews**\nEuronews reports that Russia’s federal cancer programme budget falls from 44.9 billion roubles to 3.87 billion roubles in 2027, a nearly forty-fold reduction against 2025 levels. Defence spending reaches 35 percent of all federal expenditure, the highest share since the Soviet Union collapsed. The cut is the budget figure Euronews publishes for the cancer programme, not a claim that treatment has already stopped. Patients who depend on that federal programme are the people the smaller 2027 line reaches. The same acc", "date": "2026-10-09", "episode_num": 17, "episode_title": "Ep 17: A nearly forty-fold cut hits Russia’s cancer patients in twenty twenty-seven as defence…"}, {"audio_url": "https://audio.nerranetwork.com/omni_view_europe/Omni_View_Europe_Ep016_20261008.mp3", "content": "# Omni View Europe\n\u003e **Nearly 200 years on, Britain keeps its Jerusalem building open under a new name after Israel moved to shut it.**\n\n**What You Need to Know:** Britain says its Jerusalem consulate building stays open from today as the UK Mission, Jerusalem, after talks with Israel, which Sky News reported had confirmed a closure. The UK government says it does not accept that Israel has the legal right to close that mission, has withdrawn some staff and families, and will not take reciprocal action while talks continue. Danish intelligence says sabotage against defense suppliers has moved from planning into operations, and students in France are back in the streets.\n\n### Lead\n**Foreign Secretary statement on the UK\u0027s diplomatic presence in Jerusalem: GOV.UK**\nA Foreign Secretary statement said that, after discussions with the Government of Israel, the Consulate General building will not close and will be known from today as the UK Mission, Jerusalem. The UK government said it does not accept that Israel has the legal right to close the British Consulate General, there for nearly 200 years, and it restated its long-standing view that East Jerusalem is occupied territory. It said the UK Mission, Je", "date": "2026-10-08", "episode_num": 16, "episode_title": "Ep 16: Nearly 200 years on, Britain keeps its Jerusalem building open under a new name after…"}, {"audio_url": "https://audio.nerranetwork.com/omni_view_europe/Omni_View_Europe_Ep015_20261007.mp3", "content": "# Omni View Europe\n\u003e **Finland orders a halt at two Google sites until environmental reviews finish.**\n\n**What You Need to Know:** Finland has ordered a halt to preparatory work at two Google data-centre sites until environmental reviews are finished, after an agency found forest already cleared. Norway’s minority government wants to draw about 63.6 billion dollars from its sovereign wealth fund in 2027. Ukrainian officials say a Russian missile attack on Kyiv overnight killed two people.\n\n### Lead\n**Finland orders halt to work on Google data centre sites: Al Jazeera**\nFinland’s Supervisory Agency, the LVV, has ordered Tuike Finland, the company representing Google, to suspend by 23 October 2026 all preparatory work that would significantly alter the environment at planned data-centre sites in Muhos and Kajaani, until compulsory environmental impact assessments are completed. Google said in September it would invest 13 billion euros, about 14.6 billion dollars, in Finnish digital infrastructure over two years, and called the projects in Muhos, Vaala, Kajaani and Hamina its single biggest investment in Europe. The LVV is investigating whether hundreds of hectares of forest were cleared without a manda", "date": "2026-10-07", "episode_num": 15, "episode_title": "Ep 15: Finland orders a halt at two Google sites until environmental reviews finish."}, {"audio_url": "https://audio.nerranetwork.com/omni_view_europe/Omni_View_Europe_Ep014_20261006.mp3", "content": "# Omni View Europe\n\u003e **Six hundred fifty drones aimed at Moscow kill one man, Russian officials say.**\n\n**What You Need to Know:** Russian officials say an overnight wave of 650 drones toward Moscow killed one man, in one of the largest such attacks on the capital in two years. The European Commission has ruled that Poland cannot pay about €26 million to expand a MAN Trucks plant. Britain’s government has accepted all 44 recommendations on regulating artificial intelligence in healthcare.\n\n### Lead\n**Ukraine hits Moscow with one of its largest drone attacks in two years: France 24**\nFrance 24 reports that Ukraine launched an overnight drone attack on Moscow that Russian authorities, speaking on Tuesday, called one of the largest on the capital in two years. The Russian state agency TASS said the strike was the second-largest drone attack on Moscow and the surrounding region in that period. Mayor Sergei Sobyanin said Russia downed most of the 650 drones sent toward the capital, including 105 downed close to the city. Regional governor Andrei Vorobyov said a 20-year-old man was killed in a village on the outskirts and that several homes were damaged. The Ria Novosti agency reported that the strikes wou", "date": "2026-10-06", "episode_num": 14, "episode_title": "Ep 14: Six hundred fifty drones aimed at Moscow kill one man, Russian officials say."}, {"audio_url": "https://audio.nerranetwork.com/omni_view_europe/Omni_View_Europe_Ep013_20261005.mp3", "content": "# Omni View Europe\n\u003e **More than three thousand migrants left a Ceuta beach camp for police processing.**\n\n**What You Need to Know:** More than three thousand migrants left a Ceuta beach camp for police processing. Officers began clearing Trampolín Beach on Sunday and are busing people to a temporary reception centre. Britain’s Greens voted to call Zionism racism, and a Russian draft budget puts a record share into the military.\n\n### Lead\n**Spanish police remove over 3,000 migrants from Ceuta beach camp: Euronews**\nSpanish police began dismantling a migrant settlement on Trampolín Beach in Ceuta on Sunday, escorting people onto buses while officers in riot gear moved through the crowded site. Euronews reported that more than 3,000 migrants had reportedly been living there for weeks in hundreds of tents, often sleeping on cardboard sheets. The operation brings in the National Police, the Civil Guard, local police and the Ceuta General Command. People taken off the beach are going by bus to the CATE temporary reception centre for initial police processing, so the camp is being replaced by formal processing rather than left in place. Source: [euronews.com](https://www.euronews.com/video/2026/10/05/spani", "date": "2026-10-05", "episode_num": 13, "episode_title": "Ep 13: More than three thousand migrants left a Ceuta beach camp for police processing."}, {"audio_url": "https://audio.nerranetwork.com/omni_view_europe/Omni_View_Europe_Ep012_20261004.mp3", "content": "# Omni View Europe\n\u003e **Kyiv\u0027s twenty-four-billion-euro defense gap brings its biggest European backer.**\n\n**What You Need to Know:** Kyiv\u0027s twenty-four-billion-euro defense gap brings its biggest European backer. Chancellor Friedrich Merz arrived in the Ukrainian capital on Sunday for talks with President Volodymyr Zelenskyy as the European Union accelerates a €45 billion loan. Bosnians voted in a general election shaped by a ban on Milorad Dodik holding office, and Scottish ministers pressed for a reversal of a sharp cut in UK aid to Malawi.\n\n### Lead\n**Germany’s Merz visits Kyiv amid fears of ‘hardest’ winter in war: Politico Europe**\nGerman Chancellor Friedrich Merz arrived in Kyiv on Sunday morning for an unannounced one-day visit and is planning to meet President Volodymyr Zelenskyy on air defense, long-range weapons and peace initiatives, Politico Europe reported. The visit is expected to bring new military, financial and economic support pledges. Kyiv has warned it is running out of money to buy weapons and has pointed to a €24 billion defense funding gap; Politico reported that the European Union has answered by accelerating disbursement of a €45 billion loan. Germany is the biggest contribut", "date": "2026-10-04", "episode_num": 12, "episode_title": "Ep 12: Kyiv\u0027s twenty-four-billion-euro defense gap brings its biggest European backer."}, {"audio_url": "https://audio.nerranetwork.com/omni_view_europe/Omni_View_Europe_Ep011_20261003.mp3", "content": "# Omni View Europe\n\u003e **House prices rose 4.7 percent in the EU, beating inflation and lifting costs from Portugal outward.**\n\n**What You Need to Know:** House prices rose 4.7 percent in the EU, beating inflation and lifting costs from Portugal outward. Eurostat figures for the second quarter of 2026, cited by Euronews Business, put the largest rises in Portugal and Bulgaria and the only falls in Finland, Luxembourg and France. Separately, Ireland’s Central Bank found that homes finished so far this year took twice as long to build as a decade ago.\n\n### Lead\n**European House Prices Q2 2026: Portugal, Bulgaria, Spain Lead Gains as Finland, France Fall: indexbox.io**\nHousing costs climbed through most of Europe in the second quarter of 2026, on Eurostat figures cited by Euronews Business, with prices inside the European Union up 4.7 percent on the year against inflation of 3.2 percent. Nine of 29 European nations posted double-digit annual gains, led by Portugal at 16.5 percent and Bulgaria at 15.5 percent. Mikk Kalmet of Global Property Guide said Portugal’s rise came from demand outrunning supply in Lisbon, Porto and coastal areas, citing constrained building, foreign investment, tourism and shortages", "date": "2026-10-03", "episode_num": 11, "episode_title": "Ep 11: House prices rose 4.7 percent in the EU, beating inflation and lifting costs from Portugal…"}]</script>
     <script>
         const JSON_URL = 'digests/omni_view_europe/summaries_omni_view_europe.json';
         const JSON_FORMAT = 'wrapped';
@@ -1920,7 +1943,18 @@
                not evidence about the data, and falling back on it means a DOM
                bug gets announced to the reader as an empty show. */
             let episodes;
-            try {
+            /* Dec 8 2026: the records this page draws are inlined at build
+               (generate_html._show_page_episode_payload) — the full summaries
+               file was 423 KB on Tesla for 13 cards. The fetch stays as the
+               fallback for a page built without them. */
+            const inlined = document.getElementById('nn-episode-data');
+            if (inlined) {
+                try {
+                    const rows = JSON.parse(inlined.textContent);
+                    if (Array.isArray(rows) && rows.length) { episodes = rows; }
+                } catch (e) { episodes = undefined; }
+            }
+            if (!episodes) try {
                 const resp = await fetch(JSON_URL);
                 if (!resp.ok) throw new Error('JSON not found');
                 const data = await resp.json();
@@ -2185,8 +2219,8 @@
     <!-- Centralized, improved global search -->
     <script src="assets/js/search.js?v=eca36a37" defer></script>
     <script src="assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"
