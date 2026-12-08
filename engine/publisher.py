@@ -96,8 +96,11 @@ def _markdown_to_rss_html(md: str) -> str:
     text = _re.sub(r"^[ \t]*[-—━_]{3,}[ \t]*$", "", text, flags=_re.MULTILINE)
 
     # Markdown links → real anchors.
+    # Dec 8 2026: a URL may carry balanced parentheses (Wikipedia's
+    # "Foo_(bar)", Cell's "S0092-8674(24)…"); the old ``[^\)]+`` stopped at
+    # the first ")" and 28 committed feed links pointed at "…/Foo_(bar".
     text = _re.sub(
-        r"\[([^\]]+)\]\((https?://[^\)]+)\)",
+        r"\[([^\]]+)\]\((https?://(?:[^()\s]|\([^()\s]*\))+)\)",
         r'<a href="\2">\1</a>',
         text,
     )
@@ -1630,6 +1633,20 @@ def get_next_episode_number(
 # GitHub Pages summary saving
 # ---------------------------------------------------------------------------
 
+def _atomic_write_text(path: Path, text: str) -> None:
+    """Write *text* to a temporary sibling and ``os.replace`` it over *path*."""
+    import tempfile
+    fd, tmp = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=str(path.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        os.chmod(tmp, 0o644)  # mkstemp creates 0600
+        os.replace(tmp, path)
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
+
+
 def save_summary_to_github_pages(
     summary_text: str,
     summaries_json_path: Path,
@@ -1675,9 +1692,14 @@ def save_summary_to_github_pages(
                         data = {"podcast": podcast_name, "summaries": existing}
                     data["summaries"].insert(0, entry)
                     data["summaries"] = data["summaries"][:max_summaries]
-                    f.seek(0)
-                    f.truncate()
-                    json.dump(data, f, indent=2, ensure_ascii=False)
+                    # Dec 8 2026: written whole to a sibling and swapped in.
+                    # Truncating and streaming in place meant a run killed
+                    # mid-dump (the 80-minute hard kill) left a file every
+                    # later run failed to parse, and every episode after it
+                    # silently missed summaries and Nerra Daily.
+                    _atomic_write_text(
+                        summaries_json_path,
+                        json.dumps(data, indent=2, ensure_ascii=False))
                 finally:
                     fcntl.flock(f.fileno(), fcntl.LOCK_UN)
         else:
