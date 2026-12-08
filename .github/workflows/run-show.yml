@@ -1172,10 +1172,14 @@ jobs:
           echo "Run URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
 
       - name: Notify on failure (webhook)
-        if: failure() && env.NOTIFICATION_WEBHOOK_URL != ''
+        # A step's own env: is not in scope for its if:, so the old
+        # `env.NOTIFICATION_WEBHOOK_URL != ''` test was always false and
+        # this never fired. The unset case is checked in the script.
+        if: failure()
         env:
           NOTIFICATION_WEBHOOK_URL: ${{ secrets.NOTIFICATION_WEBHOOK_URL }}
         run: |
+          [ -n "$NOTIFICATION_WEBHOOK_URL" ] || { echo "No NOTIFICATION_WEBHOOK_URL set; skipping"; exit 0; }
           # Supports Slack, Discord, or any generic webhook that accepts JSON {"text": "..."}
           curl -s -X POST "$NOTIFICATION_WEBHOOK_URL" \
             -H "Content-Type: application/json" \
@@ -1198,7 +1202,9 @@ jobs:
   finalize:
     needs: run
     # A rehearsal (Nov 3 2026) commits nothing, so there is nothing to finalize.
-    if: always() && needs.run.result != 'skipped' && github.event.inputs.rehearse != 'true'
+    # test_mode is "no commit" (the input's own description); finalize
+    # regenerated and pushed the shared pages anyway (Dec 8 2026).
+    if: always() && needs.run.result != 'skipped' && github.event.inputs.rehearse != 'true' && github.event.inputs.test_mode != 'true'
     runs-on: ubuntu-26.04
     concurrency:
       group: finalize-shared-pages
