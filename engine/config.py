@@ -1575,6 +1575,10 @@ class ShowConfig:
     # body opens on the story the cold open sold. Data-side, opt-in on the
     # shows whose hook is written from a numbered list.
     hook_item_first: bool = False
+    # Dec 8 2026: the deep dive keeps the story it re-tells and the body item
+    # goes, in the digest and the script (engine/deep_dive_claim.py). Off is
+    # byte-identical. AUDIO.
+    deep_dive_claims_item: bool = False
     web_search_queries: List[str] = field(default_factory=list)
     # Run web_search_queries on EVERY episode, not only when the on-topic
     # article count falls below min_articles. For shows whose key sources
@@ -1957,6 +1961,7 @@ def load_config(yaml_path: str | Path) -> ShowConfig:
         story_breadth=bool(data.get("story_breadth", True)),
         story_clusters_regen=bool(data.get("story_clusters_regen", False)),
         hook_item_first=bool(data.get("hook_item_first", False)),
+        deep_dive_claims_item=bool(data.get("deep_dive_claims_item", False)),
         web_search_queries=data.get("web_search_queries", []),
         web_search_always=bool(data.get("web_search_always", False)),
         fetch_full_text=int(data.get("fetch_full_text", 0) or 0),

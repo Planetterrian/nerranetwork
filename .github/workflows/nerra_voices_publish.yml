@@ -39,6 +39,9 @@ on:
 
 permissions:
   contents: write
+  # recovery-on-failure opens a draft PR (scripts/create_recovery_pr.sh);
+  # without this the PR create 403s and the job still goes green.
+  pull-requests: write
 
 concurrency:
   group: nerra-voices-publish
@@ -58,6 +61,12 @@ jobs:
           # Publish only reads working-tree files and pushes; no history
           # needed (landmine #1: full clones of this repo are ~2.5 GB).
           fetch-depth: 1
+      # Dec 8 2026: a run that queued behind another in this concurrency
+      # group checks out the SHA fixed at TRIGGER time, so it would not see
+      # the first run's feed item (episode number reuse or an RSS conflict).
+      # Same fix as weekly-newsletter.yml.
+      - name: Sync to the live tip of main
+        run: git fetch --depth=1 origin main && git reset --hard origin/main
       - uses: ./.github/actions/setup-python
         with:
           python-version: '3.14'
@@ -120,6 +129,10 @@ jobs:
       # exhaustion, opens a draft recovery PR instead of dropping the
       # episode.
       - name: Commit RSS + summaries + pages
+        # Dec 8 2026: publish_episode.py can fail AFTER the audio is on R2
+        # and the feed is written locally (an X or newsletter step), and the
+        # commit used to be skipped with it: a live episode git never saw.
+        if: ${{ !cancelled() }}
         uses: ./.github/actions/safe-commit-push
         with:
           # publish_episode.py resolves the show per interview row, so this

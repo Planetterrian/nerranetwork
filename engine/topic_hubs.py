@@ -88,8 +88,12 @@ TOPIC_HUBS: Tuple[Dict[str, Any], ...] = (
             "is itself an AI."
         ),
         "angle": (
-            "Every episode names its sources, and a claim whose source cannot "
-            "be checked is removed before publication rather than softened."
+            # Dec 8 2026: said "removed before publication", the policy
+            # retired Oct 1 (engine.brand.CLAIMS_PROCESS_STEPS: publish and
+            # mark). No page describes a stronger policy than the one run.
+            "Every episode names its sources, and a claim the check cannot "
+            "confirm is published with its status marked beside it, never "
+            "quietly softened."
         ),
         "meta_description": (
             "Daily AI podcasts from Nerra Network: model and agent releases, "

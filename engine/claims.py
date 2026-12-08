@@ -322,6 +322,11 @@ def extract_claims_block(text: str) -> Tuple[str, Optional[List[dict]]]:
         return text, None
 
     cleaned = (text[: match.start()] + text[match.end():]).rstrip() + "\n"
+    # Dec 8 2026: an EARLIER closed block (a combined generation that wrote
+    # a ledger after both halves) stayed in the "clean" text and shipped
+    # its raw JSON to the blog and the feed. The ledger is still the last
+    # block; every other one is scaffolding and is removed too.
+    cleaned = _CLAIMS_FENCE_RE.sub("", cleaned).rstrip() + "\n"
     body = match.group("body").strip()
     if not body:
         return cleaned, []
@@ -2236,7 +2241,7 @@ def _digest_items_with_source(text: str) -> List[Tuple[str, str]]:
             if head.startswith(("- ", "* ")) or "read more" in head:
                 continue  # a "Read more" link list, not a story
             prose = _coverage_item_prose(block)
-            first = re.split(r"(?<=[.!?])\s+", prose, 1)[0].strip() if prose else ""
+            first = re.split(r"(?<=[.!?])\s+", prose, maxsplit=1)[0].strip() if prose else ""
             if len(first) >= 40:
                 out.append((first, block))
     return out

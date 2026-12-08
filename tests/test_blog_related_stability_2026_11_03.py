@@ -10,8 +10,8 @@ the network changed every morning by design.
 Now a post recommends its OWN WEEK (``post_date``: seven days before it to
 one day after), the pool is the whole archive so an October post has
 October to choose from, and the per-show regen after a show run renders
-the newest posts only (``--latest``); the nightly's full rebuild stays the
-path a template change reaches old posts by.
+the newest posts only (``--latest``); since Dec 8 2026 the weekly
+refresh-blog-archive.yml is the path a template change reaches old posts by.
 """
 from __future__ import annotations
 

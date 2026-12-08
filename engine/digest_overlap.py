@@ -583,15 +583,6 @@ def dedupe_cross_section_items(
                         kept_angles=kept_angles)
 
 
-def digest_overlap_summary(result: DedupeResult) -> Tuple[int, str]:
-    """(count, one-line summary) for logs and GitHub annotations."""
-    if not result.removed:
-        return 0, ""
-    parts = [f"{d.section or '?'} ← {d.kept_section or '?'}: {d.title[:50]}"
-             for d in result.removed]
-    return len(result.removed), "; ".join(parts)
-
-
 # ---------------------------------------------------------------------------
 # The script side of a dropped duplicate (Sep 30 2026, network review)
 # ---------------------------------------------------------------------------

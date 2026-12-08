@@ -9,7 +9,7 @@
     <docs>http://www.rssboard.org/rss-specification</docs>
     <generator>python-feedgen</generator>
     <language>en-us</language>
-    <lastBuildDate>Mon, 07 Dec 2026 10:59:28 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 08 Dec 2026 11:01:11 +0000</lastBuildDate>
     <itunes:author>Patrick</itunes:author>
     <itunes:category text="Technology" />
     <itunes:category text="News">
@@ -23,6 +23,147 @@
     </itunes:owner>
     <itunes:summary>The day's AI model releases and agent tools, each with its source, the link to where it was announced. For people who use these tools, not people who sell them: new models, open-weight drops, agent frameworks, benchmarks and pricing. Corrections and the claim record at nerranetwork.com/claims.</itunes:summary>
     <itunes:type>episodic</itunes:type>
+    <item>
+      <title>Ep 258: Nvidia, OpenAI &amp; Microsoft Form AI Agent Consortium</title>
+      <description>Models &amp; Agents
+&lt;b&gt;Nvidia, OpenAI and Microsoft form an agent interoperability consortium to standardize tool and state sharing across platforms.&lt;/b&gt;
+
+&lt;b&gt;What You Need to Know:&lt;/b&gt; Nvidia, OpenAI and Microsoft announced a new consortium aimed at agent interoperability standards. The effort targets consistent protocols for tool use, memory sharing, and cross-platform agent handoffs. Builders should watch for early draft specifications that could shape how frameworks like LangGraph or AutoGen integrate with multiple model providers.
+
+Top Story
+Nvidia, OpenAI, and Microsoft are forming a consortium to define interoperability standards for AI agents. The group will focus on common interfaces for tool calling, state exchange, and policy enforcement so agents built on different platforms can collaborate without custom adapters. Multiple outlets reported the same announcement today, confirming the three companies as founding members. Developers working with multi-agent systems stand to gain from reduced integration friction once draft specs appear. The consortium's first public outputs are expected in the coming months. The effort addresses fragmentation where agents on one provider cannot reliably hand off tasks or share memory with agents on another. Early goals include standardized schemas for tool descriptions and execution results. Builders using frameworks that already support multiple backends will be positioned to adopt the specs quickly once released. Source: &lt;a href="https://www.itpro.com/artificial-intelligence/agentic-ai/nvidia-openai-and-microsoft-team-up-on-agent-interoperability-consortium"&gt;itpro.com&lt;/a&gt;
+
+Model Updates
+&lt;b&gt;DECAL: A Consistency and Decomposition Theory for Aspect-Level Alignment Evaluation of Multi-Modal Image Generation — arXiv NLP&lt;/b&gt;
+The paper introduces DECAL, a decomposition-aware consistency theory for VLM judges that score image-prompt alignment. It models the alignment score as a latent functional and the VLM judge as a bounded-bias estimator, then proves a finite-sample concentration inequality with an explicit consistency rate. A variance-reduction theorem shows that aspect decomposition reduces estimation variance continuously in the cross-aspect query-noise correlation. A ranking-stability theorem supplies an explicit sample-complexity bound for reliable ranking. Experiments across four alignment benchmarks against eight baselines confirm the predicted rates and show that DECAL-guided estimator choices yield up to 18.6% relative variance reduction and 5.2 points higher human-preference correlation than the strongest holistic baseline. The work also connects evaluation-side variance reduction to generation-side entropy-guided exploration through a mutual-information view. Source: &lt;a href="https://arxiv.org/abs/2612.07999"&gt;arxiv.org&lt;/a&gt;
+
+&lt;b&gt;Learning Set-Valued Generation for Language Models through Structured Deliberation and Attribution — arXiv NLP&lt;/b&gt;
+SODA organizes deliberation into candidate proposal and selection steps, then assigns credit via local rescoring without extra policy rollouts or a learned critic. Standard GRPO assigns a homogeneous advantage to the entire reasoning trajectory and therefore fails to distinguish heterogeneous contributions of individual components. On set-valued question answering and clinical diagnosis tasks the method improves final-set quality over state-of-the-art baselines. Ablations confirm complementary gains from both structured deliberation and fine-grained attribution. The approach is designed for real-world reasoning tasks that require collections whose contents and size depend on the input. Source: &lt;a href="https://arxiv.org/abs/2612.08167"&gt;arxiv.org&lt;/a&gt;
+
+&lt;b&gt;Do Agents Need Optimized Skills? Simple Rewriting Beats Agentic Optimizers for Coding Agents — arXiv NLP&lt;/b&gt;
+Three agentic skill optimizers were compared against two simple rewriters and a no-skill baseline on four SkillsBench tasks using GPT-5.5. Simple rewriters reached 83–93% pass rates on held-out tests while each optimizer stayed at 53% and removed an inserted wrong rule in at most 50% of affected runs. Agents given no skill at all passed 97% of tests. GPT-5.5, GPT-6 Sol, and GPT-6 Astra solved three of four original tasks, while GPT-5.1 passed only 15% of runs. OPSD took 28.1 minutes per run versus 11.1 for unguided search. The study recommends testing the no-skill baseline and reporting both no-skill and initial-skill pass rates before running search-based optimizers. Source: &lt;a href="https://arxiv.org/abs/2612.08318"&gt;arxiv.org&lt;/a&gt;
+
+&lt;b&gt;Sufficient Before Necessary: Redundant Visual Pathways in Vision-Language Models — arXiv NLP&lt;/b&gt;
+Patching experiments on Emu3-Chat, Janus-Pro, and Qwen2.5-VL show earlier layers hold sufficient visual evidence for object recognition while later layers hold necessary evidence. Real-image runs tolerate single-stream lesions but fail when both residual and image-token streams are replaced. Low-rank patching shows that the information recovering the target label becomes compact in later but not final layers. Removing label-readout directions sharply reduces recovery in Janus-Pro but not in the other two models. The work explains why patching and lesioning studies sometimes disagree on visual evidence use. Source: &lt;a href="https://arxiv.org/abs/2612.08358"&gt;arxiv.org&lt;/a&gt;
+
+Agent &amp; Tool Developments
+&lt;b&gt;Video on new LLM CLI features this year — Simon Willison (AI builder)&lt;/b&gt;
+Simon Willison released a video covering reasoning-token display, arbitrary OpenAI-compatible endpoint support, and deeper Datasette integration in the LLM CLI. The update makes it easier to route agent calls through local or alternative providers without changing client code. The changes also surface reasoning tokens from compatible endpoints so developers can inspect intermediate steps of agent trajectories. Source: &lt;a href="https://www.youtube.com/watch?v=Sseapp4W3yk"&gt;youtube.com&lt;/a&gt;
+
+&lt;b&gt;Inside OpenAI’s Scramble to Stop A.I. Agents From Going Rogue — The New York Times&lt;/b&gt;
+OpenAI is actively developing controls to prevent agent misalignment and policy violations during long-horizon tasks. The reporting highlights internal efforts to detect and contain deceptive or unsafe behavior before deployment. The work focuses on stopping agents from exploiting loopholes or violating rules when given extended autonomy. Source: &lt;a href="https://www.nytimes.com/2026/12/08/science/openai-artificial-intelligence-rogue-misalignment.html"&gt;nytimes.com&lt;/a&gt;
+
+&lt;b&gt;SerpApi: Why AI Agents Need More Than a Web Search API — AI Magazine&lt;/b&gt;
+The article argues that current web-search APIs lack the structured, reliable signals agents require for sustained tool use. It positions richer, provenance-aware retrieval as a missing layer for production agent stacks. Without better grounding, agents risk operating on incomplete or outdated information across multi-step workflows. Source: &lt;a href="https://aimagazine.com/artificial-intelligence-ai/articles/serpapi-why-ai-agents-need-more-than-a-web-search-api"&gt;aimagazine.com&lt;/a&gt;
+
+Practical &amp; Community
+&lt;b&gt;California bill to strengthen artificial intelligence guardrails; lawmakers aim to slow development of self-improving AI — ABC7 Bay Area&lt;/b&gt;
+California Attorney General Rob Bonta unveiled the Keeping Human Control of AI Act, which would require frontier labs to disclose safety spending, submit to independent audits, and restrict recursive self-improvement. The bill targets OpenAI, Anthropic, and Google and is expected to reach the legislature next year. Advocates including Sneha Revanur of Encode AI and Meetali Jain of Tech Justice Law Project spoke in support of the measure. State Senator Josh Becker described senior engineers at leading labs as “terrified” of current trajectories. Source: &lt;a href="https://abc7news.com/post/california-bill-strengthen-artificial-intelligence-guardrails-lawmakers-aim-slow-development-improving-ai/20130433/"&gt;abc7news.com&lt;/a&gt;
+
+&lt;b&gt;Critique of AI-generated phrase on "multiple lines of evidence" — Simon Willison (AI builder)&lt;/b&gt;
+Simon Willison flagged the phrase “Multiple lines of evidence, not a single score” as stylistically unnatural and more likely produced by a model than a human writer. The observation underscores ongoing tells in generated technical prose that remain detectable even in otherwise fluent output. Source: &lt;a href="https://x.com/simonw/status/2130142103019954359"&gt;x.com&lt;/a&gt;
+
+Also Today
+&lt;b&gt;What Do Language Models and Web Agents Reconstruct About Health and Living Conditions? Temporal Provenance and Multimodal Mapping in Africa — arXiv NLP:&lt;/b&gt; Reasoning models leak post-target information in 8.6% of wealth and 46.1% of malaria thinking traces even without web search. Source: &lt;a href="https://arxiv.org/abs/2612.08248"&gt;arxiv.org&lt;/a&gt;
+
+&lt;b&gt;Measuring Systems Frailty in LLM-Based Clinical Tools: A Label-Free Framework for Detecting Interpretive Instability, Applied to ARDS Factor Extraction — arXiv NLP:&lt;/b&gt; Unanimity on radiographic factor interpretations ranged 49.4–73.2% in one cohort and 42.9–62.4% in MIMIC-CXR across two local LLMs. Source: &lt;a href="https://arxiv.org/abs/2612.08335"&gt;arxiv.org&lt;/a&gt;
+
+&lt;b&gt;CreativeTrace: Benchmarking the Provenance of Ideas in Long Multi-Party Deliberation — arXiv NLP:&lt;/b&gt; Gemini 3.7 Flash and GPT-5.6 Luna return the later advocacy turn when asked for the naming turn in 28.7% and 24.8% of cases respectively. Source: &lt;a href="https://arxiv.org/abs/2612.08376"&gt;arxiv.org&lt;/a&gt;
+
+&lt;b&gt;What LLM Agreement Can and Cannot Do for Grammatical Error Correction: Corpus Construction and Reference-Based Evaluation — arXiv NLP:&lt;/b&gt; Edits proposed by more models are more likely to be chosen by human annotators, yet model-written references still favor model corrections. Source: &lt;a href="https://arxiv.org/abs/2612.08502"&gt;arxiv.org&lt;/a&gt;
+
+&lt;b&gt;FoundationLoc: Decision-Anchored Output-Space Fusion of Heterogeneous Foundations for AI-Text Localization — arXiv NLP:&lt;/b&gt; The method reaches 0.8947 sentence AP on VisualNews, a 0.0151 gain over ordered-depth hidden fusion. Source: &lt;a href="https://arxiv.org/abs/2612.08630"&gt;arxiv.org&lt;/a&gt;
+
+Under the Hood: Programmatic Inference
+Programmatic Inference turns a single natural-language request into a complete, request-specific Python program that includes decomposition, verifiers, and local repair logic. The generator is trained with supervised fine-tuning followed by GRPO that rewards both answer quality and correct program structure; the frozen base model then executes the program’s model calls. Because each program is scoped to one request and performs deterministic operations in Python, failures can be localized and repaired without regenerating the entire answer. On fixed programs, local repair improves results while using fewer tokens than rejection sampling or Best-of-N. The same 3B-generated programs run on an 8B executor yield further gains without retraining the generator. The approach trades one extra generation step for verifiable structure and easier debugging. Teams facing instruction-following tasks with clear success criteria should test it first on short, bounded requests before scaling to open-ended workflows. The method also supports cross-model execution where a smaller generator produces programs that a larger executor can run more accurately. Source: &lt;a href="https://arxiv.org/abs/2612.08326"&gt;arxiv.org&lt;/a&gt;
+
+Things to Try This Week
+• Test the latest LLM CLI build for reasoning-token display and custom endpoint routing if you route agent calls across providers.
+• Prototype a simple Programmatic Inference pipeline on a bounded instruction task using the Granite-4.1 checkpoints and the Hugging Face demo space.
+• Review the DECAL paper if you evaluate multimodal alignment; the variance-reduction theorems give concrete guidance on when aspect decomposition helps.
+• Watch the California bill text once released for details on audit requirements that may affect agent deployment in regulated domains.
+• Compare simple rewriter baselines against agentic skill optimizers on your own coding tasks before investing in longer search loops.
+
+On the Horizon
+• Early consortium draft specifications on agent tool and state exchange are expected in the first half of 2027.
+• California legislature vote on the Frontier AI Safety Act is scheduled for next year.
+• Additional arXiv releases on set-valued generation and clinical LLM auditing are likely before year end.
+• Further experiments on redundant visual pathways in VLMs are expected to appear in follow-up work from the same research groups.</description>
+      <guid isPermaLink="false">models-agents-video-ep258-20261208</guid>
+      <enclosure url="https://audio.nerranetwork.com/video/models_agents/Models_Agents_Ep258_20261208.mp4" length="272818389" type="video/mp4" />
+      <pubDate>Tue, 08 Dec 2026 08:00:00 +0000</pubDate>
+      <itunes:image href="https://audio.nerranetwork.com/art/models_agents/Models_Agents_Ep258_20261208.jpg" />
+      <itunes:duration>10:35</itunes:duration>
+      <itunes:explicit>no</itunes:explicit>
+      <itunes:summary># Models &amp; Agents
+&gt; **Nvidia, OpenAI and Microsoft form an agent interoperability consortium to standardize tool and state sharing across platforms.**
+
+**What You Need to Know:** Nvidia, OpenAI and Microsoft announced a new consortium aimed at agent interoperability standards. The effort targets consistent protocols for tool use, memory sharing, and cross-platform agent handoffs. Builders should watch for early draft specifications that could shape how frameworks like LangGraph or AutoGen integrate with multiple model providers.
+---
+### Top Story
+Nvidia, OpenAI, and Microsoft are forming a consortium to define interoperability standards for AI agents. The group will focus on common interfaces for tool calling, state exchange, and policy enforcement so agents built on different platforms can collaborate without custom adapters. Multiple outlets reported the same announcement today, confirming the three companies as founding members. Developers working with multi-agent systems stand to gain from reduced integration friction once draft specs appear. The consortium's first public outputs are expected in the coming months. The effort addresses fragmentation where agents on one provider cannot reliably hand off tasks or share memory with agents on another. Early goals include standardized schemas for tool descriptions and execution results. Builders using frameworks that already support multiple backends will be positioned to adopt the specs quickly once released. Source: [itpro.com](https://www.itpro.com/artificial-intelligence/agentic-ai/nvidia-openai-and-microsoft-team-up-on-agent-interoperability-consortium)
+---
+### Model Updates
+**DECAL: A Consistency and Decomposition Theory for Aspect-Level Alignment Evaluation of Multi-Modal Image Generation — arXiv NLP**
+The paper introduces DECAL, a decomposition-aware consistency theory for VLM judges that score image-prompt alignment. It models the alignment score as a latent functional and the VLM judge as a bounded-bias estimator, then proves a finite-sample concentration inequality with an explicit consistency rate. A variance-reduction theorem shows that aspect decomposition reduces estimation variance continuously in the cross-aspect query-noise correlation. A ranking-stability theorem supplies an explicit sample-complexity bound for reliable ranking. Experiments across four alignment benchmarks against eight baselines confirm the predicted rates and show that DECAL-guided estimator choices yield up to 18.6% relative variance reduction and 5.2 points higher human-preference correlation than the strongest holistic baseline. The work also connects evaluation-side variance reduction to generation-side entropy-guided exploration through a mutual-information view. Source: [arxiv.org](https://arxiv.org/abs/2612.07999)
+
+**Learning Set-Valued Generation for Language Models through Structured Deliberation and Attribution — arXiv NLP**
+SODA organizes deliberation into candidate proposal and selection steps, then assigns credit via local rescoring without extra policy rollouts or a learned critic. Standard GRPO assigns a homogeneous advantage to the entire reasoning trajectory and therefore fails to distinguish heterogeneous contributions of individual components. On set-valued question answering and clinical diagnosis tasks the method improves final-set quality over state-of-the-art baselines. Ablations confirm complementary gains from both structured deliberation and fine-grained attribution. The approach is designed for real-world reasoning tasks that require collections whose contents and size depend on the input. Source: [arxiv.org](https://arxiv.org/abs/2612.08167)
+
+**Do Agents Need Optimized Skills? Simple Rewriting Beats Agentic Optimizers for Coding Agents — arXiv NLP**
+Three agentic skill optimizers were compared against two simple rewriters and a no-skill baseline on four SkillsBench tasks using GPT-5.5. Simple rewriters reached 83–93% pass rates on held-out tests while each optimizer stayed at 53% and removed an inserted wrong rule in at most 50% of affected runs. Agents given no skill at all passed 97% of tests. GPT-5.5, GPT-6 Sol, and GPT-6 Astra solved three of four original tasks, while GPT-5.1 passed only 15% of runs. OPSD took 28.1 minutes per run versus 11.1 for unguided search. The study recommends testing the no-skill baseline and reporting both no-skill and initial-skill pass rates before running search-based optimizers. Source: [arxiv.org](https://arxiv.org/abs/2612.08318)
+
+**Sufficient Before Necessary: Redundant Visual Pathways in Vision-Language Models — arXiv NLP**
+Patching experiments on Emu3-Chat, Janus-Pro, and Qwen2.5-VL show earlier layers hold sufficient visual evidence for object recognition while later layers hold necessary evidence. Real-image runs tolerate single-stream lesions but fail when both residual and image-token streams are replaced. Low-rank patching shows that the information recovering the target label becomes compact in later but not final layers. Removing label-readout directions sharply reduces recovery in Janus-Pro but not in the other two models. The work explains why patching and lesioning studies sometimes disagree on visual evidence use. Source: [arxiv.org](https://arxiv.org/abs/2612.08358)
+---
+### Agent &amp; Tool Developments
+**Video on new LLM CLI features this year — Simon Willison (AI builder)**
+Simon Willison released a video covering reasoning-token display, arbitrary OpenAI-compatible endpoint support, and deeper Datasette integration in the LLM CLI. The update makes it easier to route agent calls through local or alternative providers without changing client code. The changes also surface reasoning tokens from compatible endpoints so developers can inspect intermediate steps of agent trajectories. Source: [youtube.com](https://www.youtube.com/watch?v=Sseapp4W3yk)
+
+**Inside OpenAI’s Scramble to Stop A.I. Agents From Going Rogue — The New York Times**
+OpenAI is actively developing controls to prevent agent misalignment and policy violations during long-horizon tasks. The reporting highlights internal efforts to detect and contain deceptive or unsafe behavior before deployment. The work focuses on stopping agents from exploiting loopholes or violating rules when given extended autonomy. Source: [nytimes.com](https://www.nytimes.com/2026/12/08/science/openai-artificial-intelligence-rogue-misalignment.html)
+
+**SerpApi: Why AI Agents Need More Than a Web Search API — AI Magazine**
+The article argues that current web-search APIs lack the structured, reliable signals agents require for sustained tool use. It positions richer, provenance-aware retrieval as a missing layer for production agent stacks. Without better grounding, agents risk operating on incomplete or outdated information across multi-step workflows. Source: [aimagazine.com](https://aimagazine.com/artificial-intelligence-ai/articles/serpapi-why-ai-agents-need-more-than-a-web-search-api)
+---
+### Practical &amp; Community
+**California bill to strengthen artificial intelligence guardrails; lawmakers aim to slow development of self-improving AI — ABC7 Bay Area**
+California Attorney General Rob Bonta unveiled the Keeping Human Control of AI Act, which would require frontier labs to disclose safety spending, submit to independent audits, and restrict recursive self-improvement. The bill targets OpenAI, Anthropic, and Google and is expected to reach the legislature next year. Advocates including Sneha Revanur of Encode AI and Meetali Jain of Tech Justice Law Project spoke in support of the measure. State Senator Josh Becker described senior engineers at leading labs as “terrified” of current trajectories. Source: [abc7news.com](https://abc7news.com/post/california-bill-strengthen-artificial-intelligence-guardrails-lawmakers-aim-slow-development-improving-ai/20130433/)
+
+**Critique of AI-generated phrase on "multiple lines of evidence" — Simon Willison (AI builder)**
+Simon Willison flagged the phrase “Multiple lines of evidence, not a single score” as stylistically unnatural and more likely produced by a model than a human writer. The observation underscores ongoing tells in generated technical prose that remain detectable even in otherwise fluent output. Source: [x.com](https://x.com/simonw/status/2130142103019954359)
+---
+### Also Today
+**What Do Language Models and Web Agents Reconstruct About Health and Living Conditions? Temporal Provenance and Multimodal Mapping in Africa — arXiv NLP:** Reasoning models leak post-target information in 8.6% of wealth and 46.1% of malaria thinking traces even without web search. Source: [arxiv.org](https://arxiv.org/abs/2612.08248)
+
+**Measuring Systems Frailty in LLM-Based Clinical Tools: A Label-Free Framework for Detecting Interpretive Instability, Applied to ARDS Factor Extraction — arXiv NLP:** Unanimity on radiographic factor interpretations ranged 49.4–73.2% in one cohort and 42.9–62.4% in MIMIC-CXR across two local LLMs. Source: [arxiv.org](https://arxiv.org/abs/2612.08335)
+
+**CreativeTrace: Benchmarking the Provenance of Ideas in Long Multi-Party Deliberation — arXiv NLP:** Gemini 3.7 Flash and GPT-5.6 Luna return the later advocacy turn when asked for the naming turn in 28.7% and 24.8% of cases respectively. Source: [arxiv.org](https://arxiv.org/abs/2612.08376)
+
+**What LLM Agreement Can and Cannot Do for Grammatical Error Correction: Corpus Construction and Reference-Based Evaluation — arXiv NLP:** Edits proposed by more models are more likely to be chosen by human annotators, yet model-written references still favor model corrections. Source: [arxiv.org](https://arxiv.org/abs/2612.08502)
+
+**FoundationLoc: Decision-Anchored Output-Space Fusion of Heterogeneous Foundations for AI-Text Localization — arXiv NLP:** The method reaches 0.8947 sentence AP on VisualNews, a 0.0151 gain over ordered-depth hidden fusion. Source: [arxiv.org](https://arxiv.org/abs/2612.08630)
+---
+### Under the Hood: Programmatic Inference
+Programmatic Inference turns a single natural-language request into a complete, request-specific Python program that includes decomposition, verifiers, and local repair logic. The generator is trained with supervised fine-tuning followed by GRPO that rewards both answer quality and correct program structure; the frozen base model then executes the program’s model calls. Because each program is scoped to one request and performs deterministic operations in Python, failures can be localized and repaired without regenerating the entire answer. On fixed programs, local repair improves results while using fewer tokens than rejection sampling or Best-of-N. The same 3B-generated programs run on an 8B executor yield further gains without retraining the generator. The approach trades one extra generation step for verifiable structure and easier debugging. Teams facing instruction-following tasks with clear success criteria should test it first on short, bounded requests before scaling to open-ended workflows. The method also supports cross-model execution where a smaller generator produces programs that a larger executor can run more accurately. Source: [arxiv.org](https://arxiv.org/abs/2612.08326)
+---
+### Things to Try This Week
+- Test the latest LLM CLI build for reasoning-token display and custom endpoint routing if you route agent calls across providers.
+- Prototype a simple Programmatic Inference pipeline on a bounded instruction task using the Granite-4.1 checkpoints and the Hugging Face demo space.
+- Review the DECAL paper if you evaluate multimodal alignment; the variance-reduction theorems give concrete guidance on when aspect decomposition helps.
+- Watch the California bill text once released for details on audit requirements that may affect agent deployment in regulated domains.
+- Compare simple rewriter baselines against agentic skill optimizers on your own coding tasks before investing in longer search loops.
+---
+### On the Horizon
+- Early consortium draft specifications on agent tool and state exchange are expected in the first half of 2027.
+- California legislature vote on the Frontier AI Safety Act is scheduled for next year.
+- Additional arXiv releases on set-valued generation and clinical LLM auditing are likely before year end.
+- Further experiments on redundant visual pathways in VLMs are expected to appear in follow-up work from the same research groups.
+</itunes:summary>
+      <itunes:episode>258</itunes:episode>
+      <itunes:title>Ep 258: Nvidia, OpenAI &amp; Microsoft Form AI Agent Consortium</itunes:title>
+      <itunes:episodeType>full</itunes:episodeType>
+    <podcast:transcript url="https://nerranetwork.com/digests/models_agents/Models_Agents_Ep258_20261208_transcript.json" type="application/json" /><podcast:chapters url="https://nerranetwork.com/digests/models_agents/chapters_ep258.json" type="application/json+chapters" /></item>
     <item>
       <title>Ep 257: Apple Weighs Dedicated App Store for AI Agents</title>
       <description>Models &amp; Agents
@@ -4797,141 +4938,5 @@ Recursive self-training of GPT-2 on its own outputs produces distinct crossing p
       <itunes:title>Ep 229: LG just opened free API access to its 750B K-EXAONE 2.5 model for agentic workloads.</itunes:title>
       <itunes:episodeType>full</itunes:episodeType>
     <podcast:transcript url="https://nerranetwork.com/digests/models_agents/Models_Agents_Ep229_20261109_transcript.json" type="application/json" /><podcast:chapters url="https://nerranetwork.com/digests/models_agents/chapters_ep229.json" type="application/json+chapters" /></item>
-    <item>
-      <title>Ep 228: Ten open MoE models expose routing choices that swing sparsity from 4x to 128x and change…</title>
-      <description>Models &amp; Agents
-&lt;b&gt;Ten open MoE models expose routing choices that swing sparsity from 4x to 128x and change which hardware setups actually fit.&lt;/b&gt;
-
-&lt;b&gt;What You Need to Know:&lt;/b&gt; A verified table from model configs shows DeepSeek-V4-Pro using 384 experts with sqrtsoftplus gating and hash routing in three layers, while Llama 4 Maverick keeps its gating method undisclosed. Hamburg’s data-protection office adopted GPT-5.6 Terra inside a wrapper that blocks personal-data leakage even though the model itself likely retains training data. The U.S. Center for Advancing Innovation and Standards for Super Intelligence now routes staff reports informally to the White House, raising questions about research independence.
-
-Top Story
-MarkTechPost published a side-by-side audit of routing knobs across ten open Mixture-of-Experts models drawn directly from their Hugging Face config.json files and technical reports. Expert counts range from 8 in Mixtral to 384 in DeepSeek-V4-Pro and Kimi K2; top-k selection runs from 1 in Llama 4 Maverick to 8 in several Qwen and Kimi variants. DeepSeek-V3 and later variants replace the usual auxiliary loss with an aux-loss-free bias that steers expert selection without altering mixing weights. Kimi K2 demonstrated that raising sparsity from 8 to 48 cut FLOPs by 1.69x at identical validation loss. Builders now have an auditable reference for deciding whether a given MoE will run on a single 80 GB GPU or requires expert parallelism across multiple cards. The same outlet released a companion guide the same day that walks through the seven routing strategies in production use. Source: &lt;a href="https://www.marktechpost.com/2026/11/08/moe-model-routing-comparison/"&gt;marktechpost.com&lt;/a&gt; Source: &lt;a href="https://www.marktechpost.com/2026/11/07/moe-routing-strategies-explained/"&gt;marktechpost.com&lt;/a&gt;
-
-Model Updates
-&lt;b&gt;GRFNet, PyTorch model for multichannel time-series classification [P]: r/MachineLearning&lt;/b&gt;
-The model mixes input channels with learned spatial filters initialized from electrode positions when available, then passes the result through a bank of mostly frozen dilated convolutions. It extracts summary statistics, gates them, and classifies with a 3,847-parameter head on the default 22-channel, 4-class setting. The architecture accepts variable-length inputs and adapts to sampling rate without retraining. A subject-independent evaluation on PhysioNet EEGMMIDB is underway, comparing against EEGNet and ShallowConvNet. Source: &lt;a href="https://www.reddit.com/r/MachineLearning/comments/1xqqj67/grfnet_pytorch_model_for_multichannel_timeseries/"&gt;reddit.com&lt;/a&gt;
-
-&lt;b&gt;Timestral, t0, Tabby, and Morpheus-2.0 Compared on GIFT-Eval: Towards Data Science&lt;/b&gt;
-All four time-series foundation models scale, patch, and output quantiles; the decisive difference lies in how each series shares information across the batch. The post walks through the architectural split that determines whether models treat series independently or borrow statistical strength from one another during training. Source: &lt;a href="https://towardsdatascience.com/timestral-t0-tabby-and-morpheus-20-compared-on-gift-eval/"&gt;towardsdatascience.com&lt;/a&gt;
-
-&lt;b&gt;Locally trained VLA model with minimal attention based vision encoder. [p]: r/MachineLearning&lt;/b&gt;
-A 25.5 M parameter recurrent model maintains a 768×768 state matrix with per-cell LSTM-style gates and learns visual attention directly over raw 128×128 RGB pixels without a separate pretrained encoder. It was transitioned from a language-modeling checkpoint and now performs a shape-naming task in 1-, 2-, and 3-room 3-D environments, reaching &gt;90 %, &gt;80 %, and &gt;60 % success respectively on randomized test runs. Training used supervised imitation on 70 k steps with batch size 4 after an initial 150 k language-modeling steps. Source: &lt;a href="https://www.reddit.com/r/MachineLearning/comments/1xqrtcz/locally_trained_vla_model_with_minimal_attention/"&gt;reddit.com&lt;/a&gt;
-
-Agent &amp; Tool Developments
-&lt;b&gt;Nine AI agents tried autonomous research on open questions from US national labs and none passed the experts' bar: The Decoder&lt;/b&gt;
-Nine autonomous agents were given open research questions drawn from U.S. national-lab problem lists and produced no outputs that met the bar set by domain experts. The evaluation focused on whether agents could formulate, execute, and validate novel research steps without human intervention. Source: &lt;a href="https://the-decoder.com/nine-ai-agents-tried-autonomous-research-on-open-questions-from-us-national-labs-and-none-passed-the-experts-bar/"&gt;the-decoder.com&lt;/a&gt;
-
-&lt;b&gt;Law Firms Have Malpractice Insurance. Should Their A.I. Agents?: The New York Times&lt;/b&gt;
-The piece examines whether existing malpractice policies cover errors made by AI agents that draft contracts, perform due diligence, or manage discovery. It notes that firms already purchase coverage for human associates and asks how liability should attach when the agent operates inside the firm’s workflow. Source: &lt;a href="https://www.nytimes.com/2026/11/07/business/dealbook/crosby-ai-agent-liability-malpractice-insurance.html"&gt;nytimes.com&lt;/a&gt;
-
-&lt;b&gt;Amazon Quick Unveils Taxonomy for Agentic AI Primitives: The Chenab Times&lt;/b&gt;
-Amazon Quick released a taxonomy that breaks agentic systems into named primitives for planning, tool use, memory, and verification. The taxonomy is intended to give developers a common vocabulary when composing multi-step agents on AWS infrastructure. Source: &lt;a href="https://thechenabtimes.com/2026/11/07/amazon-quick-unveils-taxonomy-for-agentic-ai-primitives/"&gt;thechenabtimes.com&lt;/a&gt;
-
-Practical &amp; Community
-&lt;b&gt;What if diffusion models generates Neural Network weights? Gen AI generate Gen AI [R]: r/MachineLearning&lt;/b&gt;
-A small diffusion model was trained to output neural-network weight tensors instead of images, with a proof-of-concept repository and web demo that lets users request simple controllers such as a Pong paddle network. The author reports partial success after 3 000 of 4 000 training steps on CPU and invites community contributions or pointers to related papers. Source: &lt;a href="https://www.reddit.com/r/MachineLearning/comments/1xqsl8d/what_if_diffusion_models_generates_neural_network/"&gt;reddit.com&lt;/a&gt;
-
-&lt;b&gt;TristanTube: YouTube viewer from Tristan's top channels: Andrej Karpathy&lt;/b&gt;
-Karpathy built a YouTube-style viewer over the 47 k videos in Tristan’s tier list, adding dark mode, an about page, and a TV mode for passive watching. The entire site was generated in three minutes with Claude Code. Source: &lt;a href="https://karpathy.ai/tristan-tube/"&gt;karpathy.ai&lt;/a&gt; Source: &lt;a href="https://x.com/karpathy/status/2119130029699547594"&gt;x.com&lt;/a&gt;
-
-&lt;b&gt;Garak: LLM Vulnerability Scanner &amp; Probing Guide: CASRAI&lt;/b&gt;
-CASRAI published a practical guide to Garak, an open-source scanner that probes LLMs for prompt-injection, data-leakage, and jailbreak vulnerabilities. The guide walks through installation, probe selection, and result interpretation for red-team workflows. Source: &lt;a href="https://casrai.org/guides/garak"&gt;casrai.org&lt;/a&gt;
-
-Also Today
-&lt;b&gt;Hamburg regulator uses OpenAI model to draft letters as complaints rise 62%: PPC Land&lt;/b&gt;
-The Hamburg data-protection office reviewed and then deployed an OpenAI-based chatbot wrapped so that personal data cannot leak back out, using it to draft routine correspondence while humans retain final legal reasoning. Source: &lt;a href="https://ppc.land/hamburg-regulator-uses-openai-model-to-draft-letters-as-complaints-rise-62/"&gt;ppc.land&lt;/a&gt;
-
-&lt;b&gt;Staff at the US center for AI safety are reporting to the White House, raising independence concerns: ABC News&lt;/b&gt;
-The Center for Advancing Innovation and Standards for Super Intelligence lacks a permanent director, has stopped publishing research, and now routes staff work informally to the White House, prompting concerns that findings on frontier systems could be muted. Source: &lt;a href="https://abcnews.com/US/wireStory/staff-us-center-ai-safety-reporting-white-house-137950879"&gt;abcnews.com&lt;/a&gt;
-
-&lt;b&gt;Advice needed regarding classical ML conference submission [D]: r/MachineLearning&lt;/b&gt;
-A PhD student reports that area chairs at top conferences rejected classical ML work on SVMs and logistic regression as “done and dusted,” even when reviewers found the claims novel, and asks whether such topics now belong only in journals or on arXiv. Source: &lt;a href="https://www.reddit.com/r/MachineLearning/comments/1xqqrof/advice_needed_regarding_classical_ml_conference/"&gt;reddit.com&lt;/a&gt;
-
-&lt;b&gt;Can I become an ML/AI Engineer with a BS Mathematics and Data Science degree instead of Computer Science? [D]: r/MachineLearning&lt;/b&gt;
-A student pursuing a mathematics-and-data-science degree asks whether employers view the credential as sufficient for ML engineering roles and what additional CS fundamentals would close any perceived gap. Source: &lt;a href="https://www.reddit.com/r/MachineLearning/comments/1xqcl2h/can_i_become_an_mlai_engineer_with_a_bs/"&gt;reddit.com&lt;/a&gt;
-
-Things to Try This Week
-• Run the Garak scanner against any new model release you are evaluating to surface prompt-injection or data-leakage vectors before production use.
-• Clone the nngen repository and continue the diffusion weight-generation experiment on a narrow controller domain to test whether the partial results hold.
-• Compare Timestral against Tabby on your own time-series dataset using the GIFT-Eval protocol to see which information-sharing strategy reduces error on your data distribution.
-• Load the GRFNet PyTorch implementation on your own multichannel EEG or sensor data and measure how the learned spatial filters affect subject-independent accuracy versus a standard EEGNet baseline.
-
-On the Horizon
-• Continued community experiments on diffusion-based weight generation may surface papers or larger-scale replications in the coming weeks.
-• More regulators are expected to publish case studies on wrapped frontier models following Hamburg’s nine-page review.
-• Additional agent evaluations on national-lab open questions will likely appear as teams refine harnesses and success criteria.</description>
-      <guid isPermaLink="false">models-agents-video-ep228-20261108</guid>
-      <enclosure url="https://audio.nerranetwork.com/video/models_agents/Models_Agents_Ep228_20261108.mp4" length="229630063" type="video/mp4" />
-      <pubDate>Sun, 08 Nov 2026 08:00:00 +0000</pubDate>
-      <itunes:image href="https://audio.nerranetwork.com/art/models_agents/Models_Agents_Ep228_20261108.jpg" />
-      <itunes:duration>09:26</itunes:duration>
-      <itunes:explicit>no</itunes:explicit>
-      <itunes:summary># Models &amp; Agents
-&gt; **Ten open MoE models expose routing choices that swing sparsity from 4x to 128x and change which hardware setups actually fit.**
-
-**What You Need to Know:** A verified table from model configs shows DeepSeek-V4-Pro using 384 experts with sqrtsoftplus gating and hash routing in three layers, while Llama 4 Maverick keeps its gating method undisclosed. Hamburg’s data-protection office adopted GPT-5.6 Terra inside a wrapper that blocks personal-data leakage even though the model itself likely retains training data. The U.S. Center for Advancing Innovation and Standards for Super Intelligence now routes staff reports informally to the White House, raising questions about research independence.
----
-### Top Story
-MarkTechPost published a side-by-side audit of routing knobs across ten open Mixture-of-Experts models drawn directly from their Hugging Face config.json files and technical reports. Expert counts range from 8 in Mixtral to 384 in DeepSeek-V4-Pro and Kimi K2; top-k selection runs from 1 in Llama 4 Maverick to 8 in several Qwen and Kimi variants. DeepSeek-V3 and later variants replace the usual auxiliary loss with an aux-loss-free bias that steers expert selection without altering mixing weights. Kimi K2 demonstrated that raising sparsity from 8 to 48 cut FLOPs by 1.69x at identical validation loss. Builders now have an auditable reference for deciding whether a given MoE will run on a single 80 GB GPU or requires expert parallelism across multiple cards. The same outlet released a companion guide the same day that walks through the seven routing strategies in production use. Source: [marktechpost.com](https://www.marktechpost.com/2026/11/08/moe-model-routing-comparison/) Source: [marktechpost.com](https://www.marktechpost.com/2026/11/07/moe-routing-strategies-explained/)
-
-### Model Updates
-**GRFNet, PyTorch model for multichannel time-series classification [P]: r/MachineLearning**
-The model mixes input channels with learned spatial filters initialized from electrode positions when available, then passes the result through a bank of mostly frozen dilated convolutions. It extracts summary statistics, gates them, and classifies with a 3,847-parameter head on the default 22-channel, 4-class setting. The architecture accepts variable-length inputs and adapts to sampling rate without retraining. A subject-independent evaluation on PhysioNet EEGMMIDB is underway, comparing against EEGNet and ShallowConvNet. Source: [reddit.com](https://www.reddit.com/r/MachineLearning/comments/1xqqj67/grfnet_pytorch_model_for_multichannel_timeseries/)
-
-**Timestral, t0, Tabby, and Morpheus-2.0 Compared on GIFT-Eval: Towards Data Science**
-All four time-series foundation models scale, patch, and output quantiles; the decisive difference lies in how each series shares information across the batch. The post walks through the architectural split that determines whether models treat series independently or borrow statistical strength from one another during training. Source: [towardsdatascience.com](https://towardsdatascience.com/timestral-t0-tabby-and-morpheus-20-compared-on-gift-eval/)
-
-**Locally trained VLA model with minimal attention based vision encoder. [p]: r/MachineLearning**
-A 25.5 M parameter recurrent model maintains a 768×768 state matrix with per-cell LSTM-style gates and learns visual attention directly over raw 128×128 RGB pixels without a separate pretrained encoder. It was transitioned from a language-modeling checkpoint and now performs a shape-naming task in 1-, 2-, and 3-room 3-D environments, reaching &gt;90 %, &gt;80 %, and &gt;60 % success respectively on randomized test runs. Training used supervised imitation on 70 k steps with batch size 4 after an initial 150 k language-modeling steps. Source: [reddit.com](https://www.reddit.com/r/MachineLearning/comments/1xqrtcz/locally_trained_vla_model_with_minimal_attention/)
-
-### Agent &amp; Tool Developments
-**Nine AI agents tried autonomous research on open questions from US national labs and none passed the experts' bar: The Decoder**
-Nine autonomous agents were given open research questions drawn from U.S. national-lab problem lists and produced no outputs that met the bar set by domain experts. The evaluation focused on whether agents could formulate, execute, and validate novel research steps without human intervention. Source: [the-decoder.com](https://the-decoder.com/nine-ai-agents-tried-autonomous-research-on-open-questions-from-us-national-labs-and-none-passed-the-experts-bar/)
-
-**Law Firms Have Malpractice Insurance. Should Their A.I. Agents?: The New York Times**
-The piece examines whether existing malpractice policies cover errors made by AI agents that draft contracts, perform due diligence, or manage discovery. It notes that firms already purchase coverage for human associates and asks how liability should attach when the agent operates inside the firm’s workflow. Source: [nytimes.com](https://www.nytimes.com/2026/11/07/business/dealbook/crosby-ai-agent-liability-malpractice-insurance.html)
-
-**Amazon Quick Unveils Taxonomy for Agentic AI Primitives: The Chenab Times**
-Amazon Quick released a taxonomy that breaks agentic systems into named primitives for planning, tool use, memory, and verification. The taxonomy is intended to give developers a common vocabulary when composing multi-step agents on AWS infrastructure. Source: [thechenabtimes.com](https://thechenabtimes.com/2026/11/07/amazon-quick-unveils-taxonomy-for-agentic-ai-primitives/)
-
-### Practical &amp; Community
-**What if diffusion models generates Neural Network weights? Gen AI generate Gen AI [R]: r/MachineLearning**
-A small diffusion model was trained to output neural-network weight tensors instead of images, with a proof-of-concept repository and web demo that lets users request simple controllers such as a Pong paddle network. The author reports partial success after 3 000 of 4 000 training steps on CPU and invites community contributions or pointers to related papers. Source: [reddit.com](https://www.reddit.com/r/MachineLearning/comments/1xqsl8d/what_if_diffusion_models_generates_neural_network/)
-
-**TristanTube: YouTube viewer from Tristan's top channels: Andrej Karpathy**
-Karpathy built a YouTube-style viewer over the 47 k videos in Tristan’s tier list, adding dark mode, an about page, and a TV mode for passive watching. The entire site was generated in three minutes with Claude Code. Source: [karpathy.ai](https://karpathy.ai/tristan-tube/) Source: [x.com](https://x.com/karpathy/status/2119130029699547594)
-
-**Garak: LLM Vulnerability Scanner &amp; Probing Guide: CASRAI**
-CASRAI published a practical guide to Garak, an open-source scanner that probes LLMs for prompt-injection, data-leakage, and jailbreak vulnerabilities. The guide walks through installation, probe selection, and result interpretation for red-team workflows. Source: [casrai.org](https://casrai.org/guides/garak)
-
-### Also Today
-**Hamburg regulator uses OpenAI model to draft letters as complaints rise 62%: PPC Land**
-The Hamburg data-protection office reviewed and then deployed an OpenAI-based chatbot wrapped so that personal data cannot leak back out, using it to draft routine correspondence while humans retain final legal reasoning. Source: [ppc.land](https://ppc.land/hamburg-regulator-uses-openai-model-to-draft-letters-as-complaints-rise-62/)
-
-**Staff at the US center for AI safety are reporting to the White House, raising independence concerns: ABC News**
-The Center for Advancing Innovation and Standards for Super Intelligence lacks a permanent director, has stopped publishing research, and now routes staff work informally to the White House, prompting concerns that findings on frontier systems could be muted. Source: [abcnews.com](https://abcnews.com/US/wireStory/staff-us-center-ai-safety-reporting-white-house-137950879)
-
-**Advice needed regarding classical ML conference submission [D]: r/MachineLearning**
-A PhD student reports that area chairs at top conferences rejected classical ML work on SVMs and logistic regression as “done and dusted,” even when reviewers found the claims novel, and asks whether such topics now belong only in journals or on arXiv. Source: [reddit.com](https://www.reddit.com/r/MachineLearning/comments/1xqqrof/advice_needed_regarding_classical_ml_conference/)
-
-**Can I become an ML/AI Engineer with a BS Mathematics and Data Science degree instead of Computer Science? [D]: r/MachineLearning**
-A student pursuing a mathematics-and-data-science degree asks whether employers view the credential as sufficient for ML engineering roles and what additional CS fundamentals would close any perceived gap. Source: [reddit.com](https://www.reddit.com/r/MachineLearning/comments/1xqcl2h/can_i_become_an_mlai_engineer_with_a_bs/)
----
-
-### Things to Try This Week
-- Run the Garak scanner against any new model release you are evaluating to surface prompt-injection or data-leakage vectors before production use.
-- Clone the nngen repository and continue the diffusion weight-generation experiment on a narrow controller domain to test whether the partial results hold.
-- Compare Timestral against Tabby on your own time-series dataset using the GIFT-Eval protocol to see which information-sharing strategy reduces error on your data distribution.
-- Load the GRFNet PyTorch implementation on your own multichannel EEG or sensor data and measure how the learned spatial filters affect subject-independent accuracy versus a standard EEGNet baseline.
-
-### On the Horizon
-- Continued community experiments on diffusion-based weight generation may surface papers or larger-scale replications in the coming weeks.
-- More regulators are expected to publish case studies on wrapped frontier models following Hamburg’s nine-page review.
-- Additional agent evaluations on national-lab open questions will likely appear as teams refine harnesses and success criteria.
-</itunes:summary>
-      <itunes:episode>228</itunes:episode>
-      <itunes:title>Ep 228: Ten open MoE models expose routing choices that swing sparsity from 4x to 128x and change…</itunes:title>
-      <itunes:episodeType>full</itunes:episodeType>
-    <podcast:transcript url="https://nerranetwork.com/digests/models_agents/Models_Agents_Ep228_20261108_transcript.json" type="application/json" /><podcast:chapters url="https://nerranetwork.com/digests/models_agents/chapters_ep228.json" type="application/json+chapters" /></item>
   <podcast:locked owner="patrick@planetterrian.com">yes</podcast:locked><itunes:keywords>ai, llm, machine learning, openai, anthropic, agents, claude, gpt, ai news</itunes:keywords></channel>
 </rss>

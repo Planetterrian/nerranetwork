@@ -59,6 +59,9 @@ on:
 
 permissions:
   contents: write
+  # recovery-on-failure opens a draft PR (scripts/create_recovery_pr.sh);
+  # without this the PR create 403s and the job still goes green.
+  pull-requests: write
 
 concurrency:
   # A repair rewrites an episode's committed artifacts and its feed item.
@@ -116,7 +119,7 @@ jobs:
             args="$args --date ${DATE_INPUT}"
           fi
           if [ "${APPLY_INPUT}" = "true" ]; then
-            args="$args --apply"
+            args="$args --apply --results ${RUNNER_TEMP}/resynth_results.json"
           fi
           if [ "${SKIP_UPLOAD_INPUT}" = "true" ]; then
             args="$args --skip-upload"
@@ -157,6 +160,27 @@ jobs:
       # Only the text artifacts are committed. The MP3s are gitignored
       # and served from R2 (landmine #1 — episode audio never enters
       # git history).
+      # Dec 8 2026: the feed item was edited on the checkout the job started
+      # from; the commit action's rebase onto a feed a show run has changed
+      # since can "resolve" the conflict by restoring main's copy, dropping
+      # the corrected duration and byte length while R2 serves the new
+      # audio. The edit is re-applied to main's live feed just before the
+      # commit; every other repaired artifact is kept as built.
+      - name: Edit the feed on the live tip
+        if: ${{ inputs.apply && inputs.skip_upload != true && env.resynth_status == '0' }}
+        env:
+          SHOW_INPUT: ${{ inputs.show }}
+          EPISODE_INPUT: ${{ inputs.episode }}
+          DATE_INPUT: ${{ inputs.date }}
+        run: |
+          git fetch --depth=1 origin main
+          git checkout FETCH_HEAD -- '*.rss'
+          args="--show ${SHOW_INPUT} --episode ${EPISODE_INPUT}"
+          if [ -n "${DATE_INPUT}" ]; then args="$args --date ${DATE_INPUT}"; fi
+          # shellcheck disable=SC2086
+          python scripts/resynthesize_episode.py $args \
+            --refresh-feed-from "${RUNNER_TEMP}/resynth_results.json"
+
       - name: Commit repaired artifacts
         if: ${{ inputs.apply && inputs.skip_upload != true && env.resynth_status == '0' }}
         uses: ./.github/actions/safe-commit-push

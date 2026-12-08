@@ -234,7 +234,13 @@ def clip_words(text: str, limit: int, *, ellipsis: str = ELLIPSIS) -> str:
     # boundary <= 0 means the first word alone overruns the budget — there
     # is genuinely nowhere to break, so the hard cut stands. That is the
     # only path that can split a word.
-    return cut.rstrip(_TRAILING) + ellipsis
+    clipped = cut.rstrip(_TRAILING)
+    if not clipped:
+        # Everything before the boundary was punctuation ("— Supercalifrag…",
+        # a leading quote dash): a bare ellipsis says nothing, so the hard
+        # cut of the original text stands instead.
+        clipped = text[:budget].rstrip()
+    return clipped + ellipsis
 
 
 # --- A title fitted whole --------------------------------------------

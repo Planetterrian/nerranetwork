@@ -187,16 +187,6 @@ def clip_for_dub(config, episode: int, work_dir: Path, *,
         return None, "hook_stills", 0.0
 
 
-def referenced_urls(root: Optional[Path] = None) -> list:
-    """Every clip URL a hook_motion.json still points at (for the prune)."""
-    out = []
-    for path in Path(root or PROJECT_ROOT).glob(f"digests/*/{FILENAME}"):
-        for row in _load(path)["episodes"]:
-            if row.get("url"):
-                out.append(str(row["url"]))
-    return out
-
-
 def dub_short_kwargs(config, episode: int, short_idx: int, window_label: str,
                      work_dir: Path, *,
                      project_root: Optional[Path] = None):

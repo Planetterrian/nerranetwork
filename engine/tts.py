@@ -271,7 +271,11 @@ def chunk_text(text: str, max_chars: int = 5000) -> List[str]:
                 if char in ".!?":
                     # Avoid splitting on abbreviations (e.g., "U.S.") or decimals
                     # by requiring whitespace or end-of-text after the punctuation
-                    if i + 1 >= len(chunk_candidate) or chunk_candidate[i + 1] in " \n\t":
+                    # Dec 8 2026: judged on the REAL next character. The
+                    # window's end is not the text's end ("revenue was 3."
+                    # | "5 billion" split a number when the cut fell there).
+                    nxt = remaining[i + 1] if i + 1 < len(remaining) else ""
+                    if nxt == "" or nxt in " \n\t":
                         sentence_endings.append(i + 1)
 
             if sentence_endings:
