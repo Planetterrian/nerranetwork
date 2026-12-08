@@ -69,7 +69,7 @@
     <script defer src="assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="styles/main.css?v=7020043a">
 
     
 <!-- Schema.org PodcastSeries -->
@@ -120,21 +120,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -174,10 +176,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1030,11 +1031,11 @@
                 <div class="glass-card" style="padding:var(--sp-4);">
                     <div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--nn-text-muted);">NASDAQ ^IXIC</div>
                     <div style="font-size:1.3rem;font-weight:700;margin-top:var(--sp-1);font-variant-numeric:tabular-nums;white-space:nowrap;">
-                        24,187
+                        23,826
                     </div>
                     <div style="font-size:0.85rem;color:var(--nn-text-muted);margin-top:var(--sp-1);">
                         YTD
-                        +4.09%
+                        +2.54%
                     </div>
                 </div>
                 
@@ -1065,10 +1066,10 @@
                     <div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--nn-text-muted);">History · gap vs NASDAQ buy-and-hold</div>
                     
                     <div style="font-size:1.3rem;font-weight:700;margin-top:var(--sp-1);font-variant-numeric:tabular-nums;white-space:nowrap;color:#ef4444;">
-                        -3.21% YTD
+                        -1.66% YTD
                     </div>
                     <div style="font-size:0.85rem;color:var(--nn-text-muted);margin-top:var(--sp-1);">
-                        Since inception -7.22%
+                        Since inception -5.61%
                     </div>
                 </div>
                 <div class="glass-card" style="padding:var(--sp-4);">
@@ -1106,6 +1107,20 @@
                         </tr>
                     </thead>
                     <tbody>
+                        
+                        <tr style="border-top:1px solid var(--nn-border);">
+                            <td style="padding:6px 12px;white-space:nowrap;">2026-12-08</td>
+                            <td style="padding:6px 12px;"><a href="blog/modern_investing/ep255.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;" title="Read full trade setup and analysis">Ep255</a></td>
+                            <td style="padding:6px 12px;font-weight:600;">AMD</td>
+                            <td style="padding:6px 12px;color:var(--nn-text-muted);font-size:0.82rem;">tech</td>
+                            <td style="padding:6px 12px;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="Catalyst play on robotics and autonomous-vehicle simulation acquisition strengthening the physical AI platform">Catalyst play on robotics and autonomous-vehicle simulation acquisition strengthening the physical AI platform</td>
+                            <td style="padding:6px 12px;text-align:right;font-variant-numeric:tabular-nums;">—</td>
+                            <td style="padding:6px 12px;text-align:right;font-variant-numeric:tabular-nums;">Open</td>
+                            <td style="padding:6px 12px;text-align:right;font-variant-numeric:tabular-nums;color:#10b981;">—</td>
+                            <td style="padding:6px 12px;text-align:right;font-variant-numeric:tabular-nums;color:var(--nn-text-muted);">—</td>
+                            <td style="padding:6px 12px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600;color:#10b981;">—</td>
+                            <td style="padding:6px 12px;font-size:0.78rem;color:var(--nn-text-muted);max-width:200px;">—</td>
+                        </tr>
                         
                         <tr style="border-top:1px solid var(--nn-border);">
                             <td style="padding:6px 12px;white-space:nowrap;">2026-12-07</td>
@@ -1230,20 +1245,6 @@
                             <td style="padding:6px 12px;text-align:right;font-variant-numeric:tabular-nums;color:#ef4444;">-0.89%</td>
                             <td style="padding:6px 12px;text-align:right;font-variant-numeric:tabular-nums;color:var(--nn-text-muted);">-0.31%</td>
                             <td style="padding:6px 12px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600;color:#ef4444;">-0.58%</td>
-                            <td style="padding:6px 12px;font-size:0.78rem;color:var(--nn-text-muted);max-width:200px;">—</td>
-                        </tr>
-                        
-                        <tr style="border-top:1px solid var(--nn-border);">
-                            <td style="padding:6px 12px;white-space:nowrap;">2026-11-27</td>
-                            <td style="padding:6px 12px;"><a href="blog/modern_investing/ep244.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;" title="Read full trade setup and analysis">Ep244</a></td>
-                            <td style="padding:6px 12px;font-weight:600;">AMD</td>
-                            <td style="padding:6px 12px;color:var(--nn-text-muted);font-size:0.82rem;">tech</td>
-                            <td style="padding:6px 12px;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="Momentum entry on reported intraday rally tied to broader AI rebound">Momentum entry on reported intraday rally tied to broader AI rebound</td>
-                            <td style="padding:6px 12px;text-align:right;font-variant-numeric:tabular-nums;">$420.27</td>
-                            <td style="padding:6px 12px;text-align:right;font-variant-numeric:tabular-nums;">$490.43</td>
-                            <td style="padding:6px 12px;text-align:right;font-variant-numeric:tabular-nums;color:#10b981;">+16.69%</td>
-                            <td style="padding:6px 12px;text-align:right;font-variant-numeric:tabular-nums;color:var(--nn-text-muted);">+3.40%</td>
-                            <td style="padding:6px 12px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600;color:#10b981;">+13.29%</td>
                             <td style="padding:6px 12px;font-size:0.78rem;color:var(--nn-text-muted);max-width:200px;">—</td>
                         </tr>
                         
@@ -1373,10 +1374,10 @@
                         
                         
                         <tr>
-                            <td style="text-transform:capitalize;">energy</td>
+                            <td style="text-transform:capitalize;">tech</td>
                             <td class="num">2</td>
                             <td class="num">20%</td>
-                            <td class="num pos"><strong>+$57.13</strong></td>
+                            <td class="num pos"><strong>+$166.94</strong></td>
                         </tr>
                         
                         
@@ -1389,15 +1390,15 @@
                         
                         
                         <tr>
-                            <td style="text-transform:capitalize;">tech</td>
+                            <td style="text-transform:capitalize;">utilities</td>
                             <td class="num">1</td>
                             <td class="num">10%</td>
-                            <td class="num pos"><strong>+$166.94</strong></td>
+                            <td class="num pos"><strong>+$0.00</strong></td>
                         </tr>
                         
                         
                         <tr>
-                            <td style="text-transform:capitalize;">utilities</td>
+                            <td style="text-transform:capitalize;">energy</td>
                             <td class="num">1</td>
                             <td class="num">10%</td>
                             <td class="num pos"><strong>+$0.00</strong></td>
@@ -2167,7 +2168,7 @@
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -2264,20 +2265,20 @@
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="blog/index.html">All Blog Posts</a>
                     <a href="topics/index.html">Browse by topic</a>
                     <a href="blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="network.rss">Network RSS</a>
                     <a href="how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="about.html">About Nerra Network</a>
                     <a href="start-here.html">Start Here</a>
                     <a href="mira.html">Mira, the AI host</a>
@@ -2297,7 +2298,7 @@
                     <a href="support.html">Support the Network</a><a href="management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -2321,7 +2322,7 @@
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2488,22 +2489,44 @@
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
     
+    <script type="application/json" id="nn-episode-data">[{"audio_url": "https://audio.nerranetwork.com/modern_investing/Modern_Investing_Ep255_20261208.mp3", "content": "# Modern Investing Techniques\n💰 **Modern Investing Techniques** — AI-Powered Daily Market Intelligence\n\u003e **AI data center demand is adding $300 to the average new car cost as memory chip shortages hit auto-parts suppliers.**\n\n**Market Pulse:** The S\u0026P 500 closed at 7,222.54, down 74.53 points or 1.0 percent, while the NASDAQ Composite finished at 23,826.04, down 360.74 points or 1.5 percent. The TSX Composite declined 160.71 points to 35,298.12 as basic materials weighed on the index. Markets are pricing in a 95 percent chance of a 25-basis-point Fed rate hike on December 9 with attention now on 2027 guidance, while the Bank of Canada decision the same day carries similar focus on how long elevated rates persist. Gold held above $3,780 an ounce with the February contract at $3,784.80, and the Canadian dollar traded at 70.16 cents US.\n---\n### Strategy Spotlight\nMonitoring large-block share distributions from concentrated holders allows investors to anticipate gradual supply pressure rather than sudden dumps. Warren Buffett’s estate will transfer 182,140 Class A Berkshire Hathaway shares worth roughly $156.6 billion to family foundations by the end of 2034 under a fixed schedule, creating a known and measured supply path instead of an abrupt event. Investors can track this by reviewin", "date": "2026-12-08", "episode_num": 255, "episode_title": "Ep 255: Berkshire Hathaway Shares to Transfer to Foundations"}, {"audio_url": "https://audio.nerranetwork.com/modern_investing/Modern_Investing_Ep254_20261207.mp3", "content": "# Modern Investing Techniques\n💰 **Modern Investing Techniques** — AI-Powered Daily Market Intelligence\n\u003e **BRP\u0027s fresh 2027 revenue target of $9.575 billion resets valuation math for Canadian investors holding the name at CA$83.23.**\n\n**Market Pulse:** The S\u0026P 500 closed at 7,297, down 1.5 percent, the NASDAQ Composite at 24,187, down 2.4 percent, and the TSX Composite at 35,459, flat. Traders are placing multimillion-dollar call bets on a year-end melt-up in the S\u0026P 500, Nasdaq-100, chips and Tesla while hedge-fund leverage sits near five-year lows. The Federal Reserve and Bank of Canada both meet this week, with markets pricing a 25-basis-point Fed hike and fresh U.S. CPI data due tomorrow. Gold has rebounded to $3,794 after touching a December low of $3,435, and crypto markets face the same rate and inflation catalysts.\n---\n### Strategy Spotlight\nAnalyst narrative valuation compares a company\u0027s detailed revenue, earnings and cash-flow forecasts against its current price to derive a fair-value estimate that accounts for growth drivers and risks. BRP\u0027s consensus narrative sets fair value at CA$102.19 against the last close of CA$83.23, implying roughly 19 percent undervaluation after incorporating the new $9.575 billion 2027 revenue target, international expansion plans and electri", "date": "2026-12-07", "episode_num": 254, "episode_title": "Ep 254: BRP Fair Value at CA$102 Signals 19% Upside"}, {"audio_url": "https://audio.nerranetwork.com/modern_investing/Modern_Investing_Ep253_20261206.mp3", "content": "# Modern Investing Techniques\n💰 **Modern Investing Techniques** — AI-Powered Daily Market Intelligence\n\u003e **Data center operators now bear their own grid upgrade costs under the BAJAA law signed December 3, shifting expenses previously shared with ratepayers.**\n\n**Market Pulse:** The S\u0026P 500 closed at 7,297, down 1.5 percent, the NASDAQ Composite at 24,187, down 2.4 percent, and the TSX Composite at 35,459, flat. The Federal Reserve\u0027s December 8-9 FOMC meeting carries unanimous economist expectations for a 25-basis-point rate hike to a 4.00-4.25 percent target range. The new BAJAA law caps environmental reviews at two years and requires data centers to fund their own transmission upgrades within 90 days of FERC rulemaking. Sector rotation pressure appears in energy and utilities names tied to power demand, while auto suppliers watch the House vote next week on the Chinese vehicle import ban extending to 2042.\n---\n### Strategy Spotlight\nA covered-call overlay generates income on a long equity position by selling a call option against shares already owned, capping upside in exchange for the premium collected. Equinix trades on the NASDAQ with liquid options; an investor holding 100 shares at the current market price could sell the nearest monthly out-of-the-money call, collecting the q", "date": "2026-12-06", "episode_num": 253, "episode_title": "Ep 253: BAJAA Law: Data Centers Fund Grid Upgrades"}, {"audio_url": "https://audio.nerranetwork.com/modern_investing/Modern_Investing_Ep252_20261205.mp3", "content": "# Modern Investing Techniques\n💰 **Modern Investing Techniques** — AI-Powered Daily Market Intelligence\n\u003e **Topaz Energy\u0027s 17 percent free-cash-flow rise backs a 4.8 percent yield Canadian investors can add to a TFSA this month.**\n\n**Market Pulse:** The S\u0026P 500 closed at 7,297, down 1.5 percent, the NASDAQ Composite at 24,187, down 2.4 percent, and the TSX Composite at 35,459, down 0.0 percent on Friday. Technology and energy shares led the retreat after AI-related sentiment cooled and Nvidia faced continued congressional scrutiny. The Bank of Canada will announce its next overnight-rate decision on December 9, with markets pricing a hold after the latest mixed Canadian and U.S. jobs data. Private-sector payrolls fell 6,000 in November while the unemployment rate dipped to 4 percent, keeping inflation as the dominant Fed focus. Gold miners showed early rotation strength while regional banks and broker-dealers remained in confirmed weakness.\n---\n### Strategy Spotlight\nDividend-income targeting uses a stock\u0027s current yield and payout coverage to decide position size inside a TFSA. Topaz Energy reported a 4.8 percent yield, a 62 percent payout ratio, 9 percent production growth, and 17 percent free-cash-flow growth last quarter. An investor opens the brokerage screener, filters TSX ener", "date": "2026-12-05", "episode_num": 252, "episode_title": "Ep 252: Topaz Energy 17% FCF Growth Supports 4.8% Yield"}, {"audio_url": "https://audio.nerranetwork.com/modern_investing/Modern_Investing_Ep251_20261204.mp3", "content": "# Modern Investing Techniques\n💰 **Modern Investing Techniques** — AI-Powered Daily Market Intelligence\n\u003e **Capital Power\u0027s $14 billion all-cash acquisition by Apollo Funds and CPP Investments delivers an  immediate premium to Canadian utility shareholders.**\n\n**Market Pulse:** The S\u0026P 500 closed at 7,406 up 0.1 percent, the NASDAQ Composite at 24,773 up 0.3 percent, and the TSX Composite at 35,472 up 0.2 percent. Utilities and materials led Canadian gains while telecom and technology lagged. The Federal Reserve is expected to announce its next interest-rate decision within days, with markets pricing in limited movement after recent comments from President Trump on Fed Chair Kevin Warsh. Earnings season continues with several large-cap technology names reporting mixed reactions to AI-related results.\n---\n### Strategy Spotlight\nMerger-arbitrage spreads let investors capture the gap between a target’s current price and the announced deal price while the transaction clears regulatory and shareholder hurdles. Capital Power trades at a discount to the $85 per share cash offer from Apollo Funds and CPP Investments, creating a  spread that closes if the deal receives approvals. Investors can buy the shares in a TFSA or RRSP, set a limit order near current levels, and monitor the regulatory ", "date": "2026-12-04", "episode_num": 251, "episode_title": "Ep 251: Capital Power $14B Apollo, CPP Acquisition Deal"}, {"audio_url": "https://audio.nerranetwork.com/modern_investing/Modern_Investing_Ep250_20261203.mp3", "content": "# Modern Investing Techniques\n💰 **Modern Investing Techniques** — AI-Powered Daily Market Intelligence\n\u003e **Enbridge raised its dividend for the 32nd straight year while forecasting higher 2027 earnings, giving TFSA holders a concrete income signal.**\n\n**Market Pulse:** The S\u0026P 500 closed at 7,401, flat on the day. The NASDAQ Composite finished at 24,689, down 0.4 percent. The TSX Composite rose 1.2 percent to 35,408 on broad gains led by banks and energy. Bank of Montreal reported adjusted fourth-quarter earnings of C$3.74 per share, up 14 percent from a year earlier and ahead of forecasts, while Bank of Nova Scotia posted higher profit on stronger net interest income. Oil prices climbed with West Texas Intermediate reaching $87.42 and Brent near $95 to $96 amid supply concerns in the Strait of Hormuz. The Bank of Canada and Fed next decisions remain the key macro backdrop for rate-sensitive holdings, with the TSX marking its sixth consecutive daily gain and lifting decisively back above the 35,000 mark.\n---\n### Strategy Spotlight\nDividend growth screening uses a company\u0027s history of consecutive increases plus forward guidance to identify sustainable income names that can compound inside tax-advantaged accounts. Enbridge just extended its streak to 32 straight years while lifting it", "date": "2026-12-03", "episode_num": 250, "episode_title": "Ep 250: Enbridge Extends Dividend Streak, Lifts 2027 Outlook"}, {"audio_url": "https://audio.nerranetwork.com/modern_investing/Modern_Investing_Ep249_20261202.mp3", "content": "# Modern Investing Techniques\n💰 **Modern Investing Techniques** — AI-Powered Daily Market Intelligence\n\u003e **Canadian Imperial Bank of Commerce\u0027s fresh bond issuance lets TFSA holders test whether its 0.12% TSX gain signals durable support at current levels.**\n\n**Market Pulse:** The S\u0026P 500 closed at 7,404.20, up 59.47 points or 0.8%. The NASDAQ Composite finished at 24,800.05, up 320.84 points or 1.3%. The S\u0026P/TSX Composite rose 40.95 points to 34,991.76. About 14 days ago we picked X.TO on valuation, it closed down 0.82% — a reminder that even data-segment strength can lag broader rotation. Job openings reached their highest three-month average in more than two years, lifting the openings-to-unemployed ratio to 1.1. The Bank of Canada and Fed decisions remain the next scheduled macro events, with markets pricing limited near-term cuts.\n---\n### Strategy Spotlight\nCorporate bond issuance announcements supply a valuation cross-check for banks because they reveal the exact coupon and maturity terms at which large institutions can raise capital. Canadian Imperial Bank of Commerce issued new bonds on December 2, testing whether its TSX-listed shares at the 34,991.76 index level already price in the cost of that fresh debt. Investors open their brokerage screener, filter Canadian banks by ", "date": "2026-12-02", "episode_num": 249, "episode_title": "Ep 249: CM.TO Bond Issuance Tests TSX Valuation"}, {"audio_url": "https://audio.nerranetwork.com/modern_investing/Modern_Investing_Ep248_20261201.mp3", "content": "# Modern Investing Techniques\n💰 **Modern Investing Techniques** — AI-Powered Daily Market Intelligence\n\u003e **Celestica\u0027s second guidance lift this year gives TSX tech investors a valuation entry on improving margins.**\n\n**Market Pulse:** The S\u0026P 500 closed at 7,345, up 0.6 percent, the NASDAQ at 24,479, up 1.4 percent, and the TSX Composite at 34,951, up 0.3 percent. Energy and utilities led Canadian gains while the Bank of Canada faces renewed pressure for a December rate hike after third-quarter GDP grew 2.2 percent annualized. Celestica raised full-year guidance for the second time, highlighting AI-related demand in its electronics manufacturing segment. The Canadian dollar settled at 70.00 cents US. Crude oil for January delivery fell 68 cents to 82.40 dollars per barrel and gold for February delivery declined 2.70 dollars to 3,665.80 dollars an ounce. The Dow Jones industrial average rose 48.79 points to 50,823.73 while the S\u0026P 500 advanced 47.24 points.\n---\n### Strategy Spotlight\nDividend-income strategies focus on securities that generate regular cash distributions while preserving capital in tax-advantaged accounts. Crombie Real Estate Investment Trust pays a 5.5 percent annualized yield with monthly distributions of 7.583 cents per unit and derives 83.6 percent of its minimum", "date": "2026-12-01", "episode_num": 248, "episode_title": "Ep 248: Celestica\u0027s second guidance lift this year gives TSX tech investors a valuation entry on…", "translations": {"fr": {"audio_url": "https://audio.nerranetwork.com/modern_investing/Modern_Investing_Ep248_20261201.fr.mp3", "description": "Le deuxième relèvement de guidance de Celestica cette année offre aux investisseurs tech du TSX un point d\u0027entrée en valorisation sur l\u0027amélioration des marges.", "title": "Ép. 248 : Le deuxième relèvement de guidance de Celestica cette année offre aux investisseurs tech du TSX un point d\u0027entrée en valorisation sur…"}, "ru": {"audio_url": "https://audio.nerranetwork.com/modern_investing/Modern_Investing_Ep248_20261201.ru.mp3", "description": "Второе в этом году повышение гайденса Celestica даёт инвесторам в техсектор TSX точку входа по оценке на фоне улучшения маржинальности.", "title": "Ep 248: Второе в этом году повышение гайденса Celestica даёт инвесторам в техсектор TSX точку входа по оценке на…"}}}, {"audio_url": "https://audio.nerranetwork.com/modern_investing/Modern_Investing_Ep247_20261130.mp3", "content": "# Modern Investing Techniques\n💰 **Modern Investing Techniques** — AI-Powered Daily Market Intelligence\n\u003e **US lawmakers struck a deal banning Chinese cars with a sunset clause that supports pricing for Tesla and GM.**\n\n**Market Pulse:** S\u0026P 500 closed at 7,297 up 1.6 percent, NASDAQ Composite at 24,130 up 2.3 percent, and TSX Composite at 34,840 up 1.2 percent. A Bloomberg survey showed 31 percent of Americans expect to be worse off in five years, pointing to reduced discretionary spending that pressures retailers tracked by XLY. The Fed funds rate odds for above 4.25 percent at end of 2027 sit at 44 percent. Energy-driven inflation concerns weighed on Canadian banks including National Bank of Canada. About 14 days ago we picked ED after its earnings beat and price-target upgrade, and it closed down 1.06 percent, illustrating how even a clean fundamental catalyst can lag when sector rotation pulls capital elsewhere.\n---\n### Strategy Spotlight\nValuation screening after a large price run identifies names where earnings growth still outpaces the multiple paid. Whitecap Resources on the TSX rose 195 percent yet its current price-to-earnings sits below peers in the energy sector according to the Simply Wall St analysis. Screen for stocks where trailing twelve-month earnings growth exceed", "date": "2026-11-30", "episode_num": 247, "episode_title": "Ep 247: US lawmakers struck a deal banning Chinese cars with a sunset clause that supports pricing…", "translations": {"fr": {"audio_url": "https://audio.nerranetwork.com/modern_investing/Modern_Investing_Ep247_20261130.fr.mp3", "description": "Les législateurs américains ont conclu un accord interdisant les voitures chinoises, avec une clause de caducité qui soutient les prix de Tesla et GM.", "title": "Ép. 247 : Les législateurs américains ont conclu un accord interdisant les voitures chinoises, avec une clause de caducité qui soutient les prix…"}, "ru": {"audio_url": "https://audio.nerranetwork.com/modern_investing/Modern_Investing_Ep247_20261130.ru.mp3", "description": "Законодатели США заключили сделку о запрете китайских автомобилей с оговоркой о сроке действия, которая поддерживает ценообразование Tesla и GM.", "title": "Эп. 247: Законодатели США заключили сделку о запрете китайских автомобилей с оговоркой о сроке действия, которая поддерживает ценообразование…"}}}, {"audio_url": "https://audio.nerranetwork.com/modern_investing/Modern_Investing_Ep246_20261129.mp3", "content": "# Modern Investing Techniques\n💰 **Modern Investing Techniques** — AI-Powered Daily Market Intelligence\n\u003e **Canadian ETF assets nearing $1 trillion create fresh TFSA allocation options for younger investors tracking the $941 billion October figure.**\n\n**Market Pulse:** Friday closes showed the S\u0026P 500 at 7,297 up 1.6 percent, the NASDAQ Composite at 24,130 up 2.3 percent, and the TSX Composite at 34,840 up 1.2 percent. OPEC+ delegates confirmed an agreement in principle to hold oil production quotas flat through the first quarter of 2027, supporting energy sector pricing. The Bank of Canada and Federal Reserve policy paths continue to anchor rate expectations into year-end. Options data on Indian equities revealed skepticism despite the market\u0027s recent strength, while South Korean benchmark moves highlighted volatility after a 116 percent run earlier in the year. Fourteen days ago the simulated record took a position in COST on valuation comparison against Walmart on margin stability and membership growth; that trade closed down 0.81 percent and the lesson was to require sector rotation confirmation before entering any dividend name already showing relative weakness.\n---\n### Strategy Spotlight\nRegulatory approval streamlining is an underused lens for spotting infrastructure and energ", "date": "2026-11-29", "episode_num": 246, "episode_title": "Ep 246: Canadian ETF assets nearing $1 trillion create fresh TFSA allocation options for younger…", "translations": {"fr": {"audio_url": "https://audio.nerranetwork.com/modern_investing/Modern_Investing_Ep246_20261129.fr.mp3", "description": "Les actifs des ETF canadiens approchent les 1 000 milliards de dollars, ce qui crée de nouvelles options d\u0027allocation TFSA pour les investisseurs plus jeunes qui suivent le chiffre d\u0027octobre de 941 milliards de dollars.", "title": "Ép. 246 : Les actifs des ETF canadiens approchent les 1 000 milliards de dollars et créent de nouvelles options d\u0027allocation TFSA pour les plus jeunes…"}, "ru": {"audio_url": "https://audio.nerranetwork.com/modern_investing/Modern_Investing_Ep246_20261129.ru.mp3", "description": "Активы канадских ETF, приближающиеся к $1 трлн, создают новые варианты распределения в TFSA для молодых инвесторов, следящих за октябрьским показателем в $941 млрд.", "title": "Эп. 246: Активы канадских ETF приближаются к $1 трлн и открывают новые варианты распределения TFSA для молодых…"}}}, {"audio_url": "https://audio.nerranetwork.com/modern_investing/Modern_Investing_Ep245_20261128.mp3", "content": "# Modern Investing Techniques\n💰 **Modern Investing Techniques** — AI-Powered Daily Market Intelligence\n\u003e **TFSA holders eyeing 5.9% yields on Enbridge after the stock\u0027s dip below $66.**\n\n**Market Pulse:** The S\u0026P 500 closed at 7,297, up 1.6%, while the NASDAQ Composite reached 24,130, gaining 2.3%. The TSX Composite finished at 34,840, rising 1.2% as gold and copper miners led gains. Chicago Fed President Austan Goolsbee highlighted opaque AI financing structures, noting that non-transparent arrangements typically signal issues rather than positive developments. About 14 days ago we picked STT on valuation after positive post-earnings drift, and it closed down 8 percent, reminding us that even strong setups can lag when rotation shifts. The next Bank of Canada and Fed decisions remain the key macro anchors, with markets pricing modest easing into early 2027.\n---\n### Strategy Spotlight\nDividend yield comparison in a TFSA requires adjusting U.S. holdings for the 15% withholding tax that cannot be recovered through foreign tax credits. The Motley Fool Canada analysis walks through two insurance names to show the cash-flow difference. Manulife Financial at $60 per share pays a quarterly dividend of $0.485 for a 3.23% yield that arrives in full inside a TFSA. MetLife at a 2.4% gross yiel", "date": "2026-11-28", "episode_num": 245, "episode_title": "Ep 245: TFSA holders eyeing 5.9% yields on Enbridge after the stock\u0027s dip below $66.", "translations": {"fr": {"audio_url": "https://audio.nerranetwork.com/modern_investing/Modern_Investing_Ep245_20261128.fr.mp3", "description": "Les détenteurs de TFSA visent des rendements de 5,9 % sur Enbridge après le repli du titre sous les 66 $.", "title": "Ép. 245 : Les détenteurs de TFSA visent des rendements de 5,9 % sur Enbridge après le repli du titre sous les 66 $"}, "ru": {"audio_url": "https://audio.nerranetwork.com/modern_investing/Modern_Investing_Ep245_20261128.ru.mp3", "description": "Владельцы TFSA присматриваются к доходности 5,9% по Enbridge после падения акций ниже $66.", "title": "Эп. 245: Владельцы TFSA присматриваются к доходности 5,9% по Enbridge после падения акций ниже $66."}}}, {"audio_url": "https://audio.nerranetwork.com/modern_investing/Modern_Investing_Ep244_20261127.mp3", "content": "# Modern Investing Techniques\n💰 **Modern Investing Techniques** — AI-Powered Daily Market Intelligence\n\u003e **China\u0027s CSI300 surged 4.2 percent on Beijing\u0027s midday support vow, opening rotation opportunities for Canadian investors.**\n\n**Market Pulse:** The S\u0026P 500 closed at 7,183, down 0.3 percent, while the NASDAQ Composite finished at 23,586, down 0.6 percent, and the TSX Composite rose 0.7 percent to 34,427. About 14 days ago we picked CRT.UN and it closed +0.49 percent. Sentiment improved on China stimulus signals and an AI-stock rebound after recent weakness. The Bank of Canada next decision is scheduled for December 8. Tech names led the recovery while energy showed supply-driven gains. Beijing’s cabinet issued a rare midday statement pledging stronger market support, which lifted the CSI300 index 4.2 percent and the Shanghai Composite 3.7 percent in a single session. That move reversed two years of underperformance and coincided with renewed buying in chipmakers and AI hyperscalers.\n---\n### Strategy Spotlight\nAnalyst rating changes paired with revenue-growth data can highlight names where fundamentals already support the upgrade. Erste Group raised Spotify to Buy on strong revenue growth, giving investors a concrete signal to check quarterly filings for the same metric. Pull the", "date": "2026-11-27", "episode_num": 244, "episode_title": "Ep 244: China\u0027s CSI300 surged 4.2 percent on Beijing\u0027s midday support vow, opening rotation…", "translations": {"fr": {"audio_url": "https://audio.nerranetwork.com/modern_investing/Modern_Investing_Ep244_20261127.fr.mp3", "description": "Le CSI300 chinois a bondi de 4,2 % après la promesse de soutien de Beijing à midi, ouvrant des opportunités de rotation pour les investisseurs canadiens.", "title": "Ep 244 : Le CSI300 chinois a bondi de 4,2 % après la promesse de soutien de Beijing à midi, ouvrant une rotation…"}, "ru": {"audio_url": "https://audio.nerranetwork.com/modern_investing/Modern_Investing_Ep244_20261127.ru.mp3", "description": "CSI300 Китая вырос на 4,2% после полуденного обещания поддержки Пекина, открывая возможности ротации для канадских инвесторов.", "title": "Эп. 244: CSI300 Китая вырос на 4,2% после полуденного обещания поддержки Пекина, открывая ротацию…"}}}, {"audio_url": "https://audio.nerranetwork.com/modern_investing/Modern_Investing_Ep243_20261126.mp3", "content": "# Modern Investing Techniques\n💰 **Modern Investing Techniques** — AI-Powered Daily Market Intelligence\n\u003e **Nvidia\u0027s 34 percent Monday gain after Huang\u0027s reinstatement shows how US AI policy support can override governance questions for TFSA holders.**\n\n**Market Pulse:** The S\u0026P 500 closed at 7,183, down 0.3 percent, while the NASDAQ Composite finished at 23,586, down 0.6 percent, and the TSX Composite rose 0.6 percent to 34,180. Nvidia\u0027s sharp rebound after the CEO reinstatement drove much of the session\u0027s tech rotation, with the stock absorbing multiple governance headlines yet still closing strongly. Former Fed official Kevin Warsh\u0027s archived comments on treating market signals as information rather than triggers for intervention align with the current backdrop of mixed US inflation data and steady Canadian growth. The Bank of Canada next decision sits in December with markets pricing a hold, while the Fed faces the same window amid the 10-year yield\u0027s recent move. Basic materials lagged on the TSX while financials and energy provided support.\n---\n### Strategy Spotlight\nReading political intervention risk requires mapping explicit administration statements to sector exposure rather than treating every headline as noise. In today\u0027s Reuters-sourced reporting, Trump and Vance backed ", "date": "2026-11-26", "episode_num": 243, "episode_title": "Ep 243: Nvidia\u0027s 34 percent Monday gain after Huang\u0027s reinstatement shows how US AI policy support…", "translations": {"fr": {"audio_url": "https://audio.nerranetwork.com/modern_investing/Modern_Investing_Ep243_20261126.fr.mp3", "description": "La hausse de 34 % de Nvidia lundi après la réintégration de Huang montre comment le soutien de la politique américaine en matière d\u0027IA peut l\u0027emporter sur les questions de gouvernance pour les détenteurs de TFSA.", "title": "Ép. 243 : La hausse de 34 % de Nvidia lundi après la réintégration de Huang montre comment le soutien de la politique américaine en IA…"}, "ru": {"audio_url": "https://audio.nerranetwork.com/modern_investing/Modern_Investing_Ep243_20261126.ru.mp3", "description": "Рост Nvidia на 34 процента в понедельник после восстановления Huang показывает, как поддержка политики США в сфере AI может перевесить вопросы корпоративного управления для держателей TFSA.", "title": "Ep 243: Рост Nvidia на 34 процента в понедельник после восстановления Huang показывает, как поддержка политики США в сфере AI…"}}}]</script>
     <script>
         const JSON_URL = 'digests/modern_investing/summaries_modern_investing.json';
         const JSON_FORMAT = 'wrapped';
@@ -2710,7 +2733,18 @@
                not evidence about the data, and falling back on it means a DOM
                bug gets announced to the reader as an empty show. */
             let episodes;
-            try {
+            /* Dec 8 2026: the records this page draws are inlined at build
+               (generate_html._show_page_episode_payload) — the full summaries
+               file was 423 KB on Tesla for 13 cards. The fetch stays as the
+               fallback for a page built without them. */
+            const inlined = document.getElementById('nn-episode-data');
+            if (inlined) {
+                try {
+                    const rows = JSON.parse(inlined.textContent);
+                    if (Array.isArray(rows) && rows.length) { episodes = rows; }
+                } catch (e) { episodes = undefined; }
+            }
+            if (!episodes) try {
                 const resp = await fetch(JSON_URL);
                 if (!resp.ok) throw new Error('JSON not found');
                 const data = await resp.json();
@@ -2976,7 +3010,7 @@
     <script src="assets/js/search.js?v=eca36a37" defer></script>
     <script src="assets/js/language-control.js?v=38af1572" defer></script>
     <script src="assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"
