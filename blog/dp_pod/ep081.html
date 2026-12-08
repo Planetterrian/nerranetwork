@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="The DP Pod: The Do Positive Podcast Blog RSS" href="https://nerranetwork.com/blog_dp_pod.rss">
@@ -349,7 +349,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1101,6 +1101,38 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow The DP Pod: The Do Positive Podcast</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="dp_pod"
+                   href="https://podcasts.apple.com/us/podcast/id6794047720?utm_source=nerranetwork&utm_medium=blog&utm_campaign=dp_pod"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="spotify" data-show="dp_pod"
+                   href="https://open.spotify.com/show/033UC79Eurv33jiy2ikhgd?utm_source=nerranetwork&utm_medium=blog&utm_campaign=dp_pod"
+                   target="_blank" rel="noopener">Spotify</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="dp_pod"
+                   href="../../dp_pod_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/dp_pod/ep081.html"
+                        data-share-title="Record-scale Lumina simulation now lets researchers test JWST observations of the universe&#39;s first galaxies in detail.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1140,17 +1172,58 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get The DP Pod: The Do Positive Podcast in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="dp_pod"
+                      data-form-id="blog-dp_pod-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="The DP Pod: The Do Positive Podcast">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>An Australian-led mRNA vaccine trial reported a 42 percent reduction in melanoma recurrence risk in early participants. <a href="https://www.townsvillebulletin.com.au/health/conditions/cancer/australianled-mrna-cancer-vaccine-trial-cuts-melanoma-return-risk-by-42-per-cent/news-story/d5ac4d17b2c04620b702d7cc0cf68d4f" target="_blank" rel="noopener" class="blog-key-facts-src">townsvillebulletin.com.au</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">3 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-lumina-simulation-brings-the-early-universe-to-life-on-a-rec">Lumina simulation brings the early universe to life on a record-breaking scale</a></li>
+                    <li><a href="#story-patterns-of-polar-vortices-discovered-in-lead-free-superlatt">Patterns of polar vortices discovered in lead-free superlattices on silicon</a></li>
+                    <li><a href="#story-breakthrough-in-aussie-led-cancer-treatment">Breakthrough in Aussie-led cancer treatment</a></li>
+                </ol>
+            </nav>
+            
             <h2 id="the-positive-papers">The Positive Papers</h2>
 <ol>
-<li><strong>Lumina simulation brings the early universe to life on a record-breaking scale</strong>
+<li id="story-lumina-simulation-brings-the-early-universe-to-life-on-a-rec"><strong>Lumina simulation brings the early universe to life on a record-breaking scale</strong>
 <p class="blog-list-cont">Researchers at the Center for Astrophysics | Harvard & Smithsonian built Lumina, one of the largest simulations yet of the early universe, to match data from the James Webb Space Telescope and the upcoming Nancy Roman Space Telescope. The simulation models the first billion years after the Big Bang at high resolution so astronomers can compare predicted galaxy formation against real telescope images. It runs on mechanisms of gravity, gas cooling, and star formation that match observed large-scale structure. Early results already show how the first galaxies assembled under different dark-matter assumptions. The work remains limited to the computational volume that current supercomputers can handle, so it covers only representative patches rather than the full observable universe. The James Webb Space Telescope and Nancy Roman Space Telescope are revealing the universe's earliest chapters in detail, and Lumina helps interpret those observations. For a regular listener the payoff is clearer answers to questions about how quickly stars and black holes formed in the initial phases of cosmic history. The open question is whether the simulation's predictions will hold once Roman Space Telescope data arrive in volume or whether new physics will be required. The team focused on creating a tool that can be used repeatedly as new observations come in from the telescopes. This approach allows testing multiple scenarios without needing to run entirely new simulations each time. Source: <a href="https://phys.org/news/2026-10-lumina-simulation-early-universe-life.html" target="_blank" rel="noopener">phys.org</a></p>
 </li>
-<li><strong>Patterns of polar vortices discovered in lead-free superlattices on silicon</strong>
+<li id="story-patterns-of-polar-vortices-discovered-in-lead-free-superlatt"><strong>Patterns of polar vortices discovered in lead-free superlattices on silicon</strong>
 <p class="blog-list-cont">A team at Helmholtz-Zentrum Berlin has grown (BaTiO₃/SrTiO₃)₁₀ superlattices directly on silicon and observed stable polar vortices for the first time in this lead-free system. The vortices form because the alternating layers create built-in electric fields that twist the polarization into closed loops rather than uniform up-down domains. This is the first demonstration that such topological textures survive on an industry-standard silicon substrate. The result opens a route to integrate complex ferroelectric states into existing chip fabrication lines without toxic lead. Scale is still limited to laboratory-grown films a few hundred nanometers thick, and device-level endurance testing has not yet been reported. These results expand the range of materials and substrates on which polar topological textures can occur and open up new options for incorporating complex ferroelectric states into silicon-based technologies. A regular person benefits indirectly through the possibility of lower-power memory or sensors in future consumer electronics. The open question is how quickly foundries will adopt the growth process versus waiting for further reliability data. The HZB researchers achieved the growth while preserving the delicate vortex patterns that normally require specialized non-silicon bases. Further work will need to confirm whether the structures remain stable under the repeated voltage cycles typical of real electronic components. Source: <a href="https://phys.org/news/2026-10-patterns-polar-vortices-free-superlattices.html" target="_blank" rel="noopener">phys.org</a></p>
 </li>
-<li><strong>Breakthrough in Aussie-led cancer treatment</strong>
+<li id="story-breakthrough-in-aussie-led-cancer-treatment"><strong>Breakthrough in Aussie-led cancer treatment</strong>
 <p class="blog-list-cont">An Australian-led mRNA vaccine trial reported a 42 percent reduction in melanoma recurrence risk in early participants. The vaccine trains the immune system to recognize tumor-specific neoantigens that melanoma cells display after standard treatment. Researchers combined the shots with existing checkpoint inhibitors, producing measurable T-cell responses that kept tumors from returning in the measured cohort. The trial remains small and early-stage, so longer follow-up and larger cohorts are still needed before regulatory approval. For individuals the number matters because melanoma is one of the faster-rising cancers and any drop in recurrence changes treatment planning. The open question is whether the same platform will translate to pancreatic or other hard-to-treat cancers where neoantigen selection is more difficult. The combination approach leverages the body's own adaptive response to create longer-lasting protection than checkpoint inhibitors alone. Participants showed clear immune activation tied directly to the neoantigens selected for each person's tumor profile. This personalization step remains technically demanding and limits how quickly the method can scale to wider populations. Source: <a href="https://www.townsvillebulletin.com.au/health/conditions/cancer/australianled-mrna-cancer-vaccine-trial-cuts-melanoma-return-risk-by-42-per-cent/news-story/d5ac4d17b2c04620b702d7cc0cf68d4f" target="_blank" rel="noopener">townsvillebulletin.com.au</a></p>
 </li>
 </ol>
@@ -1176,18 +1249,18 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://phys.org/news/2026-10-lumina-simulation-early-universe-life.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Lumina simulation brings the early universe to life on a record-breaking scale</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://phys.org/news/2026-10-patterns-polar-vortices-free-superlattices.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Patterns of polar vortices discovered in lead-free superlattices on silicon</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://www.townsvillebulletin.com.au/health/conditions/cancer/australianled-mrna-cancer-vaccine-trial-cuts-melanoma-return-risk-by-42-per-cent/news-story/d5ac4d17b2c04620b702d7cc0cf68d4f" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=townsvillebulletin.com.au&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">townsvillebulletin.com.au</span>
+                        <img src="https://www.google.com/s2/favicons?domain=townsvillebulletin.com.au&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Breakthrough in Aussie-led cancer treatment</span><span class="source-domain source-domain--sub">townsvillebulletin.com.au</span></span>
                     </a>
                     
                 </div>
@@ -1513,48 +1586,6 @@ This episode used AI voice synthesis of our voices — the editorial selection a
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 3 sources</span> <span aria-hidden="true">·</span> <span>2 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20The%20DP%20Pod%3A%20The%20Do%20Positive%20Podcast%20Ep81&body=Re%3A%20https%3A//nerranetwork.com/blog/dp_pod/ep081.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get Nerra Daily, the free 7:00 AM Eastern email with the day’s stories from every show. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-              data-newsletter="1"
-          data-source="src-nerranetwork"
-          data-show="dp_pod"
-          data-form-id="blog-dp_pod-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Send me Nerra Daily"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-dp_pod"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-dp_pod" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-dp_pod">Company</label>
-            <input type="text" id="spi-post-company-dp_pod" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Send me Nerra Daily
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        One email a day. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-        <a href="../../personal-interest.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra Personal →</a>
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20The%20DP%20Pod%3A%20The%20Do%20Positive%20Podcast%20Ep81&body=Re: https://nerranetwork.com/blog/dp_pod/ep081.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1587,6 +1618,7 @@ This episode used AI voice synthesis of our voices — the editorial selection a
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1642,7 +1674,7 @@ This episode used AI voice synthesis of our voices — the editorial selection a
                     
                     <a href="ep080.html" class="blog-related-card" style="--card-show-color: #0B7A45">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #0B7A45, white 35%)">Ep 80</span>
-                        <h3>Green turtle nests have tripled in one Malaysian… · The DP Pod: The Do Positive Podcast</h3>
+                        <h3>Green turtle nests have tripled · The DP Pod: The Do Positive Podcast</h3>
                     </a>
                     
                     <a href="ep083.html" class="blog-related-card" style="--card-show-color: #0B7A45">
@@ -1652,12 +1684,12 @@ This episode used AI voice synthesis of our voices — the editorial selection a
                     
                     <a href="ep079.html" class="blog-related-card" style="--card-show-color: #0B7A45">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #0B7A45, white 35%)">Ep 79</span>
-                        <h3>Giant tortoise numbers on Aldabra reached a record 180,000…</h3>
+                        <h3>Giant tortoise numbers on Aldabra reached a record 180,000 · The DP Pod: The Do Positive Podcast</h3>
                     </a>
                     
                     <a href="ep084.html" class="blog-related-card" style="--card-show-color: #0B7A45">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #0B7A45, white 35%)">Ep 84</span>
-                        <h3>Fifteen thousand new cosmic magnifying glasses from one… · The DP Pod: The Do Positive Podcast</h3>
+                        <h3>Fifteen thousand new cosmic magnifying glasses · The DP Pod: The Do Positive Podcast</h3>
                     </a>
                     
                 </div>
@@ -2145,7 +2177,7 @@ This episode used AI voice synthesis of our voices — the editorial selection a
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=7c005f65" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>

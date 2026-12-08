@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="AI Chips & Data Centres Daily Blog RSS" href="https://nerranetwork.com/blog_ai_chips.rss">
@@ -143,7 +143,7 @@
   "@type": "BreadcrumbList",
   "itemListElement": [
     {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://nerranetwork.com/"},
-    {"@type": "ListItem", "position": 2, "name": "AI Chips & Data Centres Daily", "item": "https://nerranetwork.com/ai-chips.html"},
+    {"@type": "ListItem", "position": 2, "name": "AI Chips \u0026 Data Centres Daily", "item": "https://nerranetwork.com/ai-chips.html"},
     {"@type": "ListItem", "position": 3, "name": "Blog", "item": "https://nerranetwork.com/blog/ai_chips/index.html"},
     {"@type": "ListItem", "position": 4, "name": "Episode 61"}
   ]
@@ -349,7 +349,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1106,6 +1106,34 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow AI Chips & Data Centres Daily</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="ai_chips"
+                   href="https://podcasts.apple.com/us/podcast/id6818850243?utm_source=nerranetwork&utm_medium=blog&utm_campaign=ai_chips"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="ai_chips"
+                   href="../../ai_chips_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/ai_chips/ep061.html"
+                        data-share-title="Forty-four billion dollars in notes will fund SpaceX&#39;s Vera Rubin purchase.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1151,36 +1179,92 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get AI Chips & Data Centres Daily in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="ai_chips"
+                      data-form-id="blog-ai_chips-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="AI Chips & Data Centres Daily">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>Apollo and Goldman Sachs priced about $44 billion in senior and subordinated notes to finance GPUs and related equipment for SpaceX. <a href="https://www.citybiz.co/article/937031/apollo-and-goldman-sachs-price-44-billion-spacex-gpu-financing-for-nvidia-vera-rubin-ai-infrastructure/" target="_blank" rel="noopener" class="blog-key-facts-src">citybiz.co</a></li>
+                    <li>TrendForce projects HBM will take 23 percent of DRAM wafer input at Samsung, SK hynix, and Micron in 2026 and nearly 30 percent in 2027. <a href="https://shattered.io/hbm-memory-shortage-23-percent-dram-wafers-nears-30-percent-2027-trendforce/" target="_blank" rel="noopener" class="blog-key-facts-src">shattered.io</a></li>
+                    <li>CoreWeave said Nvidia's Vera CPU is coming soon and that sandbox startup was measured at more than 3x versus an alternative x86 CPU. <a href="https://x.com/CoreWeave/status/2123899285032825320" target="_blank" rel="noopener" class="blog-key-facts-src">x.com</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">11 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-hbm-memory-shortage-23-of-dram-wafers-30-by-2027">HBM Memory Shortage: 23% of DRAM Wafers, 30% by 2027</a></li>
+                    <li><a href="#story-nvidia-vera-cpu-coming-to-coreweave-with-3x-faster-agent-san">NVIDIA Vera CPU coming to CoreWeave with 3x faster agent sandboxes</a></li>
+                    <li><a href="#story-worlds-first-mass-production-of-ultrahigh-mobility-oxide-tec">World’s First Mass Production of Ultrahigh-Mobility Oxide Technology Paves the Way for a New Generation of Displays</a></li>
+                    <li><a href="#story-cyrusone-and-kep-top-out-48mw-data-center-in-osaka-japan">CyrusOne and KEP top out 48MW data center in Osaka, Japan</a></li>
+                    <li><a href="#story-microsoft-files-for-3167-acre-data-center-campus-in-mecklenb">Microsoft files for 316.7-acre data center campus in Mecklenburg County, Virginia</a></li>
+                </ol>
+                <details class="blog-stories-more">
+                    <summary>All 11 stories</summary>
+                    <ol start="6">
+                        <li><a href="#story-us-senate-passes-bill-requiring-data-centers-to-pay-more-for">US Senate passes bill requiring data centers to pay more for grid infrastructure</a></li>
+                        <li><a href="#story-ai-server-boards-are-now-draining-the-pcb-supply-chain">AI Server Boards Are Now Draining the PCB Supply Chain</a></li>
+                        <li><a href="#story-us-chip-export-curbs-impact-alibaba-cloud-tencent-data-cente">US chip export curbs impact Alibaba Cloud, Tencent data center growth</a></li>
+                        <li><a href="#story-ytl-power-denies-role-in-alleged-nvidia-chip-diversion-to-ch">YTL Power denies role in alleged Nvidia chip diversion to China, says US curbs will not affect data centres</a></li>
+                        <li><a href="#story-gordon-bell-prize-goes-to-chinese-team-for-exascale-femoco-s">Gordon Bell Prize Goes to Chinese Team for Exascale FeMoco Solution</a></li>
+                        <li><a href="#story-riken-confirms-theft-of-430-private-keys-in-fugaku-and-rikyu">RIKEN Confirms Theft of 430 Private Keys in Fugaku and RIKYU Intrusion</a></li>
+                    </ol>
+                </details>
+            </nav>
+            
             <p><strong>What You Need to Know:</strong> Apollo and Goldman Sachs have priced about forty-four billion dollars in notes to finance SpaceX's purchase of Nvidia Vera Rubin chips and related equipment. High-bandwidth memory is projected to take 23 percent of the three big suppliers' DRAM wafer starts in 2026 and nearly 30 percent in 2027. In Osaka, a 48-megawatt hall under a CyrusOne and KEP joint venture has topped out.</p>
 <h2 id="top-story">Top Story</h2>
 <p>Apollo Global Management and Goldman Sachs priced about $44 billion in senior and subordinated notes to buy GPUs and related equipment for SpaceX, citybiz reported, after the book was oversubscribed and the financing was increased. The companies call it the largest GPU financing executed to date. The notes back SpaceX's terrestrial compute build with Nvidia's Vera Rubin chips. Funds and accounts managed by BlackRock and Goldman Sachs Asset Management, plus capital accounts advised by KKR, joined as anchor commitments. A BASENOR account of the same announcement says the hardware sits in Saturn Funding Trust, which leases it back to SpaceX so the debt stays off the corporate balance sheet, and that lenders required the GPUs — the collateral — to remain on Earth in U.S. data centers majority-owned, controlled, and operated by SpaceX. Lease schedules start when the equipment is delivered in the first half of 2027. Apollo partner Jamshid Ehsani said SpaceX is "one of the most ambitious builders of compute in the world." Source: <a href="https://www.citybiz.co/article/937031/apollo-and-goldman-sachs-price-44-billion-spacex-gpu-financing-for-nvidia-vera-rubin-ai-infrastructure/" target="_blank" rel="noopener">citybiz.co</a> Source: <a href="https://www.basenor.com/blogs/news/spacex-lands-record-44b-financing-to-buy-nvidia-vera-rubin-ai-chips" target="_blank" rel="noopener">basenor.com</a></p>
 <h2 id="silicon">Silicon</h2>
-<p><strong>HBM Memory Shortage: 23% of DRAM Wafers, 30% by 2027: shattered.io</strong></p>
+<p id="story-hbm-memory-shortage-23-of-dram-wafers-30-by-2027"><strong>HBM Memory Shortage: 23% of DRAM Wafers, 30% by 2027: shattered.io</strong></p>
 <p>TrendForce projects that high-bandwidth memory will take 23 percent of DRAM wafer input at Samsung, SK hynix, and Micron in 2026 and nearly 30 percent in 2027, shattered.io reported, because HBM needs three to four times as much wafer capacity as general-purpose DRAM. A shortage tracker summarized by Futu News puts HBM supply at roughly 58 percent of estimated first-quarter demand. TrendForce expects conventional DRAM contract prices to rise 10 to 15 percent quarter over quarter in the fourth quarter, while NAND is falling. SK hynix says its HBM and related DRAM are sold out through 2029, and Micron reportedly covers only half to two-thirds of customer demand. SK Group chairman Chey Tae-won said the current shortage could continue until 2030, and SK hynix chief executive Kwak Noh-jung said customer demand will remain higher than supply capacity even beyond 2030. New capacity from China's CXMT clouds the 2028 outlook, and major new memory fabs are not expected to add meaningful output before around 2028. Source: <a href="https://shattered.io/hbm-memory-shortage-23-percent-dram-wafers-nears-30-percent-2027-trendforce/" target="_blank" rel="noopener">shattered.io</a></p>
-<p><strong>NVIDIA Vera CPU coming to CoreWeave with 3x faster agent sandboxes: CoreWeave</strong></p>
+<p id="story-nvidia-vera-cpu-coming-to-coreweave-with-3x-faster-agent-san"><strong>NVIDIA Vera CPU coming to CoreWeave with 3x faster agent sandboxes: CoreWeave</strong></p>
 <p>Nvidia's Vera CPU is coming soon to CoreWeave, the company posted, and it is described there as the first CPU purpose-built for AI agents. Diana Aung, senior product manager at Nvidia, shared a measurement of more than 3x faster agent-sandbox startup than on an alternative x86 CPU. The figure is a startup-time comparison, not a claim that the CPU has shipped into CoreWeave's cloud. Source: <a href="https://x.com/CoreWeave/status/2123899285032825320" target="_blank" rel="noopener">x.com</a></p>
-<p><strong>World’s First Mass Production of Ultrahigh-Mobility Oxide Technology Paves the Way for a New Generation of Displays: Semiconductor Digest</strong></p>
+<p id="story-worlds-first-mass-production-of-ultrahigh-mobility-oxide-tec"><strong>World’s First Mass Production of Ultrahigh-Mobility Oxide Technology Paves the Way for a New Generation of Displays: Semiconductor Digest</strong></p>
 <p>TCL CSOT has mass-produced ultrahigh-mobility oxide technology on an 8.6-generation line, Semiconductor Digest reported, and calls the run a world first. The stated electron mobility is about 50 square centimetres per volt per second. Source: <a href="https://www.semiconductor-digest.com/worlds-first-mass-production-of-ultrahigh-mobility-oxide-technology-paves-the-way-for-a-new-generation-of-displays/" target="_blank" rel="noopener">semiconductor-digest.com</a></p>
 <h2 id="data-centres-power">Data Centres & Power</h2>
-<p><strong>CyrusOne and KEP top out 48MW data center in Osaka, Japan: Data Center Dynamics</strong></p>
+<p id="story-cyrusone-and-kep-top-out-48mw-data-center-in-osaka-japan"><strong>CyrusOne and KEP top out 48MW data center in Osaka, Japan: Data Center Dynamics</strong></p>
 <p>Under construction in Osaka, a 48-megawatt data center from CyrusOne and KEP has topped out, Data Center Dynamics reported. It is the first facility under the pair's Japanese joint venture. Topped out is not the same as energized. Source: <a href="https://www.datacenterdynamics.com/en/news/cyrusone-and-kep-top-out-48mw-data-center-in-osaka-japan/" target="_blank" rel="noopener">datacenterdynamics.com</a></p>
-<p><strong>Microsoft files for 316.7-acre data center campus in Mecklenburg County, Virginia: Data Center Dynamics</strong></p>
+<p id="story-microsoft-files-for-3167-acre-data-center-campus-in-mecklenb"><strong>Microsoft files for 316.7-acre data center campus in Mecklenburg County, Virginia: Data Center Dynamics</strong></p>
 <p>Announced by filing, Microsoft is seeking a 316.7-acre data center campus in Mecklenburg County, Virginia, Data Center Dynamics reported. The plan is five data center buildings on the site. Source: <a href="https://www.datacenterdynamics.com/en/news/microsoft-files-for-3167-acre-data-center-campus-in-mecklenburg-county-virginia/" target="_blank" rel="noopener">datacenterdynamics.com</a></p>
-<p><strong>US Senate passes bill requiring data centers to pay more for grid infrastructure: Data Center Dynamics</strong></p>
+<p id="story-us-senate-passes-bill-requiring-data-centers-to-pay-more-for"><strong>US Senate passes bill requiring data centers to pay more for grid infrastructure: Data Center Dynamics</strong></p>
 <p>The U.S. Senate has passed a bill requiring data centers to pay more for grid infrastructure, Data Center Dynamics reported. The bill now heads to the House. Source: <a href="https://www.datacenterdynamics.com/en/news/us-senate-passes-bill-requiring-data-centers-to-pay-more-for-grid-infrastructure/" target="_blank" rel="noopener">datacenterdynamics.com</a></p>
 <h2 id="supply-chain-policy">Supply Chain & Policy</h2>
-<p><strong>AI Server Boards Are Now Draining the PCB Supply Chain: TechPowerUp</strong></p>
+<p id="story-ai-server-boards-are-now-draining-the-pcb-supply-chain"><strong>AI Server Boards Are Now Draining the PCB Supply Chain: TechPowerUp</strong></p>
 <p>The Global Electronics Association, formerly IPC, warned that AI servers are taking board capacity and materials, TechPowerUp reported. North American PCB bookings are up 56.1 percent this year through September, while shipments have grown 13.3 percent. Lead times for high-layer boards are 16 to 20 weeks or more; the outlet said some PCB orders were taking up to 30 months, and that motherboard prices rose roughly 15 to 50 percent. A typical board has about 12 layers, while AI server boards are moving to 40 to 60 layers or more, so each board consumes more glass fabric, resin, copper foil, and laminate. At least $10 billion has gone into PCB plants in Southeast Asia and China over the past three years, and the association expects the shortage to last through at least the first half of 2027, with meaningful relief unlikely before mid-2028. Source: <a href="https://www.techpowerup.com/355065/ai-server-boards-are-now-draining-the-pcb-supply-chain" target="_blank" rel="noopener">techpowerup.com</a></p>
-<p><strong>US chip export curbs impact Alibaba Cloud, Tencent data center growth: ET Datacenters</strong></p>
+<p id="story-us-chip-export-curbs-impact-alibaba-cloud-tencent-data-cente"><strong>US chip export curbs impact Alibaba Cloud, Tencent data center growth: ET Datacenters</strong></p>
 <p>Alibaba Cloud expects reduced long-term data center expansion and capital-expenditure cuts as a new U.S. policy bans remote access to advanced AI chips, ET Datacenters reported. The same note says the Bureau of Industry and Security allowed Nvidia and AMD to sell 879,000 AI chips to military-linked Chinese entities, and that Alibaba and Tencent, listed as Chinese military companies, received approval for chip sales. Source: <a href="https://datacenters.economictimes.indiatimes.com/news/ai-compute-infrastructure/us-chip-export-curbs-impact-alibaba-cloud-tencent-data-center-growth/136043112" target="_blank" rel="noopener">datacenters.economictimes.indiatimes.com</a></p>
-<p><strong>YTL Power denies role in alleged Nvidia chip diversion to China, says US curbs will not affect data centres: The Malaysian Reserve</strong></p>
+<p id="story-ytl-power-denies-role-in-alleged-nvidia-chip-diversion-to-ch"><strong>YTL Power denies role in alleged Nvidia chip diversion to China, says US curbs will not affect data centres: The Malaysian Reserve</strong></p>
 <p>YTL Power denies any role in an alleged diversion of Nvidia chips to China, The Malaysian Reserve reported. The company says the U.S. curbs will not affect its data centres. Source: <a href="https://themalaysianreserve.com/2026/11/20/ytl-power-denies-role-in-alleged-nvidia-chip-diversion-to-china-says-us-curbs-will-not-affect-data-centres/" target="_blank" rel="noopener">themalaysianreserve.com</a></p>
 <h2 id="also-today">Also Today</h2>
-<p><strong>Gordon Bell Prize Goes to Chinese Team for Exascale FeMoco Solution: HPCwire</strong></p>
+<p id="story-gordon-bell-prize-goes-to-chinese-team-for-exascale-femoco-s"><strong>Gordon Bell Prize Goes to Chinese Team for Exascale FeMoco Solution: HPCwire</strong></p>
 <p>A 10-member Chinese team won the ACM Gordon Bell Prize at SC26 for Closing the FeMo-Cofactor “Quantum-Advantage” Gap with Exascale Supercomputers, using conventional supercomputers on a quantum-chemistry problem. Source: <a href="https://www.hpcwire.com/2026/11/20/gordon-bell-prize-goes-to-chinese-team-for-exascale-femoco-solution/" target="_blank" rel="noopener">hpcwire.com</a></p>
-<p><strong>RIKEN Confirms Theft of 430 Private Keys in Fugaku and RIKYU Intrusion: HPCwire</strong></p>
+<p id="story-riken-confirms-theft-of-430-private-keys-in-fugaku-and-rikyu"><strong>RIKEN Confirms Theft of 430 Private Keys in Fugaku and RIKYU Intrusion: HPCwire</strong></p>
 <p>RIKEN now confirms theft of 430 private keys in the intrusion on the Fugaku and RIKYU supercomputers, after the November 18 warning of possible personal-data exposure. Source: <a href="https://www.hpcwire.com/off-the-wire/riken-confirms-theft-of-430-private-keys-in-fugaku-and-rikyu-intrusion/" target="_blank" rel="noopener">hpcwire.com</a></p>
 <h2 id="the-teardown-reading-another-pcs-memory-over-usb4">The Teardown: Reading another PC's memory over USB4</h2>
 <p>Remote Direct Memory Access lets a workload on one machine touch memory on another without the usual copy through the operating system. Microsoft has turned that path on for Windows 11 over USB4, so several PCs can be daisy-chained and share a job. TechPowerUp's account of the work is a latency measurement, not a bandwidth bake-off, and the number that matters is how long a message takes to go and come back.</p>
@@ -1206,73 +1290,73 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://www.citybiz.co/article/937031/apollo-and-goldman-sachs-price-44-billion-spacex-gpu-financing-for-nvidia-vera-rubin-ai-infrastructure/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=citybiz.co&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">citybiz.co</span>
+                        <img src="https://www.google.com/s2/favicons?domain=citybiz.co&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Forty-four billion dollars in notes will fund SpaceX's Vera Rubin purchase.</span><span class="source-domain source-domain--sub">citybiz.co</span></span>
                     </a>
                     
                     <a href="https://www.basenor.com/blogs/news/spacex-lands-record-44b-financing-to-buy-nvidia-vera-rubin-ai-chips" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=basenor.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">basenor.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=basenor.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Forty-four billion dollars in notes will fund SpaceX's Vera Rubin purchase.</span><span class="source-domain source-domain--sub">basenor.com</span></span>
                     </a>
                     
                     <a href="https://shattered.io/hbm-memory-shortage-23-percent-dram-wafers-nears-30-percent-2027-trendforce/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=shattered.io&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">shattered.io</span>
+                        <img src="https://www.google.com/s2/favicons?domain=shattered.io&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">HBM Memory Shortage: 23% of DRAM Wafers, 30% by 2027</span><span class="source-domain source-domain--sub">shattered.io</span></span>
                     </a>
                     
                     <a href="https://x.com/CoreWeave/status/2123899285032825320" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">x.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">NVIDIA Vera CPU coming to CoreWeave with 3x faster agent sandboxes</span><span class="source-domain source-domain--sub">x.com</span></span>
                     </a>
                     
                     <a href="https://www.semiconductor-digest.com/worlds-first-mass-production-of-ultrahigh-mobility-oxide-technology-paves-the-way-for-a-new-generation-of-displays/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=semiconductor-digest.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">semiconductor-digest.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=semiconductor-digest.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">World’s First Mass Production of Ultrahigh-Mobility Oxide Technology Paves the Way for a New Generation of Displays</span><span class="source-domain source-domain--sub">semiconductor-digest.com</span></span>
                     </a>
                     
                     <a href="https://www.datacenterdynamics.com/en/news/cyrusone-and-kep-top-out-48mw-data-center-in-osaka-japan/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=datacenterdynamics.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">datacenterdynamics.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=datacenterdynamics.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">CyrusOne and KEP top out 48MW data center in Osaka, Japan</span><span class="source-domain source-domain--sub">datacenterdynamics.com</span></span>
                     </a>
                     
                     <a href="https://www.datacenterdynamics.com/en/news/microsoft-files-for-3167-acre-data-center-campus-in-mecklenburg-county-virginia/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=datacenterdynamics.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">datacenterdynamics.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=datacenterdynamics.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Microsoft files for 316.7-acre data center campus in Mecklenburg County, Virginia</span><span class="source-domain source-domain--sub">datacenterdynamics.com</span></span>
                     </a>
                     
                     <a href="https://www.datacenterdynamics.com/en/news/us-senate-passes-bill-requiring-data-centers-to-pay-more-for-grid-infrastructure/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=datacenterdynamics.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">datacenterdynamics.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=datacenterdynamics.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">US Senate passes bill requiring data centers to pay more for grid infrastructure</span><span class="source-domain source-domain--sub">datacenterdynamics.com</span></span>
                     </a>
                     
                     <a href="https://www.techpowerup.com/355065/ai-server-boards-are-now-draining-the-pcb-supply-chain" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=techpowerup.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">techpowerup.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=techpowerup.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">AI Server Boards Are Now Draining the PCB Supply Chain</span><span class="source-domain source-domain--sub">techpowerup.com</span></span>
                     </a>
                     
                     <a href="https://datacenters.economictimes.indiatimes.com/news/ai-compute-infrastructure/us-chip-export-curbs-impact-alibaba-cloud-tencent-data-center-growth/136043112" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=datacenters.economictimes.indiatimes.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">datacenters.economictimes.indiatimes.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=datacenters.economictimes.indiatimes.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">US chip export curbs impact Alibaba Cloud, Tencent data center growth</span><span class="source-domain source-domain--sub">datacenters.economictimes.indiatimes.com</span></span>
                     </a>
                     
                     <a href="https://themalaysianreserve.com/2026/11/20/ytl-power-denies-role-in-alleged-nvidia-chip-diversion-to-china-says-us-curbs-will-not-affect-data-centres/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=themalaysianreserve.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">themalaysianreserve.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=themalaysianreserve.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">YTL Power denies role in alleged Nvidia chip diversion to China, says US curbs will not affect data centres</span><span class="source-domain source-domain--sub">themalaysianreserve.com</span></span>
                     </a>
                     
                     <a href="https://www.hpcwire.com/2026/11/20/gordon-bell-prize-goes-to-chinese-team-for-exascale-femoco-solution/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=hpcwire.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">hpcwire.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=hpcwire.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Gordon Bell Prize Goes to Chinese Team for Exascale FeMoco Solution</span><span class="source-domain source-domain--sub">hpcwire.com</span></span>
                     </a>
                     
                     <a href="https://www.hpcwire.com/off-the-wire/riken-confirms-theft-of-430-private-keys-in-fugaku-and-rikyu-intrusion/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=hpcwire.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">hpcwire.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=hpcwire.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">RIKEN Confirms Theft of 430 Private Keys in Fugaku and RIKYU Intrusion</span><span class="source-domain source-domain--sub">hpcwire.com</span></span>
                     </a>
                     
                     <a href="https://www.techpowerup.com/355062/microsoft-brings-rdma-over-usb4-to-windows-11-for-daisy-chained-pcs" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=techpowerup.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">techpowerup.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=techpowerup.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Reading another PC's memory over USB4</span><span class="source-domain source-domain--sub">techpowerup.com</span></span>
                     </a>
                     
                 </div>
@@ -1582,48 +1666,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 16 sources</span> <span aria-hidden="true">·</span> <span>19 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20AI%20Chips%20%26%20Data%20Centres%20Daily%20Ep61&body=Re%3A%20https%3A//nerranetwork.com/blog/ai_chips/ep061.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get Nerra Daily, the free 7:00 AM Eastern email with the day’s stories from every show. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-              data-newsletter="1"
-          data-source="src-nerranetwork"
-          data-show="ai_chips"
-          data-form-id="blog-ai_chips-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Send me Nerra Daily"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-ai_chips"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-ai_chips" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-ai_chips">Company</label>
-            <input type="text" id="spi-post-company-ai_chips" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Send me Nerra Daily
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        One email a day. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-        <a href="../../personal-interest.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra Personal →</a>
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20AI%20Chips%20%26%20Data%20Centres%20Daily%20Ep61&body=Re: https://nerranetwork.com/blog/ai_chips/ep061.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1656,6 +1698,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1711,7 +1754,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep060.html" class="blog-related-card" style="--card-show-color: #4338CA">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #4338CA, white 35%)">Ep 60</span>
-                        <h3>TSMC halted Chinese foundry orders at sixteen nanometres… · AI Chips & Data Centres Daily</h3>
+                        <h3>TSMC halted Chinese foundry orders at sixteen nanometres · AI Chips & Data Centres Daily</h3>
                     </a>
                     
                     <a href="ep063.html" class="blog-related-card" style="--card-show-color: #4338CA">
@@ -1721,7 +1764,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep059.html" class="blog-related-card" style="--card-show-color: #4338CA">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #4338CA, white 35%)">Ep 59</span>
-                        <h3>JEDEC previews DDR6 at 12.8 GT/s, quadrupling DDR5… · AI Chips & Data Centres Daily</h3>
+                        <h3>JEDEC previews DDR6 at 12.8 GT/s · AI Chips & Data Centres Daily</h3>
                     </a>
                     
                     <a href="ep064.html" class="blog-related-card" style="--card-show-color: #4338CA">
@@ -2214,7 +2257,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=7c005f65" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>

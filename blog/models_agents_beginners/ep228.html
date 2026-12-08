@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="Models & Agents for Beginners Blog RSS" href="https://nerranetwork.com/blog_models_agents_beginners.rss">
@@ -143,7 +143,7 @@
   "@type": "BreadcrumbList",
   "itemListElement": [
     {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://nerranetwork.com/"},
-    {"@type": "ListItem", "position": 2, "name": "Models & Agents for Beginners", "item": "https://nerranetwork.com/models-agents-beginners.html"},
+    {"@type": "ListItem", "position": 2, "name": "Models \u0026 Agents for Beginners", "item": "https://nerranetwork.com/models-agents-beginners.html"},
     {"@type": "ListItem", "position": 3, "name": "Blog", "item": "https://nerranetwork.com/blog/models_agents_beginners/index.html"},
     {"@type": "ListItem", "position": 4, "name": "Episode 228"}
   ]
@@ -349,7 +349,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1106,6 +1106,42 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow Models & Agents for Beginners</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="models_agents_beginners"
+                   href="https://podcasts.apple.com/us/podcast/models-agents-for-beginners/id1885231582?utm_source=nerranetwork&utm_medium=blog&utm_campaign=models_agents_beginners"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="spotify" data-show="models_agents_beginners"
+                   href="https://open.spotify.com/show/7vRUrQAJWzOB729A9aVDd5?utm_source=nerranetwork&utm_medium=blog&utm_campaign=models_agents_beginners"
+                   target="_blank" rel="noopener">Spotify</a>
+                
+                <a class="blog-follow-chip" data-follow="youtube" data-show="models_agents_beginners"
+                   href="https://www.youtube.com/playlist?list=PLRHMnzNNXPYBFcirj6Ivq6PxZealY8fAp"
+                   target="_blank" rel="noopener">YouTube</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="models_agents_beginners"
+                   href="../../models_agents_beginners_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/models_agents_beginners/ep228.html"
+                        data-share-title="A Chinese company just released a massive new AI agent model trained entirely without any Nvidia chips.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1145,8 +1181,50 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get Models & Agents for Beginners in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="models_agents_beginners"
+                      data-form-id="blog-models_agents_beginners-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="Models & Agents for Beginners">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>Meituan released the weights for LongCat-2.5. <a href="https://the-decoder.com/meituan-releases-a-1-6-trillion-parameter-agent-model-that-never-touched-an-nvidia-gpu/" target="_blank" rel="noopener" class="blog-key-facts-src">the-decoder.com</a></li>
+                    <li>Of 173 benchmarks cited by the labs since 2023, 63% are now saturated. <a href="https://x.com/emollick/status/2121822367575945454" target="_blank" rel="noopener" class="blog-key-facts-src">x.com</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">3 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-ai-that-shops-with-you-at-a-real-department-store">AI that shops with you at a real department store</a></li>
+                    <li><a href="#story-a-free-chrome-extension-that-fact-checks-politicians-while-t">A free Chrome extension that fact-checks politicians while they speak</a></li>
+                    <li><a href="#story-benchmarks-are-getting-beaten-faster-every-year">Benchmarks are getting beaten faster every year</a></li>
+                </ol>
+            </nav>
+            
             <p>Today we look at a giant new AI model built for agents that runs on Chinese hardware instead of the usual chips. This matters because it shows AI development is spreading beyond a few big players. We'll also break down how these agent models actually work under the hood and check out a shopping plugin that brings AI straight into a department store app. Plus a quick look at a free tool someone built to fact-check politicians live.</p>
 <hr>
 <h2 id="the-big-story">The Big Story</h2>
@@ -1156,13 +1234,13 @@
 <p>You know how when you text a friend, your phone sometimes guesses the next word before you finish typing? Now picture that same idea stretched across an entire team of helpers instead of just one word. One helper might look at your request and decide what steps are needed, another might search for information, and a third might check if the answer makes sense. Each of those helpers is like a small piece of the bigger AI, and the whole group works together without you having to tell every single step. The model from today is built exactly for this kind of teamwork, so it can handle longer jobs like planning a project or running repeated tasks in the background. What feels magical is that the AI is not just answering one question and stopping; it is keeping track of the goal and bringing in more help when the job grows. That is why people call these systems agents: they act more like teammates than simple chatbots. Imagine you ask the AI to organize a group project for school. The first part of the model breaks the project into deadlines, the second part looks up reliable sources online, and the third part writes a short summary you can review. All of this happens in one conversation thread instead of you sending separate messages for each piece. The 1.6-trillion-parameter size gives the model enough capacity to keep many of these helper roles active at once without losing track of the original request. Because the model was trained on Chinese hardware, the same teamwork approach can now run on different chip types, which may lead to more options for how these agent teams are hosted in the future.</p>
 <hr>
 <h2 id="cool-stuff-try-this">Cool Stuff & Try This</h2>
-<p><strong>AI that shops with you at a real department store</strong></p>
+<p id="story-ai-that-shops-with-you-at-a-real-department-store"><strong>AI that shops with you at a real department store</strong></p>
 <p>Hyundai Department Store added a new plugin so ChatGPT can help you browse and buy things straight from their stores. Instead of opening a separate app and searching by yourself, you can ask ChatGPT questions about products, sizes, or recommendations and it pulls the info from the store’s own system. This feels useful if you like shopping for clothes or gifts but want quick suggestions without clicking through dozens of pages. The plugin extends AI shopping directly into the department store’s catalog, so answers come from real inventory rather than general web results. Anyone with a ChatGPT account can try the plugin once it rolls out. Go to the ChatGPT website or app, start a new chat, and type something like “Show me winter jackets from Hyundai Department Store under $100” to see how the plugin responds with real store options. The feature works on both the web version and the mobile app, making it easy to test during a quick break between classes or after school. Source: <a href="https://biz.chosun.com/en/en-retail/2026/11/15/NQKUE557ANBAFGEOA3IBF6OLQE/" target="_blank" rel="noopener">biz.chosun.com</a></p>
-<p><strong>A free Chrome extension that fact-checks politicians while they speak</strong></p>
+<p id="story-a-free-chrome-extension-that-fact-checks-politicians-while-t"><strong>A free Chrome extension that fact-checks politicians while they speak</strong></p>
 <p>One Reddit user spent two years building a tool that listens to speeches or videos, finds claims that can be checked, searches the web for sources, and then gives a quick verdict on whether the claim holds up. It works on news sites and social media too, so you can use it while scrolling or watching clips. The extension is free and does not require any coding. It transcribes the spoken text, identifies checkable claims, retrieves sources through web search, and uses ChatGPT to deliver the verdict while avoiding hallucinated sources. Install it from the Chrome Web Store by searching for the fact-checker project shared in the r/ChatGPT post, then try it on a short news video to see real-time verdicts appear next to spoken claims. The tool also runs on social media posts, letting you test it on short clips from any platform without needing extra software. Source: <a href="https://www.reddit.com/r/ChatGPT/comments/1xwmbsu/built_a_factchecker_that_catches_politicians/" target="_blank" rel="noopener">reddit.com</a></p>
 <hr>
 <h2 id="quick-bits">Quick Bits</h2>
-<p><strong>Benchmarks are getting beaten faster every year</strong></p>
+<p id="story-benchmarks-are-getting-beaten-faster-every-year"><strong>Benchmarks are getting beaten faster every year</strong></p>
 <p>Ethan Mollick built a simple tracker showing that 63 percent of the AI tests labs have cited since 2023 are already considered “saturated,” meaning the models have basically mastered them. The pace is speeding up, which means the gap between what feels cutting-edge and what feels normal is shrinking quickly. Of the 173 benchmarks cited by the labs since 2023, the majority now show models reaching high performance levels in less time than before. Mollick noted that a couple of years ago the same benchmark and analysis would have taken several days in older software, but recent models completed it with just four prompts. Source: <a href="https://x.com/emollick/status/2121822367575945454" target="_blank" rel="noopener">x.com</a></p>
             </div>
             
@@ -1174,23 +1252,23 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://the-decoder.com/meituan-releases-a-1-6-trillion-parameter-agent-model-that-never-touched-an-nvidia-gpu/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=the-decoder.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">the-decoder.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=the-decoder.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">A Chinese company just released a massive new AI agent model trained entirely without any Nvidia chips.</span><span class="source-domain source-domain--sub">the-decoder.com</span></span>
                     </a>
                     
                     <a href="https://biz.chosun.com/en/en-retail/2026/11/15/NQKUE557ANBAFGEOA3IBF6OLQE/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=biz.chosun.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">biz.chosun.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=biz.chosun.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">AI that shops with you at a real department store</span><span class="source-domain source-domain--sub">biz.chosun.com</span></span>
                     </a>
                     
                     <a href="https://www.reddit.com/r/ChatGPT/comments/1xwmbsu/built_a_factchecker_that_catches_politicians/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=reddit.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">reddit.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=reddit.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">A free Chrome extension that fact-checks politicians while they speak</span><span class="source-domain source-domain--sub">reddit.com</span></span>
                     </a>
                     
                     <a href="https://x.com/emollick/status/2121822367575945454" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">x.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Benchmarks are getting beaten faster every year</span><span class="source-domain source-domain--sub">x.com</span></span>
                     </a>
                     
                 </div>
@@ -1460,48 +1538,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 4 sources</span> <span aria-hidden="true">·</span> <span>3 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20Models%20%26%20Agents%20for%20Beginners%20Ep228&body=Re%3A%20https%3A//nerranetwork.com/blog/models_agents_beginners/ep228.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get Nerra Daily, the free 7:00 AM Eastern email with the day’s stories from every show. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-              data-newsletter="1"
-          data-source="src-nerranetwork"
-          data-show="models_agents_beginners"
-          data-form-id="blog-models_agents_beginners-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Send me Nerra Daily"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-models_agents_beginners"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-models_agents_beginners" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-models_agents_beginners">Company</label>
-            <input type="text" id="spi-post-company-models_agents_beginners" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Send me Nerra Daily
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        One email a day. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-        <a href="../../personal-interest.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra Personal →</a>
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20Models%20%26%20Agents%20for%20Beginners%20Ep228&body=Re: https://nerranetwork.com/blog/models_agents_beginners/ep228.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1534,6 +1570,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1585,7 +1622,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep227.html" class="blog-related-card" style="--card-show-color: #C2410C">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #C2410C, white 35%)">Ep 227</span>
-                        <h3>A complete beginner just built a working racing game on… · Models & Agents for Beginners</h3>
+                        <h3>A complete beginner just built a working racing game · Models & Agents for Beginners</h3>
                     </a>
                     
                     <a href="ep230.html" class="blog-related-card" style="--card-show-color: #C2410C">
@@ -1595,7 +1632,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep226.html" class="blog-related-card" style="--card-show-color: #C2410C">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #C2410C, white 35%)">Ep 226</span>
-                        <h3>AI shopping assistants are accidentally sending people… · Models & Agents for Beginners</h3>
+                        <h3>AI shopping assistants are accidentally sending people · Models & Agents for Beginners</h3>
                     </a>
                     
                     <a href="ep231.html" class="blog-related-card" style="--card-show-color: #C2410C">
@@ -2088,7 +2125,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=7c005f65" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>

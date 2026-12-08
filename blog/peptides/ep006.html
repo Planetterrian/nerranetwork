@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="Peptides Weekly Blog RSS" href="https://nerranetwork.com/blog_peptides.rss">
@@ -349,7 +349,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1101,6 +1101,34 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow Peptides Weekly</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="peptides"
+                   href="https://podcasts.apple.com/us/podcast/id6818850609?utm_source=nerranetwork&utm_medium=blog&utm_campaign=peptides"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="peptides"
+                   href="../../peptides_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/peptides/ep006.html"
+                        data-share-title="Thirty-nine percent of GLP-1 users reported nail detachment, versus nine percent of controls.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1142,26 +1170,73 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get Peptides Weekly in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="peptides"
+                      data-form-id="blog-peptides-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="Peptides Weekly">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>In a cross-sectional comparison, 39 percent of GLP-1 users reported nail detachment versus 9 percent of controls. <a href="https://www.labroots.com/trending/digestive-system/31257/glp-1-drugs-linked-nail-hair/amp" target="_blank" rel="noopener" class="blog-key-facts-src">labroots.com</a></li>
+                    <li>A surgical-record analysis of 2,028,601 patients, including 145,610 taking GLP-1 medications, found 11 percent lower odds of major cardiovascular complications and 8 percent lower odds of postoperative infections among users after matching. <a href="https://www.yahoo.com/news/science/articles/glp-1-drugs-linked-fewer-144330546.html" target="_blank" rel="noopener" class="blog-key-facts-src">yahoo.com</a></li>
+                    <li>The Partnership for Safe Medicines filed a citizen petition on October 16 asking the FDA to block compounding of BPC-157, KPV, TB-500, MOTS-c, emideltide, semax, and epitalon. <a href="https://www.safemedicines.org/2026/10/psm-files-citizen-petitio.html" target="_blank" rel="noopener" class="blog-key-facts-src">safemedicines.org</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">7 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-glp-1-drugs-linked-to-nail-and-hair-problems">GLP-1 Drugs Linked to Nail and Hair Problems</a></li>
+                    <li><a href="#story-glp-1-drugs-linked-to-fewer-heart-complications-and-infectio">GLP-1 Drugs Linked to Fewer Heart Complications and Infections After Surgery, New Study Finds</a></li>
+                    <li><a href="#story-partnership-for-safe-medicines-files-citizen-petition-urging">Partnership for Safe Medicines Files Citizen Petition Urging FDA to Block Compounding of Unapproved and Uncharacterized Peptides</a></li>
+                    <li><a href="#story-a-bipartisan-group-of-lawmakers-urges-the-fda-to-close-a-pep">A bipartisan group of lawmakers urges the FDA to close a peptide loophole</a></li>
+                    <li><a href="#story-semaglutide-and-teduglutide-reduce-immune-driven-gut-injury">Semaglutide and teduglutide reduce immune-driven gut injury in mice</a></li>
+                    <li><a href="#story-tiktok-blocks-peptide-searches-what-women-should-know">TikTok Blocks Peptide Searches: What Women Should Know</a></li>
+                    <li><a href="#story-peptide-surge-hits-nsw-hospitals">Peptide surge hits NSW hospitals</a></li>
+                </ol>
+            </nav>
+            
             <p><strong>What You Need to Know:</strong> In a cross-sectional comparison presented at a dermatology congress, thirty-nine percent of GLP-1 users reported nail detachment, versus nine percent of people who had never taken the drugs. A separate surgical-record analysis linked the same drug class to slightly lower odds of combined heart and infection problems after planned operations. Neither finding is a randomized trial, and neither is a reason to start or stop a medicine.</p>
 <h2 id="the-week-in-peptides">The Week in Peptides</h2>
-<p><strong>GLP-1 Drugs Linked to Nail and Hair Problems: Labroots</strong></p>
+<p id="story-glp-1-drugs-linked-to-nail-and-hair-problems"><strong>GLP-1 Drugs Linked to Nail and Hair Problems: Labroots</strong></p>
 <p>At the European Academy of Dermatology and Venereology Congress 2026, Charles Taïeb’s team presented a cross-sectional comparison, not a randomized trial, of 575 people using GLP-1 receptor agonists and 1,329 people with obesity and/or type 2 diabetes who had never taken them, recruited in France, the United States, Brazil, and Mexico. Nail detachment was reported by 39 percent of users and 9 percent of controls, nail discoloration by 46 percent versus 17 percent, and at least one nail disorder by 66 percent versus 53 percent. Detachment and discoloration stayed about two to three times as common after the comparison was limited to people who had lost weight and after skin conditions and nutritional deficiencies were accounted for. In the same participants, unusual hair loss was 50 percent versus 34 percent, reduced hair volume or density 42 percent versus 19 percent, hair loss beginning after treatment started 26 percent versus 12 percent, and scalp redness about three times as common, often with itching, redness, or scaling. Taïeb said the association is clear, and that not everything during GLP-1 treatment is necessarily caused by the treatment. Both studies used participant-reported symptoms, and about half of medication users also reported nail problems before starting treatment. Source: <a href="https://www.labroots.com/trending/digestive-system/31257/glp-1-drugs-linked-nail-hair/amp" target="_blank" rel="noopener">labroots.com</a></p>
-<p><strong>GLP-1 Drugs Linked to Fewer Heart Complications and Infections After Surgery, New Study Finds: Yahoo</strong></p>
+<p id="story-glp-1-drugs-linked-to-fewer-heart-complications-and-infectio"><strong>GLP-1 Drugs Linked to Fewer Heart Complications and Infections After Surgery, New Study Finds: Yahoo</strong></p>
 <p>An observational analysis presented on October 18 at the ANESTHESIOLOGY 2026 meeting in San Diego, led by Josephine Tolan of McGovern Medical School at UTHealth Houston and drawn from the Epic Cosmos record system, is not a randomized trial. It covered U.S. adults in elective surgery from January 2016 through December 2024, limited to operations longer than 60 minutes with at least 24 hours in hospital: 2,028,601 patients, including 145,610 taking GLP-1 medications, about 7 percent. After matching, users had 11 percent lower odds of major cardiovascular complications and 8 percent lower odds of postoperative infections. Those cardiovascular events were a combined set of heart attacks, heart injury, strokes, and deaths, and the infections were a combined set of surgical-site infection, urinary tract infection, pneumonia, and sepsis, so the percentages do not apply to any one of those events; emergency operations, shorter procedures, and same-day discharges were excluded. In a tighter match of 114,249 users and 360,168 nonusers, with adjustment for diabetes and earlier opioid and NSAID use, major cardiovascular complications occurred in 1.0 percent of users and 1.1 percent of nonusers, and postoperative infections in 4.9 percent and 5.3 percent. Source: <a href="https://www.yahoo.com/news/science/articles/glp-1-drugs-linked-fewer-144330546.html" target="_blank" rel="noopener">yahoo.com</a></p>
-<p><strong>Partnership for Safe Medicines Files Citizen Petition Urging FDA to Block Compounding of Unapproved and Uncharacterized Peptides: Partnership for Safe Medicines</strong></p>
+<p id="story-partnership-for-safe-medicines-files-citizen-petition-urging"><strong>Partnership for Safe Medicines Files Citizen Petition Urging FDA to Block Compounding of Unapproved and Uncharacterized Peptides: Partnership for Safe Medicines</strong></p>
 <p>On October 16 the Partnership for Safe Medicines filed a citizen petition, a regulatory request rather than a clinical study, asking the U.S. Food and Drug Administration to block compounding by any route of seven unapproved peptides — BPC-157, KPV, TB-500, MOTS-c, emideltide, semax, and epitalon — and to disregard a July Pharmacy Compounding Advisory Committee vote as a basis for future rulemaking. Agency scientists had recommended against bulk compounding of all seven; the committee voted to allow six of the seven, and the petition argues that newly appointed members had financial ties to the peptide industry and that the meeting violated the Federal Advisory Committee Act and the Ethics in Government Act. Executive director Shabbir Imber Safdar said FDA scientists found no adequate characterization, extremely limited safety data, and no meaningful human evidence, and briefing documents stated that none of the substances had been adequately tested in human trials. The Alliance for Pharmacy Compounding said in September 2026 that 503A pharmacies may not legally compound them now, yet licensed pharmacies are still selling them. To show the enforcement gap, PSM bought several of the peptides, and four pharmacies in Texas and Pennsylvania compounded, dispensed, and shipped them to California within 45 days. The same filing notes that FDA has received reports of two patients who died after taking illegally compounded retatrutide, an unapproved product outside this list of seven. Source: <a href="https://www.safemedicines.org/2026/10/press-release-psm-petition-peptides.html" target="_blank" rel="noopener">safemedicines.org</a></p>
 <p>Source: <a href="https://www.safemedicines.org/2026/10/psm-files-citizen-petitio.html" target="_blank" rel="noopener">safemedicines.org</a></p>
-<p><strong>A bipartisan group of lawmakers urges the FDA to close a peptide loophole: STAT</strong></p>
+<p id="story-a-bipartisan-group-of-lawmakers-urges-the-fda-to-close-a-pep"><strong>A bipartisan group of lawmakers urges the FDA to close a peptide loophole: STAT</strong></p>
 <p>A bipartisan group of lawmakers is urging the FDA to close a loophole used to import knockoff retatrutide, STAT reported, which is a legislative request rather than new trial evidence. Retatrutide is an investigational obesity drug made by Eli Lilly, so a knockoff import is not an approved medicine. Source: <a href="https://www.statnews.com/2026/10/20/health-policy-news-bipartisan-group-of-lawmaker-urges-fda-to-close-peptide-loophole/" target="_blank" rel="noopener">statnews.com</a></p>
 <p>Source: <a href="https://www.statnews.com/2026/10/20/health-policy-news-bipartisan-group-of-lawmaker-urges-fda-to-close-peptide-loophole/" target="_blank" rel="noopener">statnews.com</a></p>
-<p><strong>Semaglutide and teduglutide reduce immune-driven gut injury in mice: News-Medical</strong></p>
+<p id="story-semaglutide-and-teduglutide-reduce-immune-driven-gut-injury"><strong>Semaglutide and teduglutide reduce immune-driven gut injury in mice: News-Medical</strong></p>
 <p>A mouse study reported by News-Medical found that semaglutide and teduglutide reduced immune-driven gut injury, which is an animal result and not a human result. Semaglutide is a GLP-1 receptor agonist; this report does not move that animal finding into a new human indication. Source: <a href="https://www.news-medical.net/news/20261021/Semaglutide-and-teduglutide-reduce-immune-driven-gut-injury-in-mice.aspx" target="_blank" rel="noopener">news-medical.net</a></p>
 <h2 id="also-today">Also Today</h2>
-<p><strong>TikTok Blocks Peptide Searches: What Women Should Know: EEW Magazine</strong></p>
+<p id="story-tiktok-blocks-peptide-searches-what-women-should-know"><strong>TikTok Blocks Peptide Searches: What Women Should Know: EEW Magazine</strong></p>
 <p>TikTok is blocking peptide searches, a platform restriction on how those products are found rather than a new study of their effects. Source: <a href="https://www.eewmagazineonline.com/health-and-wellness/2026/10/20/tiktok-blocks-peptide-searches" target="_blank" rel="noopener">eewmagazineonline.com</a></p>
-<p><strong>Peptide surge hits NSW hospitals: New England Times</strong></p>
+<p id="story-peptide-surge-hits-nsw-hospitals"><strong>Peptide surge hits NSW hospitals: New England Times</strong></p>
 <p>Hospitals in New South Wales are seeing a surge in peptide-related presentations, a clinical-service signal rather than a trial result. Source: <a href="https://www.netimes.com.au/2026/10/20/peptide-surge-hits-nsw-hospitals/" target="_blank" rel="noopener">netimes.com.au</a></p>
 <h2 id="peptide-spotlight-the-research-use-only-market">Peptide Spotlight: The Research Use Only Market</h2>
 <p>A legal loophole lets consumers buy peptide semaglutide without a prescription, and the websites that sell it do not sell the supplies or provide guidance. That is the opening fact in a Public Health Reports study of what happens next, when an untrained adult tries to turn that purchase into an injection using only what they can find online. The research-use label, and the grey-market vial that travels with it, is a sales description. It is not a finding that a regulator has reviewed the product for identity, dose accuracy, sterility, or a human benefit.</p>
@@ -1205,43 +1280,43 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://www.labroots.com/trending/digestive-system/31257/glp-1-drugs-linked-nail-hair/amp" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=labroots.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">labroots.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=labroots.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">GLP-1 Drugs Linked to Nail and Hair Problems</span><span class="source-domain source-domain--sub">labroots.com</span></span>
                     </a>
                     
                     <a href="https://www.yahoo.com/news/science/articles/glp-1-drugs-linked-fewer-144330546.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=yahoo.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">yahoo.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=yahoo.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">GLP-1 Drugs Linked to Fewer Heart Complications and Infections After Surgery, New Study Finds</span><span class="source-domain source-domain--sub">yahoo.com</span></span>
                     </a>
                     
                     <a href="https://www.safemedicines.org/2026/10/press-release-psm-petition-peptides.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=safemedicines.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">safemedicines.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=safemedicines.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Partnership for Safe Medicines Files Citizen Petition Urging FDA to Block Compounding of Unapproved and Uncharacterized Peptides</span><span class="source-domain source-domain--sub">safemedicines.org</span></span>
                     </a>
                     
                     <a href="https://www.safemedicines.org/2026/10/psm-files-citizen-petitio.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=safemedicines.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">safemedicines.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=safemedicines.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Partnership for Safe Medicines Files Citizen Petition Urging FDA to Block Compounding of Unapproved and Uncharacterized Peptides</span><span class="source-domain source-domain--sub">safemedicines.org</span></span>
                     </a>
                     
                     <a href="https://www.statnews.com/2026/10/20/health-policy-news-bipartisan-group-of-lawmaker-urges-fda-to-close-peptide-loophole/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=statnews.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">statnews.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=statnews.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">A bipartisan group of lawmakers urges the FDA to close a peptide loophole</span><span class="source-domain source-domain--sub">statnews.com</span></span>
                     </a>
                     
                     <a href="https://www.news-medical.net/news/20261021/Semaglutide-and-teduglutide-reduce-immune-driven-gut-injury-in-mice.aspx" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=news-medical.net&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">news-medical.net</span>
+                        <img src="https://www.google.com/s2/favicons?domain=news-medical.net&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Semaglutide and teduglutide reduce immune-driven gut injury in mice</span><span class="source-domain source-domain--sub">news-medical.net</span></span>
                     </a>
                     
                     <a href="https://www.eewmagazineonline.com/health-and-wellness/2026/10/20/tiktok-blocks-peptide-searches" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=eewmagazineonline.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">eewmagazineonline.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=eewmagazineonline.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">TikTok Blocks Peptide Searches: What Women Should Know</span><span class="source-domain source-domain--sub">eewmagazineonline.com</span></span>
                     </a>
                     
                     <a href="https://www.netimes.com.au/2026/10/20/peptide-surge-hits-nsw-hospitals/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=netimes.com.au&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">netimes.com.au</span>
+                        <img src="https://www.google.com/s2/favicons?domain=netimes.com.au&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Peptide surge hits NSW hospitals</span><span class="source-domain source-domain--sub">netimes.com.au</span></span>
                     </a>
                     
                 </div>
@@ -1569,48 +1644,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 11 sources</span> <span aria-hidden="true">·</span> <span>15 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20Peptides%20Weekly%20Ep6&body=Re%3A%20https%3A//nerranetwork.com/blog/peptides/ep006.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get Nerra Daily, the free 7:00 AM Eastern email with the day’s stories from every show. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-              data-newsletter="1"
-          data-source="src-nerranetwork"
-          data-show="peptides"
-          data-form-id="blog-peptides-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Send me Nerra Daily"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-peptides"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-peptides" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-peptides">Company</label>
-            <input type="text" id="spi-post-company-peptides" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Send me Nerra Daily
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        One email a day. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-        <a href="../../personal-interest.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra Personal →</a>
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20Peptides%20Weekly%20Ep6&body=Re: https://nerranetwork.com/blog/peptides/ep006.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1643,6 +1676,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1704,12 +1738,12 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep004.html" class="blog-related-card" style="--card-show-color: #9D174D">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #9D174D, white 35%)">Ep 4</span>
-                        <h3>Unapproved peptides could reach temporary sale while…</h3>
+                        <h3>Unapproved peptides could reach temporary sale · Peptides Weekly</h3>
                     </a>
                     
                     <a href="ep009.html" class="blog-related-card" style="--card-show-color: #9D174D">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #9D174D, white 35%)">Ep 9</span>
-                        <h3>Four in 100 GLP-1 stoppers had a heart event or died… · Peptides Weekly</h3>
+                        <h3>Four in 100 GLP-1 stoppers had a heart event · Peptides Weekly</h3>
                     </a>
                     
                 </div>
@@ -2197,7 +2231,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=7c005f65" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>

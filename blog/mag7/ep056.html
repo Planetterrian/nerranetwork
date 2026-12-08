@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><meta name="description" content="More than 50,000 CUDA cores define Nvidia’s Rubin HPC for science, shipping in 2028. MAG 7 Daily, episode 56.">
     
-    <meta name="keywords" content="magnificent seven, mag 7, big tech, alphabet, google, amazon, apple, meta, microsoft, nvidia, tesla, stocks, earnings"><title>More than 50,000 CUDA cores define Nvidia’s Rubin HPC… · MAG 7 Daily</title>
+    <meta name="keywords" content="magnificent seven, mag 7, big tech, alphabet, google, amazon, apple, meta, microsoft, nvidia, tesla, stocks, earnings"><title>More than 50,000 CUDA cores define Nvidia’s Rubin HPC · MAG 7 Daily</title>
     <meta name="theme-color" content="#B45309"><!-- Open Graph -->
-    <meta property="og:title" content="More than 50,000 CUDA cores define Nvidia’s Rubin HPC… · MAG 7 Daily">
+    <meta property="og:title" content="More than 50,000 CUDA cores define Nvidia’s Rubin HPC · MAG 7 Daily">
     <meta property="og:description" content="More than 50,000 CUDA cores define Nvidia’s Rubin HPC for science, shipping in 2028. MAG 7 Daily, episode 56.">
     <meta property="og:type" content="article">
     <meta property="og:image" content="https://audio.nerranetwork.com/share/mag7/ep056-scene.jpg">
@@ -19,7 +19,7 @@
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="More than 50,000 CUDA cores define Nvidia’s Rubin HPC… · MAG 7 Daily">
+    <meta name="twitter:title" content="More than 50,000 CUDA cores define Nvidia’s Rubin HPC · MAG 7 Daily">
     <meta name="twitter:description" content="More than 50,000 CUDA cores define Nvidia’s Rubin HPC for science, shipping in 2028. MAG 7 Daily, episode 56.">
     <meta name="twitter:image" content="https://audio.nerranetwork.com/share/mag7/ep056-scene.jpg">
     <meta name="twitter:image:alt" content="MAG 7 Daily, episode 56: More than 50,000 CUDA cores define Nvidia’s Rubin HPC for science, shipping in 2028."><meta name="twitter:site" content="@nerranetwork">
@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="MAG 7 Daily Blog RSS" href="https://nerranetwork.com/blog_mag7.rss">
@@ -349,7 +349,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1106,6 +1106,34 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow MAG 7 Daily</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="mag7"
+                   href="https://podcasts.apple.com/us/podcast/id6818850548?utm_source=nerranetwork&utm_medium=blog&utm_campaign=mag7"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="mag7"
+                   href="../../mag7_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/mag7/ep056.html"
+                        data-share-title="More than 50,000 CUDA cores define Nvidia’s Rubin HPC for science, shipping in 2028.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1151,41 +1179,101 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get MAG 7 Daily in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="mag7"
+                      data-form-id="blog-mag7-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="MAG 7 Daily">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>Nvidia unveiled a Rubin HPC GPU with more than 50,000 CUDA cores at Supercomputing 2026, for shipment sometime in 2028. <a href="https://aiweekly.co/alerts/nvidia-unveils-rubin-hpc-gpu-with-over-50000-cuda-cores-at-sc26-shipping-2028" target="_blank" rel="noopener" class="blog-key-facts-src">aiweekly.co</a></li>
+                    <li>Apple is close to a four-to-five-year DRAM supply agreement with Samsung starting in the first half of 2027, Maeil Business Newspaper reported. <a href="https://www.macrumors.com/2026/11/17/apple-rare-long-term-memory-deal-samsung/" target="_blank" rel="noopener" class="blog-key-facts-src">macrumors.com</a></li>
+                    <li>Blackstone Digital Infrastructure Trust agreed to buy a 75 percent interest in AWS-leased data-center joint ventures valued at about $5 billion, covering 13 buildings and 647 MW. <a href="https://www.telecompaper.com/news/blackstone-data-centre-reit-makes-usd-5-bln-aws-portfolio-acquisition--1589025" target="_blank" rel="noopener" class="blog-key-facts-src">telecompaper.com</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">15 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-nvidia-unveils-rubin-hpc-with-more-than-50000-cuda-cores">Nvidia unveils Rubin HPC with more than 50,000 CUDA cores</a></li>
+                    <li><a href="#story-us-requires-licenses-for-some-nvidia-chip-sales-and-curbs-re">US requires licenses for some Nvidia chip sales, and curbs remote access</a></li>
+                    <li><a href="#story-nvidias-board-adds-an-export-control-committee">Nvidia’s board adds an export-control committee</a></li>
+                    <li><a href="#story-apple-nears-a-four-to-five-year-dram-deal-with-samsung">Apple nears a four-to-five-year DRAM deal with Samsung</a></li>
+                    <li><a href="#story-blackstone-takes-75-percent-of-an-aws-data-center-portfolio">Blackstone takes 75 percent of an AWS data-center portfolio</a></li>
+                </ol>
+                <details class="blog-stories-more">
+                    <summary>All 15 stories</summary>
+                    <ol start="6">
+                        <li><a href="#story-google-opens-a-sovereign-ai-accelerator-for-europe-and-israe">Google opens a sovereign-AI accelerator for Europe and Israel</a></li>
+                        <li><a href="#story-amazons-17-billion-ohio-ai-data-centre-bet-draws-voter-backl">Amazon’s $17 billion Ohio AI data-centre bet draws voter backlash</a></li>
+                        <li><a href="#story-meta-tightens-instagram-recommendations-in-india-meta-newsro">Meta tightens Instagram recommendations in India: Meta Newsroom</a></li>
+                        <li><a href="#story-amazon-to-invest-7-billion-in-renewable-energy-in-india-by-2">Amazon to invest $7 billion in renewable energy in India by 2030</a></li>
+                        <li><a href="#story-amazon-sets-a-65-percent-electricity-carbon-intensity-goal">Amazon sets a 65 percent electricity carbon-intensity goal</a></li>
+                        <li><a href="#story-gemini-history-can-stay-off-the-training-pipeline">Gemini history can stay off the training pipeline</a></li>
+                        <li><a href="#story-gemini-skills-gain-files-as-gems-retire">Gemini Skills gain files as Gems retire</a></li>
+                        <li><a href="#story-gemini-adds-66-regional-voices">Gemini adds 66 regional voices</a></li>
+                        <li><a href="#story-deepmind-strategy-chief-jagjit-sekhon-joins-anthropic">DeepMind strategy chief Jagjit Sekhon joins Anthropic</a></li>
+                        <li><a href="#story-nvidias-robotics-chief-calls-openais-astra-a-data-breakthrou">Nvidia’s robotics chief calls OpenAI’s Astra a data breakthrough</a></li>
+                    </ol>
+                </details>
+            </nav>
+            
             <p><strong>What You Need to Know:</strong> Nvidia used Supercomputing 2026 to unveil Rubin HPC, a GPU it says carries more than 50,000 CUDA cores and will ship in 2028 for scientific simulation. The current Rubin tops out at 28,672 CUDA cores. A Commerce Department license rule on remote chip access, a new Nvidia board committee, and an Apple memory contract sit beside that roadmap.</p>
 <h2 id="top-news">Top News</h2>
-<p><strong>Nvidia unveils Rubin HPC with more than 50,000 CUDA cores: AI Weekly</strong></p>
+<p id="story-nvidia-unveils-rubin-hpc-with-more-than-50000-cuda-cores"><strong>Nvidia unveils Rubin HPC with more than 50,000 CUDA cores: AI Weekly</strong></p>
 <p>Nvidia used Supercomputing 2026 to tee up Rubin HPC, a GPU with more than 50,000 CUDA cores that it says will accelerate agentic workflows and simulation for scientists, engineers, and analysts working with large data sets. The current Rubin tops out at 28,672 CUDA cores. Nvidia is framing the part as a balanced design, pairing more compute with faster node-to-node movement over NVLink 7, which retains the 3.6 TB/s of per-GPU bandwidth already shipping on NVLink 6. Tom’s Hardware reports the design likely reuses a four-die layout similar to Rubin Ultra, linked by NVLink-C2C. Nvidia says Rubin HPC will arrive sometime in 2028. Ian Buck, vice president of hyperscale and HPC, said faster simulation means faster discovery. Source: <a href="https://aiweekly.co/alerts/nvidia-unveils-rubin-hpc-gpu-with-over-50000-cuda-cores-at-sc26-shipping-2028" target="_blank" rel="noopener">aiweekly.co</a></p>
-<p><strong>US requires licenses for some Nvidia chip sales, and curbs remote access: Bloomberg Technology</strong></p>
+<p id="story-us-requires-licenses-for-some-nvidia-chip-sales-and-curbs-re"><strong>US requires licenses for some Nvidia chip sales, and curbs remote access: Bloomberg Technology</strong></p>
 <p>The Trump administration moved to restrict foreign countries from giving Chinese companies remote access to advanced AI chips and servers, amid scrutiny of semiconductor export controls following an alleged Nvidia espionage scandal. Several Southeast Asian nations, along with Brazil, will need a US government license to purchase advanced AI chips from Nvidia and other American manufacturers, according to an interim rule released by the US Commerce Department. Source: <a href="https://www.bloomberg.com/news/videos/2026-11-17/us-moves-to-curb-china-s-remote-access-to-nvidia-s-chips-video" target="_blank" rel="noopener">bloomberg.com</a> · <a href="https://www.bloomberg.com/news/videos/2026-11-17/breaking-down-the-us-move-to-curb-remote-access-to-chips-video" target="_blank" rel="noopener">bloomberg.com</a></p>
-<p><strong>Nvidia’s board adds an export-control committee: NVIDIA Newsroom</strong></p>
+<p id="story-nvidias-board-adds-an-export-control-committee"><strong>Nvidia’s board adds an export-control committee: NVIDIA Newsroom</strong></p>
 <p>Nvidia’s board established a standing National Security and Export Control Oversight Committee for board-level oversight of national security policies, export-control compliance, and global trade risk management. Director Suzanne Nora Johnson will chair it, with directors Stephen C. Neal and John O. Dabiri as members. The committee will meet at least quarterly, including with management and in executive session, and will retain independent outside experts in law, national security, and trade compliance. The existing National Security Team and Global Trade Compliance Team will report to the committee and to interim CEO Colette Kress on day-to-day operations. Chairman Harvey Jones said Nvidia has a responsibility to help safeguard national security while supporting continued innovation. The Financial Times reports the move comes as the company faces criticism in Washington over its ambition to increase revenues in China, after the US moved to cut off China’s access to Nvidia’s most powerful AI chips. Source: <a href="https://nvidianews.nvidia.com/news/nvidia-board-of-directors-establishes-national-security-and-export-control-oversight-committee" target="_blank" rel="noopener">nvidianews.nvidia.com</a> · <a href="https://www.ft.com/content/aeacbf89-5511-4d1c-81c2-b4c227bdfceb?syn-25a6b1a6=1" target="_blank" rel="noopener">ft.com</a></p>
-<p><strong>Apple nears a four-to-five-year DRAM deal with Samsung: MacRumors</strong></p>
+<p id="story-apple-nears-a-four-to-five-year-dram-deal-with-samsung"><strong>Apple nears a four-to-five-year DRAM deal with Samsung: MacRumors</strong></p>
 <p>Apple is close to signing a long-term DRAM supply agreement with Samsung, Korea’s Maeil Business Newspaper reported. The deal would run for four to five years from the first half of 2027, set a minimum supply volume, and leave prices to be finalized later based on market conditions. Apple usually favors short-term contracts and presses suppliers on price. It recently signed a similar deal with SK hynix on supplier-favorable terms as a worsening memory shortage pushes up component costs amid the AI data-center buildout. Source: <a href="https://www.macrumors.com/2026/11/17/apple-rare-long-term-memory-deal-samsung/" target="_blank" rel="noopener">macrumors.com</a></p>
-<p><strong>Blackstone takes 75 percent of an AWS data-center portfolio: Telecompaper</strong></p>
+<p id="story-blackstone-takes-75-percent-of-an-aws-data-center-portfolio"><strong>Blackstone takes 75 percent of an AWS data-center portfolio: Telecompaper</strong></p>
 <p>Blackstone Digital Infrastructure Trust agreed to acquire a 75 percent majority interest in two joint ventures holding data-center assets leased to Amazon Web Services, its first investment since listing on the New York Stock Exchange. The transaction values the portfolio at approximately $5 billion. It covers 13 newly constructed powered-shell buildings across two AWS campuses in the United States, representing 647 MW of IT capacity. Source: <a href="https://www.telecompaper.com/news/blackstone-data-centre-reit-makes-usd-5-bln-aws-portfolio-acquisition--1589025" target="_blank" rel="noopener">telecompaper.com</a></p>
 <h2 id="company-desk">Company Desk</h2>
-<p><strong>Google opens a sovereign-AI accelerator for Europe and Israel: Google Cloud</strong></p>
+<p id="story-google-opens-a-sovereign-ai-accelerator-for-europe-and-israe"><strong>Google opens a sovereign-AI accelerator for Europe and Israel: Google Cloud</strong></p>
 <p>Google Cloud opened applications for the Google for Startups Accelerator: Sovereign AI, an equity-free, 15-week hybrid program in Europe and Israel for late-seed to post-Series A startups building AI for European regulatory environments. The blog describes artificial intelligence as an estimated €1.2 trillion economic opportunity for Europe, and points founders at EU AI Act, NIS2, and DORA requirements plus national frameworks such as SecNumCloud. Defense applications are excluded. The cohort Google wants is aimed at government and public services, healthcare and life sciences, regulated finance, and civilian cybersecurity. Applications close on January 15, 2027. Source: <a href="https://cloud.google.com/blog/topics/startups/sovereign-ai-on-your-terms-our-new-startup-accelerator-is-open" target="_blank" rel="noopener">cloud.google.com</a></p>
-<p><strong>Amazon’s $17 billion Ohio AI data-centre bet draws voter backlash: Financial Times Technology</strong></p>
+<p id="story-amazons-17-billion-ohio-ai-data-centre-bet-draws-voter-backl"><strong>Amazon’s $17 billion Ohio AI data-centre bet draws voter backlash: Financial Times Technology</strong></p>
 <p>Community fights over Amazon data-center plans are not new; the Financial Times now attaches them to a $17 billion Ohio AI data-centre bet threatened by voter backlash. The paper says voter revolts across the US threaten billions in AI investment as communities turn against Big Tech’s expansion. Source: <a href="https://www.ft.com/content/e95adad4-b428-477d-9716-92172bbd199f?syn-25a6b1a6=1" target="_blank" rel="noopener">ft.com</a></p>
-<p><strong>Meta tightens Instagram recommendations in India: Meta Newsroom</strong></p>
+<p id="story-meta-tightens-instagram-recommendations-in-india-meta-newsro"><strong>Meta tightens Instagram recommendations in India: Meta Newsroom</strong></p>
 <p>Meta said it has strengthened the default protections behind what Instagram recommends in India, to reduce unwanted content, guided by what users told the company they want from recommendations. Bloomberg reported that Meta removed more explicit content from Instagram in India after a series of lapses, under tougher scrutiny in a country of over half a billion users. The Times of India reported that the government has flagged risks from recommendation systems. Source: <a href="https://about.fb.com/news/2026/11/an-update-on-the-content-we-recommend-on-instagram-in-india/" target="_blank" rel="noopener">about.fb.com</a> · <a href="https://www.bloomberg.com/news/articles/2026-11-17/meta-facebook-instagran-fb-ig-cjp-social-media-removes-explicit-posts-india-scrutiny" target="_blank" rel="noopener">bloomberg.com</a> · <a href="https://timesofindia.indiatimes.com/business/india-business/meta-tightens-instagram-content-recommendations-in-india-amid-government-scrutiny/articleshow/135912307.cms" target="_blank" rel="noopener">timesofindia.indiatimes.com</a></p>
 <h2 id="also-today">Also Today</h2>
-<p><strong>Amazon to invest $7 billion in renewable energy in India by 2030: About Amazon</strong></p>
+<p id="story-amazon-to-invest-7-billion-in-renewable-energy-in-india-by-2"><strong>Amazon to invest $7 billion in renewable energy in India by 2030: About Amazon</strong></p>
 <p>Amazon said it will invest $7 billion in renewable energy in India by 2030 and announced four new wind and solar projects, including its largest wind farm contracted in Asia to date. Source: <a href="https://www.aboutamazon.com/news/sustainability/amazon-investment-india-renewable-energy" target="_blank" rel="noopener">aboutamazon.com</a></p>
-<p><strong>Amazon sets a 65 percent electricity carbon-intensity goal: About Amazon</strong></p>
+<p id="story-amazon-sets-a-65-percent-electricity-carbon-intensity-goal"><strong>Amazon sets a 65 percent electricity carbon-intensity goal: About Amazon</strong></p>
 <p>Amazon set a science-aligned interim target to cut electricity carbon intensity 65 percent by 2030, describing itself as a leading corporate buyer of carbon-free energy. Source: <a href="https://www.aboutamazon.com/news/sustainability/amazon-carbon-intensity-goal-electricity-emissions" target="_blank" rel="noopener">aboutamazon.com</a></p>
-<p><strong>Gemini history can stay off the training pipeline: Android Central</strong></p>
+<p id="story-gemini-history-can-stay-off-the-training-pipeline"><strong>Gemini history can stay off the training pipeline: Android Central</strong></p>
 <p>Android Central reports that Gemini users can now keep chat history without feeding Google’s training pipeline. Source: <a href="https://www.androidcentral.com/apps-software/ai/you-can-now-keep-your-gemini-history-without-feeding-googles-training-pipeline" target="_blank" rel="noopener">androidcentral.com</a></p>
-<p><strong>Gemini Skills gain files as Gems retire: Android Authority</strong></p>
+<p id="story-gemini-skills-gain-files-as-gems-retire"><strong>Gemini Skills gain files as Gems retire: Android Authority</strong></p>
 <p>Google is adding file attachments and sharing to Gemini Skills as Gems retire starting today. Source: <a href="https://www.androidauthority.com/google-gemini-skills-file-attachments-sharing-gems-retire-3735963/" target="_blank" rel="noopener">androidauthority.com</a></p>
-<p><strong>Gemini adds 66 regional voices: Beebom Gadgets</strong></p>
+<p id="story-gemini-adds-66-regional-voices"><strong>Gemini adds 66 regional voices: Beebom Gadgets</strong></p>
 <p>Google is adding 66 new regional voices to Gemini across Android and iOS. Source: <a href="https://gadgets.beebom.com/news/google-gemini-66-new-regional-voices-android-ios" target="_blank" rel="noopener">gadgets.beebom.com</a></p>
-<p><strong>DeepMind strategy chief Jagjit Sekhon joins Anthropic: TradingView</strong></p>
+<p id="story-deepmind-strategy-chief-jagjit-sekhon-joins-anthropic"><strong>DeepMind strategy chief Jagjit Sekhon joins Anthropic: TradingView</strong></p>
 <p>Google DeepMind strategy chief Jagjit Sekhon is joining Anthropic, TradingView reported. Source: <a href="https://www.tradingview.com/news/binance_news:fbcc78703094b:0-google-deepmind-strategy-chief-jagjit-sekhon-joins-anthropic/" target="_blank" rel="noopener">tradingview.com</a></p>
-<p><strong>Nvidia’s robotics chief calls OpenAI’s Astra a data breakthrough: The Information</strong></p>
+<p id="story-nvidias-robotics-chief-calls-openais-astra-a-data-breakthrou"><strong>Nvidia’s robotics chief calls OpenAI’s Astra a data breakthrough: The Information</strong></p>
 <p>Deepu Talla, Nvidia’s robotics chief, told The Information that OpenAI’s Astra model, released in September, has made it 100 times faster to create some kinds of data for training robotic AI models and could help automate putting robots to work in factories. Source: <a href="https://www.theinformation.com/articles/openais-astra-boon-robotics-says-nvidia-robotics-chief-deepu-talla" target="_blank" rel="noopener">theinformation.com</a></p>
 <h2 id="the-counterpoint">The Counterpoint</h2>
 <p><strong>Core count meets a 3 percent benchmark: AI Weekly</strong></p>
@@ -1210,78 +1298,78 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://aiweekly.co/alerts/nvidia-unveils-rubin-hpc-gpu-with-over-50000-cuda-cores-at-sc26-shipping-2028" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=aiweekly.co&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">aiweekly.co</span>
+                        <img src="https://www.google.com/s2/favicons?domain=aiweekly.co&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Nvidia unveils Rubin HPC with more than 50,000 CUDA cores</span><span class="source-domain source-domain--sub">aiweekly.co</span></span>
                     </a>
                     
                     <a href="https://www.bloomberg.com/news/videos/2026-11-17/us-moves-to-curb-china-s-remote-access-to-nvidia-s-chips-video" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=bloomberg.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">bloomberg.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=bloomberg.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">US requires licenses for some Nvidia chip sales, and curbs remote access</span><span class="source-domain source-domain--sub">bloomberg.com</span></span>
                     </a>
                     
                     <a href="https://nvidianews.nvidia.com/news/nvidia-board-of-directors-establishes-national-security-and-export-control-oversight-committee" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=nvidianews.nvidia.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">nvidianews.nvidia.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=nvidianews.nvidia.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Nvidia’s board adds an export-control committee</span><span class="source-domain source-domain--sub">nvidianews.nvidia.com</span></span>
                     </a>
                     
                     <a href="https://www.macrumors.com/2026/11/17/apple-rare-long-term-memory-deal-samsung/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=macrumors.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">macrumors.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=macrumors.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Apple nears a four-to-five-year DRAM deal with Samsung</span><span class="source-domain source-domain--sub">macrumors.com</span></span>
                     </a>
                     
                     <a href="https://www.telecompaper.com/news/blackstone-data-centre-reit-makes-usd-5-bln-aws-portfolio-acquisition--1589025" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=telecompaper.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">telecompaper.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=telecompaper.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Blackstone takes 75 percent of an AWS data-center portfolio</span><span class="source-domain source-domain--sub">telecompaper.com</span></span>
                     </a>
                     
                     <a href="https://cloud.google.com/blog/topics/startups/sovereign-ai-on-your-terms-our-new-startup-accelerator-is-open" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=cloud.google.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">cloud.google.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=cloud.google.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Google opens a sovereign-AI accelerator for Europe and Israel</span><span class="source-domain source-domain--sub">cloud.google.com</span></span>
                     </a>
                     
                     <a href="https://www.ft.com/content/e95adad4-b428-477d-9716-92172bbd199f?syn-25a6b1a6=1" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=ft.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">ft.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=ft.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Amazon’s $17 billion Ohio AI data-centre bet draws voter backlash</span><span class="source-domain source-domain--sub">ft.com</span></span>
                     </a>
                     
                     <a href="https://about.fb.com/news/2026/11/an-update-on-the-content-we-recommend-on-instagram-in-india/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=about.fb.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">about.fb.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=about.fb.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Meta tightens Instagram recommendations in India</span><span class="source-domain source-domain--sub">about.fb.com</span></span>
                     </a>
                     
                     <a href="https://www.aboutamazon.com/news/sustainability/amazon-investment-india-renewable-energy" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=aboutamazon.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">aboutamazon.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=aboutamazon.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Amazon to invest $7 billion in renewable energy in India by 2030</span><span class="source-domain source-domain--sub">aboutamazon.com</span></span>
                     </a>
                     
                     <a href="https://www.aboutamazon.com/news/sustainability/amazon-carbon-intensity-goal-electricity-emissions" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=aboutamazon.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">aboutamazon.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=aboutamazon.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Amazon sets a 65 percent electricity carbon-intensity goal</span><span class="source-domain source-domain--sub">aboutamazon.com</span></span>
                     </a>
                     
                     <a href="https://www.androidcentral.com/apps-software/ai/you-can-now-keep-your-gemini-history-without-feeding-googles-training-pipeline" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=androidcentral.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">androidcentral.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=androidcentral.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Gemini history can stay off the training pipeline</span><span class="source-domain source-domain--sub">androidcentral.com</span></span>
                     </a>
                     
                     <a href="https://www.androidauthority.com/google-gemini-skills-file-attachments-sharing-gems-retire-3735963/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=androidauthority.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">androidauthority.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=androidauthority.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Gemini Skills gain files as Gems retire</span><span class="source-domain source-domain--sub">androidauthority.com</span></span>
                     </a>
                     
                     <a href="https://gadgets.beebom.com/news/google-gemini-66-new-regional-voices-android-ios" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=gadgets.beebom.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">gadgets.beebom.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=gadgets.beebom.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Gemini adds 66 regional voices</span><span class="source-domain source-domain--sub">gadgets.beebom.com</span></span>
                     </a>
                     
                     <a href="https://www.tradingview.com/news/binance_news:fbcc78703094b:0-google-deepmind-strategy-chief-jagjit-sekhon-joins-anthropic/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=tradingview.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">tradingview.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=tradingview.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">DeepMind strategy chief Jagjit Sekhon joins Anthropic</span><span class="source-domain source-domain--sub">tradingview.com</span></span>
                     </a>
                     
                     <a href="https://www.theinformation.com/articles/openais-astra-boon-robotics-says-nvidia-robotics-chief-deepu-talla" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=theinformation.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">theinformation.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=theinformation.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Nvidia’s robotics chief calls OpenAI’s Astra a data breakthrough</span><span class="source-domain source-domain--sub">theinformation.com</span></span>
                     </a>
                     
                 </div>
@@ -1622,12 +1710,12 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/mag7/ep056.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-mag7-en-post-ep056-share%26utm_content%3Dbody&text=More%20than%2050%2C000%20CUDA%20cores%20define%20Nvidia%E2%80%99s%20Rubin%20HPC%E2%80%A6%20%C2%B7%20MAG%207%20Daily" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/mag7/ep056.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-mag7-en-post-ep056-share%26utm_content%3Dbody&text=More%20than%2050%2C000%20CUDA%20cores%20define%20Nvidia%E2%80%99s%20Rubin%20HPC%20%C2%B7%20MAG%207%20Daily" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/mag7/ep056.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-mag7-en-post-ep056-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/mag7/ep056.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-mag7-en-post-ep056-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
-                <a href="https://wa.me/?text=More%20than%2050%2C000%20CUDA%20cores%20define%20Nvidia%E2%80%99s%20Rubin%20HPC%E2%80%A6%20%C2%B7%20MAG%207%20Daily%20%E2%80%94%20https%3A//nerranetwork.com/blog/mag7/ep056.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-mag7-en-post-ep056-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
-                <a href="https://t.me/share/url?url=https%3A//nerranetwork.com/blog/mag7/ep056.html%3Futm_source%3Dtelegram%26utm_medium%3Dshare%26utm_campaign%3Dnn-mag7-en-post-ep056-share%26utm_content%3Dbody&amp;text=More%20than%2050%2C000%20CUDA%20cores%20define%20Nvidia%E2%80%99s%20Rubin%20HPC%E2%80%A6%20%C2%B7%20MAG%207%20Daily" target="_blank" rel="noopener" aria-label="Share on Telegram">Telegram</a>
-                <a href="mailto:?subject=More%20than%2050%2C000%20CUDA%20cores%20define%20Nvidia%E2%80%99s%20Rubin%20HPC%E2%80%A6%20%C2%B7%20MAG%207%20Daily&body=https%3A//nerranetwork.com/blog/mag7/ep056.html%3Futm_source%3Demail_share%26utm_medium%3Dshare%26utm_campaign%3Dnn-mag7-en-post-ep056-share%26utm_content%3Dbody" aria-label="Share by email">&#9993; Email</a>
+                <a href="https://wa.me/?text=More%20than%2050%2C000%20CUDA%20cores%20define%20Nvidia%E2%80%99s%20Rubin%20HPC%20%C2%B7%20MAG%207%20Daily%20%E2%80%94%20https%3A//nerranetwork.com/blog/mag7/ep056.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-mag7-en-post-ep056-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
+                <a href="https://t.me/share/url?url=https%3A//nerranetwork.com/blog/mag7/ep056.html%3Futm_source%3Dtelegram%26utm_medium%3Dshare%26utm_campaign%3Dnn-mag7-en-post-ep056-share%26utm_content%3Dbody&amp;text=More%20than%2050%2C000%20CUDA%20cores%20define%20Nvidia%E2%80%99s%20Rubin%20HPC%20%C2%B7%20MAG%207%20Daily" target="_blank" rel="noopener" aria-label="Share on Telegram">Telegram</a>
+                <a href="mailto:?subject=More%20than%2050%2C000%20CUDA%20cores%20define%20Nvidia%E2%80%99s%20Rubin%20HPC%20%C2%B7%20MAG%207%20Daily&body=https%3A//nerranetwork.com/blog/mag7/ep056.html%3Futm_source%3Demail_share%26utm_medium%3Dshare%26utm_campaign%3Dnn-mag7-en-post-ep056-share%26utm_content%3Dbody" aria-label="Share by email">&#9993; Email</a>
                 <button onclick="navigator.clipboard.writeText(window.location.href).then(function(){this.textContent='\u2713 Copied'}.bind(this))" aria-label="Copy link">&#128279; Copy link</button>
             </div>
 
@@ -1643,48 +1731,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 24 sources</span> <span aria-hidden="true">·</span> <span>28 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20MAG%207%20Daily%20Ep56&body=Re%3A%20https%3A//nerranetwork.com/blog/mag7/ep056.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get Nerra Daily, the free 7:00 AM Eastern email with the day’s stories from every show. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-              data-newsletter="1"
-          data-source="src-nerranetwork"
-          data-show="mag7"
-          data-form-id="blog-mag7-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Send me Nerra Daily"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-mag7"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-mag7" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-mag7">Company</label>
-            <input type="text" id="spi-post-company-mag7" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Send me Nerra Daily
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        One email a day. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-        <a href="../../personal-interest.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra Personal →</a>
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20MAG%207%20Daily%20Ep56&body=Re: https://nerranetwork.com/blog/mag7/ep056.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1717,6 +1763,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1770,7 +1817,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep055.html" class="blog-related-card" style="--card-show-color: #334155">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #334155, white 35%)">Ep 55</span>
-                        <h3>Forty Amazon Leo satellites were destroyed ten minutes… · MAG 7 Daily</h3>
+                        <h3>Forty Amazon Leo satellites were destroyed ten minutes · MAG 7 Daily</h3>
                     </a>
                     
                     <a href="ep058.html" class="blog-related-card" style="--card-show-color: #334155">
@@ -2273,7 +2320,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=7c005f65" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>

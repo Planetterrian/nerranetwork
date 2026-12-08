@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="Prediction Markets Daily Blog RSS" href="https://nerranetwork.com/blog_prediction_markets.rss">
@@ -349,7 +349,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1101,6 +1101,34 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow Prediction Markets Daily</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="prediction_markets"
+                   href="https://podcasts.apple.com/us/podcast/id6818850961?utm_source=nerranetwork&utm_medium=blog&utm_campaign=prediction_markets"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="prediction_markets"
+                   href="../../prediction_markets_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/prediction_markets/ep045.html"
+                        data-share-title="Two tribes won a court order barring Kalshi sports contracts on their California lands.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1146,28 +1174,81 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get Prediction Markets Daily in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="prediction_markets"
+                      data-form-id="blog-prediction_markets-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="Prediction Markets Daily">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>On November 4, 2026, U.S. District Judge Jacqueline Scott Corley granted a preliminary injunction barring Kalshi from offering sports contracts on the lands of Blue Lake Rancheria and the Chicken Ranch Rancheria of Me-Wuk Indians. <a href="https://www.gamblinginsider.com/news/202429/california-tribes-kalshi-injunction-cftc-geofencing" target="_blank" rel="noopener" class="blog-key-facts-src">gamblinginsider.com</a></li>
+                    <li>On September 16 a Ninth Circuit panel found the tribes likely to succeed under IGRA, held the CEA did not displace that claim, and upheld dismissal of a Lanham Act claim, after Corley had denied an injunction in November 2025. <a href="https://crypto.news/kalshi-injunction-sports-contracts-california-tribal/" target="_blank" rel="noopener" class="blog-key-facts-src">crypto.news</a></li>
+                    <li>On November 5, 2026, the CFTC issued an interpretation of impartial access under Commission Regulation 38.151(b) and told DCMs to cease violating domestic geographic restrictions within 30 days or explain why compliance is not feasible. <a href="https://www.cftc.gov/PressRoom/PressReleases/9323-26" target="_blank" rel="noopener" class="blog-key-facts-src">cftc.gov</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">8 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-cftc-tells-contract-markets-to-end-domestic-geographic-restr">CFTC tells contract markets to end domestic geographic restrictions</a></li>
+                    <li><a href="#story-draftkings-ties-its-outlook-to-prediction-market-spending">DraftKings ties its outlook to prediction-market spending</a></li>
+                    <li><a href="#story-hyperliquid-strategies-files-to-become-a-futures-commission">Hyperliquid Strategies files to become a futures commission merchant</a></li>
+                    <li><a href="#story-clearinghouses-may-use-trust-companies-for-daily-settlement">Clearinghouses may use trust companies for daily settlement: Commodity Futures Trading Commission</a></li>
+                    <li><a href="#story-kalshi-brings-single-stock-perpetuals-to-the-us">Kalshi brings single-stock perpetuals to the U.S.</a></li>
+                </ol>
+                <details class="blog-stories-more">
+                    <summary>All 8 stories</summary>
+                    <ol start="6">
+                        <li><a href="#story-hollywood-studios-ban-production-crews-from-betting-on-predi">Hollywood studios ban production crews from betting on prediction markets</a></li>
+                        <li><a href="#story-sportradar-posts-47-percent-us-growth-as-prediction-markets">Sportradar posts 47 percent U.S. growth as prediction markets gain ground</a></li>
+                        <li><a href="#story-prediction-markets-carry-35-million-on-the-mississippi-senat">Prediction markets carry $35 million on the Mississippi Senate race</a></li>
+                    </ol>
+                </details>
+            </nav>
+            
             <p><strong>What You Need to Know:</strong> Two tribes won a court order barring Kalshi sports contracts on their California lands. U.S. District Judge Jacqueline Scott Corley entered that preliminary injunction on November 4, limited to the tribes' Indian lands, after the Ninth Circuit found the contracts were likely Class III gaming under the Indian Gaming Regulatory Act. The Commodity Futures Trading Commission, in a November 5 interpretation, told designated contract markets to end domestic geographic access restrictions within 30 days or explain why they cannot.</p>
 <h2 id="top-story">Top Story</h2>
 <p>U.S. District Judge Jacqueline Scott Corley of the Northern District of California granted a preliminary injunction on November 4 in Blue Lake Rancheria v. Kalshi Inc., and the order enjoins Kalshi Inc. and KalshiEX from offering sports contracts on the Indian lands of Blue Lake Rancheria and the Chicken Ranch Rancheria of Me-Wuk Indians. The barred contracts are those that facially involve, relate to, or reference baseball, tennis, pickleball, soccer, basketball, football, golf, chess, esports, hockey, motorsports, boxing, wrestling, and Ultimate Fighting Championship events, and the injunction does not bar sports contracts elsewhere in California. A Ninth Circuit panel on September 16 found the tribes likely to succeed on the claim that those contracts are Class III gaming under the Indian Gaming Regulatory Act when entered from tribal lands, held that the Commodity Exchange Act does not displace that claim, reversed Corley's November 2025 denial of an injunction, and upheld dismissal of a Lanham Act false-advertising claim. The tribes must give Kalshi maps of their land boundaries by November 13, and Kalshi must file a report on the steps it has taken to comply within 21 days of the November 4 order. Sports and gaming attorney Daniel Wallach called the ruling the first preliminary injunction obtained by tribes against Kalshi nationwide and "a major development in tribal gaming litigation." Kalshi said in an October joint status report that it had geofenced the plaintiff tribes' lands and that the injunction request was moot; the tribes said a member of the Blue Lake Rancheria Gaming Commission later placed a trade on the app while on the reservation. Robinhood is a defendant in the suit, and the preliminary injunction does not expressly impose the same restrictions on the Robinhood entities. Source: <a href="https://www.gamblinginsider.com/news/202429/california-tribes-kalshi-injunction-cftc-geofencing" target="_blank" rel="noopener">gamblinginsider.com</a> Source: <a href="https://rg.org/news/prediction-markets/kalshi-preliminary-injunction-california-tribal-lands-blue-lake" target="_blank" rel="noopener">rg.org</a> Source: <a href="https://crypto.news/kalshi-injunction-sports-contracts-california-tribal/" target="_blank" rel="noopener">crypto.news</a> Source: <a href="https://www.cryptopolitan.com/kalshi-barred-sports-contracts-two-lands/" target="_blank" rel="noopener">cryptopolitan.com</a></p>
 <h2 id="the-ecosystem">The Ecosystem</h2>
-<p><strong>CFTC tells contract markets to end domestic geographic restrictions: Commodity Futures Trading Commission</strong></p>
+<p id="story-cftc-tells-contract-markets-to-end-domestic-geographic-restr"><strong>CFTC tells contract markets to end domestic geographic restrictions: Commodity Futures Trading Commission</strong></p>
 <p>The Commodity Futures Trading Commission on November 5 issued an interpretation of Commission Regulation 38.151(b), the impartial-access requirement for designated contract markets. Chairman Michael S. Selig said derivatives markets "must operate on a uniform basis at a national scale in order to achieve the purposes set out in the Commodity Exchange Act," and that "Geographic access restrictions are inconsistent with those purposes and the Act's impartial access requirements." Designated contract markets must cease domestic geographic restrictions that violate those requirements within 30 days, or explain to the Division of Market Oversight why compliance is not feasible, and within 30 days they should ensure intermediaries are not impeding that access or explain why that is not feasible. Gambling Insider reports the direction could conflict with court orders requiring geofencing in Nevada, Washington, and Michigan, and that the Second Circuit on Tuesday denied Kalshi and Coinbase motions for an injunction pending appeal. Kalshi has said it was being put in an "impossible position, looking to follow state court orders that may contradict our federal regulatory obligations." Source: <a href="https://www.cftc.gov/PressRoom/PressReleases/9323-26" target="_blank" rel="noopener">cftc.gov</a> Source: <a href="https://www.gamblinginsider.com/news/202429/california-tribes-kalshi-injunction-cftc-geofencing" target="_blank" rel="noopener">gamblinginsider.com</a></p>
-<p><strong>DraftKings ties its outlook to prediction-market spending: RG.org</strong></p>
+<p id="story-draftkings-ties-its-outlook-to-prediction-market-spending"><strong>DraftKings ties its outlook to prediction-market spending: RG.org</strong></p>
 <p>DraftKings reported third-quarter revenue of $1.329 billion, up 16 percent from the third quarter of 2025, which Gambling Insider rounds to $1.33 billion. The company outlined plans to spend up to $1.05 billion on prediction markets through 2027, and RG.org reports that it lowered 2026 guidance on a $650 million to $700 million Predictions investment. Benzinga reports the company sees up to $750 million in 2027 prediction-markets revenue. October trading volume on DraftKings Predict reached about $4.7 billion, including $842 million in consumer volume, with parlays accounting for 27 percent of that consumer volume. RG.org reports that the 2027 Predictions cohort would pay back in month 41 instead of month 18 if sports event contracts ended on July 31, 2028. Source: <a href="https://rg.org/news/prediction-markets/kalshi-preliminary-injunction-california-tribal-lands-blue-lake" target="_blank" rel="noopener">rg.org</a> Source: <a href="https://www.gamblinginsider.com/news/202429/california-tribes-kalshi-injunction-cftc-geofencing" target="_blank" rel="noopener">gamblinginsider.com</a> Source: <a href="https://www.benzinga.com/markets/earnings/26/11/62955438/draftkings-stock-dives-on-q3-miss-lower-guidance-company-sees-up-to-750m-in-2027-prediction-markets-revenue" target="_blank" rel="noopener">benzinga.com</a></p>
-<p><strong>Hyperliquid Strategies files to become a futures commission merchant: The Block</strong></p>
+<p id="story-hyperliquid-strategies-files-to-become-a-futures-commission"><strong>Hyperliquid Strategies files to become a futures commission merchant: The Block</strong></p>
 <p>Hyperliquid Strategies filed with the Commodity Futures Trading Commission to become a registered futures commission merchant for U.S. HIP-3 perpetual markets, a filing rather than an approval. The Block reports quarterly revenue of $13.3 million and net income of $620.6 million. Source: <a href="https://www.theblock.co/news/markets/2026-11-05-hyperliquid-strategies-files-become-cftc-registered-fcm-posts-13-3-million-quaterly-revenue-435455" target="_blank" rel="noopener">theblock.co</a></p>
-<p><strong>Clearinghouses may use trust companies for daily settlement: Commodity Futures Trading Commission</strong></p>
+<p id="story-clearinghouses-may-use-trust-companies-for-daily-settlement"><strong>Clearinghouses may use trust companies for daily settlement: Commodity Futures Trading Commission</strong></p>
 <p>The CFTC's Division of Clearing and Risk on November 5 issued a no-action letter, not a new rule, on whether derivatives clearing organizations may use trust companies for daily settlements with clearing members. A clearinghouse may do so if it treats the trust company as it would a settlement bank under applicable CFTC requirements. Source: <a href="https://www.cftc.gov/PressRoom/PressReleases/9322-26" target="_blank" rel="noopener">cftc.gov</a></p>
-<p><strong>Kalshi brings single-stock perpetuals to the U.S.: Markets Media</strong></p>
+<p id="story-kalshi-brings-single-stock-perpetuals-to-the-us"><strong>Kalshi brings single-stock perpetuals to the U.S.: Markets Media</strong></p>
 <p>Markets Media reports that Kalshi has brought single-stock perpetuals to the United States, a product type U.S. users of that venue did not have from Kalshi before this report. Source: <a href="https://www.marketsmedia.com/kalshi-brings-single-stock-perpetuals-to-u-s/" target="_blank" rel="noopener">marketsmedia.com</a></p>
 <h2 id="also-today">Also Today</h2>
-<p><strong>Hollywood studios ban production crews from betting on prediction markets: Casino.org</strong></p>
+<p id="story-hollywood-studios-ban-production-crews-from-betting-on-predi"><strong>Hollywood studios ban production crews from betting on prediction markets: Casino.org</strong></p>
 <p>Casino.org reports that Hollywood studios have banned production crews from betting on prediction markets. Source: <a href="https://www.casino.org/news/hollywood-studios-ban-crews-from-betting-prediction-markets/" target="_blank" rel="noopener">casino.org</a></p>
-<p><strong>Sportradar posts 47 percent U.S. growth as prediction markets gain ground: iGaming Business</strong></p>
+<p id="story-sportradar-posts-47-percent-us-growth-as-prediction-markets"><strong>Sportradar posts 47 percent U.S. growth as prediction markets gain ground: iGaming Business</strong></p>
 <p>Sportradar posted 47 percent U.S. growth in the third quarter as prediction markets gained ground, ahead of an Atrium exit, iGaming Business reports. Source: <a href="https://igamingbusiness.com/finance/sportradar-growth-in-q3-prediction-markets-gain-ground/" target="_blank" rel="noopener">igamingbusiness.com</a></p>
-<p><strong>Prediction markets carry $35 million on the Mississippi Senate race: The Clarion-Ledger</strong></p>
+<p id="story-prediction-markets-carry-35-million-on-the-mississippi-senat"><strong>Prediction markets carry $35 million on the Mississippi Senate race: The Clarion-Ledger</strong></p>
 <p>The Clarion-Ledger reports that prediction markets have $35 million in bets on the Mississippi Senate race. Source: <a href="https://www.clarionledger.com/story/news/politics/elections/2026/11/05/people-bet-35m-on-kalshi-polymarket-for-mississippi-us-senate-race/92628286007/" target="_blank" rel="noopener">clarionledger.com</a></p>
 <h2 id="the-board">The Board</h2>
 <p>Who will be the next new Speaker of the House: Hakeem Jeffries is priced at 94.5 cents, a 94.5 percent implied probability, on Kalshi, up 10.5 points from the previous day's price, with 24-hour volume of 96,000 contracts, read at 2026-11-06 11:08 UTC.</p>
@@ -1201,93 +1282,93 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://www.gamblinginsider.com/news/202429/california-tribes-kalshi-injunction-cftc-geofencing" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=gamblinginsider.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">gamblinginsider.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=gamblinginsider.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Two tribes won a court order barring Kalshi sports contracts on their California lands.</span><span class="source-domain source-domain--sub">gamblinginsider.com</span></span>
                     </a>
                     
                     <a href="https://rg.org/news/prediction-markets/kalshi-preliminary-injunction-california-tribal-lands-blue-lake" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=rg.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">rg.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=rg.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Two tribes won a court order barring Kalshi sports contracts on their California lands.</span><span class="source-domain source-domain--sub">rg.org</span></span>
                     </a>
                     
                     <a href="https://crypto.news/kalshi-injunction-sports-contracts-california-tribal/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=crypto.news&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">crypto.news</span>
+                        <img src="https://www.google.com/s2/favicons?domain=crypto.news&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Two tribes won a court order barring Kalshi sports contracts on their California lands.</span><span class="source-domain source-domain--sub">crypto.news</span></span>
                     </a>
                     
                     <a href="https://www.cryptopolitan.com/kalshi-barred-sports-contracts-two-lands/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=cryptopolitan.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">cryptopolitan.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=cryptopolitan.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Two tribes won a court order barring Kalshi sports contracts on their California lands.</span><span class="source-domain source-domain--sub">cryptopolitan.com</span></span>
                     </a>
                     
                     <a href="https://www.cftc.gov/PressRoom/PressReleases/9323-26" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=cftc.gov&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">cftc.gov</span>
+                        <img src="https://www.google.com/s2/favicons?domain=cftc.gov&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">CFTC tells contract markets to end domestic geographic restrictions</span><span class="source-domain source-domain--sub">cftc.gov</span></span>
                     </a>
                     
                     <a href="https://www.benzinga.com/markets/earnings/26/11/62955438/draftkings-stock-dives-on-q3-miss-lower-guidance-company-sees-up-to-750m-in-2027-prediction-markets-revenue" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=benzinga.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">benzinga.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=benzinga.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">DraftKings ties its outlook to prediction-market spending</span><span class="source-domain source-domain--sub">benzinga.com</span></span>
                     </a>
                     
                     <a href="https://www.theblock.co/news/markets/2026-11-05-hyperliquid-strategies-files-become-cftc-registered-fcm-posts-13-3-million-quaterly-revenue-435455" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=theblock.co&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">theblock.co</span>
+                        <img src="https://www.google.com/s2/favicons?domain=theblock.co&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Hyperliquid Strategies files to become a futures commission merchant</span><span class="source-domain source-domain--sub">theblock.co</span></span>
                     </a>
                     
                     <a href="https://www.cftc.gov/PressRoom/PressReleases/9322-26" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=cftc.gov&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">cftc.gov</span>
+                        <img src="https://www.google.com/s2/favicons?domain=cftc.gov&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Clearinghouses may use trust companies for daily settlement</span><span class="source-domain source-domain--sub">cftc.gov</span></span>
                     </a>
                     
                     <a href="https://www.marketsmedia.com/kalshi-brings-single-stock-perpetuals-to-u-s/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=marketsmedia.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">marketsmedia.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=marketsmedia.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Kalshi brings single-stock perpetuals to the U.S.</span><span class="source-domain source-domain--sub">marketsmedia.com</span></span>
                     </a>
                     
                     <a href="https://www.casino.org/news/hollywood-studios-ban-crews-from-betting-prediction-markets/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=casino.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">casino.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=casino.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Hollywood studios ban production crews from betting on prediction markets</span><span class="source-domain source-domain--sub">casino.org</span></span>
                     </a>
                     
                     <a href="https://igamingbusiness.com/finance/sportradar-growth-in-q3-prediction-markets-gain-ground/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=igamingbusiness.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">igamingbusiness.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=igamingbusiness.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Sportradar posts 47 percent U.S. growth as prediction markets gain ground</span><span class="source-domain source-domain--sub">igamingbusiness.com</span></span>
                     </a>
                     
                     <a href="https://www.clarionledger.com/story/news/politics/elections/2026/11/05/people-bet-35m-on-kalshi-polymarket-for-mississippi-us-senate-race/92628286007/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=clarionledger.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">clarionledger.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=clarionledger.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Prediction markets carry $35 million on the Mississippi Senate race</span><span class="source-domain source-domain--sub">clarionledger.com</span></span>
                     </a>
                     
                     <a href="https://kalshi.com/markets/kxnextspeaker" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=kalshi.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=kalshi.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">kalshi.com</span>
                     </a>
                     
                     <a href="https://polymarket.com/event/democratic-presidential-nominee-2028" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=polymarket.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=polymarket.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">polymarket.com</span>
                     </a>
                     
                     <a href="https://polymarket.com/event/republican-presidential-nominee-2028" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=polymarket.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=polymarket.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">polymarket.com</span>
                     </a>
                     
                     <a href="https://polymarket.com/event/who-will-be-the-next-prime-minister-of-israel-after-the-next-election" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=polymarket.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=polymarket.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">polymarket.com</span>
                     </a>
                     
                     <a href="https://manifold.markets/ManiPart/will-trump-finish-his-second-term" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=manifold.markets&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=manifold.markets&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">manifold.markets</span>
                     </a>
                     
                     <a href="https://polymarket.com/event/paraguay-presidential-election-winner?dub_id=h4Jh6Uf8g0OAlQgj" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=polymarket.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">polymarket.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=polymarket.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Polymarket opened a market on the Paraguay presidential election winner, a long-dated political contract with the</span><span class="source-domain source-domain--sub">polymarket.com</span></span>
                     </a>
                     
                 </div>
@@ -1641,46 +1722,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 22 sources</span> <span aria-hidden="true">·</span> <span>24 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20Prediction%20Markets%20Daily%20Ep45&body=Re%3A%20https%3A//nerranetwork.com/blog/prediction_markets/ep045.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get a quiet nudge with occasional Personal tips. No charge, no card. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-          data-source="src-nerranetwork"
-          data-show="prediction_markets"
-          data-form-id="blog-prediction_markets-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Shows stay free either way."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Save my email"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-prediction_markets"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-prediction_markets" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-prediction_markets">Company</label>
-            <input type="text" id="spi-post-company-prediction_markets" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Save my email
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        We’ll only email you about Nerra Personal. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20Prediction%20Markets%20Daily%20Ep45&body=Re: https://nerranetwork.com/blog/prediction_markets/ep045.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1713,6 +1754,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -2059,7 +2101,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                     <p style="margin-top:0.5rem;font-size:0.85rem;">
-                        <a href="../../personal-interest.html">Personal tips by email — no charge →</a>
+                        <a href="../../personal-interest.html">Hear a Nerra Personal sample →</a>
                         <span style="opacity:0.5;margin:0 0.35rem;">·</span>
                         <a href="../../join.html">Or start Nerra Personal →</a>
                         <a class="nn-account-link" href="../../account.html" style="display:none;margin-left:0.75rem;">Your account →</a>
@@ -2269,7 +2311,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=708996ab" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
@@ -2299,7 +2341,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <button type="button" class="nn-consent-close" aria-label="Close">&times;</button>
             <div class="nn-consent-copy">
                 <h2 class="nn-consent-heading" id="nn-consent-heading">Cookies on Nerra</h2>
-                <div class="nn-consent-text">Some cookies keep the site working. Before you choose, Google gets only basic, cookie-free signals (for example, that a page loaded), with no cookies or IDs that identify you. With your OK you can also turn on: Analytics, which uses Google Analytics cookies to show us which pages and episodes are useful, and Ad measurement, which uses Google Ads to measure sign-ups from our ads. When you sign up for Personal tips, Ad measurement also sends Google a coded (hashed) version of your email. Change your mind any time from Cookie settings at the bottom of every page. <a class="nn-consent-privacy" href="../../privacy-policy.html">Privacy policy</a>.</div>
+                <div class="nn-consent-text">Some cookies keep the site working. Before you choose, Google gets only basic, cookie-free signals (for example, that a page loaded), with no cookies or IDs that identify you. With your OK you can also turn on: Analytics, which uses Google Analytics cookies to show us which pages and episodes are useful, and Ad measurement, which uses Google Ads to measure sign-ups from our ads. When you sign up from a Nerra Personal page, Ad measurement also sends Google a coded (hashed) version of your email. Change your mind any time from Cookie settings at the bottom of every page. <a class="nn-consent-privacy" href="../../privacy-policy.html">Privacy policy</a>.</div>
             </div>
             <div class="nn-consent-actions">
                 <button type="button" class="nn-consent-btn" data-nn-consent="accept-all">Accept all</button>

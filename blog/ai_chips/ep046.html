@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="AI Chips & Data Centres Daily Blog RSS" href="https://nerranetwork.com/blog_ai_chips.rss">
@@ -143,7 +143,7 @@
   "@type": "BreadcrumbList",
   "itemListElement": [
     {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://nerranetwork.com/"},
-    {"@type": "ListItem", "position": 2, "name": "AI Chips & Data Centres Daily", "item": "https://nerranetwork.com/ai-chips.html"},
+    {"@type": "ListItem", "position": 2, "name": "AI Chips \u0026 Data Centres Daily", "item": "https://nerranetwork.com/ai-chips.html"},
     {"@type": "ListItem", "position": 3, "name": "Blog", "item": "https://nerranetwork.com/blog/ai_chips/index.html"},
     {"@type": "ListItem", "position": 4, "name": "Episode 46"}
   ]
@@ -349,7 +349,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1106,6 +1106,34 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow AI Chips & Data Centres Daily</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="ai_chips"
+                   href="https://podcasts.apple.com/us/podcast/id6818850243?utm_source=nerranetwork&utm_medium=blog&utm_campaign=ai_chips"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="ai_chips"
+                   href="../../ai_chips_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/ai_chips/ep046.html"
+                        data-share-title="Reported China orders of six million RTX PRO 5500s exceed a reported three-million 2027 build.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1151,44 +1179,104 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get AI Chips & Data Centres Daily in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="ai_chips"
+                      data-form-id="blog-ai_chips-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="AI Chips & Data Centres Daily">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>Reported total orders from China for the RTX PRO 5500 top 6 million, and one source said Nvidia can make no more than 3 million of them in 2027. <a href="https://www.techpowerup.com/354527/nvidia-rtx-pro-5500-listing-spotted-at-usd-17-999-more-than-the-flagship-rtx-pro-6000" target="_blank" rel="noopener" class="blog-key-facts-src">techpowerup.com</a></li>
+                    <li>Skymizer and MiTAC aim to run a 2.8-trillion-parameter Kimi K3 model on one MiTAC server with eight HTX301 LPU cards and 2 TB of card-attached memory. <a href="https://www.hpcwire.com/off-the-wire/skymizer-and-mitac-to-showcase-single-server-kimi-k3-platform-at-sc26/" target="_blank" rel="noopener" class="blog-key-facts-src">hpcwire.com</a></li>
+                    <li>Google is to serve as credit backstop for a TeraWulf data center in Kentucky contracted to Anthropic under a $19 billion deal. <a href="https://www.datacenterdynamics.com/en/news/google-to-serve-as-credit-backstop-for-terawulf-data-center-in-kentucky/" target="_blank" rel="noopener" class="blog-key-facts-src">datacenterdynamics.com</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">15 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-skymizer-and-mitac-to-showcase-single-server-kimi-k3-platfor">Skymizer and MiTAC to Showcase Single-Server Kimi K3 Platform at SC26</a></li>
+                    <li><a href="#story-supermicro-launches-kv-cache-solution-with-ibm-and-nvidia">Supermicro Launches KV Cache Solution with IBM and NVIDIA</a></li>
+                    <li><a href="#story-intel-core-ultra-4000-series-nova-lake-h-soc-surfaces">Intel Core Ultra 4000 Series "Nova Lake-H" SoC Surfaces</a></li>
+                    <li><a href="#story-amd-medusa-point-with-10-core-20-thread-cpu-configuration-su">AMD "Medusa Point" With 10-Core, 20-Thread CPU Configuration Surfaces</a></li>
+                    <li><a href="#story-google-to-serve-as-credit-backstop-for-terawulf-data-center">Google to serve as credit backstop for TeraWulf data center in Kentucky</a></li>
+                </ol>
+                <details class="blog-stories-more">
+                    <summary>All 15 stories</summary>
+                    <ol start="6">
+                        <li><a href="#story-bank-of-england-queries-speculative-data-center-loans-tied-t">Bank of England queries speculative data center loans tied to projects without tenants</a></li>
+                        <li><a href="#story-eaton-ceo-ac-to-dc-migration-for-data-centers-is-real">Eaton CEO: AC to DC migration for data centers is real</a></li>
+                        <li><a href="#story-anti-data-center-sentiment-rides-blue-wave-threatening-ai-bo">Anti-Data Center Sentiment Rides Blue Wave, Threatening AI Boom</a></li>
+                        <li><a href="#story-nvidia-h200s-held-in-hong-kong">Nvidia H200s held in Hong Kong</a></li>
+                        <li><a href="#story-europes-chip-industry-perfect-storm-or-perfect-timing">Europe’s Chip Industry: Perfect Storm or Perfect Timing?</a></li>
+                        <li><a href="#story-micron-pauses-taiwan-fab-work">Micron pauses Taiwan fab work</a></li>
+                        <li><a href="#story-india-targets-creating-homegrown-gpus-within-2-years-and-pla">India targets creating homegrown GPUs within 2 years and plans to commercialize indigenous SHAKTI and VEGA processors</a></li>
+                        <li><a href="#story-marvell-and-lumentum-announce-combination">Marvell and Lumentum Announce Combination</a></li>
+                        <li><a href="#story-entegris-expands-partnership-with-kioxia">Entegris Expands Partnership with Kioxia</a></li>
+                        <li><a href="#story-macronixs-snova-technology-recognized-with-ieee-milestone-aw">Macronix’s sNOVA Technology Recognized with IEEE Milestone Award</a></li>
+                    </ol>
+                </details>
+            </nav>
+            
             <p><strong>What You Need to Know:</strong> Reported orders from China for Nvidia’s RTX PRO 5500 top six million cards, against a source’s ceiling of three million units that can be built in 2027, while a US listing prices the cut-down card above the flagship RTX PRO 6000. Reuters, via Semiconductor Engineering, puts about 600,000 H200 chips in Hong Kong awaiting approval for mainland shipment as Beijing limits imports. A European Commission analysis puts EU fab production costs 40% to 50% above Taiwan, South Korea, and China, and US voters moved to kill or slow data-center projects near them.</p>
 <h2 id="top-story">Top Story</h2>
 <p>Chinese buyers have ordered Nvidia’s RTX PRO 5500 past a reported 2027 build ceiling, and a US government reseller lists the cut-down card above the flagship. TechPowerUp reports that SHI Government Solutions listed a PNY-built RTX PRO 5500 at an MSRP of $17,999 and a discounted $17,408.63, while Nvidia’s own US marketplace lists the RTX PRO 6000 at $16,000 even though that card has 24,064 CUDA cores and 96 GB of memory against the 5500’s 21,760 cores and 84 GB. At the discounted listing the lesser card is still around $1,400 more, and Nvidia has not posted an official price since quietly adding the 5500 in September, so TechPowerUp says it is unclear whether $17,999 is Nvidia’s figure or PNY’s. Videocardz, citing Reuters, reports that ByteDance, Alibaba, and Tencent have ordered more than 3 million cards at roughly $11,400 each, with total orders from China reportedly topping 6 million, while one source said Nvidia can make no more than 3 million of them in 2027. With the B300 barred from China and the H200 reviewed case by case, TechPowerUp calls the 5500 one of the strongest Nvidia GPUs Chinese firms can still buy; the card carries 28 GDDR7 modules, and the outlet says orders ahead of supply are a reason to expect the price to stay high. Source: <a href="https://www.techpowerup.com/354527/nvidia-rtx-pro-5500-listing-spotted-at-usd-17-999-more-than-the-flagship-rtx-pro-6000" target="_blank" rel="noopener">techpowerup.com</a></p>
 <h2 id="silicon">Silicon</h2>
-<p><strong>Skymizer and MiTAC to Showcase Single-Server Kimi K3 Platform at SC26: HPCwire</strong></p>
+<p id="story-skymizer-and-mitac-to-showcase-single-server-kimi-k3-platfor"><strong>Skymizer and MiTAC to Showcase Single-Server Kimi K3 Platform at SC26: HPCwire</strong></p>
 <p>Skymizer and MiTAC have announced a joint SC26 showcase aimed at running Moonshot AI’s Kimi K3, a 2.8-trillion-parameter mixture-of-experts model, on one MiTAC server. The box they describe carries eight Skymizer HTX301 LPU cards and 2 TB of card-attached memory. This is a showcase target, not a stated deployment: the companies say they aim to run that model on the single server. Source: <a href="https://www.hpcwire.com/off-the-wire/skymizer-and-mitac-to-showcase-single-server-kimi-k3-platform-at-sc26/" target="_blank" rel="noopener">hpcwire.com</a></p>
-<p><strong>Supermicro Launches KV Cache Solution with IBM and NVIDIA: HPCwire</strong></p>
+<p id="story-supermicro-launches-kv-cache-solution-with-ibm-and-nvidia"><strong>Supermicro Launches KV Cache Solution with IBM and NVIDIA: HPCwire</strong></p>
 <p>Supermicro on November 5 announced a KV-cache storage solution with IBM and Nvidia for inference. It pairs Supermicro Petascale all-flash storage servers using AMD EPYC 9005 Series processors, Turin, with IBM Storage Scale, the Nvidia Dynamo inference framework, and Spectrum-X Ethernet. The announcement is of the joint stack, not of a named site turning it on. Source: <a href="https://www.hpcwire.com/off-the-wire/supermicro-launches-kv-cache-solution-with-ibm-and-nvidia/" target="_blank" rel="noopener">hpcwire.com</a></p>
-<p><strong>Intel Core Ultra 4000 Series "Nova Lake-H" SoC Surfaces: TechPowerUp</strong></p>
+<p id="story-intel-core-ultra-4000-series-nova-lake-h-soc-surfaces"><strong>Intel Core Ultra 4000 Series "Nova Lake-H" SoC Surfaces: TechPowerUp</strong></p>
 <p>A reported die photo adds a measured package map for the Core Ultra 4000 Nova Lake-H part already tied to Intel’s 18A-P process. TechPowerUp describes a 4+8+4 configuration — 4 P-cores, 8 E-cores, and 4 LPE-cores — on a compute die made on Intel 18A-P, in a package of about 12 by 23 mm and 276 mm². The graphics tile, on Intel 3-E, holds 4 Xe GPU cores in roughly 26 mm², beside a 21 mm² dummy die; a 72 mm² 18A-P die hosts the 4 LPE-cores as a central hub, a peripheral control tile measures 58 mm², and the 4P+8E compute tile measures 55 mm², both on 18A-P. The outlet presents this as a raw picture that surfaced, not as an Intel launch. Source: <a href="https://www.techpowerup.com/354506/intel-core-ultra-4000-series-nova-lake-h-soc-surfaces" target="_blank" rel="noopener">techpowerup.com</a></p>
-<p><strong>AMD "Medusa Point" With 10-Core, 20-Thread CPU Configuration Surfaces: TechPowerUp</strong></p>
+<p id="story-amd-medusa-point-with-10-core-20-thread-cpu-configuration-su"><strong>AMD "Medusa Point" With 10-Core, 20-Thread CPU Configuration Surfaces: TechPowerUp</strong></p>
 <p>An AMD Medusa Point sample has surfaced on Geekbench as a 10-core, 20-thread part split into 4 Zen 6 cores and 6 Zen 6c cores, not as a formal launch. Each core shows 32 KB of L1 instruction cache, 48 KB of L1 data cache, and 1 MB of L2, with a shared 16 MB L3; the listing gives a 2.0 GHz base and a maximum of 1996 MHz, which TechPowerUp treats as a misread of early silicon. The instruction set on the sample includes AVX-512, AVX512-FP16, and AVX512-VNNI, and the test system had 64 GB of DDR5, 55.58 GB usable, at 5,188 MT/s. Talk of an RDNA 4m mobile graphics block remains rumor in the same report; what the listing measured is the CPU configuration and those instruction extensions. Source: <a href="https://www.techpowerup.com/354504/amd-medusa-point-with-10-core-20-thread-cpu-configuration-surfaces" target="_blank" rel="noopener">techpowerup.com</a></p>
 <h2 id="data-centres-power">Data Centres & Power</h2>
-<p><strong>Google to serve as credit backstop for TeraWulf data center in Kentucky: Data Center Dynamics</strong></p>
+<p id="story-google-to-serve-as-credit-backstop-for-terawulf-data-center"><strong>Google to serve as credit backstop for TeraWulf data center in Kentucky: Data Center Dynamics</strong></p>
 <p>Google is to serve as credit backstop for a TeraWulf data center in Kentucky that is contracted to Anthropic under a $19 billion deal. Source: <a href="https://www.datacenterdynamics.com/en/news/google-to-serve-as-credit-backstop-for-terawulf-data-center-in-kentucky/" target="_blank" rel="noopener">datacenterdynamics.com</a></p>
-<p><strong>Bank of England queries speculative data center loans tied to projects without tenants: Data Center Dynamics</strong></p>
+<p id="story-bank-of-england-queries-speculative-data-center-loans-tied-t"><strong>Bank of England queries speculative data center loans tied to projects without tenants: Data Center Dynamics</strong></p>
 <p>The Bank of England is querying speculative data-center loans tied to projects without tenants, trying to understand the scale of risk in the sector. The report is of the inquiry, not of a published exposure total. Source: <a href="https://www.datacenterdynamics.com/en/news/bank-of-england-queries-speculative-data-center-loans-tied-to-projects-without-tenants/" target="_blank" rel="noopener">datacenterdynamics.com</a></p>
-<p><strong>Eaton CEO: AC to DC migration for data centers is real: Utility Dive</strong></p>
+<p id="story-eaton-ceo-ac-to-dc-migration-for-data-centers-is-real"><strong>Eaton CEO: AC to DC migration for data centers is real: Utility Dive</strong></p>
 <p>Eaton chief executive Paulo Ruiz says the migration from AC to DC for data centers “is real,” and that Eaton is investing in solid-state transformers to meet it. He also said the “timing of that transition is not under our control.” Source: <a href="https://www.utilitydive.com/news/eaton-ceo-ac-to-dc-migration-is-real-because-of-large-power-savings/873887/" target="_blank" rel="noopener">utilitydive.com</a></p>
-<p><strong>Anti-Data Center Sentiment Rides Blue Wave, Threatening AI Boom: HPCwire</strong></p>
+<p id="story-anti-data-center-sentiment-rides-blue-wave-threatening-ai-bo"><strong>Anti-Data Center Sentiment Rides Blue Wave, Threatening AI Boom: HPCwire</strong></p>
 <p>HPCwire reports that this week’s US election, a major Democratic victory, came with voters moving to kill or slow data-center projects near them. The outlet says that souring local sentiment called the longevity of the current AI buildout into question and punished tech stocks. Source: <a href="https://www.hpcwire.com/2026/11/05/anti-data-center-sentiment-rides-blue-wave-threatening-ai-boom/" target="_blank" rel="noopener">hpcwire.com</a></p>
 <h2 id="supply-chain-policy">Supply Chain & Policy</h2>
-<p><strong>Nvidia H200s held in Hong Kong: Semiconductor Engineering</strong></p>
+<p id="story-nvidia-h200s-held-in-hong-kong"><strong>Nvidia H200s held in Hong Kong: Semiconductor Engineering</strong></p>
 <p>Reuters, via Semiconductor Engineering, reports that approximately 600,000 Nvidia H200 AI chips are being held in Hong Kong awaiting approval for shipment to mainland China. Beijing has limited imports in an effort to reduce reliance on US technology and encourage adoption of domestically developed processors. Source: <a href="https://semiengineering.com/chip-industry-week-in-review-163/" target="_blank" rel="noopener">semiengineering.com</a></p>
-<p><strong>Europe’s Chip Industry: Perfect Storm or Perfect Timing?: EE Times</strong></p>
+<p id="story-europes-chip-industry-perfect-storm-or-perfect-timing"><strong>Europe’s Chip Industry: Perfect Storm or Perfect Timing?: EE Times</strong></p>
 <p>SEMICON Europa 2026, co-located with electronica in Munich from November 10 to 13, is framed as “Europe’s Next Era: Navigating the Perfect Storm.” A European Commission analysis published in June 2026 finds total fab production costs in EU fabs 40% to 50% higher than in Taiwan, South Korea, and China; in 2024 the EU consumed €55 billion of semiconductors and imported €43.6 billion from outside the bloc, with the sharpest exposure in leading-edge chips for AI and high-performance computing. The European Court of Auditors concluded in 2025 that the first Chips Act strategy is very unlikely to deliver a 20% EU share of global market value by 2030, and the share is now projected at 11.7% by 2030. Chips Act 2.0, published in June 2026 and targeted for adoption in the second quarter of 2027, keeps advanced manufacturing but widens the frame to design, equipment, materials, and advanced packaging, pilot lines, and customers in automotive, industrial systems, and data centers. SEMI Europe president Laith Altimime said, “Europe’s semiconductor competitiveness depends on the strength of the entire ecosystem, from design and materials to equipment, manufacturing, and advanced packaging.” Source: <a href="https://www.eetimes.com/europe-chip-industry-perfect-storm-or-perfect-timing/" target="_blank" rel="noopener">eetimes.com</a></p>
-<p><strong>Micron pauses Taiwan fab work: Semiconductor Engineering</strong></p>
+<p id="story-micron-pauses-taiwan-fab-work"><strong>Micron pauses Taiwan fab work: Semiconductor Engineering</strong></p>
 <p>Bloomberg, via Semiconductor Engineering, reports that Micron paused construction of a $4.5 billion memory-chip plant in Taiwan because of a prolonged labor dispute. Micron has not confirmed the suspension. Source: <a href="https://semiengineering.com/chip-industry-week-in-review-163/" target="_blank" rel="noopener">semiengineering.com</a></p>
 <h2 id="also-today">Also Today</h2>
-<p><strong>India targets creating homegrown GPUs within 2 years and plans to commercialize indigenous SHAKTI and VEGA processors: Tom's Hardware</strong></p>
+<p id="story-india-targets-creating-homegrown-gpus-within-2-years-and-pla"><strong>India targets creating homegrown GPUs within 2 years and plans to commercialize indigenous SHAKTI and VEGA processors: Tom's Hardware</strong></p>
 <p>MeitY secretary S. Krishnan says India plans a homegrown GPU under Semiconductor Mission 2.0 in about two years and intends to commercialize its SHAKTI and VEGA RISC-V processors while expanding domestic server production. Source: <a href="https://www.tomshardware.com/tech-industry/semiconductors/india-targets-creating-homegrown-gpus-within-2-years-and-plans-to-commercialize-indigenous-shakti-and-vega-risc-v-processors-sees-ai-boom-as-a-potential-repeat-of-the-y2k-opportunity-for-its-it-industry" target="_blank" rel="noopener">tomshardware.com</a></p>
-<p><strong>Marvell and Lumentum Announce Combination: Semiconductor Digest</strong></p>
+<p id="story-marvell-and-lumentum-announce-combination"><strong>Marvell and Lumentum Announce Combination: Semiconductor Digest</strong></p>
 <p>Marvell and Lumentum have entered a definitive all-stock agreement for Marvell to acquire Lumentum. Source: <a href="https://www.semiconductor-digest.com/marvell-and-lumentum-announce-combination/" target="_blank" rel="noopener">semiconductor-digest.com</a></p>
-<p><strong>Entegris Expands Partnership with Kioxia: Semiconductor Digest</strong></p>
+<p id="story-entegris-expands-partnership-with-kioxia"><strong>Entegris Expands Partnership with Kioxia: Semiconductor Digest</strong></p>
 <p>Entegris expanded its partnership with Kioxia to accelerate materials work for future generations of BiCS Flash 3D flash memory. Source: <a href="https://www.semiconductor-digest.com/entegris-expands-partnership-with-kioxia/" target="_blank" rel="noopener">semiconductor-digest.com</a></p>
-<p><strong>Macronix’s sNOVA Technology Recognized with IEEE Milestone Award: Semiconductor Digest</strong></p>
+<p id="story-macronixs-snova-technology-recognized-with-ieee-milestone-aw"><strong>Macronix’s sNOVA Technology Recognized with IEEE Milestone Award: Semiconductor Digest</strong></p>
 <p>Macronix’s sNOVA industrial production-optimization platform received an IEEE Milestone Award, the first for a semiconductor company in Taiwan. Source: <a href="https://www.semiconductor-digest.com/macronixs-snova-technology-recognized-with-ieee-milestone-award/" target="_blank" rel="noopener">semiconductor-digest.com</a></p>
 <p><strong>Chemours releases two fluids for two-phase liquid cooling: Data Center Dynamics</strong></p>
 <p>Chemours released two fluids for two-phase liquid cooling, aimed at direct-to-chip and immersion. Source: <a href="https://www.datacenterdynamics.com/en/news/chemours-releases-two-fluids-for-two-phase-liquid-cooling/" target="_blank" rel="noopener">datacenterdynamics.com</a></p>
@@ -1223,108 +1311,108 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://www.techpowerup.com/354527/nvidia-rtx-pro-5500-listing-spotted-at-usd-17-999-more-than-the-flagship-rtx-pro-6000" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=techpowerup.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">techpowerup.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=techpowerup.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Reported China orders of six million RTX PRO 5500s exceed a reported three-million 2027 build.</span><span class="source-domain source-domain--sub">techpowerup.com</span></span>
                     </a>
                     
                     <a href="https://www.hpcwire.com/off-the-wire/skymizer-and-mitac-to-showcase-single-server-kimi-k3-platform-at-sc26/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=hpcwire.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">hpcwire.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=hpcwire.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Skymizer and MiTAC to Showcase Single-Server Kimi K3 Platform at SC26</span><span class="source-domain source-domain--sub">hpcwire.com</span></span>
                     </a>
                     
                     <a href="https://www.hpcwire.com/off-the-wire/supermicro-launches-kv-cache-solution-with-ibm-and-nvidia/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=hpcwire.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">hpcwire.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=hpcwire.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Supermicro Launches KV Cache Solution with IBM and NVIDIA</span><span class="source-domain source-domain--sub">hpcwire.com</span></span>
                     </a>
                     
                     <a href="https://www.techpowerup.com/354506/intel-core-ultra-4000-series-nova-lake-h-soc-surfaces" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=techpowerup.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">techpowerup.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=techpowerup.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Intel Core Ultra 4000 Series "Nova Lake-H" SoC Surfaces</span><span class="source-domain source-domain--sub">techpowerup.com</span></span>
                     </a>
                     
                     <a href="https://www.techpowerup.com/354504/amd-medusa-point-with-10-core-20-thread-cpu-configuration-surfaces" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=techpowerup.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">techpowerup.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=techpowerup.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">AMD "Medusa Point" With 10-Core, 20-Thread CPU Configuration Surfaces</span><span class="source-domain source-domain--sub">techpowerup.com</span></span>
                     </a>
                     
                     <a href="https://www.datacenterdynamics.com/en/news/google-to-serve-as-credit-backstop-for-terawulf-data-center-in-kentucky/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=datacenterdynamics.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">datacenterdynamics.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=datacenterdynamics.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Google to serve as credit backstop for TeraWulf data center in Kentucky</span><span class="source-domain source-domain--sub">datacenterdynamics.com</span></span>
                     </a>
                     
                     <a href="https://www.datacenterdynamics.com/en/news/bank-of-england-queries-speculative-data-center-loans-tied-to-projects-without-tenants/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=datacenterdynamics.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">datacenterdynamics.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=datacenterdynamics.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Bank of England queries speculative data center loans tied to projects without tenants</span><span class="source-domain source-domain--sub">datacenterdynamics.com</span></span>
                     </a>
                     
                     <a href="https://www.utilitydive.com/news/eaton-ceo-ac-to-dc-migration-is-real-because-of-large-power-savings/873887/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=utilitydive.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">utilitydive.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=utilitydive.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Eaton CEO: AC to DC migration for data centers is real</span><span class="source-domain source-domain--sub">utilitydive.com</span></span>
                     </a>
                     
                     <a href="https://www.hpcwire.com/2026/11/05/anti-data-center-sentiment-rides-blue-wave-threatening-ai-boom/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=hpcwire.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">hpcwire.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=hpcwire.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Anti-Data Center Sentiment Rides Blue Wave, Threatening AI Boom</span><span class="source-domain source-domain--sub">hpcwire.com</span></span>
                     </a>
                     
                     <a href="https://semiengineering.com/chip-industry-week-in-review-163/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=semiengineering.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">semiengineering.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=semiengineering.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Nvidia H200s held in Hong Kong</span><span class="source-domain source-domain--sub">semiengineering.com</span></span>
                     </a>
                     
                     <a href="https://www.eetimes.com/europe-chip-industry-perfect-storm-or-perfect-timing/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=eetimes.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">eetimes.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=eetimes.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Europe’s Chip Industry: Perfect Storm or Perfect Timing?</span><span class="source-domain source-domain--sub">eetimes.com</span></span>
                     </a>
                     
                     <a href="https://www.tomshardware.com/tech-industry/semiconductors/india-targets-creating-homegrown-gpus-within-2-years-and-plans-to-commercialize-indigenous-shakti-and-vega-risc-v-processors-sees-ai-boom-as-a-potential-repeat-of-the-y2k-opportunity-for-its-it-industry" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=tomshardware.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">tomshardware.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=tomshardware.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">India targets creating homegrown GPUs within 2 years and plans to commercialize indigenous SHAKTI and VEGA processors</span><span class="source-domain source-domain--sub">tomshardware.com</span></span>
                     </a>
                     
                     <a href="https://www.semiconductor-digest.com/marvell-and-lumentum-announce-combination/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=semiconductor-digest.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">semiconductor-digest.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=semiconductor-digest.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Marvell and Lumentum Announce Combination</span><span class="source-domain source-domain--sub">semiconductor-digest.com</span></span>
                     </a>
                     
                     <a href="https://www.semiconductor-digest.com/entegris-expands-partnership-with-kioxia/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=semiconductor-digest.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">semiconductor-digest.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=semiconductor-digest.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Entegris Expands Partnership with Kioxia</span><span class="source-domain source-domain--sub">semiconductor-digest.com</span></span>
                     </a>
                     
                     <a href="https://www.semiconductor-digest.com/macronixs-snova-technology-recognized-with-ieee-milestone-award/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=semiconductor-digest.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">semiconductor-digest.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=semiconductor-digest.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Macronix’s sNOVA Technology Recognized with IEEE Milestone Award</span><span class="source-domain source-domain--sub">semiconductor-digest.com</span></span>
                     </a>
                     
                     <a href="https://www.datacenterdynamics.com/en/news/chemours-releases-two-fluids-for-two-phase-liquid-cooling/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=datacenterdynamics.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">datacenterdynamics.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=datacenterdynamics.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Chemours releases two fluids for two-phase liquid cooling</span><span class="source-domain source-domain--sub">datacenterdynamics.com</span></span>
                     </a>
                     
                     <a href="https://finance.biggo.com/news/fb73515c-f8fc-4bc2-8296-366fc0714820" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=finance.biggo.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">finance.biggo.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=finance.biggo.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Moonshot AI Looks to Europe to Lease Nvidia Blackwell Clusters, Report Says</span><span class="source-domain source-domain--sub">finance.biggo.com</span></span>
                     </a>
                     
                     <a href="https://finance.biggo.com/news/fb54a87a-9851-41f5-8d0d-b75b61833c57" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=finance.biggo.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">finance.biggo.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=finance.biggo.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">MediaTek Recruits Intel Packaging Veteran Navid Shahriari as AI Chip Push Accelerates</span><span class="source-domain source-domain--sub">finance.biggo.com</span></span>
                     </a>
                     
                     <a href="https://www.neoteo.com/en/taiwan-reportedly-plans-a-tainan-site-for-1nm-chipmaking" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=neoteo.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">neoteo.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=neoteo.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Taiwan's reported 1nm chip site plan in Tainan</span><span class="source-domain source-domain--sub">neoteo.com</span></span>
                     </a>
                     
                     <a href="https://www.nextplatform.com/connect/2026/11/05/arista-lines-up-networking-for-10-gigawatts-of-ai-systems/5307929" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=nextplatform.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">nextplatform.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=nextplatform.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Arista Lines Up Networking For 10 Gigawatts Of AI Systems</span><span class="source-domain source-domain--sub">nextplatform.com</span></span>
                     </a>
                     
                     <a href="https://www.hpcwire.com/off-the-wire/ornl-ibm-and-amd-launch-new-co-design-platform-for-quantum-error-correction/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=hpcwire.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">hpcwire.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=hpcwire.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">The Decoder Beside the Qubit</span><span class="source-domain source-domain--sub">hpcwire.com</span></span>
                     </a>
                     
                 </div>
@@ -1756,46 +1844,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 25 sources</span> <span aria-hidden="true">·</span> <span>36 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>1 claim published and marked not yet verified</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20AI%20Chips%20%26%20Data%20Centres%20Daily%20Ep46&body=Re%3A%20https%3A//nerranetwork.com/blog/ai_chips/ep046.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get a quiet nudge with occasional Personal tips. No charge, no card. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-          data-source="src-nerranetwork"
-          data-show="ai_chips"
-          data-form-id="blog-ai_chips-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Shows stay free either way."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Save my email"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-ai_chips"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-ai_chips" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-ai_chips">Company</label>
-            <input type="text" id="spi-post-company-ai_chips" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Save my email
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        We’ll only email you about Nerra Personal. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20AI%20Chips%20%26%20Data%20Centres%20Daily%20Ep46&body=Re: https://nerranetwork.com/blog/ai_chips/ep046.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1828,6 +1876,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1883,7 +1932,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep045.html" class="blog-related-card" style="--card-show-color: #4338CA">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #4338CA, white 35%)">Ep 45</span>
-                        <h3>Nvidia ships CUDA 13.5, taking Vera Rubin from early… · AI Chips & Data Centres Daily</h3>
+                        <h3>Nvidia ships CUDA 13.5, taking Vera Rubin · AI Chips & Data Centres Daily</h3>
                     </a>
                     
                     <a href="ep048.html" class="blog-related-card" style="--card-show-color: #4338CA">
@@ -1893,7 +1942,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep044.html" class="blog-related-card" style="--card-show-color: #4338CA">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #4338CA, white 35%)">Ep 44</span>
-                        <h3>TSMC expects A16 volume production in 2027, a year ahead… · AI Chips & Data Centres Daily</h3>
+                        <h3>TSMC expects A16 volume production in 2027 · AI Chips & Data Centres Daily</h3>
                     </a>
                     
                     <a href="ep049.html" class="blog-related-card" style="--card-show-color: #4338CA">
@@ -2176,7 +2225,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                     <p style="margin-top:0.5rem;font-size:0.85rem;">
-                        <a href="../../personal-interest.html">Personal tips by email — no charge →</a>
+                        <a href="../../personal-interest.html">Hear a Nerra Personal sample →</a>
                         <span style="opacity:0.5;margin:0 0.35rem;">·</span>
                         <a href="../../join.html">Or start Nerra Personal →</a>
                         <a class="nn-account-link" href="../../account.html" style="display:none;margin-left:0.75rem;">Your account →</a>
@@ -2386,7 +2435,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=708996ab" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
@@ -2416,7 +2465,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <button type="button" class="nn-consent-close" aria-label="Close">&times;</button>
             <div class="nn-consent-copy">
                 <h2 class="nn-consent-heading" id="nn-consent-heading">Cookies on Nerra</h2>
-                <div class="nn-consent-text">Some cookies keep the site working. Before you choose, Google gets only basic, cookie-free signals (for example, that a page loaded), with no cookies or IDs that identify you. With your OK you can also turn on: Analytics, which uses Google Analytics cookies to show us which pages and episodes are useful, and Ad measurement, which uses Google Ads to measure sign-ups from our ads. When you sign up for Personal tips, Ad measurement also sends Google a coded (hashed) version of your email. Change your mind any time from Cookie settings at the bottom of every page. <a class="nn-consent-privacy" href="../../privacy-policy.html">Privacy policy</a>.</div>
+                <div class="nn-consent-text">Some cookies keep the site working. Before you choose, Google gets only basic, cookie-free signals (for example, that a page loaded), with no cookies or IDs that identify you. With your OK you can also turn on: Analytics, which uses Google Analytics cookies to show us which pages and episodes are useful, and Ad measurement, which uses Google Ads to measure sign-ups from our ads. When you sign up from a Nerra Personal page, Ad measurement also sends Google a coded (hashed) version of your email. Change your mind any time from Cookie settings at the bottom of every page. <a class="nn-consent-privacy" href="../../privacy-policy.html">Privacy policy</a>.</div>
             </div>
             <div class="nn-consent-actions">
                 <button type="button" class="nn-consent-btn" data-nn-consent="accept-all">Accept all</button>

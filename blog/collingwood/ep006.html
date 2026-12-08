@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="Collingwood Weekly Blog RSS" href="https://nerranetwork.com/blog_collingwood.rss">
@@ -349,7 +349,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1101,6 +1101,34 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow Collingwood Weekly</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="collingwood"
+                   href="https://podcasts.apple.com/us/podcast/id6818850858?utm_source=nerranetwork&utm_medium=blog&utm_campaign=collingwood"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="collingwood"
+                   href="../../collingwood_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/collingwood/ep006.html"
+                        data-share-title="A forty-million-dollar ticket sold in Grey County was claimed hours before the prize expired.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1144,45 +1172,103 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get Collingwood Weekly in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="collingwood"
+                      data-form-id="blog-collingwood-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="Collingwood Weekly">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>A $40 million LOTTO MAX ticket sold in Grey County was validated at an OLG terminal hours before a midnight deadline. <a href="https://cknxnewstoday.ca/midwestern/news/2026/10/28/40m-lotto-ticket-sold-in-grey-county-claimed-hours-before-expiry" target="_blank" rel="noopener" class="blog-key-facts-src">cknxnewstoday.ca</a></li>
+                    <li>Marni Moreau won The Blue Mountains mayor's race with 2,469 votes (41.1 per cent), ahead of Paul Reale with 2,384 (39.7 per cent) and Peter Bordignon with 1,159 (19.3 per cent). <a href="https://www.collingwoodtoday.ca/2026-municipal-election-news/the-blue-mountains-election-results-12941604" target="_blank" rel="noopener" class="blog-key-facts-src">collingwoodtoday.ca</a></li>
+                    <li>The Owen Sound Current reports Grey County needs $28.7 million more a year to keep roads and bridges in good shape. <a href="https://www.owensoundcurrent.com/p/grey-county-needs-287-million-more" target="_blank" rel="noopener" class="blog-key-facts-src">owensoundcurrent.com</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">13 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-40m-lotto-ticket-sold-in-grey-county-claimed-hours-before-ex">$40M Lotto ticket sold in Grey County claimed hours before expiry</a></li>
+                    <li><a href="#story-2026-municipal-election-results-collingwood-wasaga-beach-cle">2026 Municipal Election Results – Collingwood, Wasaga Beach, Clearview Twp & Town of Blue Mountains</a></li>
+                    <li><a href="#story-simcoe-county-public-board-enrolment-down-by-more-than-600-s">Simcoe County public board enrolment down by more than 600 students</a></li>
+                    <li><a href="#story-close-collingwood-trustee-race-takes-twists-and-turns">Close Collingwood trustee race takes twists and turns</a></li>
+                    <li><a href="#story-grey-county-needs-287-million-more-a-year-to-keep-roads-and">Grey County Needs $28.7 Million More a Year to Keep Roads and Bridges in Good Shape</a></li>
+                </ol>
+                <details class="blog-stories-more">
+                    <summary>All 13 stories</summary>
+                    <ol start="6">
+                        <li><a href="#story-grey-county-marketing-campaign-wins-provincial-award">Grey County marketing campaign wins provincial award</a></li>
+                        <li><a href="#story-georgian-bay-general-hospital-brings-back-stricter-masking-r">Georgian Bay General Hospital brings back stricter masking requirements</a></li>
+                        <li><a href="#story-local-residents-call-for-retirement-of-york-universitys-nine">Local residents call for retirement of York University's nine research monkeys</a></li>
+                        <li><a href="#story-10-tubing-lanes-a-mountaintop-skating-loop-and-a-water-park">10 tubing lanes, a mountaintop skating loop and a water park: Blue Mountain's winter is about more than skiing</a></li>
+                        <li><a href="#story-grey-county-launches-online-engagement-platform-connect-grey">Grey County Launches Online Engagement Platform Connect Grey</a></li>
+                        <li><a href="#story-four-georgian-bay-titans-head-to-uk">Four Georgian Bay Titans head to U.K.</a></li>
+                        <li><a href="#story-photographer-to-present-niagara-escarpment-book-and-talk-in">Photographer to present Niagara Escarpment book and talk in Collingwood</a></li>
+                        <li><a href="#story-simcoe-county-museum-to-host-virtual-remembrance-day-lecture">Simcoe County Museum to host virtual Remembrance Day lectures</a></li>
+                    </ol>
+                </details>
+            </nav>
+            
             <p><strong>What You Need to Know:</strong> A forty-million-dollar ticket sold in Grey County was claimed hours before the prize expired. OLG says the ticket was validated at a lottery terminal and that rightful ownership still has to be confirmed. South Georgian Bay also has its new council slates, and Grey County's Gather in Grey campaign took a provincial tourism award.</p>
 <h2 id="the-weeks-stories">The Week's Stories</h2>
-<p><strong>$40M Lotto ticket sold in Grey County claimed hours before expiry: CKNX News Today</strong></p>
+<p id="story-40m-lotto-ticket-sold-in-grey-county-claimed-hours-before-ex"><strong>$40M Lotto ticket sold in Grey County claimed hours before expiry: CKNX News Today</strong></p>
 <p>A $40 million LOTTO MAX ticket sold in Grey County was validated at an OLG lottery terminal with just hours left before a midnight deadline. CKNX News Today reported that the ticket was sold for the October 28, 2025 draw. OLG said it has contacted the person or persons who validated the ticket and that the next step is a meeting to determine whether they are the rightful owners. OLG said prize claims over $1,000 are reviewed, and that a retailer sale means the corporation does not know who bought the ticket. OLG had said that if nobody came forward by the end of Wednesday, October 28, the prize would return to the Lotto Max pool and would have been Canada's second-largest unclaimed Lotto Max prize, behind a $70 million ticket from the June 28, 2022 draw sold in Scarborough. Source: <a href="https://cknxnewstoday.ca/midwestern/news/2026/10/28/40m-lotto-ticket-sold-in-grey-county-claimed-hours-before-expiry" target="_blank" rel="noopener">cknxnewstoday.ca</a> Source: <a href="https://cknxnewstoday.ca/midwestern/news/2026/10/27/40m-grey-county-lotto-ticket-could-become-canadas-second-largest-unclaimed-prize" target="_blank" rel="noopener">cknxnewstoday.ca</a></p>
-<p><strong>2026 Municipal Election Results – Collingwood, Wasaga Beach, Clearview Twp & Town of Blue Mountains: Bayshore Broadcasting News Centre</strong></p>
+<p id="story-2026-municipal-election-results-collingwood-wasaga-beach-cle"><strong>2026 Municipal Election Results – Collingwood, Wasaga Beach, Clearview Twp & Town of Blue Mountains: Bayshore Broadcasting News Centre</strong></p>
 <p>Bayshore Broadcasting listed the south Georgian Bay results. In Collingwood, Yvonne Hamlin is mayor and Chris Potts is deputy mayor, with councillors Christopher Baines, Marianne Mcleod, Rob Ring, Ian MacCulloch, Jan Ferrigan, James McCrimmon and Steve Perry; CollingwoodToday reported Hamlin was re-elected. In Wasaga Beach, CTV News reported the results were heavily delayed and that Brian Smith will return as mayor; Bayshore listed Mike Foley as deputy mayor and Joe Belanger, Sasha-Rose Dileo, Kyle Graves, Ellen Timms and Richard White as councillors. In Clearview, Bayshore listed Robert Macarthur as mayor, Justin McGillvray as deputy mayor, and ward councillors Craig Houghton, Gary Walters, John Broderick, Ken Walker and Rachel Brooks; CollingwoodToday reported Doug Measures was unseated. In The Blue Mountains, CollingwoodToday reported Marni Moreau won with 2,469 votes, or 41.1 per cent, ahead of Paul Reale with 2,384 votes, or 39.7 per cent, and Peter Bordignon with 1,159 votes, or 19.3 per cent, with Rachel Gilliland as deputy mayor and councillors Brayden DeWitt, Meghan Loney, Shawn McKinlay, George McLeod and June Porter. CollingwoodToday said those Blue Mountains results are unofficial until the clerk certifies them, and that 6,147 of 15,154 eligible electors voted, a turnout of 40.6 per cent. Source: <a href="https://www.bayshorebroadcasting.ca/2026/10/26/2026-municipal-election-results/" target="_blank" rel="noopener">bayshorebroadcasting.ca</a> Source: <a href="https://www.collingwoodtoday.ca/2026-municipal-election-news/the-blue-mountains-election-results-12941604" target="_blank" rel="noopener">collingwoodtoday.ca</a> Source: <a href="https://www.ctvnews.ca/barrie/video/2026/10/27/wasaga-beachs-election-results-heavily-delayed/" target="_blank" rel="noopener">ctvnews.ca</a> Source: <a href="https://www.collingwoodtoday.ca/local-news/doug-measures-unseated-in-clearview-as-mcarthur-wins-mayors-chair-12942217" target="_blank" rel="noopener">collingwoodtoday.ca</a> Source: <a href="https://www.collingwoodtoday.ca/2026-municipal-election-news/collingwood-election-results-yvonne-hamlin-re-elected-12941592" target="_blank" rel="noopener">collingwoodtoday.ca</a></p>
-<p><strong>Simcoe County public board enrolment down by more than 600 students: CollingwoodToday</strong></p>
+<p id="story-simcoe-county-public-board-enrolment-down-by-more-than-600-s"><strong>Simcoe County public board enrolment down by more than 600 students: CollingwoodToday</strong></p>
 <p>CollingwoodToday reports Simcoe County's public board enrolment is down by more than 600 students. The board notes more than 300 students registered late in September. Source: <a href="https://www.collingwoodtoday.ca/local-news/simcoe-county-public-board-enrolment-down-by-more-than-600-students-12954801" target="_blank" rel="noopener">collingwoodtoday.ca</a></p>
-<p><strong>Close Collingwood trustee race takes twists and turns: CollingwoodToday</strong></p>
+<p id="story-close-collingwood-trustee-race-takes-twists-and-turns"><strong>Close Collingwood trustee race takes twists and turns: CollingwoodToday</strong></p>
 <p>CollingwoodToday reports Julie Rose is the newly minted Collingwood/Wasaga Beach trustee after a close race. Rose said, "I'm very happy. I can't wait to get to work." Source: <a href="https://www.collingwoodtoday.ca/2026-municipal-election-news/close-collingwood-trustee-race-takes-twists-and-turns-12947307" target="_blank" rel="noopener">collingwoodtoday.ca</a></p>
 <h2 id="council-county">Council & County</h2>
-<p><strong>Grey County Needs $28.7 Million More a Year to Keep Roads and Bridges in Good Shape: The Owen Sound Current</strong></p>
+<p id="story-grey-county-needs-287-million-more-a-year-to-keep-roads-and"><strong>Grey County Needs $28.7 Million More a Year to Keep Roads and Bridges in Good Shape: The Owen Sound Current</strong></p>
 <p>The Owen Sound Current reports Grey County needs $28.7 million more a year to keep roads and bridges in good shape. CollingwoodToday reports the county is on track to close its infrastructure funding gap by 2038. Source: <a href="https://www.owensoundcurrent.com/p/grey-county-needs-287-million-more" target="_blank" rel="noopener">owensoundcurrent.com</a> Source: <a href="https://www.collingwoodtoday.ca/the-blue-mountains-and-grey-highlands/grey-county-on-track-to-close-infrastructure-funding-gap-by-2038-12939579" target="_blank" rel="noopener">collingwoodtoday.ca</a></p>
 <h2 id="the-closer-look">The Closer Look</h2>
-<p><strong>Grey County marketing campaign wins provincial award: CollingwoodToday</strong></p>
+<p id="story-grey-county-marketing-campaign-wins-provincial-award"><strong>Grey County marketing campaign wins provincial award: CollingwoodToday</strong></p>
 <p>Grey County's Gather in Grey campaign won the Tourism Industry Association of Ontario's Tourism Marketing Campaign Award in the over-$50,000 category. The award was presented at the 2026 Ontario Tourism Awards of Excellence in Ottawa on October 23, 2026. CollingwoodToday reported the win, and The Owen Sound Current reported the same award, category, date and city. CollingwoodToday said the award recognizes outstanding tourism marketing that inspires travel, builds destination awareness and helps grow Ontario's visitor economy.</p>
 <p>Gather in Grey was selected from finalists including Explore Waterloo Region's brand launch campaign and Tourism Hamilton's Let Me Show You the Hamilton I Love campaign. It was also a finalist in the Tourism Digital Marketing Award category alongside Tourism Hamilton. Ottawa Tourism received that digital award for its Magic on Set campaign. Both outlets reported those finalist lists and that Ottawa Tourism took the digital prize.</p>
 <p>The campaign was built with partner organizations. Funding came from the Province of Ontario through the Rural Ontario Development program and from Regional Tourism Organization 7 through its Partnership Fund. Roger Mooking, described by CollingwoodToday as an internationally recognized chef and artist, is Grey County's first creative director and culinary ambassador. The Owen Sound Current also described him as a television host. In a series of videos he travelled through Grey County meeting farmers, producers, restaurateurs, artisans, makers and tourism operators. CollingwoodToday said those videos showcased the region's creativity, entrepreneurial spirit and sense of community.</p>
 <p>The campaign used video, photography, social media, digital and print advertising, connected television, radio, editorial content and trip-planning resources. Since the full launch in 2025, CollingwoodToday reported more than 50,000 trip idea views and 54,000 event page views. The Owen Sound Current reported 1.78 million impressions, more than 137,000 YouTube views and more than 315,000 website sessions.</p>
 <p>Gather in Grey has grown from a campaign into the county's tourism brand and has replaced Visit Grey. Grey County now uses the name to guide destination marketing, including a new destination website. Savanna Myers, director of economic development, tourism and culture, said the recognition reflects tourism operators, businesses, artists, farmers, makers, community partners and residents whose stories continue to shape Grey County's tourism experience and its reputation as a destination where people come together. The Owen Sound Current reported that Myers credited tourism operators, businesses, farmers, artists and residents whose stories appear in the campaign. Source: <a href="https://www.collingwoodtoday.ca/the-blue-mountains-and-grey-highlands/grey-county-marketing-campaign-wins-provincial-award-12952059" target="_blank" rel="noopener">collingwoodtoday.ca</a> Source: <a href="https://www.owensoundcurrent.com/p/grey-countys-gather-in-grey-campaign" target="_blank" rel="noopener">owensoundcurrent.com</a></p>
 <h2 id="also-today">Also Today</h2>
-<p><strong>Georgian Bay General Hospital brings back stricter masking requirements: MidlandToday</strong></p>
+<p id="story-georgian-bay-general-hospital-brings-back-stricter-masking-r"><strong>Georgian Bay General Hospital brings back stricter masking requirements: MidlandToday</strong></p>
 <p>MidlandToday reports Georgian Bay General Hospital has brought back stricter masking, required during direct patient interactions because of rising respiratory illnesses. Source: <a href="https://www.midlandtoday.ca/local-news/georgian-bay-general-hospital-brings-back-stricter-masking-requirements-12956469" target="_blank" rel="noopener">midlandtoday.ca</a></p>
-<p><strong>Local residents call for retirement of York University's nine research monkeys: MidlandToday</strong></p>
+<p id="story-local-residents-call-for-retirement-of-york-universitys-nine"><strong>Local residents call for retirement of York University's nine research monkeys: MidlandToday</strong></p>
 <p>MidlandToday reports a Collingwood undercover investigator and a Tiny Township advocate are pressing for stronger protections and sanctuary retirement for nine research monkeys at York University. Source: <a href="https://www.midlandtoday.ca/local-news/two-local-women-fight-for-future-of-yorks-nine-monkeys-12933441" target="_blank" rel="noopener">midlandtoday.ca</a></p>
-<p><strong>10 tubing lanes, a mountaintop skating loop and a water park: Blue Mountain's winter is about more than skiing: Toronto.com</strong></p>
+<p id="story-10-tubing-lanes-a-mountaintop-skating-loop-and-a-water-park"><strong>10 tubing lanes, a mountaintop skating loop and a water park: Blue Mountain's winter is about more than skiing: Toronto.com</strong></p>
 <p>Toronto.com reports Blue Mountain's winter includes 10 tubing lanes, a mountaintop skating loop and a water park, beyond skiing. Source: <a href="https://www.toronto.com/news/blue-mountain-travel-ontario/article_81177db7-1a3e-51ae-85ef-a0635024160e.html" target="_blank" rel="noopener">toronto.com</a></p>
-<p><strong>Grey County Launches Online Engagement Platform Connect Grey: The Meaford Independent</strong></p>
+<p id="story-grey-county-launches-online-engagement-platform-connect-grey"><strong>Grey County Launches Online Engagement Platform Connect Grey: The Meaford Independent</strong></p>
 <p>The Meaford Independent reports Grey County has launched an online engagement platform called Connect Grey. Source: <a href="https://themeafordindependent.ca/grey-county-launches-online-engagement-platform-connect-grey/" target="_blank" rel="noopener">themeafordindependent.ca</a></p>
-<p><strong>Four Georgian Bay Titans head to U.K.: CollingwoodToday Sports</strong></p>
+<p id="story-four-georgian-bay-titans-head-to-uk"><strong>Four Georgian Bay Titans head to U.K.: CollingwoodToday Sports</strong></p>
 <p>CollingwoodToday Sports reports four Georgian Bay Titans are heading to the U.K., and the group aims to raise $8,000 to cover costs. Source: <a href="https://www.collingwoodtoday.ca/local-sports/four-georgian-bay-titans-head-to-uk-12931808" target="_blank" rel="noopener">collingwoodtoday.ca</a></p>
 <h2 id="roads-weather-ahead">Roads & Weather Ahead</h2>
 <p>Environment Canada says no watches or warnings are in effect for Collingwood. Friday is cloudy with a 40 percent chance of showers, a northwest wind of 30 km/h gusting to 50, a high of 9 and a UV index of 2 or low; the feed's current reading was 8.6°C. Friday night is mainly cloudy, with fog patches developing, a low of zero, and a northwest wind of 20 km/h gusting to 40 becoming light in the evening. Saturday is a mix of sun and cloud, with morning fog dissipating, a northwest wind of 20 km/h late in the morning, a high of 12 and a UV index of 3 or moderate; Saturday night is clear with a low of plus 2. Sunday is sunny with a high of 15. Source: <a href="https://weather.gc.ca/rss/weather/44.5_-80.217_e.xml" target="_blank" rel="noopener">weather.gc.ca</a></p>
 <h2 id="the-weekend">The Weekend</h2>
-<p><strong>Photographer to present Niagara Escarpment book and talk in Collingwood: CollingwoodToday</strong></p>
+<p id="story-photographer-to-present-niagara-escarpment-book-and-talk-in"><strong>Photographer to present Niagara Escarpment book and talk in Collingwood: CollingwoodToday</strong></p>
 <p>CollingwoodToday reports Mark Zelinski will be in Collingwood on November 5 for a free evening of photography, storytelling and stewardship tied to his book, Niagara Escarpment: Land Between Waters. Source: <a href="https://www.collingwoodtoday.ca/local-news/photographer-to-present-niagara-escarpment-book-and-talk-in-collingwood-12939466" target="_blank" rel="noopener">collingwoodtoday.ca</a></p>
-<p><strong>Simcoe County Museum to host virtual Remembrance Day lectures: MidlandToday</strong></p>
+<p id="story-simcoe-county-museum-to-host-virtual-remembrance-day-lecture"><strong>Simcoe County Museum to host virtual Remembrance Day lectures: MidlandToday</strong></p>
 <p>MidlandToday reports the Simcoe County Museum will host free virtual Remembrance Day lectures on November 5 and November 26. Source: <a href="https://www.midlandtoday.ca/local-news/simcoe-county-museum-to-host-virtual-remembrance-day-lectures-12940165" target="_blank" rel="noopener">midlandtoday.ca</a></p>
             </div>
             
@@ -1194,108 +1280,108 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://cknxnewstoday.ca/midwestern/news/2026/10/28/40m-lotto-ticket-sold-in-grey-county-claimed-hours-before-expiry" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=cknxnewstoday.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">cknxnewstoday.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=cknxnewstoday.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">$40M Lotto ticket sold in Grey County claimed hours before expiry</span><span class="source-domain source-domain--sub">cknxnewstoday.ca</span></span>
                     </a>
                     
                     <a href="https://cknxnewstoday.ca/midwestern/news/2026/10/27/40m-grey-county-lotto-ticket-could-become-canadas-second-largest-unclaimed-prize" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=cknxnewstoday.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">cknxnewstoday.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=cknxnewstoday.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">$40M Lotto ticket sold in Grey County claimed hours before expiry</span><span class="source-domain source-domain--sub">cknxnewstoday.ca</span></span>
                     </a>
                     
                     <a href="https://www.bayshorebroadcasting.ca/2026/10/26/2026-municipal-election-results/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=bayshorebroadcasting.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">bayshorebroadcasting.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=bayshorebroadcasting.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">2026 Municipal Election Results – Collingwood, Wasaga Beach, Clearview Twp & Town of Blue Mountains</span><span class="source-domain source-domain--sub">bayshorebroadcasting.ca</span></span>
                     </a>
                     
                     <a href="https://www.collingwoodtoday.ca/2026-municipal-election-news/the-blue-mountains-election-results-12941604" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=collingwoodtoday.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">collingwoodtoday.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=collingwoodtoday.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">2026 Municipal Election Results – Collingwood, Wasaga Beach, Clearview Twp & Town of Blue Mountains</span><span class="source-domain source-domain--sub">collingwoodtoday.ca</span></span>
                     </a>
                     
                     <a href="https://www.ctvnews.ca/barrie/video/2026/10/27/wasaga-beachs-election-results-heavily-delayed/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=ctvnews.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">ctvnews.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=ctvnews.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">2026 Municipal Election Results – Collingwood, Wasaga Beach, Clearview Twp & Town of Blue Mountains</span><span class="source-domain source-domain--sub">ctvnews.ca</span></span>
                     </a>
                     
                     <a href="https://www.collingwoodtoday.ca/local-news/doug-measures-unseated-in-clearview-as-mcarthur-wins-mayors-chair-12942217" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=collingwoodtoday.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">collingwoodtoday.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=collingwoodtoday.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">2026 Municipal Election Results – Collingwood, Wasaga Beach, Clearview Twp & Town of Blue Mountains</span><span class="source-domain source-domain--sub">collingwoodtoday.ca</span></span>
                     </a>
                     
                     <a href="https://www.collingwoodtoday.ca/2026-municipal-election-news/collingwood-election-results-yvonne-hamlin-re-elected-12941592" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=collingwoodtoday.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">collingwoodtoday.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=collingwoodtoday.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">2026 Municipal Election Results – Collingwood, Wasaga Beach, Clearview Twp & Town of Blue Mountains</span><span class="source-domain source-domain--sub">collingwoodtoday.ca</span></span>
                     </a>
                     
                     <a href="https://www.collingwoodtoday.ca/local-news/simcoe-county-public-board-enrolment-down-by-more-than-600-students-12954801" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=collingwoodtoday.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">collingwoodtoday.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=collingwoodtoday.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Simcoe County public board enrolment down by more than 600 students</span><span class="source-domain source-domain--sub">collingwoodtoday.ca</span></span>
                     </a>
                     
                     <a href="https://www.collingwoodtoday.ca/2026-municipal-election-news/close-collingwood-trustee-race-takes-twists-and-turns-12947307" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=collingwoodtoday.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">collingwoodtoday.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=collingwoodtoday.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Close Collingwood trustee race takes twists and turns</span><span class="source-domain source-domain--sub">collingwoodtoday.ca</span></span>
                     </a>
                     
                     <a href="https://www.owensoundcurrent.com/p/grey-county-needs-287-million-more" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=owensoundcurrent.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">owensoundcurrent.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=owensoundcurrent.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Grey County Needs $28.7 Million More a Year to Keep Roads and Bridges in Good Shape</span><span class="source-domain source-domain--sub">owensoundcurrent.com</span></span>
                     </a>
                     
                     <a href="https://www.collingwoodtoday.ca/the-blue-mountains-and-grey-highlands/grey-county-on-track-to-close-infrastructure-funding-gap-by-2038-12939579" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=collingwoodtoday.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">collingwoodtoday.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=collingwoodtoday.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Grey County Needs $28.7 Million More a Year to Keep Roads and Bridges in Good Shape</span><span class="source-domain source-domain--sub">collingwoodtoday.ca</span></span>
                     </a>
                     
                     <a href="https://www.collingwoodtoday.ca/the-blue-mountains-and-grey-highlands/grey-county-marketing-campaign-wins-provincial-award-12952059" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=collingwoodtoday.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">collingwoodtoday.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=collingwoodtoday.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Grey County marketing campaign wins provincial award</span><span class="source-domain source-domain--sub">collingwoodtoday.ca</span></span>
                     </a>
                     
                     <a href="https://www.owensoundcurrent.com/p/grey-countys-gather-in-grey-campaign" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=owensoundcurrent.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">owensoundcurrent.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=owensoundcurrent.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Grey County marketing campaign wins provincial award</span><span class="source-domain source-domain--sub">owensoundcurrent.com</span></span>
                     </a>
                     
                     <a href="https://www.midlandtoday.ca/local-news/georgian-bay-general-hospital-brings-back-stricter-masking-requirements-12956469" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=midlandtoday.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">midlandtoday.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=midlandtoday.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Georgian Bay General Hospital brings back stricter masking requirements</span><span class="source-domain source-domain--sub">midlandtoday.ca</span></span>
                     </a>
                     
                     <a href="https://www.midlandtoday.ca/local-news/two-local-women-fight-for-future-of-yorks-nine-monkeys-12933441" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=midlandtoday.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">midlandtoday.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=midlandtoday.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Local residents call for retirement of York University's nine research monkeys</span><span class="source-domain source-domain--sub">midlandtoday.ca</span></span>
                     </a>
                     
                     <a href="https://www.toronto.com/news/blue-mountain-travel-ontario/article_81177db7-1a3e-51ae-85ef-a0635024160e.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=toronto.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">toronto.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=toronto.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">10 tubing lanes, a mountaintop skating loop and a water park: Blue Mountain's winter is about more than skiing</span><span class="source-domain source-domain--sub">toronto.com</span></span>
                     </a>
                     
                     <a href="https://themeafordindependent.ca/grey-county-launches-online-engagement-platform-connect-grey/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=themeafordindependent.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">themeafordindependent.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=themeafordindependent.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Grey County Launches Online Engagement Platform Connect Grey</span><span class="source-domain source-domain--sub">themeafordindependent.ca</span></span>
                     </a>
                     
                     <a href="https://www.collingwoodtoday.ca/local-sports/four-georgian-bay-titans-head-to-uk-12931808" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=collingwoodtoday.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">collingwoodtoday.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=collingwoodtoday.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Four Georgian Bay Titans head to U.K.</span><span class="source-domain source-domain--sub">collingwoodtoday.ca</span></span>
                     </a>
                     
                     <a href="https://weather.gc.ca/rss/weather/44.5_-80.217_e.xml" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=weather.gc.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">weather.gc.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=weather.gc.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Environment Canada says no watches or warnings are in effect for Collingwood.</span><span class="source-domain source-domain--sub">weather.gc.ca</span></span>
                     </a>
                     
                     <a href="https://www.collingwoodtoday.ca/local-news/photographer-to-present-niagara-escarpment-book-and-talk-in-collingwood-12939466" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=collingwoodtoday.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">collingwoodtoday.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=collingwoodtoday.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Photographer to present Niagara Escarpment book and talk in Collingwood</span><span class="source-domain source-domain--sub">collingwoodtoday.ca</span></span>
                     </a>
                     
                     <a href="https://www.midlandtoday.ca/local-news/simcoe-county-museum-to-host-virtual-remembrance-day-lectures-12940165" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=midlandtoday.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">midlandtoday.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=midlandtoday.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Simcoe County Museum to host virtual Remembrance Day lectures</span><span class="source-domain source-domain--sub">midlandtoday.ca</span></span>
                     </a>
                     
                 </div>
@@ -1633,48 +1719,6 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 21 sources</span> <span aria-hidden="true">·</span> <span>19 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>hosted by an AI, voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20Collingwood%20Weekly%20Ep6&body=Re%3A%20https%3A//nerranetwork.com/blog/collingwood/ep006.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get Nerra Daily, the free 7:00 AM Eastern email with the day’s stories from every show. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-              data-newsletter="1"
-          data-source="src-nerranetwork"
-          data-show="collingwood"
-          data-form-id="blog-collingwood-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Send me Nerra Daily"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-collingwood"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-collingwood" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-collingwood">Company</label>
-            <input type="text" id="spi-post-company-collingwood" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Send me Nerra Daily
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        One email a day. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-        <a href="../../personal-interest.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra Personal →</a>
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20Collingwood%20Weekly%20Ep6&body=Re: https://nerranetwork.com/blog/collingwood/ep006.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1707,6 +1751,7 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1763,17 +1808,17 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
                     
                     <a href="ep008.html" class="blog-related-card" style="--card-show-color: #0D6E8C">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #0D6E8C, white 35%)">Ep 8</span>
-                        <h3>More than four hundred fifty thousand dollars a year… · Collingwood Weekly</h3>
+                        <h3>More than four hundred fifty thousand dollars a year rides · Collingwood Weekly</h3>
                     </a>
                     
                     <a href="ep004.html" class="blog-related-card" style="--card-show-color: #0D6E8C">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #0D6E8C, white 35%)">Ep 4</span>
-                        <h3>Collingwood council endorsed a 19-goal climate plan to… · Collingwood Weekly</h3>
+                        <h3>Collingwood council endorsed a 19-goal climate plan · Collingwood Weekly</h3>
                     </a>
                     
                     <a href="ep009.html" class="blog-related-card" style="--card-show-color: #0D6E8C">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #0D6E8C, white 35%)">Ep 9</span>
-                        <h3>Ten Grey County councillors will not return after the… · Collingwood Weekly</h3>
+                        <h3>Ten Grey County councillors will not return · Collingwood Weekly</h3>
                     </a>
                     
                 </div>
@@ -2261,7 +2306,7 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=7c005f65" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>

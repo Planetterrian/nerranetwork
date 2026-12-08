@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="Unintended Consequences Blog RSS" href="https://nerranetwork.com/blog_unintended_consequences.rss">
@@ -349,7 +349,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1106,6 +1106,42 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow Unintended Consequences</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="unintended_consequences"
+                   href="https://podcasts.apple.com/us/podcast/id1896281344?utm_source=nerranetwork&utm_medium=blog&utm_campaign=unintended_consequences"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="spotify" data-show="unintended_consequences"
+                   href="https://open.spotify.com/show/26R8gUP3sVG0gJGwred9Tx?utm_source=nerranetwork&utm_medium=blog&utm_campaign=unintended_consequences"
+                   target="_blank" rel="noopener">Spotify</a>
+                
+                <a class="blog-follow-chip" data-follow="youtube" data-show="unintended_consequences"
+                   href="https://www.youtube.com/playlist?list=PLRHMnzNNXPYCaZmqVHARd4L1Qi977FL5d"
+                   target="_blank" rel="noopener">YouTube</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="unintended_consequences"
+                   href="../../unintended_consequences_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/unintended_consequences/ep166.html"
+                        data-share-title="Mexico City&#39;s 1989 Hoy No Circula program prompted 85,000 annual used-vehicle imports, shifting the fleet toward dirtier cars.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1133,35 +1169,67 @@
         <aside class="blog-toc">
             <div class="blog-toc-title">Contents</div>
             
-            <a href="#segment-1-the-cold-open" class="">Segment 1 — The Cold Open</a>
+            <a href="#segment-1-the-cold-open" class="">The Cold Open</a>
             
-            <a href="#segment-2-the-good-intention" class="">Segment 2 — The Good Intention</a>
+            <a href="#segment-2-the-good-intention" class="">The Good Intention</a>
             
-            <a href="#segment-3-the-implementation" class="">Segment 3 — The Implementation</a>
+            <a href="#segment-3-the-implementation" class="">The Implementation</a>
             
-            <a href="#segment-4-the-unintended-consequences" class="">Segment 4 — The Unintended Consequences</a>
+            <a href="#segment-4-the-unintended-consequences" class="">The Unintended Consequences</a>
             
-            <a href="#segment-5-the-aftermath" class="">Segment 5 — The Aftermath</a>
+            <a href="#segment-5-the-aftermath" class="">The Aftermath</a>
             
-            <a href="#segment-6-the-lesson" class="">Segment 6 — The Lesson</a>
+            <a href="#segment-6-the-lesson" class="">The Lesson</a>
             
         </aside>
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get Unintended Consequences in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="unintended_consequences"
+                      data-form-id="blog-unintended_consequences-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="Unintended Consequences">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>The city shifted from exporting 74,000 used vehicles annually before the program to importing 85,000 annually between 1990 and 1993. <a href="https://grokipedia.com/page/hoy_no_circula" target="_blank" rel="noopener" class="blog-key-facts-src">grokipedia.com</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
-            <h2 id="segment-1-the-cold-open">Segment 1 — The Cold Open</h2>
+            <h2 id="segment-1-the-cold-open">The Cold Open</h2>
 <p>In 1989 Mexico City launched Hoy No Circula, banning most drivers from using their cars one weekday each week according to the last digit of the license plate. The rule aimed to cut vehicle emissions on high-smog days. Instead, households acquired additional older vehicles, and the city shifted from exporting 74,000 used cars a year to importing 85,000 annually between 1990 and 1993.</p>
-<h2 id="segment-2-the-good-intention">Segment 2 — The Good Intention</h2>
+<h2 id="segment-2-the-good-intention">The Good Intention</h2>
 <p>Mexico City officials introduced the program amid worsening ozone and particulate levels that triggered frequent air-quality emergencies. They drew on the simple observation that removing a share of cars from the road on any given day would lower total exhaust output. At the time, vehicle ownership was rising quickly, public transit capacity was limited, and no precedent existed for large-scale behavioral offsets. The policy treated the fleet as fixed and assumed drivers would simply stay home or switch modes on their restricted day. Rational planners therefore expected measurable daily reductions in carbon monoxide, hydrocarbons, and nitrogen oxides. They calculated that a one-in-five reduction in weekday driving would translate directly into lower concentrations at monitoring stations, because each vehicle removed meant one less set of tailpipe emissions during peak ozone formation hours. No one had yet measured how households might respond once the restriction became permanent rather than temporary.</p>
-<h2 id="segment-3-the-implementation">Segment 3 — The Implementation</h2>
+<h2 id="segment-3-the-implementation">The Implementation</h2>
 <p>The ban began on 20 November 1989 and applied to private cars during weekday hours inside the Federal District. Exemptions were later added for newer vehicles that passed emissions tests, a feature intended to accelerate fleet turnover. Early monitoring showed lower traffic counts on restricted days, and city statements described the measure as an immediate success in easing congestion. Skeptics noted that enforcement relied on visible plate checks rather than continuous verification, yet the program expanded in reach and remained popular with residents who saw clearer skies on their non-driving days. Officials tracked the first-year drop in observed vehicle volumes and concluded the arithmetic was working as planned: one-fifth fewer cars meant roughly one-fifth fewer grams of pollutant per monitored hour. The exemption for newer cars was added precisely because planners wanted to reward owners who upgraded, assuming the older vehicles would gradually leave the fleet rather than stay in use by new buyers.</p>
-<h2 id="segment-4-the-unintended-consequences">Segment 4 — The Unintended Consequences</h2>
+<h2 id="segment-4-the-unintended-consequences">The Unintended Consequences</h2>
 <p>Households that needed daily mobility purchased second cars whose plates allowed driving on the restricted day. Because newer vehicles cost more, many buyers chose older, higher-emitting models that were cheaper on the used market. A 2008 study in the Journal of Political Economy documented that total vehicles in circulation rose and that the average emissions rate of the fleet increased rather than declined. Remote-sensing data collected in 2022 later showed that model-year 1994–2005 passenger vehicles registered in the State of Mexico made up only 7 percent of the sampled fleet yet produced 25–42 percent of measured CO, HC, NOx, and smoke emissions. Saturday expansions of the rule in 2008 produced no detectable air-quality gains across eight pollutants, consistent with the same adaptation pattern. Lower-income owners who could not afford a second car faced greater travel burdens while wealthier households drove more often in exempt newer cars. Gasoline consumption rose and the growth rate of public-transit ridership slowed. The net result was that the daily emission reductions originally projected at 15 percent or more failed to materialize on a sustained basis. The causal chain ran through the fixed plate-digit rule itself: once permission to drive became tied to a permanent attribute of each vehicle rather than to its actual emissions or to total kilometers traveled, any household with sufficient cash could neutralize the restriction by adding one more car whose digit covered the banned day. Older vehicles entered the city in large numbers because their lower purchase price offset the cost of the second registration and insurance; the 74,000-to-85,000 reversal in used-vehicle trade flows shows the scale of that inflow. When exemptions for newer cars were introduced, the same logic rewarded replacement among higher-income owners while the displaced older cars remained available for lower-income buyers who still needed mobility on every weekday. The result was a fleet whose average age and emissions rate moved in the opposite direction from the planners’ forecast.</p>
-<h2 id="segment-5-the-aftermath">Segment 5 — The Aftermath</h2>
+<h2 id="segment-5-the-aftermath">The Aftermath</h2>
 <p>Subsequent analyses, including household surveys and remote-sensing campaigns, confirmed the fleet-composition shift and prompted discussion of low-emission zones and accelerated electric-vehicle incentives. The original weekday rule remains in force, now paired with verification programs that still exempt many post-2005 vehicles. National light-duty emission standards have not been tightened since 2005, leaving older high-emitting cars on the road longer. Mexico City continues to set targets for further reductions while the highest-emitting 7 percent of the fleet accounts for a disproportionate share of pollutants. Proposals for tighter age-based restrictions or higher verification fees have been discussed, yet each new layer must still contend with the same arithmetic: any rule that leaves one usable vehicle short on a given day creates an incentive to acquire another vehicle whose plate or exemption status fills the gap.</p>
-<h2 id="segment-6-the-lesson">Segment 6 — The Lesson</h2>
+<h2 id="segment-6-the-lesson">The Lesson</h2>
 <p>When Mexico City tied driving permission to a fixed plate digit, the rule rewarded any household able to add a second vehicle whose plate avoided the ban. When exemptions were later granted to newer cars, the same rule rewarded higher-income owners who could replace vehicles while leaving older cars in circulation for other users. Policymakers who next consider plate-based restrictions can examine whether the chosen trigger—digit, age, or emissions test—creates an incentive to keep or acquire additional high-emitting units rather than reduce total travel. How might a city test a proposed restriction against the actual cost and availability of second vehicles before it is enacted?</p>
             </div>
             
@@ -1173,43 +1241,43 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://uta.pressbooks.pub/oertgreentransport/chapter/chapter-5-case-study-iii-car-bans-in-mexico-city/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=uta.pressbooks.pub&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">uta.pressbooks.pub</span>
+                        <img src="https://www.google.com/s2/favicons?domain=uta.pressbooks.pub&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Mexico City's 1989 Hoy No Circula program prompted 85,000 annual used-vehicle imports, shifting the fleet toward dirtier cars.</span><span class="source-domain source-domain--sub">uta.pressbooks.pub</span></span>
                     </a>
                     
                     <a href="https://theicct.org/publication/true-assessment-of-rw-pv-and-taxi-emissions-in-mexico-july24/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=theicct.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">theicct.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=theicct.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Mexico City's 1989 Hoy No Circula program prompted 85,000 annual used-vehicle imports, shifting the fleet toward dirtier cars.</span><span class="source-domain source-domain--sub">theicct.org</span></span>
                     </a>
                     
                     <a href="https://trueinitiative.org/insights/new-study-identifies-highest-emitting-vehicles-in-mexico-city/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=trueinitiative.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">trueinitiative.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=trueinitiative.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Mexico City's 1989 Hoy No Circula program prompted 85,000 annual used-vehicle imports, shifting the fleet toward dirtier cars.</span><span class="source-domain source-domain--sub">trueinitiative.org</span></span>
                     </a>
                     
                     <a href="https://www.sciencedirect.com/science/article/abs/pii/S1361920922000220" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=sciencedirect.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">sciencedirect.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=sciencedirect.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Mexico City's 1989 Hoy No Circula program prompted 85,000 annual used-vehicle imports, shifting the fleet toward dirtier cars.</span><span class="source-domain source-domain--sub">sciencedirect.com</span></span>
                     </a>
                     
                     <a href="https://www.nature.com/articles/srep41652" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=nature.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">nature.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=nature.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Mexico City's 1989 Hoy No Circula program prompted 85,000 annual used-vehicle imports, shifting the fleet toward dirtier cars.</span><span class="source-domain source-domain--sub">nature.com</span></span>
                     </a>
                     
                     <a href="https://www.journals.uchicago.edu/doi/10.1086/529398" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=journals.uchicago.edu&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">journals.uchicago.edu</span>
+                        <img src="https://www.google.com/s2/favicons?domain=journals.uchicago.edu&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Mexico City's 1989 Hoy No Circula program prompted 85,000 annual used-vehicle imports, shifting the fleet toward dirtier cars.</span><span class="source-domain source-domain--sub">journals.uchicago.edu</span></span>
                     </a>
                     
                     <a href="https://escholarship.org/uc/item/5bz9674s" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=escholarship.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">escholarship.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=escholarship.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Mexico City's 1989 Hoy No Circula program prompted 85,000 annual used-vehicle imports, shifting the fleet toward dirtier cars.</span><span class="source-domain source-domain--sub">escholarship.org</span></span>
                     </a>
                     
                     <a href="https://grokipedia.com/page/hoy_no_circula" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=grokipedia.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">grokipedia.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=grokipedia.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Mexico City's 1989 Hoy No Circula program prompted 85,000 annual used-vehicle imports, shifting the fleet toward dirtier cars.</span><span class="source-domain source-domain--sub">grokipedia.com</span></span>
                     </a>
                     
                 </div>
@@ -1449,48 +1517,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 10 sources</span> <span aria-hidden="true">·</span> <span>1 claim checked against its source</span> <span aria-hidden="true">·</span> <span>5 claims published and marked not yet verified</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20Unintended%20Consequences%20Ep166&body=Re%3A%20https%3A//nerranetwork.com/blog/unintended_consequences/ep166.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get Nerra Daily, the free 7:00 AM Eastern email with the day’s stories from every show. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-              data-newsletter="1"
-          data-source="src-nerranetwork"
-          data-show="unintended_consequences"
-          data-form-id="blog-unintended_consequences-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Send me Nerra Daily"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-unintended_consequences"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-unintended_consequences" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-unintended_consequences">Company</label>
-            <input type="text" id="spi-post-company-unintended_consequences" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Send me Nerra Daily
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        One email a day. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-        <a href="../../personal-interest.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra Personal →</a>
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20Unintended%20Consequences%20Ep166&body=Re: https://nerranetwork.com/blog/unintended_consequences/ep166.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1523,6 +1549,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1574,7 +1601,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep165.html" class="blog-related-card" style="--card-show-color: #B45309">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #B45309, white 35%)">Ep 165</span>
-                        <h3>Red-light cameras cut right-angle crashes 24.6 percent… · Unintended Consequences</h3>
+                        <h3>Red-light cameras cut right-angle crashes 24.6 percent · Unintended Consequences</h3>
                     </a>
                     
                     <a href="ep168.html" class="blog-related-card" style="--card-show-color: #B45309">
@@ -2077,7 +2104,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=7c005f65" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>

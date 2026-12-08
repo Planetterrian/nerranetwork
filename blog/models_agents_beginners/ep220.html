@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="Models & Agents for Beginners Blog RSS" href="https://nerranetwork.com/blog_models_agents_beginners.rss">
@@ -143,7 +143,7 @@
   "@type": "BreadcrumbList",
   "itemListElement": [
     {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://nerranetwork.com/"},
-    {"@type": "ListItem", "position": 2, "name": "Models & Agents for Beginners", "item": "https://nerranetwork.com/models-agents-beginners.html"},
+    {"@type": "ListItem", "position": 2, "name": "Models \u0026 Agents for Beginners", "item": "https://nerranetwork.com/models-agents-beginners.html"},
     {"@type": "ListItem", "position": 3, "name": "Blog", "item": "https://nerranetwork.com/blog/models_agents_beginners/index.html"},
     {"@type": "ListItem", "position": 4, "name": "Episode 220"}
   ]
@@ -349,7 +349,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1106,6 +1106,42 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow Models & Agents for Beginners</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="models_agents_beginners"
+                   href="https://podcasts.apple.com/us/podcast/models-agents-for-beginners/id1885231582?utm_source=nerranetwork&utm_medium=blog&utm_campaign=models_agents_beginners"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="spotify" data-show="models_agents_beginners"
+                   href="https://open.spotify.com/show/7vRUrQAJWzOB729A9aVDd5?utm_source=nerranetwork&utm_medium=blog&utm_campaign=models_agents_beginners"
+                   target="_blank" rel="noopener">Spotify</a>
+                
+                <a class="blog-follow-chip" data-follow="youtube" data-show="models_agents_beginners"
+                   href="https://www.youtube.com/playlist?list=PLRHMnzNNXPYBFcirj6Ivq6PxZealY8fAp"
+                   target="_blank" rel="noopener">YouTube</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="models_agents_beginners"
+                   href="../../models_agents_beginners_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/models_agents_beginners/ep220.html"
+                        data-share-title="A new study reveals AI already handles up to half the work scientists do when running real research projects.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1145,8 +1181,49 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get Models & Agents for Beginners in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="models_agents_beginners"
+                      data-form-id="blog-models_agents_beginners-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="Models & Agents for Beginners">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>Anthropic studied 207,000 Claude research sessions and found AI could handle 27-52% of researcher time needed for a new study, with a median of 38%. <a href="https://www.anthropic.com/research/how-researchers-use-claude" target="_blank" rel="noopener" class="blog-key-facts-src">anthropic.com</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">3 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-find-the-right-chatbot-without-spending-a-fortune">Find the right chatbot without spending a fortune</a></li>
+                    <li><a href="#story-when-people-feel-overwhelmed-some-are-turning-to-chatgpt-for">When people feel overwhelmed, some are turning to ChatGPT for support</a></li>
+                    <li><a href="#story-chatgpts-lockdown-mode-can-be-bypassed">ChatGPT's "Lockdown Mode" can be bypassed</a></li>
+                </ol>
+            </nav>
+            
             <p>Researchers at Anthropic examined more than two hundred thousand actual sessions where scientists used Claude for lab and analysis work. The same company also described how its AI uses quiet periods to reorganize what it has learned, much like the brain sorts memories overnight. Today's episode walks through those findings in plain language, shows you exactly where AI helps most, and points you to the safest low-cost chatbots you can test yourself right now.</p>
 <hr>
 <h2 id="the-big-story">The Big Story</h2>
@@ -1156,13 +1233,13 @@
 <p>You know how, after a busy day, your mind keeps replaying moments from class or lunch even after you close your eyes? That quiet replay helps your brain decide which details are worth keeping and which ones can fade. Anthropic engineers are testing something similar inside Claude. Instead of leaving every conversation as one long, messy transcript, they give the model stretches of idle time when no one is chatting with it. During those stretches the AI reviews its own earlier logs, spots mistakes it made, and rewrites scattered notes into shorter, cleaner summaries it can read later. The team calls this step “dreaming” because it happens when the model is not actively answering anyone, exactly the way your brain does most of its organizing while you sleep. The goal is to let Claude carry useful patterns forward across many separate conversations instead of starting from scratch every time a new chat begins. Early tests show the method already helps the model stay consistent on longer projects that stretch over several days. The same basic loop—capture experience, then replay and tidy it up—appears in both human memory research and this new AI design. Source: <a href="https://www.anthropic.com/research/components-of-agent-memory" target="_blank" rel="noopener">anthropic.com</a></p>
 <hr>
 <h2 id="cool-stuff-try-this">Cool Stuff & Try This</h2>
-<p><strong>Find the right chatbot without spending a fortune</strong></p>
+<p id="story-find-the-right-chatbot-without-spending-a-fortune"><strong>Find the right chatbot without spending a fortune</strong></p>
 <p>A side-by-side comparison now lists the chatbots most beginners can actually open today, ranked by monthly price. The cheapest solid option starts around eight dollars for Grok, while the highest-end ChatGPT plans reach five hundred dollars if you need every extra feature. The guide spells out what each plan does well so you can match the tool to homework help, story writing, or just casual questions without guessing. Every listed chatbot offers at least a free tier or a short trial, so you can test the feel before paying anything. Go to tech-insider.org, search for the article titled “Best AI Chatbots by Budget,” and scroll through the table; each row links straight to the sign-up page for that service so you can open it in the next minute and ask it something simple like “explain photosynthesis like I’m ten.” Source: <a href="https://tech-insider.org/best-ai-chatbots-by-budget-grok-8-to-chatgpt-pro-500-2026/" target="_blank" rel="noopener">tech-insider.org</a></p>
 <hr>
 <h2 id="quick-bits">Quick Bits</h2>
-<p><strong>When people feel overwhelmed, some are turning to ChatGPT for support</strong></p>
+<p id="story-when-people-feel-overwhelmed-some-are-turning-to-chatgpt-for"><strong>When people feel overwhelmed, some are turning to ChatGPT for support</strong></p>
 <p>Researchers in Israel tracked how often people under emotional stress typed their feelings into ChatGPT instead of using traditional hotlines or talking with friends. The pattern shows AI chatbots are sliding into daily emotional life even when the topics are deeply personal. Source: <a href="https://www.jpost.com/health-and-wellness/mind-and-spirit/article-913917" target="_blank" rel="noopener">jpost.com</a></p>
-<p><strong>ChatGPT's "Lockdown Mode" can be bypassed</strong></p>
+<p id="story-chatgpts-lockdown-mode-can-be-bypassed"><strong>ChatGPT's "Lockdown Mode" can be bypassed</strong></p>
 <p>Security researchers found a workaround that lets someone reach chat history even when the special Lockdown Mode safety setting is turned on. The discovery is a reminder that privacy features need constant checking as new weaknesses appear. Source: <a href="https://www.notebookcheck.net/ChatGPT-Lockdown-Mode-could-be-bypassed-to-steal-your-chat-history.1444767.0.html" target="_blank" rel="noopener">notebookcheck.net</a></p>
             </div>
             
@@ -1174,28 +1251,28 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://www.anthropic.com/research/how-researchers-use-claude" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=anthropic.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">anthropic.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=anthropic.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">A new study reveals AI already handles up to half the work scientists do when running real research projects.</span><span class="source-domain source-domain--sub">anthropic.com</span></span>
                     </a>
                     
                     <a href="https://www.anthropic.com/research/components-of-agent-memory" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=anthropic.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=anthropic.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">anthropic.com</span>
                     </a>
                     
                     <a href="https://tech-insider.org/best-ai-chatbots-by-budget-grok-8-to-chatgpt-pro-500-2026/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=tech-insider.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">tech-insider.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=tech-insider.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Find the right chatbot without spending a fortune</span><span class="source-domain source-domain--sub">tech-insider.org</span></span>
                     </a>
                     
                     <a href="https://www.jpost.com/health-and-wellness/mind-and-spirit/article-913917" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=jpost.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">jpost.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=jpost.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">When people feel overwhelmed, some are turning to ChatGPT for support</span><span class="source-domain source-domain--sub">jpost.com</span></span>
                     </a>
                     
                     <a href="https://www.notebookcheck.net/ChatGPT-Lockdown-Mode-could-be-bypassed-to-steal-your-chat-history.1444767.0.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=notebookcheck.net&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">notebookcheck.net</span>
+                        <img src="https://www.google.com/s2/favicons?domain=notebookcheck.net&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">ChatGPT's "Lockdown Mode" can be bypassed</span><span class="source-domain source-domain--sub">notebookcheck.net</span></span>
                     </a>
                     
                 </div>
@@ -1443,48 +1520,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 5 sources</span> <span aria-hidden="true">·</span> <span>2 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20Models%20%26%20Agents%20for%20Beginners%20Ep220&body=Re%3A%20https%3A//nerranetwork.com/blog/models_agents_beginners/ep220.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get Nerra Daily, the free 7:00 AM Eastern email with the day’s stories from every show. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-              data-newsletter="1"
-          data-source="src-nerranetwork"
-          data-show="models_agents_beginners"
-          data-form-id="blog-models_agents_beginners-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Send me Nerra Daily"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-models_agents_beginners"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-models_agents_beginners" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-models_agents_beginners">Company</label>
-            <input type="text" id="spi-post-company-models_agents_beginners" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Send me Nerra Daily
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        One email a day. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-        <a href="../../personal-interest.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra Personal →</a>
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20Models%20%26%20Agents%20for%20Beginners%20Ep220&body=Re: https://nerranetwork.com/blog/models_agents_beginners/ep220.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1517,6 +1552,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1568,7 +1604,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep219.html" class="blog-related-card" style="--card-show-color: #C2410C">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #C2410C, white 35%)">Ep 219</span>
-                        <h3>Imagine an AI that plans your whole trip and books it… · Models & Agents for Beginners</h3>
+                        <h3>Imagine an AI that plans your whole trip and books it · Models & Agents for Beginners</h3>
                     </a>
                     
                     <a href="ep222.html" class="blog-related-card" style="--card-show-color: #C2410C">
@@ -1578,7 +1614,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep218.html" class="blog-related-card" style="--card-show-color: #C2410C">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #C2410C, white 35%)">Ep 218</span>
-                        <h3>ChatGPT just learned how to turn your photos and prompts… · Models & Agents for Beginners</h3>
+                        <h3>ChatGPT just learned how to turn your photos and prompts · Models & Agents for Beginners</h3>
                     </a>
                     
                     <a href="ep223.html" class="blog-related-card" style="--card-show-color: #C2410C">
@@ -2071,7 +2107,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=7c005f65" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>

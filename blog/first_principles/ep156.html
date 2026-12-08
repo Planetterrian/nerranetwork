@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="First Principles Daily Blog RSS" href="https://nerranetwork.com/blog_first_principles.rss">
@@ -360,7 +360,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1117,6 +1117,42 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow First Principles Daily</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="first_principles"
+                   href="https://podcasts.apple.com/us/podcast/id1896908995?utm_source=nerranetwork&utm_medium=blog&utm_campaign=first_principles"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="spotify" data-show="first_principles"
+                   href="https://open.spotify.com/show/033wfQeOYMGINWvGYrz2UR?utm_source=nerranetwork&utm_medium=blog&utm_campaign=first_principles"
+                   target="_blank" rel="noopener">Spotify</a>
+                
+                <a class="blog-follow-chip" data-follow="youtube" data-show="first_principles"
+                   href="https://www.youtube.com/playlist?list=PLRHMnzNNXPYChHSTQ19lcAN_oV_yz1tsu"
+                   target="_blank" rel="noopener">YouTube</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="first_principles"
+                   href="../../first_principles_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/first_principles/ep156.html"
+                        data-share-title="Sixteen-ounce bottled water costing under twenty cents wholesale sells for four dollars at amusement park stands.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1150,31 +1186,55 @@
         <aside class="blog-toc">
             <div class="blog-toc-title">Contents</div>
             
-            <a href="#segment-1-the-cold-open" class="">Segment 1 — The Cold Open</a>
+            <a href="#segment-1-the-cold-open" class="">The Cold Open</a>
             
-            <a href="#segment-2-why-it-costs-what-it-costs-today" class="">Segment 2 — Why It Costs What It Costs Today</a>
+            <a href="#segment-2-why-it-costs-what-it-costs-today" class="">Why It Costs What It Costs Today</a>
             
-            <a href="#segment-3-the-magic-wand-number-the-idiot-index" class="">Segment 3 — The Magic Wand Number & The Idiot Index</a>
+            <a href="#segment-3-the-magic-wand-number-the-idiot-index" class="">The Magic Wand Number & The Idiot Index</a>
             
-            <a href="#segment-4-the-first-principles-opportunity" class="">Segment 4 — The First-Principles Opportunity</a>
+            <a href="#segment-4-the-first-principles-opportunity" class="">The First-Principles Opportunity</a>
             
-            <a href="#segment-5-the-lesson" class="">Segment 5 — The Lesson</a>
+            <a href="#segment-5-the-lesson" class="">The Lesson</a>
             
         </aside>
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get First Principles Daily in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="first_principles"
+                      data-form-id="blog-first_principles-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="First Principles Daily">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
-            <h2 id="segment-1-the-cold-open">Segment 1 — The Cold Open</h2>
+            <h2 id="segment-1-the-cold-open">The Cold Open</h2>
 <p>Municipal water sealed inside a thin PET bottle reaches concession stands at roughly eighteen cents per unit when bought in bulk cases. The same bottle then carries a four-dollar price tag once the park gates close behind the customer. That spread is not explained by the plastic, the cap, or the water itself. It traces instead to the contracts that give one vendor sole rights inside a captive audience.</p>
-<h2 id="segment-2-why-it-costs-what-it-costs-today">Segment 2 — Why It Costs What It Costs Today</h2>
+<h2 id="segment-2-why-it-costs-what-it-costs-today">Why It Costs What It Costs Today</h2>
 <p>Parks and municipal venues sign long-term exclusive beverage agreements that hand pouring and vending rights to a single supplier. The Dallas City Council memorandum records one such ten-year PepsiCo contract covering sixty-six facilities and delivering the city more than one point one million dollars in payments and revenue splits in exchange for that exclusivity. Similar language appears in the Waite Park amphitheater agreement and the Neshoba County RFP, each of which bars outside drinks and routes every sale through the contracted concessionaire. Because visitors cannot bring their own water or shop elsewhere once inside, the vendor faces no direct price competition at the point of sale. The Pennsylvania House bill HB 2579 was introduced precisely because those captive conditions produce markups that legislators judged excessive, proposing statutory ceilings of two dollars for sixteen ounces or less and four dollars for twenty-four ounces or more. Wholesale data from the Baytown water-park bid shows the underlying commodity cost: twenty-four sixteen-point-nine-ounce bottles for four dollars and forty-four cents, or roughly eighteen point five cents each. That figure already includes bottling, labeling, and delivery to the park operator. The remaining gap therefore sits in the layers of contract administration, revenue sharing, and the simple absence of alternative sellers rather than in any additional physical transformation of the product. Park operators accept the structure because the exclusivity payment offsets other budget lines and because every prior operator has done the same. The result is a price that feels normal inside the industry even though the physical object has not changed between the loading dock and the stand. Liability rules further reinforce the pattern: a single vendor simplifies insurance claims and reduces the number of parties a park must audit for food-safety compliance. Revenue splits also create an incentive for the park to maximize volume through the exclusive channel rather than introduce competing sellers that might erode the payment stream. Over time the arrangement becomes self-reinforcing because concession staff are trained only on the contracted product line and because menu boards and refrigeration units are sized and wired for that supplier’s packaging.</p>
-<h2 id="segment-3-the-magic-wand-number-the-idiot-index">Segment 3 — The Magic Wand Number & The Idiot Index</h2>
+<h2 id="segment-3-the-magic-wand-number-the-idiot-index">The Magic Wand Number & The Idiot Index</h2>
 <p>If the atoms could be arranged instantly into a filled and capped sixteen-ounce PET bottle, the material cost would be dominated by three items. Commodity PET resin trades at roughly one dollar per kilogram; a typical empty sixteen-ounce bottle weighs about twenty grams, so the resin itself is on the order of two cents. The polypropylene cap adds another cent or two, and treated municipal water is effectively a rounding error at this scale. Adding a few cents for energy, labels, and basic handling produces a rough magic-wand floor between ten and fifteen cents per finished bottle. The Baytown bid already demonstrates a delivered wholesale price of eighteen point five cents, which sits close to that floor once real-world logistics are included. At a four-dollar stand price the implied Idiot Index therefore falls between roughly twenty and forty. That ratio does not arise from the plastic or the water; it arises from the sequence of exclusive contracts, the prohibition on outside beverages, the staffing and permitting overhead of on-site concessions, and the carrying cost of inventory that cannot be turned over by competing sellers. Each of those steps multiplies the same physical bottle without altering its composition. The Pennsylvania bill’s proposed caps acknowledge the same arithmetic by setting maximums only a few times the wholesale number rather than twenty times that number. Because the waste lives in the contractual and regulatory envelope rather than in the material, any reduction in that envelope would move the realized price toward the floor without requiring new chemistry or new bottle designs. Transportation from bottling plant to park loading dock is already folded into the Baytown wholesale number, so it cannot explain the further twenty-fold jump at the stand. Refrigeration and shelf space inside the park add only marginal electricity and labor costs measured in pennies per unit. The dominant multiplier is therefore the contractual barrier that prevents any other seller from offering the identical bottle at a lower margin.</p>
-<h2 id="segment-4-the-first-principles-opportunity">Segment 4 — The First-Principles Opportunity</h2>
+<h2 id="segment-4-the-first-principles-opportunity">The First-Principles Opportunity</h2>
 <p>A redesign would begin by separating the physical delivery of bottled water from the exclusivity payment. One concrete move would be to allow visitors to carry factory-sealed water purchased outside the gate, which removes the captive-audience premium without touching the park’s other revenue streams. A second move would be to require concession contracts to publish unit prices and to cap the markup at a fixed multiple of the documented wholesale cost, similar to the structure floated in the Pennsylvania legislation. A third move would be to standardize on a single, widely available bottle size and resin grade so that multiple suppliers could bid on the same commodity spec rather than negotiating custom SKUs. Each of these steps would be limited by existing long-term contracts, by insurance and liability rules that currently favor single-vendor control, and by the administrative cost of monitoring compliance across dozens of venues. The prize, however, is visible in the ratio itself: if the Idiot Index could be driven from twenty-plus down to three or four, the same physical bottle would reach the customer at something closer to seventy-five cents instead of four dollars, while still covering the supplier’s documented costs and a reasonable margin. A fourth step could involve mobile refill stations using municipal water treated on site and dispensed into reusable containers, but that would require solving hygiene verification and queue management at scale. The hardest constraint remains the multi-year contract cycle; any change would need to be negotiated at renewal rather than imposed mid-term.</p>
-<h2 id="segment-5-the-lesson">Segment 5 — The Lesson</h2>
+<h2 id="segment-5-the-lesson">The Lesson</h2>
 <p>When a simple commodity travels through an exclusive gate, the contract itself becomes the dominant cost component. When that gate is removed or its toll is capped to a modest multiple of delivered cost, the physical floor reappears as a practical price. Tomorrow and every day after, one example or one opportunity. The first signal that someone is testing this path would be a venue that publishes both its wholesale invoice and its stand price side by side.</p>
             </div>
             
@@ -1224,43 +1284,43 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://dallascityhall.com/government/citymanager/Documents/FY24-25%20Memos/September%2010,%202025%20-%20PepsiCo%20Agenda%20Item%20%2330.pdf" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=dallascityhall.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">dallascityhall.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=dallascityhall.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Sixteen-ounce bottled water costing under twenty cents wholesale sells for four dollars at amusement park stands.</span><span class="source-domain source-domain--sub">dallascityhall.com</span></span>
                     </a>
                     
                     <a href="https://www.palegis.us/legislation/bills/text/HTM/2023/0/HB2579/PN3639" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=palegis.us&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">palegis.us</span>
+                        <img src="https://www.google.com/s2/favicons?domain=palegis.us&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Sixteen-ounce bottled water costing under twenty cents wholesale sells for four dollars at amusement park stands.</span><span class="source-domain source-domain--sub">palegis.us</span></span>
                     </a>
                     
                     <a href="https://baytown.org/DocumentCenter/View/5620" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=baytown.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">baytown.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=baytown.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Sixteen-ounce bottled water costing under twenty cents wholesale sells for four dollars at amusement park stands.</span><span class="source-domain source-domain--sub">baytown.org</span></span>
                     </a>
                     
                     <a href="https://www.ci.waitepark.mn.us/AgendaCenter/ViewFile/Agenda/_08022021-620?packet=true" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=ci.waitepark.mn.us&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">ci.waitepark.mn.us</span>
+                        <img src="https://www.google.com/s2/favicons?domain=ci.waitepark.mn.us&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Sixteen-ounce bottled water costing under twenty cents wholesale sells for four dollars at amusement park stands.</span><span class="source-domain source-domain--sub">ci.waitepark.mn.us</span></span>
                     </a>
                     
                     <a href="https://www.neshobacounty.net/sites/default/files/Beverage%20Pouring%20Rights%20Agreement%20v2%20123016.pdf" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=neshobacounty.net&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">neshobacounty.net</span>
+                        <img src="https://www.google.com/s2/favicons?domain=neshobacounty.net&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Sixteen-ounce bottled water costing under twenty cents wholesale sells for four dollars at amusement park stands.</span><span class="source-domain source-domain--sub">neshobacounty.net</span></span>
                     </a>
                     
                     <a href="https://www.lawinsider.com/clause/concession-and-or-catering-rights-including-food-beverage-items" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=lawinsider.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">lawinsider.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=lawinsider.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Sixteen-ounce bottled water costing under twenty cents wholesale sells for four dollars at amusement park stands.</span><span class="source-domain source-domain--sub">lawinsider.com</span></span>
                     </a>
                     
                     <a href="https://content.next.westlaw.com/Document/Icec32602963c11e8bbb3f9f7f1072795/View/FullText.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=content.next.westlaw.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">content.next.westlaw.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=content.next.westlaw.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Sixteen-ounce bottled water costing under twenty cents wholesale sells for four dollars at amusement park stands.</span><span class="source-domain source-domain--sub">content.next.westlaw.com</span></span>
                     </a>
                     
                     <a href="https://www.cityofalabaster.com/DocumentCenter/View/8852" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=cityofalabaster.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">cityofalabaster.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=cityofalabaster.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Sixteen-ounce bottled water costing under twenty cents wholesale sells for four dollars at amusement park stands.</span><span class="source-domain source-domain--sub">cityofalabaster.com</span></span>
                     </a>
                     
                 </div>
@@ -1482,48 +1542,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 8 sources</span> <span aria-hidden="true">·</span> <span>2 claims published and marked not yet verified</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20First%20Principles%20Daily%20Ep156&body=Re%3A%20https%3A//nerranetwork.com/blog/first_principles/ep156.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get Nerra Daily, the free 7:00 AM Eastern email with the day’s stories from every show. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-              data-newsletter="1"
-          data-source="src-nerranetwork"
-          data-show="first_principles"
-          data-form-id="blog-first_principles-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Send me Nerra Daily"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-first_principles"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-first_principles" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-first_principles">Company</label>
-            <input type="text" id="spi-post-company-first_principles" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Send me Nerra Daily
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        One email a day. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-        <a href="../../personal-interest.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra Personal →</a>
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20First%20Principles%20Daily%20Ep156&body=Re: https://nerranetwork.com/blog/first_principles/ep156.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1556,6 +1574,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1609,7 +1628,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep155.html" class="blog-related-card" style="--card-show-color: #0F766E">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #0F766E, white 35%)">Ep 155</span>
-                        <h3>Rail freight fell from fifteen cents to under one cent… · First Principles Daily</h3>
+                        <h3>Rail freight fell from fifteen cents · First Principles Daily</h3>
                     </a>
                     
                     <a href="ep158.html" class="blog-related-card" style="--card-show-color: #0F766E">
@@ -1619,7 +1638,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep154.html" class="blog-related-card" style="--card-show-color: #0F766E">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #0F766E, white 35%)">Ep 154</span>
-                        <h3>A bottle of water whose raw materials cost pennies sells… · First Principles Daily</h3>
+                        <h3>A bottle of water whose raw materials cost pennies sells · First Principles Daily</h3>
                     </a>
                     
                     <a href="ep159.html" class="blog-related-card" style="--card-show-color: #0F766E">
@@ -2112,7 +2131,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=7c005f65" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
