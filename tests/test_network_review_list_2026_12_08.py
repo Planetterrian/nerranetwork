@@ -166,3 +166,66 @@ class TestEmptyPriceMoveWeekIsReadable:
         from engine.digest_lint import run_digest_lints
         fired, metrics = run_digest_lints("> **A hook.**\n", ["hook_price_move_measure"], context={})
         assert "hook_price_move_checked" not in metrics
+
+
+class TestNerraDailyHandoffNamesDecide:
+    """A handoff is a bridge: the outgoing story's last line, then the next
+    show. Scored on words alone, Ep093 (Nov 21) moved every handoff from
+    MAG 7 on one slot early; the show a handoff names now decides."""
+
+    SHOWS = [
+        ("omni_view_world", "Omni View Top World News", "Missiles fell in Poland, testing NATO."),
+        ("mag7", "MAG 7 Daily", "YouTube is preparing to pay three billion dollars to settle school addiction claims."),
+        ("modern_investing", "Modern Investing Techniques", "Canada's main index entered correction territory."),
+        ("ai_chips", "AI Chips & Data Centres Daily", "Forty-four billion dollars in notes fund the Vera Rubin purchase."),
+        ("models_agents_beginners", "Models & Agents for Beginners", "Talk to your computer and watch it build an app."),
+        ("omni_view", "Omni View", "Denmark gives Russia's defence attache seven days to leave."),
+    ]
+    BRIDGES = [
+        "The strikes hit Polish soil during the overnight attack on Ukraine.",
+        "The settlement would add new teen safeguards for YouTube if it closes.",
+        "The Bank of Canada governor speaks later this week on the correction.",
+        "High-bandwidth memory claims nearly thirty percent of wafer starts for Vera Rubin.",
+        "The spoken app approach builds the tool in minutes.",
+    ]
+
+    def _segments(self):
+        from engine.daily_edition import Segment
+        segs = []
+        for i, (slug, name, hook) in enumerate(self.SHOWS):
+            # The digest carries the line its bridge OUT is written from.
+            content = hook + " " + (self.BRIDGES[i] if i < len(self.BRIDGES) else "")
+            segs.append(Segment(slug=slug, show_name=name, episode_num=1,
+                                episode_title=hook, hook=hook, date="2026-11-21",
+                                audio_url="", content=content, digest_dir=ROOT,
+                                transcript_path=None, music_intro_offset=0.0))
+        return segs
+
+    def _handoffs(self):
+        return [f"{self.BRIDGES[i]} {self.SHOWS[i + 1][1]} follows with the next story."
+                for i in range(len(self.SHOWS) - 1)]
+
+    def test_correct_bridges_are_left_alone(self):
+        from engine.daily_edition import realign_handoffs
+        handoffs = self._handoffs()
+        out = realign_handoffs({"handoffs": list(handoffs)}, self._segments())
+        assert out["_handoffs_realigned"] == 0
+        assert out.get("handoffs", handoffs) == handoffs
+
+    def test_a_missing_handoff_moves_the_named_ones_back(self):
+        from engine.daily_edition import realign_handoffs
+        good = self._handoffs()
+        # The model skipped MAG 7's handoff and padded the end (Oct 16 shape).
+        shifted = [good[0]] + good[2:] + ["Age of AI did not air today."]
+        out = realign_handoffs({"handoffs": shifted}, self._segments())
+        new = out["handoffs"]
+        assert new[1].startswith("Next: MAG 7 Daily.")
+        assert new[2:] == good[2:]
+
+    def test_longest_show_name_wins(self):
+        from engine.daily_edition import _named_segment
+        segs = self._segments()
+        assert _named_segment("Omni View Top World News takes it up.", segs) == 0
+        assert _named_segment("Omni View closes the edition.", segs) == 5
+        assert _named_segment("Then Models and Agents for Beginners.", segs) == 4
+        assert _named_segment("No show named here.", segs) is None
