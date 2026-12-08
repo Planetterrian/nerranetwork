@@ -2102,6 +2102,20 @@ async function handleManageSubmit(req: Request, env: Env, token: string): Promis
   const form = await req.formData().catch(() => null);
   const action = String(form?.get("action") ?? "");
   const note = String(form?.get("note") ?? "").slice(0, 1000);
+  // Dec 8 2026: an old reminder's link submitted after the room (or a form
+  // that failed to parse, which read as "reschedule") set a COMPLETED,
+  // reviewed or published interview to cancelled. Only a live booking can be
+  // moved or cancelled, and only by a choice the form actually offers.
+  if (action !== "cancel" && action !== "reschedule") {
+    return html(page("Nothing was changed",
+      "<p>We could not read your choice. Please go back and pick one of the two options.</p>"), 400);
+  }
+  if (!LIVE_INTERVIEW_STATUSES.has(String(interview.status))) {
+    return html(page("Nothing was changed",
+      interview.status === "cancelled"
+        ? "<p>This interview is already cancelled, and nobody is waiting for you.</p>"
+        : "<p>This interview has already taken place, so there is nothing to move. Reply to any of our emails if you need something.</p>"), 409);
+  }
   const apps = await sb(env, "GET",
     `guest_applications?id=eq.${interview.application_id}&limit=1`);
   const app = apps?.[0] ?? {};
@@ -3170,7 +3184,7 @@ async function handleJoin(req: Request, env: Env): Promise<Response> {
  *  and the text when Voximplant is configured here. Claimed with a
  *  conditional write, so the two can never both send. A booking made in the
  *  last three hours already has a fresh confirmation and is left alone. */
-async function reminderFallback(env: Env): Promise<number> {
+export async function reminderFallback(env: Env): Promise<number> {
   const now = Date.now();
   const lo = new Date(now + 60 * 60000).toISOString();
   const hi = new Date(now + 100 * 60000).toISOString();
@@ -3182,10 +3196,17 @@ async function reminderFallback(env: Env): Promise<number> {
   let sent = 0;
   for (const iv of due) {
     try {
+      const stamp = new Date().toISOString();
       const claimed = await sb(env, "PATCH",
         `interviews?id=eq.${iv.id}&reminder_sent_at=is.null`,
-        { reminder_sent_at: new Date().toISOString() }, "return=representation");
+        { reminder_sent_at: stamp }, "return=representation");
       if (!claimed?.length) continue;
+      // Dec 8 2026: the claim is written BEFORE the send, so a Resend 429/5xx
+      // left reminder_sent_at set and neither clock ever tried again. A failed
+      // guest send releases the claim (only our own stamp) for the next tick.
+      const release = () => sb(env, "PATCH",
+        `interviews?id=eq.${iv.id}&reminder_sent_at=eq.${encodeURIComponent(stamp)}`,
+        { reminder_sent_at: null }).catch(() => null);
       const app = (await sb(env, "GET",
         `guest_applications?id=eq.${iv.application_id}&select=name,email,phone,show,topics,pitch_summary,publicist_email`))?.[0];
       if (!app?.email) continue;
@@ -3194,13 +3215,18 @@ async function reminderFallback(env: Env): Promise<number> {
       const when = pacificTime(iv.scheduled_at, iv.guest_timezone);
       const manage = iv.manage_token
         ? `https://api.nerranetwork.com/voices/manage/${encodeURIComponent(iv.manage_token)}` : "";
-      await email(env, app.email, `Our interview on ${show.name} is coming up`,
-        `<p>Hi ${esc(firstName(app.name))},</p>
-         <p>We're on for <strong>${esc(when)}</strong>, a little over an hour from now.</p>
-         ${subjectHtml(interviewSubject(iv, app, true))}
-         ${GUEST_AUDIO_HTML + studioStepsHtml(studio)}
-         ${manage ? `<p>If today doesn't work after all, <a href="${esc(manage)}">move or cancel it here</a>.</p>` : ""}
-         ${miraSignature(show)}`, true, publicistCc(app));
+      try {
+        await email(env, app.email, `Our interview on ${show.name} is coming up`,
+          `<p>Hi ${esc(firstName(app.name))},</p>
+           <p>We're on for <strong>${esc(when)}</strong>, a little over an hour from now.</p>
+           ${subjectHtml(interviewSubject(iv, app, true))}
+           ${GUEST_AUDIO_HTML + studioStepsHtml(studio)}
+           ${manage ? `<p>If today doesn't work after all, <a href="${esc(manage)}">move or cancel it here</a>.</p>` : ""}
+           ${miraSignature(show)}`, true, publicistCc(app));
+      } catch (err) {
+        await release();
+        throw err;
+      }
       const phone = phoneE164(app.phone);
       if (phone) {
         await sendSms(env, phone,
@@ -3964,6 +3990,11 @@ async function handleStudioEcho(req: Request, env: Env): Promise<Response> {
   const role = String(body?.role ?? "guest").trim() || "guest";
   const runId = String(body?.run_id ?? "").trim();
   const interviewId = String(body?.interview ?? "").trim();
+  // Dec 8 2026: every sibling studio route checks its ids; this one put them
+  // raw into the PostgREST query string.
+  if ((runId && !UUID_RE.test(runId)) || (interviewId && !UUID_RE.test(interviewId))) {
+    return json({ error: "bad id" }, 400);
+  }
   const record = { verdict, role, at: new Date().toISOString() };
   if (runId) {
     await sb(env, "PATCH", `interview_runs?id=eq.${runId}`, { echo_check: record })
@@ -5096,7 +5127,20 @@ export default {
     return withCors(req, await this.route(req, env));
   },
 
+  // Dec 8 2026: every branch below is `return handleX(...)` with no await,
+  // and a rejected promise returned from inside a try is NOT caught by its
+  // catch. A Supabase or Resend failure escaped as Cloudflare's 1101 page
+  // with no JSON and no CORS headers. The await here makes the catch real.
   async route(req: Request, env: Env): Promise<Response> {
+    try {
+      return await this.routeUnguarded(req, env);
+    } catch (err: any) {
+      console.error("voices worker error:", err?.message ?? err);
+      return json({ error: "internal error" }, 500);
+    }
+  },
+
+  async routeUnguarded(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
     const path = url.pathname.replace(/\/+$/, "");
     try {
