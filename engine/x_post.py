@@ -250,13 +250,18 @@ def account_locked() -> bool:
 
 
 def post_media(*, env_prefix: str, text: str, media_paths: Sequence,
-               label: str) -> Tuple[bool, str, str, str]:
+               label: str, text_fallback: bool = True) -> Tuple[bool, str, str, str]:
     """Post *text* with the first of *media_paths* that uploads.
 
     Returns ``(posted, reason, url, media_path)``. ``reason`` is ``""`` when
     the post carried media (``media_path`` says which), ``no_media`` when
     every upload failed and the text went alone, ``no_credentials`` or
     ``post_failed`` when nothing posted.
+
+    ``text_fallback=False`` (Dec 9 2026, the queue's early attempts): when
+    there was media to upload and every upload failed, post nothing and
+    return ``upload_failed`` so the caller can try the clip again later. A
+    one-off X 503 had sent Modern Investing Ep254's teaser out as bare text.
     """
     creds = x_credentials(env_prefix)
     if not creds:
@@ -271,6 +276,11 @@ def post_media(*, env_prefix: str, text: str, media_paths: Sequence,
             if media_id:
                 used = str(path)
                 break
+    had_media = any(path and Path(path).is_file() for path in (media_paths or ()))
+    if had_media and not media_id and not text_fallback:
+        logger.warning("X post held for %s: every media upload failed; the "
+                       "clip is tried again later", label)
+        return False, "upload_failed", "", ""
     try:
         from engine.publisher import post_to_x
         url = post_to_x(text, media_ids=[media_id] if media_id else None, **creds)
