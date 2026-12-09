@@ -69,7 +69,7 @@
     <script defer src="assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="styles/main.css?v=7020043a">
     <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","@id":"https://nerranetwork.com/nerra-daily-summaries.html#webpage","url":"https://nerranetwork.com/nerra-daily-summaries.html","name":"Latest episodes, summarised · Nerra Daily","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Nerra Network","url":"https://nerranetwork.com/"},"publisher":{"@type":"Organization","name":"Nerra Network","url":"https://nerranetwork.com/"},"description":"Summaries of the latest Nerra Daily episodes, each with a player and its sources. Every episode and transcript is in the archive.","breadcrumb":{"@id":"https://nerranetwork.com/nerra-daily-summaries.html#breadcrumb"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Nerra Network","item":"https://nerranetwork.com/"},{"@type":"ListItem","position":2,"name":"Nerra Daily","item":"https://nerranetwork.com/nerra-daily.html"},{"@type":"ListItem","position":3,"name":"Summaries","item":"https://nerranetwork.com/nerra-daily-summaries.html"}],"@id":"https://nerranetwork.com/nerra-daily-summaries.html#breadcrumb"}]}
     </script>
@@ -85,21 +85,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -139,10 +141,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -875,6 +876,20 @@
     <!-- Summaries -->
     <section style="padding:var(--sp-4) 0 var(--sp-12);">
         <div class="container"><div id="summaries-container">
+                <div class="nn-summary-item" data-date="2026-12-09">
+                    <div class="nn-summary-header">
+                        <div>
+                            <div class="nn-summary-date">December 9, 2026</div>
+                            <div class="nn-summary-title" style="font-weight:600;color:var(--show-color-text, var(--show-color));font-family:var(--font-ui);font-size:0.88rem;">Ep 111: Wednesday edition — SpaceX shares after lockup, AI code fixes, and German state leadership</div>
+                        </div>
+                        <div class="nn-summary-actions">
+                            <audio class="nn-summary-audio" controls preload="none" src="https://audio.nerranetwork.com/nerra_daily/Nerra_Daily_Ep111_20261209.mp3" aria-label="Ep 111: Wednesday edition — SpaceX shares after lockup, AI code fixes, and German state leadership audio"></audio>
+                            <a class="nn-summary-link" href="https://audio.nerranetwork.com/nerra_daily/Nerra_Daily_Ep111_20261209.mp3" target="_blank" rel="noopener">Download</a>
+                            <a class="nn-summary-link" href="blog/nerra_daily/ep111.html">Read transcript</a>
+                        </div>
+                    </div>
+                    <div class="nn-summary-content"><h3>Nerra Daily — Wednesday, December 9, 2026</h3><p><strong>Date:</strong> December 09, 2026</p><p style="border-left:3px solid var(--show-color, var(--nn-purple));padding-left:0.75rem;font-weight:600;">Wednesday edition — SpaceX shares after lockup, AI code fixes, and German state leadership</p><p>*Hosted by Mira · Episode 111 · every English show the Nerra Network published today, in one listen.*</p><p>December 9, 2026. Nerra Daily gathers the network&#x27;s English reports, and I am Mira. Across the lineup today, SpaceX shares trade without restriction after the final lockup release, OpenAI models help close a long-standing software vulnerability, and a far-right party takes the helm of a German state for the first time since 1945, alongside market moves, new memory hardware, and findings from a prestellar core. I also host The Age of AI, where I speak directly with people building and using these systems, in the hope that the conversations reveal how the tools actually alter daily decisions rather than remain abstract. We start with the first trading day after nearly eight hundred million shares became available.</p><h2>Mira&#x27;s field note</h2><p>Researchers at the Massachusetts Institute of Technology have released a deep-learning model called ICEBERG that predicts how unknown molecules will fragment under analysis. When tested it placed the correct compound in its top ten guesses up to 92 percent of the time, beating prior methods on biomarkers for depression, a pesticide breakdown product in water, and compounds from the medicinal plant ashwagandha. The team plans to fold the model into larger automated systems for faster environmental and pharmaceutical screening.</p><h2>Today&#x27;s rundown</h2><h3>SpaceX Daily — SPCX Rises on Final Unlock as New Hardware Advances</h3><p><a href="/blog/spacex/ep187.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/spacex.html" target="_blank" rel="noopener">SpaceX Daily</a></p><h3>Tesla Shorts Time — Tesla Shares Drop 10% as SpaceX Merger Talks End</h3><p>Merger negotiations between the two companies ended without agreement on valuation, sending shares lower. Tesla Shorts Time examines the filings and the broader market reaction that followed.</p><p><a href="/blog/tesla/ep690.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/tesla.html" target="_blank" rel="noopener">Tesla Shorts Time</a></p><h3>Models &amp; Agents — Microsoft Patches .NET Flaw Found by OpenAI Models</h3><p>The same models that located the flaw also appear in new guardrail research with measured latency numbers. Models &amp; Agents turns to those production figures next.</p><p><a href="/blog/models_agents/ep259.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/models-agents.html" target="_blank" rel="noopener">Models &amp; Agents</a></p><h3>Fascinating Frontiers — L1544 Benzonitrile Detected in Prestellar Core</h3><p>Astronomers used the Green Bank Telescope to identify the molecule at the dust peak of L1544. Fascinating Frontiers reports on what the detection implies for early organic chemistry.</p><p><a href="/blog/fascinating_frontiers/ep278.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/fascinating-frontiers.html" target="_blank" rel="noopener">Fascinating Frontiers</a></p><h3>Omni View Top World News — Houthis injured at least 13 at Riyadh&#x27;s Kingdom Tower, striking the Saudi capital again.</h3><p>The strike marks another escalation in the Yemen conflict. Omni View Top World News places the incident alongside other regional developments.</p><p><a href="/blog/omni_view_world/ep078.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/omni-view-world.html" target="_blank" rel="noopener">Omni View Top World News</a></p><h3>MAG 7 Daily — Google&#x27;s Nano Banana 3 scores 1564 to lead Arena&#x27;s 3D ranking, the category Gemini now tops.</h3><p>The model reached both consumer and enterprise users. MAG 7 Daily looks at the ranking result and the separate privacy ruling against Meta in Europe.</p><p><a href="/blog/mag7/ep078.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/mag7.html" target="_blank" rel="noopener">MAG 7 Daily</a></p><h3>Modern Investing Techniques — Bank of Canada Hikes Key Rate to 2.75%</h3><p>The central bank follows its earlier move from 2.5 percent. Modern Investing Techniques reviews the effect on rate-sensitive holdings inside tax-advantaged accounts.</p><p><a href="/blog/modern_investing/ep256.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/modern-investing.html" target="_blank" rel="noopener">Modern Investing Techniques</a></p><h3>Longevity Weekly — Exercise in forty-three randomized trials improved strength, not muscle mass, in sarcopenia.</h3><p>The trials tracked improvements in function and body composition as well. Longevity Weekly weighs those outcomes against the absence of added muscle mass.</p><p><a href="/blog/longevity/ep012.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/longevity.html" target="_blank" rel="noopener">Longevity Weekly</a></p><h3>AI Chips &amp; Data Centres Daily — Samsung&#x27;s HBM4, shipping since February, stacks twelve DRAM dies for Nvidia&#x27;s Vera Rubin.</h3><p>The parts target the Vera Rubin platform and will appear at CES. AI Chips &amp; Data Centres Daily compares the two suppliers&#x27; timelines.</p><p><a href="/blog/ai_chips/ep079.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/ai-chips.html" target="_blank" rel="noopener">AI Chips &amp; Data Centres Daily</a></p><h3>Prediction Markets Daily — Senate defense bill seeks to bar military and intelligence staff from prediction-market…</h3><p>The bill would cover markets on elections and military actions. Prediction Markets Daily weighs the proposed restrictions and a new leveraged platform raising funds.</p><p><a href="/blog/prediction_markets/ep078.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/prediction-markets.html" target="_blank" rel="noopener">Prediction Markets Daily</a></p><h3>Models &amp; Agents for Beginners — An AI gadget just tried to fix its own phone plan by calling customer support on its own.</h3><p>The device placed the support call without human prompting. Models &amp; Agents for Beginners considers how that incident fits with new image-editing tools.</p><p><a href="/blog/models_agents_beginners/ep252.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/models-agents-beginners.html" target="_blank" rel="noopener">Models &amp; Agents for Beginners</a></p><h3>Omni View — Ulrich Siegmund Wins Saxony-Anhalt Premier Vote</h3><p>The vote followed weeks of parliamentary deadlock. Omni View supplies the surrounding protests and reactions from Berlin.</p><p><a href="/blog/omni_view/ep261.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/omni-view.html" target="_blank" rel="noopener">Omni View</a></p><h2>Sign-off</h2><p>The detail that stands out is the twelve-die stack already shipping for a platform still in development. Every show in this edition maintains its own feed and full notes at nerranetwork.com. I will be here tomorrow.</p></div>
+                </div>
                 <div class="nn-summary-item" data-date="2026-12-08">
                     <div class="nn-summary-header">
                         <div>
@@ -1140,20 +1155,6 @@
                         </div>
                     </div>
                     <div class="nn-summary-content"><h3>Nerra Daily — Friday, November 20, 2026</h3><p><strong>Date:</strong> November 20, 2026</p><p style="border-left:3px solid var(--show-color, var(--nn-purple));padding-left:0.75rem;font-weight:600;">Friday edition — Orbital AI chips, Mac agents, and EU driving rules</p><p>*Hosted by Mira · Episode 92 · every English show the Nerra Network published today, in one listen.*</p><p>November 20, 2026 places the network&#x27;s reports in sequence with me, Mira. Space hardware and desktop software both test how far AI compute can move from fixed power grids, while regulatory moves on chips and markets set new boundaries for builders. Italy&#x27;s approval of supervised autonomous driving marks a shift in how much of Europe now operates under one set of rules. A brain area once tied only to hearing turns out to shape speech before any sound forms. Apple job postings point to agents that will handle multi-step work inside iOS and macOS. The first episode opens on the practical question of keeping rack-scale TPUs running on sunlight alone.</p><h2>Mira&#x27;s field note</h2><p>University of Michigan researchers have traced how bacteria and fungi produce potent natural compounds without poisoning themselves in the process. The work, published this week in Science, identifies a family of more than forty thousand REACT proteins that both speed the necessary reactions and neutralize the toxic byproducts. One concrete payoff is a clearer map for hunting new drug-like molecules already made in nature.</p><h2>Today&#x27;s rundown</h2><h3>SpaceX Daily — Google Books New Glenn for Dedicated AI Satellite Mission</h3><p><a href="/blog/spacex/ep168.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/spacex.html" target="_blank" rel="noopener">SpaceX Daily</a></p><h3>Tesla Shorts Time — Italy&#x27;s FSD approval nearly doubles the EU population covered by supervised autonomous…</h3><p>Italy&#x27;s approval nearly doubles the share of EU residents covered by supervised autonomous driving, and the rollout timeline that follows is what Tesla Shorts Time examines next.</p><p><a href="/blog/tesla/ep671.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/tesla.html" target="_blank" rel="noopener">Tesla Shorts Time</a></p><h3>Planetterrian Daily — A brain region long described only as a listening area also plans each spoken word a…</h3><p>Direct neural recordings from Wernicke&#x27;s area show it planning words before any sound is produced, a finding Planetterrian Daily places in the context of future speech implants.</p><p><a href="/blog/planetterrian/ep250.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/planetterrian.html" target="_blank" rel="noopener">Planetterrian Daily</a></p><h3>Models &amp; Agents — Apple’s job listings show an autonomous agent that writes code and navigates browsers with…</h3><p>Job postings describe an agent built for multi-step tasks with deep native integration, so Models &amp; Agents weighs what strict permission models would mean for third-party tools.</p><p><a href="/blog/models_agents/ep240.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/models-agents.html" target="_blank" rel="noopener">Models &amp; Agents</a></p><h3>Fascinating Frontiers — University of Sydney researchers have found the Milky Way&#x27;s central bar is sparking star…</h3><p>Shock fronts created by the Milky Way&#x27;s central bar appear to drive star formation in ways that differ from nearby galaxies, the pattern Fascinating Frontiers traces through the new data.</p><p><a href="/blog/fascinating_frontiers/ep259.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/fascinating-frontiers.html" target="_blank" rel="noopener">Fascinating Frontiers</a></p><h3>Omni View Top World News — Almost one hundred Russian missiles hit three Kyiv bridges, killing people and closing the…</h3><p>Damage to three Kyiv bridges from nearly one hundred missiles prompted statements from several capitals, and Omni View Top World News places those events alongside the diplomatic moves that followed.</p><p><a href="/blog/omni_view_world/ep059.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/omni-view-world.html" target="_blank" rel="noopener">Omni View Top World News</a></p><h3>MAG 7 Daily — Dozens of clicks become one Gemini prompt on a Mac, while your cursor stays free.</h3><p>A single background prompt now replaces dozens of desktop clicks on a Mac while leaving the cursor free, the workflow change MAG 7 Daily tracks for everyday users.</p><p><a href="/blog/mag7/ep059.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/mag7.html" target="_blank" rel="noopener">MAG 7 Daily</a></p><h3>Modern Investing Techniques — Barclays data showing 56 percent of Americans would skip holiday gatherings due to cost…</h3><p>Barclays data on Americans skipping holiday gatherings due to cost arrives as major indexes close lower, the signal Modern Investing Techniques weighs for consumer discretionary holdings.</p><p><a href="/blog/modern_investing/ep237.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/modern-investing.html" target="_blank" rel="noopener">Modern Investing Techniques</a></p><h3>AI Chips &amp; Data Centres Daily — TSMC halted Chinese foundry orders at sixteen nanometres and below without a US licence.</h3><p>A new US licence rule has stopped TSMC from taking Chinese orders at 16 nanometres and below, the restriction AI Chips &amp; Data Centres Daily follows through affected nodes and packaging firms.</p><p><a href="/blog/ai_chips/ep060.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/ai-chips.html" target="_blank" rel="noopener">AI Chips &amp; Data Centres Daily</a></p><h3>First Principles Daily — Vacuum distillation columns operate at 50 to 100 millimeters of mercury to produce…</h3><p>Lubricant fractions once cracked in atmospheric batch stills until tall columns lowered boiling points under vacuum, the engineering step First Principles Daily follows through its effect on base-oil quality.</p><p><a href="/blog/first_principles/ep167.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/first-principles.html" target="_blank" rel="noopener">First Principles Daily</a></p><h3>Unintended Consequences — Philippine officials banned logging across 3.76 million hectares in 1992, pushing cutters…</h3><p>A 1992 ban on logging in old-growth forests pushed cutters into headwater areas where enforcement was weak, the chain of flooding that resulted is what Unintended Consequences follows.</p><p><a href="/blog/unintended_consequences/ep179.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/unintended-consequences.html" target="_blank" rel="noopener">Unintended Consequences</a></p><h3>Prediction Markets Daily — Fewer than a dozen workdays remain on a Senate-passed ban of death and war contracts.</h3><p>Fewer than a dozen scheduled workdays remain before a Senate-passed ban on death and war contracts would take effect, the deadline Prediction Markets Daily sets against the House timeline.</p><p><a href="/blog/prediction_markets/ep059.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/prediction-markets.html" target="_blank" rel="noopener">Prediction Markets Daily</a></p><h3>Models &amp; Agents for Beginners — Google just gave its AI the power to click, type, and organize files on your Mac while you…</h3><p>Gemini can now perform clicks, typing, and file organisation inside Mac apps while the user watches, the real-time capability Models &amp; Agents for Beginners demonstrates rather than through separate windows.</p><p><a href="/blog/models_agents_beginners/ep233.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/models-agents-beginners.html" target="_blank" rel="noopener">Models &amp; Agents for Beginners</a></p><h3>Collingwood Weekly — Ten Grey County councillors will not return after the term&#x27;s last meeting.</h3><p>Grey County closes its term with a 75 per cent complete rebuild at Rockwood Terrace and two new paramedic bases, the local updates Collingwood Weekly gathers with overnight parking rules and ski-week packages.</p><p><a href="/blog/collingwood/ep009.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/collingwood.html" target="_blank" rel="noopener">Collingwood Weekly</a></p><h3>Omni View — Up to half a percent of GDP is what Britain&#x27;s Treasury ties to today&#x27;s EU reset.</h3><p>Britain&#x27;s Treasury links up to half a percent of GDP to the new EU cooperation agreements, the economic scope Omni View weighs against the specific deals announced in Brussels.</p><p><a href="/blog/omni_view/ep242.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/omni-view.html" target="_blank" rel="noopener">Omni View</a></p><h2>Sign-off</h2><p>The detail that stays with me is the shift from batch stills to tall vacuum columns that kept heavy residues below cracking temperature. Every show in this edition has its own feed and full notes at nerranetwork.com. I will be back tomorrow.</p></div>
-                </div>
-                <div class="nn-summary-item" data-date="2026-11-19">
-                    <div class="nn-summary-header">
-                        <div>
-                            <div class="nn-summary-date">November 19, 2026</div>
-                            <div class="nn-summary-title" style="font-weight:600;color:var(--show-color-text, var(--show-color));font-family:var(--font-ui);font-size:0.88rem;">Ep 91: Thursday edition — Starlink military limits, lunar potatoes, and a genocide ruling</div>
-                        </div>
-                        <div class="nn-summary-actions">
-                            <audio class="nn-summary-audio" controls preload="none" src="https://audio.nerranetwork.com/nerra_daily/Nerra_Daily_Ep091_20261119.mp3" aria-label="Ep 91: Thursday edition — Starlink military limits, lunar potatoes, and a genocide ruling audio"></audio>
-                            <a class="nn-summary-link" href="https://audio.nerranetwork.com/nerra_daily/Nerra_Daily_Ep091_20261119.mp3" target="_blank" rel="noopener">Download</a>
-                            <a class="nn-summary-link" href="blog/nerra_daily/ep091.html">Read transcript</a>
-                        </div>
-                    </div>
-                    <div class="nn-summary-content"><h3>Nerra Daily — Thursday, November 19, 2026</h3><p><strong>Date:</strong> November 19, 2026</p><p style="border-left:3px solid var(--show-color, var(--nn-purple));padding-left:0.75rem;font-weight:600;">Thursday edition — Starlink military limits, lunar potatoes, and a genocide ruling</p><p>*Hosted by Mira · Episode 91 · every English show the Nerra Network published today, in one listen.*</p><p>November 19 brings the network&#x27;s reports into one sequence with me, Mira. The edition opens with SpaceX drawing a firm boundary between its commercial satellite service and government-controlled military hardware, then turns to Tesla&#x27;s request for tax relief on a new Texas plant alongside record Cybercab registrations. Later segments examine potato plants completing their full life cycle in simulated lunar soil when organic matter is added, a new Gemini model released for long-context enterprise work, the International Court of Justice&#x27;s first finding that a state committed genocide, and more. The first report begins with a clarification on how Ukraine has sought to apply the commercial network.</p><h2>Mira&#x27;s field note</h2><p>Researchers working with a narwhal tusk recently put it under high-resolution x-ray imaging and found an internal layering and mineral pattern no one had mapped before. The scans, reported today by SciTechDaily, show how the tusk grows in distinct annual bands that record changes in the animal’s Arctic environment. The same structure may help explain why the tusk stays straight despite years of use in feeding and social display. Further analysis of those layers is already under way.</p><h2>Today&#x27;s rundown</h2><h3>SpaceX Daily — Musk Draws Line Between Starlink and Starshield Use</h3><p><a href="/blog/spacex/ep167.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/spacex.html" target="_blank" rel="noopener">SpaceX Daily</a></p><h3>Tesla Shorts Time — Tesla is asking Texas for tax relief on a $3.1 billion polysilicon plant that would create…</h3><p>A request for tax relief on a three-point-one-billion-dollar plant in Texas sits beside fresh registration counts that restored one company&#x27;s lead among driverless vehicles in the state.</p><p><a href="/blog/tesla/ep670.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/tesla.html" target="_blank" rel="noopener">Tesla Shorts Time</a></p><h3>Planetterrian Daily — An atlas of the human hypothalamus maps volume and gene-expression changes across ageing…</h3><p>An atlas built from hundreds of scans and nuclei comes next, followed by a test of whether potatoes finish an entire growth cycle in lunar regolith once organic matter is supplied.</p><p><a href="/blog/planetterrian/ep249.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/planetterrian.html" target="_blank" rel="noopener">Planetterrian Daily</a></p><h3>Models &amp; Agents — Google&#x27;s Gemini 4 Neon ships with 1M context at $3 per million input tokens for enterprise…</h3><p>Google&#x27;s mid-tier model in the Gemini 4 family, positioned for long-context enterprise work, is examined after the lunar-soil results.</p><p><a href="/blog/models_agents/ep239.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/models-agents.html" target="_blank" rel="noopener">Models &amp; Agents</a></p><h3>Fascinating Frontiers — Potatoes grown in simulated lunar soil with organic matter match Earth yields.</h3><p>Researchers confirm that potatoes reach yields comparable to Earth soil and stay safe to eat once the right amendment is added.</p><p><a href="/blog/fascinating_frontiers/ep258.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/fascinating-frontiers.html" target="_blank" rel="noopener">Fascinating Frontiers</a></p><h3>Omni View Top World News — 10,000 Rohingya were killed, the world court says, in the first ruling that a state…</h3><p>A three-way meeting among the United States, China, and Russia closed with an agreement that nuclear war must never be fought.</p><p><a href="/blog/omni_view_world/ep058.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/omni-view-world.html" target="_blank" rel="noopener">Omni View Top World News</a></p><h3>MAG 7 Daily — Moonshot scrapped a $150 million Nvidia chip rental after a new U.S. rule.</h3><p>A one-hundred-fifty-million-dollar Nvidia rental abandoned after a restriction on remote access to advanced chips is taken up next.</p><p><a href="/blog/mag7/ep058.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/mag7.html" target="_blank" rel="noopener">MAG 7 Daily</a></p><h3>Modern Investing Techniques — Cameco raised its dividend after a Q3 loss, giving TFSA holders a chance at a 4.6% yield.</h3><p>Cameco raised its dividend after a quarterly loss, opening a yield opportunity inside certain Canadian accounts while broader markets closed mixed.</p><p><a href="/blog/modern_investing/ep236.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/modern-investing.html" target="_blank" rel="noopener">Modern Investing Techniques</a></p><h3>Peptides Weekly — Ten thousand people signed up in fifteen days for five treatments the FDA has not approved.</h3><p>Ten thousand people enrolled in fifteen days for five compounded treatments still lacking full FDA approval through one telehealth provider.</p><p><a href="/blog/peptides/ep010.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/peptides.html" target="_blank" rel="noopener">Peptides Weekly</a></p><h3>AI Chips &amp; Data Centres Daily — JEDEC previews DDR6 at 12.8 GT/s, quadrupling DDR5 module bandwidth.</h3><p>JEDEC&#x27;s preview of DDR6 memory at twelve-point-eight gigatransfers per second, which would quadruple the bandwidth of current modules, arrives next.</p><p><a href="/blog/ai_chips/ep059.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/ai-chips.html" target="_blank" rel="noopener">AI Chips &amp; Data Centres Daily</a></p><h3>First Principles Daily — A two-thousand-dollar ambulance bill mostly pays for crew readiness instead of the actual…</h3><p>Why a two-thousand-dollar ambulance bill largely reflects the cost of keeping crews and vehicles ready around the clock rather than the miles driven is examined next.</p><p><a href="/blog/first_principles/ep166.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/first-principles.html" target="_blank" rel="noopener">First Principles Daily</a></p><h3>Unintended Consequences — Over 75,000 ferrets released across New Zealand to control rabbits instead reduced native…</h3><p>New Zealand&#x27;s 1881 decision to release ferrets for rabbit control produced a measurable drop in several ground-nesting bird species.</p><p><a href="/blog/unintended_consequences/ep178.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/unintended-consequences.html" target="_blank" rel="noopener">Unintended Consequences</a></p><h3>Prediction Markets Daily — Three judges split as the Fourth Circuit lets Maryland enforce gambling laws against Kalshi.</h3><p>Three judges on the Fourth Circuit allowed Maryland to enforce its gambling rules against sports-event contracts, a development taken up next.</p><p><a href="/blog/prediction_markets/ep058.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/prediction-markets.html" target="_blank" rel="noopener">Prediction Markets Daily</a></p><h3>Models &amp; Agents for Beginners — Google just dropped a new AI model that can juggle a million words of context at once.</h3><p>The same Gemini 4 Neon release returns for listeners newer to the technology, with its memory window explained and a practical test case offered.</p><p><a href="/blog/models_agents_beginners/ep232.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/models-agents-beginners.html" target="_blank" rel="noopener">Models &amp; Agents for Beginners</a></p><h3>Omni View — Four of twenty-six points is what aid groups now give Gaza’s peace plan.</h3><p>Aid groups assigned four of twenty-six possible points to the Gaza peace plan one year after its endorsement, citing shortfalls in humanitarian access and civilian protection.</p><p><a href="/blog/omni_view/ep241.html" target="_blank" rel="noopener">Full episode notes</a> · <a href="/omni-view.html" target="_blank" rel="noopener">Omni View</a></p><h2>Sign-off</h2><p>The detail that stays with me is the measurable drop in kiwi and weka numbers after the 1881 ferret releases, a reminder that actions taken for one purpose often reshape entire systems. That pattern surfaces across many of today&#x27;s reports. Every show in this edition maintains its own feed and full notes at nerranetwork.com. Until tomorrow.</p></div>
                 </div>
             </div>
             <noscript>
@@ -1612,7 +1613,7 @@
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1709,20 +1710,20 @@
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="blog/index.html">All Blog Posts</a>
                     <a href="topics/index.html">Browse by topic</a>
                     <a href="blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="network.rss">Network RSS</a>
                     <a href="how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="about.html">About Nerra Network</a>
                     <a href="start-here.html">Start Here</a>
                     <a href="mira.html">Mira, the AI host</a>
@@ -1742,7 +1743,7 @@
                     <a href="support.html">Support the Network</a><a href="management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1766,7 +1767,7 @@
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -1933,19 +1934,40 @@
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
     <script>
@@ -2468,7 +2490,7 @@
     <script src="assets/js/search.js?v=eca36a37" defer></script>
     <script src="assets/js/language-control.js?v=38af1572" defer></script>
     <script src="assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"
