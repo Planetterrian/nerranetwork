@@ -1648,9 +1648,16 @@ def _build_expansion_retry_prompt(
             f"- Find what the brief carries that your script skipped or compressed: "
             f"each figure, named person, place, date, quoted source and step of the "
             f"arithmetic. Add those, in the order the story needs them\n"
-            f"- Walk the arithmetic out loud number by number where the brief gives "
-            f"the numbers, and answer the obvious 'but what about...' objection the "
-            f"brief answers\n"
+            # Dec 8 2026 fact-check: applied to approximate brief figures this
+            # line turned "more than two-thirds" into an exact count and
+            # "proved" an invented price band (UC Ep192). Arithmetic is said
+            # only on exact figures the brief states.
+            f"- Say a step of arithmetic only when the brief states every number "
+            f"in it as an exact figure; never do arithmetic on an approximate or "
+            f"qualitative figure (a fraction described as 'more than', 'about' or "
+            f"'most'), never turn one into an exact count, and never make up a "
+            f"range or an input to show that a result fits. Answer the obvious "
+            f"'but what about...' objection only when the brief answers it\n"
             f"- SAY EACH FACT ONCE. A sentence that says an earlier point again in "
             f"new words, or only sums up the paragraph before it, is not depth: "
             f"leave it out. When the brief has run out, stop — a shorter script "
@@ -3354,9 +3361,15 @@ def _strip_duplicate_stories(
 #   ": Friday, May 6, 2026 at 9:04 PM"
 # The leading ``: `` (or ``: ``-with-space) plus the date+time pattern
 # is what we want to strip — keep the headline body, drop the stamp.
+# The separator must FOLLOW headline text (``(?<=\S)``): a ``- `` that opens
+# the line is the list marker, and a date right after it is the bullet's own
+# date, never a stamp. Without that, AI Chips' "On the Horizon" calendar
+# ("- December 3, 2026: Huang testifies") shipped as ": Huang testifies" in
+# 15 bullets across 10 digests, Ep010-Ep073 (fact-check 2026-12-08; guard
+# tests/test_factcheck_calendar_dates_2026_12_08.py).
 _TIMESTAMP_STAMP_RE = re.compile(
     r"""
-    \s*[:\-—]\s*                # leading separator (colon, dash, em-dash)
+    (?<=\S)\s*[:\-—]\s*         # separator after headline text (colon, dash, em-dash)
     (?:[A-Z][a-z]+,?\s+)?       # optional weekday like ``Monday,``
     [A-Z][a-z]+\s+\d{1,2},?     # month + day-number
     \s+\d{4}                    # year
