@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 3,
+    "claims_anchored": 2,
+    "claims_verified": 1,
+    "shape_errors": [],
+    "dropped_claims": [
+      {
+        "id": "3",
+        "claim": "EDF began screening Loire valley locations in 1971, including Dampierre-en-Burly, with eight initial Val de Loire sites considered under the Messmer plan targeting up to seven sites and around twenty reactors.",
+        "reason": "episode_span not found in final episode text"
+      }
+    ],
+    "failed_verifications": [
+      {
+        "id": "2",
+        "url": "https://hal.science/hal-04612644",
+        "resolved": true,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": false,
+        "reason": "supporting_quote not found in source",
+        "via": "http"
+      }
+    ],
+    "uncovered_shapes": [
+      {
+        "pattern": "(?i)\\bmost accounts\\b",
+        "match": "most accounts",
+        "sentence": "By most accounts the approach matched the scale of the perceived energy shortfall at the time."
+      }
+    ],
+    "reviewer_notes": [],
+    "verified_from_fetched": 1,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 0,
+    "repair_recovered": 0,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "The plants drew river water for once-through cooling at rates that reached 150 to 200 cubic meters per second at proposed estuary sites.",
+      "By most accounts the approach matched the scale of the perceived energy shortfall at the time."
+    ],
+    "flagged_count": 2,
+    "verified_count": 1
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "The 1974 Messmer plan directed EDF to place multiple pressurized-water reactors along the Loire.",
+      "episode_span": "In 1974 the Messmer plan directed EDF to place multiple pressurized-water reactors along the Loire to secure energy independence after the oil crisis.",
+      "source_url": "https://en.wikipedia.org/wiki/Nuclear_power_in_France",
+      "source_title": "Nuclear power in France",
+      "supporting_quote": "Nuclear power was introduced in large quantities in France following the 1973 oil crisis according to the Messmer plan named for then prime minister Pierre Messmer.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "2",
+      "claim": "EDF proposed a four-unit 5,200 MW station at Le Pellerin requiring 150–200 m³/s once-through cooling water.",
+      "episode_span": "The plants drew river water for once-through cooling at rates that reached 150 to 200 cubic meters per second at proposed estuary sites.",
+      "source_url": "https://hal.science/hal-04612644",
+      "supporting_quote": "projet de centrale de 5 200 MW à Pellerin-Cheix",
+      "status": "unverified_quote_mismatch",
+      "status_reason": "supporting_quote not found in source"
+    },
+    {
+      "id": "u1",
+      "claim": "By most accounts the approach matched the scale of the perceived energy shortfall at the time.",
+      "episode_span": "By most accounts the approach matched the scale of the perceived energy shortfall at the time.",
+      "source_url": "",
+      "supporting_quote": "",
+      "status": "unverified_uncovered",
+      "status_reason": "citation shape 'most accounts' with no covering verified claim"
+    }
+  ]
+}
