@@ -79,7 +79,11 @@ llm:
   # so the below-target line moves with it (1300 -> 1100). The skip floor
   # is pinned where it was (60% of 1300); never raise or lower one without the other.
   min_podcast_words: 1100
-  min_podcast_publish_words: 780
+  # Dec 9 2026 (post-merge check, Patrick's every-day-publishing preference
+  # of Dec 6): 780 -> 650. With one telling per fact (Dec 8) the retry no
+  # longer doubles a thin draft, and the Dec 9 episode was skipped at the old
+  # line. A clean short episode ships instead; the retry line moves with it.
+  min_podcast_publish_words: 650
   # DISABLED July 29 2026 (cost + quality). Measured over 901 committed
   # episodes: 81% still shipped BELOW target WITH this retry running (Tesla
   # 96.7%, M&A 95.2%) — it fires on nearly every episode and almost never

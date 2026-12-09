@@ -140,8 +140,10 @@ class TestStoryLevelDedup:
 
 class TestLengthFollowsTheBrief:
     @pytest.mark.parametrize("slug,target,floor", [
-        ("first_principles", 1200, 840),
-        ("unintended_consequences", 1100, 780),
+        # Dec 9 2026: the skip floors moved on their own (840 -> 720,
+        # 780 -> 650; tests/test_post_merge_check_2026_12_09.py).
+        ("first_principles", 1200, 720),
+        ("unintended_consequences", 1100, 650),
     ])
     def test_targets_and_pinned_skip_floors(self, slug, target, floor):
         llm = _show(slug)["llm"]

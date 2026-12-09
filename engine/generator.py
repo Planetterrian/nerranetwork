@@ -1626,7 +1626,8 @@ def _build_expansion_retry_prompt(
             f"and world stories\n"
             f"- Do NOT add stories beyond the briefing's slate, and do NOT "
             f"pad with unattributed analysis, 'this highlights' sentences, "
-            f"or rephrased framings\n"
+            f"or rephrased framings, and never a sentence that only re-says a "
+            f"number, date, place or name already given by naming what it is\n"
             f"- Do NOT invent facts that are not in the digest, and do not "
             f"repeat any sentence verbatim\n"
             f"- Keep the same intro, closing, and overall structure\n\n"
@@ -1660,7 +1661,9 @@ def _build_expansion_retry_prompt(
             f"'but what about...' objection only when the brief answers it\n"
             f"- SAY EACH FACT ONCE. A sentence that says an earlier point again in "
             f"new words, or only sums up the paragraph before it, is not depth: "
-            f"leave it out. When the brief has run out, stop — a shorter script "
+            f"leave it out, and so is one that only re-says a number, date, place "
+            f"or name already given by naming what it is. When the brief has run "
+            f"out, stop — a shorter script "
             f"beats a padded one\n"
             f"- Preserve the brief's hedging — keep every approximate figure "
             f"approximate, using the brief's own hedge words (never introduce "
@@ -1685,6 +1688,12 @@ def _build_expansion_retry_prompt(
         # in one Planetterrian rehearsal and thirteen in a Tesla one.
         f"- Name the outlet once, inside a fact sentence; never write a sentence "
         f"whose only content is which outlet, journal or site carried a story\n"
+        # Dec 9 2026: SpaceX Ep187's retry (761 -> 1,456) re-said each value of
+        # each item in a sentence of its own, naming it as what it is — 27 of
+        # them aired. Described by shape; _strip_restated_sentences removes it.
+        f"- Never write a sentence that only re-says a number, date, place, "
+        f"name or vehicle the script already gave, by naming what it is; a "
+        f"story the digest has no more facts for stays short\n"
         f"- Keep the stories you already covered well as they are — do NOT pad "
         f"them with extra commentary, implications, or rephrased points\n"
         f"- Do NOT invent facts that are not in the digest, and do not repeat "
@@ -1791,6 +1800,120 @@ def _dedup_expansion_sentences(
     deduped = "\n".join(out_lines)
     deduped = re.sub(r"\n{3,}", "\n\n", deduped).strip("\n")
     return deduped, removed
+
+
+#: Dec 9 2026 — words that carry no fact of their own in a restatement
+#: sentence ("<value> is the <role> in that ..."). Shared by the stop list
+#: and the role nouns the SpaceX Ep187 retry used.
+_RESTATE_STOP = frozenset(
+    "the a an and or of to in on for with at by from that this these those "
+    "is are was were be been being it its as but not no so if than then there "
+    "their they them he she his her we you i our your has have had will would "
+    "can could just about into over after before more most also which who what "
+    "when where how all one now still only same such per up out while each both "
+    "other another any some".split()
+)
+_RESTATE_ROLE_WORDS = frozenset(
+    "named figure site year month day date official amount portion vehicle "
+    "destination campaign feature comparison system mechanism program area "
+    "origin pad ceiling total scale name award module controller hurdle path "
+    "target end term reading place number count".split()
+)
+
+
+_RESTATE_KEEP_RE = re.compile(
+    r"\b(?:not|no|never|nor|none|neither|isn't|aren't|wasn't|weren't|"
+    r"doesn't|don't|didn't|won't|can't|cannot)\b|^\s*[A-Z]{2,}:",
+    re.IGNORECASE,
+)
+
+
+def _restate_stem(word: str) -> str:
+    for suf in ("'s", "ing", "ed", "es", "s"):
+        if word.endswith(suf) and len(word) - len(suf) >= 3:
+            return word[: -len(suf)]
+    return word
+
+
+def _restate_content(sentence: str) -> list:
+    return [
+        _restate_stem(w)
+        for w in re.findall(r"[a-z0-9']+", sentence.lower())
+        if w not in _RESTATE_STOP and len(w) > 1
+    ]
+
+
+def _strip_restated_sentences(
+    script: str,
+    original: str = "",
+    *,
+    window: int = 4,
+    min_content: int = 4,
+) -> tuple:
+    """Drop expansion-retry sentences that say nothing the last few did not.
+
+    Dec 9 2026 (post-merge check of the Dec 8 repetition pass): with "say
+    each fact once" in every prompt, the SpaceX Ep187 retry (761 -> 1,456
+    words) lengthened its script by re-saying each value as what it is, one
+    sentence per value, after every item — a shape the near-duplicate dedup
+    above cannot see, because each such sentence is short and worded unlike
+    the one it repeats. Twenty-seven of them aired.
+
+    A sentence is a restatement when it has at least *min_content* content
+    words and every one of them (light stemming; role nouns such as "site",
+    "figure" or "year" ignored) already appears in the *window* sentences
+    before it, and it carries no negation. Run over whole scripts, the test
+    fires 22 times across the 453 English scripts of Nov 10-Dec 8 and 27
+    times on Ep187 alone; here it sees only what a retry added. Sentences in
+    *original* (the draft the retry was asked to expand) are never dropped:
+    this removes only what the retry added. Fenced blocks pass untouched.
+
+    Returns ``(script, removed_count)``.
+    """
+    from collections import deque
+
+    if not script:
+        return script, 0
+    original_sentences = {
+        s.strip()
+        for line in (original or "").split("\n")
+        for s in _split_sentences(line)
+        if s.strip()
+    }
+    history: deque = deque(maxlen=window)
+    out_lines: list = []
+    removed = 0
+    in_fence = False
+    for line in script.split("\n"):
+        if line.lstrip().startswith("```"):
+            in_fence = not in_fence
+            out_lines.append(line)
+            continue
+        if in_fence or not line.strip():
+            out_lines.append(line)
+            continue
+        kept = []
+        for sentence in _split_sentences(line):
+            content = _restate_content(sentence)
+            if (
+                len(content) >= min_content
+                and history
+                and sentence.strip() not in original_sentences
+                # A negation changes what the earlier words meant ("the Ship
+                # does not reach orbit"), and a dialogue line is a turn.
+                and not _RESTATE_KEEP_RE.search(sentence)
+            ):
+                seen = set().union(*history)
+                if all(w in seen or w in _RESTATE_ROLE_WORDS for w in content):
+                    removed += 1
+                    continue
+            history.append(set(content))
+            kept.append(sentence)
+        if kept:
+            out_lines.append(" ".join(kept))
+    stripped = "\n".join(out_lines)
+    stripped = re.sub(r"\n{3,}", "\n\n", stripped).strip("\n")
+    return stripped, removed
 
 
 def _carry_claims_ledger(draft: str, expanded: str, show_name: str) -> str:
@@ -3935,6 +4058,16 @@ def generate_podcast_script(
         # than the original \u2014 paraphrase padding stripped back to the
         # original length is not an expansion.
         text2, _dup_removed = _dedup_expansion_sentences(text2)
+        # Dec 9 2026: and the restatements the dedup cannot see (a value
+        # re-said as what it is), counted with the duplicates.
+        text2, _restated = _strip_restated_sentences(text2, text)
+        if _restated:
+            logger.warning(
+                "Expansion retry for '%s' restated earlier sentences — "
+                "stripped %d sentence(s) that added no new word",
+                config.name, _restated,
+            )
+            _dup_removed += _restated
         if _dup_removed:
             logger.warning(
                 "Expansion retry for '%s' repeated itself \u2014 stripped %d "

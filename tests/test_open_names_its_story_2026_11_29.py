@@ -169,8 +169,9 @@ class TestNaturalLength:
         assert llm["min_digest_words"] == floor
         assert llm["digest_expand_below_target"] is True
 
-    @pytest.mark.parametrize("slug,skip", [("first_principles", 840),
-                                           ("unintended_consequences", 780)])
+    # Dec 9 2026: moved on their own (Patrick's every-day-publishing call).
+    @pytest.mark.parametrize("slug,skip", [("first_principles", 720),
+                                           ("unintended_consequences", 650)])
     def test_the_pinned_skip_floors_did_not_move(self, slug, skip):
         assert yaml.safe_load(_read(f"shows/{slug}.yaml"))["llm"]["min_podcast_publish_words"] == skip
 
