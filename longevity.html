@@ -69,7 +69,7 @@
     <script defer src="assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="styles/main.css?v=7020043a">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Nerra Network","item":"https://nerranetwork.com/"},{"@type":"ListItem","position":2,"name":"Longevity Weekly","item":"https://nerranetwork.com/longevity.html"}],"@id":"https://nerranetwork.com/longevity.html#breadcrumb"}]}
 </script>
@@ -123,21 +123,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -177,10 +179,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -942,24 +943,24 @@
     <!-- Latest Episode -->
     <section class="nn-section" style="padding-top: var(--sp-8);">
         <div class="container">
-            <div class="latest-episode glass-card" id="latest-player" data-episode="11">
+            <div class="latest-episode glass-card" id="latest-player" data-episode="12">
                 <div class="latest-episode-label">Latest Episode</div>
                 <div class="nn-latest-grid">
                     <div class="nn-latest-listen">
-                        <div class="latest-episode-title" id="latest-title" data-rendered="1">Ep 11: Nicotinamide Riboside: No Parkinson's Benefit in Trial</div>
-                        <div class="latest-episode-date" id="latest-date">December 2, 2026</div>
+                        <div class="latest-episode-title" id="latest-title" data-rendered="1">Ep 12: Exercise in forty-three randomized trials improved strength, not muscle mass, in sarcopenia.</div>
+                        <div class="latest-episode-date" id="latest-date">December 9, 2026</div>
                         
-                        <audio id="latest-audio" controls preload="metadata" data-nn-card data-nn-title-from="#latest-title" data-show="Longevity Weekly" data-cover="assets/covers/longevity.jpg" src="https://op3.dev/e/audio.nerranetwork.com/longevity/Longevity_Weekly_Ep011_20261202.mp3" aria-label="Latest episode audio player" style="width:100%;height:42px;border-radius:8px;"></audio>
+                        <audio id="latest-audio" controls preload="metadata" data-nn-card data-nn-title-from="#latest-title" data-show="Longevity Weekly" data-cover="assets/covers/longevity.jpg" src="https://op3.dev/e/audio.nerranetwork.com/longevity/Longevity_Weekly_Ep012_20261209.mp3" aria-label="Latest episode audio player" style="width:100%;height:42px;border-radius:8px;"></audio>
                         
                         <div id="latest-langs" style="display:none;margin-top:10px;align-items:center;flex-wrap:wrap;gap:6px;" aria-label="Listen in another language"></div>
                     </div>
 
                     <div class="nn-latest-read">
                         <div class="nn-latest-read-label">Read this episode</div>
-                        <div class="nn-latest-summary" id="latest-summary">Nicotinamide riboside, in a randomized trial of 410 people, raised NAD without improving Parkinson’s.</div>
+                        <div class="nn-latest-summary" id="latest-summary">Exercise in forty-three randomized trials improved strength, not muscle mass, in sarcopenia.</div>
                         <div class="nn-latest-actions">
                             
-                            <a id="latest-article" href="blog/longevity/ep011.html" class="nn-btn nn-btn-primary" style="font-size:0.9rem;padding:var(--sp-3) var(--sp-6);">Article &amp; transcript &rarr;</a>
+                            <a id="latest-article" href="blog/longevity/ep012.html" class="nn-btn nn-btn-primary" style="font-size:0.9rem;padding:var(--sp-3) var(--sp-6);">Article &amp; transcript &rarr;</a>
                             
                             
                             <a class="nn-latest-archive" href="blog/longevity/index.html">Every episode, written up</a>
@@ -993,6 +994,14 @@
             
             <div id="episodes-grid" class="episodes-grid">
                 
+                
+                <div class="episode-card glass-card">
+                    <div class="episode-card-title">Ep 12: Exercise in forty-three randomized trials improved strength, not muscle mass, in sarcopenia.</div>
+                    <div class="episode-card-date">Wed, Dec 09, 2026</div>
+                    
+                    <audio controls preload="none" src="https://op3.dev/e/audio.nerranetwork.com/longevity/Longevity_Weekly_Ep012_20261209.mp3" style="width:100%;height:36px;border-radius:8px;margin-top:var(--sp-2);"></audio>
+                    
+                </div>
                 
                 <div class="episode-card glass-card">
                     <div class="episode-card-title">Ep 11: Nicotinamide Riboside: No Parkinson's Benefit in Trial</div>
@@ -1171,6 +1180,19 @@
             </div>
             <div class="blog-idx-grid" style="max-width:900px;padding-bottom:var(--sp-8)">
                 
+                <a href="blog/longevity/ep012.html" class="blog-idx-card">
+                    <div class="blog-idx-card-top">
+                        <span class="blog-idx-date">December 09, 2026</span>
+                        <span class="blog-idx-ep">Ep 12</span>
+                        <span class="blog-idx-reading">10 min</span>
+                    </div>
+                    <h2>Exercise in forty-three randomized trials improved strength, not muscle mass, in sarcopenia.</h2>
+                    
+                    <p>Exercise in forty-three randomized trials improved strength, not muscle mass, in sarcopenia.</p>
+                    
+                    <span class="blog-idx-read-more">Read article &rarr;</span>
+                </a>
+                
                 <a href="blog/longevity/ep011.html" class="blog-idx-card">
                     <div class="blog-idx-card-top">
                         <span class="blog-idx-date">December 02, 2026</span>
@@ -1193,19 +1215,6 @@
                     <h2>Nasal mRNA drops restored youthful memory in aging mice without removing Alzheimer plaques.</h2>
                     
                     <p>Nasal mRNA drops restored youthful memory in aging mice without removing Alzheimer plaques.</p>
-                    
-                    <span class="blog-idx-read-more">Read article &rarr;</span>
-                </a>
-                
-                <a href="blog/longevity/ep009.html" class="blog-idx-card">
-                    <div class="blog-idx-card-top">
-                        <span class="blog-idx-date">November 18, 2026</span>
-                        <span class="blog-idx-ep">Ep 9</span>
-                        <span class="blog-idx-reading">9 min</span>
-                    </div>
-                    <h2>Every extra hour of daytime napping tracked with a 13 percent higher death risk in 1,338 older adults.</h2>
-                    
-                    <p>Every extra hour of daytime napping tracked with a 13 percent higher death risk in 1,338 older adults.</p>
                     
                     <span class="blog-idx-read-more">Read article &rarr;</span>
                 </a>
@@ -1358,7 +1367,7 @@
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1455,20 +1464,20 @@
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="blog/index.html">All Blog Posts</a>
                     <a href="topics/index.html">Browse by topic</a>
                     <a href="blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="network.rss">Network RSS</a>
                     <a href="how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="about.html">About Nerra Network</a>
                     <a href="start-here.html">Start Here</a>
                     <a href="mira.html">Mira, the AI host</a>
@@ -1488,7 +1497,7 @@
                     <a href="support.html">Support the Network</a><a href="management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1512,7 +1521,7 @@
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -1679,22 +1688,44 @@
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
     
+    <script type="application/json" id="nn-episode-data">[{"audio_url": "https://audio.nerranetwork.com/longevity/Longevity_Weekly_Ep012_20261209.mp3", "content": "# Longevity Weekly\n\u003e **Exercise in forty-three randomized trials improved strength, not muscle mass, in sarcopenia.**\n\n**What You Need to Know:** Exercise in forty-three randomized trials improved strength, not muscle mass, in sarcopenia. In adults 65 and older, the same human trial pool also tracked better physical function and, in a subset of trials, lower body fat. Other human work this week measured who keeps memory despite Alzheimer\u0027s pathology, and how later-born generations\u0027 memory ages, without offering a product.\n\n### The Week in Longevity\n**Exercise Improves Strength in Older Adults With Sarcopenia: Wisevoter**\nIn adults aged 65 and older with sarcopenia, a pooled analysis of 43 randomized controlled trials found that exercise significantly improved muscle strength and physical function, while effects on muscle mass were inconsistent, Wisevoter reported from a study published in December 2026 in BMC Geriatrics, with the same trial pool also covered by McKnight\u0027s Long-Term Care News. These are randomized human trials of a behavior, not a drug approval for aging. Participants in the exercise arms showed significant improvements in handgrip strength. A pooled analysis of eight of the randomize", "date": "2026-12-09", "episode_num": 12, "episode_title": "Ep 12: Exercise in forty-three randomized trials improved strength, not muscle mass, in sarcopenia."}, {"audio_url": "https://audio.nerranetwork.com/longevity/Longevity_Weekly_Ep011_20261202.mp3", "content": "# Longevity Weekly\n\u003e **Nicotinamide riboside, in a randomized trial of 410 people, raised NAD without improving Parkinson’s.**\n\n**What You Need to Know:** Nicotinamide riboside, in a randomized trial of 410 people, raised NAD without improving Parkinson’s. The year-long comparison with placebo, published in JAMA in October 2026, is a disease trial of a pill marketed to raise a molecule that falls with age, and the symptom scores did not follow the blood test. Elsewhere this week, a smaller randomized supplement trial moved vessel measurements, not heart attacks or lifespan, and two observational human studies linked vitamin D with sleep and optimism with longer life without showing cause.\n\n### The Week in Longevity\n**A Trial in Norway Tested a Popular Anti-Aging Pill Against Parkinson’s. I Trained As a Scientist: Here’s Why It Fell Short: Money Talks News**\nNicotinamide riboside is marketed as an anti-aging pill because it raises NAD+, a molecule cells use to turn food into energy and that tends to fall with age. In a randomized human trial published in JAMA in October 2026, 410 people with early Parkinson’s disease took the supplement or a placebo for a year; the authors concluded their findings “do", "date": "2026-12-02", "episode_num": 11, "episode_title": "Ep 11: Nicotinamide Riboside: No Parkinson\u0027s Benefit in Trial"}, {"audio_url": "https://audio.nerranetwork.com/longevity/Longevity_Weekly_Ep010_20261125.mp3", "content": "# Longevity Weekly\n\u003e **Nasal mRNA drops restored youthful memory in aging mice without removing Alzheimer plaques.**\n\n**What You Need to Know:** Nasal mRNA drops restored youthful memory in aging mice without removing Alzheimer plaques. In that animal study, University of Sydney researchers used lipid nanoparticles to deliver messenger RNA for brain-derived neurotrophic factor through the nose. Aged mice recovered learning and memory toward younger-animal performance, and mice engineered for Alzheimer-like disease were spared severe memory decline even though plaques stayed.\n\n### The Week in Longevity\n**New nose drops restore youthful memory and fight Alzheimer’s in aging mice: ScienceDaily**\nIn aged mice, an animal study from the University of Sydney found that experimental nose drops brought learning and memory back toward levels seen in younger animals. Professor Greg Neely’s group at the Charles Perkins Centre, writing in Advanced Science, enclosed messenger RNA in lipid nanoparticles so nasal cells would make brain-derived neurotrophic factor, a protein that helps neurons survive, connect, and adapt as memories form. The same animal experiments prevented severe memory decline in mice genetically", "date": "2026-11-25", "episode_num": 10, "episode_title": "Ep 10: Nasal mRNA drops restored youthful memory in aging mice without removing Alzheimer plaques."}, {"audio_url": "https://audio.nerranetwork.com/longevity/Longevity_Weekly_Ep009_20261118.mp3", "content": "# Longevity Weekly\n\u003e **Every extra hour of daytime napping tracked with a 13 percent higher death risk in 1,338 older adults.**\n\n**What You Need to Know:** Every extra hour of daytime napping tracked with a 13 percent higher death risk in 1,338 older adults, an observational link rather than proof that naps cause death. The same week, a small survey tied steadier daily schedules to less pain and depression without showing that routine is the cause, and major trials of semaglutide did not slow Alzheimer\u0027s disease. Pooled randomized trials still show fewer heart, kidney, and death events with GLP-1 receptor agonists in type 2 diabetes; that record is not a test of aging itself.\n\n### The Week in Longevity\n**Daytime Napping and Longevity: Study of 1,338 Older Adults Reveals Concerning Findings: Medical Dialogues**\nScientists from Mass General Brigham and Rush University Medical Center followed 1,338 older adults in the Rush Memory and Aging Project, an observational study published in JAMA Network Open, not a trial that assigned naps. Participants wore wrist activity monitors for 10 days; health was then tracked for up to 19 years. Every additional hour of daytime napping was linked to a 13 percent highe", "date": "2026-11-18", "episode_num": 9, "episode_title": "Ep 9: Every extra hour of daytime napping tracked with a 13 percent higher death risk in 1,338…"}, {"audio_url": "https://audio.nerranetwork.com/longevity/Longevity_Weekly_Ep008_20261111.mp3", "content": "# Longevity Weekly\n\u003e **An observational study of 120,000 older adults links bone drugs to 24 percent lower dementia risk.**\n\n**What You Need to Know:** An observational study of more than 120,000 older adults links nitrogen-containing bisphosphonates, drugs used for bone loss, to a dementia risk as much as 24 percent lower. That finding is an association among people already taking the drugs, not a trial that assigned them to protect the brain, and the report does not show any regulator has approved them to prevent dementia. Elsewhere this week, an eye-risk warning, a chemotherapy aging model, and a two-year calorie trial all turn on the same distinction: a marker or an association is not a longer healthy life.\n\n### The Week in Longevity\n**Common osteoporosis drugs linked to 24% lower dementia risk in major study: ScienceDaily**\nIn a study of more than 120,000 older adults, not a randomized trial, researchers at the University of Hong Kong found that patients taking nitrogen-containing bisphosphonates were significantly less likely to develop Alzheimer\u0027s disease and other dementias, by as much as 24 percent, and published the work in Alzheimer\u0027s \u0026 Dementia. Those drugs are widely prescribed to preven", "date": "2026-11-11", "episode_num": 8, "episode_title": "Ep 8: An observational study of 120,000 older adults links bone drugs to 24 percent lower dementia…"}, {"audio_url": "https://audio.nerranetwork.com/longevity/Longevity_Weekly_Ep007_20261104.mp3", "content": "# Longevity Weekly\n\u003e **Nearly twelve thousand older adults in a randomised trial had fewer falls and injuries.**\n\n**What You Need to Know:** Nearly twelve thousand older adults in a randomised trial had fewer falls and injuries. The rest of the week is thinner than that result: a nutrition review, observational cohorts, a small food trial, and a cell-only reprogramming method. Methylation clocks can estimate age and track with death risk, and they still do not prove that changing the number changes a life.\n\n### The Week in Longevity\n**Simple Exercise Programme Found to Reduce Falls and Injuries in Older Adults: Study: Medical Dialogues**\nA randomised trial in the United States found that personalised exercise recommendations integrated into primary care reduced documented falls and fall-related injuries. The trial involved nearly 12,000 older adults. Source: [medicaldialogues.in](https://medicaldialogues.in/medicine/news/simple-exercise-programme-found-to-reduce-falls-and-injuries-in-older-adults-study-182671)\n\n**Research Review Examines How Protein Intake May Influence Aging: The Well News**\nResearchers at the University of Wisconsin-Madison published a review in Cell Press Blue in August 2026 on lo", "date": "2026-11-04", "episode_num": 7, "episode_title": "Ep 7: Nearly twelve thousand older adults in a randomised trial had fewer falls and injuries."}, {"audio_url": "https://audio.nerranetwork.com/longevity/Longevity_Weekly_Ep006_20261028.mp3", "content": "# Longevity Weekly\n\u003e **A clinical trial found daily fiber eased knee osteoarthritis pain and improved strength.**\n\n**What You Need to Know:** A clinical trial found a daily fiber supplement eased knee osteoarthritis pain and improved strength, with researchers tying the change to gut bacteria and GLP-1. Separately, a Nature Aging paper linked statin use with a slower bone-density decline after menopause, while the bone-building mechanism it describes is experimental work in leptin-receptor-positive marrow cells. Life Biosciences also said it has interim data from a first-in-human Phase 1 reprogramming trial in three people.\n\n### The Week in Longevity\n**A simple daily fiber supplement reduced arthritis pain and improved strength: ScienceDaily Nutrition**\nScienceDaily reported a new clinical trial in which a daily fiber supplement reduced knee osteoarthritis pain, improved muscle strength, and made the body less sensitive to pain. That is a human clinical trial, not an animal study, and these sources do not establish that any regulator has approved a fiber supplement for an aging-related use. Researchers said the benefits may be linked to changes in gut bacteria and the hormone GLP-1. The write-up call", "date": "2026-10-28", "episode_num": 6, "episode_title": "Ep 6: A clinical trial found daily fiber eased knee osteoarthritis pain and improved strength."}, {"audio_url": "https://audio.nerranetwork.com/longevity/Longevity_Weekly_Ep005_20261021.mp3", "content": "# Longevity Weekly\n\u003e **A tissue study of twenty-eight women found ovaries still change after menopause.**\n\n**What You Need to Know:** A tissue study of twenty-eight women found ovaries still change after menopause. A Buck Institute and Northwestern look at ovarian tissue reported ongoing changes in proteins, inflammation, and tissue structure, and said those changes raise new questions about women\u0027s health as they age. It is a laboratory description of human tissue, not a trial of a treatment.\n\n### The Week in Longevity\n**The ovary doesn\u0027t retire after menopause: Buck Institute**\nA Buck–Northwestern study of ovarian tissue from 28 women found ongoing changes in proteins, inflammation, and tissue structure after menopause. That is a laboratory study of human tissue, not a randomized trial, and it did not test a drug or a behaviour. The report says the changes raise new questions about women\u0027s health as they age. It does not describe a regulator approving any treatment on the basis of this work. Source: [buckinstitute.org](https://www.buckinstitute.org/news/the-ovary-doesnt-retire-after-menopause/)\n\n**A dog longevity pill is nearing FDA approval. A vet explains what it can and can\u0027t do: Yahoo Creators*", "date": "2026-10-21", "episode_num": 5, "episode_title": "Ep 5: A tissue study of twenty-eight women found ovaries still change after menopause."}, {"audio_url": "https://audio.nerranetwork.com/longevity/Longevity_Weekly_Ep004_20261014.mp3", "content": "# Longevity Weekly\n\u003e **A 48% higher dementia risk tracked frequent napping in 995 older adults.**\n\n**What You Need to Know:** In an observational follow-up of 995 older adults, frequent daytime napping tracked a 48% higher risk of later dementia. The same week brought a small human look at cellular recycling, a postmortem map of Alzheimer-linked DNA methylation, a controlled comparison of nail problems in people using GLP-1 medicines, and a mouse-and-pig muscle study. None of it is a treatment result.\n\n### The Week in Longevity\n**Frequent Daytime Napping Linked to Higher Dementia Risk in Older Adults: Mirage News**\nJohns Hopkins Bloomberg School of Public Health researchers followed 995 U.S. Medicare beneficiaries in an observational cohort, not a trial. Participants were 65 or older, free of dementia at the 2013 start, and were tracked for up to 10 years in the National Health and Aging Trends Study; the paper appeared online October 5 in The Journal of Gerontology: Medical Sciences. People who napped most days or every day had a 48% higher dementia risk than those who rarely or never napped, after accounting for demographics, health conditions, nighttime sleep duration, daytime sleepiness, and a me", "date": "2026-10-14", "episode_num": 4, "episode_title": "Ep 4: A 48% higher dementia risk tracked frequent napping in 995 older adults."}, {"audio_url": "https://audio.nerranetwork.com/longevity/Longevity_Weekly_Ep003_20261007.mp3", "content": "# Longevity Weekly\n\u003e **Eleven-gene reprogramming was given to people before any published human data.**\n\n**What You Need to Know:** Eleven-gene reprogramming was given to people before any published human data, in an uncontrolled use that is not a clinical trial. Large observational cohorts, not experiments, again link cardiorespiratory fitness with later cardiovascular disease and death. A Greek criminal inquiry into a death at an anti-aging clinic has not established that plasmapheresis caused it.\n\n### The Week in Longevity\n**KHL Foundation Reports the Likely First Human Partial Epigenetic Reprogramming Treatments:** Fight Aging!\nThis is an uncontrolled, unpublished use, not a randomized human trial and not a peer-reviewed outcome study. Fight Aging! reports that partial epigenetic reprogramming with adeno-associated viral vectors was given to a small number of people through medical-tourism manufacture, including a Triple Helix Science initiative, and that this was not the first patient in Life Biosciences’ recently launched optic-neuropathy trial. The KHL Foundation, linked to Kenneth Scott (born 1942) and Helga Sands (born 1938), is described as adapting rejuvenation technologies for people who ", "date": "2026-10-07", "episode_num": 3, "episode_title": "Ep 3: Eleven-gene reprogramming was given to people before any published human data."}, {"audio_url": "https://audio.nerranetwork.com/longevity/Longevity_Weekly_Ep002_20260930.mp3", "content": "# Longevity Weekly\n\u003e **Fourteen randomized trials showed resistance training raised handgrip strength in older adults with sarcopenia.**\n\n**What You Need to Know:** Human randomized trials and meta-analyses demonstrate that resistance training improves muscle strength and physical performance measures such as gait speed in older adults with sarcopenia. These effects appear in both early and later stages of frailty. No regulator has approved any specific resistance training protocol for aging-related indications.\n\n### The Week in Longevity\n**Exercise slowed epigenetic aging in breast cancer survivors RCT:** A randomized controlled trial found that exercise slowed epigenetic aging among breast cancer survivors. The result comes from a human trial published in the Journal of the National Cancer Institute. The trial measured epigenetic age markers before and after the exercise intervention in this specific population. Source: [academic.oup.com](https://academic.oup.com/jnci/advance-article/doi/10.1093/jnci/djag296/8845541?searchresult=1)\n\n**Retatrutide RCT for obesity published in NEJM:** The retatrutide randomized clinical trial for obesity, published in the New England Journal of Medicine, reported up ", "date": "2026-09-30", "episode_num": 2, "episode_title": "Ep 2: Fourteen randomized trials showed resistance training raised handgrip strength in older…"}, {"audio_url": "https://audio.nerranetwork.com/longevity/Longevity_Weekly_Ep001_20260922.mp3", "content": "# Longevity Weekly\n\u003e **Phase 3 trials showed positive results for an autoimmune drug, an obesity maintenance regimen, and a gene therapy for a rare eye disease.**\n\n**What You Need to Know:** This edition covers recent human trial results in autoimmune disease, obesity, and inherited eye conditions, plus observational data on cardiovascular health and insomnia treatment. It also introduces the hallmarks of aging framework used throughout the series to classify biological findings by evidence level. All reporting stays within published sources and states the type of evidence for each claim.\n\n### What This Show Covers\nThe science of aging examines measurable biological processes that change over time and contribute to disease risk. The hallmarks framework organizes these processes into categories such as genomic instability, telomere attrition, epigenetic alterations, loss of proteostasis, disabled macroautophagy, deregulated nutrient-sensing, mitochondrial dysfunction, cellular senescence, stem cell exhaustion, altered intercellular communication, chronic inflammation, and dysbiosis. This episode uses the framework as its first worked example to separate cell or animal data from human outcomes and to n", "date": "2026-09-22", "episode_num": 1, "episode_title": "Ep 1: Phase 3 trials showed positive results for an autoimmune drug, an obesity maintenance…"}]</script>
     <script>
         const JSON_URL = 'digests/longevity/summaries_longevity.json';
         const JSON_FORMAT = 'wrapped';
@@ -1704,7 +1735,7 @@
            only the server can tell an article from a redirect stub. An
            episode missing from this map renders without a link, never with a
            broken one. */
-        const EPISODE_POST_URLS = {"1": "blog/longevity/ep001.html", "10": "blog/longevity/ep010.html", "11": "blog/longevity/ep011.html", "2": "blog/longevity/ep002.html", "3": "blog/longevity/ep003.html", "4": "blog/longevity/ep004.html", "5": "blog/longevity/ep005.html", "6": "blog/longevity/ep006.html", "7": "blog/longevity/ep007.html", "8": "blog/longevity/ep008.html", "9": "blog/longevity/ep009.html"};
+        const EPISODE_POST_URLS = {"1": "blog/longevity/ep001.html", "10": "blog/longevity/ep010.html", "11": "blog/longevity/ep011.html", "12": "blog/longevity/ep012.html", "2": "blog/longevity/ep002.html", "3": "blog/longevity/ep003.html", "4": "blog/longevity/ep004.html", "5": "blog/longevity/ep005.html", "6": "blog/longevity/ep006.html", "7": "blog/longevity/ep007.html", "8": "blog/longevity/ep008.html", "9": "blog/longevity/ep009.html"};
         const PATH_PREFIX = "";
         const SHOW_NAME = "Longevity Weekly";
 
@@ -1901,7 +1932,18 @@
                not evidence about the data, and falling back on it means a DOM
                bug gets announced to the reader as an empty show. */
             let episodes;
-            try {
+            /* Dec 8 2026: the records this page draws are inlined at build
+               (generate_html._show_page_episode_payload) — the full summaries
+               file was 423 KB on Tesla for 13 cards. The fetch stays as the
+               fallback for a page built without them. */
+            const inlined = document.getElementById('nn-episode-data');
+            if (inlined) {
+                try {
+                    const rows = JSON.parse(inlined.textContent);
+                    if (Array.isArray(rows) && rows.length) { episodes = rows; }
+                } catch (e) { episodes = undefined; }
+            }
+            if (!episodes) try {
                 const resp = await fetch(JSON_URL);
                 if (!resp.ok) throw new Error('JSON not found');
                 const data = await resp.json();
@@ -2166,8 +2208,8 @@
     <!-- Centralized, improved global search -->
     <script src="assets/js/search.js?v=eca36a37" defer></script>
     <script src="assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"
