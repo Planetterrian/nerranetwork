@@ -286,6 +286,15 @@ NETWORK_EXCLUDE_TITLE_PATTERNS = (
     r"|\b(?:forecast|outlook|report|analysis|size|trends?)\b.*?"
     r"(?:\b(?:to|by|through)\s+20[3-4]\d\b|\b20[12]\d\s*[-–]\s*20[3-4]\d\b))",
     r"\bCAGR\b",
+    # Dec 8 2026 (readout of slate-readout-2026-10-14): the bare shape
+    # "<X> Market to Reach USD 176.82 Billion by 2035" names no forecast
+    # verb, so the first pattern missed it and it aired on Tesla Nov 13 (and
+    # "...Market to Hit USD 141.37 Billion by 2035" on Ep606). A market, a
+    # money figure and a 2030s target year together. Replayed on all 66,740
+    # committed tracker titles and digest headings: those two are the only
+    # new matches.
+    r"\bmarkets?\b.*?\bto\s+(?:reach|hit|surpass|exceed|top|cross|touch)\s+"
+    r"(?:(?:USD|US\$|\$|€|£)\s*[\d.,]+|[\d.,]+\s*(?:billion|trillion|bn)\b).*?\bby\s+20[3-4]\d\b",
     # Oct 22 2026: a fund's quarterly holdings filing is not news. SpaceX
     # Ep138 aired three MarketBeat 13F notices ("SpaceX $SPCX Shares Bought
     # by Grantvest Financial Group LLC"), one of them in Top News, and they
