@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="MAG 7 Daily Blog RSS" href="https://nerranetwork.com/blog_mag7.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1283,92 +1284,92 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://www.techtimes.com/articles/332288/20261207/brave-sues-google-over-search-defaults-citing-antitrust-ruling-google-appealing.htm" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=techtimes.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=techtimes.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Brave sues Google to enforce the search-monopoly findings</span><span class="source-domain source-domain--sub">techtimes.com</span></span>
                     </a>
                     
                     <a href="https://about.fb.com/news/2026/12/one-year-update-on-metas-compliance-with-australias-social-media-ban/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=about.fb.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=about.fb.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Meta’s Australia removals hit 1,536,000 accounts as of November 30</span><span class="source-domain source-domain--sub">about.fb.com</span></span>
                     </a>
                     
                     <a href="https://www.marketscreener.com/news/meta-platforms-one-year-update-on-metaa-s-compliance-with-australiaa-s-social-media-ban-ce7851d3d88dff25" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=marketscreener.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=marketscreener.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Meta’s Australia removals hit 1,536,000 accounts as of November 30</span><span class="source-domain source-domain--sub">marketscreener.com</span></span>
                     </a>
                     
                     <a href="https://www.bloomberg.com/news/articles/2026-12-07/ai-computing-neoclouds-set-to-spend-40-less-on-data-center-woes" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=bloomberg.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=bloomberg.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Neocloud data-center spending outlook cut about 40 percent through 2030</span><span class="source-domain source-domain--sub">bloomberg.com</span></span>
                     </a>
                     
                     <a href="https://www.theinformation.com/articles/nvidias-worsening-weakness" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=theinformation.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=theinformation.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Nvidia widens its internal inquiry to former sales chief Jay Puri</span><span class="source-domain source-domain--sub">theinformation.com</span></span>
                     </a>
                     
                     <a href="https://techcrunch.com/2026/12/06/attorney-general-todd-blanche-doesnt-think-nvidia-committed-any-crimes/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=techcrunch.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=techcrunch.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Nvidia widens its internal inquiry to former sales chief Jay Puri</span><span class="source-domain source-domain--sub">techcrunch.com</span></span>
                     </a>
                     
                     <a href="https://www.bloomberg.com/news/articles/2026-12-06/nvidia-s-huang-to-confront-more-questions-as-scandal-deepens" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=bloomberg.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=bloomberg.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Nvidia widens its internal inquiry to former sales chief Jay Puri</span><span class="source-domain source-domain--sub">bloomberg.com</span></span>
                     </a>
                     
                     <a href="https://jetstream.blog/en/google-gemini-4-models-summary/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=jetstream.blog&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=jetstream.blog&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Google Japan sets out Gemini 4 Hydrogen, Carbon, and Neon</span><span class="source-domain source-domain--sub">jetstream.blog</span></span>
                     </a>
                     
                     <a href="https://www.theinformation.com/articles/googles-new-ai-models-powering-return-rival-anthropic-openai" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=theinformation.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=theinformation.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Google Japan sets out Gemini 4 Hydrogen, Carbon, and Neon</span><span class="source-domain source-domain--sub">theinformation.com</span></span>
                     </a>
                     
                     <a href="https://www.macrumors.com/2026/12/06/apple-not-fundamentally-rebuilding-ios/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=macrumors.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=macrumors.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Craig Federighi pushes back on rebuilding iOS</span><span class="source-domain source-domain--sub">macrumors.com</span></span>
                     </a>
                     
                     <a href="https://autojosh.com/mercedes-benz-meta-ai-glasses-integration/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=autojosh.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=autojosh.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Mercedes drivers to use Meta AI glasses for texts and private calls from 2027</span><span class="source-domain source-domain--sub">autojosh.com</span></span>
                     </a>
                     
                     <a href="https://tech.yahoo.com/ai/gemini/articles/gemini-4-live-translate-cuts-130125007.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=tech.yahoo.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=tech.yahoo.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Gemini 4 Live Translate cuts Meet’s wait below two seconds</span><span class="source-domain source-domain--sub">tech.yahoo.com</span></span>
                     </a>
                     
                     <a href="https://www.tikr.com/blog/aws-ceo-sees-50-to-90-of-workloads-on-open-weights-models-thats-good-news-for-amazon-and-alphabet?tlnk=yf-261206-rhcxw6h5" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=tikr.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=tikr.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">AWS chief sees half to nine-tenths of workloads on open-weights models</span><span class="source-domain source-domain--sub">tikr.com</span></span>
                     </a>
                     
                     <a href="https://www.zawya.com/en/press-release/companies-news/aws-and-anthropic-expand-partnership-to-help-even-more-organizations-expand-their-use-of-ai-2829650" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=zawya.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=zawya.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Agents that stay inside the customer’s walls</span><span class="source-domain source-domain--sub">zawya.com</span></span>
                     </a>
                     
                     <a href="https://biz.chosun.com/en/en-it/2026/12/07/AKBEF5G5TRD53D2PRTIT4VAGMY/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=biz.chosun.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=biz.chosun.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Agents that stay inside the customer’s walls</span><span class="source-domain source-domain--sub">biz.chosun.com</span></span>
                     </a>
                     
                     <a href="https://www.techtimes.com/articles/332280/20261207/microsoft-opens-copilot-code-windows-insiders-weekly-usage-cap-has-no-published-numbers.htm" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=techtimes.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=techtimes.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Agents that stay inside the customer’s walls</span><span class="source-domain source-domain--sub">techtimes.com</span></span>
                     </a>
                     
                     <a href="https://observatorioblockchain.com/en/ai/copilot-code-windows-11-vista-previa-insiders/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=observatorioblockchain.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=observatorioblockchain.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Agents that stay inside the customer’s walls</span><span class="source-domain source-domain--sub">observatorioblockchain.com</span></span>
                     </a>
                     
                     <a href="https://www.notebookcheck.net/Microsoft-Copilot-Sign-in-by-December-31-to-keep-your-old-chats.1470600.0.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=notebookcheck.net&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=notebookcheck.net&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">notebookcheck.net</span>
                     </a>
                     
@@ -1684,7 +1685,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/mag7/ep076.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-mag7-en-post-ep076-share%26utm_content%3Dbody&text=Brave%20sued%20Google%20Friday%2C%20asking%20a%20court%20%C2%B7%20MAG%207%20Daily" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/mag7/ep076.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-mag7-en-post-ep076-share%26utm_content%3Dbody&text=Brave%20sued%20Google%20Friday%2C%20asking%20a%20court%20%C2%B7%20MAG%207%20Daily" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/mag7/ep076.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-mag7-en-post-ep076-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/mag7/ep076.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-mag7-en-post-ep076-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=Brave%20sued%20Google%20Friday%2C%20asking%20a%20court%20%C2%B7%20MAG%207%20Daily%20%E2%80%94%20https%3A//nerranetwork.com/blog/mag7/ep076.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-mag7-en-post-ep076-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1794,6 +1795,11 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <h3>Meta removed over one million under-16 Instagram accounts · MAG 7 Daily</h3>
                     </a>
                     
+                    <a href="ep078.html" class="blog-related-card" style="--card-show-color: #334155">
+                        <span class="blog-related-show" style="color: color-mix(in srgb, #334155, white 35%)">Ep 78</span>
+                        <h3>Google's Nano Banana 3 scores 1564 · MAG 7 Daily</h3>
+                    </a>
+                    
                     <a href="ep074.html" class="blog-related-card" style="--card-show-color: #334155">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #334155, white 35%)">Ep 74</span>
                         <h3>Google says Gemini 4 Neon passed 100 trillion API tokens · MAG 7 Daily</h3>
@@ -1802,11 +1808,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     <a href="ep073.html" class="blog-related-card" style="--card-show-color: #334155">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #334155, white 35%)">Ep 73</span>
                         <h3>WhatsApp group chats now work with one outside app · MAG 7 Daily</h3>
-                    </a>
-                    
-                    <a href="ep072.html" class="blog-related-card" style="--card-show-color: #334155">
-                        <span class="blog-related-show" style="color: color-mix(in srgb, #334155, white 35%)">Ep 72</span>
-                        <h3>Eight firms including Apple and Microsoft urge post… · MAG 7 Daily</h3>
                     </a>
                     
                 </div>
@@ -1861,7 +1862,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1958,20 +1959,20 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -1991,7 +1992,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -2015,7 +2016,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2182,19 +2183,40 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2295,7 +2317,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
     <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

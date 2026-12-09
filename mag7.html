@@ -69,7 +69,7 @@
     <script defer src="assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="styles/main.css?v=7020043a">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Nerra Network","item":"https://nerranetwork.com/"},{"@type":"ListItem","position":2,"name":"MAG 7 Daily","item":"https://nerranetwork.com/mag7.html"}],"@id":"https://nerranetwork.com/mag7.html#breadcrumb"}]}
 </script>
@@ -123,21 +123,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -177,10 +179,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -942,24 +943,24 @@
     <!-- Latest Episode -->
     <section class="nn-section" style="padding-top: var(--sp-8);">
         <div class="container">
-            <div class="latest-episode glass-card" id="latest-player" data-episode="77">
+            <div class="latest-episode glass-card" id="latest-player" data-episode="78">
                 <div class="latest-episode-label">Latest Episode</div>
                 <div class="nn-latest-grid">
                     <div class="nn-latest-listen">
-                        <div class="latest-episode-title" id="latest-title" data-rendered="1">Ep 77: Amazon and Microsoft's cloud services must now obey EU gatekeeper rules.</div>
-                        <div class="latest-episode-date" id="latest-date">December 8, 2026</div>
+                        <div class="latest-episode-title" id="latest-title" data-rendered="1">Ep 78: Google's Nano Banana 3 scores 1564 to lead Arena's 3D ranking, the category Gemini now tops.</div>
+                        <div class="latest-episode-date" id="latest-date">December 9, 2026</div>
                         
-                        <audio id="latest-audio" controls preload="metadata" data-nn-card data-nn-title-from="#latest-title" data-show="MAG 7 Daily" data-cover="assets/covers/mag7.jpg" src="https://op3.dev/e/audio.nerranetwork.com/mag7/MAG7_Daily_Ep077_20261208.mp3" aria-label="Latest episode audio player" style="width:100%;height:42px;border-radius:8px;"></audio>
+                        <audio id="latest-audio" controls preload="metadata" data-nn-card data-nn-title-from="#latest-title" data-show="MAG 7 Daily" data-cover="assets/covers/mag7.jpg" src="https://op3.dev/e/audio.nerranetwork.com/mag7/MAG7_Daily_Ep078_20261209.mp3" aria-label="Latest episode audio player" style="width:100%;height:42px;border-radius:8px;"></audio>
                         
                         <div id="latest-langs" style="display:none;margin-top:10px;align-items:center;flex-wrap:wrap;gap:6px;" aria-label="Listen in another language"></div>
                     </div>
 
                     <div class="nn-latest-read">
                         <div class="nn-latest-read-label">Read this episode</div>
-                        <div class="nn-latest-summary" id="latest-summary">Amazon and Microsoft's cloud services must now obey EU gatekeeper rules.</div>
+                        <div class="nn-latest-summary" id="latest-summary">Google's Nano Banana 3 scores 1564 to lead Arena's 3D ranking, the category Gemini now tops.</div>
                         <div class="nn-latest-actions">
                             
-                            <a id="latest-article" href="blog/mag7/ep077.html" class="nn-btn nn-btn-primary" style="font-size:0.9rem;padding:var(--sp-3) var(--sp-6);">Article &amp; transcript &rarr;</a>
+                            <a id="latest-article" href="blog/mag7/ep078.html" class="nn-btn nn-btn-primary" style="font-size:0.9rem;padding:var(--sp-3) var(--sp-6);">Article &amp; transcript &rarr;</a>
                             
                             
                             <a class="nn-latest-archive" href="blog/mag7/index.html">Every episode, written up</a>
@@ -993,6 +994,14 @@
             
             <div id="episodes-grid" class="episodes-grid">
                 
+                
+                <div class="episode-card glass-card">
+                    <div class="episode-card-title">Ep 78: Google's Nano Banana 3 scores 1564 to lead Arena's 3D ranking, the category Gemini now tops.</div>
+                    <div class="episode-card-date">Wed, Dec 09, 2026</div>
+                    
+                    <audio controls preload="none" src="https://op3.dev/e/audio.nerranetwork.com/mag7/MAG7_Daily_Ep078_20261209.mp3" style="width:100%;height:36px;border-radius:8px;margin-top:var(--sp-2);"></audio>
+                    
+                </div>
                 
                 <div class="episode-card glass-card">
                     <div class="episode-card-title">Ep 77: Amazon and Microsoft's cloud services must now obey EU gatekeeper rules.</div>
@@ -1079,14 +1088,6 @@
                     <div class="episode-card-date">Sat, Nov 28, 2026</div>
                     
                     <audio controls preload="none" src="https://op3.dev/e/audio.nerranetwork.com/mag7/MAG7_Daily_Ep067_20261128.mp3" style="width:100%;height:36px;border-radius:8px;margin-top:var(--sp-2);"></audio>
-                    
-                </div>
-                
-                <div class="episode-card glass-card">
-                    <div class="episode-card-title">Ep 66: Apple must produce 3,200 documents a judge sampled from 122,000 Epic says it hid.</div>
-                    <div class="episode-card-date">Fri, Nov 27, 2026</div>
-                    
-                    <audio controls preload="none" src="https://op3.dev/e/audio.nerranetwork.com/mag7/MAG7_Daily_Ep066_20261127.mp3" style="width:100%;height:36px;border-radius:8px;margin-top:var(--sp-2);"></audio>
                     
                 </div>
                 
@@ -1179,6 +1180,19 @@
             </div>
             <div class="blog-idx-grid" style="max-width:900px;padding-bottom:var(--sp-8)">
                 
+                <a href="blog/mag7/ep078.html" class="blog-idx-card">
+                    <div class="blog-idx-card-top">
+                        <span class="blog-idx-date">December 09, 2026</span>
+                        <span class="blog-idx-ep">Ep 78</span>
+                        <span class="blog-idx-reading">6 min</span>
+                    </div>
+                    <h2>Google's Nano Banana 3 scores 1564 to lead Arena's 3D ranking, the category Gemini now tops.</h2>
+                    
+                    <p>Google's Nano Banana 3 scores 1564 to lead Arena's 3D ranking, the category Gemini now tops.</p>
+                    
+                    <span class="blog-idx-read-more">Read article &rarr;</span>
+                </a>
+                
                 <a href="blog/mag7/ep077.html" class="blog-idx-card">
                     <div class="blog-idx-card-top">
                         <span class="blog-idx-date">December 08, 2026</span>
@@ -1201,19 +1215,6 @@
                     <h2>Brave sued Google Friday, asking a court to open default search to rivals.</h2>
                     
                     <p>Brave sued Google Friday, asking a court to open default search to rivals.</p>
-                    
-                    <span class="blog-idx-read-more">Read article &rarr;</span>
-                </a>
-                
-                <a href="blog/mag7/ep075.html" class="blog-idx-card">
-                    <div class="blog-idx-card-top">
-                        <span class="blog-idx-date">December 06, 2026</span>
-                        <span class="blog-idx-ep">Ep 75</span>
-                        <span class="blog-idx-reading">7 min</span>
-                    </div>
-                    <h2>Meta removed over one million under-16 Instagram accounts in Australia, cutting those teens off the app.</h2>
-                    
-                    <p>Meta removed over one million under-16 Instagram accounts in Australia, cutting those teens off the app.</p>
                     
                     <span class="blog-idx-read-more">Read article &rarr;</span>
                 </a>
@@ -1392,7 +1393,7 @@
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1489,20 +1490,20 @@
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="blog/index.html">All Blog Posts</a>
                     <a href="topics/index.html">Browse by topic</a>
                     <a href="blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="network.rss">Network RSS</a>
                     <a href="how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="about.html">About Nerra Network</a>
                     <a href="start-here.html">Start Here</a>
                     <a href="mira.html">Mira, the AI host</a>
@@ -1522,7 +1523,7 @@
                     <a href="support.html">Support the Network</a><a href="management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1546,7 +1547,7 @@
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -1713,22 +1714,44 @@
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
     
+    <script type="application/json" id="nn-episode-data">[{"audio_url": "https://audio.nerranetwork.com/mag7/MAG7_Daily_Ep078_20261209.mp3", "content": "# MAG 7 Daily\n\u003e **Google\u0027s Nano Banana 3 scores 1564 to lead Arena\u0027s 3D ranking, the category Gemini now tops.**\n\n**What You Need to Know:** Google\u0027s Nano Banana 3 scored 1564 to take first in Arena\u0027s 3D imaging category as the model reached Gemini users and business customers. Meta lost a European Union court challenge to a privacy order limiting how Facebook and Instagram use personal data for ads. Nvidia-backed Nscale dropped a $1.65 billion deal for Anyscale after delays in a credit backstop with Nvidia.\n\n### Top News\n**Google launches Nano Banana 3 for Gemini users and businesses: Ticker News**\nGoogle launched Nano Banana 3 for Gemini smartphone and web users and for business customers, and the same release reaches developer APIs. Ticker News said Google announced the launch today and described more precise object editing, reusable image layers, and improvements to visual consistency, with the company pointing the model at product catalogues, marketing content, and virtual try-on. Google DeepMind announced Nano Banana 3 on December 8 and pitched it on precision in object-level editing: a user can isolate an object with a tap or a text prompt, split an image into layers, and work with transp", "date": "2026-12-09", "episode_num": 78, "episode_title": "Ep 78: Google\u0027s Nano Banana 3 scores 1564 to lead Arena\u0027s 3D ranking, the category Gemini now tops."}, {"audio_url": "https://audio.nerranetwork.com/mag7/MAG7_Daily_Ep077_20261208.mp3", "content": "# MAG 7 Daily\n\u003e **Amazon and Microsoft\u0027s cloud services must now obey EU gatekeeper rules.**\n\n**What You Need to Know:** Amazon and Microsoft\u0027s cloud services must now obey EU gatekeeper rules after the European Commission designated both. Google moved Gemini 4 Carbon and Argon to standard API rates as launch discounts ended, and Apple opened its first European Developer Center in Berlin. Amazon extended Same-Day fresh grocery delivery past 3,000 U.S. cities and towns, and Tesla and SpaceX ended merger talks.\n\n### Top News\n**EU designates Amazon and Microsoft cloud as gatekeepers: CNBC**\nThe European Commission on Tuesday designated Amazon Web Services and Microsoft Azure as gatekeepers under the Digital Markets Act, rules aimed at reining in Big Tech and giving rivals more room and consumers more choice. Andrew DeVore, Amazon\u0027s vice president and associate general counsel, said the company will appeal to the European Union courts. The Commission said both are the largest cloud providers in Europe and important gateways for businesses trying to reach customers. Source: [cnbc.com](https://www.cnbc.com/2026/12/08/amazon-microsoft-eu-tech-gatekeeper-rules.html)\n\n**Google ends Gemini 4 launch discou", "date": "2026-12-08", "episode_num": 77, "episode_title": "Ep 77: Amazon and Microsoft\u0027s cloud services must now obey EU gatekeeper rules."}, {"audio_url": "https://audio.nerranetwork.com/mag7/MAG7_Daily_Ep076_20261207.mp3", "content": "# MAG 7 Daily\n\u003e **Brave sued Google Friday, asking a court to open default search to rivals.**\n\n**What You Need to Know:** Brave sued Google Friday, asking a court to open default search to rivals. The complaint leans on Judge Amit Mehta’s general-search monopoly findings and on testimony that Google paid $26.3 billion in 2021 for default status. Separately, Amazon put Claude inside customer data centers for the first time, and Microsoft opened a metered Windows coding agent to Insiders.\n\n### Top News\n**Brave sues Google to enforce the search-monopoly findings: Tech Times**\nBrave Software sued Google in federal court in San Francisco on Friday, and Tech Times’ review of the complaint says Brave wants the court to hold Google to Judge Amit Mehta’s findings that default-search deals were unlawful. Mehta ruled on August 5, 2024, that Google unlawfully maintained a monopoly in general search; the remedies ruling came on September 2, 2025, and final judgment on December 5, 2025. The complaint alleges those payments locked rivals out of the query data a search engine needs, and Google executive Prabhakar Raghavan testified in the government case that Google paid $26.3 billion in 2021 for default statu", "date": "2026-12-07", "episode_num": 76, "episode_title": "Ep 76: Brave sued Google Friday, asking a court to open default search to rivals."}, {"audio_url": "https://audio.nerranetwork.com/mag7/MAG7_Daily_Ep075_20261206.mp3", "content": "# MAG 7 Daily\n\u003e **Meta removed over one million under-16 Instagram accounts in Australia, cutting those teens off the app.**\n\n**What You Need to Know:** Meta says it has taken more than one million Instagram accounts and 477,000 Facebook accounts of under-16 users off the services in Australia since December 4, 2025, under that country\u0027s social media ban. Google\u0027s Antigravity coding tool reached 5 million weekly active users on Saturday, and Google reset Gemini quotas the same day. EU competition chief Teresa Ribera backed a 3 percent digital tax she says could raise 5.9 billion euros a year from Big Tech.\n\n### Top News\n**Meta removes more than a million under-16 Instagram accounts in Australia: The Guardian**\nMeta says it has removed more than one million Instagram accounts and 477,000 Facebook accounts of under-16 users to comply with Australia\u0027s social media ban since December 4, 2025. Benzinga reported the blocked teen accounts at 1.5 million. The Australian Financial Review reported Meta has blocked more than a million teenage accounts this year, doubling closures since August, using improved artificial intelligence detection and stricter sign-up controls. Source: [x.com](https://x.com/Tech", "date": "2026-12-06", "episode_num": 75, "episode_title": "Ep 75: Meta removed over one million under-16 Instagram accounts in Australia, cutting those teens…"}, {"audio_url": "https://audio.nerranetwork.com/mag7/MAG7_Daily_Ep074_20261205.mp3", "content": "# MAG 7 Daily\n\u003e **Google says Gemini 4 Neon passed 100 trillion API tokens as AI Ultra subscriptions more than doubled.**\n\n**What You Need to Know:** Google says Gemini 4 Neon has passed 100 trillion API tokens, and Google AI Ultra paid subscriptions have more than doubled since the model launched. Nvidia delayed its quarterly securities filing a second time, citing material weaknesses and the tone at the top, while a closed-door transcript has Jensen Huang saying President Trump first asked for half of Nvidia’s China chip sales. Parents sued Alphabet over Gemini on school accounts, and TSMC broke ground on a fifth Arizona fab with Tim Cook in the room.\n\n### Top News\n**Gemini 4 Neon passes 100 trillion API tokens as Search AI Mode opens it to paid subscribers: Crypto Briefing**\nGoogle says Gemini 4 Neon, launched November 18, 2026, has processed 100 trillion API tokens, and that Google AI Ultra subscriptions have more than doubled since that launch. Sundar Pichai also said Gemini app usage is at all-time highs. Neon sits between Hydrogen and Carbon, with a 1-million-token context window. API access is $3 per million input tokens and $15 per million output tokens, with significant discounts on ca", "date": "2026-12-05", "episode_num": 74, "episode_title": "Ep 74: Google says Gemini 4 Neon passed 100 trillion API tokens as AI Ultra subscriptions more…"}, {"audio_url": "https://audio.nerranetwork.com/mag7/MAG7_Daily_Ep073_20261204.mp3", "content": "# MAG 7 Daily\n\u003e **WhatsApp group chats now work with one outside app in Europe under the DMA.**\n\n**What You Need to Know:** WhatsApp is opening group chats to one outside messaging app for users in Europe, the next Digital Markets Act step after one-to-one third-party chats. Senator Elizabeth Warren said she would start a Justice Department perjury referral over Jensen Huang’s Senate testimony. Google is putting Gemini 4 Neon into Search’s AI Mode for paying subscribers, and a Tech Times report timed a suspected AI-agent break-in on an Amazon Web Services decoy at under 13 minutes.\n\n### Top News\n**Messaging Interoperability: WhatsApp brings group messaging to third-party chats in Europe: Meta Newsroom**\nMeta said WhatsApp is starting to roll out third-party group chats in the European Region for people who have already turned the feature on, after one-to-one third-party chats last year, built for Digital Markets Act duties. Those users can start a group or join one with a supported outside app and share text, photos, videos, files and voice messages, and a third-party app must use the same end-to-end encryption as WhatsApp. Over the coming weeks, people with the feature on will see a notice expl", "date": "2026-12-04", "episode_num": 73, "episode_title": "Ep 73: WhatsApp group chats now work with one outside app in Europe under the DMA."}, {"audio_url": "https://audio.nerranetwork.com/mag7/MAG7_Daily_Ep072_20261203.mp3", "content": "# MAG 7 Daily\n\u003e **Eight firms including Apple and Microsoft urge post-quantum encryption now after an NSA warning.**\n\n**What You Need to Know:** Eight firms including Apple and Microsoft urge organizations to move to post-quantum encryption as soon as possible after a National Security Agency warning that AI-company discoveries threaten cryptographic systems. Amazon bought 120 more Blue Origin launches for more than 5,000 next-generation Leo satellites, and Google began rolling out Gemini 4 Live with a 0.39-second time to first audio. Nvidia’s general counsel spent a day with House committees ahead of Jensen Huang’s Senate Banking appearance.\n\n### Top News\n**Apple Backs US Warning Over AI Threat to Encryption: MacRumors**\nApple, Amazon, Google and Microsoft joined Anthropic, Cloudflare, OpenAI and Oracle in a late-night statement backing U.S. guidance to move to National Institute of Standards and Technology post-quantum cryptography standards and to accelerate that migration as soon as possible. The companies said they are working to support organizations and governments in implementing the change across the internet. MacRumors reported that the call followed an NSA announcement that unspecifie", "date": "2026-12-03", "episode_num": 72, "episode_title": "Ep 72: Apple Backs Post-Quantum Shift After NSA AI Warning"}, {"audio_url": "https://audio.nerranetwork.com/mag7/MAG7_Daily_Ep071_20261202.mp3", "content": "# MAG 7 Daily\n\u003e **Google DeepMind\u0027s CellGemma saw three of five drugs raise a CAR-T target.**\n\n**What You Need to Know:** Google DeepMind\u0027s CellGemma saw three of five tested drugs raise GPNMB, a surface protein CAR T cells can target, in a thyroid-cell lab test released with the open model. Mercedes-Benz will route private audio from Meta\u0027s AI glasses through MB.OS cars starting in early 2027. Eight parents asked a Texas federal court to pull Gemini out of school products, and Jensen Huang told lawmakers Nvidia chips were diverted into China.\n\n### Top News\n**Google DeepMind releases CellGemma after a five-drug thyroid test: Tech Times**\nGoogle DeepMind released CellGemma on Tuesday, with weights on Hugging Face under Apache 2.0, in an announcement by Shekoofeh Azizi and Joelle Barral. Built on Gemma 4 E4B, it has 4.5 billion effective parameters, is meant to run on one workstation GPU, and predicts how gene activity shifts after a small-molecule drug, a cytokine, a CRISPR edit, or a treatment recorded in a patient tumor dataset. A preprint names the University of Pennsylvania and the University of Michigan and says a Penn-based lab led the experimental validation; Google\u0027s announcement credits ", "date": "2026-12-02", "episode_num": 71, "episode_title": "Ep 71: Google DeepMind\u0027s CellGemma saw three of five drugs raise a CAR-T target."}, {"audio_url": "https://audio.nerranetwork.com/mag7/MAG7_Daily_Ep070_20261201.mp3", "content": "# MAG 7 Daily\n\u003e **Nvidia\u0027s Kyber Galaxy puts 72 Rubin GPUs in orbit with SpaceX at one-third Earth-rack size.**\n\n**What You Need to Know:** Nvidia\u0027s Kyber Galaxy puts 72 Rubin GPUs in orbit with SpaceX at one-third Earth-rack size. The same GTC day brought an open coding-and-agent model family, Nemotron 4, with the Super version planned first at the beginning of 2027. Semafor reported that President Donald Trump has floated a U.S. government equity stake in Nvidia.\n\n### Top News\n**NVIDIA launches Kyber Galaxy for orbital data centers with SpaceX: NVIDIA Newsroom**\nNVIDIA launched NVIDIA Space Computing, a full-stack platform built around Kyber Galaxy, an AI rack for orbital data centers, codesigned with SpaceX. Kyber Galaxy ties 72 NVIDIA Rubin GPUs and 36 NVIDIA Vera CPUs into one NVLink system and, the company says, matches the compute density of the terrestrial Vera Rubin NVL72 in about one-third the size. The space-qualified design adds radiation tolerance, single-event upset recovery, low-outgas materials and a cableless layout, and it is meant for SpaceX satellites that are 100 percent solar powered in low Earth orbit, with liquid-cooling loops and deployable radiators releasing heat into ", "date": "2026-12-01", "episode_num": 70, "episode_title": "Ep 70: Nvidia\u0027s Kyber Galaxy puts 72 Rubin GPUs in orbit with SpaceX at one-third Earth-rack size."}, {"audio_url": "https://audio.nerranetwork.com/mag7/MAG7_Daily_Ep069_20261130.mp3", "content": "# MAG 7 Daily\n\u003e **Amazon’s twenty-dollar Quick Docs preview opens in December, putting agents inside Office-style files.**\n\n**What You Need to Know:** Amazon’s twenty-dollar Quick Docs preview opens in December, putting agents inside Office-style files. Google is restoring developer tools after a viral account lockout and, on December 1, expanding SMS checks while old Gemini API routes shut. A Canadian registrar says attackers read customer AWS keys, and Amazon is testing Trainium in data centers it does not own.\n\n### Top News\n**Amazon takes on Microsoft 365 and Google Docs with AI-native docs, spreadsheets and slides: GeekWire**\nAmazon Web Services on November 30 showed Quick Docs, Quick Sheets and Quick Slides, built so people and agents work in the same file. Swami Sivasubramanian, AWS vice president of agentic AI, said customers kept exporting Quick’s output into Word or Excel and importing the changes back. Quick Docs enters preview in December 2026; Quick Sheets and Quick Slides are scheduled for January 2027. Crypto Briefing reported a Professional plan at $20 per user per month and an Enterprise plan at $40. The product began as Quick Suite in October 2025, added a desktop app in April, ", "date": "2026-11-30", "episode_num": 69, "episode_title": "Ep 69: Amazon’s twenty-dollar Quick Docs preview opens in December, putting agents inside Office…"}, {"audio_url": "https://audio.nerranetwork.com/mag7/MAG7_Daily_Ep068_20261129.mp3", "content": "# MAG 7 Daily\n\u003e **In February, Google cuts AI agents off Workspace\u0027s ordinary file API.**\n\n**What You Need to Know:** Google is ending the arrangement that let AI agents read Gmail and the rest of Workspace through the same API as ordinary software, with a special protocol required from February. A Blue Rose Research poll finds 53 percent opposed to President Trump\u0027s role in bringing Jensen Huang back to Nvidia, against 24 percent in support. Apple is now telling technicians to repair cracked iPhone Duo inner displays with parts rather than swap the whole phone.\n\n### Top News\n**Google Tightens Its Grip on Gmail Data: The Information**\nTwo days before Thanksgiving, Google set new controls on how AI assistants reach Gmail and other Google productivity apps. From February, agents must use a special protocol to open files in Workspace, the suite that also includes Docs, Sheets and Calendar. That ends the current setup, in which agents used the same application programming interface as traditional software. Business customers and developers have pushed back, saying the change could complicate agents built on that business data. Source: [theinformation.com](https://www.theinformation.com/articles/goog", "date": "2026-11-29", "episode_num": 68, "episode_title": "Ep 68: In February, Google cuts AI agents off Workspace\u0027s ordinary file API."}, {"audio_url": "https://audio.nerranetwork.com/mag7/MAG7_Daily_Ep067_20261128.mp3", "content": "# MAG 7 Daily\n\u003e **OpenAI countersued Apple on Friday over supplier threats and stolen device secrets.**\n\n**What You Need to Know:** OpenAI countersued Apple on Friday over supplier threats and stolen device secrets, filing in a California court after Apple sued in July. Chile\u0027s competition authority has filed an App Store case that 9to5Mac says could mean an eighty-million-dollar fine. Waystar is connecting claims and eligibility tools to Gemini for Healthcare, and an Ontario tribunal found Amazon\u0027s encrypted-technology hiring rule discriminatory.\n\n### Top News\n**OpenAI countersues Apple, alleging trade-secret theft and supplier threats: Financial Times**\nOpenAI filed Friday in a California court, accusing Apple of stealing trade secrets and blocking access to hardware suppliers in an effort to \"compete unfairly by any means available.\" The Financial Times reports that OpenAI accuses Apple of \"coercing and threatening\" suppliers that work with both companies. Bloomberg reports the complaint also alleges unfair employment agreements meant to keep talent from leaving. The hardware work follows last year\u0027s acquisition of Jony Ive\u0027s io firm. Apple\u0027s July suit names OpenAI, io Products, and former Ap", "date": "2026-11-28", "episode_num": 67, "episode_title": "Ep 67: OpenAI countersued Apple on Friday over supplier threats and stolen device secrets."}, {"audio_url": "https://audio.nerranetwork.com/mag7/MAG7_Daily_Ep066_20261127.mp3", "content": "# MAG 7 Daily\n\u003e **Apple must produce 3,200 documents a judge sampled from 122,000 Epic says it hid.**\n\n**What You Need to Know:** A federal judge ordered Apple to produce a random sample of 3,200 documents for Epic Games to review, from more than 122,000 files Epic says Apple withheld in the dispute over proposed App Store commissions. Google will require many independent Android developers to publish a phone number and address worldwide under the EU Digital Services Act. Dutch groups have asked a court to halt sales of Meta’s AI glasses over the risk of secret recording.\n\n### Top News\n**A judge orders Apple to produce 3,200 documents for Epic: 9to5Mac**\nA federal judge ordered Apple to produce a random sample of 3,200 documents for Epic Games to review. Epic alleges Apple improperly withheld more than 122,000 documents related to its proposed App Store commissions. The order is a sample for that review, not a ruling on the commissions themselves. Source: [9to5mac.com](https://9to5mac.com/2026/11/26/judge-orders-apple-to-produce-3200-documents-in-epic-games-dispute/)\n\n**Google will publish many Android developers’ phone numbers and addresses: The Verge**\nFrom next year, many independent Android ", "date": "2026-11-27", "episode_num": 66, "episode_title": "Ep 66: Apple must produce 3,200 documents a judge sampled from 122,000 Epic says it hid."}]</script>
     <script>
         const JSON_URL = 'digests/mag7/summaries_mag7.json';
         const JSON_FORMAT = 'wrapped';
@@ -1738,7 +1761,7 @@
            only the server can tell an article from a redirect stub. An
            episode missing from this map renders without a link, never with a
            broken one. */
-        const EPISODE_POST_URLS = {"48": "blog/mag7/ep048.html", "49": "blog/mag7/ep049.html", "50": "blog/mag7/ep050.html", "51": "blog/mag7/ep051.html", "52": "blog/mag7/ep052.html", "53": "blog/mag7/ep053.html", "54": "blog/mag7/ep054.html", "55": "blog/mag7/ep055.html", "56": "blog/mag7/ep056.html", "57": "blog/mag7/ep057.html", "58": "blog/mag7/ep058.html", "59": "blog/mag7/ep059.html", "60": "blog/mag7/ep060.html", "61": "blog/mag7/ep061.html", "62": "blog/mag7/ep062.html", "63": "blog/mag7/ep063.html", "64": "blog/mag7/ep064.html", "65": "blog/mag7/ep065.html", "66": "blog/mag7/ep066.html", "67": "blog/mag7/ep067.html", "68": "blog/mag7/ep068.html", "69": "blog/mag7/ep069.html", "70": "blog/mag7/ep070.html", "71": "blog/mag7/ep071.html", "72": "blog/mag7/ep072.html", "73": "blog/mag7/ep073.html", "74": "blog/mag7/ep074.html", "75": "blog/mag7/ep075.html", "76": "blog/mag7/ep076.html", "77": "blog/mag7/ep077.html"};
+        const EPISODE_POST_URLS = {"49": "blog/mag7/ep049.html", "50": "blog/mag7/ep050.html", "51": "blog/mag7/ep051.html", "52": "blog/mag7/ep052.html", "53": "blog/mag7/ep053.html", "54": "blog/mag7/ep054.html", "55": "blog/mag7/ep055.html", "56": "blog/mag7/ep056.html", "57": "blog/mag7/ep057.html", "58": "blog/mag7/ep058.html", "59": "blog/mag7/ep059.html", "60": "blog/mag7/ep060.html", "61": "blog/mag7/ep061.html", "62": "blog/mag7/ep062.html", "63": "blog/mag7/ep063.html", "64": "blog/mag7/ep064.html", "65": "blog/mag7/ep065.html", "66": "blog/mag7/ep066.html", "67": "blog/mag7/ep067.html", "68": "blog/mag7/ep068.html", "69": "blog/mag7/ep069.html", "70": "blog/mag7/ep070.html", "71": "blog/mag7/ep071.html", "72": "blog/mag7/ep072.html", "73": "blog/mag7/ep073.html", "74": "blog/mag7/ep074.html", "75": "blog/mag7/ep075.html", "76": "blog/mag7/ep076.html", "77": "blog/mag7/ep077.html", "78": "blog/mag7/ep078.html"};
         const PATH_PREFIX = "";
         const SHOW_NAME = "MAG 7 Daily";
 
@@ -1935,7 +1958,18 @@
                not evidence about the data, and falling back on it means a DOM
                bug gets announced to the reader as an empty show. */
             let episodes;
-            try {
+            /* Dec 8 2026: the records this page draws are inlined at build
+               (generate_html._show_page_episode_payload) — the full summaries
+               file was 423 KB on Tesla for 13 cards. The fetch stays as the
+               fallback for a page built without them. */
+            const inlined = document.getElementById('nn-episode-data');
+            if (inlined) {
+                try {
+                    const rows = JSON.parse(inlined.textContent);
+                    if (Array.isArray(rows) && rows.length) { episodes = rows; }
+                } catch (e) { episodes = undefined; }
+            }
+            if (!episodes) try {
                 const resp = await fetch(JSON_URL);
                 if (!resp.ok) throw new Error('JSON not found');
                 const data = await resp.json();
@@ -2201,7 +2235,7 @@
     <script src="assets/js/search.js?v=eca36a37" defer></script>
     <script src="assets/js/language-control.js?v=38af1572" defer></script>
     <script src="assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"
