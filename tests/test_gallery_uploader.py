@@ -108,8 +108,8 @@ def test_thumbnail_watermark_changes_corner_pixels(sample_jpeg_bytes):
         # Sample a patch in the bottom-right corner where the watermark
         # is rendered. The mark must alter pixels there.
         w, h = a.size
-        patch_a = list(a.crop((w - 120, h - 40, w - 10, h - 5)).getdata())
-        patch_b = list(b.crop((w - 120, h - 40, w - 10, h - 5)).getdata())
+        patch_a = list(a.crop((w - 120, h - 40, w - 10, h - 5)).get_flattened_data())
+        patch_b = list(b.crop((w - 120, h - 40, w - 10, h - 5)).get_flattened_data())
     assert patch_a != patch_b
 
 
@@ -119,7 +119,7 @@ def test_thumbnail_no_watermark_matches_clean_render(sample_jpeg_bytes):
     with Image.open(io.BytesIO(clean)) as img:
         img = img.convert("RGB")
         w, h = img.size
-        corner = set(img.crop((w - 50, h - 20, w - 5, h - 5)).getdata())
+        corner = set(img.crop((w - 50, h - 20, w - 5, h - 5)).get_flattened_data())
     # A flat-colour source should produce ~uniform pixels in the
     # corner (WebP introduces a tiny amount of chroma noise, so we
     # tolerate a handful of distinct colours rather than exactly 1).

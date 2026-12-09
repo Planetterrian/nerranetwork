@@ -89,6 +89,18 @@ reviews:
     evidence: null
   proposed_changes_in_pr: []
   agent_cost_usd: null
+- date: '2026-12-08'
+  pr: null
+  doc: docs/reviews/readouts_2026_12_08.md
+  generated_by: claude (network review list pass)
+  summary: 'Scores the harness prediction the network reviews keep carrying forward as a miss.'
+  scored_prior_predictions:
+  - metric: review_snapshot_aoai_artifact_visibility
+    verdict: hit
+    evidence: 'Since Nov 3 scripts/review_snapshot.py treats age_of_ai and nerra_voices as interview shows (INTERVIEW_SHOW_SLUGS): on Dec 8 it printed Ep009-Ep018, the last 10 graded rooms from api/voices_metrics.json with audio medians, and the guest survey, and says no _tts.txt, chapters or credit files are expected. The Oct 21 miss predates the fix.'
+  shipped: []
+  deferred: []
+  predictions: []
 do_not_retry:
 - Adding a prohibition to Mira's live prompt for a fault the room can enforce (one question per turn, no second sign-off, no re-asking); the three such lessons carry relapse counts of 2, 4 and 3 and the fault persists (Oct 21 2026 review).
 - Retiring a verbal tic by listing its instances in the prompt; seventy "That's a ..." lines were listed and the shape moved to a one-word echo opener on every turn (Jon Cheney, Oct 19 2026).

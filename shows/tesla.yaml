@@ -26,6 +26,11 @@ frame_memory: true
 # (never the lead item). Changes what is spoken: rehearse before merging.
 digest_overlap_claiming_sections:
 - Short Spot
+# Dec 8 2026 (readout review): when Tesla First Principles re-tells a body
+# item, the essay keeps the story; the item is removed from the digest and
+# its earlier telling from the script (engine/deep_dive_claim.py). Never the
+# lead or the hook's item. Changes what is spoken: rehearse before merging.
+deep_dive_claims_item: true
 digest_lints:
 # Dec 4 2026 (flagship news review): Ep182/Ep685 both missed the merger
 # reports four wires carried. broad_story_told fires when a story at least
@@ -58,12 +63,11 @@ digest_lints:
 # page (deep_dive_source_read); it fires only on the sections whose prompt
 # states the rule (engine.digest_lint.DEEP_DIVE_FETCHED_FIRING_SECTIONS).
 - deep_dive_distinct_measure
-# Nov 11 2026 (Tesla review): the firing form. The essay re-told a body item
-# on 6 of 7 days (deep_dive_contains_body_item 0.43-0.70 over Ep655-661, the
-# threshold 0.5) and the daily audit grounded REPETITIVE on 7 straight
-# episodes. Tesla's regen share was already 3/7 (over the 0.22 ceiling); the
-# operator accepted the extra regenerations (~$0.03 and ~3 min each).
-- deep_dive_distinct
+# Nov 11 2026 (Tesla review) listed the firing form, deep_dive_distinct.
+# Dec 8 2026: it fired on 9 of Ep655-688 and the regeneration cleared it
+# once (Ep671); a second draft picks its essay from the same day's stories.
+# It is replaced by deep_dive_claims_item below: the essay keeps the story
+# and the body item goes (the measure form above still records the share).
 - deep_dive_fetched_source
 preferred_domains:
 - tesla.com

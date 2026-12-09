@@ -716,10 +716,14 @@ jobs:
           recovery-show: "nightly"
 
       - name: Notify on failure (webhook)
-        if: failure() && env.NOTIFICATION_WEBHOOK_URL != ''
+        # A step's own env: is not in scope for its if:, so the old
+        # `env.NOTIFICATION_WEBHOOK_URL != ''` test was always false and
+        # this never fired. The unset case is checked in the script.
+        if: failure()
         env:
           NOTIFICATION_WEBHOOK_URL: ${{ secrets.NOTIFICATION_WEBHOOK_URL }}
         run: |
+          [ -n "$NOTIFICATION_WEBHOOK_URL" ] || { echo "No NOTIFICATION_WEBHOOK_URL set; skipping"; exit 0; }
           curl -s -X POST "$NOTIFICATION_WEBHOOK_URL" \
             -H "Content-Type: application/json" \
             -d "{\"text\":\"⚠️ Nightly Maintenance job had issues on $(date -u +%Y-%m-%d). Check logs: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"}" \

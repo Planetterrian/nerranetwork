@@ -57,6 +57,9 @@ on:
 
 permissions:
   contents: write
+  # recovery-on-failure opens a draft PR (scripts/create_recovery_pr.sh);
+  # without this the PR create 403s and the job still goes green.
+  pull-requests: write
 
 concurrency:
   # A run rewrites a show's feed and its remaster log. Two at once on the
@@ -103,7 +106,7 @@ jobs:
             *) args="$args --episode ${EPISODES_INPUT}" ;;
           esac
           if [ "${APPLY_INPUT}" = "true" ]; then
-            args="$args --apply"
+            args="$args --apply --results ${RUNNER_TEMP}/remaster_results.json"
           fi
 
           # Keep the summary even when the run aborts: a refusal is the
@@ -149,6 +152,22 @@ jobs:
       # history). A batch where one episode was refused still commits the
       # feed for the ones that were uploaded: their byte lengths must
       # follow the objects that already changed.
+      # Dec 8 2026: the run can last three hours, and the feed it edited is
+      # the one it checked out. Re-applied by the commit action's rebase onto
+      # a feed a show run has changed since, a conflict is "resolved" by
+      # restoring main's copy — the corrected byte lengths are dropped while
+      # R2 already serves the new audio. So the edits are re-applied to
+      # main's live feed seconds before the commit.
+      - name: Edit the feed on the live tip
+        if: ${{ !cancelled() && inputs.apply && env.remaster_applied != '0' }}
+        env:
+          SHOW_INPUT: ${{ inputs.show }}
+        run: |
+          git fetch --depth=1 origin main
+          git checkout FETCH_HEAD -- '*.rss'
+          python scripts/remaster_episodes.py --show "${SHOW_INPUT}" \
+            --refresh-feed-from "${RUNNER_TEMP}/remaster_results.json"
+
       - name: Commit the feed and the log
         if: ${{ !cancelled() && inputs.apply && env.remaster_applied != '0' }}
         uses: ./.github/actions/safe-commit-push

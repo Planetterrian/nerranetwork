@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Fascinating Frontiers Blog RSS" href="https://nerranetwork.com/blog_fascinating_frontiers.rss">
@@ -129,11 +129,28 @@
     },
     "image": "https://nerranetwork.com/assets/covers/fascinating-frontiers.jpg",
     "transcript": "https://nerranetwork.com/blog/fascinating_frontiers/ep277.html#transcript",
-    "associatedMedia": {
-      "@type": "MediaObject",
-      "contentUrl": "https://op3.dev/e/audio.nerranetwork.com/fascinating_frontiers/Fascinating_Frontiers_Ep277_20261208.mp3",
-      "inLanguage": "en"
-    }
+    "associatedMedia": [
+      {
+        "@type": "MediaObject",
+        "contentUrl": "https://op3.dev/e/audio.nerranetwork.com/fascinating_frontiers/Fascinating_Frontiers_Ep277_20261208.mp3",
+        "inLanguage": "en"
+      },
+      {
+        "@type": "MediaObject",
+        "contentUrl": "https://audio.nerranetwork.com/fascinating_frontiers/Fascinating_Frontiers_Ep277_20261208.fr.mp3",
+        "inLanguage": "fr"
+      },
+      {
+        "@type": "MediaObject",
+        "contentUrl": "https://audio.nerranetwork.com/fascinating_frontiers/Fascinating_Frontiers_Ep277_20261208.ru.mp3",
+        "inLanguage": "ru"
+      }
+    ],
+    "availableLanguage": [
+      "en",
+      "fr",
+      "ru"
+    ]
   }
 ]
     </script>
@@ -361,21 +378,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +434,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1147,21 +1165,30 @@
     
 
     
-    
-    <section class="nn-episode-listen" id="listen" aria-label="Listen to this episode">
+    <section class="nn-i18n" id="listen" aria-label="Listen in another language">
         <div class="nn-i18n-inner">
             <div class="nn-i18n-row">
                 <span class="nn-i18n-label">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                    Listen to this episode
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                    Listen in
                 </span>
+                <button type="button" class="nn-i18n-pill" data-lang="en" aria-pressed="true">English</button>
+                
+                <button type="button" class="nn-i18n-pill" data-lang="fr" aria-pressed="false">Français</button>
+                
+                <button type="button" class="nn-i18n-pill" data-lang="ru" aria-pressed="false">Русский</button>
+                
             </div>
-            <audio id="nn-i18n-audio" class="nn-i18n-audio" controls preload="none" src="https://op3.dev/e/audio.nerranetwork.com/fascinating_frontiers/Fascinating_Frontiers_Ep277_20261208.mp3" data-nn-card data-title="NASA&#39;s Roman Space Telescope released its first seven images of star fields and galaxies." data-show="Fascinating Frontiers" data-cover="../../assets/covers/fascinating-frontiers.jpg">
-                <a href="https://op3.dev/e/audio.nerranetwork.com/fascinating_frontiers/Fascinating_Frontiers_Ep277_20261208.mp3">Download the audio</a>
-            </audio>
+            <audio id="nn-i18n-audio" class="nn-i18n-audio" controls preload="none" src="https://op3.dev/e/audio.nerranetwork.com/fascinating_frontiers/Fascinating_Frontiers_Ep277_20261208.mp3" data-nn-card data-title="NASA&#39;s Roman Space Telescope released its first seven images of star fields and galaxies." data-show="Fascinating Frontiers" data-cover="../../assets/covers/fascinating-frontiers.jpg"></audio>
         </div>
+        <script type="application/json" id="nn-i18n-tracks">
+{
+  "en": {"url": "https://op3.dev/e/audio.nerranetwork.com/fascinating_frontiers/Fascinating_Frontiers_Ep277_20261208.mp3", "title": "NASA\u0027s Roman Space Telescope released its first seven images of star fields and galaxies.", "desc": "NASA\u0027s Roman Space Telescope released its first seven images of star fields and galaxies."},
+  "fr": {"url": "https://audio.nerranetwork.com/fascinating_frontiers/Fascinating_Frontiers_Ep277_20261208.fr.mp3", "title": "Ép. 277 : Le Roman Space Telescope de la NASA a publié ses sept premières images de champs d\u0027étoiles et de galaxies.", "desc": "Le Roman Space Telescope de la NASA a publié ses sept premières images de champs d\u0027étoiles et de galaxies."},
+  "ru": {"url": "https://audio.nerranetwork.com/fascinating_frontiers/Fascinating_Frontiers_Ep277_20261208.ru.mp3", "title": "Ep 277: NASA\u0027s Roman Space Telescope опубликовал первые семь снимков звёздных полей и галактик.", "desc": "NASA\u0027s Roman Space Telescope опубликовал первые семь снимков звёздных полей и галактик."}
+}
+        </script>
     </section>
-    
 
     <!-- Article with TOC sidebar -->
     <div class="blog-article-wrap">
@@ -1266,6 +1293,86 @@
 <h2 id="cosmic-deep-dive-secondary-eclipse-photometry">Cosmic Deep Dive: Secondary Eclipse Photometry</h2>
 <p>Secondary eclipse photometry measures the tiny drop in infrared light from a star-planet system when the planet passes behind its star. The method works because the planet still emits its own heat even when it is not reflecting starlight toward Earth. For the ultra-cool red dwarf TRAPPIST-1, the planet TRAPPIST-1 b orbits so close that its dayside temperature reaches about 500 kelvins. Astronomers recorded five separate eclipses with Webb’s Mid-Infrared Instrument and subtracted the star’s brightness from the combined star-plus-planet brightness to isolate the planet’s contribution. The resulting precision reached better than 0.1 percent, enough to show that any atmosphere on TRAPPIST-1 b must be thin or absent. The same technique can now be applied to other small, cool planets around M dwarfs, where the contrast between star and planet is more favorable than around Sun-like stars. What remains unknown is whether similar measurements can eventually detect the much weaker thermal signal from an Earth-sized planet in the habitable zone of a quiet M dwarf, or whether stellar activity will always limit the accuracy. Source: <a href="https://www.esa.int/nl/articles/about-us/directorates/science/webb/webb-measures-the-temperature-of-a-rocky-exoplanet" target="_blank" rel="noopener">esa.int</a></p>
 <p>Space news keeps delivering fresh views of worlds near and far.</p>
+            </div>
+            
+            <div class="blog-body-lang" data-lang="fr" hidden>
+                <p class="blog-translated-note">Français — AI-translated from the English episode.</p>
+                <p>Le télescope spatial Roman de la NASA a publié ses sept premières images de champs d&#x27;étoiles et de galaxies.</p>
+<p>Ici Fascinating Frontiers, épisode deux cent soixante-dix-sept.</p>
+<p>Mercure a un nouvel orbiteur, Dimorphos révèle un cratère d&#x27;impact, et Falcon 9 renouvelle une constellation internet.</p>
+<p>Le télescope spatial Nancy Grace Roman, indique la NASA, a utilisé son instrument à grand champ et son coronographe pour assembler une mosaïque de la nébuleuse de la Carène en neuf heures, une vue infrarouge de ce nuage de formation stellaire s&#x27;étendant sur dix-neuf mille années-lumière carrées, que les observatoires précédents auraient mis plus d&#x27;un mois à égaler en résolution et en couverture.</p>
+<p>La mosaïque montre des millions d&#x27;étoiles à tous les stades de formation et de destruction, y compris la bulle Gum trente-et-un sculptée par des étoiles massives, et le grand champ et la sensibilité sont conçus pour retracer des régions entières de formation d&#x27;étoiles et les segments de bras spiraux autour d&#x27;elles en un seul passage, y compris pendant un relevé complet du plan galactique encore à venir.</p>
+<p>Un coronographe, c&#x27;est un masque qui bloque l&#x27;éclat d&#x27;une étoile pour que la lumière plus faible tout autour puisse être enregistrée. Pendant une séquence de test, le coronographe de Roman a bloqué plus de quatre-vingt-dix-neuf virgule neuf neuf neuf neuf pour cent de la lumière de Bêta Carinae.</p>
+<p>Un champ du Grand Nuage de Magellan, pris dans cette galaxie satellite voisine de la Voie lactée, s&#x27;étend sur quatre mille six cents années-lumière et a produit deux virgule cinq téraoctets de données, tandis qu&#x27;une mosaïque du cœur de la Voie lactée contient trois cents millions d&#x27;étoiles et qu&#x27;une vue de l&#x27;amas de galaxies Abell trois mille cent vingt-huit montre des milliers de galaxies d&#x27;arrière-plan.</p>
+<p>En une seule pose, la caméra de trois cents mégapixels embrasse un champ au moins cent fois plus grand que celui de Hubble.</p>
+<p>L&#x27;observatoire de quatre virgule trois milliards de dollars a été lancé le trente août.</p>
+<p>L deux, c&#x27;est un point d&#x27;équilibre gravitationnel au-delà de la Terre. Roman orbite désormais autour du point L deux Soleil-Terre, et les opérations scientifiques complètes doivent commencer d&#x27;ici janvier deux mille vingt-sept.</p>
+<p>La scientifique principale du projet, Julie McEnery, a souligné que les images représentent « juste un petit aperçu de ce que Roman peut faire ».</p>
+<p>BepiColombo, le vaisseau conjoint de l&#x27;Agence spatiale européenne, ou E S A, et de l&#x27;Agence japonaise d&#x27;exploration aérospatiale, ou JAXA, est entré en orbite autour de Mercure le cinq décembre après huit ans, indique Phys point org, après avoir achevé plus de neuf survols.</p>
+<p>Une assistance gravitationnelle utilise l&#x27;attraction d&#x27;une planète pour modifier la trajectoire d&#x27;un vaisseau, et cette trajectoire a profité d&#x27;assistances à la Terre, à Vénus, et à Mercure elle-même.</p>
+<p>Les scientifiques s&#x27;attendent à ce que les deux orbiteurs commencent des observations conjointes de la surface de la planète, de son champ magnétique et de son exosphère, cette enveloppe gazeuse extérieure extrêmement ténue, une fois la mise en service terminée.</p>
+<p>Dimorphos montre maintenant un cratère distinct, formé quand le vaisseau DART a percuté la petite lune astéroïde le vingt-six septembre deux mille vingt-deux.</p>
+<p>La collision a modifié l&#x27;orbite de la petite lune de trente-trois minutes et a éjecté un panache de matière qui a été suivi pendant des semaines.</p>
+<p>Un impacteur cinétique, c&#x27;est un vaisseau qui frappe volontairement sa cible, et le résultat confirme que cette méthode peut changer la trajectoire d&#x27;un petit astéroïde.</p>
+<p>Falcon 9, indique SpaceX, a décollé de Vandenberg à quinze heures cinquante U T C le sept décembre, emportant trente-deux satellites de remplacement pour la constellation OneWeb d&#x27;Eutelsat.</p>
+<p>OneWeb, c&#x27;est une flotte de satellites internet, et ce vol lance un renouvellement sur plusieurs années qui remplacera les vaisseaux d&#x27;origine lancés entre deux mille dix-neuf et deux mille vingt-trois.</p>
+<p>Le premier étage s&#x27;est posé à la zone d&#x27;atterrissage quatre après son neuvième vol, et les trente-deux satellites se sont déployés environ quatre-vingt-dix minutes après le décollage.</p>
+<p>La quatrième livraison de données de Gaia, le vaisseau cartographe des étoiles, indique Astrobiology Web, fournira des données de position assez précises pour résoudre les orbites complètes de milliers d&#x27;exoplanètes.</p>
+<p>Une exoplanète, c&#x27;est une planète qui orbite autour d&#x27;une étoile autre que le Soleil, et le catalogue portera à la fois des mondes nouvellement découverts et des paramètres plus précis pour ceux déjà connus.</p>
+<p>Des astronomes ont analysé plus de dix mille sursauts radio rapides provenant de milliers de sources, indique Phys point org, affinant les estimations de la fréquence de ces sursauts dans l&#x27;univers et de la quantité d&#x27;énergie qu&#x27;ils transportent.</p>
+<p>Un sursaut radio rapide, c&#x27;est un bref éclair d&#x27;énergie radio venu du fond de l&#x27;espace. Les événements les plus brillants déversent autant d&#x27;énergie que le Soleil n&#x27;en émet en des heures ou des années, concentrée en seulement quelques millisecondes.</p>
+<p>Les données de gravité de GRAIL révèlent quatre cavités candidates sous la Lune qui pourraient protéger de futurs astronautes des radiations et des extrêmes de température.</p>
+<p>GRAIL a cartographié la gravité de la Lune, et ces structures apparaissent comme des anomalies gravitationnelles compatibles avec des tubes de lave vides, des tunnels laissés après l&#x27;écoulement de la roche en fusion, de dizaines à des centaines de mètres de large.</p>
+<p>Pour le reste de la journée, la sonde chinoise Tianwen-2 a réalisé le premier prélèvement connu de la mini-lune temporaire de la Terre, Kamo&#x27;oalewa, et ramène le matériau pour une étude en laboratoire.</p>
+<p>Des modèles de vent stellaire mesurent désormais comment les flux de particules des étoiles peuvent arracher les atmosphères des planètes autour d&#x27;étoiles d&#x27;âges et de niveaux d&#x27;activité différents.</p>
+<p>La face jour de TRAPPIST-1 b se situe à environ cinq cents kelvins, indique E S A, assez près de sa naine rouge ultra-froide pour que la chaleur propre de la planète puisse être extraite de la lueur combinée.</p>
+<p>La photométrie d&#x27;éclipse secondaire guette une infime baisse infrarouge quand une planète glisse derrière son étoile. La planète continue de briller par sa chaleur même quand elle ne renvoie pas la lumière stellaire vers la Terre, et c&#x27;est cette lueur que la baisse enregistre.</p>
+<p>Cinq éclipses de l&#x27;instrument moyen infrarouge de Webb leur ont permis de soustraire la brillance de l&#x27;étoile à la lueur combinée et de ne laisser que la part de la planète. La précision a atteint mieux que zéro virgule un pour cent, laissant TRAPPIST-1 b avec peu d&#x27;air, ou pas du tout.</p>
+<p>La même méthode peut maintenant cibler d&#x27;autres petits mondes froids autour de naines M, de petites étoiles rouges qui offrent un contraste plus net avec leurs planètes que ne le font les étoiles de type solaire.</p>
+<p>On ignore encore si la méthode peut capter la chaleur bien plus faible d&#x27;une planète de la taille de la Terre dans la zone habitable d&#x27;une naine M calme, la bande où l&#x27;eau liquide pourrait exister, ou si l&#x27;activité propre de l&#x27;étoile plafonnera toujours la précision.</p>
+<p>La quatrième livraison de données de Gaia est le prochain catalogue encore à paraître.</p>
+<p>C&#x27;était Fascinating Frontiers pour aujourd&#x27;hui. Je suis Patrick, à Vancouver. Merci d&#x27;avoir exploré avec moi, et je vous retrouve la prochaine fois. Si vous voulez une autre émission, essayez Tesla Shorts Time — votre plongée quotidienne dans tout ce qui concerne Tesla, gratuitement sur nerranetwork point com.</p>
+<p>Cet épisode a utilisé une synthèse vocale par intelligence artificielle de ma voix — la sélection éditoriale et l&#x27;analyse sont les miennes.</p>
+            </div>
+            
+            <div class="blog-body-lang" data-lang="ru" hidden>
+                <p class="blog-translated-note">Русский — AI-translated from the English episode.</p>
+                <p>Космический телескоп НАСА «Роман» опубликовал свои первые семь снимков звёздных полей и галактик.</p>
+<p>Это «Захватывающие рубежи», выпуск двести семьдесят семь.</p>
+<p>У Меркурия новый орбитальный аппарат, на Диморфосе виден ударный кратер, а «Фалькон-9» обновляет интернет-группировку.</p>
+<p>Космический телескоп имени Нэнси Грейс Роман, сообщает НАСА, с помощью широкоугольного инструмента и коронографа собрал мозаику туманности Киля за девять часов, инфракрасный вид этого облака звездообразования площадью девятнадцать тысяч квадратных световых лет, на который прежним обсерваториям потребовалось бы больше месяца, чтобы сравняться по разрешению и охвату.</p>
+<p>Мозаика показывает миллионы звёзд на всех стадиях формирования и разрушения, включая пузырь Гам тридцать один, вылепленный массивными звёздами, а широкое поле и чувствительность созданы, чтобы прослеживать целые области звездообразования и сегменты спиральных рукавов вокруг них за один проход, в том числе во время полного обзора плоскости Галактики, который ещё впереди.</p>
+<p>Коронограф — это маска, которая перекрывает блеск звезды, чтобы можно было записать более слабый свет рядом. Во время тестовой последовательности коронограф «Романа» перекрыл более девяноста девяти целых девяти тысяч девятисот девяноста девяти десятитысячных процента света беты Киля.</p>
+<p>Поле Большого Магелланова Облака, снятое в этой близкой галактике-спутнике Млечного Пути, охватывает четыре тысячи шестьсот световых лет и дало два с половиной терабайта данных, а мозаика ядра Млечного Пути содержит триста миллионов звёзд, и снимок скопления галактик Абель три тысячи сто двадцать восемь показывает тысячи фоновых галактик.</p>
+<p>За одну экспозицию трёхсотмегапиксельная камера захватывает поле как минимум в сто раз больше, чем у «Хаббла».</p>
+<p>Обсерватория стоимостью четыре целых три десятых миллиарда долларов стартовала тридцатого августа.</p>
+<p>Эль-два — это точка гравитационного равновесия за пределами Земли. «Роман» сейчас обращается вокруг точки эль-два системы Солнце—Земля, а полноценная научная работа должна начаться к январю две тысячи двадцать седьмого года.</p>
+<p>Старший научный сотрудник проекта Джули Макэнери отметила, что снимки — это «всего лишь маленький проблеск того, на что способен Роман».</p>
+<p>«БепиКоломбо», совместный космический аппарат Европейского космического агентства, или ЕКА, и Японского агентства аэрокосмических исследований, или Джакса, вышел на орбиту Меркурия пятого декабря после восьми лет, сообщает Физ точка орг, выполнив более девяти пролётов.</p>
+<p>Гравитационный манёвр использует притяжение планеты, чтобы изменить траекторию аппарата, и на этом пути были манёвры у Земли, Венеры и самого Меркурия.</p>
+<p>Учёные ожидают, что два орбитальных аппарата начнут совместные наблюдения поверхности планеты, магнитного поля и экзосферы, крайне тонкой внешней оболочки из газа, как только завершится ввод в эксплуатацию.</p>
+<p>На Диморфосе теперь виден отчётливый кратер, образовавшийся, когда аппарат «Дарт» ударил по астероидному спутнику двадцать шестого сентября две тысячи двадцать второго года.</p>
+<p>Столкновение изменило орбиту спутника на тридцать три минуты и выбросило шлейф вещества, который отслеживали неделями.</p>
+<p>Кинетический импактор — это космический аппарат, который намеренно бьёт по своей цели, и результат подтверждает, что этот метод способен изменить траекторию небольшого астероида.</p>
+<p>«Фалькон-9», сообщает Спейс-Экс, стартовал с Ванденберга в пятнадцать пятьдесят Ю-Ти-Си седьмого декабря, неся тридцать два спутника на замену для группировки «УанУэб» компании «Ютелсат».</p>
+<p>«УанУэб» — это флот интернет-спутников, и этот полёт открывает многолетнее обновление, которое заменит исходные аппараты, запущенные между две тысячи девятнадцатым и две тысячи двадцать третьим годами.</p>
+<p>Первая ступень села на посадочную зону четыре после своего девятого полёта, и все тридцать два спутника отделились примерно через девяносто минут после старта.</p>
+<p>Четвёртый выпуск данных «Гайи» от аппарата, картографирующего звёзды, сообщает Астробиолоджи Уэб, даст данные о положениях достаточно точные, чтобы восстановить полные орбиты тысяч экзопланет.</p>
+<p>Экзопланета — это планета, которая обращается вокруг звезды, отличной от Солнца, и каталог будет содержать как недавно открытые миры, так и более точные параметры уже известных.</p>
+<p>Астрономы проанализировали более десяти тысяч быстрых радиовсплесков от тысяч источников, сообщает Физ точка орг, уточнив оценки того, как часто всплески происходят во Вселенной и сколько энергии они несут.</p>
+<p>Быстрый радиовсплеск — это короткая вспышка радиоэнергии из глубокого космоса. Самые яркие события выплёскивают столько энергии, сколько Солнце излучает за часы или годы, упакованной всего в несколько миллисекунд.</p>
+<p>Гравитационные данные «Грейл» выявляют четыре возможные полости под Луной, которые могли бы защитить будущих астронавтов от радиации и экстремальных температур.</p>
+<p>«Грейл» картировал гравитацию Луны, и эти структуры проявляются как гравитационные аномалии, согласующиеся с пустыми лавовыми трубами, тоннелями, оставшимися после того, как расплавленная порода утекла, шириной от десятков до сотен метров.</p>
+<p>За остаток дня китайский зонд «Тяньвэнь-2» выполнил первый известный забор вещества с временной мини-луны Земли Камооалева и возвращает материал для лабораторного изучения.</p>
+<p>Модели звёздного ветра теперь измеряют, как потоки частиц от звёзд могут срывать атмосферы с планет вокруг звёзд разного возраста и уровня активности.</p>
+<p>Дневная сторона ТРАППИСТ-1 б находится примерно при пятистах кельвинах, сообщает ЕКА, достаточно близко к своему ультрахолодному красному карлику, чтобы собственное тепло планеты можно было вычленить из суммарного свечения.</p>
+<p>Фотометрия вторичного затмения следит за крошечным инфракрасным провалом, когда планета скрывается за своей звездой. Планета всё равно светится теплом, даже когда не отражает свет звезды к Земле, и именно это свечение фиксирует провал.</p>
+<p>Пять затмений с прибора среднего инфракрасного диапазона «Уэбба» позволили вычесть яркость звезды из суммарного свечения и оставить только долю планеты. Точность достигла лучше ноля целых одной десятой процента, оставив у ТРАППИСТ-1 б мало воздуха, или вовсе ничего.</p>
+<p>Тот же метод теперь можно нацелить на другие небольшие холодные миры вокруг эм-карликов, маленьких красных звёзд, которые дают более чёткий контраст со своими планетами, чем звёзды солнечного типа.</p>
+<p>Пока неизвестно, сможет ли метод уловить гораздо более слабое тепло планеты размером с Землю в зоне обитаемости спокойного эм-карлика, полосе, где могла бы существовать жидкая вода, или собственная активность звезды всегда будет ограничивать точность.</p>
+<p>Четвёртый выпуск данных «Гайи» — это следующий каталог, который ещё предстоит выпустить.</p>
+<p>На этом всё на сегодня в «Захватывающих рубежах». Я Патрик в Ванкувере. Спасибо, что исследовали вместе со мной, и увидимся в следующий раз. Если хотите ещё одно шоу, попробуйте «Тесла Шортс Тайм» — ваше ежедневное глубокое погружение во всё, что связано с Теслой, бесплатно на нерранетворк точка ком.</p>
+<p>В этом выпуске использован синтез моего голоса искусственным интеллектом — редакционный отбор и анализ мои собственные.</p>
             </div>
             
 
@@ -1563,7 +1670,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/fascinating_frontiers/ep277.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-fascinating_frontiers-en-post-ep277-share%26utm_content%3Dbody&text=NASA%27s%20Roman%20Space%20Telescope%20released%20its%20first%20seven%E2%80%A6%20%C2%B7%20Fascinating%20Frontiers" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/fascinating_frontiers/ep277.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-fascinating_frontiers-en-post-ep277-share%26utm_content%3Dbody&text=NASA%27s%20Roman%20Space%20Telescope%20released%20its%20first%20seven%E2%80%A6%20%C2%B7%20Fascinating%20Frontiers" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/fascinating_frontiers/ep277.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-fascinating_frontiers-en-post-ep277-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/fascinating_frontiers/ep277.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-fascinating_frontiers-en-post-ep277-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=NASA%27s%20Roman%20Space%20Telescope%20released%20its%20first%20seven%E2%80%A6%20%C2%B7%20Fascinating%20Frontiers%20%E2%80%94%20https%3A//nerranetwork.com/blog/fascinating_frontiers/ep277.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-fascinating_frontiers-en-post-ep277-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1711,17 +1818,17 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         
                     </a>
                     
-                    <a href="../../blog/env_intel/ep080.html" class="blog-related-card" style="--card-show-color: #1B5E20">
+                    <a href="../../blog/unintended_consequences/ep197.html" class="blog-related-card" style="--card-show-color: #B45309">
                         
-                        <span class="blog-related-show" style="color: color-mix(in srgb, #1B5E20, white 35%)">Environmental Intelligence</span>
-                        <h3>Siltech Corporation was fined $400,000 under the Canadian Environmental Protection Act for failing to notify before selling a PFAS substance.</h3>
+                        <span class="blog-related-show" style="color: color-mix(in srgb, #B45309, white 35%)">Unintended Consequences</span>
+                        <h3>Mexican ejido grants distributed nearly one million square kilometers of land, yet common pastures suffered overuse and erosion.</h3>
                         
                     </a>
                     
-                    <a href="../../blog/finansy_prosto/ep095.html" class="blog-related-card" style="--card-show-color: #BE185D">
+                    <a href="../../blog/nerra_daily/ep110.html" class="blog-related-card" style="--card-show-color: #007A99">
                         
-                        <span class="blog-related-show" style="color: color-mix(in srgb, #BE185D, white 35%)">Финансы Просто</span>
-                        <h3>Новый лимит TFSA на 2027 год: как 7500 долларов помогут вашим сбережениям расти без налогов</h3>
+                        <span class="blog-related-show" style="color: color-mix(in srgb, #007A99, white 35%)">Nerra Daily</span>
+                        <h3>Tuesday edition — Starship to Florida, AI Agent Standards, Roman Images</h3>
                         
                     </a>
                     
@@ -1742,7 +1849,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1839,20 +1946,20 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -1872,7 +1979,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1896,7 +2003,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2063,19 +2170,40 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2176,7 +2304,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
     <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

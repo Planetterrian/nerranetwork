@@ -2,15 +2,13 @@
 
 Extracted from the 4 show runner scripts to eliminate duplication.
 Canonical versions chosen for robustness:
-  - env_float/int/bool: from planetterrian.py (handles None, strips whitespace)
   - number_to_words: identical across all 4 scripts
   - calculate_similarity / remove_similar_items: identical across TST/FF/PT
-  - norm_headline_for_similarity / filter_articles_by_recent_stories: from TST
+  - norm_headline_for_similarity: from TST
 """
 
 import datetime
 import logging
-import os
 import re
 from difflib import SequenceMatcher
 from typing import Optional, Tuple
@@ -19,45 +17,8 @@ logger = logging.getLogger(__name__)
 
 
 # ---------------------------------------------------------------------------
-# Environment variable helpers
+# Prompt helpers
 # ---------------------------------------------------------------------------
-
-def env_float(name: str, default: float) -> float:
-    """Read an env var as a float, returning *default* on missing/invalid."""
-    raw = os.getenv(name)
-    if raw is None or not str(raw).strip():
-        return default
-    try:
-        return float(str(raw).strip())
-    except ValueError:
-        logger.warning("Invalid %s='%s' (expected float). Using default %s.", name, raw, default)
-        return default
-
-
-def env_int(name: str, default: int) -> int:
-    """Read an env var as an int, returning *default* on missing/invalid."""
-    raw = os.getenv(name)
-    if raw is None or not str(raw).strip():
-        return default
-    try:
-        return int(str(raw).strip())
-    except ValueError:
-        logger.warning("Invalid %s='%s' (expected int). Using default %s.", name, raw, default)
-        return default
-
-
-def env_bool(name: str, default: bool) -> bool:
-    """Read an env var as a bool, returning *default* on missing/invalid."""
-    raw = os.getenv(name)
-    if raw is None:
-        return default
-    v = str(raw).strip().lower()
-    if v in {"1", "true", "t", "yes", "y", "on"}:
-        return True
-    if v in {"0", "false", "f", "no", "n", "off"}:
-        return False
-    return default
-
 
 def prompt_pub_date(pub: Optional[str]) -> str:
     """Date-only stamp for LLM news blocks.
@@ -237,57 +198,21 @@ def norm_headline_for_similarity(text: str) -> str:
     # Remove "DD Month, YYYY, HH:MM AM/PM TZ, Source" suffixes
     t = re.sub(
         r"\d{1,2}\s+(?:January|February|March|April|May|June|July|August|"
-        r"September|October|November|December)[a-z]*\s*,?\s*\d{4}[^*]*$",
+        # Dec 8 2026: only a date that ENDS the headline (optionally with a
+        # ", 9:04 AM PDT, Reuters" tail). The old ``\d{4}[^*]*$`` also took a
+        # mid-headline date and everything after it, so "Flight 12 set for
+        # 15 December 2026 launch" and "Flight 12 scrubbed on 3 January 2027
+        # after engine fault" both became "starship flight 12 ..." and the
+        # follow-up was dropped as already covered.
+        r"September|October|November|December)[a-z]*\s*,?\s*\d{4}(?:\s*,[^*]*)?\s*$",
         "",
         text,
         flags=re.IGNORECASE,
     )
     # Remove "DD/MM/YYYY …" suffixes
-    t = re.sub(r"\d{1,2}/\d{1,2}/\d{2,4}[^*]*$", "", t)
+    t = re.sub(r"\d{1,2}/\d{1,2}/\d{2,4}(?:\s*,[^*]*)?\s*$", "", t)
     t = " ".join(t.lower().split())
     return t.strip()
-
-
-def filter_articles_by_recent_stories(
-    articles: list,
-    recent_headlines: list,
-    similarity_threshold: float = 0.72,
-) -> list:
-    """Drop articles whose title is too similar to a recently covered story.
-
-    Used for cross-day deduplication so the same headline doesn't appear in
-    consecutive episodes.
-    """
-    if not recent_headlines or not articles:
-        return articles
-    filtered = []
-    recent_norm = [norm_headline_for_similarity(h) for h in recent_headlines if h]
-    for article in articles:
-        title = (article.get("title") or "").strip()
-        if not title:
-            filtered.append(article)
-            continue
-        norm_title = norm_headline_for_similarity(title)
-        is_covered = False
-        for r in recent_norm:
-            if not r:
-                continue
-            if calculate_similarity(norm_title, r) >= similarity_threshold:
-                is_covered = True
-                logger.debug(
-                    "Skipping already-covered story (similar to recent): %s...",
-                    title[:60],
-                )
-                break
-        if not is_covered:
-            filtered.append(article)
-    dropped = len(articles) - len(filtered)
-    if dropped:
-        logger.info(
-            "Filtered %d articles that were too similar to recently covered stories",
-            dropped,
-        )
-    return filtered
 
 
 # ---------------------------------------------------------------------------
@@ -361,6 +286,15 @@ NETWORK_EXCLUDE_TITLE_PATTERNS = (
     r"|\b(?:forecast|outlook|report|analysis|size|trends?)\b.*?"
     r"(?:\b(?:to|by|through)\s+20[3-4]\d\b|\b20[12]\d\s*[-–]\s*20[3-4]\d\b))",
     r"\bCAGR\b",
+    # Dec 8 2026 (readout of slate-readout-2026-10-14): the bare shape
+    # "<X> Market to Reach USD 176.82 Billion by 2035" names no forecast
+    # verb, so the first pattern missed it and it aired on Tesla Nov 13 (and
+    # "...Market to Hit USD 141.37 Billion by 2035" on Ep606). A market, a
+    # money figure and a 2030s target year together. Replayed on all 66,740
+    # committed tracker titles and digest headings: those two are the only
+    # new matches.
+    r"\bmarkets?\b.*?\bto\s+(?:reach|hit|surpass|exceed|top|cross|touch)\s+"
+    r"(?:(?:USD|US\$|\$|€|£)\s*[\d.,]+|[\d.,]+\s*(?:billion|trillion|bn)\b).*?\bby\s+20[3-4]\d\b",
     # Oct 22 2026: a fund's quarterly holdings filing is not news. SpaceX
     # Ep138 aired three MarketBeat 13F notices ("SpaceX $SPCX Shares Bought
     # by Grantvest Financial Group LLC"), one of them in Top News, and they
@@ -709,60 +643,6 @@ def adaptive_cutoff_hours(articles: list, base_hours: int = 24) -> int:
 
 
 # ---------------------------------------------------------------------------
-# Science / content keyword filtering
-# ---------------------------------------------------------------------------
-
-SCIENCE_CONTENT_KEYWORDS = [
-    "longevity", "anti-aging", "aging", "lifespan", "healthspan",
-    "biotechnology", "genetics", "genomics", "CRISPR", "gene therapy",
-    "medicine", "medical", "health", "wellness", "nutrition", "diet",
-    "research", "study", "clinical trial", "discovery", "breakthrough",
-    "science", "scientific", "biotech",
-    "cancer", "disease", "treatment", "therapy", "vaccine",
-    "brain", "neuroscience", "cognitive", "mental health",
-]
-
-
-def is_science_related(text: str) -> bool:
-    """Check if post text contains science/longevity/health keywords."""
-    if not text:
-        return False
-
-    text_lower = text.lower()
-    for keyword in SCIENCE_CONTENT_KEYWORDS:
-        if keyword.lower() in text_lower:
-            return True
-
-    return False
-
-
-# ---------------------------------------------------------------------------
-# X / Twitter character-limit enforcement
-# ---------------------------------------------------------------------------
-
-def enforce_x_char_limit(text: str, max_chars: int = 280) -> str:
-    """Ensure text fits within X's 280-char limit (non-subscribed accounts).
-
-    If too long, progressively compress, then truncate with an ellipsis.
-    """
-    t = (text or "").strip()
-    if len(t) <= max_chars:
-        return t
-
-    # Collapse excessive blank lines / whitespace first
-    t = re.sub(r"[ \t]+\n", "\n", t)
-    t = re.sub(r"\n{3,}", "\n\n", t).strip()
-    if len(t) <= max_chars:
-        return t
-
-    # If still too long, truncate safely
-    suffix = "\u2026"
-    if max_chars <= len(suffix):
-        return suffix[:max_chars]
-    return t[: max_chars - len(suffix)].rstrip() + suffix
-
-
-# ---------------------------------------------------------------------------
 # HTTP constants
 # ---------------------------------------------------------------------------
 
@@ -1027,9 +907,22 @@ def fix_phonetic_garbles(text: str) -> str:
     """
     if not text:
         return text
-    return _PHONETIC_GARBLE_RE.sub(
-        lambda m: _PHONETIC_GARBLES[m.group(1).lower()], text,
-    )
+
+    def _repair(m: "re.Match[str]") -> str:
+        found = m.group(1)
+        key = found.lower()
+        if key in _ENGLISH_WHEN_LOWERCASE and found == key:
+            return found
+        return _PHONETIC_GARBLES[key]
+
+    return _PHONETIC_GARBLE_RE.sub(_repair, text)
+
+
+#: Dec 8 2026: garbles that are ALSO ordinary English when written in lower
+#: case. "Voyager is mid-journey to the heliopause" became "Voyager is
+#: Midjourney ..." on any show; the product garble the transcripts showed
+#: is capitalised ("Mid-journey's new render mode"), so only that repairs.
+_ENGLISH_WHEN_LOWERCASE = frozenset({"mid-journey"})
 
 
 # Model control tokens (Oct 12 2026). grok-4.6 occasionally ends a

@@ -37,6 +37,8 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 WORKFLOW = "render-video.yml"
+from engine.video_markers import done_covers  # noqa: E402
+
 PENDING_PREFIX = ".video_pending_"
 DONE_PREFIX = ".video_done_"
 #: A handoff younger than this is the audio job's own dispatch in flight.
@@ -200,7 +202,7 @@ def due_handoffs(now: dt.datetime | None = None) -> list:
         show, date = str(data.get("show") or ""), str(data.get("date") or "")
         if not show or not date:
             continue
-        if (path.parent / f"{DONE_PREFIX}{date.replace('-', '')}.json").exists():
+        if done_covers(path.parent / f"{DONE_PREFIX}{date.replace('-', '')}.json", path):
             continue
         try:
             created = dt.datetime.fromisoformat(str(data.get("created_at")))

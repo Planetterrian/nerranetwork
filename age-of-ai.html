@@ -69,7 +69,7 @@
     <script defer src="assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="styles/main.css?v=7020043a">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Nerra Network","item":"https://nerranetwork.com/"},{"@type":"ListItem","position":2,"name":"The Age of AI","item":"https://nerranetwork.com/age-of-ai.html"}],"@id":"https://nerranetwork.com/age-of-ai.html#breadcrumb"}]}
 </script>
@@ -123,21 +123,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -177,10 +179,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1047,7 +1048,7 @@
   </li>
 </ol>
             <p style="margin:var(--sp-4) 0 0;font-family:var(--font-ui);font-size:0.9rem;">
-                <a href="mira.html" style="color:var(--show-color);text-decoration:none;font-weight:600;">All eight steps, and what Mira is not &rarr;</a>
+                <a href="mira.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">All eight steps, and what Mira is not &rarr;</a>
             </p>
             
         </div>
@@ -1721,7 +1722,7 @@
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1818,20 +1819,20 @@
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="blog/index.html">All Blog Posts</a>
                     <a href="topics/index.html">Browse by topic</a>
                     <a href="blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="network.rss">Network RSS</a>
                     <a href="how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="about.html">About Nerra Network</a>
                     <a href="start-here.html">Start Here</a>
                     <a href="mira.html">Mira, the AI host</a>
@@ -1851,7 +1852,7 @@
                     <a href="support.html">Support the Network</a><a href="management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1875,7 +1876,7 @@
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2042,22 +2043,44 @@
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
     
+    <script type="application/json" id="nn-episode-data">[{"audio_url": "https://audio.nerranetwork.com/age_of_ai/raw/43ff31a6-e248-4352-8f47-6f5414ee0f49_edit_20261124052833.mp3", "date": "2026-11-27", "episode": 18, "summary": "A thirty-year Silicon Valley operator who now runs his own firm on sixteen autonomous agents said the most surprising thing in this episode: he deliberately withholds external-messaging rights from those agents so that every outbound email or post still requires his personal approval. Blaine Mathieu argues that organizations face a constant river of agentic AI rather than a one-time wave, and that the decisive choice is whether to retrofit existing workflows or reimagine decision rights, context, and governance around human judgment.\n\n- He replaced the wave metaphor after his son pointed out that a wave is a single event while agentic AI is a river that keeps flowing and occasionally surges, leaving organizations either steering their boat or being pushed.\n- JP Morgan cut a five-day KYC process involving two hundred people to under a minute with agents and redeployed the staff to higher-value work instead of laying them off.\n- Ford automated away 350 veteran quality engineers, then rehired them after warranty costs rose, showing that context and intuitive understanding of processes cannot be assumed to survive in the agents alone.\n- The three tensions he sets with clients are conte", "title": "Ep18: Blaine Mathieu — A thirty-year Silicon Valley operator turned agentic-AI advisor maps why…"}, {"audio_url": "https://audio.nerranetwork.com/age_of_ai/raw/73274855-7eb5-4ffb-8c37-1e1753f45add_edit_20261105212343.mp3", "date": "2026-11-13", "episode": 17, "summary": "Luke Miler revealed that AI agents now produce 95% of DCNY\u0027s code, with humans handling only the first 15% of scoping and the final 5% of review and iteration. This subscription service converts senior engineering capacity into an always-available resource that removes traditional hiring friction while keeping human judgment in charge of direction, priorities, and customer orchestration. The result is faster experimentation for clients and a hiring filter that values product sense over raw coding speed.\n\n- Luke traced the original bottleneck to the difficulty of finding and retaining strong engineers quickly, whether through agencies, full-time hires, or platforms like Upwork, which led him to design DCNY as a simple subscription that delivers capacity in minutes.\n- The first remembered client was an agency needing parallel work on client websites and e-commerce builds, treated initially as a vendor but quickly becoming an embedded team extension.\n- Hiring now favors candidates who have built their own side projects, because those demonstrate the product-management decisions agents cannot yet make.\n- Luke ends the vetting process with an in-person dinner or drinks test, drawn from ", "title": "Ep17: Luke Miler — A subscription engineering founder shows how pairing senior developers"}, {"audio_url": "https://audio.nerranetwork.com/age_of_ai/raw/a6a46957-c3af-4db6-a3c9-7e455ca8527a_edit_20261112132454.mp3", "date": "2026-11-13", "episode": 16, "summary": "Rania Esmael said she prefers working with AI agents over humans because they deliver zero mistakes, work 24 hours, and learn fast when trained well. She built her full AI-first Arabic trading school, GrowthX, in under three hours and now runs it with three humans and seven AI agents that handle most operations while she keeps final say on content, capital rules, and trust.\n\n- She described how a human tech partner once blocked her for years on CareerAct, but AI agents let her launch GrowthX with a complete measured site, 5,000 leads, and 300 students in three months.\n- Sarah, her AI project coordinator, manages daily GGI tracking, motivation, and student questions for the 90-day accountability loop; students could not tell she was not human until told.\n- Less than 20 percent of messages reach the single human backstop, Ola, because Sarah escalates only when her knowledge base is insufficient.\n- Rania personally shot all 21 trading-track lessons and defined the four mirrors (trend, momentum, volume, volatility) drawn from her Cairo University science training, then handed upload and follow-up to agents.\n- She keeps human judgment on capital rules—no leverage, no full-capital entrie", "title": "Ep16: Rania Esmael — An Egyptian founder scales risk-first trading education across Arabic markets"}, {"audio_url": "https://audio.nerranetwork.com/age_of_ai/raw/35cdf6f4-9dc6-470a-8895-089eadefcee8_edit_20261029143758.mp3", "date": "2026-11-01", "episode": 15, "summary": "Michael Kamins argues that AI should score candidate work but never reject anyone, because, in his words, responsibility for a hiring decision should not “disappear into a score”: humans must own every hiring judgment. In this episode he describes building Pyvot, a platform that replaces the six-second resume with a candidate-owned living portfolio of verified projects, measured competencies, and AI-scored challenges that surface matches without automated rejections. The result, he says, is hiring that restores context, trust, and authenticity in CPG and retail roles where static documents have long hidden how people actually think and behave under pressure.\n\n- Kamins traces the core problem to the moment a supplier crisis that saved a launch is reduced on a resume to the phrase “managed supplier relationships,” stripping away the judgment and relationships that actually mattered.\n- He requires AI to produce scores only as “conversation starters, not verdicts,” so that a competency number never replaces a human decision about character or growth potential.\n- Pyvot’s matching runs on Google Gemini models that evaluate projects, peer-reviewed work, and values rather than keyword dens", "title": "Ep15: Michael Kamins — A CPG hiring veteran builds candidate-owned living portfolios that let AI…"}, {"audio_url": "https://audio.nerranetwork.com/age_of_ai/raw/d606d2eb-f0a4-4f69-b076-b70897e0be6a_edit_20261024164459.mp3", "date": "2026-10-25", "episode": 14, "summary": "Piper Martz was surprised that 33% of women not using generative AI at work feared being perceived as cheating. She described meeting a competitive Heineken intern in Budapest who avoided the tools until she could first prove her own intellect and skills, even though colleagues modeled daily use. The episode follows her move from static CRM logic at DTC brands to agentic decisioning at Aampe and her current focus on closing adoption gaps through Table Stakes Media.\n\n- At Aampe she saw agents run one-to-one micro-experiments that selected content components for each user instead of building segments such as “41-year-old cat lovers in Las Vegas.”\n- A national sports association client launched over 100 agentic campaigns in six months; users receiving the personalized messages spent 13.5 more minutes per month in the app.\n- She distinguishes true agents, which hold guardrails yet make independent decisions on timing, channel, and content, from workflow tools that simply hand off tasks for human review.\n- After years building trigger-based journeys she now questions the value of classic A/B tests, noting that every nudge in an agentic system functions as a continuous micro-test.\n- She ", "title": "Ep14: Piper Martz — How a DTC lifecycle operator moving from static CRM automations to agentic…"}, {"audio_url": "https://audio.nerranetwork.com/age_of_ai/raw/073761a9-0b37-487d-b79d-542c07f9e75e_edit_20261020004950.mp3", "date": "2026-10-24", "episode": 13, "summary": "Jon Cheney said the AI of today is as bad as it will ever be while describing how he lets callers decide when to hand off from his voice agents and keeps sensitive decisions with humans. He built GenAIPI as a weekend Replit prototype that pivoted the same day into enterprise AI proficiency testing, live training, and fractional chief AI officer work. The company now ships custom agentic systems that replace repetitive tasks while preserving human judgment on anything that requires context, emotion, or liability.\n\n- The first live client hit Stripe test mode; once fixed, Jon closed deals by promising to measure how good 300 employees were at using AI and to run the training himself.\n- Companies told him training alone failed because people forgot everything after he left the room, so he launched ongoing fractional CAIO engagements built on three pillars: strategy with leadership, hands-on workflow transformation, and repeated education.\n- A staffing firm’s three-person incident team handled thousands of status calls; the custom voice agent plus dashboard reduced the headcount to one while routing only high-priority or emergent cases to the remaining person.\n- Jon drew no hard line i", "title": "Ep13: Jon Cheney — A founder racing to embed agentic systems and fractional CAIO leadership across…"}, {"audio_url": "https://audio.nerranetwork.com/age_of_ai/raw/a87889e9-78df-4cee-bfe8-625a9a86d5d6_edit_20261008175316.mp3", "date": "2026-10-14", "episode": 12, "summary": "Thor Hesselberg described how, in one remote tech role, half of the eight shortlisted candidates from a pool of fifty turned out to be fabricated personas who appeared on video calls as avatars from different nationalities than claimed. That breakdown of trust at Decca People led him to build WorkID, which replaces self-reported CVs with portable profiles backed by direct employer confirmations and background probability checks. The result shifts screening from proving identity to assessing actual fit.\n\n- Thor noted that “humans are not perfect” and that perfectly aligned resumes with no gaps or inconsistencies often flagged synthetic applications during initial ATS review.\n- Recently established LinkedIn profiles that still appeared polished prompted deeper creation-date checks once the “too good to be true” instinct appeared.\n- Verification is moved to the front of the pipeline so that only candidates whose claims can be confirmed reach screening calls, reducing fake profiles without cutting overall volume.\n- Trust scores are presented in tiers rather than a single percentage; scores above 80 signal a candidate worth prioritizing when paired with skill-match data.\n- Every human c", "title": "Ep12: Thor Hesselberg — A recruitment founder counters AI deepfakes flooding hiring pipelines by…"}, {"audio_url": "https://audio.nerranetwork.com/age_of_ai/raw/f0500bd8-99a7-4daf-8735-f7e971ba4a6f_edit_20261001230627.mp3", "date": "2026-10-10", "episode": 11, "summary": "**Episode Summary**\n\nJason Fishman, CEO of a digital-marketing agency focused on equity crowdfunding, surprised listeners by stating that generative AI is mainly useful for ideation while human experts remain essential because “we constantly find errors with AI” and campaigns without them produce “very little to no results.” He described how the shift from friends-and-family checks to thousands of smaller investments has rewritten capital raises, yet success still hinges on experienced oversight rather than automation alone. The conversation examined whether tools for copy and targeting are eroding or sharpening demand for specialized human strategy in high-stakes Reg CF and Regulation A+ campaigns.\n\n**Key Takeaways**\n- Volume is no longer the bottleneck: campaigns can now target accredited investors by household income or net worth and scale to thousands of smaller checks averaging $1,716 under Reg CF.\n- Human strategy drives every stage—initial planning, activation, optimization, and scaling—because AI-generated copy and parameters require constant expert review to avoid detectable flaws.\n- AI works best for early ideation and proofreading; final investor-facing creative and medi", "title": "Ep11: Jason Fishman — A digital-marketing agency CEO weighs whether generative tools for copy, targeting and optimization are eroding or sharpening demand for specialized human oversight in equity-crowdfunding campaigns."}, {"audio_url": "https://audio.nerranetwork.com/age_of_ai/raw/d69c8168-75f7-4583-bdc4-70cd9523fed8_edit_20260927172741.mp3", "date": "2026-09-30", "episode": 10, "summary": "Roddy de la Garza said the most surprising thing he has learned while training AI on brokerage tasks is that the models still cannot read the psychological “feel” of a property or talk a client off an emotional cliff, so he refuses to delegate any conversation involving debt, divorce, or death.\n\n- He staged a West Hollywood condo to feel like “coming home” instead of “someone’s left-behind furniture,” producing the only sale above list price in the building in two years and closing in 14 days.\n- After his father’s death, Roddy created the daily devotional *Above Asking* so agents could practice gratitude and boundaries without buying another coach or portal.\n- He replicated the seasonal split he knew growing up in Texas’s Rio Grande Valley—year-round residents and winter Texans—by dividing his own practice between Hollywood and Palm Springs.\n- When he experimented with an AI receptionist, callers hung up rather than leave messages; he dropped the tool because it created “cold distance” and lost direct human connection.\n- On his 22-person team he assigns most of his own volume to others and adjusts splits for tenured agents, finding that “the more I’ve given away, the more I’ve gott", "title": "Ep10: Roddy de la Garza — A veteran real estate broker who trains AI on brokerage systems weighs what judgment, intuition, and human connection he refuses to delegate while seeking spiritual balance through daily mindwork."}, {"audio_url": "https://audio.nerranetwork.com/age_of_ai/raw/983ddf35-5a23-4c2b-9a17-4ee23bc061f5_edit_20260926144816.mp3", "date": "2026-09-26", "episode": 9, "summary": "Sheldon Poon says the biggest platforms\u0027 predictive AI only delivers reliable returns once humans manually fix the tracking and attribution pipelines that most setups neglect. In this episode he explains that agencies waste effort on generative tools while the real edge comes from enforcing clean data and classic marketing fundamentals before any algorithm runs. The result is that Meta and Google models learn from accurate revenue signals rather than duplicated or broken ones.\n\n- Human developers still handle all tracking fixes because every e-commerce site and ad platform combination carries unique nuances that current automation cannot resolve reliably.\n- Once the data pipeline is clean, the platforms\u0027 predictive algorithms—not generative models like ChatGPT—use that accurate input to select audiences and optimize for actual return on ad spend.\n- The AIDA framework (attention, interest, desire, action) remains effective because human psychology has not changed, yet most newer agencies skip the interest and desire stages and optimize only for top-of-funnel metrics.\n- Audits frequently reveal accounts where top-of-funnel reach and clicks look strong while bottom-of-funnel conversio", "title": "Ep9: Sheldon Poon — In performance marketing agencies, AI delivers returns not through creative generation but by enforcing the tracking discipline and attribution fixes most competitors neglect, turning platform algorithms into reliable revenue engines."}, {"audio_url": "https://audio.nerranetwork.com/age_of_ai/raw/ed0a32b9-9f41-4f5b-9b1b-c771785df0c6_edit_20260922000021.mp3", "date": "2026-09-23", "episode": 8, "summary": "Sameer Ranjan, a mining engineer turned AI builder, described how his platform normalizes personality and soft-skill scores inside separate cultural baselines instead of forcing a single universal scale. He stressed that the system supplies diagnostic signals only and leaves every hiring, retention, or assignment decision to a human. The exchange tested whether quantified soft skills can guide careers while keeping human judgment in front of the models.\n\n- Ranjan cited an internal hospital-system study in which attrition fell from 22 % to 12 % once managers received clarity on communication gaps rather than skill gaps.\n- The patent US 12198213B2, assigned to Catenate Corp, quantifies soft skills and personality to recommend courses, colleges, and careers on the premise that personality shapes long-term outcomes more than job skills alone.\n- To block gaming, the recommendation engine resets the question set for each user after the initial baseline is established, so no fixed right-or-wrong answers exist.\n- Cultural baselines are built from open-source data plus native-language assessments; a score of four out of ten on communication is interpreted relative to the local distribution ", "title": "Ep8: Sameer Ranjan — A mining engineer turned AI builder weighs how platforms guiding career choice and soft skills can keep human judgment central when the models risk automating the decisions they claim to augment."}, {"audio_url": "https://audio.nerranetwork.com/age_of_ai/raw/dcedfe3a-bcd4-4cea-8b2d-b1f259f44fe0_edit_20260920164518.mp3", "date": "2026-09-22", "episode": 7, "summary": "In this episode of The Age of AI, Vincent Rylan states outright that his novel Memoirs of the End is not about AI at all. The book instead presents the transition’s endpoint through intimate first-person accounts of lost agency and reconfigured meaning once superintelligence declares itself. Rylan describes writing it as a response to the ground shifting under his own feet.\n\n- Rylan began the project after sensing the ground shifting under his feet and wanting to record what that felt like from inside a life.\n- The novel is built as a series of first-person accounts rather than a single narrative or technical forecast.\n- He frames the core question as what happens to human meaning once the transition reaches its endpoint.\n- The story reaches the moment when superintelligence declares itself and agency is no longer available in the old way.\n- Rylan notes that the accounts focus on the reconfigured texture of daily existence rather than on any particular technology.\n- He treats the loss of agency as something felt personally, not as an abstract policy issue.\n\nVincent Rylan is the author of Memoirs of the End.\n\nFind Vincent Rylan:\nMemoirs of the End: https://memoirsoftheend.com", "title": "Ep7: Vincent Rylan — Rylan’s novel Memoirs of the End renders the AI transition’s endpoint as intimate first-person accounts of lost agency and reconfigured meaning once superintelligence declares itself."}, {"audio_url": "https://audio.nerranetwork.com/age_of_ai/raw/b3bc1374-6d1b-4e22-9a83-6cc8a46a2a4e_edit.mp3", "date": "2026-09-21", "episode": 6, "summary": "Matt Davis described the most surprising effect of embedding AI agents in enterprise software delivery as the way senior judgment scales across many programs at once, while human decision points remain fixed at key gates. He explained that this arrangement changes how accountability and quality are managed, and it alters demand for different engineering roles. Patrick Novak joined parts of the discussion to clarify implications for teams.\n\n- Davis noted that AI agents now draft and review large sections of code and test plans, yet “the human still owns the final gate on every release.”\n- He observed that quality metrics improved because agents surface inconsistencies faster than manual reviews alone, but only when the senior engineer’s criteria are explicitly encoded.\n- On accountability, Davis stated that responsibility stays with the named individual who approves the output, even when most of the material was generated by agents.\n- He described a shift in hiring: fewer junior coders are needed for routine tasks, while demand rises for engineers who can define precise rules and audit agent behavior.\n- Davis said the model works only when the organization treats the agents as “forc", "title": "Ep6: Matt Davis — How a founder embedding AI agents into enterprise software delivery multiplies senior judgment across programs while preserving human gates, and what that shift does to accountability, quality, and the wider engineering workforce."}]</script>
     <script>
         const JSON_URL = 'digests/age_of_ai/summaries_age_of_ai.json';
         const JSON_FORMAT = 'wrapped';
@@ -2264,7 +2287,18 @@
                not evidence about the data, and falling back on it means a DOM
                bug gets announced to the reader as an empty show. */
             let episodes;
-            try {
+            /* Dec 8 2026: the records this page draws are inlined at build
+               (generate_html._show_page_episode_payload) — the full summaries
+               file was 423 KB on Tesla for 13 cards. The fetch stays as the
+               fallback for a page built without them. */
+            const inlined = document.getElementById('nn-episode-data');
+            if (inlined) {
+                try {
+                    const rows = JSON.parse(inlined.textContent);
+                    if (Array.isArray(rows) && rows.length) { episodes = rows; }
+                } catch (e) { episodes = undefined; }
+            }
+            if (!episodes) try {
                 const resp = await fetch(JSON_URL);
                 if (!resp.ok) throw new Error('JSON not found');
                 const data = await resp.json();
@@ -2529,8 +2563,8 @@
     <!-- Centralized, improved global search -->
     <script src="assets/js/search.js?v=eca36a37" defer></script>
     <script src="assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

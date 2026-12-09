@@ -541,7 +541,7 @@
                             <td style="padding:6px 12px;">{% if t.episode_num %}<a href="{{ path_prefix }}blog/modern_investing/ep{{ "%03d" % t.episode_num }}.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;" title="Read full trade setup and analysis">Ep{{ t.episode_num }}</a>{% else %}—{% endif %}</td>
                             <td style="padding:6px 12px;font-weight:600;">{{ t.symbol or "" }}</td>
                             <td style="padding:6px 12px;color:var(--nn-text-muted);font-size:0.82rem;">{{ t.sector or "" }}</td>
-                            <td style="padding:6px 12px;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ t.strategy or '' }}">{{ t.strategy or "" }}</td>
+                            <td style="padding:6px 12px;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ (t.strategy or '') | replace('"', '&quot;') }}">{{ t.strategy or "" }}</td>
                             <td style="padding:6px 12px;text-align:right;font-variant-numeric:tabular-nums;">{% if t.entry_price %}${{ "{:.2f}".format(t.entry_price) }}{% else %}—{% endif %}</td>
                             <td style="padding:6px 12px;text-align:right;font-variant-numeric:tabular-nums;">{% if t.exit_price %}${{ "{:.2f}".format(t.exit_price) }}{% elif t.status == 'open' %}Open{% elif t.status == 'voided' %}Voided{% else %}—{% endif %}</td>
                             <td style="padding:6px 12px;text-align:right;font-variant-numeric:tabular-nums;color:{% if (t.pnl_pct or 0) >= 0 %}#10b981{% else %}#ef4444{% endif %};">{% if t.pnl_pct is not none %}{{ "{:+.2f}".format(t.pnl_pct) }}%{% else %}—{% endif %}</td>
@@ -820,7 +820,7 @@
             <div class="section-label" style="margin-top:var(--sp-8);">How an interview works</div>
             {{ mira_steps_list(compact=true) }}
             <p style="margin:var(--sp-4) 0 0;font-family:var(--font-ui);font-size:0.9rem;">
-                <a href="{{ path_prefix }}mira.html" style="color:var(--show-color);text-decoration:none;font-weight:600;">All eight steps, and what Mira is not &rarr;</a>
+                <a href="{{ path_prefix }}mira.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">All eight steps, and what Mira is not &rarr;</a>
             </p>
             {% endif %}
         </div>
@@ -1247,6 +1247,7 @@
     {% if x_account %}
     <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
     {% endif %}
+    {% if episode_payload %}<script type="application/json" id="nn-episode-data">{{ episode_payload | tojson }}</script>{% endif %}
     <script>
         const JSON_URL = '{{ path_prefix }}{{ json_path }}';
         const JSON_FORMAT = '{{ json_format }}';
@@ -1453,7 +1454,18 @@
                not evidence about the data, and falling back on it means a DOM
                bug gets announced to the reader as an empty show. */
             let episodes;
-            try {
+            /* Dec 8 2026: the records this page draws are inlined at build
+               (generate_html._show_page_episode_payload) — the full summaries
+               file was 423 KB on Tesla for 13 cards. The fetch stays as the
+               fallback for a page built without them. */
+            const inlined = document.getElementById('nn-episode-data');
+            if (inlined) {
+                try {
+                    const rows = JSON.parse(inlined.textContent);
+                    if (Array.isArray(rows) && rows.length) { episodes = rows; }
+                } catch (e) { episodes = undefined; }
+            }
+            if (!episodes) try {
                 const resp = await fetch(JSON_URL);
                 if (!resp.ok) throw new Error('JSON not found');
                 const data = await resp.json();

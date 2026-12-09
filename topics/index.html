@@ -67,7 +67,7 @@
     <script defer src="../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../styles/main.css?v=7020043a">
     <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","@id":"https://nerranetwork.com/topics/index.html#webpage","url":"https://nerranetwork.com/topics/index.html","name":"Browse podcasts by topic","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Nerra Network","url":"https://nerranetwork.com/"},"publisher":{"@type":"Organization","name":"Nerra Network","url":"https://nerranetwork.com/"},"description":"Every Nerra Network show grouped by subject: AI, space, markets, Tesla, science, health, climate, world news and more. Free, with sources named.","mainEntity":{"@type":"ItemList","numberOfItems":17,"itemListElement":[{"@type":"ListItem","position":1,"name":"AI podcasts — models, agents, and the people building them","url":"https://nerranetwork.com/topics/ai.html"},{"@type":"ListItem","position":2,"name":"Space podcasts — SpaceX, astronomy, and the engineering behind both","url":"https://nerranetwork.com/topics/space.html"},{"@type":"ListItem","position":3,"name":"Investing and markets podcasts — Canadian and US","url":"https://nerranetwork.com/topics/markets.html"},{"@type":"ListItem","position":4,"name":"Tesla podcast — daily, and about the engineering","url":"https://nerranetwork.com/topics/tesla.html"},{"@type":"ListItem","position":5,"name":"Science podcasts — research, findings, and what they change","url":"https://nerranetwork.com/topics/science.html"},{"@type":"ListItem","position":6,"name":"Health and longevity podcast — the research, not the supplements","url":"https://nerranetwork.com/topics/health-and-longevity.html"},{"@type":"ListItem","position":7,"name":"Climate, energy and environmental policy podcasts","url":"https://nerranetwork.com/topics/climate-and-energy.html"},{"@type":"ListItem","position":8,"name":"World news podcast — both sides, argued at their strongest","url":"https://nerranetwork.com/topics/world-news.html"},{"@type":"ListItem","position":9,"name":"Interview podcasts — an AI host, real guests, the guest's final say","url":"https://nerranetwork.com/topics/interviews.html"},{"@type":"ListItem","position":10,"name":"History and first-principles podcasts — how decisions played out","url":"https://nerranetwork.com/topics/history-and-consequences.html"},{"@type":"ListItem","position":11,"name":"Engineering podcasts — costs, constraints and how things get built","url":"https://nerranetwork.com/topics/engineering.html"},{"@type":"ListItem","position":12,"name":"Local news podcasts — Metro Vancouver and the south Georgian Bay","url":"https://nerranetwork.com/topics/local-news.html"},{"@type":"ListItem","position":13,"name":"Prediction markets podcast — the venues, the rules and what a price means","url":"https://nerranetwork.com/topics/prediction-markets.html"},{"@type":"ListItem","position":14,"name":"AI infrastructure podcast — chips, data centres, power and the supply chain","url":"https://nerranetwork.com/topics/ai-infrastructure.html"},{"@type":"ListItem","position":15,"name":"Offshore sailing podcast — a Canadian Vendée Globe campaign","url":"https://nerranetwork.com/topics/sailing.html"},{"@type":"ListItem","position":16,"name":"Russian language podcast — vocabulary first, for English speakers","url":"https://nerranetwork.com/topics/language-learning.html"},{"@type":"ListItem","position":17,"name":"Good news podcast — progress, with honest numbers","url":"https://nerranetwork.com/topics/good-news.html"}]},"breadcrumb":{"@id":"https://nerranetwork.com/topics/index.html#breadcrumb"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Nerra Network","item":"https://nerranetwork.com/"},{"@type":"ListItem","position":2,"name":"Browse podcasts by topic","item":"https://nerranetwork.com/topics/index.html"}],"@id":"https://nerranetwork.com/topics/index.html#breadcrumb"}]}
     </script>
@@ -107,21 +107,23 @@
 
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -161,10 +163,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -819,49 +820,49 @@
     <div class="topics-grid">
         
         <article class="topic-card">
-            <span class="meta">671 episodes · 5 shows</span>
+            <span class="meta">675 episodes · 5 shows</span>
             <h2><a href="../topics/ai.html">Artificial intelligence</a></h2>
             <p>Artificial intelligence moves faster than any one daily show can summarise, so the network comes at it from several directions: a daily brief on what shipped, the same material explained from scratch for someone who has never used an API, the chips and data centres underneath it, and an interview show where the host is itself an AI.</p>
         </article>
         
         <article class="topic-card">
-            <span class="meta">430 episodes · 2 shows</span>
+            <span class="meta">432 episodes · 2 shows</span>
             <h2><a href="../topics/space.html">Space</a></h2>
             <p>Two shows split the sky between them. One follows SpaceX as an operating company — launch cadence, Starship test articles, Starlink economics, the filings — and the other covers the wider frontier: telescopes, missions, and the findings that arrive from further out.</p>
         </article>
         
         <article class="topic-card">
-            <span class="meta">973 episodes · 6 shows</span>
+            <span class="meta">978 episodes · 6 shows</span>
             <h2><a href="../topics/markets.html">Markets and investing</a></h2>
             <p>The shows here reach the markets from different directions: a daily brief built around the Canadian investor as much as the American one, the largest companies covered as listed companies rather than as tickers, the prediction markets, and financial literacy in Russian for people whose money moved countries with them.</p>
         </article>
         
         <article class="topic-card">
-            <span class="meta">293 episodes · 1 show</span>
+            <span class="meta">294 episodes · 1 show</span>
             <h2><a href="../topics/tesla.html">Tesla</a></h2>
             <p>A daily Tesla show that treats the company as an engineering and manufacturing story rather than a stock-price story: the software releases, the factory ramps, the hardware revisions, and what the filings say.</p>
         </article>
         
         <article class="topic-card">
-            <span class="meta">568 episodes · 4 shows</span>
+            <span class="meta">570 episodes · 4 shows</span>
             <h2><a href="../topics/science.html">Science</a></h2>
             <p>The science coverage is built from primary research rather than press releases about research, which is why some days are thinner than others: a show here would rather skip a day than pad one.</p>
         </article>
         
         <article class="topic-card">
-            <span class="meta">267 episodes · 3 shows</span>
+            <span class="meta">268 episodes · 3 shows</span>
             <h2><a href="../topics/health-and-longevity.html">Health and longevity</a></h2>
             <p>Longevity has more marketing than evidence, so this coverage stays on the research: what a study measured, in what population, and how far the result actually reaches.</p>
         </article>
         
         <article class="topic-card">
-            <span class="meta">439 episodes · 3 shows</span>
+            <span class="meta">440 episodes · 3 shows</span>
             <h2><a href="../topics/climate-and-energy.html">Climate and energy</a></h2>
             <p>Different jobs share this subject. One is regulatory: what Canadian environmental rules actually require, province by province, in a form you can forward to a team. Another is progress: the clean-energy build-out, reported with numbers instead of adjectives.</p>
         </article>
         
         <article class="topic-card">
-            <span class="meta">447 episodes · 7 shows</span>
+            <span class="meta">449 episodes · 7 shows</span>
             <h2><a href="../topics/world-news.html">World news</a></h2>
             <p>The world-news coverage runs from the day's ten biggest stories to a desk for each region. Its flagship brief, Omni View, has one unusual rule: every competing position is presented in its strongest form, with its best supporting reason first. You should not be able to tell from the episode which side the show favours.</p>
         </article>
@@ -873,31 +874,31 @@
         </article>
         
         <article class="topic-card">
-            <span class="meta">380 episodes · 2 shows</span>
+            <span class="meta">382 episodes · 2 shows</span>
             <h2><a href="../topics/history-and-consequences.html">History and consequences</a></h2>
             <p>Two narrative shows work backwards from outcomes. One takes a decision that made sense at the time and follows what it actually caused; the other strips a problem to its physics and its costs to ask what it should cost instead.</p>
         </article>
         
         <article class="topic-card">
-            <span class="meta">261 episodes · 2 shows</span>
+            <span class="meta">263 episodes · 2 shows</span>
             <h2><a href="../topics/engineering.html">Engineering</a></h2>
             <p>Engineering coverage across the network shares one habit: follow the constraint. What does the part cost, what does the process allow, and which of those two is actually the limit?</p>
         </article>
         
         <article class="topic-card">
-            <span class="meta">87 episodes · 2 shows</span>
+            <span class="meta">88 episodes · 2 shows</span>
             <h2><a href="../topics/local-news.html">Local news</a></h2>
             <p>Short local briefs for two places: a weekday-and-weekend morning brief for Metro Vancouver, and a Friday round-up for Collingwood and the south Georgian Bay towns. What council and the province decided, the roads and the weather, sport and what is on.</p>
         </article>
         
         <article class="topic-card">
-            <span class="meta">76 episodes · 1 show</span>
+            <span class="meta">77 episodes · 1 show</span>
             <h2><a href="../topics/prediction-markets.html">Prediction markets</a></h2>
             <p>Prediction markets price questions: who wins, when a rate moves, whether a bill passes. The daily show reads the venues the way a reporter reads a court — Polymarket, Kalshi and the play-money sites, with volume quoted in each venue's own unit, a number called a price and never the odds, and a short lesson each day on how the mechanism works, from the papers that studied it.</p>
         </article>
         
         <article class="topic-card">
-            <span class="meta">77 episodes · 1 show</span>
+            <span class="meta">78 episodes · 1 show</span>
             <h2><a href="../topics/ai-infrastructure.html">AI infrastructure</a></h2>
             <p>The physical side of AI: the accelerators and the foundries that make them, the data-centre builds and the megawatts they need, the grid connections, the cooling, the memory and the interconnect. Every data-centre item names a build state and a power figure, because a plan without a megawatt number is a press release.</p>
         </article>
@@ -936,7 +937,7 @@
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1033,20 +1034,20 @@
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../blog/index.html">All Blog Posts</a>
                     <a href="../topics/index.html">Browse by topic</a>
                     <a href="../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../network.rss">Network RSS</a>
                     <a href="../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../about.html">About Nerra Network</a>
                     <a href="../start-here.html">Start Here</a>
                     <a href="../mira.html">Mira, the AI host</a>
@@ -1066,7 +1067,7 @@
                     <a href="../support.html">Support the Network</a><a href="../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1090,7 +1091,7 @@
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -1257,27 +1258,48 @@
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 
     <!-- Centralized, improved global search -->
     <script src="../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

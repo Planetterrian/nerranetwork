@@ -565,7 +565,8 @@ def run_video_phase(args: argparse.Namespace) -> None:
     pending = _video_marker(digests_dir, VIDEO_PENDING_PREFIX, today)
     done = _video_marker(digests_dir, VIDEO_DONE_PREFIX, today)
     logger.info("=== %s — video job for %s ===", config.name, today.isoformat())
-    if done.exists() and not getattr(args, "force_video", False):
+    from engine.video_markers import done_covers
+    if done_covers(done, pending) and not getattr(args, "force_video", False):
         logger.info("Video job: %s is already done for %s — nothing to do "
                     "(pass --force-video to render again)", config.slug, today)
         return
@@ -1114,7 +1115,9 @@ def run(args: argparse.Namespace) -> None:
             "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         }
         try:
-            marker_path.write_text(json.dumps(marker_data, indent=2))
+            # skips_today counts the date's retryable skips (engine/skip_retry.py)
+            from engine.skip_retry import write_skip_marker
+            write_skip_marker(marker_path, marker_data)
             logger.info("Skip marker written: %s (%s)", marker_path.name, reason)
         except OSError as exc:
             logger.warning("Failed to write skip marker: %s", exc)
@@ -1840,16 +1843,21 @@ def run(args: argparse.Namespace) -> None:
         if _gl_cfg is not None and getattr(_gl_cfg, "enabled", False) and not narrative_topic:
             try:
                 from engine.grok_leads import fetch_grok_leads, ground_leads, render_leads_block
+                _gl_stats: dict = {}
                 with metrics.stage("grok_leads"):
                     _gl_raw = fetch_grok_leads(
                         _gl_cfg.topics, max_leads=int(_gl_cfg.max_leads or 2),
-                        lookback_hours=int(_gl_cfg.lookback_hours or 48))
+                        lookback_hours=int(_gl_cfg.lookback_hours or 48),
+                        stats=_gl_stats)
                     _gl_kept, _grok_lead_sources = ground_leads(
                         _gl_raw, max_leads=int(_gl_cfg.max_leads or 2),
                         min_sources=int(_gl_cfg.min_sources or 2),
                         research_max=int(_gl_cfg.research_max or 4), slug=config.slug)
                 deep_dive_leads_block = render_leads_block(_gl_kept)
                 metrics.record("grok_leads_found", len(_gl_raw))
+                # Dec 8 2026: 2 = the first request found nothing and the
+                # reordered retry ran (engine.grok_leads.fetch_grok_leads).
+                metrics.record("grok_leads_requests", int(_gl_stats.get("requests", 0)))
                 metrics.record("grok_leads_kept", len(_gl_kept))
                 metrics.record("grok_lead_sources", len(_grok_lead_sources))
                 logger.info("Grok leads: %d found, %d kept with %d fetched source(s)",
@@ -3297,6 +3305,13 @@ def run(args: argparse.Namespace) -> None:
         _lint_findings: list = []
         _lint_names = list(getattr(config, "digest_lints", []) or [])
         _lint_ctx: dict = {"articles": articles}
+        # Dec 8 2026 (readout of content-followups-2026-10-17): the lint
+        # record of the digest that SHIPS. The post-retry lint used to be the
+        # last thing recorded even when the retry was REJECTED, so the
+        # per-lint counters and ``digest_lints_fired_after_retry`` described
+        # a digest nobody published (MIT Ep217/241/253 read "hook_supported
+        # still fired" while the original that shipped passed it).
+        _shipped_lints = None  # (lint names, lint metrics) or None
         if _lint_names and not is_deep_dive:
             from engine.digest_lint import run_digest_lints
             _lint_ctx = _digest_lint_context(
@@ -3306,6 +3321,7 @@ def run(args: argparse.Namespace) -> None:
             for _lk, _lv in _lint_metrics.items():
                 metrics.record(_lk, _lv)
             metrics.record("digest_lints_fired", [f.lint for f in _lint_findings])
+            _shipped_lints = ([f.lint for f in _lint_findings], dict(_lint_metrics))
         # Oct 13 2026: the hook led with a story the show had already told
         # on three recent days (Tesla Ep632 — Solar Roof, an August event,
         # hook + essay for a third of the episode) with the ALREADY-COVERED
@@ -3491,6 +3507,8 @@ def run(args: argparse.Namespace) -> None:
                             )
                             x_thread = _candidate
                             _retry_accepted = True
+                            if _lint_names:
+                                _shipped_lints = ([f.lint for f in _after], dict(_after_m))
                     else:
                         logger.warning(
                             "Structural retry did not restore a usable HOOK — "
@@ -3524,6 +3542,13 @@ def run(args: argparse.Namespace) -> None:
                     _stash_gen_mod.restore_combined_script(_pre_retry_combined)
                     metrics.record("digest_structural_retry_stash_restored", True)
 
+        if _shipped_lints is not None:
+            # Re-record the shipped digest's counters last so a rejected
+            # retry's values never stand in for the published digest's.
+            for _lk, _lv in _shipped_lints[1].items():
+                metrics.record(_lk, _lv)
+            metrics.record("digest_lints_shipped", list(_shipped_lints[0]))
+
         # Blocking lints (Sep 24 2026): a finding that survives the one-shot
         # structural regeneration above skips the episode — never a strip
         # (a half-sentence about dosing is worse than none) and never a
@@ -3550,6 +3575,13 @@ def run(args: argparse.Namespace) -> None:
                     "digest_lint_blocking",
                     f"{_names} still fired after the one-shot regeneration",
                 )
+
+        # Dec 8 2026: the deep dive keeps the story it re-tells; the body item
+        # and its earlier telling in the script go (engine/deep_dive_claim.py,
+        # opt-in ``deep_dive_claims_item``). The regeneration cleared the
+        # re-telling on 1 of 9 Tesla firings.
+        if getattr(config, "deep_dive_claims_item", False) and not is_deep_dive:
+            x_thread = _claim_deep_dive_item(x_thread, config, metrics)
 
         # Extract the daily hook (headline) from the digest
         hook = _extract_hook(x_thread)
@@ -4537,7 +4569,8 @@ def run(args: argparse.Namespace) -> None:
                         "word_count": _script_word_count,
                         "hard_floor": _HARD_FLOOR,
                     }
-                    marker_path.write_text(json.dumps(marker_data, indent=2))
+                    from engine.skip_retry import write_skip_marker
+                    write_skip_marker(marker_path, marker_data)
                     logger.info("Skip marker written for thin podcast script: %s", marker_path.name)
                 except Exception as exc:
                     logger.warning("Failed to write thin-script skip marker: %s", exc)
@@ -4565,7 +4598,8 @@ def run(args: argparse.Namespace) -> None:
                         "word_count": _script_word_count,
                         "soft_floor": _SOFT_FLOOR,
                     }
-                    marker_path.write_text(json.dumps(marker_data, indent=2))
+                    from engine.skip_retry import write_skip_marker
+                    write_skip_marker(marker_path, marker_data)
                     logger.info("Skip marker written for thin podcast script: %s", marker_path.name)
                 except Exception as exc:
                     logger.warning("Failed to write thin-script skip marker: %s", exc)
@@ -4685,6 +4719,17 @@ def run(args: argparse.Namespace) -> None:
             # lines BEFORE pronunciation — FP Ep059 voiced "Сорс MoneySense…"
             # because a digest "Source:" line reached TTS.
             podcast_script = _strip_source_scaffold_lines(podcast_script)
+
+            # Dec 8 2026: a Russian script names an outlet by its NAME, never
+            # its web address (Olya read "kalkine.ca" as "колкаин.c" on
+            # Finansy Prosto Ep095; engine/spoken_outlets.py).
+            try:
+                from engine.spoken_outlets import applies_to, speak_outlet_names
+                if applies_to(getattr(config.tts, "language_code", "")):
+                    podcast_script, _outlets_n = speak_outlet_names(podcast_script)
+                    metrics.record("spoken_outlet_domains_named", _outlets_n)
+            except Exception as _out_exc:  # noqa: BLE001 — never block a run
+                logger.warning("spoken outlet naming failed (non-fatal): %s", _out_exc)
 
             # Listener noise (Oct 10 2026): engagement counts and post
             # metadata, plus a closing-price TAPE read aloud — two or more
@@ -4966,6 +5011,27 @@ def run(args: argparse.Namespace) -> None:
                 from engine.russian_text import russify_english_dates
                 podcast_script = russify_english_dates(podcast_script)
 
+            # Sponsor read (Dec 8 2026, engine.sponsors): a booked sponsor's
+            # verbatim read in its own slot, after the closing and before the
+            # AI disclosure, never inside a story. "" unless a booking lists
+            # the ``spoken`` surface, which waits for a listen (landmine #17).
+            try:
+                from engine.sponsors import spoken_read as _sponsor_read
+                _sp_read = _sponsor_read(
+                    config.slug, episode_num, on=today,
+                    language=str(getattr(config.tts, "language_code", "") or "en"))
+            except Exception as _sp_exc:  # noqa: BLE001 — a read never breaks a run
+                logger.warning("Sponsor read failed (non-fatal): %s", _sp_exc)
+                _sp_read = ""
+            if _sp_read and _sp_read not in podcast_script:
+                if config.tts.dialogue_mode:
+                    _sp_read = (
+                        f"{(config.publishing.host_name or 'PATRICK').upper()}: "
+                        f"{_sp_read}"
+                    )
+                podcast_script = podcast_script.rstrip() + "\n\n" + _sp_read
+                logger.info("Sponsor read placed (%d chars)", len(_sp_read))
+
             # Append AI disclosure at the end of the episode (localized for
             # the Russian shows — an English sentence on the Russian voice
             # was the worst audio moment of every FP/PR episode).
@@ -5221,6 +5287,16 @@ def run(args: argparse.Namespace) -> None:
                 # stripped of speech tags, so the on-page transcript matches
                 # the episode ending listeners hear.
                 _reader_body = _reader_body.rstrip()
+                # The sponsor read the audio carries, in the same place.
+                try:
+                    from engine.sponsors import spoken_read as _sponsor_read_r
+                    _reader_sp = _sponsor_read_r(
+                        config.slug, episode_num, on=today,
+                        language=str(getattr(config.tts, "language_code", "") or "en"))
+                except Exception:  # noqa: BLE001
+                    _reader_sp = ""
+                if _reader_sp and _reader_sp not in _reader_body:
+                    _reader_body = _reader_body + "\n\n" + _reader_sp
                 _reader_disclosure = _strip_tags_for_reader(
                     _spoken_disclosure(config, args.show)
                 )
@@ -6082,6 +6158,23 @@ def run(args: argparse.Namespace) -> None:
         args=args,
     )
 
+    if publish_outcomes.get("r2_upload_failed"):
+        # Dec 8 2026: never publish an episode whose audio is not hosted.
+        # The feed and the summaries fell back to
+        # ``{base_url}/{audio_subdir}/<mp3>`` — a GitHub Pages path that is
+        # gitignored, so every app cached a dead enclosure under a GUID
+        # that can never be re-sent. Fail the run before any feed write;
+        # the rerun uploads and publishes normally.
+        try:
+            metrics.record("r2_upload_failed", 1)
+            metrics.save(digests_dir)
+        except Exception:  # noqa: BLE001 - the abort below is what matters
+            pass
+        raise RuntimeError(
+            f"R2 upload of {final_mp3.name if final_mp3 else 'the episode'} failed "
+            "after its retries; refusing to write a feed item whose enclosure "
+            "would 404. Re-run the show once R2 answers.")
+
     r2_audio_url = publish_outcomes.get("r2_audio_url")
     rss_audio_url = publish_outcomes.get("rss_audio_url") or r2_audio_url
 
@@ -6492,6 +6585,21 @@ def _make_feed_writer(
         )
         if _notes_footer:
             episode_desc += "\n\n" + _notes_footer
+        # Sponsor (Dec 8 2026, engine.sponsors): a booked sponsor's labelled
+        # line, after the network's own links and before the sister brand.
+        # "" when nothing is booked, which is every show until one is.
+        try:
+            from engine.sponsors import description_line as _sponsor_line
+            _sponsor_md = _sponsor_line(
+                config.slug, episode_num, surface="podcast", on=today,
+                language=str(getattr(config.publishing, "rss_language", "en") or "en"),
+                markdown=True,
+            )
+        except Exception as _sponsor_exc:  # noqa: BLE001 — never block publish
+            logger.warning("Sponsor line failed (non-fatal): %s", _sponsor_exc)
+            _sponsor_md = ""
+        if _sponsor_md:
+            episode_desc += "\n\n" + _sponsor_md
         # Sister brand (Dec 1 2026, engine.sister_brands): one labelled line
         # for the studio product paired with this show, LAST, after the
         # network's own links and signup ask. "" for an unpaired show.
@@ -7978,6 +8086,41 @@ def _promote_hook_item(x_thread, config, metrics):
     if moved_from:
         logger.info("Hook item: moved item %d to the top of its section", moved_from)
     return out
+
+
+def _claim_deep_dive_item(x_thread, config, metrics):
+    """Remove the body item the deep dive re-tells, and its telling in the
+    combined script (engine.deep_dive_claim). Records
+    ``deep_dive_claimed_item`` (the containment, 0 when nothing moved),
+    ``deep_dive_claim_reason`` and ``deep_dive_claim_script_lines_removed``.
+    Never raises; any failure ships the digest and script as they were."""
+    if not x_thread:
+        return x_thread
+    try:
+        from engine.deep_dive_claim import claim_deep_dive_item
+        from engine.generator import amend_combined_script, peek_combined_script
+        script = peek_combined_script()
+        result = claim_deep_dive_item(x_thread, script)
+    except Exception as exc:  # noqa: BLE001 — a claim must never break a run
+        logger.warning("Deep-dive claim failed (non-fatal): %s", exc)
+        return x_thread
+    metrics.record("deep_dive_claim_reason", result.reason or "claimed")
+    metrics.record("deep_dive_claimed_item", 0 if result.reason else result.share)
+    metrics.record("deep_dive_claim_script_lines_removed", result.script_lines_removed)
+    if result.reason:
+        return x_thread
+    if script and result.script and result.script != script:
+        if not amend_combined_script(result.script):
+            logger.warning("Deep-dive claim: no stashed script to amend; "
+                           "keeping the digest as it was")
+            return x_thread
+    logger.info(
+        "Deep dive keeps its story: removed body item %r (%.0f%% of its "
+        "vocabulary in the essay) and %d script line(s)",
+        result.item_title[:80], 100 * result.share, result.script_lines_removed)
+    for line in result.removed_lines:
+        logger.info("  removed script line: %s", line[:200])
+    return result.text
 
 
 def _dedupe_digest_sections(x_thread, config, metrics):

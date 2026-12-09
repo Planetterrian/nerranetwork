@@ -115,7 +115,28 @@ def make_paced_fetch(
             return resp.status_code, resp.text
         return resp.status_code, ""
 
-    fetch = base_fetch or _default
+    def _default_with_reader_fallback(url: str) -> Tuple[int, str]:
+        # Dec 8 2026: the re-check repeated the gate's OWN request — the
+        # one a bot-blocking publisher had already refused on the day — so
+        # a 403 could only ever come back as a 403 (73 of the 236 open
+        # flags in Nov 2026; phys.org 403'd 13 claims while the run's page
+        # fetch had read 278 others from the same host). On a refusal it
+        # now asks once more with the request the run's own page fetch
+        # makes (engine.article_text, different headers), which those
+        # publishers serve. The check on the page is unchanged: the quote
+        # must still appear at 0.9.
+        status, body = _default(url)
+        if status in claims_mod._UNREACHABLE_STATUSES:
+            try:
+                from engine.article_text import default_fetch as _reader_fetch
+                s2, b2 = _reader_fetch(url, timeout=FETCH_TIMEOUT_SECONDS)
+            except Exception:  # noqa: BLE001 — the first answer stands
+                return status, body
+            if s2 is not None and 200 <= s2 < 300 and (b2 or "").strip():
+                return s2, b2
+        return status, body
+
+    fetch = base_fetch or _default_with_reader_fallback
 
     def _paced(url: str) -> Tuple[int, str]:
         if url in cache:

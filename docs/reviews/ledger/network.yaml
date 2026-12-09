@@ -1595,6 +1595,37 @@ reviews:
       evidence: null
     proposed_changes_in_pr: []
     agent_cost_usd: 0.1795
+  - date: '2026-12-08'
+    pr: null
+    doc: docs/reviews/readouts_2026_12_08.md
+    generated_by: claude (network review list pass, read against the Dec 1-7 scripts)
+    summary: 'Scores the Dec 4 network predictions against the week''s committed scripts and data. The two Dec 4 P0s were not true this week: 0 sourcing-meta, Starlink-range or .TO hits in the 148 English scripts dated Nov 29 to Dec 7, and the review snapshot has been Voices-aware since Nov 3 (it prints the Age of AI episodes, grades, audio medians and survey). Since Dec 7 (#1869) the snapshot counts the spoken shapes itself and a P0 must be true in this week''s files.'
+    scored_prior_predictions:
+    - metric: network_review_threshold_metric_filings
+      verdict: not_scored
+      evidence: 'No network review has run since Dec 4; read at the next network pass.'
+    - metric: sourcing_meta_and_ticker_shapes_new_tts
+      verdict: hit
+      evidence: '0 hits of the sourcing-meta shapes ("source for", "according to the source", "the source says"), 0 "Starlink <n> to <n>" ranges and 0 bare .TO tickers in the 148 _tts.txt files dated 2026-11-29 to 2026-12-07 (one "Starlink satellites to comply" in SpaceX Ep182 is prose). The deterministic levers are engine.absence_sentences.cut_sourcing_clause (Oct 13) and assets/pronunciation.py (.TO spelled, launch designators); the Russian outlet-domain class is handled by engine/spoken_outlets.py (Dec 8).'
+    - metric: desk_mag_pm_sentence_initial_frame_share
+      verdict: hit
+      evidence: 'frame_memory is on mag7, prediction_markets and every desk since Dec 1 (#1800). In the Dec 1-7 scripts the only three-word openers on 3 or more of 7 MAG 7, Prediction Markets and Top World episodes are the show chrome (identity line, AI disclosure, sign-off) and MAG 7''s closing calendar read, which is the format.'
+    - metric: review_snapshot_voices_aware
+      verdict: hit
+      evidence: 'scripts/review_snapshot.py age_of_ai prints the interview-show header, Ep009-Ep018, the grades and audio medians from api/voices_metrics.json and the guest survey (INTERVIEW_SHOW_SLUGS, since Nov 3). The Dec 4 P0-2 repeated the Oct 21 age_of_ai miss, which predates the fix.'
+    - metric: newsletter_subs_and_email_clicks_7d
+      verdict: miss
+      evidence: 'api/buttondown_history.json Dec 7: 6 subscribers, Nerra Daily 7 sends, 30 recipients, 16 opens, 0 clicks. The on-air email ask (#1741, Dec 1) shipped, so the lever exists; one week, six subscribers.'
+    - metric: same_url_recurrence_flagship_45d
+      verdict: hit
+      evidence: '0 non-X source URLs repeated two or more days apart in the Tesla and SpaceX digests dated Oct 24 to Dec 7.'
+    shipped:
+    - engine/youtube_policy.py weekly shows probe on their run day
+    - engine/video_markers.py a done marker covers only its own episode
+    - engine/hook_item.py reads the HOOK label
+    - engine/spoken_outlets.py Russian outlets by name
+    deferred: []
+    predictions: []
 do_not_retry:
   - idea: podcast-side length levers (word floors, expand-retries, prompt
       pressure on the podcast stage) for ANY show

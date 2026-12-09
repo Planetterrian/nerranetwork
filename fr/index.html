@@ -78,7 +78,7 @@
     <script defer src="../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../styles/main.css?v=7020043a">
     <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","@id":"https://nerranetwork.com/fr/index.html#webpage","url":"https://nerranetwork.com/fr/index.html","name":"Nerra Network en français | Podcasts traduits en français","inLanguage":"fr","isPartOf":{"@type":"WebSite","name":"Nerra Network","url":"https://nerranetwork.com/"},"publisher":{"@type":"Organization","name":"Nerra Network","url":"https://nerranetwork.com/"},"description":"Les émissions de Nerra Network en français : SpaceX Daily, Tesla Shorts Time, Models & Agents et d'autres, traduites et lues chaque jour. Gratuit."}]}
     </script>
@@ -372,7 +372,9 @@ a.lt-media:hover img { transform: scale(1.03); }
 }
 .lt-btn:hover { border-color: var(--lt-cyan); }
 /* Nov 24 2026: white, not --nn-white, on the accent (4.46:1 measured). */
-.lt-btn--primary { background: var(--lt-accent); border-color: var(--lt-accent); color: #fff; }
+/* Dec 8 2026: ".lt-page a" (inherit) outranked this rule, so the label was
+   the page ink #e8ecf4 at 4.47:1 on the purple. White is 5.3:1. */
+.lt-btn--primary, .lt-page a.lt-btn--primary { background: var(--lt-accent); border-color: var(--lt-accent); color: #fff; }
 .lt-btn--primary:hover { background: var(--nn-accent-hover); }
 
 .lt-latest { border-left: 1px solid var(--lt-rule); padding-left: var(--sp-6); min-width: 0; }
@@ -669,7 +671,8 @@ a.lt-media:hover img { transform: scale(1.03); }
   display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-ui); font-weight: 700; font-size: 0.9rem; padding: 11px 16px;
   border-radius: 9px; color: var(--nn-white); background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.18); text-decoration: none;
 }
-.lt-player-fallback .lt-btn--primary { background: var(--nn-purple); border-color: var(--nn-purple); }
+/* Dec 8 2026: --nn-white (#e8ecf4) on the purple was 4.47:1; pure white is 5.3:1. */
+.lt-player-fallback .lt-btn--primary { background: var(--nn-purple); border-color: var(--nn-purple); color: #fff; }
 .lt-player-fallback .lt-btn:hover { border-color: var(--nn-cyan); }
 .lt-player-step {
   position: absolute; top: 50%; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%;
@@ -696,7 +699,7 @@ a.lt-media:hover img { transform: scale(1.03); }
   border: 1px solid rgba(255, 255, 255, 0.16); color: var(--nn-white); background: rgba(255, 255, 255, 0.04); text-decoration: none;
 }
 .lt-player-actions .lt-btn:hover { border-color: var(--nn-cyan); }
-.lt-player-actions .lt-btn--primary { background: var(--nn-purple); border-color: var(--nn-purple); }
+.lt-player-actions .lt-btn--primary { background: var(--nn-purple); border-color: var(--nn-purple); color: #fff; }
 .lt-player-actions .lt-btn--primary:hover { background: var(--nn-accent-hover); }
 .lt-player-note { margin: var(--sp-5) 0 0; font-size: 0.78rem; line-height: 1.5; color: var(--nn-text-muted); }
 .lt-player-note a { color: var(--nn-cyan); text-decoration: underline; text-underline-offset: 2px; }
@@ -1077,21 +1080,23 @@ body.lt-player-open { overflow: hidden; }
 
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -1131,10 +1136,9 @@ body.lt-player-open { overflow: hidden; }
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">FR</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">FR</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1781,7 +1785,7 @@ body.lt-player-open { overflow: hidden; }
 <header class="lt-masthead container"><div class="lt-masthead-inner">
     <div class="lt-masthead-meta">
         <time class="lt-dateline" datetime="2026-12-08">mardi 8 décembre 2026</time>
-        <span>Mis à jour à <time datetime="2026-12-07T11:04:34Z">06:04 ET</time></span>
+        <span>Mis à jour à <time datetime="2026-12-08T11:04:27Z">06:04 ET</time></span>
         <span>Nouveaux épisodes aujourd'hui: 3</span>
     </div>
     <div class="lt-masthead-row">
@@ -1819,6 +1823,12 @@ body.lt-player-open { overflow: hidden; }
     <button type="button" class="lt-tape-pause" hidden aria-pressed="false" data-pause="Pause" data-play="Lecture">Pause</button>
     <ul>
         
+        <li style="--show-color:#6B47FF;"><a href="../blog/fascinating_frontiers/ep277.html"><span class="lt-ticker-show">Fascinating Frontiers</span><span>Le Roman Space Telescope de la NASA a publié ses sept premières images de champs…</span></a></li>
+        
+        <li style="--show-color:#E31937;"><a href="../blog/tesla/ep689.html"><span class="lt-ticker-show">Tesla Shorts Time</span><span>SpaceX et Tesla ont mis fin aux négociations de fusion faute d’accord sur la…</span></a></li>
+        
+        <li style="--show-color:#1A5CFF;"><a href="../blog/spacex/ep186.html"><span class="lt-ticker-show">SpaceX Daily</span><span>SpaceX expédie son premier booster Starship vers la Floride, ouvrant un second site de…</span></a></li>
+        
         <li style="--show-color:#6B47FF;"><a href="../blog/fascinating_frontiers/ep276.html"><span class="lt-ticker-show">Fascinating Frontiers</span><span>La NASA publiera lundi les premières images de son Roman Space Telescope à grand champ.</span></a></li>
         
         <li style="--show-color:#E31937;"><a href="../blog/tesla/ep688.html"><span class="lt-ticker-show">Tesla Shorts Time</span><span>Shanghai a produit sa cinq millionième Tesla en douze mois et fournit désormais la…</span></a></li>
@@ -1831,12 +1841,6 @@ body.lt-player-open { overflow: hidden; }
         
         <li style="--show-color:#1A5CFF;"><a href="../blog/spacex/ep184.html"><span class="lt-ticker-show">SpaceX Daily</span><span>Le booster Falcon 9 B1088 a effectué aujourd’hui sa 21e mission et s’est posé sur le…</span></a></li>
         
-        <li style="--show-color:#6B47FF;"><a href="../blog/fascinating_frontiers/ep274.html"><span class="lt-ticker-show">Fascinating Frontiers</span><span>Blue Origin a réalisé le premier essai à feu d’un second étage de New Glenn au Stennis…</span></a></li>
-        
-        <li style="--show-color:#E31937;"><a href="../blog/tesla/ep686.html"><span class="lt-ticker-show">Tesla Shorts Time</span><span>Les robots Optimus feront une démonstration de leurs capacités à Battersea Power Station…</span></a></li>
-        
-        <li style="--show-color:#1A5CFF;"><a href="../blog/spacex/ep183.html"><span class="lt-ticker-show">SpaceX Daily</span><span>SpaceX a réalisé un tir statique d’un seul Raptor sur le Ship 43 afin de valider les…</span></a></li>
-        
     </ul>
 </div>
 
@@ -1847,22 +1851,22 @@ body.lt-player-open { overflow: hidden; }
     <span class="lt-hub">Espace</span>
     <a href="../fascinating-frontiers.html">Fascinating Frontiers</a>
 </p>
-            <h2 class="lt-hl"><a href="../blog/fascinating_frontiers/ep276.html">La NASA publiera lundi les premières images de son Roman Space Telescope à grand champ.</a></h2>
+            <h2 class="lt-hl"><a href="../blog/fascinating_frontiers/ep277.html">Le Roman Space Telescope de la NASA a publié ses sept premières images de champs d&#39;étoiles et de galaxies.</a></h2>
         </div>
-        <a href="../blog/fascinating_frontiers/ep276.html" class="lt-media" tabindex="-1" aria-hidden="true">
-    <img src="https://gallery.nerranetwork.com/fascinating_frontiers/2026-12-07/ep276/06fedef42826.thumb.webp" alt=""
+        <a href="../blog/fascinating_frontiers/ep277.html" class="lt-media" tabindex="-1" aria-hidden="true">
+    <img src="https://gallery.nerranetwork.com/fascinating_frontiers/2026-12-08/ep277/2e872e79c941.thumb.webp" alt=""
          width="800" height="450"
          fetchpriority="high" decoding="async">
 </a>
         <div class="lt-lead-body">
             <div class="lt-meta">
-    <span class="lt-when"><time datetime="2026-12-07T10:19:20Z">7 décembre 2026 · 05:19 ET</time></span>
+    <span class="lt-when"><span class="lt-today">Aujourd'hui</span> <time datetime="2026-12-08T10:19:14Z">8 décembre 2026 · 05:19 ET</time></span>
     
     
 </div>
             <div class="lt-lead-audio">
-    <audio controls preload="none" src="https://op3.dev/e/audio.nerranetwork.com/fascinating_frontiers/Fascinating_Frontiers_Ep276_20261207.fr.mp3" aria-label="Écouter l'épisode — Fascinating Frontiers 276"></audio>
-    <a class="lt-btn lt-btn--primary" href="../blog/fascinating_frontiers/ep276.html">Lire l'article (en anglais)</a>
+    <audio controls preload="none" src="https://op3.dev/e/audio.nerranetwork.com/fascinating_frontiers/Fascinating_Frontiers_Ep277_20261208.fr.mp3" aria-label="Écouter l'épisode — Fascinating Frontiers 277"></audio>
+    <a class="lt-btn lt-btn--primary" href="../blog/fascinating_frontiers/ep277.html">Lire l'article (en anglais)</a>
     <a class="lt-btn" href="../fascinating-frontiers.html">Plus de Fascinating Frontiers</a>
 </div><p class="lt-translated">Audio en français · article et sources en anglais.</p>
         </div>
@@ -1871,6 +1875,21 @@ body.lt-player-open { overflow: hidden; }
     <aside class="lt-latest" id="latest" aria-labelledby="lt-latest-h">
         <h2 class="lt-rail-h" id="lt-latest-h">Derniers épisodes</h2>
         <ol>
+            
+            <li style="--show-color:#E31937;">
+                <p class="lt-kicker"><a href="../tesla.html">Tesla Shorts Time</a> <span class="lt-rail-when"><span class="lt-today">Aujourd'hui</span> <time datetime="2026-12-08T11:04:27Z">8 décembre 2026 · 06:04 ET</time></span></p>
+                <h3 class="lt-hl"><a href="../blog/tesla/ep689.html">SpaceX et Tesla ont mis fin aux négociations de fusion faute d’accord sur la valorisation, faisant chuter les actions de plus de 10 %.</a></h3>
+            </li>
+            
+            <li style="--show-color:#1A5CFF;">
+                <p class="lt-kicker"><a href="../spacex.html">SpaceX Daily</a> <span class="lt-rail-when"><span class="lt-today">Aujourd'hui</span> <time datetime="2026-12-08T10:58:06Z">8 décembre 2026 · 05:58 ET</time></span></p>
+                <h3 class="lt-hl"><a href="../blog/spacex/ep186.html">SpaceX expédie son premier booster Starship vers la Floride, ouvrant un second site de lancement qui relève le plafond annuel de vols au-delà des limites du Texas.</a></h3>
+            </li>
+            
+            <li style="--show-color:#6B47FF;">
+                <p class="lt-kicker"><a href="../fascinating-frontiers.html">Fascinating Frontiers</a> <span class="lt-rail-when"><time datetime="2026-12-07T10:19:20Z">7 décembre 2026 · 05:19 ET</time></span></p>
+                <h3 class="lt-hl"><a href="../blog/fascinating_frontiers/ep276.html">La NASA publiera lundi les premières images de son Roman Space Telescope à grand champ.</a></h3>
+            </li>
             
             <li style="--show-color:#E31937;">
                 <p class="lt-kicker"><a href="../tesla.html">Tesla Shorts Time</a> <span class="lt-rail-when"><time datetime="2026-12-07T11:04:34Z">7 décembre 2026 · 06:04 ET</time></span></p>
@@ -1895,21 +1914,6 @@ body.lt-player-open { overflow: hidden; }
             <li style="--show-color:#1A5CFF;">
                 <p class="lt-kicker"><a href="../spacex.html">SpaceX Daily</a> <span class="lt-rail-when"><time datetime="2026-12-06T10:56:35Z">6 décembre 2026 · 05:56 ET</time></span></p>
                 <h3 class="lt-hl"><a href="../blog/spacex/ep184.html">Le booster Falcon 9 B1088 a effectué aujourd’hui sa 21e mission et s’est posé sur le droneship après avoir mis en orbite les satellites de reconnaissance NROL-132 pour le NRO.</a></h3>
-            </li>
-            
-            <li style="--show-color:#6B47FF;">
-                <p class="lt-kicker"><a href="../fascinating-frontiers.html">Fascinating Frontiers</a> <span class="lt-rail-when"><time datetime="2026-12-05T10:20:54Z">5 décembre 2026 · 05:20 ET</time></span></p>
-                <h3 class="lt-hl"><a href="../blog/fascinating_frontiers/ep274.html">Blue Origin a réalisé le premier essai à feu d’un second étage de New Glenn au Stennis Space Center de la NASA.</a></h3>
-            </li>
-            
-            <li style="--show-color:#E31937;">
-                <p class="lt-kicker"><a href="../tesla.html">Tesla Shorts Time</a> <span class="lt-rail-when"><time datetime="2026-12-05T11:05:57Z">5 décembre 2026 · 06:05 ET</time></span></p>
-                <h3 class="lt-hl"><a href="../blog/tesla/ep686.html">Les robots Optimus feront une démonstration de leurs capacités à Battersea Power Station ce week-end.</a></h3>
-            </li>
-            
-            <li style="--show-color:#1A5CFF;">
-                <p class="lt-kicker"><a href="../spacex.html">SpaceX Daily</a> <span class="lt-rail-when"><time datetime="2026-12-05T10:56:54Z">5 décembre 2026 · 05:56 ET</time></span></p>
-                <h3 class="lt-hl"><a href="../blog/spacex/ep183.html">SpaceX a réalisé un tir statique d’un seul Raptor sur le Ship 43 afin de valider les performances de désorbitation pour Flight 16.</a></h3>
             </li>
             
         </ol>
@@ -1938,20 +1942,20 @@ body.lt-player-open { overflow: hidden; }
                     <p class="lt-flag-tag">Starship, Falcon, Starlink, Dragon et le marché SPCX — l'essentiel technique du jour.</p>
                 </div>
             </div>
-            <a href="../blog/spacex/ep185.html" class="lt-media" tabindex="-1" aria-hidden="true">
-    <img src="https://gallery.nerranetwork.com/spacex/2026-12-07/ep185/b8d1dc76663c.thumb.webp" alt=""
+            <a href="../blog/spacex/ep186.html" class="lt-media" tabindex="-1" aria-hidden="true">
+    <img src="https://gallery.nerranetwork.com/spacex/2026-12-08/ep186/640462c8553a.thumb.webp" alt=""
          width="800" height="450"
          loading="lazy" decoding="async">
 </a>
-            <h3 class="lt-hl"><a href="../blog/spacex/ep185.html">Gwynne Shotwell transfère le trafic de ciblage militaire du Starlink commercial vers un réseau Starshield appartenant au gouvernement afin de protéger le service rentable des restrictions liées au combat.</a></h3>
+            <h3 class="lt-hl"><a href="../blog/spacex/ep186.html">SpaceX expédie son premier booster Starship vers la Floride, ouvrant un second site de lancement qui relève le plafond annuel de vols au-delà des limites du Texas.</a></h3>
             <div class="lt-meta">
-    <span class="lt-when"><time datetime="2026-12-07T10:57:54Z">7 décembre 2026 · 05:57 ET</time></span>
+    <span class="lt-when"><span class="lt-today">Aujourd'hui</span> <time datetime="2026-12-08T10:58:06Z">8 décembre 2026 · 05:58 ET</time></span>
     
     
 </div>
             <div class="lt-lead-audio">
-    <audio controls preload="none" src="https://op3.dev/e/audio.nerranetwork.com/spacex/SpaceX_Daily_Ep185_20261207.fr.mp3" aria-label="Écouter l'épisode — SpaceX Daily 185"></audio>
-    <a class="lt-btn lt-btn--primary" href="../blog/spacex/ep185.html">Lire l'article (en anglais)</a>
+    <audio controls preload="none" src="https://op3.dev/e/audio.nerranetwork.com/spacex/SpaceX_Daily_Ep186_20261208.fr.mp3" aria-label="Écouter l'épisode — SpaceX Daily 186"></audio>
+    <a class="lt-btn lt-btn--primary" href="../blog/spacex/ep186.html">Lire l'article (en anglais)</a>
     <a class="lt-btn" href="../spacex.html">Plus de SpaceX Daily</a>
 </div><p class="lt-translated">Audio en français · article et sources en anglais.</p>
         </article>
@@ -1970,20 +1974,22 @@ body.lt-player-open { overflow: hidden; }
                     <p class="lt-flag-tag">FSD et conduite autonome, Optimus, Cybercab, l'énergie et le cours TSLA.</p>
                 </div>
             </div>
-            <a href="../blog/tesla/ep688.html" class="lt-media" tabindex="-1" aria-hidden="true">
-    <img src="https://gallery.nerranetwork.com/tesla/2026-12-07/ep688/9726c8262ce6.thumb.webp" alt=""
-         width="800" height="450"
-         loading="lazy" decoding="async">
+            <a href="../blog/tesla/ep689.html" class="lt-media is-cover" tabindex="-1" aria-hidden="true">
+    <picture>
+        <source type="image/webp" srcset="../assets/covers/tesla-shorts-time-400.webp">
+        <img src="../assets/covers/tesla-shorts-time.jpg" alt="" width="400" height="400"
+             loading="lazy" decoding="async">
+    </picture>
 </a>
-            <h3 class="lt-hl"><a href="../blog/tesla/ep688.html">Shanghai a produit sa cinq millionième Tesla en douze mois et fournit désormais la moitié de la flotte mondiale.</a></h3>
+            <h3 class="lt-hl"><a href="../blog/tesla/ep689.html">SpaceX et Tesla ont mis fin aux négociations de fusion faute d’accord sur la valorisation, faisant chuter les actions de plus de 10 %.</a></h3>
             <div class="lt-meta">
-    <span class="lt-when"><time datetime="2026-12-07T11:04:34Z">7 décembre 2026 · 06:04 ET</time></span>
+    <span class="lt-when"><span class="lt-today">Aujourd'hui</span> <time datetime="2026-12-08T11:04:27Z">8 décembre 2026 · 06:04 ET</time></span>
     
     
 </div>
             <div class="lt-lead-audio">
-    <audio controls preload="none" src="https://op3.dev/e/audio.nerranetwork.com/tesla/Tesla_Shorts_Time_Pod_Ep688_20261207.fr.mp3" aria-label="Écouter l'épisode — Tesla Shorts Time 688"></audio>
-    <a class="lt-btn lt-btn--primary" href="../blog/tesla/ep688.html">Lire l'article (en anglais)</a>
+    <audio controls preload="none" src="https://op3.dev/e/audio.nerranetwork.com/tesla/Tesla_Shorts_Time_Pod_Ep689_20261208.fr.mp3" aria-label="Écouter l'épisode — Tesla Shorts Time 689"></audio>
+    <a class="lt-btn lt-btn--primary" href="../blog/tesla/ep689.html">Lire l'article (en anglais)</a>
     <a class="lt-btn" href="../tesla.html">Plus de Tesla Shorts Time</a>
 </div><p class="lt-translated">Audio en français · article et sources en anglais.</p>
         </article>
@@ -1996,6 +2002,26 @@ body.lt-player-open { overflow: hidden; }
 <section class="lt-block container" id="top-stories" aria-labelledby="lt-top-h">
     <div class="lt-block-head"><h2 id="lt-top-h">Les grands titres</h2></div>
     <div class="lt-grid-4">
+        
+        <article class="lt-card" style="--show-color:#6B47FF;">
+            <a href="../blog/fascinating_frontiers/ep276.html" class="lt-media" tabindex="-1" aria-hidden="true">
+    <img src="https://gallery.nerranetwork.com/fascinating_frontiers/2026-12-07/ep276/06fedef42826.thumb.webp" alt=""
+         width="800" height="450"
+         loading="lazy" decoding="async">
+</a>
+            <div class="lt-card-body">
+                <p class="lt-kicker">
+    <span class="lt-hub">Espace</span>
+    <a href="../fascinating-frontiers.html">Fascinating Frontiers</a>
+</p>
+                <h3 class="lt-hl"><a href="../blog/fascinating_frontiers/ep276.html">La NASA publiera lundi les premières images de son Roman Space Telescope à grand champ.</a></h3>
+                <div class="lt-meta">
+    <span class="lt-when"><time datetime="2026-12-07T10:19:20Z">7 décembre 2026 · 05:19 ET</time></span>
+    <span class="lt-dot" aria-hidden="true">•</span><a href="../fascinating-frontiers.html">Écouter</a>
+    <a class="nn-read" href="../blog/fascinating_frontiers/ep276.html"><span class="ic" aria-hidden="true"></span>Lire</a>
+</div>
+            </div>
+        </article>
         
         <article class="lt-card" style="--show-color:#6B47FF;">
             <a href="../blog/fascinating_frontiers/ep275.html" class="lt-media" tabindex="-1" aria-hidden="true">
@@ -2013,26 +2039,6 @@ body.lt-player-open { overflow: hidden; }
     <span class="lt-when"><time datetime="2026-12-06T10:22:09Z">6 décembre 2026 · 05:22 ET</time></span>
     <span class="lt-dot" aria-hidden="true">•</span><a href="../fascinating-frontiers.html">Écouter</a>
     <a class="nn-read" href="../blog/fascinating_frontiers/ep275.html"><span class="ic" aria-hidden="true"></span>Lire</a>
-</div>
-            </div>
-        </article>
-        
-        <article class="lt-card" style="--show-color:#6B47FF;">
-            <a href="../blog/fascinating_frontiers/ep274.html" class="lt-media" tabindex="-1" aria-hidden="true">
-    <img src="https://gallery.nerranetwork.com/fascinating_frontiers/2026-12-05/ep274/6f12312b326b.thumb.webp" alt=""
-         width="800" height="450"
-         loading="lazy" decoding="async">
-</a>
-            <div class="lt-card-body">
-                <p class="lt-kicker">
-    <span class="lt-hub">Espace</span>
-    <a href="../fascinating-frontiers.html">Fascinating Frontiers</a>
-</p>
-                <h3 class="lt-hl"><a href="../blog/fascinating_frontiers/ep274.html">Blue Origin a réalisé le premier essai à feu d’un second étage de New Glenn au Stennis Space Center de la NASA.</a></h3>
-                <div class="lt-meta">
-    <span class="lt-when"><time datetime="2026-12-05T10:20:54Z">5 décembre 2026 · 05:20 ET</time></span>
-    <span class="lt-dot" aria-hidden="true">•</span><a href="../fascinating-frontiers.html">Écouter</a>
-    <a class="nn-read" href="../blog/fascinating_frontiers/ep274.html"><span class="ic" aria-hidden="true"></span>Lire</a>
 </div>
             </div>
         </article>
@@ -2151,7 +2157,7 @@ body.lt-player-open { overflow: hidden; }
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -2248,20 +2254,20 @@ body.lt-player-open { overflow: hidden; }
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../blog/index.html">All Blog Posts</a>
                     <a href="../topics/index.html">Browse by topic</a>
                     <a href="../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../network.rss">Network RSS</a>
                     <a href="../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="/" lang="en" hreflang="en">English</a> · <a href="../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../about.html">About Nerra Network</a>
                     <a href="../start-here.html">Start Here</a>
                     <a href="../mira.html">Mira, the AI host</a>
@@ -2281,7 +2287,7 @@ body.lt-player-open { overflow: hidden; }
                     <a href="../support.html">Support the Network</a><a href="../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -2382,19 +2388,40 @@ body.lt-player-open { overflow: hidden; }
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     <script src="../assets/js/live-ticker.js?v=3a512398" defer></script>
 
@@ -2403,7 +2430,7 @@ body.lt-player-open { overflow: hidden; }
     <script src="../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../assets/js/language-control.js?v=38af1572" defer></script>
     <script src="../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

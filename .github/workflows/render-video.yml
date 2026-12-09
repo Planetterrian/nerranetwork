@@ -210,13 +210,22 @@ jobs:
         if: always() && !inputs.rehearse
         env:
           NOTIFICATION_WEBHOOK_URL: ${{ secrets.NOTIFICATION_WEBHOOK_URL }}
+          VIDEO_OUTCOME: ${{ steps.video.outcome }}
         run: |
           git config --local user.name "github-actions[bot]"
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           bash scripts/stage_show_artifacts.sh
           if git diff --cached --quiet; then
             echo "No changes to commit."
-            echo "pushed=true" >> "$GITHUB_OUTPUT"
+            # Dec 8 2026: a render that failed BEFORE writing anything also
+            # lands here, and "pushed=true" then started the multilingual
+            # sweep for a video that does not exist. Nothing to push is a
+            # success only when the video step itself succeeded.
+            if [ "$VIDEO_OUTCOME" = "success" ]; then
+              echo "pushed=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "pushed=false" >> "$GITHUB_OUTPUT"
+            fi
             exit 0
           fi
           # "(video)" after the duplicate guard's "Auto-generated: <show> <date>".

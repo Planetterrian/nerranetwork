@@ -604,6 +604,14 @@ _NOT_A_NAME = frozenset({
     "Judge", "Senate", "House", "Fed",
 })
 _DEMONYM_RE = re.compile(r"(?:an|ian|ean|ese|ish|ic|ern|ans)$")
+#: Dec 8 2026 (readout of content-followups-2026-10-17): a registered
+#: account type in the hook is the listener's stake, the same framing a
+#: demonym is — Modern Investing's prompt asks every hook to lead with what
+#: the story means for a Canadian investor. "TFSA" was the ONLY finding on
+#: 5 of the 18 MIT hooks the lint fired on Oct 23-Dec 7 (Ep208, 218, 228,
+#: 242, 247), and its regeneration then traded the word for a real defect.
+#: Never a reason to regenerate; a figure or a company in the hook still is.
+_ACCOUNT_TYPES = frozenset({"TFSA", "RRSP", "FHSA", "RESP", "RRIF", "IRA", "Roth"})
 _MONTHS_DAYS = frozenset(
     "January February March April May June July August September October "
     "November December Monday Tuesday Wednesday Thursday Friday Saturday "
@@ -620,7 +628,8 @@ def hook_names(hook: str) -> List[str]:
         tok = re.sub(r"(?:’s|'s)$", "", raw).strip(".")
         for part in tok.split("-"):
             if (len(part) < 3 or not part[0].isupper() or part in _NOT_A_NAME
-                    or part in _MONTHS_DAYS or _DEMONYM_RE.search(part)):
+                    or part in _MONTHS_DAYS or _DEMONYM_RE.search(part)
+                    or part.rstrip("s") in _ACCOUNT_TYPES):
                 continue
             out.append(part)
     return out
@@ -840,6 +849,8 @@ class DeepDiveContainment:
     #: 1-based position of that item among the digest's story items.
     item_number: int
     item_title: str
+    #: The item's own block (head line and body), as the digest carries it.
+    item_text: str = ""
 
 
 def deep_dive_section(digest: str) -> Optional[Tuple[str, str]]:
@@ -890,7 +901,7 @@ def deep_dive_item_containment(digest: str) -> Optional[DeepDiveContainment]:
             return
         share = round(len(toks & essay) / len(toks), 3)
         if best is None or share > best.share:
-            best = DeepDiveContainment(name, share, n, _item_title(head))
+            best = DeepDiveContainment(name, share, n, _item_title(head), text)
 
     # The items are read in every shape the shows write (``story_item_count``,
     # Oct 21 2026 — the two-shape reader "read every inline-headed item as
@@ -2068,7 +2079,12 @@ def _hook_price_move(digest: str, context: Optional[dict], *, fire: bool,
                      name: str) -> Optional[LintFinding]:
     checked, bad = hook_price_move_findings(digest, context)
     if not checked:
-        return None
+        # Dec 8 2026: an empty week must read as "checked nothing", never
+        # as a lint that did not run (hook-price-move-2026-11-29 readout).
+        if not (context or {}).get("quotes"):
+            return None
+        return LintFinding(name, "", {"hook_price_move_checked": 0,
+                                      "hook_price_move_mismatch": 0})
     metrics = {"hook_price_move_checked": checked, "hook_price_move_mismatch": len(bad)}
     if not bad or not fire:
         return LintFinding(name, "", metrics)

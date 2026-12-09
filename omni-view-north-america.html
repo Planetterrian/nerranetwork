@@ -69,7 +69,7 @@
     <script defer src="assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="styles/main.css?v=7020043a">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Nerra Network","item":"https://nerranetwork.com/"},{"@type":"ListItem","position":2,"name":"Omni View North America","item":"https://nerranetwork.com/omni-view-north-america.html"}],"@id":"https://nerranetwork.com/omni-view-north-america.html#breadcrumb"}]}
 </script>
@@ -123,21 +123,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -177,10 +179,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1380,7 +1381,7 @@
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1477,20 +1478,20 @@
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="blog/index.html">All Blog Posts</a>
                     <a href="topics/index.html">Browse by topic</a>
                     <a href="blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="network.rss">Network RSS</a>
                     <a href="how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="about.html">About Nerra Network</a>
                     <a href="start-here.html">Start Here</a>
                     <a href="mira.html">Mira, the AI host</a>
@@ -1510,7 +1511,7 @@
                     <a href="support.html">Support the Network</a><a href="management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1534,7 +1535,7 @@
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -1701,22 +1702,44 @@
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
     
+    <script type="application/json" id="nn-episode-data">[{"audio_url": "https://audio.nerranetwork.com/omni_view_north_america/Omni_View_North_America_Ep022_20261015.mp3", "content": "# Omni View North America\n\u003e **Six hundred thousand Texas voter registrations sit delayed before early voting.**\n\nVoting rights groups have sued the Texas Department of Public Safety and the secretary of state over delays that overwhelmed local election workers. Toronto police have arrested three reservists in a kidnapping probe, and unaccompanied migrant children are facing deportation hearings without lawyers.\n\n### Lead\n**Glitch Delays 600,000 Voter Registrations in Texas as Early Voting Looms: The New York Times**\nA glitch has delayed 600,000 voter registrations in Texas as early voting looms. Voting rights groups sued the Texas Department of Public Safety and the secretary of state over those delayed registrations. The New York Times reports that the delays overwhelmed local election workers. The defendants named in the suit are the state public-safety department and the secretary of state. The people the paper says were left carrying the backlog are local election workers. The figure attached to the glitch is 600,000 registrations, and the clock the Times puts on that backlog is the approach of early voting. The case asks a court to deal with a registration delay that the voting-rights groups say has al", "date": "2026-10-15", "episode_num": 22, "episode_title": "Ep 22: Six hundred thousand Texas voter registrations sit delayed before early voting."}, {"audio_url": "https://audio.nerranetwork.com/omni_view_north_america/Omni_View_North_America_Ep021_20261014.mp3", "content": "# Omni View North America\n\u003e **Two hundred forty-two Ontario career colleges lose student aid while police review alleged misuse.**\n\n**What You Need to Know:** Two hundred forty-two Ontario career colleges have been cut off from the Ontario Student Assistance Program while provincial police review alleged misuse and have not opened a formal criminal probe. In Washington, a federal judge has kept CNN, MS NOW and Politico in the White House press mix until trial, and Ottawa has paused a plan to buy sixteen American Black Hawk helicopters for special forces. In Lansing, police are investigating five bodies found along a trail.\n\n### Lead\n**OPP yet to launch formal probe into alleged “egregious” OSAP use at career colleges: Global News**\nOntario’s provincial police say they are reviewing allegations about a handful of private career colleges and have yet to decide whether to launch a formal criminal probe, as the Ford government faces increasing scrutiny over how those colleges tapped the Ontario Student Assistance Program. In early October, the Ministry of Colleges and Universities sounded the alarm about six private career colleges. The ministry said those colleges were engaged in “egregious use of taxpayer dol", "date": "2026-10-14", "episode_num": 21, "episode_title": "Ep 21: Two hundred forty-two Ontario career colleges lose student aid while police review alleged…"}, {"audio_url": "https://audio.nerranetwork.com/omni_view_north_america/Omni_View_North_America_Ep020_20261013.mp3", "content": "# Omni View North America\n\n\u003e **A federal judge froze taxpayer-funded Trump ads for fourteen days before the midterms.**\n\n**What You Need to Know:** A federal judge froze taxpayer-funded television ads promoting President Donald Trump for at least fourteen days, ahead of the November 3 midterm elections. The temporary restraining order, from the Southern District of New York, took effect Sunday evening. Elsewhere, small Ohio airports are handling hundreds of immigration-enforcement passengers a day, and emergency records show a delay after a failed execution.\n\n### Lead\n**Federal judge orders halt to taxpayer-funded Trump ads: The Guardian**\nUS District Judge Jennifer L Rochon of the Southern District of New York ordered President Donald Trump\u0027s administration to temporarily halt the broadcast of taxpayer-funded television ads promoting the president ahead of the November 3 midterm elections. The temporary restraining order took effect at 6:45 p.m. Eastern Time on Sunday and is meant to stay in effect for at least 14 days. The order is aimed at those ads. For at least the next two weeks, the administration is barred from putting those taxpayer-funded spots on television before the midterms. Source: [theguardia", "date": "2026-10-13", "episode_num": 20, "episode_title": "Ep 20: A federal judge froze taxpayer-funded Trump ads for fourteen days before the midterms."}, {"audio_url": "https://audio.nerranetwork.com/omni_view_north_america/Omni_View_North_America_Ep019_20261012.mp3", "content": "# Omni View North America\n\u003e **Eleven pages ask the Supreme Court to preserve cheaper political ads for parties.**\n\n**What You Need to Know:** The Federal Communications Commission is asking the U.S. Supreme Court, in an eleven-page filing, to keep discounted rates for certain political party ads and joint fundraising committees. Chief Justice John Roberts has temporarily blocked a Fourth Circuit order that would have forced the agency to resolve the dispute by noon Eastern Time on Friday. Four Democratic candidates say March guidance unlawfully widened a benefit federal law reserves for candidates.\n\n### Lead\n**FCC urges Supreme Court to reverse lower court’s ruling on political ad rates: TheDesk.net**\nSolicitor General D. John Sauer, in a filing submitted over the weekend, is urging the Supreme Court to block a lower-court order that would require the FCC to unwind guidance on what local radio and television stations may charge for political advertising. The dispute concerns a March 30 Public Notice extending the lowest unit charge to qualifying political party advertisements and certain joint fundraising committees. Chief Justice John Roberts on Thursday temporarily stayed a Fourth Circuit order that had r", "date": "2026-10-12", "episode_num": 19, "episode_title": "Ep 19: Eleven pages ask the Supreme Court to preserve cheaper political ads for parties."}, {"audio_url": "https://audio.nerranetwork.com/omni_view_north_america/Omni_View_North_America_Ep018_20261011.mp3", "content": "# Omni View North America\n\u003e **Hundreds of civil rights lawyers are gone, changing who the Justice Department will take up.**\n\n**What You Need to Know:** Hundreds of civil rights lawyers are gone, changing who the Justice Department will take up. NPR reports that Harmeet Dhillon has pushed out hundreds of longtime attorneys, replaced many with inexperienced ideological allies, and turned the division’s enforcement powers toward the president’s agenda. The shift remakes both the division’s work and its workforce.\n\n### Lead\n**Reshaped civil rights mission at Justice Department transforms its work, workforce: NPR**\nHarmeet Dhillon has pushed out hundreds of longtime attorneys from the Justice Department’s civil rights division, NPR reports. Many of those seats have been filled by inexperienced ideological allies. The division’s enforcement powers are being used to pursue the president’s agenda. NPR says the change transforms the division’s work and its workforce. Source: [npr.org](https://www.npr.org/2026/10/11/g-s1-145063/justice-department-civil-rights-transformed)\n\n### Across the Region\n**France’s envoy says Carney admired for response to ‘extremely radical’ U.S.: The Lethbridge Herald**\nFrench Ambassador Hé", "date": "2026-10-11", "episode_num": 18, "episode_title": "Ep 18: Hundreds of civil rights lawyers are gone, changing who the Justice Department will take up."}, {"audio_url": "https://audio.nerranetwork.com/omni_view_north_america/Omni_View_North_America_Ep017_20261010.mp3", "content": "# Omni View North America\n\u003e **Hundreds of thousands are without power in Florida and Alabama after Hurricane Isaias.**\n\n**What You Need to Know:** Hundreds of thousands of households are without power in Florida and Alabama after Hurricane Isaias made landfall and was downgraded, as the storm keeps moving across the south-eastern United States. In British Columbia, colleges and universities are still cutting programs while an independent review of the sector sits unreleased ahead of the October 24 provincial vote. In Chicago, the archdiocese has dedicated what it calls the first United States Catholic memorial to people who died by suicide.\n\n### Lead\n**Hurricane Isaias downgraded after making landfall in Florida: BBC**\nHurricane Isaias has been downgraded after making landfall in Florida, the BBC reports. Hundreds of thousands of households are without power in Florida and Alabama. The storm is continuing its path across the south-eastern United States. For those households, the immediate change is the outage while Isaias moves on. Source: [bbc.co.uk](https://www.bbc.co.uk/news/articles/c3vgx4450v2lo?at_medium=RSS\u0026at_campaign=rss)\n\n### Across the Region\n**B.C. universities and colleges in limbo as they awai", "date": "2026-10-10", "episode_num": 17, "episode_title": "Ep 17: Hundreds of thousands are without power in Florida and Alabama after Hurricane Isaias."}, {"audio_url": "https://audio.nerranetwork.com/omni_view_north_america/Omni_View_North_America_Ep016_20261009.mp3", "content": "# Omni View North America\n\u003e **The UN calls a planned US firing-squad livestream torture.**\n\n**What You Need to Know:** The UN human rights office says a Pentagon plan to livestream the execution of Nidal Hasan would amount to torture. North Carolina\u0027s governor signed a temporary suspension of the state fuel tax, and a new Alberta poll finds most respondents want to stay in Canada. Secretary of State Marco Rubio also announced full blocking sanctions on the International Criminal Court.\n\n### Lead\n**UN says Pentagon plan to livestream execution of Fort Hood shooter would amount to torture: The Guardian**\nThe Office of the High Commissioner for Human Rights told AFP that livestreaming the execution of Nidal Hasan would be tantamount to a public execution and would breach the absolute prohibition of torture. US defence officials said Hasan, a US Army psychiatrist who shot and killed 13 people at a military base in 2009, would face a firing squad, that the execution would be broadcast live, and that details would come later. The UN body said it had made similar statements about public executions in Afghanistan and Iran, which it said constitute a form of cruel, inhuman or degrading treatment or punishment. Robin", "date": "2026-10-09", "episode_num": 16, "episode_title": "Ep 16: The UN calls a planned US firing-squad livestream torture."}, {"audio_url": "https://audio.nerranetwork.com/omni_view_north_america/Omni_View_North_America_Ep015_20261008.mp3", "content": "# Omni View North America\n\u003e **Immigration officers have arrested more than 8,500 children, many held where families cannot find them.**\n\n**What You Need to Know:** Immigration and Customs Enforcement has arrested more than 8,500 children in President Donald Trump’s second term, many held where lawyers and families could not find them. Through July, ICE arrested more than twice as many children as in the same months last year, The Guardian reports, in figures the Department of Homeland Security calls inaccurate. Lawyers say many of those children were arrested while following immigration-court instructions.\n\n### Lead\n**‘Chaos and cruelty’: the kids trapped in Trump’s immigration enforcement campaign: The Guardian**\nThrough July this year, Immigration and Customs Enforcement arrested more than twice as many children as in the same period last year, and more than 8,500 so far in President Donald Trump’s second term, The Guardian reports. Many were held in hotels and in hold rooms in office buildings, where lawyers and family members could not find them. Elora Mukherjee, a Columbia Law School professor who has represented more than 100 children and parents in detention in the last year, said many of her clients", "date": "2026-10-08", "episode_num": 15, "episode_title": "Ep 15: Immigration officers have arrested more than 8,500 children, many held where families…"}, {"audio_url": "https://audio.nerranetwork.com/omni_view_north_america/Omni_View_North_America_Ep014_20261007.mp3", "content": "# Omni View North America\n\u003e **Seven point two eight percent home loans now lower the odds buyers enter the market.**\n\n**What You Need to Know:** The average 30-year fixed mortgage rate was 7.28 percent last week, the highest mark since late November 2023, and The Hill says that rise is lowering the odds prospective buyers enter the market weeks before the midterms. NPR reports that car loans and higher-education borrowing are caught in the same climb. A planned Iowa steel plant and a new count of school book bans sit beside that rate shock.\n\n### Lead\n**Average 30-year mortgage rate hits 7.28 percent: The Hill**\nThe average 30-year fixed mortgage rate was 7.28 percent last week, The Hill reports, citing mortgage data. That is the highest mark since late November 2023. The Hill says the rise is lowering the odds that prospective homebuyers enter the market. It also describes the rate as part of a harder economic slate for President Trump and Republicans in the weeks before the midterms. NPR reports that the cost of loans for cars and for higher education is affected as well. NPR describes mortgage rates as the highest in almost three years. Source: [thehill.com](https://thehill.com/business/6132457-mortgage-r", "date": "2026-10-07", "episode_num": 14, "episode_title": "Ep 14: Seven point two eight percent home loans now lower the odds buyers enter the market."}, {"audio_url": "https://audio.nerranetwork.com/omni_view_north_america/Omni_View_North_America_Ep013_20261006.mp3", "content": "# Omni View North America\n\u003e **Seventeen years in prison hang on a deadline this week for Congresswoman LaMonica McIver.**\n\n**What You Need to Know:** Representative LaMonica McIver of New Jersey must decide by October ninth whether to press a further appeal of federal charges that carry a potential seventeen years in prison. The case follows a May 2025 confrontation with immigration agents outside the Delaney Hall detention center. She has pleaded not guilty.\n\n### Lead\n**McIver faces an October ninth choice on federal charges: The Guardian**\nA federal appeals court in late August declined to dismiss criminal charges against Representative LaMonica McIver, accused of interfering with an arrest in May 2025 outside Delaney Hall, an immigration detention facility in New Jersey. The Guardian reports she is the only member of Congress the Department of Justice has indicted, and that the charges carry a potential seventeen years in prison. McIver, 40, who represents New Jersey’s 10th district, has pleaded not guilty. She argues she is immune under the Constitution’s speech and debate clause because the visit was part of her job, and that the Trump administration has selectively prosecuted her. By October 9 she and", "date": "2026-10-06", "episode_num": 13, "episode_title": "Ep 13: Seventeen years in prison hang on a deadline this week for Congresswoman LaMonica McIver."}, {"audio_url": "https://audio.nerranetwork.com/omni_view_north_america/Omni_View_North_America_Ep012_20261005.mp3", "content": "# Omni View North America\n\u003e **Thirty percent back separation as Quebec\u0027s nine million voters choose a government today.**\n\n**What You Need to Know:** Thirty percent of Quebecers back separation as the province\u0027s nine million voters choose a government today, with the campaign fixed more on US tariffs than on leaving Canada. In Ottawa, the Commons has three government bills up, including a licensing regime for commercial rocket launches. Pennsylvania\u0027s high court has allowed a test of whether a March limit on life sentences reaches older cases.\n\n### Lead\n**Quebec heads to the polls with focus more on Trump than independence: The Straits Times**\nQuebec\u0027s nine million people vote today for a provincial government, and The Straits Times reports the campaign has turned more on President Donald Trump\u0027s tariffs than on independence. Polls cited by the paper put support for separation at 30 percent, against a peak of nearly 50 percent in a 1995 referendum. The Parti Québécois, which says breaking away would better protect French culture and language, had promised a referendum in a first term and now says it will wait until Trump is out of office. Premier Christine Frechette of the Coalition Avenir Québec, in power ", "date": "2026-10-05", "episode_num": 12, "episode_title": "Ep 12: Thirty percent back separation as Quebec\u0027s nine million voters choose a government today."}, {"audio_url": "https://audio.nerranetwork.com/omni_view_north_america/Omni_View_North_America_Ep011_20261004.mp3", "content": "# Omni View North America\n\u003e **Nine hundred forty-three measles cases and a fifth death are straining Pennsylvania\u0027s counties.**\n\n**What You Need to Know:** Pennsylvania health officials are preparing for measles to move past the counties already hit, after the state reported a fifth measles-associated death and 943 confirmed cases. In Quebec, Coalition Avenir Québec leader Christine Fréchette is asking voters for a first mandate as premier while centering the trade fight with the United States. In Hawaii, more than a third of this year\u0027s 98 general-election races have a candidate with no opponent.\n\n### Lead\n**Pennsylvania health officials brace themselves as measles outbreak expected to spread: The Guardian**\nLast week Pennsylvania reported its fifth measles-associated death amid 943 confirmed cases across 39 counties, The Guardian reports. Some public health officials say it is only a matter of time before the disease moves beyond the outbreak\u0027s epicenter. Only seven of the state\u0027s 67 counties have their own health department. Lancaster County, which has none, has the most cases, 381, believed to be mostly among Amish or similar religious groups with historically low uptake of the measles, mumps and rubell", "date": "2026-10-04", "episode_num": 11, "episode_title": "Ep 11: Nine hundred forty-three measles cases and a fifth death are straining Pennsylvania\u0027s…"}, {"audio_url": "https://audio.nerranetwork.com/omni_view_north_america/Omni_View_North_America_Ep010_20261003.mp3", "content": "# Omni View North America\n\u003e **A judge froze wall construction across five hundred miles of the Texas-Mexico border.**\n\n**What You Need to Know:** A judge froze wall construction across five hundred miles of the Texas-Mexico border. Judge Kathleen Cardone’s preliminary injunction bars federal agencies from building barriers or disturbing ground in the Big Bend Sector until they comply with applicable laws. The order covers about a quarter of the U.S.-Mexico border, including Big Bend National Park.\n\n### Lead\n**Trump Suffers Legal Setback As Texas Border Wall Blocked In National Park: Newsweek**\nOn Friday, Judge Kathleen Cardone of the U.S. District Court for the Western District of Texas ordered a temporary halt to border-wall construction and related infrastructure in the Big Bend region. The preliminary injunction says federal agencies shall not build a border barrier or related infrastructure, or do any construction or ground-disturbing work, in the Big Bend Sector until they comply with all applicable laws. The order covers the entire sector, about 500 miles and roughly a quarter of the U.S.-Mexico border, including Big Bend National Park, which the National Park Service says has 118 miles of border with", "date": "2026-10-03", "episode_num": 10, "episode_title": "Ep 10: A judge froze wall construction across five hundred miles of the Texas-Mexico border."}]</script>
     <script>
         const JSON_URL = 'digests/omni_view_north_america/summaries_omni_view_north_america.json';
         const JSON_FORMAT = 'wrapped';
@@ -1923,7 +1946,18 @@
                not evidence about the data, and falling back on it means a DOM
                bug gets announced to the reader as an empty show. */
             let episodes;
-            try {
+            /* Dec 8 2026: the records this page draws are inlined at build
+               (generate_html._show_page_episode_payload) — the full summaries
+               file was 423 KB on Tesla for 13 cards. The fetch stays as the
+               fallback for a page built without them. */
+            const inlined = document.getElementById('nn-episode-data');
+            if (inlined) {
+                try {
+                    const rows = JSON.parse(inlined.textContent);
+                    if (Array.isArray(rows) && rows.length) { episodes = rows; }
+                } catch (e) { episodes = undefined; }
+            }
+            if (!episodes) try {
                 const resp = await fetch(JSON_URL);
                 if (!resp.ok) throw new Error('JSON not found');
                 const data = await resp.json();
@@ -2189,7 +2223,7 @@
     <script src="assets/js/search.js?v=eca36a37" defer></script>
     <script src="assets/js/language-control.js?v=38af1572" defer></script>
     <script src="assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

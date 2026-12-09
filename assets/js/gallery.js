@@ -259,7 +259,7 @@
             controls +
             filters +
             '<div class="nn-gallery-status" aria-live="polite"></div>' +
-            '<div class="nn-gallery-grid" role="list"></div>' +
+            '<div class="nn-gallery-grid"></div>' +
             '<div class="nn-gallery-more-wrap">' +
                 '<button type="button" class="nn-gallery-more nn-btn">Show more</button>' +
             '</div>'

@@ -658,6 +658,17 @@ experiments:
       The recompute has been an open operator item in the MIT ledger
       since 2026-07-03. This change stops the unrun backfill from
       silently flattering the on-air number in the meantime.
+    outcome: >
+      READ 2026-12-08 (network review list thread): SUPERSEDED. The
+      on-air number moved to the era record (mit-deep-review-2026-10-24:
+      Portfolio Performance leads with the era, the average trade), so
+      the verified-window figure is no longer what airs. The target's
+      intent holds: the last 14 MIT scripts (to Ep254, Dec 7) all speak
+      the era record with its trade count in the sentence (+0.76% across
+      59 trades rising to +1.16% to +1.2% across 67), and none speaks
+      the blended +9.28% across 45. The ledger still has 40 closed
+      trades without a verified window (78 verified), so
+      recompute_mit_benchmarks.py --apply is still Patrick's decision.
 
   - id: search-terms-loop
     title: "Live search queries feed titles + tags"
@@ -2061,7 +2072,7 @@ experiments:
     area: reach
     shipped: 2026-09-19
     readout: 2026-10-19
-    status: reading
+    status: decide
     baseline: >
       offshore-north-dashboard.html existed for five days with countdowns,
       position log and feeds; no glossary page; the show page carried only
@@ -2082,6 +2093,20 @@ experiments:
       Data/page-side only — no audio change. Same record feeds the prompts
       (engine/offshore_north_status.py), incl. the RESULT NOT YET ON
       RECORD flag for a finished race with no result entry.
+    outcome: >
+      READ 2026-12-08 (network review list thread): MISS. In the 28 days
+      to Dec 7 neither offshore-north-glossary.html nor
+      offshore-north-dashboard.html appears in api/ga4_stats.json
+      landing pages or the 300-row landing breakdown (both pages carry
+      the tag and are in the sitemap); the only Offshore North landings
+      are two blog posts at 1 session each from the Singapore 0 s direct
+      pattern, which is not people. The fleet guide is healthy: 19 IMOCA
+      boats parsed with fetched 2026-12-07 in
+      api/offshore_north_dashboard.json, so the retire condition never
+      triggered. OP3 shows almost no audience behind it: 1 download all
+      time, on Ep12 only, and 0 in each of the last six OP3 weeks.
+      Patrick decides whether to keep the pages at no cost; an inbound
+      forum link can only be checked outside the repo.
 
   - id: offshore-north-read-the-article-2026-09-14
     title: "Offshore North: full article text in the brief + lead-with-Canada prompt pass + campaign dashboard"
@@ -2196,7 +2221,7 @@ experiments:
     area: funnel
     shipped: 2026-09-19
     readout: 2026-10-20
-    status: reading
+    status: done
     baseline: >
       attribution_coverage_pct 4.049% over the 30 days to 2026-09-17: 10
       attributed sessions against 237 unattributed, from 134,171 YouTube views
@@ -2224,13 +2249,25 @@ experiments:
       Apple/Spotify links are deliberately untouched — those parameters are
       read by the destination's analytics, never ours. Guards:
       tests/test_site_funnel_pass_2026_09_19.py.
+    outcome: >
+      READ 2026-12-08 (network review list thread): MISS.
+      attribution_coverage_pct reads 1.57% (104 of 6,625 sessions, 28
+      days to Dec 7; 1.94% with the 1,274 anomalous landing sessions
+      removed), below the 4% baseline. The tagging works: the newly
+      tagged surfaces parse in api/funnel.json (forward 91 sessions on
+      87 campaigns, share 2, blogs 2), but they carry 1 engaged session
+      between them, and no X reply campaign appears at all. The honest
+      read the entry named: these surfaces earn almost nothing.
+      Separately, 551 sessions arrive as patricknovak1 / email on old
+      per-show issue campaigns with 0 engaged, Buttondown's own tag,
+      which is scanner traffic rather than readers.
 
   - id: site-dead-url-redirects-2026-09-19
     title: "Redirect stubs + a dead-URL audit for the 26% of landings that 404"
     area: growth
     shipped: 2026-09-19
     readout: 2026-10-20
-    status: reading
+    status: done
     baseline: >
       49 of 188 measured landing sessions (26%) over the 28 days to 2026-09-17
       arrived at a path with no file, every one bouncing at 100%: the thirteen
@@ -2252,13 +2289,20 @@ experiments:
       event so a 404 is a metric instead of an inference. Feed URLs that never
       existed stay 404 on purpose: a meta-refresh at a .rss path hands a reader
       HTML it cannot parse.
+    outcome: >
+      READ 2026-12-08 (network review list thread): HIT.
+      scripts/audit_dead_urls.py reads clean on the Dec 7 GA4 snapshot:
+      every measured landing path exists (1,796 landing sessions over 28
+      days). GA4 recorded no page_not_found events in the window. The
+      10-20 snapshot itself is not in the repo, so this is read on the
+      current one.
 
   - id: network-x-account-and-llms-txt-2026-09-19
     title: "@nerranetwork as the network identity, plus llms.txt for answer engines"
     area: growth
     shipped: 2026-09-19
     readout: 2026-10-20
-    status: reading
+    status: decide
     baseline: >
       twitter:site and twitter:creator did not exist anywhere in the repo, so
       no link this network has ever shared carried an account. The footer
@@ -2281,6 +2325,17 @@ experiments:
       shows (operator decision, 2026-09-19). engine/brand.py owns the Mira
       first-of-its-kind claim, its basis and its correction invitation so the
       wording cannot drift across surfaces; llms.txt is its first consumer.
+    outcome: >
+      READ 2026-12-08 (network review list thread): INCONCLUSIVE. Three
+      of four legs hit: index.html carries twitter:site @nerranetwork,
+      llms.txt is served, and the GA4 AI Assistant channel reads 13
+      sessions in the 28 days to Dec 7 (chatgpt.com 11, 6 engaged)
+      against the 4 baseline. Search Console is still not verified: no
+      google-site-verification tag renders in index.html, so the
+      GSC_VERIFICATION secret is unset, and no api/gsc_stats.json or
+      fetcher exists. Organic Search is 8 sessions in 28 days, so
+      findability is unmeasured. Patrick: set the secret (or verify by
+      DNS) and add the stats fetch.
 
   - id: personal-visibility-2026-09-19
     title: "Nerra Personal: the Nerra Daily upsell band, and Personal + Nerra Daily in the promo rotation"
@@ -2336,7 +2391,7 @@ experiments:
     area: growth
     shipped: 2026-09-20
     readout: 2026-10-20
-    status: reading
+    status: done
     hypothesis: >
       The three shows Mira hosts are the network's cheapest ($0.085/episode for
       Nerra Daily), best-trending (+22.7% WoW against the network's -13.3%) and
@@ -2387,6 +2442,25 @@ experiments:
       engine.newsletter.send_show_newsletter and uploading the waveform MP4 the
       produce step already renders. Guards:
       tests/test_mira_pass_2026_09_20.py, tests/test_age_of_ai_show.py.
+    outcome: >
+      READ 2026-12-08 (network review list thread): INCONCLUSIVE. Age of
+      AI downloads rose from 2.3 a week before to 41 a week after
+      (register audience block) and OP3 now reads 115 in 30 days, so the
+      download leg is met. /mira.html records no landing sessions and no
+      page views in the 28-day GA4 read, and age-of-ai-apply.html cannot
+      appear at all because the page still carries no analytics tag (see
+      defect). Guest applications attributable to the site live in
+      Supabase and are not in the repo. Defect: age-of-ai-apply.html
+      (and nerra-voices-apply.html) on main load no
+      assets/js/tracking.js and no gtag: the only script tags in the
+      307-line age-of-ai-apply.html are the inline Dialogue wave drawing
+      (line 199). The entry's own baseline named this exact gap
+      (hand-written page, unmeasurable), and both apply pages are linked
+      as the guest CTA from templates/show_page.html.j2:152 and :806,
+      templates/blog_index.html.j2:233 and
+      templates/start_here.html.j2:153, so the guest-application
+      funnel's last page is invisible to GA4 and the target can never be
+      read.
 
   - id: topic-hubs-2026-09-20
     title: >
@@ -2395,7 +2469,7 @@ experiments:
     area: growth
     shipped: 2026-09-20
     readout: 2026-10-27
-    status: reading
+    status: decide
     hypothesis: >
       Organic search is the only channel in this program that compounds without
       spend, and the site has nothing for it to land on: every one of its 1,880
@@ -2441,6 +2515,15 @@ experiments:
       per the Sep 3 source-only convention.
       No prompt and no audio changed. Guards:
       tests/test_topic_hubs_2026_09_20.py.
+    outcome: >
+      READ 2026-12-08 (network review list thread): NEEDS EXTERNAL READ.
+      In the 28-day GA4 read only /topics/space.html and
+      /topics/tesla.html appear as landings, 2 sessions each, both
+      Singapore desktop Direct at 0 s, the bot pattern, so no hub has a
+      human landing session. Organic Search is 8 sessions in 28 days
+      against the 20 baseline. Indexation is the criterion and only
+      Search Console shows it: Patrick should open the Pages report
+      filtered to /topics/ and say whether the 12 hubs are indexed.
 
   - id: capture-measurement-2026-09-21
     title: >
@@ -2518,7 +2601,7 @@ experiments:
     area: growth
     shipped: 2026-09-21
     readout: 2026-10-21
-    status: reading
+    status: done
     hypothesis: >
       The network's most differentiated claim and its entire search surface had
       no rotation entry, so no listener could be told either existed, while the
@@ -2557,6 +2640,15 @@ experiments:
       still speaks no surface (COMPACT_PROMO_SHOWS) and the Russian shows are
       excluded structurally. Revert is deleting two dict entries and restoring
       one string. Guards: tests/test_rotation_pass_2026_09_21.py.
+    outcome: >
+      READ 2026-12-08 (network review list thread): MISS. The plugs do
+      air: in the 113 scripts of Dec 1-7, "nerranetwork dot com mira"
+      was spoken 3 times and "topics" 4 times. But neither /mira.html
+      nor any /topics/ page appears among the 50 GA4 landing pages to
+      Dec 7 (the list goes down to 2-session pages), and api/funnel.json
+      has no campaign carrying either surface. The existence target was
+      not met. At about 20 engaged direct sessions in 28 days the spoken
+      plug is not producing measurable visits.
 
   - id: explore-and-footer-scale-2026-09-21
     title: >
@@ -2614,7 +2706,7 @@ experiments:
     area: growth
     shipped: 2026-09-22
     readout: 2026-10-22
-    status: reading
+    status: done
     hypothesis: >
       Every show now has a blog, and until today no show page said so on the
       card a visitor actually looks at: the Latest Episode card offered a
@@ -2655,6 +2747,13 @@ experiments:
       Also corrected 14 stale "daily" claims about three Monday-only shows that
       the 09-21 cadence guard did not reach. Guards:
       tests/test_episode_card_transcript_2026_09_22.py.
+    outcome: >
+      READ 2026-12-08 (network review list thread): HIT (existence
+      check). Blog episode pages are among the GA4 landing pages: 25
+      rows and 87 sessions in the 28 days to Dec 7. Most of those are
+      the Singapore bot burst; the 21 sessions from elsewhere bounced at
+      76%. The Age of AI post ep018 is the best-dwell blog landing, with
+      7 sessions at a 43% bounce, so it is not the shortest-dwell page.
 
   - id: age-of-ai-truth-pass-2026-09-22
     title: >
@@ -2664,7 +2763,7 @@ experiments:
     area: growth
     shipped: 2026-09-22
     readout: 2026-10-22
-    status: reading
+    status: done
     hypothesis: >
       An interview page that a stranger can trust converts better than one
       that is merely handsome. Four statements on the live pages were false
@@ -2703,6 +2802,16 @@ experiments:
       code does; the guards read the transcripts and the Worker rather than
       pin a sentence. Also fixed: every blog post printed \ud83d\udc4d where
       a thumbs-up belonged. Guards: tests/test_age_of_ai_truth_2026_09_22.py.
+    outcome: >
+      READ 2026-12-08 (network review list thread): HIT. Every run time
+      on age-of-ai.html matches the feed's itunes:duration for all 18
+      episodes (for example Ep18 32:10 shows 32 min, Ep14 1:00:39 shows
+      1 hr 1 min), the not-in-the-room sentence is gone and no page
+      describes a phone call. GA4 shows the interview posts are reached:
+      app_sheet events fired on blog/age_of_ai/ep016, ep017 and ep018 (6
+      events) in the 28 days, and age-of-ai.html had 18 views and 12
+      landing sessions; no post appears as a landing page, which at this
+      traffic is expected.
 
   - id: age-of-ai-finish-pass-2026-09-22
     title: >
@@ -2712,7 +2821,7 @@ experiments:
     area: growth
     shipped: 2026-09-22
     readout: 2026-10-22
-    status: reading
+    status: done
     hypothesis: >
       A stranger arriving on an interview page should see who the person is,
       how the interview was made and who stands behind it without scrolling
@@ -2748,6 +2857,16 @@ experiments:
       (engine.summaries_io does not read the Voices {"episodes": [...]}
       wrapper) — a warning on main before this change. Guards:
       tests/test_age_of_ai_finish_2026_09_22.py.
+    outcome: >
+      READ 2026-12-08 (network review list thread): INCONCLUSIVE. The
+      existence check partly reads: in the 28 days to Dec 7
+      /age-of-ai.html took 12 landing sessions and
+      /blog/age_of_ai/ep018.html 7 (api/ga4_stats.json), with app_sheet
+      events on the show page and three posts. /age-of-ai-apply.html
+      does not appear in the top-50 landings or top-15 pages, and no
+      outbound open.spotify.com event is exported by fetch_ga4_stats, so
+      the Spotify chip cannot be read from the repo. At this traffic
+      nothing more can be said.
 
   - id: library-blend-own-scenes-2026-09-22
     title: "Every long-form image is the episode's own — library blend 8 -> 3, overlap 1 -> 2"
@@ -3213,7 +3332,7 @@ experiments:
     area: reach
     shipped: 2026-09-23
     readout: 2026-11-06
-    status: reading
+    status: done
     interim: '
       INTERIM 2026-11-03 (readout 2026-11-06): 7 downloads in 30 days, weekly
       0/1/1/5; the skip rate is the number to read on the 6th.
@@ -3226,6 +3345,14 @@ experiments:
     notes: >
       docs/new_shows_plan_2026_09_22.md §4.6. Distribution off at launch.
       Guards: tests/test_new_shows_phase2_2026_09_23.py.
+    outcome: >
+      READ 2026-12-08 (network review list thread): HIT. The skip rate
+      is 0 lost Fridays: 11 episodes on 11 slots (Ep1 Sep 23, then every
+      Friday Oct 2-Dec 4). The one skip file (Sep 23,
+      podcast_script_too_thin) was recovered the same day. Audience
+      baseline: 24 OP3 downloads in the 30 days to Dec 6 (weekly
+      13/6/1/4), up from 7 at the Nov 3 interim. The audit has scored 3
+      episodes, too few for a mean.
   - id: prediction-markets-launch-2026-09
     title: Prediction Markets Daily launch (Phase 2b)
     area: reach
@@ -3674,7 +3801,7 @@ experiments:
     area: growth
     shipped: 2026-10-01
     readout: 2026-10-29
-    status: reading
+    status: decide
     baseline: "every item carried podcast:transcript type=application/json pointing at a raw Whisper dump no app reads; 0 shows with an in-app transcript on Apple Podcasts"
     target: >
       Apple Podcasts shows a transcript on the newest episode of tesla,
@@ -3686,12 +3813,22 @@ experiments:
       scripts/backfill_transcript_vtt.py wrote 1,972 files (22.7 MB) and
       retagged 30 feeds. Channel tags itunes:type, podcast:guid and a
       branded itunes:author landed in the same pass.
+    outcome: >
+      READ 2026-12-08 (network review list thread): NEEDS EXTERNAL READ.
+      The feed half is done: 3,402 of 3,938 items in the English podcast
+      feeds carry a text/vtt transcript tag. The newest Tesla (Ep688),
+      SpaceX (Ep185) and Models & Agents (Ep257) items each point at a
+      committed .vtt file, and none of the newest 14 per feed points at
+      a missing file. Whether Apple shows the transcript is Patrick's
+      spot-check in the Apple Podcasts app on those three episodes.
+      Nerra Daily's feed carries no transcript tag on any of its 109
+      items.
   - id: launch-cohort-newsletters-2026-10-01
     title: "Per-show newsletters ON for the 13 launch-cohort shows"
     area: growth
     shipped: 2026-10-01
     readout: 2026-11-01
-    status: reading
+    status: done
     baseline: "every cohort show page offered a per-show signup whose tag the Worker dropped; 0 cohort subscribers; network newsletter 11 subscribers"
     target: >
       >= 1 tagged subscriber on >= 4 cohort shows by the readout
@@ -3701,12 +3838,20 @@ experiments:
       Requires the operator to `wrangler deploy` workers/gallery (the tag
       allow-list) — until then the forms still subscribe the address to
       the member list and drop the show tag.
+    outcome: >
+      READ 2026-12-08 (network review list thread): SUPERSEDED by
+      nerra-daily-email-2026-11-01 (the network sends one email;
+      per-show letters are off). api/buttondown_stats.json shows a tag
+      on every cohort list (AI Chips 1, Collingwood 1, Longevity 2, MAG
+      7 2, Peptides 2, Prediction Markets 1, Top World 2, Vancouver 2),
+      but the list has 6 subscribers in all and every list carries the
+      same one or two addresses, so the counts are not per-show demand.
   - id: claims-flag-policy-2026-10-01
     title: "Publish and mark: on_failure flag on every show, nightly re-verification, public claims ledger"
     area: trust
     shipped: 2026-10-01
     readout: 2026-10-22
-    status: reading
+    status: done
     baseline: "09-17..10-01: 68 sentences stripped across 261 episodes (omni_view 12, planetterrian 10, europe 7, spacex 5 — every audited strip a TRUE sentence behind an unreachable or paraphrased source); UC skipped 11 of 28 days and FPD 1 on the claims gate; 4 of 15 flagship episodes recorded 0 claims"
     target: >
       source_integrity_stripped_sentences == 0 and claims-gate skips == 0 on
@@ -3733,6 +3878,18 @@ experiments:
       newer than the model is verified against its fetched source, never
       against memory, and "cannot verify" is a status, not a reason to
       drop the story.
+    outcome: >
+      READ 2026-12-08 (network review list thread): MISS. Two of four
+      legs hit. UC published 21 of 21 days (Oct 2-22), and claims.html
+      shows 95.7% of 5,455 claims verified over 30 days (target 85%).
+      Four episodes stripped sentences in the window, all on shows still
+      pinned to strip: Prediction Markets Ep9 and MIT Ep187 (Oct 1),
+      Peptides Ep5 (Oct 15) and Longevity Ep5 (Oct 21). The nightly
+      re-check moved only 4 of 236 unverified claims to verified_later
+      (about 2%, target 40%). The criteria read under 20% as
+      runner-blocked publishers, so a second egress or the fetch-cache
+      corpus is next. UC (49.2% verified) and FPD (53.7%) carry most of
+      the 232 open flags.
 
 
   - id: nerra-daily-full-lineup-2026-10-02
@@ -3740,7 +3897,7 @@ experiments:
     area: product
     shipped: 2026-10-02
     readout: 2026-10-23
-    status: reading
+    status: done
     baseline: >
       13-show lineup, 12:00 UTC force hour. Ep043 (10-02) shipped at 39
       min with 4 of 9 expected segments after the morning flagship wave
@@ -3767,6 +3924,16 @@ experiments:
       the links call's max_tokens scales with the handoff count. Nerra
       Personal's vocabulary is the roster again (PERSONAL_EXTRA_SHOW_SLUGS
       empty). ⚠️ Mira's handoff count triples — A/B-listen the first edition.
+    outcome: >
+      READ 2026-12-08 (network review list thread): MISS. Three of four
+      legs hit over Oct 3-23 (Ep044-064): the weekday median
+      segment_count is 19 (target 18), and missing_expected was empty on
+      18 of 21 days (target 17). Oct 18 shipped 8 segments with six
+      shows missing (the smoke-step day), so the no-edition-under-10 leg
+      failed once. The force-build roster share is not recorded in the
+      metrics. The lineup was then changed by the members-only desks
+      (Oct 16) and Vancouver's removal (Oct 17). Since Nov 20 every
+      edition carries 14-17 segments with missing_expected empty.
 
   - id: hook-leads-body-2026-10-03
     title: "The body opens on the story the cold open sold"
@@ -3858,7 +4025,7 @@ experiments:
     area: trust
     shipped: 2026-10-05
     readout: 2026-10-19
-    status: reading
+    status: done
     baseline: "Item coverage on the last 4 episodes of each established news show: Tesla 25-67%, SpaceX 0-43%, FF 7-33%, M&A 0-46%, Omni View 0%, MIT 0-20%, MAB 0-100%; the floor added 1 verified claim in 24 episodes. The repair call answered [] on Tesla Ep624 and SpaceX Ep120 (2026-10-04 logs): it asked for a page from memory. 4 of those 24 (and 3 of Planetterrian's last 4) were still failing after the first repair and got no floor at all."
     target: >
       source_integrity_item_coverage_pct median >= 50 on Tesla, SpaceX,
@@ -3880,12 +4047,21 @@ experiments:
       the result is kept only when the gate verifies more and gets no
       worse. Metadata only: the ledger and the claims panels change, no
       prose and no audio.
+    outcome: >
+      READ 2026-12-08 (network review list thread): MISS. Over Oct 5-19
+      the item-coverage median was Tesla 58.6%, SpaceX 52.3%, M&A 69.2%
+      and MIT 60.0%, but Omni View read 14.3%, so the five-show floor of
+      50% failed. The floor itself worked: it ran on 67 episodes of the
+      five shows and added at least one entry on 58 (87%, target 60%),
+      and the network verified share held (92% Sep 21-Oct 4, 91% Oct
+      5-19, 96% Nov 24-Dec 7). Now Omni View reads 71.0% but MIT has
+      slipped to 44.6% (Nov 24-Dec 7), the one show under the line.
   - id: slate-review-2026-10-05
     title: "Monday slate review: served-model metric, page dates, FP newsletter, MIT unpriced picks, Env Intel thin days, Mira phone claim"
     area: quality
     shipped: 2026-10-05
     readout: 2026-10-19
-    status: reading
+    status: done
     baseline: >
       2026-10-05 slate: 25/25 scheduled episodes published, spoken-text gate
       25/25 pass (FP after one re-synthesis: a 415-word foreign passage on
@@ -3922,13 +4098,24 @@ experiments:
       omni_view script model, Env Intel prompt + absence filter, Offshore
       North absence filter, Nerra Daily Mira self-description —
       A/B-listen the next episode of each.
+    outcome: >
+      READ 2026-12-08 (network review list thread): MISS (hit needed all
+      six). Omni View Oct 6-19: median script overlap 18.95 and coverage
+      84.3 met the bar, but llm_script_model_fallback fired on 3 of 14
+      (Ep199, Ep200, Ep206, all transport errors falling back from
+      grok-4.6). The date probe dated 1,313 of 2,409 pages (54.5%, under
+      55%); it reads 59.1% for Nov 24-Dec 7. Met: Finansy Prosto
+      newsletter_sent true on all 9 Mondays Oct 12-Dec 7, HPS.A closed
+      on real bars and BMWYY voided, and no Nerra Daily edition after
+      Ep046 says Mira phones anyone. Env Intel regenerated once (Ep077,
+      Nov 16) with 6 absence sentences removed.
 
   - id: review-followups-2026-10-05
     title: "Five merged Grok reviews, acted on: chapter fallback to the digest section, AI Chips scope + Teardown, de-seeds, ledger repair"
     area: quality
     shipped: 2026-10-05
     readout: 2026-10-19
-    status: reading
+    status: done
     baseline: >
       Models & Agents shipped no Under the Hood chapter on Ep178/185/189/190
       (all combined-generation; the "pop the hood" anchor skipped) and AI
@@ -3964,13 +4151,24 @@ experiments:
       selection + Teardown close, UC Lesson, Planetterrian deep dive /
       pivots / teaser, Tesla length line — A/B-listen the next episode of
       each.
+    outcome: >
+      READ 2026-12-08 (network review list thread): HIT. Over Oct 6-19
+      every Models & Agents episode (Ep195-208, 14 of 14) carried an
+      Under the Hood chapter and every AI Chips episode (Ep15-28, 14 of
+      14) carried The Teardown. No AI Chips script in the window
+      mentions a phone chip, Snapdragon or smartphone, and "trade-off
+      flips" appears in 0 of 14. "incentive structures always" is in 0
+      of 14 UC scripts, and Planetterrian's 14 scripts carry 0 "keep an
+      eye on" and 0 "on a different note" / "shifting to". All 33 review
+      ledgers under docs/reviews/ledger/ parse today. The A/B listens
+      were never recorded in docs/listens.md.
 
   - id: slate-2026-10-06
     title: "First slate after the Oct 5 merges: MIT hook resilience, benchmark window, claims metrics that record what ships"
     area: reliability
     shipped: 2026-10-06
     readout: 2026-10-20
-    status: reading
+    status: done
     baseline: >
       2026-10-06: Modern Investing published nothing. HPS.A (picked 08-26)
       priced for the first time after the Oct 5 share-class fix, the NASDAQ
@@ -3997,13 +4195,22 @@ experiments:
       Guards tests/test_slate_2026_10_06.py. No prompt or audio change —
       outside landmine #17. source_integrity_*_pre_floor keeps the first
       gate reading for comparison with history.
+    outcome: >
+      READ 2026-12-08 (network review list thread): HIT. Modern
+      Investing published every day Oct 6-21 (Ep192-207) with
+      mit_prefetch_failed_sections 0 on all 16; all 67 closed era trades
+      in api/mit_trade_ledger.json carry an alpha_pct.
+      source_integrity_verified equals the committed ledger gate's
+      claims_verified on 271 of 271 episodes Oct 7-20; the five
+      mismatches (Tesla Ep626, M&A Ep195, FF Ep214, Planetterrian Ep205,
+      MAB Ep188) are all Oct 6, the baseline day.
 
   - id: website-review-2026-10-07
     title: "Site review: phone layout, a player on every post, text-safe brand colours, page weight, honest numbers"
     area: website
     shipped: 2026-10-07
     readout: 2026-11-04
-    status: reading
+    status: done
     baseline: >
       GA4 (28 days to 2026-10-06): 282 measured landing sessions; blog
       episode pages 97 (34%) at a 70% bounce rate, homepage 79. Render audit
@@ -4027,13 +4234,20 @@ experiments:
       Render/metadata/copy only: no audio, no prompt that reaches an
       episode — outside landmine #17. The guest-facing email and Worker copy
       changes need `wrangler deploy` in workers/voices for the Worker half.
+    outcome: >
+      READ 2026-12-08 (network review list thread): INCONCLUSIVE (under
+      50 real sessions). The Oct 7-Nov 4 GA4 window is not in the repo;
+      the shallow history starts Dec 7 for api/ga4_stats.json. In the 28
+      days to Dec 7, blog episode landings were 87 sessions at a 93%
+      bounce, but 66 of them are the Singapore bot burst. The other 21
+      bounced at 76%, too few to score against the 60% bar.
 
   - id: nerra-daily-8am-pacific-2026-10-08
     title: "Nerra Daily goes out at 8am Pacific with every show of the morning in it"
     area: product
     shipped: 2026-10-08
     readout: 2026-10-29
-    status: reading
+    status: done
     baseline: >
       Sep 23 - Oct 7: the edition built when the last expected show landed
       or at the 13:00 UTC force hour (80% floor), between 09:47 and 13:36
@@ -4065,13 +4279,21 @@ experiments:
       edition, so subscribers' feeds move to ~8am PT too. Needs
       `wrangler deploy` in workers/scheduler. No audio or prompt change —
       outside landmine #17.
+    outcome: >
+      READ 2026-12-08 (network review list thread): SUPERSEDED. Replaced
+      after nine days by nerra-daily-7am-eastern-2026-10-17 (Eastern
+      release at 06:35/06:50 ET, Vancouver out of the lineup). In its
+      nine days, Oct 8-16, missing_expected was empty on all nine
+      editions (digests/nerra_daily/metrics_ep049 to ep057); the commit
+      times are not in the shallow history, and the readout moves to the
+      Eastern entry.
 
   - id: slate-2026-10-08
     title: "Transcripts never depend on PyAV again; an expired YouTube upload session restarts; apt fails over a stalled mirror"
     area: reliability
     shipped: 2026-10-08
     readout: 2026-10-22
-    status: reading
+    status: done
     baseline: >
       2026-10-08: 0 of 21 episodes had a transcript (Dependabot #1365 re-admitted
       PyAV 19, merged while test_pyav_is_pinned_below_19 was red), so the
@@ -4101,6 +4323,17 @@ experiments:
       retries 4. Oct 8 transcripts backfilled from the published MP3s and the
       gate run post hoc (docs/reviews/slate_review_2026_10_08.md §4). No
       audio or prompt change — outside landmine #17.
+    outcome: >
+      READ 2026-12-08 (network review list thread): HIT. Over Oct 9-22
+      all 259 English episodes recorded spoken_text_gate pass (0
+      no_transcript), youtube_long_error never recorded after Oct 8, and
+      no chapter title in the window ends in an ellipsis; the Tesla
+      digests carry no hook lint after retry. The criteria's three
+      (transcripts, 410 restart, apt) hold. The secondary lead-chapter
+      read is weaker: by a two-word overlap between the episode title
+      and an early chapter, 91 of 168 daily episodes (54%) give the lead
+      its own chapter, under the 15-of-21 aim (MIT 2/14, Prediction
+      Markets 3/14, AI Chips 4/14).
 
   - id: spacex-script-grok46-2026-10-09
     title: "SpaceX script stage on grok-4.6 (digest stays 4.3)"
@@ -4149,7 +4382,7 @@ experiments:
     area: reliability
     shipped: 2026-10-09
     readout: 2026-10-23
-    status: reading
+    status: done
     baseline: >
       Eleven weeks after the July 29 per-language OP3 instrument, every ZH
       feed read measured: false (404, never indexed, no channel, no
@@ -4174,13 +4407,23 @@ experiments:
       *.zh.rss feeds are frozen, not deleted. Operator: wrangler deploy in
       workers/voices. Guards: tests/test_ops_bundle_2026_10_09.py,
       tests/test_multilingual.py, tests/test_producer_autonomy.py.
+    outcome: >
+      READ 2026-12-08 (network review list thread): HIT.
+      multilingual.by_language in api/dashboard.json carries fr and ru
+      only, so ZH costs nothing, and no multilingual credit file since
+      Oct 10 mentions zh. The Actions history on Dec 8 shows the
+      Producer inbox at :00 and :30 and Fire scheduled interviews hourly
+      by repository_dispatch, all green (24 a day, under 60).
+      Dependabot's Nov 30 batch opened one python-group PR (#1781) and
+      no actions PR. The Voices /health cron block was not read (it is
+      outside the repo).
 
   - id: narrative-research-2026-10-09
     title: "The narrative shows get sources: one web search per topic into the episode brief"
     area: trust
     shipped: 2026-10-09
     readout: 2026-10-23
-    status: reading
+    status: done
     baseline: >
       Unintended Consequences and First Principles wrote from the topic brief
       alone: no article ever reached the episode prompt, every Sources list
@@ -4208,6 +4451,17 @@ experiments:
       for a research article. CHANGES AUDIO on both shows (the prompt
       changed and the input changed) — landmine #17, A/B-listen Ep1.
       Guards: tests/test_narrative_research_2026_10_09.py.
+    outcome: >
+      READ 2026-12-08 (network review list thread): MISS. The research
+      step works: narrative_research_articles was 4 or more on 13 of 14
+      UC runs (Ep139 returned 0 and still published, no skip) and 14 of
+      14 FPD runs Oct 9-22, Sources lists are non-empty wherever
+      recorded, and the stage p95 is under 60 s (max 58.5 s; 62.6 s in
+      the last 14 days). The verified-claims target missed:
+      source_integrity_verified median 1 on UC and 1.5 on FPD Oct 9-22
+      (target 5), and still 1.5 and 1.5 over Nov 24-Dec 7 with a maximum
+      of 4. Corrections were then filed on UC Ep139, 146, 149, 151, 152
+      and FPD Ep134, 137, 140.
 
   - id: structural-regen-2026-10-09
     title: "Cut the structural digest regeneration rate: shape-only hooks, three validator rules that fired on sections the pipeline itself emptied"
@@ -4261,7 +4515,7 @@ experiments:
     area: efficiency
     shipped: 2026-10-09
     readout: 2026-10-23
-    status: reading
+    status: done
     baseline: >
       Six shows sit on the dead-Shorts weekly-probe tier (hook Short
       age-3 median under 10 over 21 days: modern_investing 3,
@@ -4286,13 +4540,36 @@ experiments:
       its five back the night the tier flips. Render-only — outside
       landmine #17. Hook-motion clips: decided at the Oct 13 readout of
       hook-short-motion, not here.
+    outcome: >
+      READ 2026-12-08 (network review list thread): HIT.
+      short_scenes_probe_capped recorded 2 on all 31 readings Oct 12-Dec
+      7, and on Modern Investing, the show that stayed on the probe
+      tier, all 8 Shorts in 57 episodes carried the cap. MIT's
+      hook-Short day-3 median is 2.5 (Oct 9, 16, 30, Dec 4: 5, 4, 1, 0)
+      against a baseline of 3, within noise. But one probe-tier show
+      never gets its probe at all (see defect). Defect: The weekly probe
+      never fires on a weekly show. engine/youtube_policy.py:296-310
+      (_is_probe_day) shards the probe weekday by sha1('en/<slug>') % 7,
+      ignoring the show's cadence. For dp_pod the shard is 1 (Tuesday),
+      but DP Pod runs only on Mondays
+      (workers/scheduler/src/index.ts:165, 04:25 ET, a Monday in UTC
+      too), so resolve_publish_plan always takes the 'no Short today'
+      branch and the weekly long-form probe never runs either.
+      api/youtube_policy.json has dp_pod on shorts_probe_weekly since
+      2026-09-26 with publish_long_form false and video_count_14d 0;
+      metrics for Ep079-087 (Oct 12-Dec 7, 9 episodes) all read
+      youtube_enabled true, yt_policy_shorts 0, youtube_short_uploaded
+      false, youtube_long_form_uploaded false. 'Shorts never 0 for more
+      than 7 days' is broken: the show has been dark on YouTube for ten
+      weeks and the tier can never be re-earned. The same trap applies
+      to any weekly show whose shard misses its run day.
 
   - id: x-accounts-rotation-2026-10-09
     title: "Four X accounts a day on a rotation for the five cohort shows that listed 7-9"
     area: efficiency
     shipped: 2026-10-09
     readout: 2026-10-23
-    status: reading
+    status: done
     baseline: >
       vancouver 9 X accounts, ai_chips 8, mag7 / peptides / longevity 7:
       every account is one xAI search call, and the latest credit files
@@ -4315,6 +4592,16 @@ experiments:
       engine.config x_accounts_per_run (0 = all; every established show
       unchanged) + engine.fetcher.rotate_x_accounts; 4 on vancouver,
       ai_chips, mag7, peptides, longevity. Input-side only.
+    outcome: >
+      READ 2026-12-08 (network review list thread): MISS. Four of five
+      shows hit: search_api calls fell from 9 to 4 on Vancouver, 7 to 4
+      on MAG 7, Peptides and Longevity, with search cost per episode
+      roughly halved (Vancouver 0.195 to 0.082 USD, MAG 7 0.155 to
+      0.084) and still 4 calls Nov 23-Dec 7. AI Chips missed: 4 to 8
+      calls Oct 9-23 and 5 to 9 (median 7) over Nov 23-Dec 7, with
+      search cost up from 0.167 to 0.355 USD per episode (credit_usage
+      files), although x_accounts_per_run: 4 is set
+      (shows/ai_chips.yaml:155) beside four web_search_queries.
 
   - id: x-on-spacex-daily-aoai-2026-10-09
     title: "X on for SpaceX, Nerra Daily and The Age of AI, and the post outcome recorded"
@@ -4355,7 +4642,7 @@ experiments:
     area: quality
     shipped: 2026-10-10
     readout: 2026-10-24
-    status: reading
+    status: done
     baseline: >
       Sep 10 - Oct 10: a post's view/like/reply count aired 11 times (Tesla 8,
       M&A 1, SpaceX 2); MAG 7 read all seven closing prices on 3 of 18
@@ -4391,13 +4678,24 @@ experiments:
       expansion off. Pronunciation: LEO/GEO case-sensitive. Review:
       docs/reviews/slate_review_2026_10_10.md. Guards:
       tests/test_listener_noise_2026_10_10.py.
+    outcome: >
+      READ 2026-12-08 (network review list thread): INCONCLUSIVE. The
+      mechanical half hit: script_listener_noise_removed and
+      script_price_tape_removed read 0 on 251 of 251 episodes over Oct
+      11-24. Two desks still aired "the day had none" for Progress Watch
+      after the merge: North America Ep019 (Oct 12) and Africa & Middle
+      East Ep021 (Oct 13). There were none after Oct 13. items_shipped
+      was recorded only from Oct 21: FF 16/13/10, PT 13/14/15. In the
+      last 14 days FF is inside 8-12 on 11 of 14 and PT on 7 of 14. The
+      operator listen the criteria require is not in docs/listens.md,
+      and later prompt passes have since replaced these episodes.
 
   - id: slate-2026-10-11
     title: "Oct 11 slate: a narrative show writes only from sources, and the visuals follow the stories"
     area: quality
     shipped: 2026-10-11
     readout: 2026-10-25
-    status: reading
+    status: done
     baseline: >
       Oct 11: UC Ep139 aired a fabricated case with 0 research sources
       (Argentina licensing toothfish off South Georgia; correction filed);
@@ -4437,13 +4735,23 @@ experiments:
       provenance, desk/Top World Both Sides optional, Sunday segment de-seed,
       AI Chips/MAG 7 teasers. Review: docs/reviews/slate_review_2026_10_11.md.
       Guards: tests/test_slate_2026_10_11.py.
+    outcome: >
+      READ 2026-12-08 (network review list thread): HIT on everything
+      the repo can read. UC and FPD (14 episodes each, Oct 12-25)
+      recorded narrative_research_topics_tried on every run, with 4-8
+      research articles each and no thin skip. No correction in the
+      window is a fabricated premise: the 7 corrections (UC Ep146,
+      Ep149, Ep151, Ep152; FPD Ep134, Ep137, Ep140) fix figures inside
+      real cases. Nerra Daily links_source was llm on 14 of 14, and
+      digests/age_of_ai/youtube_videos.json exists (Ep12 long, Oct 14).
+      Patrick's A/B listen on the prompt changes is not in the repo.
 
   - id: grok-leads-2026-10-11
     title: "@grok on X as a research desk for the deep dives (angles, never sources)"
     area: quality
     shipped: 2026-10-11
     readout: 2026-10-25
-    status: reading
+    status: decide
     baseline: >
       @grok was an X source on SpaceX from Oct 9 (2 posts/run, "most recent
       posts", no topic): one reply reached a digest (Ep127 Community Buzz) and
@@ -4469,12 +4777,22 @@ experiments:
       digest prompts (AUDIO via the deep dive, landmine #17). Cost ~1 x_search
       + up to 2 web searches per run. Off = delete the grok_leads block.
       Guards: tests/test_grok_leads_2026_10_11.py.
+    outcome: >
+      READ 2026-12-08 (network review list thread): NEEDS EXTERNAL READ.
+      The data half mostly holds: over Oct 12-25 grok_leads_kept was at
+      least 1 on 38 of 56 runs (68%; SpaceX 12/14, AI Chips 12/14, M&A
+      11/14, but Tesla 3/14), and on Nov 24-Dec 7 on 45 of 56 (Tesla
+      8/14). No digest after Oct 11 cites x.com/grok (the only hit is
+      the baseline SpaceX Ep127). The per-claim read (two verified
+      claims citing a lead source) is not recorded anywhere, and the
+      criteria require Patrick's A/B listen of lead-angled deep dives
+      against usual ones.
   - id: sponsor-ready-2026-10-11
     title: "No more ad-free promise; a sponsor page with measured numbers and published rules"
     area: growth
     shipped: 2026-10-11
     readout: 2026-11-08
-    status: reading
+    status: done
     baseline: >
       Oct 11: "ad-free" / "no ads" / "zero ads" on the homepage, about, FAQ,
       press, join, support, explore, topics, llms.txt, the newsletter footer,
@@ -4493,12 +4811,20 @@ experiments:
     target: >
       Infrastructure, not a metric mover: score it by whether the first
       sponsor enquiry by 11-08 can be answered from sponsor.html alone.
+    outcome: >
+      READ 2026-12-08 (network review list thread): INCONCLUSIVE.
+      sponsor.html is live with the policy and measured numbers, and no
+      free surface promises 'ad-free' (the one 'no ads' left, on
+      planetterrian.html, describes an outside resource). No sponsor
+      enquiry is recorded anywhere in the repo, so the target, an
+      enquiry answered from the page alone, could not be tested. The
+      sponsorship kit (Oct 21) carries it forward.
   - id: signup-measurement-2026-10-11
     title: "First-party signup forms fire a GA4 conversion"
     area: growth
     shipped: 2026-10-11
     readout: 2026-10-25
-    status: reading
+    status: done
     baseline: >
       No first-party signup surface fired a GA4 event, so capture.signup_events_total
       read 0 and "0 signups" meant unmeasured (Oct 9 review). gallery_subscribe
@@ -4510,12 +4836,22 @@ experiments:
     target: >
       signup_events_total in api/ga4_stats.json is non-null and within ±2 of
       the Buttondown subscriber delta over the same 14 days.
+    outcome: >
+      READ 2026-12-08 (network review list thread): INCONCLUSIVE.
+      signup_events_total in api/funnel.json is non-null (0), and
+      Buttondown moved 5 to 6 over Nov 23-Dec 7 (+1), so the ±2 test
+      passes. The pass is vacuous: zero first-party signup events in 28
+      days cannot tell a working tag from a broken one. GA4 conversions
+      are empty, and the Dec 5 subscriber was a Nerra Personal signup
+      (personal-interest tag), not a footer form.
+      footer-subscribe.js:378 still fires newsletter_signup. Read again
+      after the first footer signup.
   - id: narrative-queue-source-audit-2026-10-11
     title: "UC and FPD queues audited for sources; restock briefs must be searchable"
     area: quality
     shipped: 2026-10-11
     readout: 2026-10-25
-    status: reading
+    status: done
     baseline: >
       Audit of every unproduced brief: UC keep 5 / fix 13 / cut 16; FPD keep 5 /
       fix 19 / cut 3 — the restock model wrote premises from memory (the UC
@@ -4528,12 +4864,21 @@ experiments:
     target: >
       narrative_research_thin skips on UC + FPD <= 1 in 14 days, and no
       correction filed against either show.
+    outcome: >
+      READ 2026-12-08 (network review list thread): MISS. No
+      narrative_research_thin skip on UC or FPD in Oct 11-25 (no .skip
+      file after Oct 1 on either show), so the skip leg held. The
+      correction leg failed: corrections.yaml lists seven corrections
+      filed against episodes inside the window, FPD Ep134 (Oct 18),
+      Ep137 (Oct 21) and Ep140 (Oct 24), and UC Ep146 (Oct 18), Ep149
+      (Oct 21), Ep151 (Oct 23) and Ep152 (Oct 24), plus Ep143 and Ep155
+      on Oct 28.
   - id: fr-dub-gate-enforce-2026-10-11
     title: "Spoken-text gate enforced on the French tracks"
     area: quality
     shipped: 2026-10-11
     readout: 2026-10-25
-    status: reading
+    status: done
     baseline: >
       Shadow readout: FR 1 failure in 101 tracks; RU 3/65 (opening match on
       Cyrillic spellings — not calibrated); ZH noise; ES no data.
@@ -4544,6 +4889,13 @@ experiments:
     target: >
       FR gate rejections <= 2 in 14 days and every rejected track recovers
       on its retry.
+    outcome: >
+      READ 2026-12-08 (network review list thread): HIT. Across the 7
+      spoken_text_gate.fr.json files, the gate recorded 86 enforce
+      passes and 0 rejections Oct 11-25, and 74 passes and 0 rejections
+      Nov 23-Dec 8. The file keeps only each episode's last result, so a
+      rejection that recovered on its retry would not show; none is
+      visible.
   - id: narrative-script-grok47-2026-10-11
     title: "Unintended Consequences and First Principles write their script on grok-4.7 (low effort, streamed)"
     area: quality
@@ -4693,7 +5045,7 @@ experiments:
     area: quality
     shipped: 2026-10-11
     readout: 2026-10-26
-    status: reading
+    status: done
     baseline: >
       DP Pod Ep069-078: 0/10 episodes carried a Cold Open chapter; 6/10
       carried at least one chapter titled with a host's spoken line and its
@@ -4720,13 +5072,21 @@ experiments:
       DP Pod Oct 12 and Oct 19: Cold Open chapter present and no chapter
       title carries a speaker label; no spoken "daily" for the show's
       cadence.
+    outcome: >
+      READ 2026-12-08 (network review list thread): HIT. DP Pod Ep079
+      (Oct 12) and Ep080 (Oct 19) both open on a Cold Open chapter and
+      no chapter title carries a speaker label; the same holds on all
+      nine episodes Ep079-087 (to Dec 7). No script calls the show
+      daily: the word appears only in other shows' names, a 'daily
+      ten-minute block' tip and the network line 'a family of daily
+      podcasts'.
 
   - id: slate-2026-10-12
     title: "Oct 12 slate: stop tokens, translation hang, cadence copy, lead titles, shared-URL dedupe, Russian PR close"
     area: quality
     shipped: 2026-10-12
     readout: 2026-10-26
-    status: reading
+    status: done
     baseline: >
       2026-10-12: one <|eos|> plus a doubled closing sentence (MIT Ep198);
       one spoken "Source: [domain]" (FP Ep087); 5 desk lead chapters titled
@@ -4756,13 +5116,23 @@ experiments:
       Collingwood Both Sides; UC/FPD one-telling rule; the shared
       content-discipline teaser and outlet-name lines (17 shows); Prediction
       Markets legal-step rule; four cross-promo cadence words.
+    outcome: >
+      READ 2026-12-08 (network review list thread): HIT. Across 992
+      committed _tts.txt scripts Oct 12-Dec 7 the only special token is
+      the baseline MIT Ep198 and the only spoken Source bracket is the
+      baseline FP Ep087; no other translated text carries one. No lead
+      chapter is a clipped prefix of its hook (two MAB titles stop at
+      the hook's dash, a whole clause). MAG 7 carried On the Calendar on
+      10 of 14 episodes Oct 13-26. No network plug calls a weekly show
+      daily after the baseline UC Ep140. The 45-minute translate ceiling
+      needs the Actions run list, which this read did not cover.
 
   - id: spacex-story-chapters-and-grok-leads-2026-10-12
     title: "SpaceX gets a chapter per story; @grok leads search subject by subject"
     area: quality
     shipped: 2026-10-12
     readout: 2026-10-26
-    status: reading
+    status: done
     baseline: >
       SpaceX Ep118-128: news stories sat inside "Introduction" on every
       episode (known_sections_only allowed no story chapter). grok_leads
@@ -4780,13 +5150,21 @@ experiments:
       @SpaceX returned 0 posts in every variant, including with no handle
       filter - xAI's index, not our request. SpaceX's podcast prompt now
       states the segment order (A/B-listen).
+    outcome: >
+      READ 2026-12-08 (network review list thread): MISS. The chapters
+      leg hit: SpaceX Ep129-135 carried 3 or more story chapters on 5 of
+      7 (Ep131 had 2; Ep134 collapsed to one "Top News" chapter), and
+      the longest title was 78 characters. Over Oct 13-26 grok leads
+      (found >= 2, kept >= 1) hit on SpaceX 13/14, M&A 12/14 and AI
+      Chips 13/14, but Tesla only 3/14: grok_leads_found was 0 on 11 of
+      14 Tesla runs. Since Oct 31 Tesla is 18 of 38, still under half.
 
   - id: story-breaks-2026-10-13
     title: "A beat between stories: story-change silence + an orienting first sentence"
     area: quality
     shipped: 2026-10-13
     readout: 2026-10-27
-    status: reading
+    status: done
     baseline: >
       Operator listen 2026-10-13: stories ran straight into each other. Measured
       on 4 episodes each of 11 news shows: the gap at a story change (median
@@ -4811,13 +5189,23 @@ experiments:
       content_discipline "The listener hears every story change" + the
       matching lines in tesla/spacex/ff/planetterrian/omni_view and nine
       cohort/desk prompts. Guards tests/test_story_breaks_2026_10_13.py.
+    outcome: >
+      READ 2026-12-08 (network review list thread): MISS. Over Oct
+      14-27, 188 of 209 English news episodes had at least 5 breaks
+      inserted; 21 did not (MAB 8, Top World 4, FF 2 including the
+      one-beat Ep222 and Ep224, Prediction Markets 2), and 4 episodes
+      had more than 25% unplaced (MIT Ep202, Asia Pacific Ep23, LatAm
+      Ep23, Top World Ep24). Network unplaced was 77 of 1,987 (3.9%).
+      The Oct 16 follow-up (story-breaks-reach-the-audio) fixed the
+      placement; the outcome read (averageViewPercentage, OP3
+      completion) and the A/B listen were never taken.
 
   - id: network-review-2026-10-13
     title: "Network review Oct 13: sourcing narration cut in code, hook recurrence gate, SpaceX pre-market quote, Whisper echo tokens, lead lint coverage, Voices tick gate"
     area: quality
     shipped: 2026-10-13
     readout: 2026-10-27
-    status: reading
+    status: done
     baseline: >
       Oct 12-13 slate (45 episodes, 28 shows): 100% run success, spoken-text
       gate 45/45, every script arm served its own model. Defects verified in
@@ -4869,13 +5257,23 @@ experiments:
       World first sentence, UC cross-promo, MIT Market Pulse, arXiv in
       pronunciation_map.yaml. Guards tests/test_network_review_2026_10_13.py.
       Review docs/reviews/network_review_2026_10_13.md.
+    outcome: >
+      READ 2026-12-08 (network review list thread): HIT on the measured
+      lines. In 236 _tts.txt scripts Oct 14-27 (and 226 Nov 24-Dec 8):
+      no 'is the source for' sentence, no 'Starlink n to n', no '.TO'
+      ticker. All 23 episodes with hook_recurrence_days of 2 or more
+      regenerated, and Tesla never did. SpaceX closings say 'closed at'
+      or 'closed Friday at'. The Prediction Markets wyntk_hook_match
+      regeneration fired on 1 of 14. MIT spoke a year-to-date figure in
+      all 14 scripts. Fire-tick dispatches hourly. The arXiv and desk
+      A/B listens are Patrick's.
 
   - id: story-transitions-natural-2026-10-14
     title: "Story transitions: a 1.0 s total pause, a soft theme cue, smarter beat placement"
     area: quality
     shipped: 2026-10-14
     readout: 2026-10-28
-    status: reading
+    status: done
     baseline: >
       Operator listen 2026-10-14: the Oct 13 break "sounds forced and
       unnatural". Measured on the shipped Vancouver Ep021: every story change
@@ -4895,13 +5293,22 @@ experiments:
       breather_offsets / _breather_overlay_cmd, audio.story_break_seconds
       1.0 (now the total) + audio.story_break_cue. Guards:
       tests/test_transitions_and_length_2026_10_14.py.
+    outcome: >
+      READ 2026-12-08 (network review list thread): SUPERSEDED by
+      story-breaks-placement-2026-10-17 (beat placement and spacing) and
+      story-tags-and-map-2026-10-20 (story_break_cue false network-wide,
+      so cues read 0 on all 196 news episodes Nov 24-Dec 7). The parts
+      still measurable held: story_break_seconds is 1.0 on every
+      episode, and 62 of 66 English news episodes Oct 15-19 got 4 or
+      more breaks. The listen and the long-form averageViewPercentage
+      were never read for this change alone.
 
   - id: shows-reach-their-length-2026-10-14
     title: "Deep dives and targets sized from the promised minutes (13 new shows + FF/PT/Tesla)"
     area: quality
     shipped: 2026-10-14
     readout: 2026-10-28
-    status: reading
+    status: done
     baseline: >
       Last 7 episodes, script words vs target: LatAm 66%, Asia Pacific 72%,
       North America 72%, Africa & Middle East 79%, Europe 84%, MAG 7 89%,
@@ -4925,13 +5332,23 @@ experiments:
       Look, 2-3 Across, 3-5 Also Today, 5-8 sentence Lead); Teardown /
       Thread / How It Works 450-600; FF/PT deep dives 450-550 from fetched
       text; Tesla essay 400-500 and the six-sentence spoken cap removed.
+    outcome: >
+      READ 2026-12-08 (network review list thread): MISS. First 7
+      post-merge episodes, median script words against 90% of the new
+      floor: AI Chips 1,389 (99%), Prediction Markets 1,627 (116%), MAG
+      7 1,214 (97%), Vancouver 1,583 (109%) and Collingwood 1,364 (119%)
+      hit. Top World missed at 1,485 (85% of 1,750). The desks went
+      members-only on Oct 16, so each was read on one public episode
+      (Oct 15): all five carried The Closer Look, and LatAm reached 88%.
+      On those single episodes script_digest_overlap rose on North
+      America (9.6 to 21.0) and Europe (5.6 to 14.3).
 
   - id: grok-voice-3-2026-10-15
     title: "Grok Voice 3.0 on Mira's live interviews: pinned model, reasoning per session kind, transcription key terms, prompt in xAI's section order"
     area: age_of_ai
     shipped: 2026-10-15
     readout: 2026-11-05
-    status: reading
+    status: done
     baseline: >
       Mira ran on the grok-voice-latest alias, which xAI moved to 3.0 on
       Oct 14 2026 (the 2.0 arm: speech-to-speech index 81.3, tau-Voice
@@ -4952,12 +5369,22 @@ experiments:
       docs' `replace` map (pronunciation without altering the text) is a
       candidate for the pronunciation layer and is NOT adopted — landmine
       17: a TTS modification needs A/B listening evidence first.
+    outcome: >
+      READ 2026-12-08 (network review list thread): INCONCLUSIVE. The
+      pin holds (voximplant_client DEFAULT_GROK_VOICE_MODEL
+      grok-voice-3.0; api/model_currency.json lists it). The first three
+      graded rooms after Oct 15 read overall 2 and 6 (Age of AI, Oct 19)
+      and 4 (Nerra Voices, Oct 21) against 6 for the one Oct 5-12 room
+      (Nerra Voices, Oct 6), worse on its face, but the Oct 21-23 room
+      changes landed in the same days. Session refusals and name
+      spelling live in the Supabase traces and transcripts, not in the
+      repo.
   - id: external-review-2026-10-14
     title: "Outside review of the Oct 13 slate: whole chapter titles, a lead chapter on every desk, bare URLs as sources, the hook's item first, research sources on UC/FPD"
     area: quality
     shipped: 2026-10-14
     readout: 2026-10-21
-    status: reading
+    status: done
     baseline: >
       Oct 13 slate: 9 of 20 episodes gave the lead its own chapter and
       several of those were clipped at 60 characters ("...halts the number");
@@ -4979,12 +5406,40 @@ experiments:
       amend_headline: true on UC Ep139's correction; whether the Board's
       live venue links stay as sources (recommended: yes, with the access
       line the Board already carries).
+    outcome: >
+      READ 2026-12-08 (network review list thread): MISS. Lead chapter:
+      116 of 119 news episodes Oct 14-21 gave the lead its own chapter
+      (FF Ep222, PM Ep022 and Vancouver Ep028 did not) and only Tesla
+      Ep633 ended mid-phrase; 90 of 95 in Dec 1-7. Bare URL Source lines
+      read 0 in my count Oct 14-21 and Nov 24-Dec 7. show_notes_sources
+      is non-zero on every UC and FPD episode from Oct 15 (2 to 8). The
+      hook-item leg failed: hook_item_promoted_from is 0 on every Tesla,
+      FF and Planetterrian episode since Oct 15 while the promoter,
+      replayed on the shipped digests, would still move the hook's item
+      on 19 of 55 Tesla, 11 of 55 FF and 11 of 55 PT digests, and
+      script_hook_leads_body_pct did not rise (FF median 24 to 24 to 20,
+      PT 39 to 29 to 34, Tesla 21 to 28 to 25). Defect:
+      engine/hook_item.promote_hook_item never fires in production.
+      run_show.py:2909 calls _promote_hook_item while the digest still
+      carries the model's **HOOK:** label, but engine/hook_item.py
+      _HOOK_RE only matches the blockquote form (> **...**), which
+      engine/newsletter_body.transform_daily_body only writes later
+      (run_show.py:3613). digest_hook returns empty, the function
+      returns 0, and the metric records 0 on every run. Replaying
+      promote_hook_item on the committed (blockquoted) digests Oct
+      14-Dec 7 finds the hook's item at position 2 to 12 on Tesla Ep634,
+      635, 643, 644, 650, 659, 664 (item 10), 686 (item 12) and 11 more,
+      FF Ep234, 238, 239, 251, 267, 270 and others, PT Ep222 and 229
+      (item 11) and 234 (item 9). The guard
+      tests/test_external_review_2026_10_14.py::TestHookItemFirst only
+      feeds blockquoted text, so it passes. Converting Tesla Ep686's
+      blockquote to a HOOK: label turns its promotion from 12 to 0.
   - id: slate-readout-2026-10-14
     title: "First slate after #1430: cue 0.22 -> 0.09, expansion judged on prose, FF/Top World floors, press-release filter"
     area: quality
     shipped: 2026-10-14
     readout: 2026-10-21
-    status: reading
+    status: done
     baseline: >
       2026-10-14 slate: desks 9.3-12.6 min (from 5.9-6.9), AI Chips / PM /
       MAG 7 / Vancouver inside their promises; FF 61% and Tesla 79% of target
@@ -5011,13 +5466,23 @@ experiments:
       engine.utils.NETWORK_EXCLUDE_TITLE_PATTERNS at all three fetch sites.
       Guards tests/test_slate_readout_2026_10_14.py; readout §5 of
       docs/reviews/transitions_and_length_2026_10_14.md.
+    outcome: >
+      READ 2026-12-08 (network review list thread): MISS. In the 7
+      episodes from Oct 15, Tesla's median script was 94% of target
+      (hit), but Fascinating Frontiers was 79% (Ep223-229, Ep227 at 975
+      of 1,700) and Top World 85% (Ep23-29), both under their bars. FF
+      story_breaks_inserted was 4 or more on 6 of 7 (Ep224 had 1). Three
+      filtered-shape headlines still aired Oct 15-21: a GlobalData CAGR
+      market report (Env Intel Ep073) and two 13F holdings notices
+      (SpaceX Ep136, later excluded by slate-2026-10-22). The cue target
+      is moot: story_break_cue went false network-wide on Oct 20.
 
   - id: x-follow-ask-2026-10-15
     title: "@nerranetwork asks for a follow on about one post in four, and the closer rotates"
     area: distribution
     shipped: 2026-10-15
     readout: 2026-11-12
-    status: reading
+    status: decide
     baseline: >
       Oct 14-15 2026: 14 queued posts from seven shows plus Nerra Daily's
       daily post, every one ending on the same line ("Full episode: link in
@@ -5036,12 +5501,20 @@ experiments:
       on the same day. Copy only, no audio. Guards
       tests/test_x_follow_ask_2026_10_15.py. The follower count is read by
       hand: an API read would cost X credits.
+    outcome: >
+      READ 2026-12-08 (network review list thread): NEEDS EXTERNAL READ.
+      The mechanism holds: x_post_follow_ask is true on 77 of 312
+      network posts Oct 16-Nov 12 (24.7%) and 41 of 178 Nov 24-Dec 7
+      (23%), about one in four. The target is the follower curve and
+      unfollows, which nothing in the repo reads. Patrick: X analytics
+      for @nerranetwork, weekly follower change Sep 17-Oct 14 against
+      Oct 15-Nov 12.
   - id: long-form-render-budget-2026-10-15
     title: "The long-form render is budgeted at 2.1x the audio, not a fixed 600 s"
     area: youtube
     shipped: 2026-10-15
     readout: 2026-10-29
-    status: reading
+    status: done
     baseline: >
       Models & Agents Ep204 (Oct 15) began a 1,493 s render with 1,189 s
       left after the commit reserve, uploaded the long-form to YouTube and
@@ -5058,6 +5531,14 @@ experiments:
       LONG_FORM_RENDER_BUDGET_SECONDS floor; metric long_form_render_need_s.
       Replayed on 253 committed episodes, about 4 would have skipped a render
       that finished, each within minutes of the line.
+    outcome: >
+      READ 2026-12-08 (network review list thread): SUPERSEDED by
+      video-job-2026-10-18 (the long-form renders in its own job from
+      Oct 19). In the three days the in-run budget governed (Oct 16-18)
+      it skipped 5 of 30 YouTube-enabled episodes (17%, target 3%): M&A
+      Ep205 and Ep207, MIT Ep204, Omni View Ep207 and Ep208.
+      long_form_skipped_budget has not recorded since Oct 18; video_job
+      reads rendered on all 172 YouTube episodes Nov 24-Dec 7.
   - id: desks-members-only-2026-10-15
     title: "The five Omni View regional desks publish only for Nerra Personal members who carry them"
     area: members
@@ -5104,7 +5585,7 @@ experiments:
     area: audio
     shipped: 2026-10-16
     readout: 2026-10-30
-    status: reading
+    status: done
     baseline: >
       Oct 1-16 2026, 2,721 detected story changes: 362 (13%) never reached
       the audio because the line's opening was not found in the Whisper words
@@ -5127,12 +5608,21 @@ experiments:
       recovered, all on the line's first word; no exact anchor moved except
       four that had landed one word early. ⚠️ AUDIO — A/B-listen one FF and one
       Omni View episode. Guards tests/test_slate_2026_10_16.py.
+    outcome: >
+      READ 2026-12-08 (network review list thread): HIT. Over Oct 17-30
+      story_breaks_unplaced was 20 of 1,963 found (1.02%, target 2%),
+      and no episode was over 25% unplaced; Nov 24-Dec 7 reads 22 of
+      1,527 (1.44%). FF's inserted beats equal its stories on 9 of 14
+      episodes and Omni View on 12 of 14, the rest one or two short; no
+      FF episode repeats the one-beat-for-seven of Ep222/224. Adjacent
+      beats are not counted by any metric, and the A/B listen is still
+      Patrick's.
   - id: nerra-daily-handoffs-aligned-2026-10-16
     title: "Every Nerra Daily handoff introduces the segment that follows it"
     area: nerra_daily
     shipped: 2026-10-16
     readout: 2026-10-30
-    status: reading
+    status: done
     baseline: >
       Three editions in two weeks (Ep049, Ep055, Ep057) shipped handoffs
       shifted by one from mid-edition: 39 handoffs on air introduced the
@@ -5145,12 +5635,39 @@ experiments:
       unmatched segments get the deterministic one-line handoff. The field
       note now also avoids the last three editions' lineup headlines
       (recent_lineup_hooks). ⚠️ AUDIO on the realigned days only.
+    outcome: >
+      READ 2026-12-08 (network review list thread): MISS.
+      handoffs_realigned is recorded on every edition from Ep058 (Oct
+      17) to Ep109 (Dec 7); Ep057 (Oct 16) predates it. It fired on
+      Ep067 (13), Ep073 (13), Ep091 (1) and Ep093 (8). A replay of the
+      52 rundowns since Oct 17 found one misaligned edition: Ep093 (Nov
+      21) aired 7 handoffs that introduce the NEXT show, starting at MAG
+      7, and that is the edition where the realigner moved 8 handoffs.
+      Defect: realign_handoffs (engine/daily_edition.py:1852-1877,
+      called at scripts/build_daily_edition.py:268 and :319) can create
+      the misalignment it exists to fix. Mira's handoffs are bridges:
+      the closing line of the outgoing story, then the next show. The
+      scorer counts only shared subject words between a handoff and a
+      segment and never uses the show name the handoff speaks. So the
+      bridge OUT of segment k scores well on segment k and gets placed
+      in front of it. In Nerra Daily Ep093 (2026-11-21,
+      handoffs_realigned 8), the line before MAG 7 was 'The agreement in
+      principle would add new teen safeguards if it closes. Modern
+      Investing Techniques follows with the Canadian index move into
+      correction territory'. The same one-place shift ran through Modern
+      Investing, AI Chips, First Principles, Unintended Consequences,
+      Prediction Markets and Models & Agents for Beginners: 7 wrong
+      introductions on air, like the Oct 16 baseline. Each rundown
+      paragraph in digests/nerra_daily/Nerra_Daily_Ep093_20261121.md
+      shows the spoken handoff (engine/daily_edition.py:1636-1642). A
+      handoff that names a show other than its segment's is a stronger
+      signal than subject words.
   - id: story-breaks-placement-2026-10-17
     title: "A beat only where a story changes, and every story change gets one"
     area: network
     shipped: 2026-10-17
     readout: 2026-10-31
-    status: reading
+    status: done
     baseline: >
       Oct 17 2026 slate: 133 found, 115 inserted, 17 dropped by the 20 s
       spacing (15 of them real stories; Tesla's stories run 14-22 s apart),
@@ -5170,12 +5687,19 @@ experiments:
       measured and rejected (it removed Planetterrian's deep-dive opener 3/3).
       ⚠️ AUDIO — A/B-listen one Tesla and one UC episode. Guards
       tests/test_slate_2026_10_17.py.
+    outcome: >
+      READ 2026-12-08 (network review list thread): HIT on the ratio.
+      story_breaks_inserted / story_breaks_found is 1,958 / 2,049 =
+      0.956 network-wide Oct 18-31 and 1,604 / 1,640 = 0.978 Nov 24-Dec
+      7 (target 0.95). Tesla is the low show at 0.89 and 0.90. The
+      five-episode mid-story read and the lead-first-line check were not
+      redone here.
   - id: slate-2026-10-17
     title: "Oct 17 slate fixes: ledger dedup, slug dates, MIT open positions, X queued"
     area: network
     shipped: 2026-10-17
     readout: 2026-10-31
-    status: reading
+    status: done
     baseline: >
       45 malformed claims-ledger entries on 12 shows in a week (the expansion
       dedup deleted fenced ledger lines); MAB Ep199 shipped an empty explainer;
@@ -5193,12 +5717,29 @@ experiments:
       read by article_age_days; _open_positions_note in the MIT hook; Top
       World intake_line(0, n) == ""; _build_teaser clips via engine.titles.
       ⚠️ AUDIO: Prediction Markets teaser, MIT pick context.
+    outcome: >
+      READ 2026-12-08 (network review list thread): MISS. The content
+      legs hit. 0 of 2,096 ledger entries committed Oct 18-31 are
+      malformed (45 a week before); 60 carry no status, from shows still
+      on strip. Every MAB digest Oct 18-31 carries Explain Like I'm 14
+      with 40+ words. No MIT pick since Oct 18 was made while an open
+      trade held the same symbol (api/mit_trade_ledger.json). The
+      reporting leg failed: x_queued_share_7d is computed but never
+      published (see defect). The slug-date leg cannot be read from
+      committed data. Defect: x_queued_share_7d is computed and never
+      shown. scripts/generate_dashboard.py:2345 builds it inside
+      _episode_counter_shares, but the only consumer of that dict is the
+      experiment live-metric lookup (line 2759), and no register entry
+      names the metric. So the key appears nowhere in api/dashboard.json
+      or management.html; a grep finds it only in the generator, its
+      test and the register. x_posted_share_7d reads 1.0 including
+      queued hand-offs, with no queued share beside it.
   - id: nerra-daily-7am-eastern-2026-10-17
     title: "The schedule runs on Eastern time and Nerra Daily is out by 7am Eastern"
     area: product
     shipped: 2026-10-17
     readout: 2026-11-07
-    status: reading
+    status: done
     baseline: >
       Oct 8-16: the edition released at 07:50 PT (14:50 UTC) after shows
       that ran 06:01-12:16 UTC on a UTC Worker table; the slots moved an
@@ -5225,12 +5766,22 @@ experiments:
       Personal). Needs `wrangler deploy` in workers/scheduler. No audio or
       prompt change — outside landmine #17. Guards
       tests/test_seven_am_eastern_2026_10_17.py.
+    outcome: >
+      READ 2026-12-08 (network review list thread): HIT.
+      missing_expected was empty on 19 of 21 editions Oct 17-Nov 6 (Oct
+      18 lost six shows to the smoke-step stop, Oct 28 lost AI Chips)
+      and on every edition Nov 7-Dec 7. Build times recorded in
+      summaries_nerra_daily.json run 11:41 to 11:46 UTC on all 30 days
+      Nov 8-Dec 7, that is 06:41 to 06:46 EST, before 07:00 ET every
+      day. Times before Nov 8 and the Worker's per-slot dispatch minutes
+      are not in the repo (shallow history), so the pre-change side
+      rests on the Actions log.
   - id: audio-first-2026-10-17
     title: "A run publishes its audio before it renders video"
     area: reliability
     shipped: 2026-10-17
     readout: 2026-11-07
-    status: reading
+    status: done
     baseline: >
       Oct 2026: one commit at the end of each run; a flagship episode reached
       main 34-40 minutes after its run started (video ~2/3 of it).
@@ -5245,6 +5796,16 @@ experiments:
     notes: >
       run_show _checkpoint_publish -> scripts/checkpoint_publish.sh;
       update_rss_feed keep_existing_guid on the post-video rewrite.
+    outcome: >
+      READ 2026-12-08 (network review list thread): HIT.
+      audio_first_pushed is true on 337 of 338 public episodes Oct
+      18-Nov 7 (MIT and AI Chips one false/None each) and 226 of 226 Nov
+      24-Dec 7; the 32 None readings are Omni View North America,
+      members-only by design. On Dec 7 the (audio) commits landed
+      10.6-15.0 minutes after each slot (Omni View 11.7, SpaceX 13.2,
+      Tesla 15.0, MAG 7 12.5, MIT 12.7, Prediction Markets 13.8, Top
+      World 10.6, Vancouver 11.5; median about 12.9, target 18). No show
+      feed carries a duplicate GUID.
   - id: release-schedule-2026-10-17
     title: "YouTube, X and newsletters released through the Eastern day"
     area: growth
@@ -5278,7 +5839,7 @@ experiments:
     area: network
     shipped: 2026-10-17
     readout: 2026-10-31
-    status: reading
+    status: done
     baseline: >
       Prediction Markets Ep024/Ep025 shipped a one-market Board from one venue
       while three venues supplied ten markets (story recurrence marked 9 of 10
@@ -5303,12 +5864,23 @@ experiments:
       ⚠️ AUDIO: _shared/hook_supported.txt in ten digest prompts (Tesla, MIT —
       a control show of the Sep 22 spoken-open read — and the cohort), the
       Board's two-venue line, AI Chips' Teardown source rule.
+    outcome: >
+      READ 2026-12-08 (network review list thread): MISS. Board venues
+      held: on every Prediction Markets episode from Oct 18 to Dec 7
+      (51) where two or more venues were supplied, board_venues named at
+      least two. Vancouver removed 24 betting lines over 51 runs and no
+      scripted sportsbook line aired on the local shows. MIT missed:
+      hook_supported fired on 16 of 51 digests and was still firing
+      after the structural retry on 9 of 51 (target fewer than 1 in 15),
+      for example Ep253 on Dec 6. AI Chips recorded
+      deep_dive_source_read false on Ep061, Ep062 and Ep075, each with a
+      Teardown section.
   - id: personal-deep-2026-10-18
     title: "Nerra Personal: Mira knows the listener — profile, edition memory, repeats, interest pointers, story chapters"
     area: growth
     shipped: 2026-10-18
     readout: 2026-11-15
-    status: reading
+    status: decide
     baseline: >
       Oct 2026: every personal edition was the same template with the
       member's name in it — Mira saw the day's hooks and nothing about the
@@ -5335,12 +5907,20 @@ experiments:
       episodes.json rows carry `contents` (cap 8 headlines per segment) and
       `trimmed`. Operator: wrangler deploy workers/gallery for the profile
       and length fields.
+    outcome: >
+      READ 2026-12-08 (network review list thread): NEEDS EXTERNAL READ.
+      The builder's per-member log lines (memory, repeats, trims,
+      highlights) live in the nerra-personal-batch repo's Actions logs,
+      not here. What the repo shows: 2 paid members (MRR $13.98) on Dec
+      7, both feeds built for Dec 7 with 0 behind, and the batch green
+      20 runs in a row. Patrick: read one batch log for memory notes > 0
+      and listen to one edition with a trim.
   - id: personal-trims-2026-10-18
     title: "Nerra Personal: skip_repeats and the edition length budget trim at chapter boundaries"
     area: growth
     shipped: 2026-10-18
     readout: 2026-11-15
-    status: reading
+    status: decide
     baseline: >
       Calibration on committed data, 2026-10-04 to 10-17, every pair of
       choosable shows on the same day: 76 cross-show repeats at mention
@@ -5367,12 +5947,20 @@ experiments:
       lay a theme swell under the story-break pause, about -21 dB RMS on
       Models & Agents Ep203, which silencedetect never sees); joins render
       with 40 ms fades. ⚠️ AUDIO.
+    outcome: >
+      READ 2026-12-08 (network review list thread): NEEDS EXTERNAL READ.
+      Trim decisions and realized lengths are logged only in the private
+      nerra-personal-batch runs; nothing in this repo records them.
+      api/personal_feed_health.json shows 2 members, both built Dec 7,
+      batch green 20 runs in a row. Patrick: read the batch log's
+      realized-vs-asked length lines and spot-listen three trimmed
+      editions.
   - id: review-24h-2026-10-18
     title: "24-hour review: comments, board flags, coverage floor, private links, retry deadline"
     area: network
     shipped: 2026-10-18
     readout: 2026-11-01
-    status: reading
+    status: done
     baseline: >
       Every long-form YouTube comment since Jul 18 shipped raw
       "{show_page_url}"/"{show_name}"; PM board_venues_supplied [] on every
@@ -5396,12 +5984,31 @@ experiments:
       absence_sentences.drop_empty_sections. Review doc
       docs/reviews/review_2026_10_18_24h.md. ⚠️ AUDIO: weekend "closed
       Friday at", AI6, PM Board (personal markets out, board flags in).
+    outcome: >
+      READ 2026-12-08 (network review list thread): MISS. Met: no
+      scheduled comment carries {show_page_url} or {show_name};
+      board_venues_supplied is non-empty on every PM Board from Oct 19;
+      no long-form was lost to a structural retry (FF Ep272 timed out
+      and still uploaded; PT Ep255 was a tier C policy skip). Missed:
+      empty headings still published, nine Tesla digests with an empty
+      ## Short Spot (Ep651, 653, 655, 656, 657, 658, 661, 664, 675) and
+      an empty Deep Dive heading on PT Ep235, 239, 248 and FF Ep267, and
+      SpaceX Ep181 (Dec 3) shipped with item coverage 0 of 12 sourced
+      items. Defect: engine/absence_sentences.drop_empty_sections
+      (around line 461) misses two empty shapes that ship. Tesla's ##
+      Short Spot followed by a blank line and ### Tesla First Principles
+      is read as a parent because the next heading is deeper and no ---
+      rule sits between them (Tesla Ep651-675, nine digests Oct 31-Nov
+      24). A ### Science/Cosmic Deep Dive heading followed by --- and
+      then the closing prose line is kept because the next non-blank
+      line is prose, not a heading (PT Ep235, 239, 248; FF Ep267 on Nov
+      28). Not seen Dec 1-7.
   - id: video-job-2026-10-18
     title: "The video renders in its own job (render-video.yml), with its own time limit"
     area: network
     shipped: 2026-10-18
     readout: 2026-11-01
-    status: reading
+    status: done
     baseline: >
       Video was two thirds of a flagship run (67-82% of wall time on the
       flagships) and shared the run's 70-minute budget: the long-form was
@@ -5417,6 +6024,25 @@ experiments:
       run(); handoff digests/<dir>/.video_pending_<date>.json rides the
       audio-first commit; scripts/video_job.py dispatch/sweep; multilingual
       waits for a pending video. Revert = repo variable NERRA_VIDEO_JOB=0.
+    outcome: >
+      READ 2026-12-08 (network review list thread): HIT. Over Oct 19-Nov
+      1, 144 of 154 YouTube-enabled episodes record video_job rendered.
+      The ten without it are Oct 18 (the switch-over day: MIT Ep204 and
+      M&A Ep207 shipped no long-form) and DP Pod. Long-forms were either
+      uploaded (113) or skipped by policy (37), with none skipped for
+      the render budget. Every pending handoff in the window has its
+      done marker. One handoff outside the window never rendered (see
+      defect). Defect: Video handoff markers are keyed by date only, so
+      a second episode on the same date never gets its video.
+      run_show.py:488-489 names both markers <prefix><YYYYMMDD>.json,
+      and scripts/video_job.py:203 skips any pending handoff whose date
+      has a done marker. On Nov 10 SpaceX published Ep157 and the Flight
+      15 preview special Ep158. digests/spacex/.video_done_20261110.json
+      records episode 157, while .video_pending_20261110.json (episode
+      158, metrics video_job "deferred") has sat unswept for four weeks.
+      digests/spacex/youtube_videos.json has a long and a Short for 157
+      and nothing for 158. Any deep dive or rerun on a day that already
+      has an episode loses its video the same way.
   - id: homepage-shorts-reel-2026-10-18
     title: "Homepage Shorts reel: one Short per show, in-page player, muted preview loops"
     area: site
@@ -5517,7 +6143,7 @@ experiments:
     area: content
     shipped: 2026-10-19
     readout: 2026-11-02
-    status: reading
+    status: done
     baseline: >
       Fascinating Frontiers' last ten episodes (Ep218-227) carried 15, 7, 2, 7,
       0, 12, 7, 8, 5 and 3 story items against a validator floor of 8; Ep227
@@ -5534,12 +6160,21 @@ experiments:
       and the retry prompt names the shortfall above the depth rule. Digest
       side only (the sanctioned length lever). Guards:
       tests/test_slate_2026_10_19.py::TestExpansionAsksForStories.
+    outcome: >
+      READ 2026-12-08 (network review list thread): HIT.
+      items_with_headline was at or above the floor of 8 on 10 of 10
+      Fascinating Frontiers (Ep228-237) and 10 of 10 Planetterrian
+      (Ep219-228) episodes after Oct 19. digest_placeholder_tokens
+      stayed 0. digest_cross_section_dupes_removed rose (FF 0 to 5, PT 2
+      to 4 per 14 episodes), which is the Spotlight dedupe defect the
+      Dec 1 scorecard already found. Watch FF: its last ten (Ep267-276)
+      are 7 of 10, with Ep272 and Ep273 at 7 and Ep276 at 5.
   - id: story-catalog-2026-10-21
     title: "The tracker records what aired; a story catalog with story ids across days and shows"
     area: content
     shipped: 2026-10-21
     readout: 2026-11-04
-    status: reading
+    status: done
     baseline: >
       Oct 7-21: each show's tracker recorded the whole prompt list (up to 60
       articles) as covered — 63-75% of ALREADY-COVERED notes cited a story
@@ -5561,12 +6196,23 @@ experiments:
       design docs/story_catalog.md. Migration 20261021_story_catalog.sql
       applied to nerra-voices on Oct 21. Guards:
       tests/test_story_catalog_2026_10_21.py.
+    outcome: >
+      READ 2026-12-08 (network review list thread): HIT. Mean
+      story_recurrence_annotated per episode fell from 17.4 (Oct 7-20,
+      235 episodes) to 14.3 (Oct 22-Nov 4, 189); it is 17.0 mean and 14
+      median over Nov 24-Dec 7. cross_show_matches is recorded on every
+      news show and is non-zero on most days (Top World 37/37, MAG 7
+      34/37, SpaceX 33/38). story_catalog reads ok on 599 of 600
+      published show runs since Nov 1; the one miss is an MIT run, and
+      Nerra Daily does not record the key. api/story_catalog.json was
+      written Dec 7 with missed_stories populated. The A/B listens were
+      not recorded.
   - id: slate-2026-10-21
     title: "Oct 21 slate: clock times, chapters off the map line, retries that keep the story, a link is not a story"
     area: content
     shipped: 2026-10-21
     readout: 2026-11-04
-    status: reading
+    status: done
     baseline: >
       Oct 21: AI Chips aired "four fifty-three A M in the afternoon"; the lead
       chapter started on the map sentence on six episodes and the first
@@ -5587,6 +6233,17 @@ experiments:
       evidence line once per intervention, Omni View teaser, Tesla Counterpoint
       only with a Short Spot. Six corrections filed. Guards:
       tests/test_slate_2026_10_21.py.
+    outcome: >
+      READ 2026-12-08 (network review list thread): HIT. No spoken clock
+      time gains an invented half of day after Oct 21 (one redundant but
+      correct 'twelve forty-five P M in the afternoon'). Every chapter
+      list from Oct 22 starts at 0 (the last non-zero starts were AI
+      Chips Ep022-026 before the fix). digest_also_today_items is
+      recorded on every news-show episode except three of about 780.
+      story_clusters_dropped_by_retry is recorded on only five Tesla
+      episodes, all 0. Lead chapters starting on the map sentence and
+      aired items missing from the digest need the transcripts and were
+      not counted here.
   - id: report-more-sourced-news-2026-10-19
     title: "Every news digest carries an Also Today run for the sourced stories it would have cut"
     area: content
@@ -5623,7 +6280,7 @@ experiments:
     area: site
     shipped: 2026-10-19
     readout: 2026-11-02
-    status: reading
+    status: decide
     baseline: >
       Both rows were printed once per build: on Monday Oct 19 at 12:21 ET the
       strip read "Closes · Oct 16" while TSLA traded up 3.8%, and the Latest
@@ -5637,6 +6294,15 @@ experiments:
       workers/gallery/src/markets.ts (GET /api/markets) and
       assets/js/live-ticker.js. Needs `wrangler deploy` in workers/gallery;
       until then the page keeps its printed values. Render and metadata only.
+    outcome: >
+      READ 2026-12-08 (network review list thread): NEEDS EXTERNAL READ.
+      The code is wired (index.html loads assets/js/live-ticker.js and
+      nn-markets.js), but whether the strip reads Live needs a request
+      to the deployed Worker's /api/markets at midday ET on a trading
+      day, which no committed file records. Patrick: open the front page
+      between 10:00 and 15:00 ET and confirm the strip says Live; the
+      homepage itself bounced 96% on 299 landings in the 28 days to Dec
+      7.
   - id: story-tags-and-map-2026-10-20
     title: "The voice marks a story change (speech tags), the music swell is off, a map opens the body"
     area: retention
@@ -5709,6 +6375,17 @@ experiments:
       deploy the scenario, the Worker and the migrations; rehearse before
       the next room. AUDIO on every room.
     outcome: >
+      READ 2026-12-08 (network review list thread): MISS. No change
+      since the Dec 1 read: api/voices_metrics.json still reads Mira's
+      median turn 6.2 s, 4 self-answered turns, the closing round
+      complete in 14% of rooms, grades 4 to 6 with no 7 and one survey
+      at 2. The one room since, Logan Yonavjak on Nov 30, graded 4 and
+      broke its close (MIRA_HOLD_RE read her goodbye as a hold), though
+      it had 0 self-answers and 0 overlap. December has 3 booked, 0
+      published and 1 missed. The next lever is the producer model in
+      docs/outstanding.md, Patrick's call because it adds a model call
+      per turn.
+
       READ 2026-12-01 (readouts thread): MISS. In the rooms since the
       deploy, Mira's median turn is 6.2 s (target 12-20), 4 self-answered
       turns per room (target 0), the closing round is complete in 14% of
@@ -5720,7 +6397,7 @@ experiments:
     area: content
     shipped: 2026-10-22
     readout: 2026-11-05
-    status: reading
+    status: done
     baseline: >
       Oct 22: every runtime story-catalog write failed (HTTP 400, NOT NULL on a
       partial upsert), catalog_articles 0 rows; the aired tracker missed the
@@ -5742,12 +6419,22 @@ experiments:
       (tests/test_story_catalog_2026_10_21.py), TestEraIsTheAverageTrade and
       TestReviewedTradeIsLabelledByWhenItClosed
       (tests/test_mit_benchmark_integrity.py).
+    outcome: >
+      READ 2026-12-08 (network review list thread): HIT. story_catalog
+      reads ok on 743 episode runs since Oct 23 with no error state, and
+      api/story_catalog.json covers 977 stories in its 7-day window. No
+      chapter title opens on an item number. MIT now states the
+      per-trade average (Ep211 explains the change on air). One slip
+      each: SpaceX Ep139 on Oct 23, the day after the ship, said SPCX
+      'is trading at' in a 05:45 ET slot, none since; Tesla Ep668 (Nov
+      17) carried an Altimeter 13F story from MLQ.ai, a news report
+      about a filing rather than a holdings notice.
   - id: slate-2026-10-23
     title: "Oct 23 slate: the mirror is the last resort, the catalog sees what aired, Mira checks the account"
     area: ops
     shipped: 2026-10-23
     readout: 2026-11-06
-    status: reading
+    status: done
     baseline: >
       Oct 23: 4 of 21 scheduled shows published. The xAI account ran out of
       credit at ~09:45 UTC (11 runs and every producer-inbox run since failed
@@ -5773,6 +6460,17 @@ experiments:
       marked 220 of 1,357 articles aired (0 before the fix), and six wrong
       facts were corrected (Omni View 214 x2, FF 231, MIT 209, SpaceX 139,
       UC 151).
+    outcome: >
+      READ 2026-12-08 (network review list thread): HIT. Since Oct 24, 4
+      Run Podcast Show runs failed, in smoke tests (Nov 25), commit/push
+      (Nov 4 x2) and the pipeline (Oct 28), and none in setup-python. No
+      render-video run has failed since the Oct 23 one.
+      story_catalog_articles_aired is above 0 on every public sourced
+      episode Oct 24-Nov 6 and Nov 24-Dec 7. Privet Russian reads 0 (a
+      language lesson, not sourced), and the members-only North America
+      desk returns before the catalog write by design. There was no
+      billing stop, so the T-2h alert and the sweep restart were not
+      exercised.
 
   - id: mit-deep-review-2026-10-24
     title: "Modern Investing: the stop is enforced, the factors are measured, the record leads"
@@ -5815,7 +6513,7 @@ experiments:
     area: content
     shipped: 2026-10-24
     readout: 2026-11-07
-    status: reading
+    status: done
     baseline: >
       Oct 24: every due show published, 10/10 videos, Nerra Daily complete.
       Tesla Ep644's story-cluster check read three unrelated stories as one
@@ -5836,6 +6534,16 @@ experiments:
       (both need re-synthesis), UC 152 (digest). Operator decision recorded:
       the spoken-open control shows (Omni View, MIT) regenerate their digest
       for an over-long hook on 13 of 16 days while the readout cannot read.
+    outcome: >
+      READ 2026-12-08 (network review list thread): HIT. Since Oct 25,
+      Tesla's story_clusters_retold_in_digest fired on 5 of 44 episodes:
+      Ep657, 658, 670, 683 and 685. Each named one story told as two
+      items, but Ep685's group also swept in an unrelated Fremont
+      Optimus headline next to the two Fremont racism-trial items. That
+      retry was rejected and the original kept. No digest dated after
+      Oct 24 carries a MarketBeat /instant-alerts/filing- URL; the last
+      were SpaceX Ep136, 138 and 140, Oct 20-24. No Source link since
+      then contains an unbalanced parenthesis.
 
   - id: youtube-x-review-2026-10-24
     title: "YouTube + X review: chapters YouTube shows, a description that asks for the subscribe, tagged X links, retention by age, a probe that can promote"
@@ -6055,6 +6763,13 @@ experiments:
       nerra-daily, render-video and nightly). Guards:
       tests/test_my_nerra_2026_10_28.py. No Worker change.
     outcome: >
+      READ 2026-12-08 (network review list thread): MISS (re-read,
+      unchanged). GA4 for Nov 9-Dec 7 has no event from /account.html at
+      all: no play_personal_sample, episode_play or begin_checkout. The
+      only member-page event is 2 web_vital on /join.html, on about 50
+      engaged sessions in 28 days. Patrick decides whether the page
+      stays as built.
+
       READ 2026-12-01 (readouts thread): MISS. episode_play from
       /account.html was non-zero (3, Oct 13-Nov 9), but
       play_personal_sample and begin_checkout from the page stayed at 0
@@ -6065,7 +6780,7 @@ experiments:
     area: personal
     shipped: 2026-10-29
     readout: 2026-11-26
-    status: reading
+    status: done
     baseline: >
       My Nerra printed the previous day's TSLA/SPCX close under today's date;
       no member could choose a stock; Mira's links call knew nothing of the
@@ -6076,6 +6791,14 @@ experiments:
       app_sheet "install" + app_installed non-zero within two weeks; members
       with saved tickers > 0; every personal edition's links reply carries a
       valid title (fallback warning absent from the build log).
+    outcome: >
+      READ 2026-12-08 (network review list thread): MISS. app_installed
+      is 0 in the 28-day GA4 read. app_sheet fired 25 times across 19
+      pages, but the fetch stores no action parameter, so 'install'
+      cannot be told from 'shown' or 'dismiss' (assets/js/nn-app.js:238
+      sends action: install). Members with saved tickers and the
+      links-reply fallback warning are not in the repo (2 paid members
+      per api/member_metrics.json).
   - id: web-app-2026-10-28
     title: "The site as an app: one player, Watch, For you, join lineup builder, add-to-app page"
     area: site
@@ -6103,6 +6826,13 @@ experiments:
       fragment). Guards: tests/test_web_app_2026_10_28.py. Worker:
       welcome email links add.html (wrangler deploy in workers/gallery).
     outcome: >
+      READ 2026-12-08 (network review list thread): MISS, unchanged from
+      Dec 1. In the 28 days to Dec 7 GA4 shows no build_lineup_start,
+      personal_feed_add, play_video, begin_checkout or
+      app_install_prompt event at all (the fetch asks for every one);
+      the app shows up only as app_sheet 26 and app_open 14. Whether to
+      keep building the private video feed stays Patrick's call.
+
       READ 2026-12-01 (readouts thread): MISS. personal_feed_add (3) and
       play_video (4, /account.html) counted, but build_lineup_start,
       begin_checkout from /join.html and an accepted install stayed at 0
@@ -6113,7 +6843,7 @@ experiments:
     area: audio
     shipped: 2026-10-29
     readout: 2026-11-12
-    status: reading
+    status: decide
     baseline: >
       Operator heard hiss and clicks on Nerra Daily Ep070 (Mira's intro and
       SpaceX). Measured: 86 click events in the edition (0.59/min), 11 in
@@ -6137,12 +6867,23 @@ experiments:
       audio and attaches every stage old and new, plus a stronger-denoise
       variant that is NOT shipped. Guards: tests/test_audio_quality_2026_10_29.py.
       AUDIO — listen to the probe and the first edition.
+    outcome: >
+      READ 2026-12-08 (network review list thread): NEEDS EXTERNAL READ.
+      The room-tone leg hit: story_break_room_tone equals
+      story_breaks_inserted on 606 of 606 episodes since Oct 30. Every
+      join goes through concatenate_audio; the only remaining -c copy in
+      engine/audio.py is a different path. Click counts, Mira's pause
+      hiss and the handoff listen need the audio, which is not in the
+      repo. Patrick would run the same click detector, or listen to
+      Mira's intro and the first two handoffs of a December edition
+      (e.g. Ep109, Dec 7). The only listen on record is the Oct 29
+      baseline complaint.
   - id: audio-tracks-and-mira-declick-2026-10-29
     title: "Translated tracks mastered like the English episodes; strong declick on every Mira-voiced show"
     area: audio
     shipped: 2026-10-29
     readout: 2026-11-12
-    status: reading
+    status: decide
     baseline: >
       The FR/RU/ES tracks were Grok's raw output with no processing: SpaceX
       Ep145 FR -25.9 LUFS and FF FR -26.1 against -16.5 on the English
@@ -6164,6 +6905,15 @@ experiments:
       YAMLs and in mira_piece_cmd. Not changed: audiobook chapter tracks are
       raw Grok audio already submitted to stores (operator decision).
       Guards: tests/test_audio_quality_2026_10_29.py. AUDIO.
+    outcome: >
+      READ 2026-12-08 (network review list thread): NEEDS EXTERNAL READ.
+      The code is wired: engine/multilingual.py:357 renders every
+      translated track through master_voice_track. The Mira shows'
+      English episodes measure -16 LUFS in audio_integrated_lufs. But no
+      translated track's loudness and no in-speech click count is
+      recorded anywhere in the repo. Patrick: run ebur128 on one FR and
+      one RU MP3 (for example FF Ep276 FR) against -16 +/-1.5, and
+      listen to one Vancouver and one desk episode for clicks.
 
   - id: slate-2026-10-30
     title: "Oct 28-30: a finished episode failed on one timeout, the edition stalled 81 minutes, Google News links lost their query values"
@@ -6290,7 +7040,7 @@ experiments:
     area: youtube
     shipped: 2026-10-30
     readout: 2026-11-13
-    status: decide
+    status: done
     baseline: >
       Since Oct 20 every English opening runs hook, identity line, then a
       one-sentence map of the stories that follow; the hook Short is a clip
@@ -6312,6 +7062,14 @@ experiments:
       its map. Dubs not covered (no committed dub word timings to test on).
       Guards: tests/test_short_skips_map_2026_10_30.py.
     outcome: >
+      READ 2026-12-08 (network review list thread): MISS. Retention held
+      and reach did not: EN hook Shorts published Nov 14-Dec 4 have an
+      AVD at age 5 of 19.0 s (target 15.5, met) but a day-3 median of 5
+      views (n=184, target 15), down from 7 in Oct 31-Nov 13 and 14 in
+      Oct 2-19. The RU control, still carrying the map, reads 73 at day
+      3 and FR 18, so the map was not what cut EN reach
+      (api/youtube_early_reach.json).
+
       READ 2026-12-01 (readouts thread): MISS. Cut EN hook Shorts held
       longer (AVD at age 5 17.5 s vs 11.5 s uncut; 15.5 s overall, at
       target), but the EN day-3 median stayed at 7 views (target ≥ 15),
@@ -6344,6 +7102,15 @@ experiments:
       recomputed and the five probe-promoted dub entries reset to C. Guards:
       tests/test_review_2026_10_31.py, tests/test_youtube_policy.py.
     outcome: >
+      READ 2026-12-08 (network review list thread): MISS. Confirmed, and
+      it has worsened since the Dec 1 read. EN Shorts are at 8.8 a day
+      (Nov 15-Dec 4, 177 hook Shorts), but the EN hook day-3 median fell
+      from 11 (Oct 2-24) to 7 (Oct 25-Nov 14) and 5.5 (Nov 15-Dec 4),
+      against a target of 11 or more. Translate times are still unread
+      (Actions logs). Patrick: keep the relative floor or go back to
+      fewer Shorts. The volume came back and the reach per Short did
+      not.
+
       READ 2026-12-01 (readouts thread): MISS. EN Shorts came back to 8.9
       a day (Nov 1-14), but the hook day-3 median was 7 (target ≥ 11),
       weekly hook views fell to ~1,224 (target +25% over ~1,377) and
@@ -6459,7 +7226,7 @@ experiments:
     area: network
     shipped: 2026-11-03
     readout: 2026-11-17
-    status: reading
+    status: done
     baseline: >
       docs/reviews/network_review_2026_11_03.md. Fourteen readers over every
       surface found the factory and the trust record sound and the audience
@@ -6480,6 +7247,17 @@ experiments:
     notes: >
       Umbrella entry. The listens are the gate for the audio items
       (landmine #17); the operator items are in the review doc §5.
+    outcome: >
+      READ 2026-12-08 (network review list thread): HIT. Run Tests on
+      main has been green on every run since Dec 3, including the Dec 8
+      scheduled run. The red runs of Dec 1 and Dec 3 named other files
+      (test_cost_rollup, test_review_followups), and the shallow history
+      to Nov 10 has no revert. The loudness fix holds: 226 of 226
+      measured episodes Nov 24-Dec 7 sit inside -16 ± 1.5 LUFS,
+      including UC (median -16.6), Vancouver (-16.3) and Collingwood
+      (-16.4), which were at -25. The UC, Tesla open/close and Nerra
+      Daily A/B listens are not in docs/listens.md. Each ranked item
+      reads at its own entry.
 
   - id: audio-published-loudness-2026-11-03
     title: "Voice-only shows master to -16 LUFS; the opening bed lasts; fades reach silence; stereo under the voice"
@@ -6554,7 +7332,7 @@ experiments:
     area: newsletter
     shipped: 2026-11-03
     readout: 2026-11-29
-    status: reading
+    status: decide
     baseline: >
       The Nov 2 archive (the "View this email in your browser" page, the
       share links' target) carried the hero, an empty "Also on Nerra today"
@@ -6577,6 +7355,15 @@ experiments:
       conditions, render_for(subscriber=False), any_not_in, the subject
       prefix strip, the preheader, send_at for release notes,
       WEEK_LIST_MAX 3). Guard: TestTheEmailsArchiveCopyCarriesTheNews.
+    outcome: >
+      READ 2026-12-08 (network review list thread): NEEDS EXTERNAL READ.
+      The archive page (for example
+      buttondown.com/patricknovak1/archive/nerra-daily-2026-12-07/,
+      email record digests/nerra_daily/email/2026-12-07.json) could not
+      be fetched from this session. Patrick: open one archive copy and
+      check the five default cards and every one-liner. The open-count
+      bar is not reached yet: 7 sends reached 28 recipients in total
+      (16-17 opens, 0 clicks), under the 30-recipient floor.
 
   - id: front-page-lead-scene-2026-11-03
     title: "The front page's lead picture is the story's own scene, never another story's"
@@ -6642,7 +7429,7 @@ experiments:
     area: distribution
     shipped: 2026-11-03
     readout: 2026-12-01
-    status: reading
+    status: decide
     baseline: >
       api/ga4_stats.json, 28 days to Nov 2: 999 sessions, 898 Direct, 492
       landing on /personal-interest.html at a 98.8% bounce in eight spike
@@ -6666,13 +7453,36 @@ experiments:
       device and country mix per row; None when unread), build_funnel's
       visit stage and the email's click rows, real-user vitals as GA4
       web_vital events. Guards tests/test_funnel_denominator_2026_11_03.py.
+    outcome: >
+      READ 2026-12-08 (network review list thread): INCONCLUSIVE
+      (operator step not done). The Google Ads final URLs are still
+      untagged (docs/outstanding.md, open), so stages.click.by_kind has
+      no 'ad' entry (episode 1, long 8, post 95). The exclusion prints
+      ('1,274 sessions on 4 anomalous landings excluded').
+      web_vitals_summary is null although GA4 holds 175 web_vital
+      events, because the custom dimensions are not registered. The
+      printed readers' number is wrong; see defect. Defect:
+      sessions_excluding_anomalies is not a number of readers.
+      api/ga4_stats.json (28 days to Dec 7) reads 6,593 sessions, 1,274
+      excluded, 5,319 'excluding anomalies', and 50 engaged sessions in
+      total. Singapore alone is 5,268 active users, a bot burst from Nov
+      27 (daily sessions 303, 708, 769, 935, 989, 483, 344, 96, 1,047).
+      It is spread thinly over many landing paths, often multi-slash
+      like ///blog/first_principles/ep173.html, at 1-5 sessions each.
+      The detector only flags a single landing with at least
+      ANOMALY_MIN_SESSIONS = 50 (scripts/fetch_ga4_stats.py:111), and
+      the breakdown it reads is capped at 300 rows
+      (scripts/fetch_ga4_stats.py:376), which covers 2,042 of 6,593
+      sessions. So about 5,250 bot sessions pass as readers.
+      scripts/build_funnel.py:303 puts that figure into the funnel's
+      visit stage, and the dashboard prints it as the site headline.
 
   - id: youtube-brand-surfaces-2026-11-03
     title: "The YouTube outro card and Shorts end-card strip render from data; channel copy from engine.brand"
     area: youtube
     shipped: 2026-11-03
     readout: 2026-12-01
-    status: reading
+    status: decide
     baseline: >
       The burned outro card (6 s) on every long-form and the Shorts end-card
       strip composited an Aug 9 screenshot reading "0 ADS · 4 LANGUAGES";
@@ -6695,13 +7505,21 @@ experiments:
       docs/youtube_channel_copy.md, the capture workflow fails loudly.
       Render only, never audio. Guards tests/test_youtube_brand_surfaces_2026_11_03.py.
       A/B-look: the card is a cover wall now, not a picture of the site.
+    outcome: >
+      READ 2026-12-08 (network review list thread): NEEDS EXTERNAL READ.
+      The render half is done: assets/site_screens is gone, only a
+      docstring in engine/promo_card.py mentions it, and _defaults.yaml
+      sets outro_card_duration_seconds 3.0. The readout waits on
+      Patrick's Studio end-screen template, still open in
+      docs/outstanding.md with no start date. EN END_SCREEN traffic is 4
+      views in 90 days (baseline 1).
 
   - id: nerra-daily-email-briefing-2026-11-03
     title: "The Nerra Daily email reads as a briefing: a deck under every card, the first phone screen carries news"
     area: newsletter
     shipped: 2026-11-03
     readout: 2026-12-01
-    status: reading
+    status: decide
     baseline: >
       Nov 2 send: the first show headline at y=788 on a 390 px phone (a
       350 px hero, a featured card repeating the subject, a paragraph about
@@ -6724,6 +7542,15 @@ experiments:
       engine.titles.EMAIL_ALSO_LINE_MAX 72, BUTTONDOWN_WRAPPER_BYTES
       (upper bound from the archive page; operator measures it once from a
       draft). Guards tests/test_nerra_daily_email_2026_11_03.py.
+    outcome: >
+      READ 2026-12-08 (network review list thread): NEEDS EXTERNAL READ.
+      The email has gone out every day: 36 send records, Nov 2-Dec 7, in
+      digests/nerra_daily/email/. The records carry sections and
+      subjects but not card positions or headlines, so the 250 px
+      first-card test needs Patrick's phone screenshot of a send after
+      Nov 3. Without a render, the no-repeat-headline check cannot be
+      read from the records either. Buttondown's last seven sends: 30
+      recipients, 16 opens, 0 clicks.
 
   - id: long-form-policy-instrument-2026-11-03
     title: "The long-form policy carries the Shorts tier's ruler on every entry; a dub long is a rate only from day seven"
@@ -6772,7 +7599,7 @@ experiments:
     area: shows
     shipped: 2026-11-03
     readout: 2026-12-01
-    status: reading
+    status: done
     baseline: >
       The digest prompt asked the section for "the wisdom that comes from
       experience" and supplied the line it wanted; five of the last six
@@ -6803,6 +7630,17 @@ experiments:
       eight-domain cap; chapter falls back to its digest_section; feed
       description no longer promises "the most common mistake". Guards
       tests/test_env_intel_sources_2026_11_03.py.
+    outcome: >
+      READ 2026-12-08 (network review list thread): HIT. Five Mondays
+      (Ep076-080, Nov 9-Dec 7): 0 first-person professional-experience
+      sentences in any digest or script, and
+      digest_host_experience_removed is 0 on all five, so the prompt
+      holds without the filter. The Practitioner Deep Dive was left out
+      on Ep076, 078 and 079. Ep080 built it from the Dec 3 ECCC CEPA
+      notice with deep_dive_source_read True. Ep077 printed the heading
+      over one sentence saying no document was available; this was not
+      aired. articles_in_prompt was 24/20/11/33/37, with Ep078 under the
+      15 floor. The model-trial leg was not read.
   - id: digest-fact-floor-2026-11-03
     title: "Planetterrian's digest expansion floor counts facts, not words"
     area: shows
@@ -6862,7 +7700,7 @@ experiments:
     area: audio
     shipped: 2026-11-03
     readout: 2026-11-17
-    status: reading
+    status: decide
     baseline: >
       unintended_consequences (161 items), vancouver (41) and collingwood (6)
       shipped every episode at -24.9 to -25.6 LUFS, 9 LU under every other
@@ -6891,12 +7729,19 @@ experiments:
       (asserted first), the feed item refreshed with keep_existing_guid.
       YouTube, the Apple video MP4 and past Nerra Daily editions keep the
       old level. Guards tests/test_remaster_episodes_2026_11_03.py.
+    outcome: >
+      READ 2026-12-08 (network review list thread): MISS. Not run:
+      Actions 'Re-master Episodes' has no runs at all and no
+      remaster_log.json exists under digests/unintended_consequences,
+      vancouver or collingwood, so the 208 back-catalogue episodes still
+      sit about 9 LU under the network. Patrick listens to one episode
+      and dispatches the three batches with apply=true.
   - id: age-of-ai-beat-2026-11-03
     title: "Mira's beat before the question: a host who reacts, measured as bare_question_rate"
     area: voices
     shipped: 2026-11-03
     readout: 2026-12-01
-    status: reading
+    status: done
     baseline: >
       Recomputed on the six committed transcripts (a question turn whose
       first Mira sentence ends in a question mark): Ep15 15/28 = 0.54 bare
@@ -6928,6 +7773,15 @@ experiments:
       (post_interview.strip_echo_lines) removes HER words from the GUEST's
       lines, so the beat must be in her own words. Guards
       tests/test_mira_beat_2026_11_03.py; narrative docs/mira_craft_notes.md.
+    outcome: >
+      READ 2026-12-08 (network review list thread): MISS. Rooms after
+      the Nov 4 deploy read bare_question_rate 0.367 and 0.40 (Nov 11
+      and 12, docs/reviews/mira_rooms_2026_11_12.md) and 0.355 in
+      docs/mira_craft_notes.md, all above the 0.25 target, while label
+      openers rose from 0.33 to 0.42 (Logan, Nov 30) and Mira's median
+      turn stayed 5.3 to 7.2 s against 8 to 12. Pacing grades were 3, 3,
+      3, 5 and 3. The five-room read in Supabase was not available here;
+      the documented rooms all miss.
   - id: youtube-one-video-per-episode-2026-11-03
     title: "The channel the repo can see: RSS-ingested copies reconciled nightly, counted and nowhere else"
     area: youtube
@@ -6999,7 +7853,7 @@ experiments:
     area: efficiency
     shipped: 2026-11-03
     readout: 2026-12-01
-    status: reading
+    status: done
     baseline: >
       "Ship to the whole slate, then repair" was the audio pattern: the Oct 13
       beat and the Oct 14 swell each shipped network-wide and were reversed
@@ -7029,6 +7883,16 @@ experiments:
       PR template asks for the rehearsal link and who listened; the
       playbook's "Audio changes" section. Guards
       tests/test_listen_before_slate_2026_11_03.py.
+    outcome: >
+      READ 2026-12-08 (network review list thread): HIT.
+      tests/fixtures/defaults_audio_snapshot.yaml has not changed since
+      the Nov 3 merge, so no audio: or tts: value in
+      shows/_defaults.yaml moved; the one audio change in the four
+      weeks, 128 kbps publishing (Dec 1), carries its docs/listens.md
+      line from a blind A/B (run 46716180538). 'Re-synthesize Episode'
+      ran 3 times in the four weeks (all Nov 5) against 34 in the 14
+      days before, 'Probe audio chain' ran on Nov 3 and Nov 4, and no
+      network-wide audio reversal is recorded.
   - id: findability-2026-11-03
     title: "Findability a search engine can read: NewsArticle schema, sameAs and logo, dateModified, short titles, a news sitemap"
     area: funnel
@@ -7069,7 +7933,7 @@ experiments:
     area: shows
     shipped: 2026-11-03
     readout: 2026-11-10
-    status: decide
+    status: done
     baseline: >
       Replayed on each show's last eight digests at a 0.5 containment
       threshold: Tesla 3/8 (Ep647 0.595, item 9 retold as the First
@@ -7095,6 +7959,26 @@ experiments:
       DEEP_DIVE_FETCHED_FIRING_SECTIONS (The Teardown, Practitioner Deep
       Dive) are the only ones that fire until a section's prompt states the
       Source-line rule. Guards tests/test_deep_dive_distinct_2026_11_03.py.
+    outcome: >
+      READ 2026-12-08 (network review list thread): HIT on the
+      instrument and the decision. A week of
+      deep_dive_contains_body_item readings exists on six of seven
+      flagships Nov 4-10 (M&A only 2 of 7), and the firing form was
+      listed on Tesla (Nov 11, operator accepted the regen share), Omni
+      View (Nov 13) and SpaceX (Dec 4), not Planetterrian. Essays at or
+      over 0.5: Tesla 6/7 (Nov 4-10) to 3/7 (Dec 1-7), Planetterrian 3/7
+      to 2/7, SpaceX 4/7 to 3/7, FF 5/7 to 5/7. The firing form rarely
+      repairs what it finds (see defect). Defect: On Tesla the
+      deep_dive_distinct regeneration fires but does not clear the
+      finding. Nov 20-Dec 7 the lint fired on Ep671, 674, 679, 681, 683,
+      684, 685, and digest_lints_fired_after_retry still lists
+      deep_dive_distinct on 6 of those 7 (674, 679, 681, 683, 684, 685);
+      the shipped containment stays 0.53-0.71. Each fire costs a
+      regeneration (about $0.03 and 3 minutes) and the essay still
+      re-tells a body item. SpaceX Ep184 shows the same (after-retry
+      still deep_dive_distinct). The rule is not doing its job on the
+      show it was listed for; worth a look at what the regeneration is
+      told before more shows list it.
   - id: narrative-hooks-sourced-2026-11-03
     title: "A narrative show's hook figure is sourced: in a read research article or the episode's own ledger"
     area: shows
@@ -7222,7 +8106,7 @@ experiments:
     area: quality
     shipped: 2026-11-04
     readout: 2026-12-02
-    status: reading
+    status: decide
     baseline: >
       74 register entries were past their readout on Nov 3 and nothing read
       them on a schedule (60 due, 57 past their date on Nov 4 after the
@@ -7249,6 +8133,15 @@ experiments:
       (one ask per PR; rejected text-splices do_not_retry),
       pick_review_target rotation_only, model_trial_report rolling window.
       Guards tests/test_review_loop_2026_11_03.py.
+    outcome: >
+      READ 2026-12-08 (network review list thread): MISS.
+      api/register_readouts.json is written nightly (generated
+      2026-12-07), but the --strict condition is far from silent:
+      strict_failures 67, overdue_count 110 of 111 due, 94 entries
+      needing a human read and 58 stale with no path.
+      docs/reviews/ledger/network.yaml still holds 84 pending
+      predictions of 256. Patrick decides whether to batch-close old
+      entries or let these readout threads clear them.
   - id: script-arm-latency-2026-11-04
     title: "The model-upgrade latency gate is read nightly on the script-arm shows"
     area: efficiency
@@ -7279,7 +8172,7 @@ experiments:
     area: voices
     shipped: 2026-11-04
     readout: 2026-12-02
-    status: reading
+    status: done
     baseline: >
       6 of 19 interview feed titles ended in an ellipsis; no interview feed
       item carried a podcast:transcript tag; About sections printed labels
@@ -7306,11 +8199,23 @@ experiments:
       refresh_post for Ep12-14 and NV Ep3-4. Guards
       tests/test_voices_feed_parity_2026_11_03.py,
       tests/test_age_of_ai_youtube_2026_11_03.py.
+    outcome: >
+      READ 2026-12-08 (network review list thread): MISS on one feed
+      check. All six interview episodes published since Nov 4 (Age of AI
+      Ep16-18, Nerra Voices Ep5-7) carry a VTT podcast:transcript, but
+      Age of AI Ep18 (Blaine Mathieu, Nov 27) ships the title
+      '...agentic-AI advisor maps why' ending in an ellipsis, because
+      fit_first_clause found no clause that fit and fell back to
+      clip_words. Older items Ep12-13 and Nerra Voices Ep3 still have no
+      transcript. On YouTube the interview_v2 longs read day 3 at 2, 7
+      and 20 (median 7) against the waveform longs' 7, 3, 7 and 13
+      (median 7); Ep18 holds 17.6% at age 7, the best interview long so
+      far.
   - id: language-fronts-own-audience-2026-11-04
     title: "The Russian and French fronts rank and lead from their own channel's audience"
     area: reach
     shipped: 2026-11-04
-    readout: 2026-12-01
+    readout: 2026-12-15
     status: reading
     baseline: >
       The French front led with a Canadian markets story for an audience
@@ -7336,6 +8241,17 @@ experiments:
       ru-spacex-weekly.yml retired (the script survives one release with its
       test). Guards tests/test_site_languages_2026_10_18.py,
       tests/test_ru_spacex_pilot.py.
+    outcome: >
+      READ 2026-12-08 (network review list thread): INCONCLUSIVE. The
+      checkout here has one day of history, so the per-day lead rule
+      cannot be counted. On Dec 7 both ru/index.html and fr/index.html
+      lead with Fascinating Frontiers, the top show on both channels (RU
+      41,583 views, FR 3,443; api/funnel.json). By construction the lead
+      comes from shows with channel views or the hub's own language
+      (generate_html.py:7652-7662), which also admits Privet, Russkiy
+      (368 views) and Finansy Prosto on Mondays. No lander promises a
+      letter; neither hub appears in GA4's top landings. Read again on a
+      full clone with git log -p on the two hubs.
   - id: email-measurement-2026-11-04
     title: "The email can be judged: a nightly subscriber and tag history, four live metrics, a tile that is never hidden"
     area: funnel
@@ -7484,7 +8400,7 @@ experiments:
     title: "What Mira says after an answer builds toward the next question, measured as one_liner_rate"
     area: voices
     shipped: 2026-11-04
-    readout: 2026-12-04
+    readout: 2027-01-08
     status: reading
     baseline: >
       Blaine Mathieu's room (Nov 4, the first on the Nov 3 beat):
@@ -7511,13 +8427,30 @@ experiments:
       question it makes necessary; vary the turn); the critical list's last
       line follows it. learning.SUPERSEDED_BY_BRIEF keeps four network
       lessons out of the prompt. Guards tests/test_mira_builds_2026_11_04.py.
+    outcome: >
+      READ 2026-12-08 (network review list thread): INCONCLUSIVE. There
+      has been no fifth real room since the brief: graded rooms after
+      Nov 4 are Nov 5, 12, 20 and 23, and December has 0 published (1
+      missed). one_liner_rate is not in the committed metrics. The
+      proxies are poor: label openers stayed 47-80% in the Nov 13-23
+      rooms (docs/outstanding.md), mira_turn_sec_median is 6.2 s and
+      guest_words_trend 0.45. Pacing grades were 5, 3, 3, 5 against 4 on
+      Nov 4. The producer model is listed as next. Defect:
+      api/voices_metrics.json cannot carry this entry's metric.
+      scripts/build_voices_metrics.py:228-242 takes medians of
+      audio_metrics.COLUMNS only
+      (pipelines/voices/audio_metrics.py:707-712). one_liner_rate,
+      bare_question_rate and label_open_rate are written to
+      episode_metrics.notes, so no committed file has them. The register
+      cannot score mira-react-builds or the Nov 3 beat entry without a
+      Supabase read.
 
   - id: blaines-close-2026-11-05
     title: "A guest who asks to end, ends; a typed presence check is a message, never a topic"
     area: voices
     shipped: 2026-11-05
     readout: 2026-12-05
-    status: reading
+    status: decide
     baseline: >
       Blaine Mathieu's room (Nov 4): three spoken requests to end went
       unheard, two of her goodbyes were cut mid-sentence, the closing round
@@ -7545,12 +8478,22 @@ experiments:
       TYPED_PRESENCE_RE / PRESENCE_STEER. Rehearsal: --early-wrap (fixture
       beat ask_to_wrap at minute six). Guards
       tests/test_blaines_close_2026_11_05.py.
+    outcome: >
+      READ 2026-12-08 (network review list thread): NEEDS EXTERNAL READ.
+      Six graded rooms have run since Nov 5 (Age of AI Nov 12, 20, 23;
+      Nerra Voices Nov 11, 13, 30) with pacing grades 3, 3, 5 and 3, 3,
+      3 (api/voices_metrics.json), but the target lives in
+      interview_runs.scenario_trace and grok_session_log.guest_feedback
+      in Supabase, which the repo does not export. Patrick: check each
+      of those rooms' traces for a round or close line after 'the guest
+      asked to stop', and whether any ended early (a pacing grade under
+      5 there is a miss).
   - id: interview-plan-2026-11-05
     title: "The shape of the hour: the room moves Mira through her prepared questions"
     area: voices
     shipped: 2026-11-05
     readout: 2026-12-05
-    status: reading
+    status: done
     baseline: >
       The nine graded Age of AI rooms before it: 9 of 63 prepared questions
       reached, most rooms one thread followed down for half the hour; grades
@@ -7578,12 +8521,20 @@ experiments:
       thread, a spoken move, and one conversational turn of her own in each
       part. Guards tests/test_interview_plan_2026_11_05.py. ⚠️ AUDIO, the
       room: a two-arm rehearsal PASS plus one listen before the deploy.
+    outcome: >
+      READ 2026-12-08 (network review list thread): MISS. The plan share
+      is met on every room documented: 7 of 7 prepared questions reached
+      on Nov 11 (Nerra Voices), Nov 12 (Rania Esmael) and Nov 30 (Logan
+      Yonavjak). The grades did not rise: pacing 3, 3, 3 (Nov 20), 5
+      (Nov 23) and 3 against the 4.4 baseline, and questions 5, 6 and 6
+      where recorded against 5.6. The longest-thread figure for Nov 20
+      and Nov 23 is in interview_runs.scenario_trace, not in the repo.
   - id: offshore-north-ep012-review-2026-11-08
     title: "Offshore North: lead with this week's news, a stop is not a retirement, a preview is not coverage, every number sourced"
     area: offshore_north
     shipped: 2026-11-08
     readout: 2026-12-07
-    status: reading
+    status: done
     baseline: >
       A listener review of Ep012 (2 Nov). The hook led on Thomas Ruyant
       withdrawing from the Route du Rhum "this week" (he withdrew 21 Sep;
@@ -7618,6 +8569,15 @@ experiments:
       — after Ep012 was right to call them stopped). Guards
       tests/test_offshore_north_ep012_review_2026_11_08.py. ⚠️ AUDIO via the
       prompts.
+    outcome: >
+      READ 2026-12-08 (network review list thread): HIT. Ep014 (Nov 23),
+      Ep015 (Nov 30) and Ep016 (Dec 7) read 0 on all five lints in the
+      shipped digest; Ep013 (Nov 9) shipped preview_told_as_result 1
+      after the retry, so three of four are clean, which is the
+      criteria's line. Every RORC Transatlantic mention in Ep013-016
+      names Alan Roberts. Nov 16 skipped (script 693 words, floor 950)
+      and the Nov 23 first run skipped too before Ep014 published that
+      day.
 
   - id: offshore-north-external-review-2026-11-13
     title: "Offshore North: the week's biggest story leads, a short dated Canadian segment, each story once, a story to watch"
@@ -7830,7 +8790,7 @@ experiments:
     title: "The room rotates the shape of Mira's turn, hears a spoken 'can you repeat', and questions are written for the ear"
     area: voices
     shipped: 2026-11-12
-    readout: 2026-12-05
+    readout: 2026-12-22
     status: reading
     baseline: >
       The rooms of Nov 11 (run 01ae5157, graded 4) and Nov 12 (Rania Esmael,
@@ -7869,6 +8829,17 @@ experiments:
       audio_metrics.guest_repeat_requests. Review
       docs/reviews/mira_rooms_2026_11_12.md; guards
       tests/test_mira_rooms_2026_11_12.py.
+    outcome: >
+      READ 2026-12-08 (network review list thread): INCONCLUSIVE. There
+      is no third real room yet. Since Nov 12 two rooms have been
+      graded, Nov 20 and Nov 23, both overall 4 (target 6+), and
+      December has 3 booked, 1 missed and none published. The per-room
+      reaction_open_rate, label_open_rate and guest_repeat_requests live
+      in Supabase episode_metrics, not in api/voices_metrics.json.
+      Across 10 rooms that file shows turn_gap_ms_median 4,280 (target
+      4,500 or less) and mira_turn_sec_median 6.2 s. Read on the third
+      room after deploy, with Patrick confirming the scenario was
+      deployed.
   - id: ff-review-2026-11-13
     title: "Fascinating Frontiers: who it cites, a deep dive that never guesses, the length of its facts"
     area: shows
@@ -8206,7 +9177,7 @@ experiments:
     area: growth
     shipped: 2026-11-14
     readout: 2026-11-29
-    status: reading
+    status: done
     baseline: >
       Browse (home and the subscriptions feed) is 45-55% of the EN channel's
       daily views and nothing in the repo measured impressions or
@@ -8236,6 +9207,12 @@ experiments:
       Analytics fetch. Consumer: the YouTube review and the Nov 29 readout.
       Guards tests/test_youtube_reach_2026_11_14.py.
     outcome: >
+      READ 2026-12-08 (network review list thread): HIT, confirmed.
+      api/youtube_reach.json reads status ok on en, fr and ru with
+      last_report_day 2026-12-05, and summary.groups.en.long._all now
+      carries 237 videos (140,161 week-one impressions, CTR 1.38%), up
+      from 215 at the Nov 29 read.
+
       READ 2026-11-29 (video review): HIT. channels.en/fr/ru.status ok,
       last_report_day 2026-11-26, after the Reporting API was enabled; summary
       groups.en.long._all reads 215 videos with ctr_week1_pct (target 30).
@@ -8295,6 +9272,16 @@ experiments:
       docs/reviews/remaining_shows_review_2026_11_14.md; guards
       tests/test_remaining_shows_review_2026_11_14.py.
     outcome: >
+      READ 2026-12-08 (network review list thread): INCONCLUSIVE.
+      Unchanged from Dec 1. SpaceX INCOHERENT is 3 of its first 14
+      (Ep163-176) and 4 of 23 to Ep185. AI Chips dropped the TTS wrap
+      once (Ep59) and no other ceiling show did. Beginners REPETITIVE is
+      15 of 23 audits since Nov 15 (target 5 of 14). Ceilings are still
+      overrun: script_over_ceiling AI Chips 12/23, MAG 7 12/23,
+      Vancouver 11/23. Env Intel and Finansy are REPETITIVE on 2 of 4
+      each (half, at the line). Patrick's decision on the Beginners
+      restatement is still open.
+
       READ 2026-12-01 (readouts thread): INCONCLUSIVE. First 14 audited
       episodes after the Nov 14 merge: SpaceX INCOHERENT 3 of 14
       (Ep163-176; was 10 of 14) and its 14-day mean is 7.0 by Dec 1; one
@@ -8311,7 +9298,7 @@ experiments:
     area: shows
     shipped: 2026-11-19
     readout: 2026-12-03
-    status: reading
+    status: done
     baseline: >
       Week of Nov 12-18: Offshore North skipped Nov 16 (script 881 then 693
       words against a 950 floor; every run since the ladder override fetched
@@ -8347,6 +9334,16 @@ experiments:
       on the FPD/UC prompts: rehearsed before merge. Guards
       tests/test_weekly_review_2026_11_19.py.
     outcome: >
+      READ 2026-12-08 (network review list thread): MISS. Offshore North
+      published both Mondays (Ep014 Nov 23, Ep015 Nov 30, and Ep016 Dec
+      7). Nov 23 needed a rerun after a 09:44 UTC skip at 830 script
+      words. Every first draft was under 900 words (621, 661, 726), so
+      the expansion fired each time. FPD was REPETITIVE on 12 of its
+      first 14 audits after the merge (Ep167-180, mean 6.5), which is
+      the criteria's MISS line. UC was 9 of 14 (target 8). SpaceX Ep170
+      (Nov 22) was flagged OFF_TOPIC on a reporter's FSD post; Tesla had
+      no OFF_TOPIC flag.
+
       EARLY READ 2026-12-01 (readouts thread; due Dec 3): Offshore North
       published Nov 23 (Ep014) and Nov 30 (Ep015), but both first drafts
       were under 900 words (621, 661) and expanded. FPD Repetitive on 10
@@ -9244,7 +10241,7 @@ experiments:
     title: "A one-day share move in the opening or a title is checked against the quote"
     area: shows
     shipped: 2026-11-29
-    readout: 2026-12-06
+    readout: 2026-12-20
     status: reading
     baseline: >
       Modern Investing Ep243 opened and titled its video on Nvidia's "34
@@ -9270,6 +10267,20 @@ experiments:
       engine/digest_lint.py hook_price_move / hook_price_move_measure;
       run_show drops a title candidate stating a contradicted move. Guards
       tests/test_open_names_its_story_2026_11_29.py.
+    outcome: >
+      READ 2026-12-08 (network review list thread): INCONCLUSIVE
+      (nothing checked). From Nov 30 to Dec 7, no metrics file on MAG 7,
+      AI Chips, MIT, Tesla or SpaceX carries hook_price_move_checked,
+      hook_price_move_mismatch or youtube_title_price_move_dropped. A
+      replay of engine.price_moves.stated_moves on those hooks finds no
+      one-day move on a quoted ticker; the only hit since Nov 20 is the
+      MIT Ep243 baseline. Keep the measure form until a stated move has
+      been checked. Defect: Minor instrument gap: _hook_price_move
+      returns None when nothing was checked
+      (engine/digest_lint.py:2069-2071), so a run that checked zero
+      hooks records no counter at all. 'The lint ran and found nothing'
+      looks the same as 'the lint never ran'. Recording
+      hook_price_move_checked: 0 would make an empty week readable.
   - id: membership-funnel-2026-12-01
     title: "Email reader to paying member: credit each membership to its link, a clearer offer, a four-email welcome series"
     area: funnel
@@ -10029,3 +11040,129 @@ experiments:
       nightly's late cron skips itself after a success in 20 h). ⚠️ AUDIO on
       the three shows: rehearsed before merge. Guards
       tests/test_weekly_review_fixes_2026_12_07.py.
+
+  - id: readout-fixes-2026-12-08
+    title: "Readout misses fixed: Omni View stories counted, the re-check asks again, Tesla leads retried, MIT framing, section beats, empty sections, whole interview titles"
+    area: shows
+    shipped: 2026-12-08
+    readout: 2026-12-22
+    status: reading
+    baseline: >
+      Omni View claims coverage read 14.3% because its 7 main stories were
+      never counted; the nightly claims re-check verified 4 of 236 (73 were
+      403s on the gate's own request); Tesla's @grok leads found 0 on 20 of
+      39 runs; MIT hook_supported was listed after the retry on 9 of 51 (3
+      were rejected retries, 5 were TFSA framing); Prediction Markets got 2
+      beats for 10 stories (Ep069); empty Short Spot / ruled headings shipped
+      on 15 digests; Age of AI Ep18 and Ep4 titles end in an ellipsis.
+    target: >
+      Over Dec 8-22: Omni View records 10 or more items per digest in the
+      coverage count; verified_later rises above 6 (the Nov count);
+      grok_leads_found is above 0 on at least 9 of 14 Tesla runs; MIT's
+      digest_lints_shipped carries hook_supported on at most 1 in 15;
+      Prediction Markets records 5 or more story breaks on at least 10 of
+      14 episodes; no committed digest carries an empty Short Spot or a
+      heading over only a rule and the sign-off.
+    criteria: >
+      HIT when five of the six lines hold. MISS when the re-check and the
+      Tesla leads both show no change. The re-check line is read only if
+      the second request reaches the hosts from a runner.
+    readout_plan: >
+      Omni View metrics_ep*.json (claims coverage counters); the
+      *_claims.json sidecars' verified_later count; Tesla
+      grok_leads_found / grok_leads_requests; MIT digest_lints_shipped;
+      Prediction Markets story_breaks_inserted; grep the Dec 8-22 digests
+      for an empty ## Short Spot. Scorecard
+      docs/reviews/readouts_2026_12_08.md, Round two.
+  - id: network-review-list-2026-12-08
+    title: "Weekly shows get their YouTube probe, a same-day second episode gets its video, the hook's story leads the list, Russian outlets by name"
+    area: shows
+    shipped: 2026-12-08
+    readout: 2026-12-22
+    status: reading
+    baseline: >
+      DP Pod on the dead-Shorts tier shipped no YouTube upload for ten weeks
+      (Ep079-087): its hashed probe day was Tuesday and it runs Mondays.
+      SpaceX Ep158 (Nov 10) never got its video because Ep157's done marker
+      shared its date. hook_item_promoted_from was 0 on every Tesla, FF and
+      Planetterrian episode since Oct 15 (the promoter read only the
+      blockquote, which is written later); replayed, the hook's story sat
+      below item one on 19 of 55 Tesla, 11 of 55 FF and 11 of 55 PT digests.
+      Finansy Prosto read bare outlet domains aloud in 7 of its last 10
+      episodes ("Согласно колкаин.c", Ep095).
+    target: >
+      Over Dec 8-22: every weekly show on a probe tier ships its probe on its
+      run day (DP Pod's Dec 14 and Dec 21 episodes each upload a Short);
+      hook_item_promoted_from is above 0 on at least one in five Tesla, FF
+      and Planetterrian episodes and script_hook_leads_body_pct rises on
+      those three; spoken_outlet_domains_named is recorded on every Finansy
+      and Privet episode and their _tts.txt files carry no bare domain.
+    criteria: >
+      HIT when all three hold. MISS when DP Pod uploads nothing or the
+      promoter still records 0 on all three shows. A Russian script with a
+      bare domain after the change is a MISS of that line alone.
+    readout_plan: >
+      digests/dp_pod/youtube_videos*.json and metrics_ep*.json
+      (youtube_short_uploaded) for Dec 14 and 21;
+      hook_item_promoted_from and script_hook_leads_body_pct in
+      digests/{tesla_shorts_time,fascinating_frontiers,planetterrian}/metrics_ep*.json;
+      spoken_outlet_domains_named in the Russian shows' metrics and a grep of
+      their _tts.txt for a domain ending.
+    notes: >
+      engine/youtube_policy.py (weekly show = every run is the probe),
+      engine/video_markers.py (a done marker covers only its own episode),
+      engine/hook_item.py (reads the HOOK label), engine/spoken_outlets.py
+      (Russian scripts only), engine/daily_edition.realign_handoffs (the show
+      a handoff names decides; Ep093 aired seven wrong introductions). Scorecard docs/reviews/readouts_2026_12_08.md
+      (94 readouts scored). ⚠️ AUDIO: the hook-item order on Tesla, FF and
+      Planetterrian and the Russian outlet names; rehearsed before merge.
+      Guards tests/test_network_review_list_2026_12_08.py.
+  - id: lost-episodes-2026-12-08
+    title: "A script that repeats itself no longer blocks its episode; a chance skip retries at once; two Worker jobs fire"
+    area: pipeline
+    shipped: 2026-12-08
+    readout: 2026-12-22
+    status: reading
+    baseline: >
+      Nov 8 - Dec 7 (docs/reviews/lost_episodes_2026_12_08.md): five
+      scheduled episodes skipped at their slot. Offshore North Nov 16 was
+      never published; Offshore North Nov 23 (12 h), Privet Russian Nov 23
+      (12 h) and Omni View North America Dec 5 (9 h) came back only on
+      GitHub's hours-late fallback cron, after the 7 AM edition. The Dec 5
+      block was the spoken-text gate misaligning a correct read of a script
+      that told one passage twice (230-323 "foreign" words, coverage
+      0.67-0.72, on both synthesis attempts). The Worker's story-catalog
+      (00:23) and restock (08:37) dispatches added Dec 7 never fired.
+    target: >
+      Over Dec 8-22: no English episode is blocked by the spoken-text gate
+      whose kept evidence shows the audio was the script; every chance skip
+      (engine.skip_retry.RETRYABLE_SKIP_REASONS) is followed by an
+      automatic retry run within 30 minutes; no show loses a scheduled day
+      to a chance skip; Story Catalog and Restock Topic Queues run from a
+      workflow_dispatch within 10 minutes of 00:25 and 08:35 Eastern once
+      the scheduler Worker is redeployed.
+    criteria: >
+      HIT when every chance skip in the window has its retry run and none
+      leaves its day unpublished, and no gate block is a misalignment. MISS
+      when a chance skip has no retry run, or a retry loops (two automatic
+      retries for one show and date). Else INCONCLUSIVE (no chance skip in
+      the window). The Worker line is read only after the redeploy.
+    readout_plan: >
+      List digests/*/.skip_2026121*.json and .skip_2026122*.json with their
+      reason and skips_today; for each retryable one, find the run-show.yml
+      workflow_dispatch run started after it (Actions API) and the day's
+      "Auto-generated: <show> <date>" commit; download any
+      spoken-text-gate-* artifact and re-run engine.spoken_text_gate on it;
+      Story Catalog / Restock run events and start times from the Actions API.
+    notes: >
+      engine/spoken_text_gate.py: a word the in-order alignment leaves
+      unmatched still counts when it sits in a counted four-word phrase of
+      the other side that the alignment did not use (ngram_cover); over the
+      2,625 committed pairs since June only MAB Ep075 and FF Ep112 change
+      verdict (both scripts carried their closing twice and the audio spoke
+      both), the Ep605 leak still reads 61, Peptides Ep008 still 0.564.
+      engine/skip_retry.py + scripts/followup_dispatch.py retry + run-show.yml
+      "Retry a chance skip once" (input retry_of; skips_today on the marker
+      caps it at one a day). A gate block uploads its script and transcript
+      for 14 days. Worker TIMED_DISPATCHES 00:23 -> 00:25, 08:37 -> 08:35.
+      Guards tests/test_lost_episodes_2026_12_08.py.
