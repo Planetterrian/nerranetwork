@@ -69,7 +69,7 @@
     <script defer src="assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="styles/main.css?v=7020043a">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Nerra Network","item":"https://nerranetwork.com/"},{"@type":"ListItem","position":2,"name":"Omni View","item":"https://nerranetwork.com/omni-view.html"}],"@id":"https://nerranetwork.com/omni-view.html#breadcrumb"}]}
 </script>
@@ -123,21 +123,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -177,10 +179,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -948,24 +949,24 @@
     <!-- Latest Episode -->
     <section class="nn-section" style="padding-top: var(--sp-8);">
         <div class="container">
-            <div class="latest-episode glass-card" id="latest-player" data-episode="260">
+            <div class="latest-episode glass-card" id="latest-player" data-episode="261">
                 <div class="latest-episode-label">Latest Episode</div>
                 <div class="nn-latest-grid">
                     <div class="nn-latest-listen">
-                        <div class="latest-episode-title" id="latest-title" data-rendered="1">Ep 260: Hegseth Draft Ties Ukraine Aid, US Troop Moves to Funding</div>
-                        <div class="latest-episode-date" id="latest-date">December 8, 2026</div>
+                        <div class="latest-episode-title" id="latest-title" data-rendered="1">Ep 261: Ulrich Siegmund Wins Saxony-Anhalt Premier Vote</div>
+                        <div class="latest-episode-date" id="latest-date">December 9, 2026</div>
                         
-                        <audio id="latest-audio" controls preload="metadata" data-nn-card data-nn-title-from="#latest-title" data-show="Omni View" data-cover="assets/covers/omni-view.jpg" src="https://op3.dev/e/audio.nerranetwork.com/omni_view/Omni_View_Ep260_20261208.mp3" aria-label="Latest episode audio player" style="width:100%;height:42px;border-radius:8px;"></audio>
+                        <audio id="latest-audio" controls preload="metadata" data-nn-card data-nn-title-from="#latest-title" data-show="Omni View" data-cover="assets/covers/omni-view.jpg" src="https://op3.dev/e/audio.nerranetwork.com/omni_view/Omni_View_Ep261_20261209.mp3" aria-label="Latest episode audio player" style="width:100%;height:42px;border-radius:8px;"></audio>
                         
                         <div id="latest-langs" style="display:none;margin-top:10px;align-items:center;flex-wrap:wrap;gap:6px;" aria-label="Listen in another language"></div>
                     </div>
 
                     <div class="nn-latest-read">
                         <div class="nn-latest-read-label">Read this episode</div>
-                        <div class="nn-latest-summary" id="latest-summary">Pentagon draft would halt Ukraine support and start redeploying some US troops in Europe if government funding lapses.</div>
+                        <div class="nn-latest-summary" id="latest-summary">Ulrich Siegmund was sworn in as Saxony-Anhalt premier, the first far-right state leader since World War II.</div>
                         <div class="nn-latest-actions">
                             
-                            <a id="latest-article" href="blog/omni_view/ep260.html" class="nn-btn nn-btn-primary" style="font-size:0.9rem;padding:var(--sp-3) var(--sp-6);">Article &amp; transcript &rarr;</a>
+                            <a id="latest-article" href="blog/omni_view/ep261.html" class="nn-btn nn-btn-primary" style="font-size:0.9rem;padding:var(--sp-3) var(--sp-6);">Article &amp; transcript &rarr;</a>
                             
                             
                             <a class="nn-latest-archive" href="blog/omni_view/index.html">Every episode, written up</a>
@@ -999,6 +1000,14 @@
             
             <div id="episodes-grid" class="episodes-grid">
                 
+                
+                <div class="episode-card glass-card">
+                    <div class="episode-card-title">Ep 261: Ulrich Siegmund Wins Saxony-Anhalt Premier Vote</div>
+                    <div class="episode-card-date">Wed, Dec 09, 2026</div>
+                    
+                    <audio controls preload="none" src="https://op3.dev/e/audio.nerranetwork.com/omni_view/Omni_View_Ep261_20261209.mp3" style="width:100%;height:36px;border-radius:8px;margin-top:var(--sp-2);"></audio>
+                    
+                </div>
                 
                 <div class="episode-card glass-card">
                     <div class="episode-card-title">Ep 260: Hegseth Draft Ties Ukraine Aid, US Troop Moves to Funding</div>
@@ -1085,14 +1094,6 @@
                     <div class="episode-card-date">Sat, Nov 28, 2026</div>
                     
                     <audio controls preload="none" src="https://op3.dev/e/audio.nerranetwork.com/omni_view/Omni_View_Ep250_20261128.mp3" style="width:100%;height:36px;border-radius:8px;margin-top:var(--sp-2);"></audio>
-                    
-                </div>
-                
-                <div class="episode-card glass-card">
-                    <div class="episode-card-title">Ep 249: One million orbital computers won U.S. approval, moving heavy data work off Earth.</div>
-                    <div class="episode-card-date">Fri, Nov 27, 2026</div>
-                    
-                    <audio controls preload="none" src="https://op3.dev/e/audio.nerranetwork.com/omni_view/Omni_View_Ep249_20261127.mp3" style="width:100%;height:36px;border-radius:8px;margin-top:var(--sp-2);"></audio>
                     
                 </div>
                 
@@ -1478,6 +1479,19 @@
             </div>
             <div class="blog-idx-grid" style="max-width:900px;padding-bottom:var(--sp-8)">
                 
+                <a href="blog/omni_view/ep261.html" class="blog-idx-card">
+                    <div class="blog-idx-card-top">
+                        <span class="blog-idx-date">December 09, 2026</span>
+                        <span class="blog-idx-ep">Ep 261</span>
+                        <span class="blog-idx-reading">10 min</span>
+                    </div>
+                    <h2>Ulrich Siegmund was sworn in as Saxony-Anhalt premier, the first far-right state leader since World War II.</h2>
+                    
+                    <p>Ulrich Siegmund was sworn in as Saxony-Anhalt premier, the first far-right state leader since World War II.</p>
+                    
+                    <span class="blog-idx-read-more">Read article &rarr;</span>
+                </a>
+                
                 <a href="blog/omni_view/ep260.html" class="blog-idx-card">
                     <div class="blog-idx-card-top">
                         <span class="blog-idx-date">December 08, 2026</span>
@@ -1500,19 +1514,6 @@
                     <h2>Human Rights Watch says the UAE trained Colombian fighters for Sudan's war.</h2>
                     
                     <p>Human Rights Watch says the UAE trained Colombian fighters for Sudan's war.</p>
-                    
-                    <span class="blog-idx-read-more">Read article &rarr;</span>
-                </a>
-                
-                <a href="blog/omni_view/ep258.html" class="blog-idx-card">
-                    <div class="blog-idx-card-top">
-                        <span class="blog-idx-date">December 06, 2026</span>
-                        <span class="blog-idx-ep">Ep 258</span>
-                        <span class="blog-idx-reading">15 min</span>
-                    </div>
-                    <h2>Hezbollah protests have injured more than 80 Lebanese security personnel and blocked airport access.</h2>
-                    
-                    <p>Hezbollah protests have injured more than 80 Lebanese security personnel and blocked airport access.</p>
                     
                     <span class="blog-idx-read-more">Read article &rarr;</span>
                 </a>
@@ -1691,7 +1692,7 @@
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1788,20 +1789,20 @@
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="blog/index.html">All Blog Posts</a>
                     <a href="topics/index.html">Browse by topic</a>
                     <a href="blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="network.rss">Network RSS</a>
                     <a href="how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="about.html">About Nerra Network</a>
                     <a href="start-here.html">Start Here</a>
                     <a href="mira.html">Mira, the AI host</a>
@@ -1821,7 +1822,7 @@
                     <a href="support.html">Support the Network</a><a href="management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1845,7 +1846,7 @@
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2012,24 +2013,46 @@
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
     
     <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
     
+    <script type="application/json" id="nn-episode-data">[{"audio_url": "https://audio.nerranetwork.com/omni_view/Omni_View_Ep261_20261209.mp3", "content": "# Omni View — Omni‑View Briefing\n\u003e **Ulrich Siegmund was sworn in as Saxony-Anhalt premier, the first far-right state leader since World War II.**\n\n## Today\u0027s lead story (1)\n### 1) Siegmund sworn in as Saxony-Anhalt premier\n**What happened (neutral):** Ulrich Siegmund was sworn in as premier of Saxony-Anhalt, a state in eastern Germany, after winning a second vote in the state parliament, Al Jazeera reports. Thousands of people protested in streets across Germany. It is the first time a far-right party has led a German state since World War II. The party is the Alternative for Germany, known as AfD.\n\n**Context \u0026 perspectives:** Deutsche Welle reports that Chancellor Friedrich Merz is set to take questions from national lawmakers as Siegmund settles into the premier\u0027s seat. A premier is the head of a German state\u0027s government. The protests are the public response named in today\u0027s reporting.\n\n**Read more (sources):**\n- [Al Jazeera](https://www.aljazeera.com/video/newsfeed/2026/12/9/thousands-protest-afds-historic-rise-to-power-in-german-state?traffic_source=rss) — swearing-in after a second vote, and protests across Germany\n- [Deutsche Welle](https://www.dw.com/en/germany-merz-faces-questions-after-ulrich-siegmund-s", "date": "2026-12-09", "episode_num": 261, "episode_title": "Ep 261: Ulrich Siegmund Wins Saxony-Anhalt Premier Vote"}, {"audio_url": "https://audio.nerranetwork.com/omni_view/Omni_View_Ep260_20261208.mp3", "content": "# Omni View — Omni‑View Briefing\n\u003e **Pentagon draft would halt Ukraine support and start redeploying some US troops in Europe if government funding lapses.**\n\n## Today\u0027s lead story (1)\n### 1) A draft order would tie Ukraine aid and some Europe troops to a funding deal\n**What happened (neutral):** US Defence Secretary Pete Hegseth has drafted a directive that would suspend American military support for Ukraine and begin moving some US troops out of Europe if Congress does not pass government funding, the BBC reports. A draft memo seen by Reuters, and first reported by the Wall Street Journal, tells US European Command — the headquarters covering about fifty countries and territories — to suspend all activities in support of Ukraine across the defence department and to begin a redeployment, without naming a number of troops or a list of countries. Funding runs until midnight on Friday. Democrats want to restrict future money for the Iran war, while Republicans, who hold both chambers, have not settled the size or contents of the package among themselves. The Senate needs sixty votes, and the House Republican majority is thin, so Democratic votes are required. Democrats take control of Congress in January.\n\n**Context", "date": "2026-12-08", "episode_num": 260, "episode_title": "Ep 260: Hegseth Draft Ties Ukraine Aid, US Troop Moves to Funding"}, {"audio_url": "https://audio.nerranetwork.com/omni_view/Omni_View_Ep259_20261207.mp3", "content": "# Omni View — Omni‑View Briefing\n\u003e **Human Rights Watch says the UAE trained Colombian fighters for Sudan\u0027s war.**\n\n## Today\u0027s lead story (1)\n### 1) Rights group says the UAE trained fighters for Sudan\u0027s war\n**What happened (neutral):** Human Rights Watch said on Monday that United Arab Emirates authorities trained Colombian private military contractors to fight alongside Sudan\u0027s Rapid Support Forces, the paramilitary at war with the national army, and gave instructions during operations, Addis Standard reported. The December 7 report draws on interviews with seven Colombian fighters and eleven former Rapid Support Forces officers, including senior commanders who later defected to the Sudanese Armed Forces. Training, the organization said, took place at the Ghiyathi military base in Abu Dhabi and covered drones, artillery, air defense and electronic warfare; some contractors were trained on Turkish-made Bayraktar TB2 drones. A second site, at Hatta near the border with Oman, was used by Colombian fighters in 2026. Human Rights Watch said it wrote to UAE authorities and to a coordinator it names as Colonel Quijano on December 3 and had received no reply.\n\n**Context \u0026 perspectives:** The report extends a May 2026 Hu", "date": "2026-12-07", "episode_num": 259, "episode_title": "Ep 259: Human Rights Watch says the UAE trained Colombian fighters for Sudan\u0027s war."}, {"audio_url": "https://audio.nerranetwork.com/omni_view/Omni_View_Ep258_20261206.mp3", "content": "# Omni View — Omni‑View Briefing\n\u003e **Hezbollah protests have injured more than 80 Lebanese security personnel and blocked airport access.**\n\n## Today\u0027s lead story (1)\n### 1) Aoun tells Hezbollah supporters to stop escalating after airport-road clashes\n**What happened (neutral):** Lebanese President Joseph Aoun warned on Sunday against further escalation after supporters of Hezbollah, the Iran-aligned armed group, blocked roads across Beirut, including the route to the airport, Al Jazeera reported. Prime Minister Nawaf Salam said on Saturday that more than 80 soldiers and security forces had been injured since the protests began last week. The demonstrators are opposing a government decision to send to Lebanon’s highest security court a case against several people accused of smuggling a shipment of explosives for the group. Lebanon’s National News Agency reported that clashes with army units intensified on Saturday night along the old airport road: footage showed fireworks, gunfire was heard, and security forces fired tear gas. Residents of nearby buildings asked both sides to stop using tear gas and Molotov cocktails, saying the smoke was choking people, especially children and older residents.\n\n**Context \u0026 perspe", "date": "2026-12-06", "episode_num": 258, "episode_title": "Ep 258: Joseph Aoun Warns Hezbollah Supporters to Stop Escalating"}, {"audio_url": "https://audio.nerranetwork.com/omni_view/Omni_View_Ep257_20261205.mp3", "content": "# Omni View — Omni‑View Briefing\n\u003e **One US F-16 is down over Hormuz, and the pilot is safe while the cause is not.**\n\n## Today\u0027s lead story (1)\n### 1) A US F-16 is down over the Strait of Hormuz\n**What happened (neutral):** A US F-16 fighter jet went down over the Strait of Hormuz, The Hindu reported, and President Donald Trump said the pilot is in “great shape.” Trump also said it is unclear what happened to the plane — whether it was shot down or had mechanical problems — as the Iran war stretches past nine months. Al Jazeera reported that Iran’s military command says data from its air-defence systems show another US F-16 was shot down near Hormuz.\n\n**Context \u0026 perspectives:** The disagreement is about cause, not about whether a jet is down or whether the pilot is alive. Neither account in these reports includes wreckage coordinates, a flight-data recorder, or an independent finding that would settle the cause.\n\n**Where people disagree:** The split is what each side treats as proof. Trump’s account, as The Hindu reported it, is that the pilot is safe and that a shoot-down and a mechanical failure are both still open: a living pilot does not, on that telling, identify the failure. Iran’s military command, as Al ", "date": "2026-12-05", "episode_num": 257, "episode_title": "Ep 257: One US F-16 is down over Hormuz, and the pilot is safe while the cause is not."}, {"audio_url": "https://audio.nerranetwork.com/omni_view/Omni_View_Ep256_20261204.mp3", "content": "# Omni View — Omni‑View Briefing\n\u003e **Edmundo González, after twenty-seven months in exile, comes home to a Venezuela with no election date.**\n\n## Today\u0027s lead story (1)\n### 1) Edmundo González comes home, and no vote is on the calendar\n**What happened (neutral):** Edmundo González Urrutia, the former presidential candidate, is back in Venezuela after twenty-seven months in exile, Deutsche Welle reported, and supporters welcomed him with chants of “Elections now!” Nicolás Maduro is gone, and no election date has been set. The Associated Press describes him as widely recognized as the winner of Venezuela’s 2024 presidential vote. The New York Times reports that his return follows that of his ally María Corina Machado, described there as the country’s most popular opposition leader.\n\n**Context \u0026 perspectives:** The articles do not quote a government reply to the return, and they do not name a body that has set, or refused, a polling day. What they do establish is a gap between arrival and a vote: a candidate recognized abroad as the 2024 winner is on Venezuelan soil again, while the date of any new election is still unannounced.\n\n**Read more (sources):**\n- [Deutsche Welle](https://www.dw.com/en/venezuela-opposition-l", "date": "2026-12-04", "episode_num": 256, "episode_title": "Ep 256: Edmundo González, after twenty-seven months in exile, comes home to a Venezuela with no…"}, {"audio_url": "https://audio.nerranetwork.com/omni_view/Omni_View_Ep255_20261203.mp3", "content": "# Omni View — Omni‑View Briefing\n\u003e **India\u0027s parliament approved a fifty percent expansion of the lower house for one point four billion people.**\n\n## Today\u0027s lead story (1)\n### 1) Parliament expands India\u0027s lower house and redraws the map\n**What happened (neutral):** India\u0027s parliament has approved a package of election laws that expands seats in the lower house by 50 percent, redraws electoral maps, and reserves one-third of seats for women, Al Jazeera reports. The government says the current 543 seats are no longer adequate for a population of 1.4 billion, and that the increase keeps pace with population growth. Opposition parties and critics fear the overhaul by Prime Minister Narendra Modi\u0027s government will further reduce the representation of Muslims and other marginalised groups in parliament and in state assemblies.\n\n**Context \u0026 perspectives:** Redrawing boundaries is called delimitation. Critics point to Indian-administered Kashmir, India\u0027s only Muslim-majority region, where delimitation in 2020 cut Muslim representation, and to Assam, where a 2023 redraw did the same and where Muslims are about 34 percent of the population. In Assam, parts of Barpeta were moved into Dhubri; Dhubri now has 2.6 million vot", "date": "2026-12-03", "episode_num": 255, "episode_title": "Ep 255: India\u0027s Parliament Redraws Maps, Reserves Seats for Women"}, {"audio_url": "https://audio.nerranetwork.com/omni_view/Omni_View_Ep254_20261202.mp3", "content": "# Omni View — Omni‑View Briefing\n\u003e **Papua New Guinea\u0027s parliament voted 81 to 25 against Bougainville independence, leaving 370,000 people inside the state.**\n\n## Today\u0027s lead story (1)\n### 1) Papua New Guinea\u0027s parliament rejects Bougainville independence\n**What happened (neutral):** Al Jazeera reports that Papua New Guinea\u0027s parliament rejected a bid for independence from the Bougainville islands. Eighty-one lawmakers voted against recognising a 2019 referendum; 25 voted in favour. That referendum was non-binding: 97.7 percent of Bougainville voters chose to secede, but recognition needed the support of three-quarters of lawmakers. The region is home to about 370,000 people. The vote closes the formal step of a 25-year peace process after a civil war through the 1990s that killed 15,000 people.\n\n**Context \u0026 perspectives:** Prime Minister James Marape called the decision a \"defining moment\" and said it was \"not the end of the road.\" He proposed 15 years of self-government, economic empowerment, institutional development and continued consultations, and suggested independence could be revisited after that. Bougainville lawmaker Peter Tsiamalili urged people to meet the result with \"unity, courage and peace.\" Many", "date": "2026-12-02", "episode_num": 254, "episode_title": "Ep 254: Papua New Guinea rejects Bougainville independence"}, {"audio_url": "https://audio.nerranetwork.com/omni_view/Omni_View_Ep253_20261201.mp3", "content": "# Omni View — Omni‑View Briefing\n\u003e **US grid additions were some 93% renewable in 2026, changing who can meet rising demand.**\n\n## Today\u0027s lead story (1)\n### 1) Most new US grid capacity came from renewables\n**What happened (neutral):** Of the record new capacity added to the United States electricity grid in 2026, some 93 percent came from renewable energy, mostly solar, Deutsche Welle reported, with fast-expanding batteries storing some of that power for later use. Gas-fired power made up the remaining 7 percent. President Donald Trump has funded fossil fuels, opened public land to drilling, and cut support for wind and solar; his administration regards renewables as “unreliable” and “expensive” and has sought what it calls energy dominance. The 2025 One Big Beautiful Bill Act ended tax credits for wind and solar introduced under Joe Biden, but projects that began construction before July 2026 can still claim subsidies until the end of the decade under “safe harbor” rules that protect existing investments. Robbie Orvis, senior director of modeling and analysis at the think tank Energy Innovation, said big developers have been racing to build pipeline projects and that some investors heavily pre-purchased solar p", "date": "2026-12-01", "episode_num": 253, "episode_title": "Ep 253: US grid additions were some 93% renewable in 2026, changing who can meet rising demand."}, {"audio_url": "https://audio.nerranetwork.com/omni_view/Omni_View_Ep252_20261130.mp3", "content": "# Omni View — Omni‑View Briefing\n\u003e **Lebanon\u0027s forty-eight-year United Nations peacekeeping mandate may end December thirty-first, reopening the south.**\n\n## Today\u0027s lead story (1)\n### 1) Lebanon asks to keep peacekeepers as the mandate clock runs out\n**What happened (neutral):** Lebanese Prime Minister Nawaf Salam is pushing to extend the United Nations Interim Force in Lebanon — UNIFIL, the peacekeeping mission created in 1978 — for a limited period, Al Jazeera reported. The force was built to limit clashes in southern Lebanon, including between Israel and Hezbollah, the Iranian-backed armed group, and to watch ceasefire breaches. Salam’s proposal would keep some of the same tasks for a shorter time, and he said Washington was “open to considering” that arrangement, even though the United States and Israel have pushed for the mission to end. Israel occupies about 700 square kilometres of Lebanese territory. The force now has 7,485 peacekeepers from 45 countries. Since 1978, 346 peacekeepers have been killed, seven of them in Israel’s latest assault, which began in March; that assault has killed at least 8,920 people.\n\n**Context \u0026 perspectives:** In 2006 the U.N. Security Council adopted Resolution 1701, which ca", "date": "2026-11-30", "episode_num": 252, "episode_title": "Ep 252: Lebanon\u0027s forty-eight-year United Nations peacekeeping mandate may end December thirty…"}, {"audio_url": "https://audio.nerranetwork.com/omni_view/Omni_View_Ep251_20261129.mp3", "content": "# Omni View — Omni‑View Briefing\n\u003e **About six thousand two hundred police-counted drug-war deaths reach a former president\u0027s trial.**\n\n## Today\u0027s lead story (1)\n### 1) Duterte due at the ICC as families fund the trip to court\n**What happened (neutral):** Former Philippine president Rodrigo Duterte, 81, is due at the International Criminal Court — the Hague court for the gravest international crimes — on Monday for the first day of his trial on crimes against humanity tied to drug crackdowns as president and as mayor of Davao, Al Jazeera reports. He denies the charges. By the end of his presidential term in 2022, police reported about 6,200 deaths in antidrug operations; human rights watchdogs estimate police and unidentified armed men killed 20,000 to 30,000 people. He withdrew the Philippines from the Rome Statute, the treaty that created the court, in 2019 to block the inquiry; the court ruled it still has jurisdiction over events from 2011 to 2019, while the country was a member. Authorities arrested him last year at Manila’s airport and handed him to the court, where he remains detained. The prosecutor’s office opened a formal investigation in September 2021, three years after it began examining the case, aft", "date": "2026-11-29", "episode_num": 251, "episode_title": "Ep 251: About six thousand two hundred police-counted drug-war deaths reach a former president\u0027s…"}, {"audio_url": "https://audio.nerranetwork.com/omni_view/Omni_View_Ep250_20261128.mp3", "content": "# Omni View — Omni‑View Briefing\n\u003e **About 1.8 million people face emergency hunger in Yemen as strikes widen.**\n\n## Today\u0027s lead story (1)\n### 1) Yemen strikes widen as hunger hits emergency levels\n**What happened (neutral):** Yemen’s internationally recognised government has launched air strikes across Houthi-held territory, and Colonel Majed al-Nuzaili, a military spokesman, said government forces carried out 726 attacks in the 24 hours before Friday and claimed 121 fighters and commanders were killed or wounded, Al Jazeera reported. Al Jazeera’s Yousef Mawry, reporting from Sanaa, said the Saudi-led coalition that backs the government hit more than six governorates overnight, including a gas station in Sanaa’s Tahrir district that injured 13 people, three of them critically, and a later strike that the Houthis said killed a man and his wife in their home. He also described raids on a fuel station in Bani Matar, on Taiz, and five raids in Mocha that targeted a power station. Houthi-affiliated media reported that a Saudi air strike killed 11 civilians, most of them children, in al-Turbah in Taiz; Al Jazeera could not confirm that toll, and coalition forces did not comment. The government-run Saba news agency rep", "date": "2026-11-28", "episode_num": 250, "episode_title": "Ep 250: About 1.8 million people face emergency hunger in Yemen as strikes widen."}, {"audio_url": "https://audio.nerranetwork.com/omni_view/Omni_View_Ep249_20261127.mp3", "content": "# Omni View — Omni‑View Briefing\n\u003e **One million orbital computers won U.S. approval, moving heavy data work off Earth.**\n\n## Today\u0027s lead story (1)\n### 1) U.S. clears a million orbital computers\n**What happened (neutral):** The U.S. Federal Communications Commission, the agency that licenses radio uses including satellites, has authorised SpaceX to deploy one million orbital computing modules under a plan named Starmind, Al Jazeera reports. Chairman Brendan Carr said the approval lets SpaceX “deploy 1,000,000 orbital compute modules to process massive amounts of data to be used back here on Earth,” and called it a first in the country’s history. He said that under President Donald Trump the United States was moving so this technology “creates opportunity, drives investment, and delivers benefits for the American people.”\n\n**Context \u0026 perspectives:** SpaceX says the satellites would run artificial intelligence, software that finds patterns in huge data sets, in a low-latency sun-synchronous orbit and beam the results back, using the sun for power. The company calls that the fastest way to scale because electrical power on Earth is getting harder to find, and describes the plan as low-cost and high performance. Und", "date": "2026-11-27", "episode_num": 249, "episode_title": "Ep 249: One million orbital computers won U.S. approval, moving heavy data work off Earth."}]</script>
     <script>
         const JSON_URL = 'digests/omni_view/summaries_omni.json';
         const JSON_FORMAT = 'wrapped';
@@ -2039,7 +2062,7 @@
            only the server can tell an article from a redirect stub. An
            episode missing from this map renders without a link, never with a
            broken one. */
-        const EPISODE_POST_URLS = {"231": "blog/omni_view/ep231.html", "232": "blog/omni_view/ep232.html", "233": "blog/omni_view/ep233.html", "234": "blog/omni_view/ep234.html", "235": "blog/omni_view/ep235.html", "236": "blog/omni_view/ep236.html", "237": "blog/omni_view/ep237.html", "238": "blog/omni_view/ep238.html", "239": "blog/omni_view/ep239.html", "240": "blog/omni_view/ep240.html", "241": "blog/omni_view/ep241.html", "242": "blog/omni_view/ep242.html", "243": "blog/omni_view/ep243.html", "244": "blog/omni_view/ep244.html", "245": "blog/omni_view/ep245.html", "246": "blog/omni_view/ep246.html", "247": "blog/omni_view/ep247.html", "248": "blog/omni_view/ep248.html", "249": "blog/omni_view/ep249.html", "250": "blog/omni_view/ep250.html", "251": "blog/omni_view/ep251.html", "252": "blog/omni_view/ep252.html", "253": "blog/omni_view/ep253.html", "254": "blog/omni_view/ep254.html", "255": "blog/omni_view/ep255.html", "256": "blog/omni_view/ep256.html", "257": "blog/omni_view/ep257.html", "258": "blog/omni_view/ep258.html", "259": "blog/omni_view/ep259.html", "260": "blog/omni_view/ep260.html"};
+        const EPISODE_POST_URLS = {"232": "blog/omni_view/ep232.html", "233": "blog/omni_view/ep233.html", "234": "blog/omni_view/ep234.html", "235": "blog/omni_view/ep235.html", "236": "blog/omni_view/ep236.html", "237": "blog/omni_view/ep237.html", "238": "blog/omni_view/ep238.html", "239": "blog/omni_view/ep239.html", "240": "blog/omni_view/ep240.html", "241": "blog/omni_view/ep241.html", "242": "blog/omni_view/ep242.html", "243": "blog/omni_view/ep243.html", "244": "blog/omni_view/ep244.html", "245": "blog/omni_view/ep245.html", "246": "blog/omni_view/ep246.html", "247": "blog/omni_view/ep247.html", "248": "blog/omni_view/ep248.html", "249": "blog/omni_view/ep249.html", "250": "blog/omni_view/ep250.html", "251": "blog/omni_view/ep251.html", "252": "blog/omni_view/ep252.html", "253": "blog/omni_view/ep253.html", "254": "blog/omni_view/ep254.html", "255": "blog/omni_view/ep255.html", "256": "blog/omni_view/ep256.html", "257": "blog/omni_view/ep257.html", "258": "blog/omni_view/ep258.html", "259": "blog/omni_view/ep259.html", "260": "blog/omni_view/ep260.html", "261": "blog/omni_view/ep261.html"};
         const PATH_PREFIX = "";
         const SHOW_NAME = "Omni View";
 
@@ -2236,7 +2259,18 @@
                not evidence about the data, and falling back on it means a DOM
                bug gets announced to the reader as an empty show. */
             let episodes;
-            try {
+            /* Dec 8 2026: the records this page draws are inlined at build
+               (generate_html._show_page_episode_payload) — the full summaries
+               file was 423 KB on Tesla for 13 cards. The fetch stays as the
+               fallback for a page built without them. */
+            const inlined = document.getElementById('nn-episode-data');
+            if (inlined) {
+                try {
+                    const rows = JSON.parse(inlined.textContent);
+                    if (Array.isArray(rows) && rows.length) { episodes = rows; }
+                } catch (e) { episodes = undefined; }
+            }
+            if (!episodes) try {
                 const resp = await fetch(JSON_URL);
                 if (!resp.ok) throw new Error('JSON not found');
                 const data = await resp.json();
@@ -2502,7 +2536,7 @@
     <script src="assets/js/search.js?v=eca36a37" defer></script>
     <script src="assets/js/language-control.js?v=38af1572" defer></script>
     <script src="assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"
