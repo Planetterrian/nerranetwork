@@ -69,7 +69,7 @@
     <script defer src="assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="styles/main.css?v=7020043a">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Nerra Network","item":"https://nerranetwork.com/"},{"@type":"ListItem","position":2,"name":"Prediction Markets Daily","item":"https://nerranetwork.com/prediction-markets.html"}],"@id":"https://nerranetwork.com/prediction-markets.html#breadcrumb"}]}
 </script>
@@ -123,21 +123,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -177,10 +179,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -942,24 +943,24 @@
     <!-- Latest Episode -->
     <section class="nn-section" style="padding-top: var(--sp-8);">
         <div class="container">
-            <div class="latest-episode glass-card" id="latest-player" data-episode="77">
+            <div class="latest-episode glass-card" id="latest-player" data-episode="78">
                 <div class="latest-episode-label">Latest Episode</div>
                 <div class="nn-latest-grid">
                     <div class="nn-latest-listen">
-                        <div class="latest-episode-title" id="latest-title" data-rendered="1">Ep 77: Kalshi asks the Supreme Court to delay New Jersey's sports-contract case while Nevada wants…</div>
-                        <div class="latest-episode-date" id="latest-date">December 8, 2026</div>
+                        <div class="latest-episode-title" id="latest-title" data-rendered="1">Ep 78: Senate defense bill seeks to bar military and intelligence staff from prediction-market…</div>
+                        <div class="latest-episode-date" id="latest-date">December 9, 2026</div>
                         
-                        <audio id="latest-audio" controls preload="metadata" data-nn-card data-nn-title-from="#latest-title" data-show="Prediction Markets Daily" data-cover="assets/covers/prediction-markets.jpg" src="https://op3.dev/e/audio.nerranetwork.com/prediction_markets/Prediction_Markets_Ep077_20261208.mp3" aria-label="Latest episode audio player" style="width:100%;height:42px;border-radius:8px;"></audio>
+                        <audio id="latest-audio" controls preload="metadata" data-nn-card data-nn-title-from="#latest-title" data-show="Prediction Markets Daily" data-cover="assets/covers/prediction-markets.jpg" src="https://op3.dev/e/audio.nerranetwork.com/prediction_markets/Prediction_Markets_Ep078_20261209.mp3" aria-label="Latest episode audio player" style="width:100%;height:42px;border-radius:8px;"></audio>
                         
                         <div id="latest-langs" style="display:none;margin-top:10px;align-items:center;flex-wrap:wrap;gap:6px;" aria-label="Listen in another language"></div>
                     </div>
 
                     <div class="nn-latest-read">
                         <div class="nn-latest-read-label">Read this episode</div>
-                        <div class="nn-latest-summary" id="latest-summary">Kalshi asks the Supreme Court to delay New Jersey's sports-contract case while Nevada wants review now.</div>
+                        <div class="nn-latest-summary" id="latest-summary">Senate defense bill seeks to bar military and intelligence staff from prediction-market insider trading.</div>
                         <div class="nn-latest-actions">
                             
-                            <a id="latest-article" href="blog/prediction_markets/ep077.html" class="nn-btn nn-btn-primary" style="font-size:0.9rem;padding:var(--sp-3) var(--sp-6);">Article &amp; transcript &rarr;</a>
+                            <a id="latest-article" href="blog/prediction_markets/ep078.html" class="nn-btn nn-btn-primary" style="font-size:0.9rem;padding:var(--sp-3) var(--sp-6);">Article &amp; transcript &rarr;</a>
                             
                             
                             <a class="nn-latest-archive" href="blog/prediction_markets/index.html">Every episode, written up</a>
@@ -993,6 +994,14 @@
             
             <div id="episodes-grid" class="episodes-grid">
                 
+                
+                <div class="episode-card glass-card">
+                    <div class="episode-card-title">Ep 78: Senate defense bill seeks to bar military and intelligence staff from prediction-market…</div>
+                    <div class="episode-card-date">Wed, Dec 09, 2026</div>
+                    
+                    <audio controls preload="none" src="https://op3.dev/e/audio.nerranetwork.com/prediction_markets/Prediction_Markets_Ep078_20261209.mp3" style="width:100%;height:36px;border-radius:8px;margin-top:var(--sp-2);"></audio>
+                    
+                </div>
                 
                 <div class="episode-card glass-card">
                     <div class="episode-card-title">Ep 77: Kalshi asks the Supreme Court to delay New Jersey's sports-contract case while Nevada wants…</div>
@@ -1079,14 +1088,6 @@
                     <div class="episode-card-date">Sat, Nov 28, 2026</div>
                     
                     <audio controls preload="none" src="https://op3.dev/e/audio.nerranetwork.com/prediction_markets/Prediction_Markets_Ep067_20261128.mp3" style="width:100%;height:36px;border-radius:8px;margin-top:var(--sp-2);"></audio>
-                    
-                </div>
-                
-                <div class="episode-card glass-card">
-                    <div class="episode-card-title">Ep 66: New York Council data shows retail traders down $52.5 million on prediction markets.</div>
-                    <div class="episode-card-date">Fri, Nov 27, 2026</div>
-                    
-                    <audio controls preload="none" src="https://op3.dev/e/audio.nerranetwork.com/prediction_markets/Prediction_Markets_Ep066_20261127.mp3" style="width:100%;height:36px;border-radius:8px;margin-top:var(--sp-2);"></audio>
                     
                 </div>
                 
@@ -1179,6 +1180,19 @@
             </div>
             <div class="blog-idx-grid" style="max-width:900px;padding-bottom:var(--sp-8)">
                 
+                <a href="blog/prediction_markets/ep078.html" class="blog-idx-card">
+                    <div class="blog-idx-card-top">
+                        <span class="blog-idx-date">December 09, 2026</span>
+                        <span class="blog-idx-ep">Ep 78</span>
+                        <span class="blog-idx-reading">8 min</span>
+                    </div>
+                    <h2>Senate defense bill seeks to bar military and intelligence staff from prediction-market insider trading.</h2>
+                    
+                    <p>Senate defense bill seeks to bar military and intelligence staff from prediction-market insider trading.</p>
+                    
+                    <span class="blog-idx-read-more">Read article &rarr;</span>
+                </a>
+                
                 <a href="blog/prediction_markets/ep077.html" class="blog-idx-card">
                     <div class="blog-idx-card-top">
                         <span class="blog-idx-date">December 08, 2026</span>
@@ -1201,19 +1215,6 @@
                     <h2>A soldier made four hundred thousand dollars on Polymarket over Maduro's capture, the U.S. says.</h2>
                     
                     <p>A soldier made four hundred thousand dollars on Polymarket over Maduro's capture, the U.S. says.</p>
-                    
-                    <span class="blog-idx-read-more">Read article &rarr;</span>
-                </a>
-                
-                <a href="blog/prediction_markets/ep075.html" class="blog-idx-card">
-                    <div class="blog-idx-card-top">
-                        <span class="blog-idx-date">December 06, 2026</span>
-                        <span class="blog-idx-ep">Ep 75</span>
-                        <span class="blog-idx-reading">7 min</span>
-                    </div>
-                    <h2>Hyperliquid Policy Center's second brief calls perpetuals futures, not swaps, in the CFTC case.</h2>
-                    
-                    <p>Hyperliquid Policy Center's second brief calls perpetuals futures, not swaps, in the CFTC case.</p>
                     
                     <span class="blog-idx-read-more">Read article &rarr;</span>
                 </a>
@@ -1366,7 +1367,7 @@
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1463,20 +1464,20 @@
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="blog/index.html">All Blog Posts</a>
                     <a href="topics/index.html">Browse by topic</a>
                     <a href="blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="network.rss">Network RSS</a>
                     <a href="how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="about.html">About Nerra Network</a>
                     <a href="start-here.html">Start Here</a>
                     <a href="mira.html">Mira, the AI host</a>
@@ -1496,7 +1497,7 @@
                     <a href="support.html">Support the Network</a><a href="management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1520,7 +1521,7 @@
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -1687,22 +1688,44 @@
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
     
+    <script type="application/json" id="nn-episode-data">[{"audio_url": "https://audio.nerranetwork.com/prediction_markets/Prediction_Markets_Ep078_20261209.mp3", "content": "# Prediction Markets Daily\n\u003e **Senate defense bill seeks to bar military and intelligence staff from prediction-market insider trading.**\n\n**What You Need to Know:** A Senate defense bill seeks to bar military and intelligence personnel from insider trading on prediction markets. The Block reported on December 9, 2026, that the Senate version\u0027s definition of a prediction market includes markets tied to sports, military actions, and elections. Separately, Solana platform Proto raised $5 million to offer up to 10x leverage on company-metric contracts, and CFTC Chair Michael Selig said the agency plans to finalize ongoing crypto rules while putting a software-developer framework in place.\n\n### Top Story\nThe Block reported on December 9, 2026, that the Senate version of a defense bill seeks to bar military and intelligence personnel from insider trading on prediction markets. The people the text would cover are military personnel and intelligence personnel. The conduct it seeks to bar is insider trading on those markets. That Senate text includes markets tied to sports, military actions, and elections in its definition of a prediction market. The step described is the Senate version of the bill, not a statute al", "date": "2026-12-09", "episode_num": 78, "episode_title": "Ep 78: Senate defense bill seeks to bar military and intelligence staff from prediction-market…"}, {"audio_url": "https://audio.nerranetwork.com/prediction_markets/Prediction_Markets_Ep077_20261208.mp3", "content": "# Prediction Markets Daily\n\u003e **Kalshi asks the Supreme Court to delay New Jersey\u0027s sports-contract case while Nevada wants review now.**\n\n**What You Need to Know:** Kalshi asks the Supreme Court to delay New Jersey\u0027s sports-contract case while Nevada wants review now. Kalshi\u0027s December 7 brief says review is premature until lower courts address new CFTC rules, and the Nevada Gaming Control Board wants the Court to take Crypto.com\u0027s petition instead. New Jersey\u0027s attorney general says the state will urge the justices to resolve the split.\n\n### Top Story\nOn December 7, Kalshi asked the U.S. Supreme Court to hold off on New Jersey\u0027s September petition over who may regulate sports-related event contracts, telling the Court that despite a strong interest in legal certainty the question is not yet ripe. Paul Clement\u0027s brief, in a case involving Mary Jo Flaherty of New Jersey\u0027s Division of Gaming Enforcement, says review remains premature, asks the justices to seek the Solicitor General\u0027s views or limit any review to federal preemption, and says no lower court has grappled with new Commodity Futures Trading Commission rules, so the Court should not do so first. Kalshi wants the Third Circuit\u0027s April ruling kept — t", "date": "2026-12-08", "episode_num": 77, "episode_title": "Ep 77: Kalshi asks the Supreme Court to delay New Jersey\u0027s sports-contract case while Nevada wants…"}, {"audio_url": "https://audio.nerranetwork.com/prediction_markets/Prediction_Markets_Ep076_20261207.mp3", "content": "# Prediction Markets Daily\n\u003e **A soldier made four hundred thousand dollars on Polymarket over Maduro\u0027s capture, the U.S. says.**\n\n**What You Need to Know:** A soldier made four hundred thousand dollars on Polymarket over Maduro\u0027s capture, the U.S. says. The New York Times reported that figure on December 7, and the Washington Times reported a day earlier that a trial had begun for a soldier accused of betting on the Maduro raid. Spain\u0027s gambling regulator has handed Kalshi a €5 million fine, and a Kalshi attorney is arguing that a CFTC final rule makes a Ninth Circuit ruling moot.\n\n### Top Story\nThe New York Times reported on December 7, 2026, that the United States says a soldier made $400,000 from Polymarket bets over Maduro\u0027s capture. The Washington Times reported on December 6 that a trial has begun for a soldier accused of betting on the Maduro raid. That paper\u0027s headline casts the proceeding as one in which prediction markets themselves face judgment. The dollar figure is what the United States says, not a figure this show has seen entered as a court finding. Source: [nytimes.com](https://www.nytimes.com/2026/12/07/nyregion/maduro-polymarket-bets-soldier.html) Source: [washingtontimes.com](https://www", "date": "2026-12-07", "episode_num": 76, "episode_title": "Ep 76: A soldier made four hundred thousand dollars on Polymarket over Maduro\u0027s capture, the U.S…"}, {"audio_url": "https://audio.nerranetwork.com/prediction_markets/Prediction_Markets_Ep075_20261206.mp3", "content": "# Prediction Markets Daily\n\u003e **Hyperliquid Policy Center\u0027s second brief calls perpetuals futures, not swaps, in the CFTC case.**\n\n**What You Need to Know:** Hyperliquid Policy Center\u0027s second brief calls perpetuals futures, not swaps, in the Commodity Futures Trading Commission\u0027s court fight with CME Group. The Block reported that second brief on December 4, 2026: an amicus filing backing the agency, not a judgment in the case. The same day\u0027s venue tape includes a conditional national-trust approval for Kraken parent Payward and a new Polymarket listing on the Abraham Accords.\n\n### Top Story\nThe Block reported on December 4, 2026, that the Hyperliquid Policy Center filed a second brief backing the Commodity Futures Trading Commission in the agency\u0027s court fight with CME Group. The brief argues that perpetuals are futures, not swaps. That is a filing in an existing court fight, not a CFTC rule, not a contract approval, and not a judgment. The Center is supporting the agency\u0027s side of the classification dispute with CME Group. How a perpetual is classified — future or swap — is the question the brief puts in front of the court. Source: [theblock.co](https://www.theblock.co/news/markets/2026-12-04-hyperliquid-p", "date": "2026-12-06", "episode_num": 75, "episode_title": "Ep 75: Hyperliquid Policy Center Files Second Brief Backing CFTC"}, {"audio_url": "https://audio.nerranetwork.com/prediction_markets/Prediction_Markets_Ep074_20261205.mp3", "content": "# Prediction Markets Daily\n\u003e **The CFTC final rule takes effect 60 days after publication and can still block injury contracts.**\n\n**What You Need to Know:** The Commodity Futures Trading Commission\u0027s final rule takes effect 60 days after publication in the Federal Register and can still block injury contracts, while ordinary sports-result contracts go through a case-by-case public-interest review rather than a categorical ban. Chairman Michael S. Selig announced the December 4 approval as the commission\u0027s only sitting member. American Gaming Association president and chief executive Bill Miller called the action a power grab that undercuts state and tribal authority.\n\n### Top Story\nOn Friday, December 4, the Commodity Futures Trading Commission approved a final rule amending Regulation 40.11 and adding Appendix F, titled Prediction Markets; Public Interest Determinations, a day after the text cleared White House review. Chairman Michael S. Selig, the only sitting commissioner for almost a year, said the rule gives the commission a durable, transparent framework for the event contracts Congress directed it to scrutinize — terrorism, assassination, war, gaming, or conduct unlawful under federal or state law —", "date": "2026-12-05", "episode_num": 74, "episode_title": "Ep 74: CFTC Approves Prediction Markets Public-Interest Rule"}, {"audio_url": "https://audio.nerranetwork.com/prediction_markets/Prediction_Markets_Ep073_20261204.mp3", "content": "# Prediction Markets Daily\n\u003e **The CFTC\u0027s sixty-day proposal would set marketing and incentive standards for retail traders.**\n\n**What You Need to Know:** The CFTC\u0027s sixty-day proposal would set marketing and incentive standards for retail traders. The December 3 notice is a proposal, not a final rule, and it also covers direct clearing by non-broker members and how clearinghouses hold member property. Kalshi, separately, is holding a planned inflation-futures debut so more institutions can be ready.\n\n### Top Story\nThe Commodity Futures Trading Commission on Thursday, December 3, published a notice of proposed rulemaking asking for public comment on amendments to strengthen protections for retail participants in commodity derivatives markets, citing substantial growth in that retail participation. The draft would impose new requirements on derivatives clearing organizations that take clearing members who are not futures commission merchants and that clear those participants\u0027 trades directly, on a non-intermediated basis. It would add marketing regulations for designated contract markets and derivatives clearing organizations; standards for incentive programs offered by designated contract markets, derivative", "date": "2026-12-04", "episode_num": 73, "episode_title": "Ep 73: The CFTC\u0027s sixty-day proposal would set marketing and incentive standards for retail traders."}, {"audio_url": "https://audio.nerranetwork.com/prediction_markets/Prediction_Markets_Ep072_20261203.mp3", "content": "# Prediction Markets Daily\n\u003e **California\u0027s suit seeks $2,500 fines per violation and a Kalshi sports shutdown.**\n\n**What You Need to Know:** California\u0027s suit seeks $2,500 fines per violation and a Kalshi sports shutdown. Attorney General Rob Bonta filed in Sacramento County Superior Court to stop sports contracts where sports betting is illegal, and to seek restitution, penalties, and disgorgement. Kalshi\u0027s general counsel says the company is a federally regulated derivatives exchange, not a sportsbook.\n\n### Top Story\nCalifornia Attorney General Rob Bonta has sued Kalshi in Sacramento County Superior Court — UPI reported the filing as Wednesday, ABC10 as Tuesday — asking a court to prohibit sports betting on the platform in California, where UPI says sports betting remains illegal, and to order restitution, civil penalties, and disgorgement of profits. KCRA reports the complaint names KalshiEX, LLC, alleges bookmaking under Penal Code section 337a, says the complaint includes an Instagram post captioned that users can now bet on sports in all 50 states with Kalshi, and asks for a civil fine of $2,500 for each violation of Business and Professions Code section 17200, plus another $2,500 for each such violat", "date": "2026-12-03", "episode_num": 72, "episode_title": "Ep 72: California\u0027s suit seeks $2,500 fines per violation and a Kalshi sports shutdown."}, {"audio_url": "https://audio.nerranetwork.com/prediction_markets/Prediction_Markets_Ep071_20261202.mp3", "content": "# Prediction Markets Daily\n\u003e **Justice Crane\u0027s order bars Kalshi sports contracts for under-21 users in New York.**\n\n**What You Need to Know:** Justice Crane\u0027s order bars Kalshi sports contracts for under-21 users in New York, a partial temporary restraining order entered December 1 that adopts Kalshi\u0027s own age proposal while the state\u0027s suit continues. A preliminary injunction hearing is set for January 8, 2027, with the attorney general\u0027s wider geographic and broker demands still unresolved. Kalshi\u0027s general counsel says federal derivatives law still starts at 18 and that the company will talk with states, and with Congress or the CFTC, about a higher limit.\n\n### Top Story\nJustice Melissa Crane of the New York Supreme Court, in a December 1, 2026 order, barred Kalshi from offering sports-related event contracts to users under 21 located in New York, adopting the company\u0027s proposed age limit after Kalshi and Attorney General Letitia James failed to agree on geographical scope or on trades through third-party brokers. The temporary order covers future trades, stays in place while the lawsuit Governor Kathy Hochul and James filed in July 2026 — they argue the contracts are illegal under state law — continues,", "date": "2026-12-02", "episode_num": 71, "episode_title": "Ep 71: Justice Crane\u0027s order bars Kalshi sports contracts for under-21 users in New York."}, {"audio_url": "https://audio.nerranetwork.com/prediction_markets/Prediction_Markets_Ep070_20261201.mp3", "content": "# Prediction Markets Daily\n\u003e **Two CFTC nominees advanced in the Senate Agriculture Committee toward a full Senate vote.**\n\n**What You Need to Know:** Two nominees to the Commodity Futures Trading Commission advanced in the Senate Agriculture Committee, and the nominations now go to the full Senate. Chairman John Boozman said the panel had moved Nathan Anonick and Matthew Rowland forward after a November 17 hearing. Forty-three states and the District of Columbia had argued in a November 18 letter that the commission lacks a quorum.\n\n### Top Story\nThe Senate Agriculture Committee advanced President Donald Trump\u0027s nominees for the Commodity Futures Trading Commission, and the nominations now go to the full Senate, RG.org reported, with The Block describing the step as one closer to confirming his picks to lead the agency. Committee Chairman John Boozman, Republican of Arkansas, led the panel; the committee said Monday that it had advanced both nominations. Trump nominated the pair in November, and the committee held their confirmation hearing on November 17. Nathan Anonick, a Republican, was nominated for a term expiring June 19, 2031, and Matthew Rowland, a Democrat, for the rest of a term expiring April 13,", "date": "2026-12-01", "episode_num": 70, "episode_title": "Ep 70: Two CFTC nominees advanced in the Senate Agriculture Committee toward a full Senate vote."}, {"audio_url": "https://audio.nerranetwork.com/prediction_markets/Prediction_Markets_Ep069_20261130.mp3", "content": "# Prediction Markets Daily\n\u003e **States are moving to tax prediction markets ahead of a Supreme Court fight.**\n\n**What You Need to Know:** States are moving to tax prediction markets ahead of a Supreme Court fight. Fortune\u0027s November 29, 2026, report says those efforts face major legal obstacles. RG.org the same day named KY, NC, NJ, NY and Illinois.\n\n### Top Story\nFortune reported on November 29, 2026, that state moves to tax prediction markets face major legal obstacles, set ahead of a looming Supreme Court fight rather than written up as a judgment already issued. RG.org, reporting the same day, named KY, NC, NJ, NY and Illinois — Kentucky, North Carolina, New Jersey, New York and Illinois — as states taxing these markets. The Fortune account is a description of a tax push and a legal conflict still ahead, not a ruling, a final rule or a granted review. Source: [fortune.com](https://fortune.com/2026/11/29/states-tax-prediction-markets-legal-fight/)\nSource: [rg.org](https://rg.org/news/prediction-markets/states-tax-prediction-markets-kentucky-north-carolina-new-jersey-new-york)\n\n### The Ecosystem\n**Democrats propose banning the president, lawmakers and justices from prediction market betting: MS NOW**\nOn Nov", "date": "2026-11-30", "episode_num": 69, "episode_title": "Ep 69: States are moving to tax prediction markets ahead of a Supreme Court fight."}, {"audio_url": "https://audio.nerranetwork.com/prediction_markets/Prediction_Markets_Ep068_20261129.mp3", "content": "# Prediction Markets Daily\n\u003e **Core prices at three point three percent just repriced December rate contracts.**\n\n**What You Need to Know:** A hotter October core PCE print, 3.3 percent against a 3.2 percent consensus, is what Crypto Briefing ties to a sharp repricing of December Federal Reserve contracts on Polymarket and Kalshi. The December 9 hike contract is the one carrying the volume. Broader year-end rate contracts on those markets line up with that same December move.\n\n### Top Story\nCrypto Briefing reports that Polymarket priced a hike at the Federal Reserve’s December 9 decision at 95 percent, up from the mid-70s earlier in November, after October core PCE rose 3.3 percent year over year against a 3.2 percent consensus. The contract in question is a 25 basis point increase, and as of November 29, 2026, that outcome was trading at approximately 94 to 95 percent, with trading volume on Polymarket’s December Fed decision market above $60 million. Kalshi markets on the same decision cluster in that same 94 to 95 percent range, and most of the trading the article describes sits on that single quarter-point scenario. Broader Fed-related markets assign roughly 95 to 96 percent to at least one additional ra", "date": "2026-11-29", "episode_num": 68, "episode_title": "Ep 68: Core prices at three point three percent just repriced December rate contracts."}, {"audio_url": "https://audio.nerranetwork.com/prediction_markets/Prediction_Markets_Ep067_20261128.mp3", "content": "# Prediction Markets Daily\n\u003e **A suit seeking over five million dollars calls Gemini\u0027s sports markets illegal gambling.**\n\n**What You Need to Know:** A proposed class action in New York federal court seeks more than five million dollars and calls Gemini\u0027s sports event contracts illegal gambling under state law. Bettor Rayath Chowdhury says losses on Gemini Predictions began in May 2026, and he wants wagers back from the company and from Cameron and Tyler Winklevoss. The complaint is a filing, not a judgment.\n\n### Top Story\nBettor Rayath Chowdhury filed a proposed nationwide class action on November 25, 2026, in the US District Court for the Southern District of New York, naming Gemini Space Station, Gemini Titan, Gemini Olympus, Winklevoss Capital Fund, and cofounders Cameron and Tyler Winklevoss, while US appeals courts remain divided over whether federal oversight of these contracts preempts state gambling laws. He alleges the firm disguises sports betting as financial trading in violation of state gambling laws — New York requires a license for mobile sports wagering — says he began losing money on Gemini Predictions sports contracts in May 2026, and asks for lost wagers back, damages, an injunction, and ", "date": "2026-11-28", "episode_num": 67, "episode_title": "Ep 67: A suit seeking over five million dollars calls Gemini\u0027s sports markets illegal gambling."}, {"audio_url": "https://audio.nerranetwork.com/prediction_markets/Prediction_Markets_Ep066_20261127.mp3", "content": "# Prediction Markets Daily\n\u003e **New York Council data shows retail traders down $52.5 million on prediction markets.**\n\n**What You Need to Know:** New York City Council data, reported by WellPlayed on November 27, 2026, shows retail traders down 52.5 million U.S. dollars. The same report notes that Kalshi has exited Utah. The figure is a council measurement of retail results, not a court judgment.\n\n### Top Story\nWellPlayed reported on November 27, 2026, that New York City Council data shows retail traders down 52.5 million U.S. dollars, in a piece that also notes Kalshi has exited Utah. The 52.5 million dollar figure is the council tally of retail results in that report. It is data the outlet attributes to the New York City Council, not a judgment from a court, and it arrives as Kalshi\u0027s time in Utah is already over. Source: [well-played.com.au](https://www.well-played.com.au/kalshi-utah-nyc-retail-losses/)\n\n### The Ecosystem\n**CFTC Sends Prediction Market Rule to White House: Wisevoter**\nOn November 26, 2026, Wisevoter reported that the U.S. Commodity Futures Trading Commission sent a prediction-market rule to the White House. As that report describes the step, it is a send to the White House in the federal ", "date": "2026-11-27", "episode_num": 66, "episode_title": "Ep 66: New York Council data shows retail traders down $52.5 million on prediction markets."}]</script>
     <script>
         const JSON_URL = 'digests/prediction_markets/summaries_prediction_markets.json';
         const JSON_FORMAT = 'wrapped';
@@ -1712,7 +1735,7 @@
            only the server can tell an article from a redirect stub. An
            episode missing from this map renders without a link, never with a
            broken one. */
-        const EPISODE_POST_URLS = {"48": "blog/prediction_markets/ep048.html", "49": "blog/prediction_markets/ep049.html", "50": "blog/prediction_markets/ep050.html", "51": "blog/prediction_markets/ep051.html", "52": "blog/prediction_markets/ep052.html", "53": "blog/prediction_markets/ep053.html", "54": "blog/prediction_markets/ep054.html", "55": "blog/prediction_markets/ep055.html", "56": "blog/prediction_markets/ep056.html", "57": "blog/prediction_markets/ep057.html", "58": "blog/prediction_markets/ep058.html", "59": "blog/prediction_markets/ep059.html", "60": "blog/prediction_markets/ep060.html", "61": "blog/prediction_markets/ep061.html", "62": "blog/prediction_markets/ep062.html", "63": "blog/prediction_markets/ep063.html", "64": "blog/prediction_markets/ep064.html", "65": "blog/prediction_markets/ep065.html", "66": "blog/prediction_markets/ep066.html", "67": "blog/prediction_markets/ep067.html", "68": "blog/prediction_markets/ep068.html", "69": "blog/prediction_markets/ep069.html", "70": "blog/prediction_markets/ep070.html", "71": "blog/prediction_markets/ep071.html", "72": "blog/prediction_markets/ep072.html", "73": "blog/prediction_markets/ep073.html", "74": "blog/prediction_markets/ep074.html", "75": "blog/prediction_markets/ep075.html", "76": "blog/prediction_markets/ep076.html", "77": "blog/prediction_markets/ep077.html"};
+        const EPISODE_POST_URLS = {"49": "blog/prediction_markets/ep049.html", "50": "blog/prediction_markets/ep050.html", "51": "blog/prediction_markets/ep051.html", "52": "blog/prediction_markets/ep052.html", "53": "blog/prediction_markets/ep053.html", "54": "blog/prediction_markets/ep054.html", "55": "blog/prediction_markets/ep055.html", "56": "blog/prediction_markets/ep056.html", "57": "blog/prediction_markets/ep057.html", "58": "blog/prediction_markets/ep058.html", "59": "blog/prediction_markets/ep059.html", "60": "blog/prediction_markets/ep060.html", "61": "blog/prediction_markets/ep061.html", "62": "blog/prediction_markets/ep062.html", "63": "blog/prediction_markets/ep063.html", "64": "blog/prediction_markets/ep064.html", "65": "blog/prediction_markets/ep065.html", "66": "blog/prediction_markets/ep066.html", "67": "blog/prediction_markets/ep067.html", "68": "blog/prediction_markets/ep068.html", "69": "blog/prediction_markets/ep069.html", "70": "blog/prediction_markets/ep070.html", "71": "blog/prediction_markets/ep071.html", "72": "blog/prediction_markets/ep072.html", "73": "blog/prediction_markets/ep073.html", "74": "blog/prediction_markets/ep074.html", "75": "blog/prediction_markets/ep075.html", "76": "blog/prediction_markets/ep076.html", "77": "blog/prediction_markets/ep077.html", "78": "blog/prediction_markets/ep078.html"};
         const PATH_PREFIX = "";
         const SHOW_NAME = "Prediction Markets Daily";
 
@@ -1909,7 +1932,18 @@
                not evidence about the data, and falling back on it means a DOM
                bug gets announced to the reader as an empty show. */
             let episodes;
-            try {
+            /* Dec 8 2026: the records this page draws are inlined at build
+               (generate_html._show_page_episode_payload) — the full summaries
+               file was 423 KB on Tesla for 13 cards. The fetch stays as the
+               fallback for a page built without them. */
+            const inlined = document.getElementById('nn-episode-data');
+            if (inlined) {
+                try {
+                    const rows = JSON.parse(inlined.textContent);
+                    if (Array.isArray(rows) && rows.length) { episodes = rows; }
+                } catch (e) { episodes = undefined; }
+            }
+            if (!episodes) try {
                 const resp = await fetch(JSON_URL);
                 if (!resp.ok) throw new Error('JSON not found');
                 const data = await resp.json();
@@ -2175,7 +2209,7 @@
     <script src="assets/js/search.js?v=eca36a37" defer></script>
     <script src="assets/js/language-control.js?v=38af1572" defer></script>
     <script src="assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"
