@@ -2,6 +2,10 @@
 
 {% block og_type %}article{% endblock %}
 
+{#- Dec 8 2026: this template writes its own JSON-LD, breadcrumbs included;
+    the base block's fallback schema (engine/page_schema.py) stays off. -#}
+{% block page_schema %}{% endblock %}
+
 {% block head_extra %}
     <link rel="alternate" type="application/rss+xml" title="{{ show_name }} Blog RSS" href="{{ blog_rss_url }}">
     <!-- Blog Post OG -->
@@ -18,7 +22,7 @@
   "@type": "BreadcrumbList",
   "itemListElement": [
     {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://nerranetwork.com/"},
-    {"@type": "ListItem", "position": 2, "name": "{{ show_name }}", "item": "https://nerranetwork.com/{{ show_page }}"},
+    {"@type": "ListItem", "position": 2, "name": {{ show_name | tojson }}, "item": "https://nerranetwork.com/{{ show_page }}"},
     {"@type": "ListItem", "position": 3, "name": "Blog", "item": "https://nerranetwork.com/blog/{{ show_slug }}/index.html"},
     {"@type": "ListItem", "position": 4, "name": {{ (interview.guest_name if interview and interview.guest_name else 'Episode ' ~ episode_num) | tojson }}}
   ]
@@ -652,7 +656,7 @@
                         {%- if src.aggregator %}
                         <span class="source-icon source-initial" aria-hidden="true">{{ src.domain[:1] | upper }}</span>
                         {%- else %}
-                        <img src="https://www.google.com/s2/favicons?domain={{ src.domain }}&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain={{ src.domain }}&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         {%- endif %}
                         {%- if src.story %}
                         <span class="source-text"><span class="source-story">{{ src.story }}</span><span class="source-domain source-domain--sub">{{ src.domain }}</span></span>

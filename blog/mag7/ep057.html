@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><meta name="description" content="NVIDIA's Vera rack links 192 CPUs for science at over 200 terabytes a second. MAG 7 Daily, episode 57.">
     
-    <meta name="keywords" content="magnificent seven, mag 7, big tech, alphabet, google, amazon, apple, meta, microsoft, nvidia, tesla, stocks, earnings"><title>NVIDIA's Vera rack links 192 CPUs for science at over… · MAG 7 Daily</title>
+    <meta name="keywords" content="magnificent seven, mag 7, big tech, alphabet, google, amazon, apple, meta, microsoft, nvidia, tesla, stocks, earnings"><title>NVIDIA's Vera rack links 192 CPUs for science · MAG 7 Daily</title>
     <meta name="theme-color" content="#B45309"><!-- Open Graph -->
-    <meta property="og:title" content="NVIDIA's Vera rack links 192 CPUs for science at over… · MAG 7 Daily">
+    <meta property="og:title" content="NVIDIA's Vera rack links 192 CPUs for science · MAG 7 Daily">
     <meta property="og:description" content="NVIDIA's Vera rack links 192 CPUs for science at over 200 terabytes a second. MAG 7 Daily, episode 57.">
     <meta property="og:type" content="article">
     <meta property="og:image" content="https://audio.nerranetwork.com/share/mag7/ep057-scene.jpg">
@@ -19,7 +19,7 @@
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="NVIDIA's Vera rack links 192 CPUs for science at over… · MAG 7 Daily">
+    <meta name="twitter:title" content="NVIDIA's Vera rack links 192 CPUs for science · MAG 7 Daily">
     <meta name="twitter:description" content="NVIDIA's Vera rack links 192 CPUs for science at over 200 terabytes a second. MAG 7 Daily, episode 57.">
     <meta name="twitter:image" content="https://audio.nerranetwork.com/share/mag7/ep057-scene.jpg">
     <meta name="twitter:image:alt" content="MAG 7 Daily, episode 57: NVIDIA&#39;s Vera rack links 192 CPUs for science at over 200 terabytes a second."><meta name="twitter:site" content="@nerranetwork">
@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="MAG 7 Daily Blog RSS" href="https://nerranetwork.com/blog_mag7.rss">
@@ -349,7 +349,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1106,6 +1106,34 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow MAG 7 Daily</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="mag7"
+                   href="https://podcasts.apple.com/us/podcast/id6818850548?utm_source=nerranetwork&utm_medium=blog&utm_campaign=mag7"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="mag7"
+                   href="../../mag7_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/mag7/ep057.html"
+                        data-share-title="NVIDIA&#39;s Vera rack links 192 CPUs for science at over 200 terabytes a second.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1151,38 +1179,96 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get MAG 7 Daily in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="mag7"
+                      data-form-id="blog-mag7-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="MAG 7 Daily">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>NVIDIA announced a Vera CPU rack-scale platform combining 192 Vera CPUs with Quantum-X800 InfiniBand and more than 200 TB/s of aggregate peak memory bandwidth. <a href="https://www.engineering.com/nvidia-unveils-vera-cpu-rack-scale-platform-for-hpc/" target="_blank" rel="noopener" class="blog-key-facts-src">engineering.com</a></li>
+                    <li>Microsoft 365 stores roughly 19.5 exabytes of customer business data. <a href="https://siliconangle.com/2026/11/18/at-ignite-2026-microsoft-reinvents-copilot-as-the-autonomous-engine-of-enterprise-work/" target="_blank" rel="noopener" class="blog-key-facts-src">siliconangle.com</a></li>
+                    <li>Google removed more than 19,000 YouTube channels spreading content supportive of Indonesia's government in the third quarter. <a href="https://www.bloomberg.com/news/articles/2026-11-18/google-removes-19-000-indonesia-pro-government-youtube-channels" target="_blank" rel="noopener" class="blog-key-facts-src">bloomberg.com</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">13 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-nvidia-unveils-vera-cpu-rack-scale-platform-for-hpc">NVIDIA unveils Vera CPU rack-scale platform for HPC</a></li>
+                    <li><a href="#story-microsoft-puts-word-excel-and-powerpoint-inside-copilot">Microsoft puts Word, Excel and PowerPoint inside Copilot</a></li>
+                    <li><a href="#story-nvidias-board-says-it-will-not-reinstate-jensen-huang">Nvidia's board says it will not reinstate Jensen Huang</a></li>
+                    <li><a href="#story-nvidia-stops-sending-hopper-data-center-chips-to-china">Nvidia stops sending Hopper data-center chips to China</a></li>
+                    <li><a href="#story-google-removes-more-than-19000-indonesia-pro-government-yout">Google removes more than 19,000 Indonesia pro-government YouTube channels</a></li>
+                </ol>
+                <details class="blog-stories-more">
+                    <summary>All 13 stories</summary>
+                    <ol start="6">
+                        <li><a href="#story-aws-adds-agentic-tools-to-amazon-connect-health">AWS adds agentic tools to Amazon Connect Health</a></li>
+                        <li><a href="#story-app-store-prices-shift-december-3-california-tax-follows-in">App Store prices shift December 3; California tax follows in 2027</a></li>
+                        <li><a href="#story-apple-rolls-out-an-all-new-map-across-india">Apple rolls out an all-new map across India</a></li>
+                        <li><a href="#story-managed-nvidia-dynamo-on-amazon-sagemaker-hyperpod-inference">Managed NVIDIA Dynamo on Amazon SageMaker HyperPod Inference</a></li>
+                        <li><a href="#story-ifixit-tears-down-apple-homeview">iFixit tears down Apple HomeView</a></li>
+                        <li><a href="#story-nvidias-big-business-in-singapore">Nvidia's big business in Singapore</a></li>
+                        <li><a href="#story-israel-uploaded-millions-of-photos-to-amazons-facial-recogni">Israel uploaded millions of photos to Amazon's facial-recognition platform</a></li>
+                        <li><a href="#story-nvidias-own-tests-and-a-forecast-labeled-projected">NVIDIA's own tests, and a forecast labeled projected</a></li>
+                    </ol>
+                </details>
+            </nav>
+            
             <p><strong>What You Need to Know:</strong> NVIDIA's Vera rack links 192 CPUs for science at over 200 terabytes a second. The liquid-cooled platform is NVIDIA's first fully custom data-center CPU system, aimed at climate modeling, molecular dynamics and other scientific work that does not run on GPUs. Microsoft, at Ignite, put Word, Excel and PowerPoint inside Copilot and described Copilot as the new operating system for work.</p>
 <h2 id="top-news">Top News</h2>
-<p><strong>NVIDIA unveils Vera CPU rack-scale platform for HPC: Engineering.com</strong></p>
+<p id="story-nvidia-unveils-vera-cpu-rack-scale-platform-for-hpc"><strong>NVIDIA unveils Vera CPU rack-scale platform for HPC: Engineering.com</strong></p>
 <p>NVIDIA announced the Vera CPU rack-scale platform, pairing its first fully custom data-center CPU with Quantum-X800 InfiniBand for climate modeling, molecular dynamics and other scientific workloads that are not accelerated on GPUs. The liquid-cooled rack brings together 192 Vera CPUs and delivers more than 200 TB/s of aggregate peak memory bandwidth. Each Vera CPU has 88 custom Olympus cores and 176 threads, with serviceable SOCAMM2 LPDDR5X memory delivering up to 1.2 TB/s; the rack holds about 300 TB of memory and 1 petabyte of storage in an MGX design that reuses NVL72 chassis, power and cooling, with eight CPUs, NVMe storage and management in each 1U tray. Quantum-X800 connects the system, and SHARP in-network computing is meant to cut the time processors spend coordinating. HPC SDK 26.11 is available now, including a public beta of a next-generation Fortran compiler so existing Fortran programs can run faster on NVIDIA platforms without a rewrite, and Vera racks are expected from Dell Technologies, HPE, Lenovo and Supermicro beginning in early 2027. Source: <a href="https://www.engineering.com/nvidia-unveils-vera-cpu-rack-scale-platform-for-hpc/" target="_blank" rel="noopener">engineering.com</a></p>
-<p><strong>Microsoft puts Word, Excel and PowerPoint inside Copilot: Digital Trends</strong></p>
+<p id="story-microsoft-puts-word-excel-and-powerpoint-inside-copilot"><strong>Microsoft puts Word, Excel and PowerPoint inside Copilot: Digital Trends</strong></p>
 <p>At Ignite 2026, Microsoft made Word, Excel and PowerPoint generally available inside Copilot, and chief executive Satya Nadella described Copilot as the new operating system for work. Files created there stay editable in the corresponding Office apps, and Microsoft 365's security and compliance controls cover them. Autopilot, in the Frontier early-access program, is a cloud agent meant to take ongoing work such as email and calendar catch-up once permissions are granted; each agent gets its own identity, administrators can revoke access, activity is recorded, and some actions can require human approval. Work IQ draws on company email, meetings, files and relationships. Microsoft 365 holds roughly 19.5 exabytes of customer business data, Jared Spataro wrote, and Home — merging Chat and Cowork, with Auto routing a request to a model — is the interface he says the workday will start in; Today, a private-preview scan of mail, calendar and Teams, can draft replies. Copilot Code, which builds dashboards and apps from plain language, moves to general availability in December. Digitimes reported that Microsoft also unveiled in-house coding and cybersecurity models it says come close to OpenAI and Anthropic models at a fraction of the cost. Estimates of employee time saved are calculated with a model rather than measured directly, Digital Trends reported. Source: <a href="https://www.digitaltrends.com/cool-tech/microsoft-wants-copilot-to-be-your-new-workspace-with-word-excel-and-powerpoint-built-in/" target="_blank" rel="noopener">digitaltrends.com</a> · <a href="https://siliconangle.com/2026/11/18/at-ignite-2026-microsoft-reinvents-copilot-as-the-autonomous-engine-of-enterprise-work/" target="_blank" rel="noopener">siliconangle.com</a> · <a href="https://www.digitimes.com/news/a20261118VL218/microsoft-copilot-coding-security-operating-system-2026.html" target="_blank" rel="noopener">digitimes.com</a> · <a href="https://startupfortune.com/microsoft-puts-word-excel-and-powerpoint-inside-copilot-and-calls-it-a-new-os-for-work/" target="_blank" rel="noopener">startupfortune.com</a></p>
-<p><strong>Nvidia's board says it will not reinstate Jensen Huang: The Information</strong></p>
+<p id="story-nvidias-board-says-it-will-not-reinstate-jensen-huang"><strong>Nvidia's board says it will not reinstate Jensen Huang: The Information</strong></p>
 <p>Hours after Jensen Huang posted that he would return as chief executive if the board decided that was in the interest of shareholders, employees, the company and America, chair Harvey Jones said on Tuesday's earnings call that the board does not intend to reinstate him. Jones added that the exit followed disclosure of personal behavior inconsistent with the company's code of conduct, standards and cultural norms. The Information reported that the affairs — with a subordinate and a business partner — were the cause, not concerns about possible chip smuggling into China. Huang's morning statement said he had made serious mistakes in his personal life and would cooperate with the board's independent investigation. Source: <a href="https://www.theinformation.com/articles/nvidias-board-rebuffs-jensen" target="_blank" rel="noopener">theinformation.com</a></p>
-<p><strong>Nvidia stops sending Hopper data-center chips to China: Bloomberg Technology</strong></p>
+<p id="story-nvidia-stops-sending-hopper-data-center-chips-to-china"><strong>Nvidia stops sending Hopper data-center chips to China: Bloomberg Technology</strong></p>
 <p>Nvidia is no longer shipping Hopper data-center chips to China, even though it won U.S. government permission last year to sell a version of that model there, Bloomberg reported. TechCrunch reported that the interim chief executive says the company is done selling chips to China. Source: <a href="https://www.bloomberg.com/news/articles/2026-11-18/interim-nvidia-ceo-says-it-s-no-longer-sending-ai-chips-to-china" target="_blank" rel="noopener">bloomberg.com</a> · <a href="https://techcrunch.com/2026/11/17/nvidia-is-abandoning-china-after-jensen-huangs-ouster/" target="_blank" rel="noopener">techcrunch.com</a></p>
 <h2 id="company-desk">Company Desk</h2>
-<p><strong>Google removes more than 19,000 Indonesia pro-government YouTube channels: Bloomberg Technology</strong></p>
+<p id="story-google-removes-more-than-19000-indonesia-pro-government-yout"><strong>Google removes more than 19,000 Indonesia pro-government YouTube channels: Bloomberg Technology</strong></p>
 <p>Google removed more than 19,000 YouTube channels that were spreading content supportive of Indonesia's government in the third quarter. Bloomberg described the takedown as a measure of coordinated online efforts to shape public opinion in Southeast Asia's largest economy. Source: <a href="https://www.bloomberg.com/news/articles/2026-11-18/google-removes-19-000-indonesia-pro-government-youtube-channels" target="_blank" rel="noopener">bloomberg.com</a></p>
-<p><strong>AWS adds agentic tools to Amazon Connect Health: CX Today</strong></p>
+<p id="story-aws-adds-agentic-tools-to-amazon-connect-health"><strong>AWS adds agentic tools to Amazon Connect Health: CX Today</strong></p>
 <p>AWS added agentic AI to Amazon Connect Health for appointment scheduling, prescription refills, portal password resets and patient information requests. The service can verify patients against electronic-health-record data, finish routine tasks in one conversation and pass context to staff when a person is needed; HIT Consultant reported the expansion as 24/7 patient access with Redox interoperability. Source: <a href="https://www.cxtoday.com/in-brief/aws-expands-amazon-connect-health-for-patient-access-uwtDwGQNDS2yO1jtJruFQnw" target="_blank" rel="noopener">cxtoday.com</a> · <a href="https://hitconsultant.net/2026/11/17/amazon-connect-health-expands-agentic-ai-patient-access-epic-redox/" target="_blank" rel="noopener">hitconsultant.net</a></p>
-<p><strong>App Store prices shift December 3; California tax follows in 2027: 9to5Mac</strong></p>
+<p id="story-app-store-prices-shift-december-3-california-tax-follows-in"><strong>App Store prices shift December 3; California tax follows in 2027: 9to5Mac</strong></p>
 <p>Apple said developers' proceeds on eligible app and in-app sales have been adjusted in four countries for new taxes: Botswana's 14 percent value-added tax, a 3 percent significant-economic-presence tax in Cameroon, a 3 percent SEP tax in Côte d'Ivoire, and Rwanda's 18 percent VAT. In Botswana and Rwanda, the Paid Applications Agreement will state that Apple collects and remits applicable taxes, and a Software-as-a-Service attribute is now available for the App Store Software, Software Training Material, Dating and Boosting categories. From December 3, developers on automatic pricing will see app and in-app prices change in five countries for tax and foreign-exchange moves; prices will not change in a base storefront, for auto-renewable subscriptions, or where developers set prices manually. From January 1, 2027, those SaaS and related categories become subject to California sales and use tax; U.S. storefront prices are shown excluding tax, so displayed prices stay put, developer proceeds stay the same, and the total a customer pays, including tax, may rise. Source: <a href="https://9to5mac.com/2026/11/17/apple-announces-app-store-price-changes-in-multiple-countries-new-california-tax-rules/" target="_blank" rel="noopener">9to5mac.com</a> · <a href="https://mezha.net/eng/news/mezha-deee179be8de3520163c23b5_apple_announces_app/" target="_blank" rel="noopener">mezha.net</a></p>
 <h2 id="also-today">Also Today</h2>
-<p><strong>Apple rolls out an all-new map across India: Apple</strong></p>
+<p id="story-apple-rolls-out-an-all-new-map-across-india"><strong>Apple rolls out an all-new map across India: Apple</strong></p>
 <p>Apple rolled out an all-new map across India. Source: <a href="https://www.apple.com/in/newsroom/2026/11/apple-rolls-out-all-new-map-across-india/" target="_blank" rel="noopener">apple.com</a></p>
-<p><strong>Managed NVIDIA Dynamo on Amazon SageMaker HyperPod Inference: Amazon Web Services</strong></p>
+<p id="story-managed-nvidia-dynamo-on-amazon-sagemaker-hyperpod-inference"><strong>Managed NVIDIA Dynamo on Amazon SageMaker HyperPod Inference: Amazon Web Services</strong></p>
 <p>AWS added managed NVIDIA Dynamo on Amazon SageMaker HyperPod Inference. Source: <a href="https://aws.amazon.com/blogs/machine-learning/managed-nvidia-dynamo-on-amazon-sagemaker-hyperpod-inference/" target="_blank" rel="noopener">aws.amazon.com</a></p>
-<p><strong>iFixit tears down Apple HomeView: 9to5Mac</strong></p>
+<p id="story-ifixit-tears-down-apple-homeview"><strong>iFixit tears down Apple HomeView: 9to5Mac</strong></p>
 <p>iFixit's teardown of Apple HomeView found lots of glue and a device nearly impossible to take apart and repair. Source: <a href="https://9to5mac.com/2026/11/17/ifixit-tears-down-apple-homeview-finds-lots-of-glue-and-endless-frustration/" target="_blank" rel="noopener">9to5mac.com</a></p>
-<p><strong>Nvidia's big business in Singapore: Financial Times</strong></p>
+<p id="story-nvidias-big-business-in-singapore"><strong>Nvidia's big business in Singapore: Financial Times</strong></p>
 <p>The Financial Times reported that Nvidia booked $104 billion of revenue through its Singapore subsidiary last year. Source: <a href="https://www.ft.com/content/fd1e1939-8a5c-47ac-bb38-47d147f8bc7a?syn-25a6b1a6=1" target="_blank" rel="noopener">ft.com</a></p>
-<p><strong>Israel uploaded millions of photos to Amazon's facial-recognition platform: The Guardian</strong></p>
+<p id="story-israel-uploaded-millions-of-photos-to-amazons-facial-recogni"><strong>Israel uploaded millions of photos to Amazon's facial-recognition platform: The Guardian</strong></p>
 <p>The Guardian reported that Israel uploaded millions of photos to Amazon's facial-recognition platform to track Palestinians. Source: <a href="https://www.theguardian.com/world/2026/nov/16/israel-amazon-facial-recognition-palestinians" target="_blank" rel="noopener">theguardian.com</a></p>
 <h2 id="the-counterpoint">The Counterpoint</h2>
-<p><strong>NVIDIA's own tests, and a forecast labeled projected: Engineering.com</strong></p>
+<p id="story-nvidias-own-tests-and-a-forecast-labeled-projected"><strong>NVIDIA's own tests, and a forecast labeled projected: Engineering.com</strong></p>
 <p>The speed claim that has to survive a customer's benchmark is still NVIDIA's. In NVIDIA's tests, Vera delivered 1.9 times the performance and 2.4 times the performance per watt of x86 systems on one OpenFOAM case, the motorBike Large airflow simulation. On the open-source Weather Research and Forecasting model, the gains NVIDIA cites are projected: 1.6 times the performance and 2 times the energy efficiency versus x86. Those four multiples, not the core count, are the numbers that decide whether the rack changes a climate or airflow run before a buyer has it. Source: <a href="https://www.engineering.com/nvidia-unveils-vera-cpu-rack-scale-platform-for-hpc/" target="_blank" rel="noopener">engineering.com</a></p>
 <h2 id="the-thread-the-revenue-under-an-open-chair">The Thread: The revenue under an open chair</h2>
 <p>Nvidia's third-quarter revenue was $115.8 billion, up 103 percent from a year earlier, including $107.6 billion from the data-center business, interim chief executive Colette Kress said on Tuesday's earnings call. The company raised its forecast for next fiscal year's revenue growth to about 75 percent, from 70 percent. Yesterday the open question on this spending cycle was whether guidance would move; that raise is the move. Kress spent 13 years at Microsoft earlier in her career. She said customers, suppliers and employees remain behind the company, called the transition business as usual, and ended the call with "We've got this."</p>
@@ -1205,73 +1291,73 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://www.engineering.com/nvidia-unveils-vera-cpu-rack-scale-platform-for-hpc/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=engineering.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">engineering.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=engineering.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">NVIDIA unveils Vera CPU rack-scale platform for HPC</span><span class="source-domain source-domain--sub">engineering.com</span></span>
                     </a>
                     
                     <a href="https://www.digitaltrends.com/cool-tech/microsoft-wants-copilot-to-be-your-new-workspace-with-word-excel-and-powerpoint-built-in/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=digitaltrends.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">digitaltrends.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=digitaltrends.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Microsoft puts Word, Excel and PowerPoint inside Copilot</span><span class="source-domain source-domain--sub">digitaltrends.com</span></span>
                     </a>
                     
                     <a href="https://www.theinformation.com/articles/nvidias-board-rebuffs-jensen" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=theinformation.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">theinformation.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=theinformation.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Nvidia's board says it will not reinstate Jensen Huang</span><span class="source-domain source-domain--sub">theinformation.com</span></span>
                     </a>
                     
                     <a href="https://www.bloomberg.com/news/articles/2026-11-18/interim-nvidia-ceo-says-it-s-no-longer-sending-ai-chips-to-china" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=bloomberg.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">bloomberg.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=bloomberg.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Nvidia stops sending Hopper data-center chips to China</span><span class="source-domain source-domain--sub">bloomberg.com</span></span>
                     </a>
                     
                     <a href="https://www.bloomberg.com/news/articles/2026-11-18/google-removes-19-000-indonesia-pro-government-youtube-channels" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=bloomberg.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">bloomberg.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=bloomberg.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Google removes more than 19,000 Indonesia pro-government YouTube channels</span><span class="source-domain source-domain--sub">bloomberg.com</span></span>
                     </a>
                     
                     <a href="https://www.cxtoday.com/in-brief/aws-expands-amazon-connect-health-for-patient-access-uwtDwGQNDS2yO1jtJruFQnw" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=cxtoday.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">cxtoday.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=cxtoday.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">AWS adds agentic tools to Amazon Connect Health</span><span class="source-domain source-domain--sub">cxtoday.com</span></span>
                     </a>
                     
                     <a href="https://9to5mac.com/2026/11/17/apple-announces-app-store-price-changes-in-multiple-countries-new-california-tax-rules/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=9to5mac.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">9to5mac.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=9to5mac.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">App Store prices shift December 3; California tax follows in 2027</span><span class="source-domain source-domain--sub">9to5mac.com</span></span>
                     </a>
                     
                     <a href="https://www.apple.com/in/newsroom/2026/11/apple-rolls-out-all-new-map-across-india/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=apple.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">apple.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=apple.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Apple rolls out an all-new map across India</span><span class="source-domain source-domain--sub">apple.com</span></span>
                     </a>
                     
                     <a href="https://aws.amazon.com/blogs/machine-learning/managed-nvidia-dynamo-on-amazon-sagemaker-hyperpod-inference/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=aws.amazon.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">aws.amazon.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=aws.amazon.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Managed NVIDIA Dynamo on Amazon SageMaker HyperPod Inference</span><span class="source-domain source-domain--sub">aws.amazon.com</span></span>
                     </a>
                     
                     <a href="https://9to5mac.com/2026/11/17/ifixit-tears-down-apple-homeview-finds-lots-of-glue-and-endless-frustration/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=9to5mac.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">9to5mac.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=9to5mac.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">iFixit tears down Apple HomeView</span><span class="source-domain source-domain--sub">9to5mac.com</span></span>
                     </a>
                     
                     <a href="https://www.ft.com/content/fd1e1939-8a5c-47ac-bb38-47d147f8bc7a?syn-25a6b1a6=1" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=ft.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">ft.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=ft.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Nvidia's big business in Singapore</span><span class="source-domain source-domain--sub">ft.com</span></span>
                     </a>
                     
                     <a href="https://www.theguardian.com/world/2026/nov/16/israel-amazon-facial-recognition-palestinians" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=theguardian.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">theguardian.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=theguardian.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Israel uploaded millions of photos to Amazon's facial-recognition platform</span><span class="source-domain source-domain--sub">theguardian.com</span></span>
                     </a>
                     
                     <a href="https://www.geekwire.com/2026/jeff-bezos-has-some-advice-for-nvidias-board-on-its-ceo-search/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=geekwire.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">geekwire.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=geekwire.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">The revenue under an open chair</span><span class="source-domain source-domain--sub">geekwire.com</span></span>
                     </a>
                     
                     <a href="https://startupfortune.com/microsoft-puts-word-excel-and-powerpoint-inside-copilot-and-calls-it-a-new-os-for-work/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=startupfortune.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">startupfortune.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=startupfortune.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Microsoft puts Word, Excel and PowerPoint inside Copilot</span><span class="source-domain source-domain--sub">startupfortune.com</span></span>
                     </a>
                     
                 </div>
@@ -1568,12 +1654,12 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/mag7/ep057.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-mag7-en-post-ep057-share%26utm_content%3Dbody&text=NVIDIA%27s%20Vera%20rack%20links%20192%20CPUs%20for%20science%20at%20over%E2%80%A6%20%C2%B7%20MAG%207%20Daily" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/mag7/ep057.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-mag7-en-post-ep057-share%26utm_content%3Dbody&text=NVIDIA%27s%20Vera%20rack%20links%20192%20CPUs%20for%20science%20%C2%B7%20MAG%207%20Daily" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/mag7/ep057.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-mag7-en-post-ep057-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/mag7/ep057.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-mag7-en-post-ep057-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
-                <a href="https://wa.me/?text=NVIDIA%27s%20Vera%20rack%20links%20192%20CPUs%20for%20science%20at%20over%E2%80%A6%20%C2%B7%20MAG%207%20Daily%20%E2%80%94%20https%3A//nerranetwork.com/blog/mag7/ep057.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-mag7-en-post-ep057-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
-                <a href="https://t.me/share/url?url=https%3A//nerranetwork.com/blog/mag7/ep057.html%3Futm_source%3Dtelegram%26utm_medium%3Dshare%26utm_campaign%3Dnn-mag7-en-post-ep057-share%26utm_content%3Dbody&amp;text=NVIDIA%27s%20Vera%20rack%20links%20192%20CPUs%20for%20science%20at%20over%E2%80%A6%20%C2%B7%20MAG%207%20Daily" target="_blank" rel="noopener" aria-label="Share on Telegram">Telegram</a>
-                <a href="mailto:?subject=NVIDIA%27s%20Vera%20rack%20links%20192%20CPUs%20for%20science%20at%20over%E2%80%A6%20%C2%B7%20MAG%207%20Daily&body=https%3A//nerranetwork.com/blog/mag7/ep057.html%3Futm_source%3Demail_share%26utm_medium%3Dshare%26utm_campaign%3Dnn-mag7-en-post-ep057-share%26utm_content%3Dbody" aria-label="Share by email">&#9993; Email</a>
+                <a href="https://wa.me/?text=NVIDIA%27s%20Vera%20rack%20links%20192%20CPUs%20for%20science%20%C2%B7%20MAG%207%20Daily%20%E2%80%94%20https%3A//nerranetwork.com/blog/mag7/ep057.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-mag7-en-post-ep057-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
+                <a href="https://t.me/share/url?url=https%3A//nerranetwork.com/blog/mag7/ep057.html%3Futm_source%3Dtelegram%26utm_medium%3Dshare%26utm_campaign%3Dnn-mag7-en-post-ep057-share%26utm_content%3Dbody&amp;text=NVIDIA%27s%20Vera%20rack%20links%20192%20CPUs%20for%20science%20%C2%B7%20MAG%207%20Daily" target="_blank" rel="noopener" aria-label="Share on Telegram">Telegram</a>
+                <a href="mailto:?subject=NVIDIA%27s%20Vera%20rack%20links%20192%20CPUs%20for%20science%20%C2%B7%20MAG%207%20Daily&body=https%3A//nerranetwork.com/blog/mag7/ep057.html%3Futm_source%3Demail_share%26utm_medium%3Dshare%26utm_campaign%3Dnn-mag7-en-post-ep057-share%26utm_content%3Dbody" aria-label="Share by email">&#9993; Email</a>
                 <button onclick="navigator.clipboard.writeText(window.location.href).then(function(){this.textContent='\u2713 Copied'}.bind(this))" aria-label="Copy link">&#128279; Copy link</button>
             </div>
 
@@ -1589,48 +1675,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 16 sources</span> <span aria-hidden="true">·</span> <span>17 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20MAG%207%20Daily%20Ep57&body=Re%3A%20https%3A//nerranetwork.com/blog/mag7/ep057.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get Nerra Daily, the free 7:00 AM Eastern email with the day’s stories from every show. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-              data-newsletter="1"
-          data-source="src-nerranetwork"
-          data-show="mag7"
-          data-form-id="blog-mag7-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Send me Nerra Daily"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-mag7"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-mag7" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-mag7">Company</label>
-            <input type="text" id="spi-post-company-mag7" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Send me Nerra Daily
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        One email a day. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-        <a href="../../personal-interest.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra Personal →</a>
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20MAG%207%20Daily%20Ep57&body=Re: https://nerranetwork.com/blog/mag7/ep057.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1663,6 +1707,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1716,7 +1761,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep056.html" class="blog-related-card" style="--card-show-color: #334155">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #334155, white 35%)">Ep 56</span>
-                        <h3>More than 50,000 CUDA cores define Nvidia’s Rubin HPC… · MAG 7 Daily</h3>
+                        <h3>More than 50,000 CUDA cores define Nvidia’s Rubin HPC · MAG 7 Daily</h3>
                     </a>
                     
                     <a href="ep059.html" class="blog-related-card" style="--card-show-color: #334155">
@@ -1726,7 +1771,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep055.html" class="blog-related-card" style="--card-show-color: #334155">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #334155, white 35%)">Ep 55</span>
-                        <h3>Forty Amazon Leo satellites were destroyed ten minutes… · MAG 7 Daily</h3>
+                        <h3>Forty Amazon Leo satellites were destroyed ten minutes · MAG 7 Daily</h3>
                     </a>
                     
                     <a href="ep060.html" class="blog-related-card" style="--card-show-color: #334155">
@@ -2219,7 +2264,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=7c005f65" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>

@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="Prediction Markets Daily Blog RSS" href="https://nerranetwork.com/blog_prediction_markets.rss">
@@ -349,7 +349,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1101,6 +1101,34 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow Prediction Markets Daily</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="prediction_markets"
+                   href="https://podcasts.apple.com/us/podcast/id6818850961?utm_source=nerranetwork&utm_medium=blog&utm_campaign=prediction_markets"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="prediction_markets"
+                   href="../../prediction_markets_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/prediction_markets/ep043.html"
+                        data-share-title="Polymarket&#39;s unit is now approved to broker U.S. futures.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1144,26 +1172,73 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get Prediction Markets Daily in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="prediction_markets"
+                      data-form-id="blog-prediction_markets-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="Prediction Markets Daily">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>Tokenpost reported on November 4, 2026 that Polymarket's PM Derivatives won NFA approval for a U.S. brokerage. <a href="https://www.tokenpost.com/news/regulation/48385" target="_blank" rel="noopener" class="blog-key-facts-src">tokenpost.com</a></li>
+                    <li>Reuters reported on November 3, 2026 that a Polymarket unit received a U.S. industry organization's approval to be a futures broker. <a href="https://www.reuters.com/business/finance/polymarket-unit-gets-us-industry-organizations-approval-be-futures-broker-2026-11-03/" target="_blank" rel="noopener" class="blog-key-facts-src">reuters.com</a></li>
+                    <li>Coatue, Balyasny and Millennium backed Kalshi in a $1 billion funding round. <a href="https://hedgeweek.com/news/coatue-balyasny-and-millennium-back-kalshi-in-1bn-funding-round" target="_blank" rel="noopener" class="blog-key-facts-src">hedgeweek.com</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">7 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-apple-updates-insider-trading-policy-to-ban-prediction-marke">Apple updates insider trading policy to ban prediction market trading</a></li>
+                    <li><a href="#story-coatue-balyasny-and-millennium-back-kalshi-in-1bn-funding-ro">Coatue, Balyasny and Millennium back Kalshi in $1bn funding round</a></li>
+                    <li><a href="#story-polymarket-accurately-predicts-2026-midterm-senate-results-e">Polymarket Accurately Predicts 2026 Midterm Senate Results, Except South Carolina</a></li>
+                    <li><a href="#story-kalshis-tarek-mansour-wants-to-depolarize-the-conversation">Kalshi’s Tarek Mansour Wants to ‘Depolarize the Conversation’</a></li>
+                    <li><a href="#story-election-trading-stagnates-on-prediction-markets-after-2024">Election Trading Stagnates on Prediction Markets After 2024 Boom</a></li>
+                    <li><a href="#story-health-care-and-abortion-bill-forecasts-by-midterms-outcome">Health care and abortion bill forecasts by midterms outcome</a></li>
+                    <li><a href="#story-play-money-smart-money-manifold-favoured-dems">Play money = Smart money, Manifold favoured dems</a></li>
+                </ol>
+            </nav>
+            
             <p><strong>What You Need to Know:</strong> Polymarket's unit is now approved to broker U.S. futures. Tokenpost reports that PM Derivatives won National Futures Association approval for a U.S. brokerage, and Reuters reports that a Polymarket unit received a U.S. industry organization's approval to be a futures broker. The step is an industry approval, not a court judgment.</p>
 <h2 id="top-story">Top Story</h2>
 <p>Polymarket's PM Derivatives has National Futures Association approval to operate a U.S. brokerage, Tokenpost reported on November 4, 2026. Reuters, on November 3, 2026, reported that a Polymarket unit received a U.S. industry organization's approval to be a futures broker. The approval is what stands between that unit and brokerage activity it did not have from this organization before. The reports describe an industry-organization approval, not a court ruling and not a Commodity Futures Trading Commission final rule. Source: <a href="https://www.tokenpost.com/news/regulation/48385" target="_blank" rel="noopener">tokenpost.com</a> Source: <a href="https://www.reuters.com/business/finance/polymarket-unit-gets-us-industry-organizations-approval-be-futures-broker-2026-11-03/" target="_blank" rel="noopener">reuters.com</a></p>
 <h2 id="the-ecosystem">The Ecosystem</h2>
-<p><strong>Apple updates insider trading policy to ban prediction market trading: Crypto Briefing</strong></p>
+<p id="story-apple-updates-insider-trading-policy-to-ban-prediction-marke"><strong>Apple updates insider trading policy to ban prediction market trading: Crypto Briefing</strong></p>
 <p>Crypto Briefing reports that Apple has updated its insider-trading policy to ban prediction-market trading by staff. BigGo Finance reports that an SEC annual report shows Apple explicitly bans taking confidential information into prediction markets. The two reports describe an employer rule on employees, not a regulator's case against a venue. Source: <a href="https://cryptobriefing.com/apple-bans-employee-prediction-market-trading/" target="_blank" rel="noopener">cryptobriefing.com</a> Source: <a href="https://finance.biggo.com/news/16b256dd-16d2-4729-8367-ce3697b9561d" target="_blank" rel="noopener">finance.biggo.com</a></p>
-<p><strong>Coatue, Balyasny and Millennium back Kalshi in $1bn funding round: Hedgeweek</strong></p>
+<p id="story-coatue-balyasny-and-millennium-back-kalshi-in-1bn-funding-ro"><strong>Coatue, Balyasny and Millennium back Kalshi in $1bn funding round: Hedgeweek</strong></p>
 <p>Hedgeweek reports that Coatue, Balyasny and Millennium are backing Kalshi in a $1 billion funding round. The new names on the cap table are hedge-fund firms putting capital behind the exchange. Source: <a href="https://hedgeweek.com/news/coatue-balyasny-and-millennium-back-kalshi-in-1bn-funding-round" target="_blank" rel="noopener">hedgeweek.com</a></p>
-<p><strong>Polymarket Accurately Predicts 2026 Midterm Senate Results, Except South Carolina: KuCoin</strong></p>
+<p id="story-polymarket-accurately-predicts-2026-midterm-senate-results-e"><strong>Polymarket Accurately Predicts 2026 Midterm Senate Results, Except South Carolina: KuCoin</strong></p>
 <p>KuCoin reports that Polymarket's Senate prices matched the 2026 midterm Senate results except in South Carolina. Investing.com reports that Democrat Andrews' South Carolina victory defied prediction-market prices. On Kalshi, Annie Andrews was priced at a 33 percent implied probability on November 2, 2026, with Darline Graham at 67 percent, and at 39 percent when polls closed, before Kalshi's own projection put Andrews at 99 percent. Kalshi News says those projections do not imply market resolution or that races have been called. A New York Times/Siena poll had that race tied at 48 percent, and Kalshi's polling average had Graham ahead by about 1.5 points, so the contract sat far from both the polls and the venue's later projection. Source: <a href="https://www.kucoin.com/news/flash/polymarket-accurately-predicts-2026-midterm-senate-results-except-south-carolina" target="_blank" rel="noopener">kucoin.com</a> Source: <a href="https://www.investing.com/news/stock-market-news/democrat-andrews-south-carolina-midterm-victory-defies-prediction-markets-odds-4997439" target="_blank" rel="noopener">investing.com</a> Source: <a href="https://news.kalshi.com/p/kalshi-projects-annie-andrews-wins-south-carolina-senate-race" target="_blank" rel="noopener">news.kalshi.com</a></p>
 <h2 id="also-today">Also Today</h2>
-<p><strong>Kalshi’s Tarek Mansour Wants to ‘Depolarize the Conversation’: Columbia Journalism Review</strong></p>
+<p id="story-kalshis-tarek-mansour-wants-to-depolarize-the-conversation"><strong>Kalshi’s Tarek Mansour Wants to ‘Depolarize the Conversation’: Columbia Journalism Review</strong></p>
 <p>Columbia Journalism Review published an interview with Kalshi's Tarek Mansour under a headline saying he wants to depolarize the conversation. Source: <a href="https://www.cjr.org/the-interview/kalshis-tarek-mansour-wants-to-depolarize-the-conversation-midterms-betting-prediction-markets-insider-donald-trump-jr-board.php" target="_blank" rel="noopener">cjr.org</a></p>
-<p><strong>Election Trading Stagnates on Prediction Markets After 2024 Boom: Bloomberg</strong></p>
+<p id="story-election-trading-stagnates-on-prediction-markets-after-2024"><strong>Election Trading Stagnates on Prediction Markets After 2024 Boom: Bloomberg</strong></p>
 <p>Bloomberg reports that election trading on prediction markets has stagnated after the 2024 boom. Source: <a href="https://www.bloomberg.com/news/articles/2026-11-03/midterm-election-trading-on-kalshi-and-polymarket-lags-prediction-market-boom" target="_blank" rel="noopener">bloomberg.com</a></p>
-<p><strong>Health care and abortion bill forecasts by midterms outcome: Metaculus</strong></p>
+<p id="story-health-care-and-abortion-bill-forecasts-by-midterms-outcome"><strong>Health care and abortion bill forecasts by midterms outcome: Metaculus</strong></p>
 <p>Metaculus puts restoring enhanced ACA credits at 67 percent if Democrats win both chambers, 12 percent if control is split, and 3 percent if Republicans hold both, and puts a bill restricting abortion funding or access at 44 percent if Republicans hold both, 3 percent if split, and under 1 percent if Democrats win both. Source: <a href="https://x.com/metaculus/status/2117769475772543132" target="_blank" rel="noopener">x.com</a></p>
-<p><strong>Play money = Smart money, Manifold favoured dems: Manifold Markets</strong></p>
+<p id="story-play-money-smart-money-manifold-favoured-dems"><strong>Play money = Smart money, Manifold favoured dems: Manifold Markets</strong></p>
 <p>Manifold Markets said its play-money prices favoured Democrats and beat real-money sites on accuracy and speed; that is the venue's claim about play money, not a dollar market. Source: <a href="https://x.com/ManifoldMarkets/status/2117895347951591527" target="_blank" rel="noopener">x.com</a></p>
 <h2 id="the-board">The Board</h2>
 <p>Which Senate swing states Republicans will win, leading outcome None at a price implying 84 percent, up 50.5 points in 24 hours — Polymarket — 24-hour volume $14.9 million — read 2026-11-04 11:08 UTC.</p>
@@ -1190,92 +1265,92 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://www.tokenpost.com/news/regulation/48385" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=tokenpost.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">tokenpost.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=tokenpost.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Polymarket's unit is now approved to broker U.S. futures.</span><span class="source-domain source-domain--sub">tokenpost.com</span></span>
                     </a>
                     
                     <a href="https://www.reuters.com/business/finance/polymarket-unit-gets-us-industry-organizations-approval-be-futures-broker-2026-11-03/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=reuters.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">reuters.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=reuters.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Polymarket's unit is now approved to broker U.S. futures.</span><span class="source-domain source-domain--sub">reuters.com</span></span>
                     </a>
                     
                     <a href="https://cryptobriefing.com/apple-bans-employee-prediction-market-trading/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=cryptobriefing.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">cryptobriefing.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=cryptobriefing.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Apple updates insider trading policy to ban prediction market trading</span><span class="source-domain source-domain--sub">cryptobriefing.com</span></span>
                     </a>
                     
                     <a href="https://finance.biggo.com/news/16b256dd-16d2-4729-8367-ce3697b9561d" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=finance.biggo.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">finance.biggo.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=finance.biggo.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Apple updates insider trading policy to ban prediction market trading</span><span class="source-domain source-domain--sub">finance.biggo.com</span></span>
                     </a>
                     
                     <a href="https://hedgeweek.com/news/coatue-balyasny-and-millennium-back-kalshi-in-1bn-funding-round" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=hedgeweek.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">hedgeweek.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=hedgeweek.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Coatue, Balyasny and Millennium back Kalshi in $1bn funding round</span><span class="source-domain source-domain--sub">hedgeweek.com</span></span>
                     </a>
                     
                     <a href="https://www.kucoin.com/news/flash/polymarket-accurately-predicts-2026-midterm-senate-results-except-south-carolina" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=kucoin.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">kucoin.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=kucoin.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Polymarket Accurately Predicts 2026 Midterm Senate Results, Except South Carolina</span><span class="source-domain source-domain--sub">kucoin.com</span></span>
                     </a>
                     
                     <a href="https://www.investing.com/news/stock-market-news/democrat-andrews-south-carolina-midterm-victory-defies-prediction-markets-odds-4997439" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=investing.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">investing.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=investing.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Polymarket Accurately Predicts 2026 Midterm Senate Results, Except South Carolina</span><span class="source-domain source-domain--sub">investing.com</span></span>
                     </a>
                     
                     <a href="https://news.kalshi.com/p/kalshi-projects-annie-andrews-wins-south-carolina-senate-race" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=news.kalshi.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">news.kalshi.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=news.kalshi.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Polymarket Accurately Predicts 2026 Midterm Senate Results, Except South Carolina</span><span class="source-domain source-domain--sub">news.kalshi.com</span></span>
                     </a>
                     
                     <a href="https://www.cjr.org/the-interview/kalshis-tarek-mansour-wants-to-depolarize-the-conversation-midterms-betting-prediction-markets-insider-donald-trump-jr-board.php" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=cjr.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">cjr.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=cjr.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Kalshi’s Tarek Mansour Wants to ‘Depolarize the Conversation’</span><span class="source-domain source-domain--sub">cjr.org</span></span>
                     </a>
                     
                     <a href="https://www.bloomberg.com/news/articles/2026-11-03/midterm-election-trading-on-kalshi-and-polymarket-lags-prediction-market-boom" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=bloomberg.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">bloomberg.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=bloomberg.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Election Trading Stagnates on Prediction Markets After 2024 Boom</span><span class="source-domain source-domain--sub">bloomberg.com</span></span>
                     </a>
                     
                     <a href="https://x.com/metaculus/status/2117769475772543132" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">x.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Health care and abortion bill forecasts by midterms outcome</span><span class="source-domain source-domain--sub">x.com</span></span>
                     </a>
                     
                     <a href="https://x.com/ManifoldMarkets/status/2117895347951591527" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">x.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Play money = Smart money, Manifold favoured dems</span><span class="source-domain source-domain--sub">x.com</span></span>
                     </a>
                     
                     <a href="https://polymarket.com/event/which-tossup-senate-states-will-republicans-win-ak-ia-ks-me-mi-oh-tx" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=polymarket.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=polymarket.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">polymarket.com</span>
                     </a>
                     
                     <a href="https://polymarket.com/event/presidential-election-winner-2028" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=polymarket.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=polymarket.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">polymarket.com</span>
                     </a>
                     
                     <a href="https://polymarket.com/event/republican-presidential-nominee-2028" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=polymarket.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=polymarket.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">polymarket.com</span>
                     </a>
                     
                     <a href="https://kalshi.com/markets/kxnextspeaker" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=kalshi.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=kalshi.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">kalshi.com</span>
                     </a>
                     
                     <a href="https://manifold.markets/LarsDoucet/will-jd-vance-win-the-2028-us-presi" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=manifold.markets&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=manifold.markets&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">manifold.markets</span>
                     </a>
                     
                     <a href="https://polymarket.com/event/what-will-trump-say-on-november-4?dub_id=9p4HrSimQFiMJDQI" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=polymarket.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=polymarket.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">polymarket.com</span>
                     </a>
                     
@@ -1590,46 +1665,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 21 sources</span> <span aria-hidden="true">·</span> <span>24 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>1 claim published and marked not yet verified</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20Prediction%20Markets%20Daily%20Ep43&body=Re%3A%20https%3A//nerranetwork.com/blog/prediction_markets/ep043.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get a quiet nudge with occasional Personal tips. No charge, no card. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-          data-source="src-nerranetwork"
-          data-show="prediction_markets"
-          data-form-id="blog-prediction_markets-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Shows stay free either way."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Save my email"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-prediction_markets"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-prediction_markets" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-prediction_markets">Company</label>
-            <input type="text" id="spi-post-company-prediction_markets" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Save my email
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        We’ll only email you about Nerra Personal. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20Prediction%20Markets%20Daily%20Ep43&body=Re: https://nerranetwork.com/blog/prediction_markets/ep043.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1662,6 +1697,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1715,7 +1751,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep042.html" class="blog-related-card" style="--card-show-color: #A21CAF">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #A21CAF, white 35%)">Ep 42</span>
-                        <h3>Illinois took its blocked prediction-markets law to the… · Prediction Markets Daily</h3>
+                        <h3>Illinois took its blocked prediction-markets law · Prediction Markets Daily</h3>
                     </a>
                     
                     <a href="ep045.html" class="blog-related-card" style="--card-show-color: #A21CAF">
@@ -1725,7 +1761,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep041.html" class="blog-related-card" style="--card-show-color: #A21CAF">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #A21CAF, white 35%)">Ep 41</span>
-                        <h3>A $400,000 Polymarket insider case now goes to a New… · Prediction Markets Daily</h3>
+                        <h3>A $400,000 Polymarket insider case now goes · Prediction Markets Daily</h3>
                     </a>
                     
                     <a href="ep046.html" class="blog-related-card" style="--card-show-color: #A21CAF">
@@ -2008,7 +2044,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                     <p style="margin-top:0.5rem;font-size:0.85rem;">
-                        <a href="../../personal-interest.html">Personal tips by email — no charge →</a>
+                        <a href="../../personal-interest.html">Hear a Nerra Personal sample →</a>
                         <span style="opacity:0.5;margin:0 0.35rem;">·</span>
                         <a href="../../join.html">Or start Nerra Personal →</a>
                         <a class="nn-account-link" href="../../account.html" style="display:none;margin-left:0.75rem;">Your account →</a>
@@ -2218,7 +2254,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=708996ab" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
@@ -2248,7 +2284,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <button type="button" class="nn-consent-close" aria-label="Close">&times;</button>
             <div class="nn-consent-copy">
                 <h2 class="nn-consent-heading" id="nn-consent-heading">Cookies on Nerra</h2>
-                <div class="nn-consent-text">Some cookies keep the site working. Before you choose, Google gets only basic, cookie-free signals (for example, that a page loaded), with no cookies or IDs that identify you. With your OK you can also turn on: Analytics, which uses Google Analytics cookies to show us which pages and episodes are useful, and Ad measurement, which uses Google Ads to measure sign-ups from our ads. When you sign up for Personal tips, Ad measurement also sends Google a coded (hashed) version of your email. Change your mind any time from Cookie settings at the bottom of every page. <a class="nn-consent-privacy" href="../../privacy-policy.html">Privacy policy</a>.</div>
+                <div class="nn-consent-text">Some cookies keep the site working. Before you choose, Google gets only basic, cookie-free signals (for example, that a page loaded), with no cookies or IDs that identify you. With your OK you can also turn on: Analytics, which uses Google Analytics cookies to show us which pages and episodes are useful, and Ad measurement, which uses Google Ads to measure sign-ups from our ads. When you sign up from a Nerra Personal page, Ad measurement also sends Google a coded (hashed) version of your email. Change your mind any time from Cookie settings at the bottom of every page. <a class="nn-consent-privacy" href="../../privacy-policy.html">Privacy policy</a>.</div>
             </div>
             <div class="nn-consent-actions">
                 <button type="button" class="nn-consent-btn" data-nn-consent="accept-all">Accept all</button>

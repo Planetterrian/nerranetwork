@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="MAG 7 Daily Blog RSS" href="https://nerranetwork.com/blog_mag7.rss">
@@ -349,7 +349,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1106,6 +1106,34 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow MAG 7 Daily</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="mag7"
+                   href="https://podcasts.apple.com/us/podcast/id6818850548?utm_source=nerranetwork&utm_medium=blog&utm_campaign=mag7"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="mag7"
+                   href="../../mag7_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/mag7/ep053.html"
+                        data-share-title="Nearly twenty billion dollars in Lambda leases rides an Nvidia guarantee executives now doubt.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1151,40 +1179,99 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get MAG 7 Daily in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="mag7"
+                      data-form-id="blog-mag7-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="MAG 7 Daily">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>Nvidia has guaranteed nearly $20 billion in Lambda leases and agreed to buy CoreWeave's unsold cloud capacity. <a href="https://www.theinformation.com/articles/nvidias-dealmaking-binge-faces-reckoning-jensen-huangs-exit" target="_blank" rel="noopener" class="blog-key-facts-src">theinformation.com</a></li>
+                    <li>Microsoft said a Microsoft 365 and Copilot outage affecting users in 74 countries for more than 24 hours has been fixed and was caused by an earlier network capacity upgrade, not cyber or AI agents. <a href="https://thefederal.com/category/business/microsoft-fixes-global-outage-affecting-microsoft-365-and-copilot-across-74-countries-262900" target="_blank" rel="noopener" class="blog-key-facts-src">thefederal.com</a></li>
+                    <li>Federal officials said Friday's nationwide ground stop was aging FAA telecom equipment, not the Microsoft outage and not the SMART tool, and US airspace reopened at 5:15 p.m. Pacific. <a href="https://www.geekwire.com/2026/dhs-chief-sees-no-microsoft-link-to-faa-ground-stop-says-possible-ai-role-being-investigated/" target="_blank" rel="noopener" class="blog-key-facts-src">geekwire.com</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">14 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-nvidias-nearly-20-billion-lambda-guarantee-meets-a-fading-ne">Nvidia's nearly $20 billion Lambda guarantee meets a fading neocloud assumption</a></li>
+                    <li><a href="#story-microsoft-says-the-74-country-microsoft-365-outage-is-fixed">Microsoft says the 74-country Microsoft 365 outage is fixed, and officials separate it from the FAA ground stop</a></li>
+                    <li><a href="#story-openfold3-preview-lands-on-sagemaker-jumpstart-for-structure">OpenFold3-preview lands on SageMaker JumpStart for structure prediction</a></li>
+                    <li><a href="#story-claude-turns-on-by-default-for-unset-uk-copilot-tenants-on-d">Claude turns on by default for unset UK Copilot tenants on December 9</a></li>
+                    <li><a href="#story-google-wallet-connects-to-gemini-for-us-spending-questions">Google Wallet connects to Gemini for US spending questions</a></li>
+                </ol>
+                <details class="blog-stories-more">
+                    <summary>All 14 stories</summary>
+                    <ol start="6">
+                        <li><a href="#story-siri-ai-stays-off-the-homepod-mini-2-after-software-2721">Siri AI stays off the HomePod mini 2 after software 27.2.1</a></li>
+                        <li><a href="#story-amazon-agrees-to-be-fermis-anchor-tenant">Amazon agrees to be Fermi's anchor tenant</a></li>
+                        <li><a href="#story-amazon-plans-a-world-product-graph-of-goods-it-does-not-sell">Amazon plans a World Product Graph of goods it does not sell</a></li>
+                        <li><a href="#story-android-xr-glasses-will-hide-faces-from-gemini">Android XR glasses will hide faces from Gemini</a></li>
+                        <li><a href="#story-a-new-agentcore-runtime-price-charges-79-more-for-memory">A new AgentCore Runtime price charges 79% more for memory</a></li>
+                        <li><a href="#story-us-shoppers-avoided-4-billion-store-trips-amazon-says">US shoppers avoided 4 billion store trips, Amazon says</a></li>
+                        <li><a href="#story-nvidia-calls-ceo-candidate-talk-premature">Nvidia calls CEO-candidate talk premature</a></li>
+                        <li><a href="#story-amazon-threat-intelligence-flags-artex-agent-campaigns">Amazon Threat Intelligence flags ARTEX agent campaigns</a></li>
+                        <li><a href="#story-founders-mark-down-the-cheques-that-used-to-follow-huang">Founders mark down the cheques that used to follow Huang</a></li>
+                    </ol>
+                </details>
+            </nav>
+            
             <p><strong>What You Need to Know:</strong> Nearly twenty billion dollars in Lambda leases rides an Nvidia guarantee executives now doubt. Microsoft says Microsoft 365 and Copilot are restored after an outage that reached users in 74 countries, and federal officials separated Friday's airspace ground stop from that fault. Amazon published an OpenFold3 endpoint on SageMaker, and unset UK Copilot tenants get Claude by default on December 9.</p>
 <h2 id="top-news">Top News</h2>
-<p><strong>Nvidia's nearly $20 billion Lambda guarantee meets a fading neocloud assumption: The Information</strong></p>
+<p id="story-nvidias-nearly-20-billion-lambda-guarantee-meets-a-fading-ne"><strong>Nvidia's nearly $20 billion Lambda guarantee meets a fading neocloud assumption: The Information</strong></p>
 <p>Nvidia has guaranteed nearly $20 billion in Lambda leases and agreed to buy CoreWeave's unsold cloud capacity, The Information reported. Finance executives told The Information that, with Jensen Huang gone, the assumption Nvidia will step in to help neoclouds has largely evaporated. Source: <a href="https://www.theinformation.com/articles/nvidias-dealmaking-binge-faces-reckoning-jensen-huangs-exit" target="_blank" rel="noopener">theinformation.com</a></p>
-<p><strong>Microsoft says the 74-country Microsoft 365 outage is fixed, and officials separate it from the FAA ground stop: The Federal</strong></p>
+<p id="story-microsoft-says-the-74-country-microsoft-365-outage-is-fixed"><strong>Microsoft says the 74-country Microsoft 365 outage is fixed, and officials separate it from the FAA ground stop: The Federal</strong></p>
 <p>Microsoft said it has restored Microsoft 365 and Copilot after users in 74 countries were unable to reach services for more than 24 hours. The company blamed an issue during an earlier network capacity upgrade that surfaced after a recent network change, and described it as a technical fault not related to cyber or AI agents. The Federal reported that Teams chats and meetings returned before some Exchange Online calendar features, that OpenAI and Anthropic's Microsoft 365 connectors were affected, that IndiGo and Akasa Air reported email problems while Air India rerouted email and flights continued, and that NHS staff in the UK turned to paper records. GeekWire reported that Homeland Security Secretary Markwayne Mullin and Transportation Secretary Sean Duffy said Friday's nationwide ground stop was aging FAA telecom gear, not Microsoft and not the FAA's SMART traffic-planning tool. Duffy said unstable radar and communications data began at 12:36 p.m. Pacific, the FAA reopened US airspace at 5:15 p.m. Pacific, new IP switches held while older hardware on 1980s copper lines did not, and he wants $50 billion after the administration asked Congress for an additional $30.1 billion. Microsoft said it had no indication the ground stop was related to its disruption and that a full post-incident report will follow the review. Microsoft said in January that it had more than 450 million paid commercial Microsoft 365 subscriptions. Source: <a href="https://thefederal.com/category/business/microsoft-fixes-global-outage-affecting-microsoft-365-and-copilot-across-74-countries-262900" target="_blank" rel="noopener">thefederal.com</a> Source: <a href="https://www.geekwire.com/2026/dhs-chief-sees-no-microsoft-link-to-faa-ground-stop-says-possible-ai-role-being-investigated/" target="_blank" rel="noopener">geekwire.com</a></p>
-<p><strong>OpenFold3-preview lands on SageMaker JumpStart for structure prediction: Amazon Web Services</strong></p>
+<p id="story-openfold3-preview-lands-on-sagemaker-jumpstart-for-structure"><strong>OpenFold3-preview lands on SageMaker JumpStart for structure prediction: Amazon Web Services</strong></p>
 <p>Amazon Web Services published a way to deploy OpenFold3-preview from SageMaker JumpStart, an open-source all-atom model from the OpenFold Consortium and the AlQuraishi Lab at Columbia University, released under the Apache 2.0 license. The endpoint predicts joint 3D structures of proteins, DNA, RNA, small-molecule ligands and the complexes they form, and it runs with network isolation so sequences stay in the customer's account. A real-time SageMaker request is capped at 60 seconds, so this model uses asynchronous inference with an invocation timeout of up to one hour, and the endpoint can scale to zero instances when the queue is empty. Source: <a href="https://aws.amazon.com/blogs/machine-learning/openfold3-on-amazon-sagemaker-jumpstart-predict-biomolecular-structures/" target="_blank" rel="noopener">aws.amazon.com</a></p>
-<p><strong>Claude turns on by default for unset UK Copilot tenants on December 9: Mezha</strong></p>
+<p id="story-claude-turns-on-by-default-for-unset-uk-copilot-tenants-on-d"><strong>Claude turns on by default for unset UK Copilot tenants on December 9: Mezha</strong></p>
 <p>From December 9, UK organizations that have not chosen a setting will have Claude enabled by default in Microsoft 365 Copilot, while EU organizations stay opted out unless an administrator turns it on. Message Center post MC1546435, as reported by Mezha and Notebookcheck, treats an unchanged setting as opting in. Microsoft says Claude models in Copilot, Researcher, Copilot Studio and the Power Platform are currently excluded from the EU Data Boundary, and The Register reports that Anthropic processes that data in the US. The UK is outside the boundary, so Microsoft is dropping the exception there and retiring the option to allow Claude only in Copilot inside the Microsoft 365 apps. UK administrators who want Claude disabled, or limited to specific users and groups, must select that before December 9; only AI administrators and global administrators can make the change. Models with data retention, including Claude Fable 5 and Claude Mythos 5, stay separate under Anthropic's own terms, which keep most inputs and outputs for up to 30 days, and administrators must enable those models themselves. The notices cover managed work accounts, not Microsoft 365 Personal or Family. Source: <a href="https://mezha.net/eng/news/mezha-84aa3f414683a4191d6ffd08_microsoft_to_enable/" target="_blank" rel="noopener">mezha.net</a> Source: <a href="https://www.notebookcheck.net/Microsoft-365-Copilot-turns-on-Claude-for-UK-tenants-on-December-9.1449506.0.html" target="_blank" rel="noopener">notebookcheck.net</a></p>
 <h2 id="company-desk">Company Desk</h2>
-<p><strong>Google Wallet connects to Gemini for US spending questions: Indian Television</strong></p>
+<p id="story-google-wallet-connects-to-gemini-for-us-spending-questions"><strong>Google Wallet connects to Gemini for US spending questions: Indian Television</strong></p>
 <p>Google is connecting Google Wallet to Gemini Personal Intelligence, which already draws on apps such as Gmail, so people can ask about spending, subscriptions and recurring payments. Indian Television reported the link is rolling out to all Gemini app users in the US on the web, Android and iOS, that connecting Wallet is optional, and that access is read-only: the assistant can analyse transactions but cannot transfer money, manage accounts or make investments. Users turn it on in Connected Apps, tag <a href="https://x.com/Google" target="_blank" rel="noopener">@Google</a> Wallet, and can add bank and credit-card accounts through Plaid. Google is also adding Memory Summary, a view of the preferences, interests and goals Gemini uses, which users can review, change or delete. Shattered.io headlined the bank connection as US users 18 and older only. Source: <a href="https://indiantelevision.com/mam/google-adds-wallet-to-gemini-for-personalised-financial-insights/" target="_blank" rel="noopener">indiantelevision.com</a> Source: <a href="https://www.thurrott.com/a-i/google-gemini-a-i/343856/google-brings-wallet-to-gemini" target="_blank" rel="noopener">thurrott.com</a> Source: <a href="https://shattered.io/gemini-google-wallet-bank-accounts-plaid-read-only-us-18-plus/" target="_blank" rel="noopener">shattered.io</a></p>
-<p><strong>Siri AI stays off the HomePod mini 2 after software 27.2.1: MacRumors</strong></p>
+<p id="story-siri-ai-stays-off-the-homepod-mini-2-after-software-2721"><strong>Siri AI stays off the HomePod mini 2 after software 27.2.1: MacRumors</strong></p>
 <p>MacRumors reported that HomePod software 27.2.1, out today, still does not enable Siri AI on the HomePod mini 2. The speaker has 2GB of RAM, under the 8GB minimum for dedicated Siri AI, so personal-context requests need a paired Apple Intelligence iPhone or iPad with Siri AI turned on. The same day's tvOS 27.2.1 does enable Siri AI on the Apple TV 4K second generation and third generation, as an opt-in under Settings, General, Siri; leaving that switch alone keeps Siri Classic. Source: <a href="https://www.macrumors.com/2026/11/13/homepod-mini-2-still-lacks-siri-ai/" target="_blank" rel="noopener">macrumors.com</a></p>
 <h2 id="also-today">Also Today</h2>
-<p><strong>Amazon agrees to be Fermi's anchor tenant: Financial Times</strong></p>
+<p id="story-amazon-agrees-to-be-fermis-anchor-tenant"><strong>Amazon agrees to be Fermi's anchor tenant: Financial Times</strong></p>
 <p>Amazon agreed to be the anchor tenant of Fermi, the troubled data-centre venture backed by Rick Perry, after earlier talks failed and the boardroom turmoil that followed, the Financial Times reported. Source: <a href="https://www.ft.com/content/692fbfe8-da52-42c0-b436-9c4aff21fbdb?syn-25a6b1a6=1" target="_blank" rel="noopener">ft.com</a></p>
-<p><strong>Amazon plans a World Product Graph of goods it does not sell: The Verge</strong></p>
+<p id="story-amazon-plans-a-world-product-graph-of-goods-it-does-not-sell"><strong>Amazon plans a World Product Graph of goods it does not sell: The Verge</strong></p>
 <p>Amazon plans a vault, called the World Product Graph, of data on every product sold anywhere online, including products Amazon does not sell, and intends to surface that information on its own site so shoppers are less likely to leave, The Verge reported from Reuters. Source: <a href="https://www.theverge.com/tech/1033697/amazon-world-product-graph-ai-search" target="_blank" rel="noopener">theverge.com</a></p>
-<p><strong>Android XR glasses will hide faces from Gemini: Android Police</strong></p>
+<p id="story-android-xr-glasses-will-hide-faces-from-gemini"><strong>Android XR glasses will hide faces from Gemini: Android Police</strong></p>
 <p>Google's Android XR smart glasses will hide faces from Gemini and ban real-time facial recognition, Android Police reported. Source: <a href="https://www.androidpolice.com/android-xr-smart-glasses-will-hide-faces-from-gemini-ban-real-time-facial-recognition/" target="_blank" rel="noopener">androidpolice.com</a></p>
-<p><strong>A new AgentCore Runtime price charges 79% more for memory: Tech Times</strong></p>
+<p id="story-a-new-agentcore-runtime-price-charges-79-more-for-memory"><strong>A new AgentCore Runtime price charges 79% more for memory: Tech Times</strong></p>
 <p>Tech Times reported that a new AWS AgentCore Runtime pricing version charges 79% more for memory, with any savings depending on idle time. Source: <a href="https://www.techtimes.com/articles/330612/20261114/aws-agentcore-runtime-pricing-new-version-charges-79-more-memory-savings-hinge-idle-time.htm" target="_blank" rel="noopener">techtimes.com</a></p>
-<p><strong>US shoppers avoided 4 billion store trips, Amazon says: Amazon News</strong></p>
+<p id="story-us-shoppers-avoided-4-billion-store-trips-amazon-says"><strong>US shoppers avoided 4 billion store trips, Amazon says: Amazon News</strong></p>
 <p>Amazon said that last year US customers avoided more than 4 billion trips to the store and over $11 billion in fuel costs, and that Prime members each saved on average over $650 on delivery fees and fuel, 64 shopping trips and 55 hours. Source: <a href="https://x.com/amazonnews/status/2121285737723134050" target="_blank" rel="noopener">x.com</a></p>
-<p><strong>Nvidia calls CEO-candidate talk premature: Bloomberg</strong></p>
+<p id="story-nvidia-calls-ceo-candidate-talk-premature"><strong>Nvidia calls CEO-candidate talk premature: Bloomberg</strong></p>
 <p>Nvidia said speculation that it is already talking to chief-executive candidates is premature, and that it is still selecting a firm to find a successor to Jensen Huang, Bloomberg reported. Source: <a href="https://www.bloomberg.com/news/articles/2026-11-13/nvidia-says-speculation-on-new-ceo-candidates-is-premature" target="_blank" rel="noopener">bloomberg.com</a></p>
-<p><strong>Amazon Threat Intelligence flags ARTEX agent campaigns: Amazon Web Services</strong></p>
+<p id="story-amazon-threat-intelligence-flags-artex-agent-campaigns"><strong>Amazon Threat Intelligence flags ARTEX agent campaigns: Amazon Web Services</strong></p>
 <p>Amazon Threat Intelligence said it has observed threat actors running cybercrime campaigns with ARTEX AI agents. Source: <a href="https://aws.amazon.com/blogs/security/amazon-threat-intelligence-observes-threat-actors-running-cybercrime-campaigns-with-artex-ai-agents/" target="_blank" rel="noopener">aws.amazon.com</a></p>
 <h2 id="the-counterpoint">The Counterpoint</h2>
-<p><strong>Founders mark down the cheques that used to follow Huang: TechCrunch</strong></p>
+<p id="story-founders-mark-down-the-cheques-that-used-to-follow-huang"><strong>Founders mark down the cheques that used to follow Huang: TechCrunch</strong></p>
 <p>The lease guarantee is a commitment already written; the funding behaviour around Nvidia is what founders are marking down. TechCrunch reported that Nvidia poured tens of billions of dollars into AI startups under Jensen Huang, and that founders and venture capitalists are bracing for smaller checks and lower valuations without him at the helm. Source: <a href="https://techcrunch.com/2026/11/13/jensen-huangs-departure-blasts-big-hole-in-ai-startup-funding-vcs-and-founders-say/" target="_blank" rel="noopener">techcrunch.com</a></p>
 <h2 id="the-thread-cost-per-solved-task">The Thread: Cost per solved task</h2>
 <p>NVIDIA server version 0.3.0 of NeMo Switchyard is the open-source library Amazon's sample uses to choose which Amazon Bedrock model answers a coding agent. The sample installs switchyard-server 0.3.0 from crates.io and runs LiteLLM image version 1.102.0, both in one container on Amazon Elastic Container Service on AWS Fargate in private subnets. Amazon says NVIDIA documents that server release as a demo and evaluation component, and Amazon calls the integration experimental sample code, not a production deployment.</p>
@@ -1207,98 +1294,98 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://www.theinformation.com/articles/nvidias-dealmaking-binge-faces-reckoning-jensen-huangs-exit" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=theinformation.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">theinformation.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=theinformation.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Nvidia's nearly $20 billion Lambda guarantee meets a fading neocloud assumption</span><span class="source-domain source-domain--sub">theinformation.com</span></span>
                     </a>
                     
                     <a href="https://thefederal.com/category/business/microsoft-fixes-global-outage-affecting-microsoft-365-and-copilot-across-74-countries-262900" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=thefederal.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">thefederal.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=thefederal.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Microsoft says the 74-country Microsoft 365 outage is fixed, and officials separate it from the FAA ground stop</span><span class="source-domain source-domain--sub">thefederal.com</span></span>
                     </a>
                     
                     <a href="https://www.geekwire.com/2026/dhs-chief-sees-no-microsoft-link-to-faa-ground-stop-says-possible-ai-role-being-investigated/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=geekwire.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">geekwire.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=geekwire.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Microsoft says the 74-country Microsoft 365 outage is fixed, and officials separate it from the FAA ground stop</span><span class="source-domain source-domain--sub">geekwire.com</span></span>
                     </a>
                     
                     <a href="https://aws.amazon.com/blogs/machine-learning/openfold3-on-amazon-sagemaker-jumpstart-predict-biomolecular-structures/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=aws.amazon.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">aws.amazon.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=aws.amazon.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">OpenFold3-preview lands on SageMaker JumpStart for structure prediction</span><span class="source-domain source-domain--sub">aws.amazon.com</span></span>
                     </a>
                     
                     <a href="https://mezha.net/eng/news/mezha-84aa3f414683a4191d6ffd08_microsoft_to_enable/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=mezha.net&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">mezha.net</span>
+                        <img src="https://www.google.com/s2/favicons?domain=mezha.net&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Claude turns on by default for unset UK Copilot tenants on December 9</span><span class="source-domain source-domain--sub">mezha.net</span></span>
                     </a>
                     
                     <a href="https://www.notebookcheck.net/Microsoft-365-Copilot-turns-on-Claude-for-UK-tenants-on-December-9.1449506.0.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=notebookcheck.net&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">notebookcheck.net</span>
+                        <img src="https://www.google.com/s2/favicons?domain=notebookcheck.net&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Claude turns on by default for unset UK Copilot tenants on December 9</span><span class="source-domain source-domain--sub">notebookcheck.net</span></span>
                     </a>
                     
                     <a href="https://indiantelevision.com/mam/google-adds-wallet-to-gemini-for-personalised-financial-insights/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=indiantelevision.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">indiantelevision.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=indiantelevision.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Google Wallet connects to Gemini for US spending questions</span><span class="source-domain source-domain--sub">indiantelevision.com</span></span>
                     </a>
                     
                     <a href="https://www.thurrott.com/a-i/google-gemini-a-i/343856/google-brings-wallet-to-gemini" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=thurrott.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">thurrott.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=thurrott.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Google Wallet connects to Gemini for US spending questions</span><span class="source-domain source-domain--sub">thurrott.com</span></span>
                     </a>
                     
                     <a href="https://shattered.io/gemini-google-wallet-bank-accounts-plaid-read-only-us-18-plus/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=shattered.io&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">shattered.io</span>
+                        <img src="https://www.google.com/s2/favicons?domain=shattered.io&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Google Wallet connects to Gemini for US spending questions</span><span class="source-domain source-domain--sub">shattered.io</span></span>
                     </a>
                     
                     <a href="https://www.macrumors.com/2026/11/13/homepod-mini-2-still-lacks-siri-ai/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=macrumors.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">macrumors.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=macrumors.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Siri AI stays off the HomePod mini 2 after software 27.2.1</span><span class="source-domain source-domain--sub">macrumors.com</span></span>
                     </a>
                     
                     <a href="https://www.ft.com/content/692fbfe8-da52-42c0-b436-9c4aff21fbdb?syn-25a6b1a6=1" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=ft.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">ft.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=ft.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Amazon agrees to be Fermi's anchor tenant</span><span class="source-domain source-domain--sub">ft.com</span></span>
                     </a>
                     
                     <a href="https://www.theverge.com/tech/1033697/amazon-world-product-graph-ai-search" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=theverge.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">theverge.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=theverge.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Amazon plans a World Product Graph of goods it does not sell</span><span class="source-domain source-domain--sub">theverge.com</span></span>
                     </a>
                     
                     <a href="https://www.androidpolice.com/android-xr-smart-glasses-will-hide-faces-from-gemini-ban-real-time-facial-recognition/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=androidpolice.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">androidpolice.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=androidpolice.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Android XR glasses will hide faces from Gemini</span><span class="source-domain source-domain--sub">androidpolice.com</span></span>
                     </a>
                     
                     <a href="https://www.techtimes.com/articles/330612/20261114/aws-agentcore-runtime-pricing-new-version-charges-79-more-memory-savings-hinge-idle-time.htm" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=techtimes.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">techtimes.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=techtimes.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">A new AgentCore Runtime price charges 79% more for memory</span><span class="source-domain source-domain--sub">techtimes.com</span></span>
                     </a>
                     
                     <a href="https://x.com/amazonnews/status/2121285737723134050" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">x.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">US shoppers avoided 4 billion store trips, Amazon says</span><span class="source-domain source-domain--sub">x.com</span></span>
                     </a>
                     
                     <a href="https://www.bloomberg.com/news/articles/2026-11-13/nvidia-says-speculation-on-new-ceo-candidates-is-premature" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=bloomberg.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">bloomberg.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=bloomberg.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Nvidia calls CEO-candidate talk premature</span><span class="source-domain source-domain--sub">bloomberg.com</span></span>
                     </a>
                     
                     <a href="https://aws.amazon.com/blogs/security/amazon-threat-intelligence-observes-threat-actors-running-cybercrime-campaigns-with-artex-ai-agents/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=aws.amazon.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">aws.amazon.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=aws.amazon.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Amazon Threat Intelligence flags ARTEX agent campaigns</span><span class="source-domain source-domain--sub">aws.amazon.com</span></span>
                     </a>
                     
                     <a href="https://techcrunch.com/2026/11/13/jensen-huangs-departure-blasts-big-hole-in-ai-startup-funding-vcs-and-founders-say/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=techcrunch.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">techcrunch.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=techcrunch.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Founders mark down the cheques that used to follow Huang</span><span class="source-domain source-domain--sub">techcrunch.com</span></span>
                     </a>
                     
                     <a href="https://aws.amazon.com/blogs/machine-learning/route-coding-agent-requests-to-the-right-model-on-amazon-bedrock-with-nvidia-nemo-switchyard/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=aws.amazon.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">aws.amazon.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=aws.amazon.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Cost per solved task</span><span class="source-domain source-domain--sub">aws.amazon.com</span></span>
                     </a>
                     
                 </div>
@@ -1642,48 +1729,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 19 sources</span> <span aria-hidden="true">·</span> <span>21 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20MAG%207%20Daily%20Ep53&body=Re%3A%20https%3A//nerranetwork.com/blog/mag7/ep053.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get Nerra Daily, the free 7:00 AM Eastern email with the day’s stories from every show. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-              data-newsletter="1"
-          data-source="src-nerranetwork"
-          data-show="mag7"
-          data-form-id="blog-mag7-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Send me Nerra Daily"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-mag7"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-mag7" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-mag7">Company</label>
-            <input type="text" id="spi-post-company-mag7" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Send me Nerra Daily
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        One email a day. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-        <a href="../../personal-interest.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra Personal →</a>
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20MAG%207%20Daily%20Ep53&body=Re: https://nerranetwork.com/blog/mag7/ep053.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1716,6 +1761,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1769,7 +1815,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep052.html" class="blog-related-card" style="--card-show-color: #334155">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #334155, white 35%)">Ep 52</span>
-                        <h3>Gemini 4 Hydrogen scores 51, one point ahead of Google's… · MAG 7 Daily</h3>
+                        <h3>Gemini 4 Hydrogen scores 51 · MAG 7 Daily</h3>
                     </a>
                     
                     <a href="ep055.html" class="blog-related-card" style="--card-show-color: #334155">
@@ -2272,7 +2318,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=7c005f65" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>

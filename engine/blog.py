@@ -2102,6 +2102,28 @@ def _blog_meta_description(metadata: dict, show_config: dict) -> str:
     return hook
 
 
+def _blog_index_description(show_config: dict) -> str:
+    """A show blog index's meta description, inside the ~160 a result shows.
+
+    Dec 8 2026: ``"Read all <Show> episodes as blog posts. <description>"``
+    ran to 404 characters on 22 of the indexes, so Google cut every one of
+    them mid-word. The lead sentence stays; the show's own description
+    follows as whole sentences, or its first clause when no sentence fits
+    (``engine.titles.fit_description`` owns the budget).
+    """
+    from engine.titles import META_DESCRIPTION_MAX, fit_description
+
+    lead = f"Read all {show_config['name']} episodes as blog posts."
+    desc = " ".join((show_config.get("description") or "").split())
+    if not desc:
+        return lead
+    whole = fit_description(f"{lead} {desc}")
+    if whole != lead:
+        return whole
+    rest = fit_description(desc, META_DESCRIPTION_MAX - len(lead) - 1)
+    return f"{lead} {rest}".strip()
+
+
 def _interview_page_title(interview: dict, show_config: dict, ep_num: int) -> str:
     """``<title>`` for an interview episode, or "" when it is not one.
 
@@ -2682,7 +2704,7 @@ def generate_blog_index_html(
     context = {
         "path_prefix": _path_prefix(path_key),
         "page_title": f"{show_config['name']} Blog",
-        "meta_description": f"Read all {show_config['name']} episodes as blog posts. {show_config.get('description', '')}",
+        "meta_description": _blog_index_description(show_config),
         "meta_keywords": show_config.get("meta_keywords", ""),
         "theme_color": show_config.get("theme_color", ""),
         "og_image": f"https://nerranetwork.com/{show_config.get('podcast_image', '')}",
@@ -2697,6 +2719,13 @@ def generate_blog_index_html(
         "tagline": show_config.get("tagline", ""),
         "description": show_config.get("description", ""),
         "posts": posts,
+        # Dec 8 2026: the posts this page lists, as the page's ItemList
+        # (base.html.j2 block page_schema, engine/page_schema.py).
+        "schema_items": [
+            (p.get("title") or f"{show_config['name']} episode {p.get('episode_num')}",
+             f"blog/{show_slug}/ep{int(p['episode_num']):03d}.html")
+            for p in posts if p.get("episode_num") is not None
+        ],
         "interview_cards": interview_cards or {},
         "blog_rss_url": f"https://nerranetwork.com/blog_{show_slug}.rss",
         # Soft Personal interest band (registry soft_personal_cta). SpaceX

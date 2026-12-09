@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="Tesla Shorts Time Blog RSS" href="https://nerranetwork.com/blog_tesla.rss">
@@ -366,7 +366,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1123,6 +1123,42 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow Tesla Shorts Time</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="tesla"
+                   href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=blog&utm_campaign=tesla"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="spotify" data-show="tesla"
+                   href="https://open.spotify.com/show/7I1DIaUaSlVsYliigOe6sS?utm_source=nerranetwork&utm_medium=blog&utm_campaign=tesla"
+                   target="_blank" rel="noopener">Spotify</a>
+                
+                <a class="blog-follow-chip" data-follow="youtube" data-show="tesla"
+                   href="https://www.youtube.com/playlist?list=PLRHMnzNNXPYCRrcYpPwAzjaRXqzKRUl23"
+                   target="_blank" rel="noopener">YouTube</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="tesla"
+                   href="../../podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/tesla/ep662.html"
+                        data-share-title="Finland approved Tesla&#39;s assisted driving system ahead of the December EU vote.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1173,58 +1209,118 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get Tesla Shorts Time in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="tesla"
+                      data-form-id="blog-tesla-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="Tesla Shorts Time">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>Tesla's domestic sales in China in October fell 66 percent from a year earlier to 8,817 vehicles while wholesale sales rose 10.3 percent to 67,829 vehicles with 59,012 exported. <a href="https://www.digitaltoday.co.kr/en/view/123987/tesla-china-domestic-sales-fall-66-percent-to-8817-in-october" target="_blank" rel="noopener" class="blog-key-facts-src">digitaltoday.co.kr</a></li>
+                    <li>The FCC accepted SpaceX's bid for Grain's 800 MHz spectrum covering 546 paired licenses across 3,224 counties reaching roughly 100% of the U.S. population. <a href="https://www.teslarati.com/spacex-fcc-verizon-att-approved/" target="_blank" rel="noopener" class="blog-key-facts-src">teslarati.com</a></li>
+                    <li>Tesla opened an 8-stall Supercharger site in Liepāja, Latvia. <a href="https://www.tesla.com/en_eu/findus?location=4008907" target="_blank" rel="noopener" class="blog-key-facts-src">tesla.com</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">15 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-new-tesla-supercharger-liepāja-latvia-8-stalls-and-south-pad">New Tesla Supercharger: Liepāja, Latvia (8 stalls) and South Padre Island, TX</a></li>
+                    <li><a href="#story-finland-approves-teslas-driver-assistance-system-ahead-of-eu">Finland Approves Tesla’s Driver Assistance System Ahead of EU</a></li>
+                    <li><a href="#story-tesla-robotaxis-extend-into-san-antonio">Tesla Robotaxis Extend into San Antonio</a></li>
+                    <li><a href="#story-tesla-tests-virtual-grid-faults-before-megapacks-go-live">Tesla Tests Virtual Grid Faults Before Megapacks Go Live</a></li>
+                    <li><a href="#story-forum-mobility-adds-megawatt-chargers-for-tesla-semi-at-west">Forum Mobility Adds Megawatt Chargers for Tesla Semi at West Coast Port</a></li>
+                </ol>
+                <details class="blog-stories-more">
+                    <summary>All 15 stories</summary>
+                    <ol start="6">
+                        <li><a href="#story-hmd-trucking-receives-first-of-50-tesla-semi-trucks-in-chica">HMD Trucking Receives First of 50 Tesla Semi Trucks in Chicago</a></li>
+                        <li><a href="#story-tesla-begins-rolling-out-fsd-supervised-v142-lite-to-hw3-car">Tesla begins rolling out FSD (Supervised) v14.2 Lite to HW3 cars in South Korea (2026.38.4.5)</a></li>
+                        <li><a href="#story-after-terafab-chips-teslas-10-billion-crystal-sun-solar-fact">After Terafab Chips, Tesla’s $10 Billion Crystal Sun Solar Factory Breaks Ground</a></li>
+                        <li><a href="#story-tesla-says-carmakers-get-2-of-18-seats-on-headlight-rules">Tesla Says Carmakers Get 2 of 18 Seats on Headlight Rules</a></li>
+                        <li><a href="#story-tesla-wins-patent-for-finding-rare-driving-moments-to-train">Tesla Wins Patent for Finding Rare Driving Moments to Train AI</a></li>
+                        <li><a href="#story-tesla-china-domestic-sales-fall-66-percent-to-8817-in-octobe">Tesla China domestic sales fall 66 percent to 8,817 in October</a></li>
+                        <li><a href="#story-spacex-just-cleared-a-key-fcc-hurdle-in-its-fight-with-veriz">SpaceX just cleared a key FCC hurdle in its fight with Verizon and AT&T</a></li>
+                        <li><a href="#story-elon-recalls-masa-sons-12b-wework-investment-over-tesla">Elon recalls Masa Son's $12B WeWork investment over Tesla</a></li>
+                        <li><a href="#story-elon-promotes-new-portable-starlink-mini-2">Elon promotes new portable Starlink Mini 2</a></li>
+                        <li><a href="#story-elon-musk-says-tesla-cybercab-future-is-obvious-to-anyone-wi">Elon Musk says Tesla Cybercab future is ‘obvious to anyone with eyes and a brain’</a></li>
+                    </ol>
+                </details>
+            </nav>
+            
             <p><strong>REAL-TIME TSLA price:</strong> $379.78 ▲ $1.73 (0.5%)</p>
 <h2 id="top-12-news-items">Top 12 News Items</h2>
 <ol>
-<li><strong>New Tesla Supercharger: Liepāja, Latvia (8 stalls) and South Padre Island, TX - Padre Boulevard (16 stalls)</strong> — <a href="https://x.com/TeslaCharging" target="_blank" rel="noopener">@TeslaCharging</a>
+<li id="story-new-tesla-supercharger-liepāja-latvia-8-stalls-and-south-pad"><strong>New Tesla Supercharger: Liepāja, Latvia (8 stalls) and South Padre Island, TX - Padre Boulevard (16 stalls)</strong> — <a href="https://x.com/TeslaCharging" target="_blank" rel="noopener">@TeslaCharging</a>
 <p class="blog-list-cont">Tesla opened an 8-stall Supercharger site in Liepāja, Latvia. The company also opened a 16-stall site on Padre Boulevard in South Padre Island, Texas. Source: <a href="https://www.tesla.com/en_eu/findus?location=4008907" target="_blank" rel="noopener">tesla.com</a> Source: <a href="https://www.tesla.com/findus?location=409107" target="_blank" rel="noopener">tesla.com</a></p>
 </li>
-<li><strong>Finland Approves Tesla’s Driver Assistance System Ahead of EU</strong> — Bloomberg.com
+<li id="story-finland-approves-teslas-driver-assistance-system-ahead-of-eu"><strong>Finland Approves Tesla’s Driver Assistance System Ahead of EU</strong> — Bloomberg.com
 <p class="blog-list-cont">Finland approved Tesla’s driver assistance system after the company made required changes. The approval positions Finland ahead of the broader EU-wide vote scheduled for December. Source: <a href="https://www.bloomberg.com/news/articles/2026-11-11/finland-approves-tesla-s-driver-assistance-system-ahead-of-eu" target="_blank" rel="noopener">bloomberg.com</a></p>
 </li>
-<li><strong>Tesla Robotaxis Extend into San Antonio</strong> — CleanTechnica
+<li id="story-tesla-robotaxis-extend-into-san-antonio"><strong>Tesla Robotaxis Extend into San Antonio</strong> — CleanTechnica
 <p class="blog-list-cont">Tesla launched its robotaxi service in San Antonio on Monday. The service becomes available starting at 5 a.m. the following day. Source: <a href="https://cleantechnica.com/2026/11/10/tesla-robotaxis-extend-into-san-antonio/" target="_blank" rel="noopener">cleantechnica.com</a></p>
 </li>
-<li><strong>Tesla Tests Virtual Grid Faults Before Megapacks Go Live</strong> — TeslaNorth.com
+<li id="story-tesla-tests-virtual-grid-faults-before-megapacks-go-live"><strong>Tesla Tests Virtual Grid Faults Before Megapacks Go Live</strong> — TeslaNorth.com
 <p class="blog-list-cont">Tesla ran virtual grid fault simulations ahead of Megapack deployments in Melbourne. The tests verify system response before the units connect to the live grid. Source: <a href="https://teslanorth.com/2026/11/10/tesla-megapack-chil-grid-simulation-melbourne/" target="_blank" rel="noopener">teslanorth.com</a></p>
 </li>
-<li><strong>Forum Mobility Adds Megawatt Chargers for Tesla Semi at West Coast Port</strong> — Advanced Clean Tech (ACT) News
+<li id="story-forum-mobility-adds-megawatt-chargers-for-tesla-semi-at-west"><strong>Forum Mobility Adds Megawatt Chargers for Tesla Semi at West Coast Port</strong> — Advanced Clean Tech (ACT) News
 <p class="blog-list-cont">Forum Mobility installed megawatt chargers for Tesla Semi trucks at a West Coast port. The chargers support the first of 50 trucks ordered by HMD Trucking. Source: <a href="https://www.act-news.com/news/forum-mobility-adds-megawatt-chargers-at-west-coast-port/" target="_blank" rel="noopener">act-news.com</a></p>
 </li>
-<li><strong>HMD Trucking Receives First of 50 Tesla Semi Trucks in Chicago</strong> — Drive Tesla Canada
+<li id="story-hmd-trucking-receives-first-of-50-tesla-semi-trucks-in-chica"><strong>HMD Trucking Receives First of 50 Tesla Semi Trucks in Chicago</strong> — Drive Tesla Canada
 <p class="blog-list-cont">HMD Trucking took delivery of the first Tesla Semi from its 50-truck order. The trucks will operate from a Chicago base. Source: <a href="https://driveteslacanada.ca/news/hmd-trucking-first-tesla-semi-delivery/" target="_blank" rel="noopener">driveteslacanada.ca</a></p>
 </li>
-<li><strong>Tesla begins rolling out FSD (Supervised) v14.2 Lite to HW3 cars in South Korea (2026.38.4.5)</strong> — r/teslamotors
+<li id="story-tesla-begins-rolling-out-fsd-supervised-v142-lite-to-hw3-car"><strong>Tesla begins rolling out FSD (Supervised) v14.2 Lite to HW3 cars in South Korea (2026.38.4.5)</strong> — r/teslamotors
 <p class="blog-list-cont">Tesla started delivering FSD Supervised v14.2 Lite to hardware 3 vehicles in South Korea. The update carries build number 2026.38.4.5. Source: <a href="https://www.reddit.com/r/teslamotors/comments/1xt2xgd/tesla_begins_rolling_out_fsd_supervised_v142_lite/" target="_blank" rel="noopener">reddit.com</a></p>
 </li>
-<li><strong>After Terafab Chips, Tesla’s $10 Billion Crystal Sun Solar Factory Breaks Ground</strong> — BeInCrypto
+<li id="story-after-terafab-chips-teslas-10-billion-crystal-sun-solar-fact"><strong>After Terafab Chips, Tesla’s $10 Billion Crystal Sun Solar Factory Breaks Ground</strong> — BeInCrypto
 <p class="blog-list-cont">Tesla broke ground on the $10 billion Crystal Sun solar factory in Texas. The project follows the Terafab chip facility on the same site. Source: <a href="https://beincrypto.com/tesla-crystal-sun-solar-factory/" target="_blank" rel="noopener">beincrypto.com</a></p>
 </li>
-<li><strong>Tesla Says Carmakers Get 2 of 18 Seats on Headlight Rules</strong> — FourWeekMBA
+<li id="story-tesla-says-carmakers-get-2-of-18-seats-on-headlight-rules"><strong>Tesla Says Carmakers Get 2 of 18 Seats on Headlight Rules</strong> — FourWeekMBA
 <p class="blog-list-cont">Tesla noted that automakers hold only two of 18 seats on the headlight rules advisory committee. Source: <a href="https://fourweekmba.com/ai-tesla-says-carmakers-get-2-of-18-seats-on-headlight-rules/" target="_blank" rel="noopener">fourweekmba.com</a></p>
 </li>
-<li><strong>Tesla Wins Patent for Finding Rare Driving Moments to Train AI</strong> — TeslaNorth.com
+<li id="story-tesla-wins-patent-for-finding-rare-driving-moments-to-train"><strong>Tesla Wins Patent for Finding Rare Driving Moments to Train AI</strong> — TeslaNorth.com
 <p class="blog-list-cont">Tesla received a patent for a system that identifies rare driving moments useful for training its AI models. Source: <a href="https://teslanorth.com/2026/11/10/tesla-karpathy-training-data-patent-granted/" target="_blank" rel="noopener">teslanorth.com</a></p>
 </li>
-<li><strong>Tesla China domestic sales fall 66 percent to 8,817 in October</strong> — Digitaltoday
+<li id="story-tesla-china-domestic-sales-fall-66-percent-to-8817-in-octobe"><strong>Tesla China domestic sales fall 66 percent to 8,817 in October</strong> — Digitaltoday
 <p class="blog-list-cont">Tesla's domestic sales in China in October fell 66 percent from a year earlier to 8,817 vehicles. Wholesale sales by Tesla's China unit rose 10.3 percent from a year earlier to 67,829 vehicles, of which 59,012 were exports. Source: <a href="https://www.digitaltoday.co.kr/en/view/123987/tesla-china-domestic-sales-fall-66-percent-to-8817-in-october" target="_blank" rel="noopener">digitaltoday.co.kr</a></p>
 </li>
-<li><strong>SpaceX just cleared a key FCC hurdle in its fight with Verizon and AT&T</strong> — Teslarati
+<li id="story-spacex-just-cleared-a-key-fcc-hurdle-in-its-fight-with-veriz"><strong>SpaceX just cleared a key FCC hurdle in its fight with Verizon and AT&T</strong> — Teslarati
 <p class="blog-list-cont">The FCC accepted SpaceX's bid for Grain's 800 MHz spectrum, opening review for Starlink Mobile. The deal covers 546 paired licenses across 3,224 counties, reaching roughly 100% of the U.S. population in all 50 states, Washington, D.C., Puerto Rico and the U.S. Virgin Islands. The portfolio includes up to 14 MHz of paired spectrum in the 817 to 824 MHz and 862 to 869 MHz bands. SpaceX would hold up to 89 MHz of total spectrum in any given market after the deal closes. Comments and petitions to deny are due December 1, and oppositions are due December 8. A separate application SpaceX filed on October 27 seeking authority to provide supplemental coverage from space on the same frequencies remains pending. Source: <a href="https://www.teslarati.com/spacex-fcc-verizon-att-approved/" target="_blank" rel="noopener">teslarati.com</a></p>
 </li>
 </ol>
 <hr>
 <h2 id="tesla-x-takeover-whats-hot-right-now">Tesla X Takeover: What's Hot Right Now</h2>
 <ol>
-<li><strong>Elon recalls Masa Son's $12B WeWork investment over Tesla</strong> - Elon Musk
+<li id="story-elon-recalls-masa-sons-12b-wework-investment-over-tesla"><strong>Elon recalls Masa Son's $12B WeWork investment over Tesla</strong> - Elon Musk
 <p class="blog-list-cont">Elon Musk recalled that Masa Son chose to invest $12 billion in WeWork instead of putting the money into Tesla. The investment would have given Son a quarter of the company to help take Tesla private. Source: <a href="https://x.com/elonmusk/status/2120438853928681981" target="_blank" rel="noopener">x.com</a></p>
 </li>
-<li><strong>Elon promotes new portable Starlink Mini 2</strong> - Elon Musk
+<li id="story-elon-promotes-new-portable-starlink-mini-2"><strong>Elon promotes new portable Starlink Mini 2</strong> - Elon Musk
 <p class="blog-list-cont">Elon Musk highlighted the portable Starlink Mini 2 dish. It delivers lightning-fast internet that works anywhere Starlink is legal. Source: <a href="https://x.com/elonmusk/status/2120432718639145404" target="_blank" rel="noopener">x.com</a></p>
 </li>
-<li><strong>Elon Musk says Tesla Cybercab future is ‘obvious to anyone with eyes and a brain’</strong> - Elon Musk
+<li id="story-elon-musk-says-tesla-cybercab-future-is-obvious-to-anyone-wi"><strong>Elon Musk says Tesla Cybercab future is ‘obvious to anyone with eyes and a brain’</strong> - Elon Musk
 <p class="blog-list-cont">Elon Musk stated that the Cybercab will perform a majority of all passenger miles where it is allowed to operate. He called the outcome obvious to anyone with eyes and a brain. Source: <a href="https://www.teslarati.com/elon-musk-says-tesla-cybercab-future-obvious-to-anyone-with-eyes-and-a-brain/" target="_blank" rel="noopener">teslarati.com</a></p>
 </li>
 </ol>
@@ -1371,98 +1467,98 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://www.tesla.com/en_eu/findus?location=4008907" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=tesla.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">tesla.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=tesla.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">New Tesla Supercharger: Liepāja, Latvia (8 stalls) and South Padre Island, TX</span><span class="source-domain source-domain--sub">tesla.com</span></span>
                     </a>
                     
                     <a href="https://www.tesla.com/findus?location=409107" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=tesla.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">tesla.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=tesla.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">New Tesla Supercharger: Liepāja, Latvia (8 stalls) and South Padre Island, TX</span><span class="source-domain source-domain--sub">tesla.com</span></span>
                     </a>
                     
                     <a href="https://www.bloomberg.com/news/articles/2026-11-11/finland-approves-tesla-s-driver-assistance-system-ahead-of-eu" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=bloomberg.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">bloomberg.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=bloomberg.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Finland Approves Tesla’s Driver Assistance System Ahead of EU</span><span class="source-domain source-domain--sub">bloomberg.com</span></span>
                     </a>
                     
                     <a href="https://cleantechnica.com/2026/11/10/tesla-robotaxis-extend-into-san-antonio/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=cleantechnica.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">cleantechnica.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=cleantechnica.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla Robotaxis Extend into San Antonio</span><span class="source-domain source-domain--sub">cleantechnica.com</span></span>
                     </a>
                     
                     <a href="https://teslanorth.com/2026/11/10/tesla-megapack-chil-grid-simulation-melbourne/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=teslanorth.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">teslanorth.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=teslanorth.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla Tests Virtual Grid Faults Before Megapacks Go Live</span><span class="source-domain source-domain--sub">teslanorth.com</span></span>
                     </a>
                     
                     <a href="https://www.act-news.com/news/forum-mobility-adds-megawatt-chargers-at-west-coast-port/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=act-news.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">act-news.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=act-news.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Forum Mobility Adds Megawatt Chargers for Tesla Semi at West Coast Port</span><span class="source-domain source-domain--sub">act-news.com</span></span>
                     </a>
                     
                     <a href="https://driveteslacanada.ca/news/hmd-trucking-first-tesla-semi-delivery/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=driveteslacanada.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">driveteslacanada.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=driveteslacanada.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">HMD Trucking Receives First of 50 Tesla Semi Trucks in Chicago</span><span class="source-domain source-domain--sub">driveteslacanada.ca</span></span>
                     </a>
                     
                     <a href="https://www.reddit.com/r/teslamotors/comments/1xt2xgd/tesla_begins_rolling_out_fsd_supervised_v142_lite/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=reddit.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">reddit.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=reddit.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla begins rolling out FSD (Supervised) v14.2 Lite to HW3 cars in South Korea (2026.38.4.5)</span><span class="source-domain source-domain--sub">reddit.com</span></span>
                     </a>
                     
                     <a href="https://beincrypto.com/tesla-crystal-sun-solar-factory/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=beincrypto.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">beincrypto.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=beincrypto.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">After Terafab Chips, Tesla’s $10 Billion Crystal Sun Solar Factory Breaks Ground</span><span class="source-domain source-domain--sub">beincrypto.com</span></span>
                     </a>
                     
                     <a href="https://fourweekmba.com/ai-tesla-says-carmakers-get-2-of-18-seats-on-headlight-rules/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=fourweekmba.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">fourweekmba.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=fourweekmba.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla Says Carmakers Get 2 of 18 Seats on Headlight Rules</span><span class="source-domain source-domain--sub">fourweekmba.com</span></span>
                     </a>
                     
                     <a href="https://teslanorth.com/2026/11/10/tesla-karpathy-training-data-patent-granted/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=teslanorth.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">teslanorth.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=teslanorth.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla Wins Patent for Finding Rare Driving Moments to Train AI</span><span class="source-domain source-domain--sub">teslanorth.com</span></span>
                     </a>
                     
                     <a href="https://www.digitaltoday.co.kr/en/view/123987/tesla-china-domestic-sales-fall-66-percent-to-8817-in-october" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=digitaltoday.co.kr&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">digitaltoday.co.kr</span>
+                        <img src="https://www.google.com/s2/favicons?domain=digitaltoday.co.kr&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla China domestic sales fall 66 percent to 8,817 in October</span><span class="source-domain source-domain--sub">digitaltoday.co.kr</span></span>
                     </a>
                     
                     <a href="https://www.teslarati.com/spacex-fcc-verizon-att-approved/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=teslarati.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">teslarati.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=teslarati.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">SpaceX just cleared a key FCC hurdle in its fight with Verizon and AT&T</span><span class="source-domain source-domain--sub">teslarati.com</span></span>
                     </a>
                     
                     <a href="https://x.com/elonmusk/status/2120438853928681981" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">x.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Elon recalls Masa Son's $12B WeWork investment over Tesla</span><span class="source-domain source-domain--sub">x.com</span></span>
                     </a>
                     
                     <a href="https://x.com/elonmusk/status/2120432718639145404" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">x.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Elon promotes new portable Starlink Mini 2</span><span class="source-domain source-domain--sub">x.com</span></span>
                     </a>
                     
                     <a href="https://www.teslarati.com/elon-musk-says-tesla-cybercab-future-obvious-to-anyone-with-eyes-and-a-brain/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=teslarati.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">teslarati.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=teslarati.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Elon Musk says Tesla Cybercab future is ‘obvious to anyone with eyes and a brain’</span><span class="source-domain source-domain--sub">teslarati.com</span></span>
                     </a>
                     
                     <a href="https://x.com/Teslarati/status/2120309702009507842" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">x.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla Registers 20 More Model Y Robotaxis in Texas</span><span class="source-domain source-domain--sub">x.com</span></span>
                     </a>
                     
                     <a href="https://x.com/Teslarati/status/2120236218046943407" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">x.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Starlink Unveils Mini 2 Portable Dish</span><span class="source-domain source-domain--sub">x.com</span></span>
                     </a>
                     
                     <a href="https://the420.in/california-court-rules-against-tesla-after-rs-1-03-crore-solar-roof-fails-to-function/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=the420.in&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">the420.in</span>
+                        <img src="https://www.google.com/s2/favicons?domain=the420.in&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">California Court Rules Against Tesla After Rs 1.03 Crore Solar Roof Fails to Function</span><span class="source-domain source-domain--sub">the420.in</span></span>
                     </a>
                     
                 </div>
@@ -1817,48 +1913,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 19 sources</span> <span aria-hidden="true">·</span> <span>11 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>2 claims published and marked not yet verified</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20Tesla%20Shorts%20Time%20Ep662&body=Re%3A%20https%3A//nerranetwork.com/blog/tesla/ep662.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get Nerra Daily, the free 7:00 AM Eastern email with the day’s stories from every show. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-              data-newsletter="1"
-          data-source="src-nerranetwork"
-          data-show="tesla"
-          data-form-id="blog-tesla-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Send me Nerra Daily"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-tesla"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-tesla" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-tesla">Company</label>
-            <input type="text" id="spi-post-company-tesla" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Send me Nerra Daily
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        One email a day. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-        <a href="../../personal-interest.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra Personal →</a>
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20Tesla%20Shorts%20Time%20Ep662&body=Re: https://nerranetwork.com/blog/tesla/ep662.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1891,6 +1945,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1946,7 +2001,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep661.html" class="blog-related-card" style="--card-show-color: #E31937">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #E31937, white 35%)">Ep 661</span>
-                        <h3>Tesla has started earthworks on a 3,000-acre Texas site… · Tesla Shorts Time</h3>
+                        <h3>Tesla has started earthworks on a 3,000-acre Texas site · Tesla Shorts Time</h3>
                     </a>
                     
                     <a href="ep664.html" class="blog-related-card" style="--card-show-color: #E31937">
@@ -2449,7 +2504,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=7c005f65" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>

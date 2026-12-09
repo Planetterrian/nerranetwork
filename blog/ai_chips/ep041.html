@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="AI Chips & Data Centres Daily Blog RSS" href="https://nerranetwork.com/blog_ai_chips.rss">
@@ -143,7 +143,7 @@
   "@type": "BreadcrumbList",
   "itemListElement": [
     {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://nerranetwork.com/"},
-    {"@type": "ListItem", "position": 2, "name": "AI Chips & Data Centres Daily", "item": "https://nerranetwork.com/ai-chips.html"},
+    {"@type": "ListItem", "position": 2, "name": "AI Chips \u0026 Data Centres Daily", "item": "https://nerranetwork.com/ai-chips.html"},
     {"@type": "ListItem", "position": 3, "name": "Blog", "item": "https://nerranetwork.com/blog/ai_chips/index.html"},
     {"@type": "ListItem", "position": 4, "name": "Episode 41"}
   ]
@@ -349,7 +349,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1101,6 +1101,34 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow AI Chips & Data Centres Daily</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="ai_chips"
+                   href="https://podcasts.apple.com/us/podcast/id6818850243?utm_source=nerranetwork&utm_medium=blog&utm_campaign=ai_chips"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="ai_chips"
+                   href="../../ai_chips_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/ai_chips/ep041.html"
+                        data-share-title="Seven point three billion dollars of quarterly data-center revenue still leaves Intel short of Xeon demand.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1144,27 +1172,74 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get AI Chips & Data Centres Daily in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="ai_chips"
+                      data-form-id="blog-ai_chips-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="AI Chips & Data Centres Daily">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>Intel's Data Center and AI business generated $7.3 billion in revenue in the third quarter of 2026, up 17% sequentially and nearly 80% year over year. <a href="https://www.tomshardware.com/pc-components/cpus/intel-shifts-production-capacity-from-consumer-to-server-cpus-in-face-of-unprecedented-ai-demand-company-navigating-one-of-the-most-significant-supply-shortages-in-history" target="_blank" rel="noopener" class="blog-key-facts-src">tomshardware.com</a></li>
+                    <li>Samsung is investing 40 billion yen, about $254 million, over five years from 2024 in its Yokohama advanced packaging lab. <a href="https://www.koreatimes.co.kr/business/companies/20261101/samsung-chairman-highlights-chip-packaging-visits-japanese-unit" target="_blank" rel="noopener" class="blog-key-facts-src">koreatimes.co.kr</a></li>
+                    <li>A Rubin GPU's shipping HBM4 bandwidth is 19.2 TB/s, about 9.375 Gbps per pin, down from a 22 TB/s target at about 10.75 Gbps per pin. <a href="https://www.servethehome.com/nvidia-updates-rubin-gpu-specs-as-first-production-hardware-arrives/" target="_blank" rel="noopener" class="blog-key-facts-src">servethehome.com</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">7 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-samsung-chairman-highlights-chip-packaging-visits-japanese-u">Samsung chairman highlights chip packaging, visits Japanese unit</a></li>
+                    <li><a href="#story-nvidia-updates-rubin-gpu-specs-as-first-production-hardware">NVIDIA Updates Rubin GPU Specs as First Production Hardware Arrives</a></li>
+                    <li><a href="#story-measuring-the-environmental-impact-of-delivering-ai-at-googl">Measuring the environmental impact of delivering AI at Google Scale</a></li>
+                    <li><a href="#story-power-costs-for-data-centers-across-the-us-2026-edition">Power Costs for Data Centers Across the U.S.: 2026 Edition</a></li>
+                    <li><a href="#story-apple-takes-back-the-top-spot-from-nvidia-after-rough-day-fo">Apple Takes Back the Top Spot From NVIDIA After Rough Day for AI Stocks</a></li>
+                    <li><a href="#story-intel-shifts-production-capacity-from-consumer-to-server-cpu">Intel shifts production capacity from consumer to server CPUs</a></li>
+                    <li><a href="#story-samsung-chairman-highlights-chip-packaging-visits-japanese-u-2">Samsung chairman highlights chip packaging, visits Japanese unit</a></li>
+                </ol>
+            </nav>
+            
             <p><strong>What You Need to Know:</strong> Intel's data-center and AI business booked $7.3 billion in the third quarter of 2026, up 17% from the prior quarter and nearly 80% from a year earlier, and the company is still short of Xeon supply. It is converting some Oregon Intel 18A wafer capacity to Intel 3 for Xeon 6 Granite Rapids, with that added Intel 3 output expected in the second half of 2027. Samsung's chairman was in the Yokohama packaging lab the same weekend, and the locked Vera Rubin sheet is what production hardware is shipping against.</p>
 <h2 id="top-story">Top Story</h2>
 <p>Intel is reallocating leading-edge wafer tools from client chips to server CPUs because data-center demand is outrunning what the lines can ship. On the third-quarter 2026 earnings call, CEO Lip-Bu Tan said the industry is navigating one of the most significant supply shortages in history, driven by demand for what he called Super Intelligence, and that server supply grew in the quarter while later quarters will still struggle to keep pace. The Data Center and AI business generated $7.3 billion, up 17% sequentially and nearly 80% year over year. CFO Dave Zinsner said wafers being taken offline in Oregon are Intel 18A wafers that generally go to Panther Lake; weaker PC demand, which Intel expects to last at least through the first half of next year, frees some of that capacity for data-center wafers. Those tools will run Intel 3, the node behind Xeon 6 Granite Rapids. Tan said the added Intel 3 capacity should be in production in the second half of 2027. Intel 3 manufacturing costs have fallen about 15% since the first quarter of 2026. Granite Rapids is already the company's fastest-ramping server family, and management says demand still exceeds supply. Intel expects data-center CPU demand to stay strong in 2027 and 2028 as operators deploy more CPU-heavy agentic and inference work. Fab 24 near Leixlip, Ireland, is being expanded for more Xeon output, with that capacity online by the end of 2027 unless the move is accelerated. In Arizona, Intel 18A is ramping at Fab 52, and equipment installation into adjacent Fab 62 has been pulled forward; Fab 62 is set to be the second high-volume site for 18A, 18A-P, and derivatives. Intel also bought tools aggressively in the third quarter and said it expects to take some client share with Core Ultra 400-series Nova Lake, which will need high-volume 18A and 18A-P wafers. Source: <a href="https://www.tomshardware.com/pc-components/cpus/intel-shifts-production-capacity-from-consumer-to-server-cpus-in-face-of-unprecedented-ai-demand-company-navigating-one-of-the-most-significant-supply-shortages-in-history" target="_blank" rel="noopener">tomshardware.com</a></p>
 <h2 id="silicon">Silicon</h2>
-<p><strong>Samsung chairman highlights chip packaging, visits Japanese unit: The Korea Times</strong></p>
+<p id="story-samsung-chairman-highlights-chip-packaging-visits-japanese-u"><strong>Samsung chairman highlights chip packaging, visits Japanese unit: The Korea Times</strong></p>
 <p>Samsung Electronics executive chairman Lee Jae-yong visited the Advanced Package Lab in Yokohama on Sunday and said the company will keep expanding the research workforce there and turn the lab into a global R&D hub for next-generation packaging. He discussed materials and process work with researchers and ways to tighten cooperation with Japan's materials, parts, and equipment industry. Samsung says advanced packaging is now critical for AI processor chips because it integrates several dies, including GPUs and high-bandwidth memory, in one package. APL was established in 2023 and held its official opening in September this year. Starting in 2024, Samsung has been investing 40 billion yen, about $254 million, over five years in the Japan research infrastructure. The lab develops and validates packaging materials and processes and is meant to sit between Samsung's design and manufacturing and Japanese suppliers. Its research areas differ from the packaging unit at the Semiconductor R&D Center in Korea; the two groups plan to work together. APL's next scope includes wafer bonding, glass substrates, and new high-performance packaging architectures aimed at energy-efficient parts in volume. Source: <a href="https://www.koreatimes.co.kr/business/companies/20261101/samsung-chairman-highlights-chip-packaging-visits-japanese-unit" target="_blank" rel="noopener">koreatimes.co.kr</a></p>
-<p><strong>NVIDIA Updates Rubin GPU Specs as First Production Hardware Arrives: ServeTheHome</strong></p>
+<p id="story-nvidia-updates-rubin-gpu-specs-as-first-production-hardware"><strong>NVIDIA Updates Rubin GPU Specs as First Production Hardware Arrives: ServeTheHome</strong></p>
 <p>With the first Vera Rubin NVL72 systems being made generally available to hyperscaler customers, NVIDIA has locked shipping specifications below the preliminary bandwidth targets and above the preliminary scale-out figures. A single Rubin GPU is now listed at 19.2 TB/s of HBM4, not the 22 TB/s target, which ServeTheHome calculates as about 9.375 Gbps per pin across eight stacks versus about 10.75 Gbps per pin before, a drop of about 1.375 Gbps per pin, or roughly 11%. The official HBM4 rate cited in that account is 8 Gbps per pin on a bus widened from 1,024 bits to 2,048 bits per stack. NVLink scale-up per GPU is 3.0 TB/s, down from 3.6 TB/s. Scale-out networking per GPU is 450 GB/s, up from 400 GB/s. Memory capacity is unchanged at 288 GB per GPU. Paper compute is unchanged at 50 PFLOPS of FP4 inference and 35 PFLOPS of FP4 training. On the NVL72 rack, aggregate GPU memory bandwidth is 1,400 TB/s, down from 1,580 TB/s, and scale-up bandwidth is 216 TB/s, down from 260 TB/s, while scale-out networking is 32.4 TB/s bidirectional, up from 28.8 TB/s. Rack HBM4 capacity stays at 20.7 TB. AMD's MI455X, in the same account, runs HBM4 at 7.6 Gbps per pin, so NVIDIA's revised rate is still above that rival's. TechRadar, comparing pages and a Wayback window, places the quiet edit between September 1 and September 11, after August results that already had Vera Rubin racks running at CoreWeave, Google Cloud, and Microsoft Azure. Source: <a href="https://www.servethehome.com/nvidia-updates-rubin-gpu-specs-as-first-production-hardware-arrives/" target="_blank" rel="noopener">servethehome.com</a></p>
 <h2 id="data-centres-power">Data Centres & Power</h2>
-<p><strong>Measuring the environmental impact of delivering AI at Google Scale: arXiv</strong></p>
+<p id="story-measuring-the-environmental-impact-of-delivering-ai-at-googl"><strong>Measuring the environmental impact of delivering AI at Google Scale: arXiv</strong></p>
 <p>Google's published full-stack measurement of Gemini Apps puts the median text prompt at 0.24 watt-hours, 0.03 grams of carbon dioxide equivalent, and 0.26 milliliters of water. The method counts active AI accelerator power, host system energy, idle machine capacity, and data-center energy overhead, not accelerator draw alone. The same paper says software efficiency work and clean-energy procurement cut energy for that median prompt 33 times and the carbon footprint 44 times over one year. Google's infrastructure blog equates the 0.24 watt-hours to watching television for less than nine seconds. Source: <a href="https://arxiv.org/abs/2508.15734" target="_blank" rel="noopener">arxiv.org</a></p>
-<p><strong>Power Costs for Data Centers Across the U.S.: 2026 Edition: Site Selection Group</strong></p>
+<p id="story-power-costs-for-data-centers-across-the-us-2026-edition"><strong>Power Costs for Data Centers Across the U.S.: 2026 Edition: Site Selection Group</strong></p>
 <p>A site-selection analysis dated August 11, 2026, says power still represents up to 70% of a data center's operating costs, but availability now often matters more than the cents per kilowatt-hour. It cites Gartner's June 2026 forecast of 565 terawatt-hours of data-center electricity use this year, a 26% jump from 447 terawatt-hours in 2025. The piece frames AI demand since 2023 as the driver, and treats "can the megawatts be had, and how long is the wait" as the binding question for many projects. Source: <a href="https://info.siteselectiongroup.com/blog/power-costs-for-data-centers-across-the-u.s.-2026-edition" target="_blank" rel="noopener">info.siteselectiongroup.com</a></p>
-<p><strong>Apple Takes Back the Top Spot From NVIDIA After Rough Day for AI Stocks: TechPowerUp</strong></p>
+<p id="story-apple-takes-back-the-top-spot-from-nvidia-after-rough-day-fo"><strong>Apple Takes Back the Top Spot From NVIDIA After Rough Day for AI Stocks: TechPowerUp</strong></p>
 <p>The same Friday session that reordered market caps also carried an operating fact about who is funding the build: Alphabet and Amazon have seen free cash flow turn negative, and that gap is pushing them toward debt markets to pay for AI data-center outlays. NVIDIA, as the main supplier of AI GPUs, is tied to those budgets. Apple, which the account says has largely stayed out of the AI infrastructure race, is the contrast on cash, not the capacity story. Source: <a href="https://www.techpowerup.com/354347/apple-takes-back-the-top-spot-from-nvidia-after-rough-day-for-ai-stocks" target="_blank" rel="noopener">techpowerup.com</a></p>
 <h2 id="supply-chain-policy">Supply Chain & Policy</h2>
-<p><strong>Intel shifts production capacity from consumer to server CPUs: Tom's Hardware</strong></p>
+<p id="story-intel-shifts-production-capacity-from-consumer-to-server-cpu"><strong>Intel shifts production capacity from consumer to server CPUs: Tom's Hardware</strong></p>
 <p>Wafers are not the only shortage on the Xeon ramp. Zinsner said Intel is constrained on the substrate side as well as the wafer side, because multi-chiplet server packages need advanced organic substrates. Intel has been working with substrate suppliers and expects about 40% more substrate capacity in the second half of 2027. It is also expanding advanced packaging in New Mexico and Malaysia for internal products and external customers. Granite Rapids already uses EMIB to connect compute dies. Clearwater Forest combines EMIB with Foveros Direct 3D and hybrid bonding, stacking Intel 18A compute dies on Intel 3 base dies. Source: <a href="https://www.tomshardware.com/pc-components/cpus/intel-shifts-production-capacity-from-consumer-to-server-cpus-in-face-of-unprecedented-ai-demand-company-navigating-one-of-the-most-significant-supply-shortages-in-history" target="_blank" rel="noopener">tomshardware.com</a></p>
-<p><strong>Samsung chairman highlights chip packaging, visits Japanese unit: The Korea Times</strong></p>
+<p id="story-samsung-chairman-highlights-chip-packaging-visits-japanese-u-2"><strong>Samsung chairman highlights chip packaging, visits Japanese unit: The Korea Times</strong></p>
 <p>Samsung says it put APL in Japan because the country holds a deep set of materials, parts, and equipment companies and a working link among industry, academia, and research institutes. The company also pointed to the Japanese government having designated semiconductors and AI as strategic sectors and pursuing investment and support, which Samsung called a reason Japan is an attractive R&D hub for local partnerships. The Yokohama plan is to use that talent pool and connect Japanese materials and equipment suppliers to Samsung's process capability. Source: <a href="https://www.koreatimes.co.kr/business/companies/20261101/samsung-chairman-highlights-chip-packaging-visits-japanese-unit" target="_blank" rel="noopener">koreatimes.co.kr</a></p>
 <h2 id="the-teardown-a-word-that-is-two-bytes">The Teardown: A Word That Is Two Bytes</h2>
 <p>A PDP-11 memory transaction is a word, not a byte, and the lowest address bit is a lane select rather than part of the location the memory board is allowed to treat as a full address. Dave Plummer, building a replacement board because a megabyte of period memory for his machine was priced in too many zeros, ran into that rule the hard way. Tom's Hardware reports the project: a Q-bus card, a Lattice MachXO2 FPGA as the memory controller, four ISSI 1 MB chips, a U2S I/O chip, DIP switches, comm ports, and capacitors, tested on a backplane beside an M8190 CPU board.</p>
@@ -1193,38 +1268,38 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://www.tomshardware.com/pc-components/cpus/intel-shifts-production-capacity-from-consumer-to-server-cpus-in-face-of-unprecedented-ai-demand-company-navigating-one-of-the-most-significant-supply-shortages-in-history" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=tomshardware.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">tomshardware.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=tomshardware.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Seven point three billion dollars of quarterly data-center revenue still leaves Intel short of Xeon demand.</span><span class="source-domain source-domain--sub">tomshardware.com</span></span>
                     </a>
                     
                     <a href="https://www.koreatimes.co.kr/business/companies/20261101/samsung-chairman-highlights-chip-packaging-visits-japanese-unit" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=koreatimes.co.kr&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">koreatimes.co.kr</span>
+                        <img src="https://www.google.com/s2/favicons?domain=koreatimes.co.kr&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Samsung chairman highlights chip packaging, visits Japanese unit</span><span class="source-domain source-domain--sub">koreatimes.co.kr</span></span>
                     </a>
                     
                     <a href="https://www.servethehome.com/nvidia-updates-rubin-gpu-specs-as-first-production-hardware-arrives/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=servethehome.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">servethehome.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=servethehome.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">NVIDIA Updates Rubin GPU Specs as First Production Hardware Arrives</span><span class="source-domain source-domain--sub">servethehome.com</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2508.15734" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Measuring the environmental impact of delivering AI at Google Scale</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://info.siteselectiongroup.com/blog/power-costs-for-data-centers-across-the-u.s.-2026-edition" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=info.siteselectiongroup.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">info.siteselectiongroup.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=info.siteselectiongroup.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Power Costs for Data Centers Across the U.S.: 2026 Edition</span><span class="source-domain source-domain--sub">info.siteselectiongroup.com</span></span>
                     </a>
                     
                     <a href="https://www.techpowerup.com/354347/apple-takes-back-the-top-spot-from-nvidia-after-rough-day-for-ai-stocks" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=techpowerup.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">techpowerup.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=techpowerup.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Apple Takes Back the Top Spot From NVIDIA After Rough Day for AI Stocks</span><span class="source-domain source-domain--sub">techpowerup.com</span></span>
                     </a>
                     
                     <a href="https://www.tomshardware.com/pc-components/ram/veteran-microsoft-engineer-makes-his-own-ram-from-scratch-using-ai-attempts-to-build-4mb-of-1970s-pdp-11-ram-from-scratch" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=tomshardware.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">tomshardware.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=tomshardware.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">A Word That Is Two Bytes</span><span class="source-domain source-domain--sub">tomshardware.com</span></span>
                     </a>
                     
                 </div>
@@ -1612,46 +1687,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 8 sources</span> <span aria-hidden="true">·</span> <span>12 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20AI%20Chips%20%26%20Data%20Centres%20Daily%20Ep41&body=Re%3A%20https%3A//nerranetwork.com/blog/ai_chips/ep041.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get a quiet nudge with occasional Personal tips. No charge, no card. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-          data-source="src-nerranetwork"
-          data-show="ai_chips"
-          data-form-id="blog-ai_chips-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Shows stay free either way."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Save my email"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-ai_chips"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-ai_chips" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-ai_chips">Company</label>
-            <input type="text" id="spi-post-company-ai_chips" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Save my email
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        We’ll only email you about Nerra Personal. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20AI%20Chips%20%26%20Data%20Centres%20Daily%20Ep41&body=Re: https://nerranetwork.com/blog/ai_chips/ep041.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1675,7 +1710,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                       data-source="src-nerranetwork"
                       data-form-id="blog-ai_chips-newsletter"
                       data-label-loading="Subscribing…"
-                      data-label-done="Check your email ✓"
+                      data-label-done="You’re in. Nerra Daily arrives at 7 AM Eastern ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
                     <input type="hidden" name="tag" value="AI Chips & Data Centres Daily">
@@ -1684,6 +1719,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1734,22 +1770,22 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep042.html" class="blog-related-card" style="--card-show-color: #4338CA">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #4338CA, white 35%)">Ep 42</span>
-                        <h3>A 72-GPU Rubin rack now carries 20.7 terabytes of HBM4 for…</h3>
+                        <h3>A 72-GPU Rubin rack now carries 20.7 terabytes of HBM4… · AI Chips & Data Centres Daily</h3>
                     </a>
                     
                     <a href="ep040.html" class="blog-related-card" style="--card-show-color: #4338CA">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #4338CA, white 35%)">Ep 40</span>
-                        <h3>Six hundred million dollars is what a two-week Fab 28 halt…</h3>
+                        <h3>Six hundred million dollars is what a two-week Fab 28… · AI Chips & Data Centres Daily</h3>
                     </a>
                     
                     <a href="ep043.html" class="blog-related-card" style="--card-show-color: #4338CA">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #4338CA, white 35%)">Ep 43</span>
-                        <h3>Twenty billion pounds is lined up for up to one gigawatt…</h3>
+                        <h3>Twenty billion pounds is lined up for up to one gigawatt… · AI Chips & Data Centres Daily</h3>
                     </a>
                     
                     <a href="ep039.html" class="blog-related-card" style="--card-show-color: #4338CA">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #4338CA, white 35%)">Ep 39</span>
-                        <h3>TSMC is weighing a twenty percent CoWoS price hike as…</h3>
+                        <h3>TSMC is weighing a twenty percent CoWoS price hike · AI Chips & Data Centres Daily</h3>
                     </a>
                     
                     <a href="ep044.html" class="blog-related-card" style="--card-show-color: #4338CA">
@@ -2032,7 +2068,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                     <p style="margin-top:0.5rem;font-size:0.85rem;">
-                        <a href="../../personal-interest.html">Personal tips by email — no charge →</a>
+                        <a href="../../personal-interest.html">Hear a Nerra Personal sample →</a>
                         <span style="opacity:0.5;margin:0 0.35rem;">·</span>
                         <a href="../../join.html">Or start Nerra Personal →</a>
                         <a class="nn-account-link" href="../../account.html" style="display:none;margin-left:0.75rem;">Your account →</a>
@@ -2242,7 +2278,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=708996ab" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
@@ -2272,7 +2308,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <button type="button" class="nn-consent-close" aria-label="Close">&times;</button>
             <div class="nn-consent-copy">
                 <h2 class="nn-consent-heading" id="nn-consent-heading">Cookies on Nerra</h2>
-                <div class="nn-consent-text">Some cookies keep the site working. Before you choose, Google gets only basic, cookie-free signals (for example, that a page loaded), with no cookies or IDs that identify you. With your OK you can also turn on: Analytics, which uses Google Analytics cookies to show us which pages and episodes are useful, and Ad measurement, which uses Google Ads to measure sign-ups from our ads. When you sign up for Personal tips, Ad measurement also sends Google a coded (hashed) version of your email. Change your mind any time from Cookie settings at the bottom of every page. <a class="nn-consent-privacy" href="../../privacy-policy.html">Privacy policy</a>.</div>
+                <div class="nn-consent-text">Some cookies keep the site working. Before you choose, Google gets only basic, cookie-free signals (for example, that a page loaded), with no cookies or IDs that identify you. With your OK you can also turn on: Analytics, which uses Google Analytics cookies to show us which pages and episodes are useful, and Ad measurement, which uses Google Ads to measure sign-ups from our ads. When you sign up from a Nerra Personal page, Ad measurement also sends Google a coded (hashed) version of your email. Change your mind any time from Cookie settings at the bottom of every page. <a class="nn-consent-privacy" href="../../privacy-policy.html">Privacy policy</a>.</div>
             </div>
             <div class="nn-consent-actions">
                 <button type="button" class="nn-consent-btn" data-nn-consent="accept-all">Accept all</button>

@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><meta name="description" content="Meta's assistants are now 2.4 times less likely to forget critical details. MAG 7 Daily, episode 46.">
     
-    <meta name="keywords" content="magnificent seven, mag 7, big tech, alphabet, google, amazon, apple, meta, microsoft, nvidia, tesla, stocks, earnings"><title>Meta's assistants are now 2.4 times less likely to… · MAG 7 Daily</title>
+    <meta name="keywords" content="magnificent seven, mag 7, big tech, alphabet, google, amazon, apple, meta, microsoft, nvidia, tesla, stocks, earnings"><title>Meta's assistants are now 2.4 times less likely · MAG 7 Daily</title>
     <meta name="theme-color" content="#B45309"><!-- Open Graph -->
-    <meta property="og:title" content="Meta's assistants are now 2.4 times less likely to… · MAG 7 Daily">
+    <meta property="og:title" content="Meta's assistants are now 2.4 times less likely · MAG 7 Daily">
     <meta property="og:description" content="Meta's assistants are now 2.4 times less likely to forget critical details. MAG 7 Daily, episode 46.">
     <meta property="og:type" content="article">
     <meta property="og:image" content="https://audio.nerranetwork.com/share/mag7/ep046-scene.jpg">
@@ -19,7 +19,7 @@
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Meta's assistants are now 2.4 times less likely to… · MAG 7 Daily">
+    <meta name="twitter:title" content="Meta's assistants are now 2.4 times less likely · MAG 7 Daily">
     <meta name="twitter:description" content="Meta's assistants are now 2.4 times less likely to forget critical details. MAG 7 Daily, episode 46.">
     <meta name="twitter:image" content="https://audio.nerranetwork.com/share/mag7/ep046-scene.jpg">
     <meta name="twitter:image:alt" content="MAG 7 Daily, episode 46: Meta&#39;s assistants are now 2.4 times less likely to forget critical details."><meta name="twitter:site" content="@nerranetwork">
@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="MAG 7 Daily Blog RSS" href="https://nerranetwork.com/blog_mag7.rss">
@@ -349,7 +349,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1106,6 +1106,34 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow MAG 7 Daily</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="mag7"
+                   href="https://podcasts.apple.com/us/podcast/id6818850548?utm_source=nerranetwork&utm_medium=blog&utm_campaign=mag7"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="mag7"
+                   href="../../mag7_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/mag7/ep046.html"
+                        data-share-title="Meta&#39;s assistants are now 2.4 times less likely to forget critical details.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1151,41 +1179,101 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get MAG 7 Daily in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="mag7"
+                      data-form-id="blog-mag7-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="MAG 7 Daily">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>Mark Zuckerberg said the upgraded models were 2.4 times less likely to forget critical information and 67 percent better at self-correcting and completing everyday tasks. <a href="https://www.indiatoday.in/technology/news/story/meta-ai-will-forget-less-and-give-up-less-often-with-new-upgrade-3034380-2026-11-07" target="_blank" rel="noopener" class="blog-key-facts-src">indiatoday.in</a></li>
+                    <li>Amazon said on November 6 that texting with Alexa for Shopping is rolling out by invitation to a small group of U.S. customers and will reach millions more in the coming weeks. <a href="https://www.marketscale.com/industries/retail/amazon-alexa-for-shopping-text-orders-price-tracking" target="_blank" rel="noopener" class="blog-key-facts-src">marketscale.com</a></li>
+                    <li>Six pallets of Nvidia hardware worth 11.4 million dollars vanished between Oakland and Texas, with no arrests two months later. <a href="https://arstechnica.com/gadgets/2026/11/06/nvidia-hardware-worth-11-4m-vanished-between-oakland-and-texas/" target="_blank" rel="noopener" class="blog-key-facts-src">arstechnica.com</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">15 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-meta-ai-models-roll-out-with-active-memory-and-active-focus">Meta AI models roll out with Active Memory and Active Focus</a></li>
+                    <li><a href="#story-amazon-opens-texting-with-alexa-for-shopping">Amazon opens texting with Alexa for Shopping</a></li>
+                    <li><a href="#story-nvidia-hardware-worth-114-million-dollars-vanished-en-route">Nvidia hardware worth 11.4 million dollars vanished en route to Texas</a></li>
+                    <li><a href="#story-hands-on-weighs-the-oled-touchscreen-macbook-pro">Hands-on weighs the OLED touchscreen MacBook Pro</a></li>
+                    <li><a href="#story-google-ventures-takes-nearly-3-million-qualcomm-shares">Google Ventures takes nearly 3 million Qualcomm shares</a></li>
+                </ol>
+                <details class="blog-stories-more">
+                    <summary>All 15 stories</summary>
+                    <ol start="6">
+                        <li><a href="#story-systems-manager-for-sap-now-covers-hana-scale-out">Systems Manager for SAP now covers HANA scale-out</a></li>
+                        <li><a href="#story-meta-pauses-commercial-terms-changes-that-had-been-set-for-n">Meta pauses commercial-terms changes that had been set for November 20</a></li>
+                        <li><a href="#story-us-intelligence-links-jensen-huang-to-an-executive-recruited">US intelligence links Jensen Huang to an executive recruited by China</a></li>
+                        <li><a href="#story-spacex-director-donald-harrison-resigns-as-musk-argues-for-a">SpaceX director Donald Harrison resigns as Musk argues for a Tesla merger</a></li>
+                        <li><a href="#story-dave-wehner-leaves-meta-to-become-fireworks-cfo">Dave Wehner leaves Meta to become Fireworks CFO</a></li>
+                        <li><a href="#story-prime-video-sets-a-two-part-melania-trump-series">Prime Video sets a two-part Melania Trump series</a></li>
+                        <li><a href="#story-redshift-super-columns-take-strings-up-to-16-million-bytes">Redshift SUPER columns take strings up to 16 million bytes</a></li>
+                        <li><a href="#story-deepmind-reports-a-1600-times-faster-path-to-older-encryptio">DeepMind reports a 1,600-times faster path to older encryption flaws</a></li>
+                        <li><a href="#story-deepmind-adds-drug-discovery-tools-to-antigravity">DeepMind adds drug-discovery tools to Antigravity</a></li>
+                        <li><a href="#story-google-announces-smartwatch-hypertension-detection">Google announces smartwatch hypertension detection</a></li>
+                    </ol>
+                </details>
+            </nav>
+            
             <p><strong>What You Need to Know:</strong> Meta is rolling specialised Muse and Meta AI models it says are 2.4 times less likely to forget critical information and 67 percent better at finishing everyday tasks when something goes wrong. Amazon has opened texting with Alexa for Shopping to an invited group of U.S. customers. Six pallets of Nvidia hardware worth 11.4 million dollars vanished between Oakland and Texas, with no arrests two months later.</p>
 <h2 id="top-news">Top News</h2>
-<p><strong>Meta AI models roll out with Active Memory and Active Focus: India Today</strong></p>
+<p id="story-meta-ai-models-roll-out-with-active-memory-and-active-focus"><strong>Meta AI models roll out with Active Memory and Active Focus: India Today</strong></p>
 <p>Meta said specialised models for Muse and Meta AI, trained with capabilities from its frontier Muse Wonder model, would begin rolling out on Friday. Mark Zuckerberg said on X the models were 2.4 times less likely to forget critical information and 67 percent better at self-correcting and completing everyday tasks. India Today reported an internal evaluation in which the models used important context correctly in 90 percent of tasks, compared with 76 percent previously, and a 2.4-times reduction in forgetting critical information. Active Memory is meant to keep details that stay relevant across chats, rather than treating every conversation as a fresh start. Active Focus is meant to try another approach when a site fails or a booking sticks, and to judge when to work alone and when to ask the user. Subscribers can still use Muse Wonder for more demanding tasks. Meta AI runs across WhatsApp, Instagram, Facebook and Messenger. Meta is using Muse Wonder to train specialised models for everyday work instead of giving every user the frontier model. Source: <a href="https://www.indiatoday.in/technology/news/story/meta-ai-will-forget-less-and-give-up-less-often-with-new-upgrade-3034380-2026-11-07" target="_blank" rel="noopener">indiatoday.in</a></p>
-<p><strong>Amazon opens texting with Alexa for Shopping: MarketScale</strong></p>
+<p id="story-amazon-opens-texting-with-alexa-for-shopping"><strong>Amazon opens texting with Alexa for Shopping: MarketScale</strong></p>
 <p>Amazon said on November 6 that texting with Alexa for Shopping is rolling out by invitation to a small group of U.S. customers, and will reach millions more in the coming weeks. Customers accept the terms, link a phone number, and the agent appears in contacts as Alexa Shopping. Amazon said more than 400 million customers used Alexa for Shopping in the last 12 months, and use of its agentic features has grown more than eight times since the start of the year. The agent can add items and complete a purchase with approval, reorder, set a weekly grocery order, watch for a price drop, show up to a year of price history, send new-release alerts, and check an order. Requests started over text carry over to the Amazon Shopping app, Amazon.com and Alexa-enabled devices, and the other way around. MarketScale, citing TechCrunch, also reported list management, web search, product comparisons, photo search for similar listings, and preferences learned over time. The launch follows Amazon blocking Meta's Muse agent from querying its site in September. Source: <a href="https://www.marketscale.com/industries/retail/amazon-alexa-for-shopping-text-orders-price-tracking" target="_blank" rel="noopener">marketscale.com</a></p>
-<p><strong>Nvidia hardware worth 11.4 million dollars vanished en route to Texas: Ars Technica</strong></p>
+<p id="story-nvidia-hardware-worth-114-million-dollars-vanished-en-route"><strong>Nvidia hardware worth 11.4 million dollars vanished en route to Texas: Ars Technica</strong></p>
 <p>Ars Technica reported that six pallets of Nvidia hardware worth 11.4 million dollars disappeared between Oakland and Texas, with no arrests two months later. Source: <a href="https://arstechnica.com/gadgets/2026/11/06/nvidia-hardware-worth-11-4m-vanished-between-oakland-and-texas/" target="_blank" rel="noopener">arstechnica.com</a></p>
-<p><strong>Hands-on weighs the OLED touchscreen MacBook Pro: MacRumors</strong></p>
+<p id="story-hands-on-weighs-the-oled-touchscreen-macbook-pro"><strong>Hands-on weighs the OLED touchscreen MacBook Pro: MacRumors</strong></p>
 <p>MacRumors' hands-on of the PROLED MacBook Pro, now with customers, puts the 14-inch model about half a millimeter thinner and just over three pounds, about half a pound lighter than before, and the 16-inch model almost a millimeter thinner at four pounds, 0.7 pounds lighter. The 16-inch screen measures 16.3 inches rather than 16.2. The machines start at 2,899 dollars and use the same M5 Pro and M5 Max chips as the mini-LED models Apple is still selling, which MacRumors framed as about a 400-dollar premium for the OLED panel, the lighter body and touch. A Dynamic Island replaces the notch. The glowing lid logo is back. Touch can swipe, tap, drag and pinch; MacRumors said it does not replace the trackpad, and the sturdier hinge still jiggles depending on where you tap. Source: <a href="https://www.macrumors.com/2026/11/06/oled-macbook-pro-hands-on/" target="_blank" rel="noopener">macrumors.com</a></p>
 <h2 id="company-desk">Company Desk</h2>
-<p><strong>Google Ventures takes nearly 3 million Qualcomm shares: The Information</strong></p>
+<p id="story-google-ventures-takes-nearly-3-million-qualcomm-shares"><strong>Google Ventures takes nearly 3 million Qualcomm shares: The Information</strong></p>
 <p>Google Ventures has acquired nearly 3 million shares of Qualcomm because Qualcomm bought chip-software startup Modular, which Google partly owned. The Information cited a securities filing on Friday and a Google spokesperson. Source: <a href="https://www.theinformation.com/briefings/google-buys-548-million-qualcomm-shares" target="_blank" rel="noopener">theinformation.com</a></p>
-<p><strong>Systems Manager for SAP now covers HANA scale-out: Amazon Web Services</strong></p>
+<p id="story-systems-manager-for-sap-now-covers-hana-scale-out"><strong>Systems Manager for SAP now covers HANA scale-out: Amazon Web Services</strong></p>
 <p>AWS Systems Manager for SAP now lets customers register a multi-node SAP HANA system as one application, with backup through AWS Backup, application-aware start and stop, and credential updates. Until this support, scale-out customers on AWS could not use the service to automate backups, start and stop, or credential rotation. Scale-out spreads one database across hosts that share a system ID and a file system, and the nodes can sit in more than one Availability Zone. Source: <a href="https://aws.amazon.com/blogs/awsforsap/aws-systems-manager-for-sap-now-supports-sap-hana-scale-out-deployments/" target="_blank" rel="noopener">aws.amazon.com</a></p>
-<p><strong>Meta pauses commercial-terms changes that had been set for November 20: ad-hoc-news.de</strong></p>
+<p id="story-meta-pauses-commercial-terms-changes-that-had-been-set-for-n"><strong>Meta pauses commercial-terms changes that had been set for November 20: ad-hoc-news.de</strong></p>
 <p>Meta has paused proposed updates to its Commercial Terms, Product Catalog Terms, Self-Serve Ad Terms and Ad Creative Generative AI Terms, Yahoo Finance reported on Friday, November 6, so the changes will not take effect on November 20 and the existing terms stay in force while the company consults stakeholders. The proposed rules had drawn criticism because they could have allowed Instagram and Facebook to scrape websites linked to Meta Business accounts for AI training. The same report cited legal and regulatory pressure, including action involving media groups in Norway and Brazil and a UK competition investigation. Source: <a href="https://www.ad-hoc-news.de/boerse/news/corporate-news/meta-platforms-stock-sees-ai-funding-and-terms-pause-in-focus/70473589" target="_blank" rel="noopener">ad-hoc-news.de</a></p>
-<p><strong>US intelligence links Jensen Huang to an executive recruited by China: Financial Times</strong></p>
+<p id="story-us-intelligence-links-jensen-huang-to-an-executive-recruited"><strong>US intelligence links Jensen Huang to an executive recruited by China: Financial Times</strong></p>
 <p>Separate from the request that he brief Congress, the Financial Times reported that American intelligence believes Nvidia chief Jensen Huang had a romantic relationship with an executive recruited by China to gather information on the U.S. company. The Verge, citing The New York Times, named that executive as Alice Huang of Megaspeed, an Nvidia customer, and said China's Ministry of State Security enlisted her to glean information about American AI chips and potentially influence Nvidia to push for its most advanced chips to be made available to China. The Times account, as relayed by The Verge, also said she has relationships with executives at the highest levels of the AI chip industry, including leaders at Gigabyte. Source: <a href="https://www.ft.com/content/a55a2a22-4479-4f93-a445-6147a5c6d790?syn-25a6b1a6=1" target="_blank" rel="noopener">ft.com</a> Source: <a href="https://www.theverge.com/tech/1029338/nvidia-ceo-jensen-huang-china-spy" target="_blank" rel="noopener">theverge.com</a></p>
-<p><strong>SpaceX director Donald Harrison resigns as Musk argues for a Tesla merger: The Information</strong></p>
+<p id="story-spacex-director-donald-harrison-resigns-as-musk-argues-for-a"><strong>SpaceX director Donald Harrison resigns as Musk argues for a Tesla merger: The Information</strong></p>
 <p>SpaceX disclosed in a filing Friday that longtime director Donald Harrison has resigned. Harrison, a president of corporate development at Google, is leaving the board while Elon Musk advocates that SpaceX merge with Tesla. Source: <a href="https://www.theinformation.com/briefings/longtime-spacex-board-member-resigns" target="_blank" rel="noopener">theinformation.com</a></p>
 <h2 id="also-today">Also Today</h2>
-<p><strong>Dave Wehner leaves Meta to become Fireworks CFO: The Information</strong></p>
+<p id="story-dave-wehner-leaves-meta-to-become-fireworks-cfo"><strong>Dave Wehner leaves Meta to become Fireworks CFO: The Information</strong></p>
 <p>Meta chief strategy officer Dave Wehner, who joined Facebook in 2012 as vice president of corporate finance and business planning and became CFO in 2014, confirmed on X Friday that he is leaving to be chief financial officer of AI inference startup Fireworks. Source: <a href="https://www.theinformation.com/briefings/exclusive-meta-strategy-chief-dave-wehner-become-fireworks-cfo" target="_blank" rel="noopener">theinformation.com</a></p>
-<p><strong>Prime Video sets a two-part Melania Trump series: WION</strong></p>
+<p id="story-prime-video-sets-a-two-part-melania-trump-series"><strong>Prime Video sets a two-part Melania Trump series: WION</strong></p>
 <p>Brett Ratner directs MELANIA, The Series for Amazon MGM Studios, Muse Films, New Element Media and RatPac, with episodes titled Family & Trust and Pride & Honor, and with Melania Trump and Marc Beckman as executive producers, focused on her return to the White House rather than the 20 days before the inauguration. Source: <a href="https://www.wionews.com/entertainment/melania-the-series-amazon-announces-release-date-for-two-part-melania-trump-documentary-1794027236419" target="_blank" rel="noopener">wionews.com</a></p>
-<p><strong>Redshift SUPER columns take strings up to 16 million bytes: Amazon Web Services</strong></p>
+<p id="story-redshift-super-columns-take-strings-up-to-16-million-bytes"><strong>Redshift SUPER columns take strings up to 16 million bytes: Amazon Web Services</strong></p>
 <p>With large-string support turned on, Amazon Redshift's SUPER type can hold individual strings up to 16 million bytes and run string functions in memory past the 65,535-byte VARCHAR limit, on patch 206 or later. Source: <a href="https://aws.amazon.com/blogs/big-data/store-and-process-large-strings-in-amazon-redshift-super-columns/" target="_blank" rel="noopener">aws.amazon.com</a></p>
-<p><strong>DeepMind reports a 1,600-times faster path to older encryption flaws: Interesting Engineering</strong></p>
+<p id="story-deepmind-reports-a-1600-times-faster-path-to-older-encryptio"><strong>DeepMind reports a 1,600-times faster path to older encryption flaws: Interesting Engineering</strong></p>
 <p>Interesting Engineering reported that Google DeepMind found a way 1,600 times faster to expose flaws in older encryption. Source: <a href="https://interestingengineering.com/ai-robotics/google-deepmind-agents-expose-older-encryption-flaws" target="_blank" rel="noopener">interestingengineering.com</a></p>
-<p><strong>DeepMind adds drug-discovery tools to Antigravity: MobiHealthNews</strong></p>
+<p id="story-deepmind-adds-drug-discovery-tools-to-antigravity"><strong>DeepMind adds drug-discovery tools to Antigravity: MobiHealthNews</strong></p>
 <p>MobiHealthNews reported that Google DeepMind has added drug-discovery tools to Antigravity. Source: <a href="https://www.mobihealthnews.com/news/google-deepmind-adds-drug-discovery-tools-antigravity" target="_blank" rel="noopener">mobihealthnews.com</a></p>
-<p><strong>Google announces smartwatch hypertension detection: jetstream.blog</strong></p>
+<p id="story-google-announces-smartwatch-hypertension-detection"><strong>Google announces smartwatch hypertension detection: jetstream.blog</strong></p>
 <p>Google announced an AI technology it calls AI-PPG-ACC-HTN to detect signs of hypertension on smartwatches. Source: <a href="https://jetstream.blog/en/google-smartwatch-hypertension-detection-ai/" target="_blank" rel="noopener">jetstream.blog</a></p>
 <p><strong>Apple TV renews Knife Edge for a third season: 9to5Mac</strong></p>
 <p>Apple TV renewed Knife Edge: Chasing Michelin Stars for a third season hours after season two ended. Source: <a href="https://9to5mac.com/2026/11/06/apple-tv-renews-knife-edge-chasing-michelin-stars-for-season-three/" target="_blank" rel="noopener">9to5mac.com</a></p>
@@ -1218,122 +1306,122 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://www.indiatoday.in/technology/news/story/meta-ai-will-forget-less-and-give-up-less-often-with-new-upgrade-3034380-2026-11-07" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=indiatoday.in&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">indiatoday.in</span>
+                        <img src="https://www.google.com/s2/favicons?domain=indiatoday.in&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Meta AI models roll out with Active Memory and Active Focus</span><span class="source-domain source-domain--sub">indiatoday.in</span></span>
                     </a>
                     
                     <a href="https://www.marketscale.com/industries/retail/amazon-alexa-for-shopping-text-orders-price-tracking" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=marketscale.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">marketscale.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=marketscale.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Amazon opens texting with Alexa for Shopping</span><span class="source-domain source-domain--sub">marketscale.com</span></span>
                     </a>
                     
                     <a href="https://arstechnica.com/gadgets/2026/11/06/nvidia-hardware-worth-11-4m-vanished-between-oakland-and-texas/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arstechnica.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arstechnica.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arstechnica.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Nvidia hardware worth 11.4 million dollars vanished en route to Texas</span><span class="source-domain source-domain--sub">arstechnica.com</span></span>
                     </a>
                     
                     <a href="https://www.macrumors.com/2026/11/06/oled-macbook-pro-hands-on/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=macrumors.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">macrumors.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=macrumors.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Hands-on weighs the OLED touchscreen MacBook Pro</span><span class="source-domain source-domain--sub">macrumors.com</span></span>
                     </a>
                     
                     <a href="https://www.theinformation.com/briefings/google-buys-548-million-qualcomm-shares" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=theinformation.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">theinformation.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=theinformation.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Google Ventures takes nearly 3 million Qualcomm shares</span><span class="source-domain source-domain--sub">theinformation.com</span></span>
                     </a>
                     
                     <a href="https://aws.amazon.com/blogs/awsforsap/aws-systems-manager-for-sap-now-supports-sap-hana-scale-out-deployments/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=aws.amazon.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">aws.amazon.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=aws.amazon.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Systems Manager for SAP now covers HANA scale-out</span><span class="source-domain source-domain--sub">aws.amazon.com</span></span>
                     </a>
                     
                     <a href="https://www.ad-hoc-news.de/boerse/news/corporate-news/meta-platforms-stock-sees-ai-funding-and-terms-pause-in-focus/70473589" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=ad-hoc-news.de&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">ad-hoc-news.de</span>
+                        <img src="https://www.google.com/s2/favicons?domain=ad-hoc-news.de&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Meta pauses commercial-terms changes that had been set for November 20</span><span class="source-domain source-domain--sub">ad-hoc-news.de</span></span>
                     </a>
                     
                     <a href="https://www.ft.com/content/a55a2a22-4479-4f93-a445-6147a5c6d790?syn-25a6b1a6=1" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=ft.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">ft.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=ft.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">US intelligence links Jensen Huang to an executive recruited by China</span><span class="source-domain source-domain--sub">ft.com</span></span>
                     </a>
                     
                     <a href="https://www.theverge.com/tech/1029338/nvidia-ceo-jensen-huang-china-spy" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=theverge.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">theverge.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=theverge.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">US intelligence links Jensen Huang to an executive recruited by China</span><span class="source-domain source-domain--sub">theverge.com</span></span>
                     </a>
                     
                     <a href="https://www.theinformation.com/briefings/longtime-spacex-board-member-resigns" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=theinformation.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">theinformation.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=theinformation.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">SpaceX director Donald Harrison resigns as Musk argues for a Tesla merger</span><span class="source-domain source-domain--sub">theinformation.com</span></span>
                     </a>
                     
                     <a href="https://www.theinformation.com/briefings/exclusive-meta-strategy-chief-dave-wehner-become-fireworks-cfo" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=theinformation.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">theinformation.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=theinformation.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Dave Wehner leaves Meta to become Fireworks CFO</span><span class="source-domain source-domain--sub">theinformation.com</span></span>
                     </a>
                     
                     <a href="https://www.wionews.com/entertainment/melania-the-series-amazon-announces-release-date-for-two-part-melania-trump-documentary-1794027236419" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=wionews.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">wionews.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=wionews.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Prime Video sets a two-part Melania Trump series</span><span class="source-domain source-domain--sub">wionews.com</span></span>
                     </a>
                     
                     <a href="https://aws.amazon.com/blogs/big-data/store-and-process-large-strings-in-amazon-redshift-super-columns/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=aws.amazon.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">aws.amazon.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=aws.amazon.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Redshift SUPER columns take strings up to 16 million bytes</span><span class="source-domain source-domain--sub">aws.amazon.com</span></span>
                     </a>
                     
                     <a href="https://interestingengineering.com/ai-robotics/google-deepmind-agents-expose-older-encryption-flaws" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=interestingengineering.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">interestingengineering.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=interestingengineering.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">DeepMind reports a 1,600-times faster path to older encryption flaws</span><span class="source-domain source-domain--sub">interestingengineering.com</span></span>
                     </a>
                     
                     <a href="https://www.mobihealthnews.com/news/google-deepmind-adds-drug-discovery-tools-antigravity" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=mobihealthnews.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">mobihealthnews.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=mobihealthnews.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">DeepMind adds drug-discovery tools to Antigravity</span><span class="source-domain source-domain--sub">mobihealthnews.com</span></span>
                     </a>
                     
                     <a href="https://jetstream.blog/en/google-smartwatch-hypertension-detection-ai/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=jetstream.blog&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">jetstream.blog</span>
+                        <img src="https://www.google.com/s2/favicons?domain=jetstream.blog&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Google announces smartwatch hypertension detection</span><span class="source-domain source-domain--sub">jetstream.blog</span></span>
                     </a>
                     
                     <a href="https://9to5mac.com/2026/11/06/apple-tv-renews-knife-edge-chasing-michelin-stars-for-season-three/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=9to5mac.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">9to5mac.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=9to5mac.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Apple TV renews Knife Edge for a third season</span><span class="source-domain source-domain--sub">9to5mac.com</span></span>
                     </a>
                     
                     <a href="https://9to5mac.com/2026/11/06/apples-doj-antitrust-battle-sparks-disputes-with-epic-samsung-oura-roblox-more/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=9to5mac.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">9to5mac.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=9to5mac.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Epic, Samsung, Oura and Roblox push back on Apple and DOJ subpoenas</span><span class="source-domain source-domain--sub">9to5mac.com</span></span>
                     </a>
                     
                     <a href="https://9to5mac.com/2026/11/06/report-apple-faces-congressional-scrutiny-over-ice-tracking-apps-and-trump-donations/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=9to5mac.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">9to5mac.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=9to5mac.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Apple is named in expected congressional inquiries</span><span class="source-domain source-domain--sub">9to5mac.com</span></span>
                     </a>
                     
                     <a href="https://www.microsoft.com/en/customers/story/27604-forefront-dermatology-microsoft-fabric" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=microsoft.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">microsoft.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=microsoft.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Forefront Dermatology cuts manual reporting 85 percent on Fabric</span><span class="source-domain source-domain--sub">microsoft.com</span></span>
                     </a>
                     
                     <a href="https://techcrunch.com/2026/11/06/crusoe-sells-troubled-wyoming-data-center-project-to-google/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=techcrunch.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">techcrunch.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=techcrunch.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">The site Google would not rent</span><span class="source-domain source-domain--sub">techcrunch.com</span></span>
                     </a>
                     
                     <a href="https://www.bloomberg.com/news/articles/2026-11-06/google-takes-over-wyoming-data-center-that-crusoe-had-pitched" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=bloomberg.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">bloomberg.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=bloomberg.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">The site Google would not rent</span><span class="source-domain source-domain--sub">bloomberg.com</span></span>
                     </a>
                     
                     <a href="https://www.macrumors.com/2026/11/06/apple-carlsbad-reopening-soon/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=macrumors.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=macrumors.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">macrumors.com</span>
                     </a>
                     
                     <a href="https://9to5google.com/2026/11/06/android-xr-glasses-release-date-window-confirmed/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=9to5google.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=9to5google.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">9to5google.com</span>
                     </a>
                     
@@ -1669,12 +1757,12 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/mag7/ep046.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-mag7-en-post-ep046-share%26utm_content%3Dbody&text=Meta%27s%20assistants%20are%20now%202.4%20times%20less%20likely%20to%E2%80%A6%20%C2%B7%20MAG%207%20Daily" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/mag7/ep046.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-mag7-en-post-ep046-share%26utm_content%3Dbody&text=Meta%27s%20assistants%20are%20now%202.4%20times%20less%20likely%20%C2%B7%20MAG%207%20Daily" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/mag7/ep046.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-mag7-en-post-ep046-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/mag7/ep046.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-mag7-en-post-ep046-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
-                <a href="https://wa.me/?text=Meta%27s%20assistants%20are%20now%202.4%20times%20less%20likely%20to%E2%80%A6%20%C2%B7%20MAG%207%20Daily%20%E2%80%94%20https%3A//nerranetwork.com/blog/mag7/ep046.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-mag7-en-post-ep046-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
-                <a href="https://t.me/share/url?url=https%3A//nerranetwork.com/blog/mag7/ep046.html%3Futm_source%3Dtelegram%26utm_medium%3Dshare%26utm_campaign%3Dnn-mag7-en-post-ep046-share%26utm_content%3Dbody&amp;text=Meta%27s%20assistants%20are%20now%202.4%20times%20less%20likely%20to%E2%80%A6%20%C2%B7%20MAG%207%20Daily" target="_blank" rel="noopener" aria-label="Share on Telegram">Telegram</a>
-                <a href="mailto:?subject=Meta%27s%20assistants%20are%20now%202.4%20times%20less%20likely%20to%E2%80%A6%20%C2%B7%20MAG%207%20Daily&body=https%3A//nerranetwork.com/blog/mag7/ep046.html%3Futm_source%3Demail_share%26utm_medium%3Dshare%26utm_campaign%3Dnn-mag7-en-post-ep046-share%26utm_content%3Dbody" aria-label="Share by email">&#9993; Email</a>
+                <a href="https://wa.me/?text=Meta%27s%20assistants%20are%20now%202.4%20times%20less%20likely%20%C2%B7%20MAG%207%20Daily%20%E2%80%94%20https%3A//nerranetwork.com/blog/mag7/ep046.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-mag7-en-post-ep046-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
+                <a href="https://t.me/share/url?url=https%3A//nerranetwork.com/blog/mag7/ep046.html%3Futm_source%3Dtelegram%26utm_medium%3Dshare%26utm_campaign%3Dnn-mag7-en-post-ep046-share%26utm_content%3Dbody&amp;text=Meta%27s%20assistants%20are%20now%202.4%20times%20less%20likely%20%C2%B7%20MAG%207%20Daily" target="_blank" rel="noopener" aria-label="Share on Telegram">Telegram</a>
+                <a href="mailto:?subject=Meta%27s%20assistants%20are%20now%202.4%20times%20less%20likely%20%C2%B7%20MAG%207%20Daily&body=https%3A//nerranetwork.com/blog/mag7/ep046.html%3Futm_source%3Demail_share%26utm_medium%3Dshare%26utm_campaign%3Dnn-mag7-en-post-ep046-share%26utm_content%3Dbody" aria-label="Share by email">&#9993; Email</a>
                 <button onclick="navigator.clipboard.writeText(window.location.href).then(function(){this.textContent='\u2713 Copied'}.bind(this))" aria-label="Copy link">&#128279; Copy link</button>
             </div>
 
@@ -1690,48 +1778,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 24 sources</span> <span aria-hidden="true">·</span> <span>24 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20MAG%207%20Daily%20Ep46&body=Re%3A%20https%3A//nerranetwork.com/blog/mag7/ep046.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get Nerra Daily, the free 7:00 AM Eastern email with the day’s stories from every show. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-              data-newsletter="1"
-          data-source="src-nerranetwork"
-          data-show="mag7"
-          data-form-id="blog-mag7-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Send me Nerra Daily"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-mag7"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-mag7" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-mag7">Company</label>
-            <input type="text" id="spi-post-company-mag7" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Send me Nerra Daily
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        One email a day. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-        <a href="../../personal-interest.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra Personal →</a>
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20MAG%207%20Daily%20Ep46&body=Re: https://nerranetwork.com/blog/mag7/ep046.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1764,6 +1810,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1817,7 +1864,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep045.html" class="blog-related-card" style="--card-show-color: #334155">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #334155, white 35%)">Ep 45</span>
-                        <h3>Thirteen-year-old's parents sued Google, alleging Gemini… · MAG 7 Daily</h3>
+                        <h3>Thirteen-year-old's parents sued Google, alleging Gemini · MAG 7 Daily</h3>
                     </a>
                     
                     <a href="ep048.html" class="blog-related-card" style="--card-show-color: #334155">
@@ -1827,7 +1874,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep044.html" class="blog-related-card" style="--card-show-color: #334155">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #334155, white 35%)">Ep 44</span>
-                        <h3>Hon Hai's October sales rose 46 percent on resilient… · MAG 7 Daily</h3>
+                        <h3>Hon Hai's October sales rose 46 percent · MAG 7 Daily</h3>
                     </a>
                     
                     <a href="ep049.html" class="blog-related-card" style="--card-show-color: #334155">
@@ -2320,7 +2367,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=7c005f65" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>

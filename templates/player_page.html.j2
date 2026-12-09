@@ -1,5 +1,9 @@
 {% extends "base.html.j2" %}
 
+{#- Dec 8 2026: this template writes its own JSON-LD, breadcrumbs included;
+    the base block's fallback schema (engine/page_schema.py) stays off. -#}
+{% block page_schema %}{% endblock %}
+
 {% block head_extra %}
 <script type="application/ld+json">
 {

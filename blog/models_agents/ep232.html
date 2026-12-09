@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="Models & Agents Blog RSS" href="https://nerranetwork.com/blog_models_agents.rss">
@@ -154,7 +154,7 @@
   "@type": "BreadcrumbList",
   "itemListElement": [
     {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://nerranetwork.com/"},
-    {"@type": "ListItem", "position": 2, "name": "Models & Agents", "item": "https://nerranetwork.com/models-agents.html"},
+    {"@type": "ListItem", "position": 2, "name": "Models \u0026 Agents", "item": "https://nerranetwork.com/models-agents.html"},
     {"@type": "ListItem", "position": 3, "name": "Blog", "item": "https://nerranetwork.com/blog/models_agents/index.html"},
     {"@type": "ListItem", "position": 4, "name": "Episode 232"}
   ]
@@ -360,7 +360,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1117,6 +1117,42 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow Models & Agents</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="models_agents"
+                   href="https://podcasts.apple.com/us/podcast/models-agents/id1885231539?utm_source=nerranetwork&utm_medium=blog&utm_campaign=models_agents"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="spotify" data-show="models_agents"
+                   href="https://open.spotify.com/show/28dfMGTVsgQxPuUs7YoJYD?utm_source=nerranetwork&utm_medium=blog&utm_campaign=models_agents"
+                   target="_blank" rel="noopener">Spotify</a>
+                
+                <a class="blog-follow-chip" data-follow="youtube" data-show="models_agents"
+                   href="https://www.youtube.com/playlist?list=PLRHMnzNNXPYAUq0HBfZahYXJaEaknuTGg"
+                   target="_blank" rel="noopener">YouTube</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="models_agents"
+                   href="../../models_agents_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/models_agents/ep232.html"
+                        data-share-title="Google&#39;s Gemini Decision 1 scores up to 1,000 multimodal questions in one 150-250 ms pass at $0.10 per million input tokens with zero output cost.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1170,17 +1206,73 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get Models & Agents in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="models_agents"
+                      data-form-id="blog-models_agents-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="Models & Agents">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>Google's Gemini Decision 1 model scores up to 1,000 multimodal questions in one 150-250 ms pass at $0.10 per million input tokens with zero output cost. <a href="https://simonwillison.net/2026/Nov/11/gemini-decisions-api/" target="_blank" rel="noopener" class="blog-key-facts-src">simonwillison.net</a></li>
+                    <li>AlphaGenome 2 predicts regulatory activity and variant effects in specific cell types from a 1 Mb window plus a 256-dimensional cell-state embedding. <a href="https://www.alphagenomedocs.com/" target="_blank" rel="noopener" class="blog-key-facts-src">alphagenomedocs.com</a></li>
+                    <li>WhiteMatter raised $20 million led by Blumberg Capital to scale its platform that governs autonomous AI agents across endpoints, browsers, SaaS apps, cloud, and code. <a href="https://pulse2.com/whitematter-20-million-series-a-to-expand-enterprise-ai-agent-governance/" target="_blank" rel="noopener" class="blog-key-facts-src">pulse2.com</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">11 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-announcing-alphagenome-2-dna-sequence-model-demis-hassabis-d">Announcing AlphaGenome 2 DNA sequence model: Demis Hassabis (DeepMind)</a></li>
+                    <li><a href="#story-google-deepmind-releases-alphagenome-2-for-cell-type-specifi">Google DeepMind Releases AlphaGenome 2 for Cell-Type-Specific Variant Effects</a></li>
+                    <li><a href="#story-whitematter-20-million-series-a-to-expand-enterprise-ai-agen">WhiteMatter: $20 Million Series A To Expand Enterprise AI Agent Governance</a></li>
+                    <li><a href="#story-plurai-raises-13m-to-catch-ai-agent-failures-before-customer">Plurai raises $13M to catch AI agent failures before customers do</a></li>
+                    <li><a href="#story-how-to-use-apples-fm-cli-to-run-on-device-llms-from-python">How to Use Apple's fm CLI to Run On-Device LLMs From Python</a></li>
+                </ol>
+                <details class="blog-stories-more">
+                    <summary>All 11 stories</summary>
+                    <ol start="6">
+                        <li><a href="#story-jetblue-president-says-airlines-should-follow-customers-lead">JetBlue president says airlines should follow customers' lead on AI booking agents</a></li>
+                        <li><a href="#story-united-airlines-blocks-ai-agents-from-booking-flights-on-cus">United Airlines Blocks A.I. Agents From Booking Flights on Customers’ Behalf</a></li>
+                        <li><a href="#story-google-brings-gemini-live-to-apple-carplay">Google Brings Gemini Live to Apple CarPlay</a></li>
+                        <li><a href="#story-united-blocks-third-party-ai-agents-from-app-website">United blocks third-party AI agents from app, website</a></li>
+                        <li><a href="#story-nvidia-expands-open-source-contributions-for-ai-agents-and-k">NVIDIA expands open-source contributions for AI agents and Kubernetes infrastructure</a></li>
+                        <li><a href="#story-wikitrace-evidence-linked-memory-system-enhances-llm-agent-p">WikiTrace: Evidence-Linked Memory System Enhances LLM Agent Performance</a></li>
+                    </ol>
+                </details>
+            </nav>
+            
             <p><strong>What You Need to Know:</strong> Google launched the Gemini Decisions API powered by Gemini Decision 1, a specialized model that returns calibrated probabilities for yes/no, choice, and rubric questions over text, images, audio, video, and PDFs without generating tokens. The API targets agent routing, policy checks, and tool selection with 256K context and native multimodality. Builders should test it against Jev and OpenAI's decision endpoints for cost and latency on shared workloads.</p>
 <hr>
 <h2 id="top-story">Top Story</h2>
 <p>Google launched the Gemini Decisions API powered by the new Gemini Decision 1 model. It evaluates up to 1,000 independent yes/no, choice, or rubric questions against one shared multimodal input in a single forward pass and returns calibrated probabilities plus per-answer scores. The model supports text, images, audio, video, and PDFs up to 256K tokens, runs only on Google's hosted API, and bills $0.10 per million input tokens with zero output tokens. It leads seven of nine internal benchmarks with the lowest calibration error while delivering 150-250 ms end-to-end latency. Developers can use it today for fast branching decisions inside agents by passing a shared input and a map of typed questions. Watch how teams integrate it for routing and policy enforcement versus generating free-form text with standard models. Source: <a href="https://simonwillison.net/2026/Nov/11/gemini-decisions-api/" target="_blank" rel="noopener">simonwillison.net</a></p>
 <hr>
 <h2 id="model-updates">Model Updates</h2>
-<p><strong>Announcing AlphaGenome 2 DNA sequence model: Demis Hassabis (DeepMind)</strong></p>
+<p id="story-announcing-alphagenome-2-dna-sequence-model-demis-hassabis-d"><strong>Announcing AlphaGenome 2 DNA sequence model: Demis Hassabis (DeepMind)</strong></p>
 <p>AlphaGenome 2 is a conditional DNA sequence model that predicts regulatory activity and variant effects in specific cell types from a 1 Mb window plus a 256-dimensional cell-state embedding. It resolves closely related cell types and adapts to unseen single-cell datasets without fine-tuning, outperforming fine-tuned AlphaGenome 1, Borzoi, and Scooby on single-cell eQTL and enhancer-gene benchmarks. The model is available for non-commercial academic research through the AlphaGenome API. Source: <a href="https://www.alphagenomedocs.com/" target="_blank" rel="noopener">alphagenomedocs.com</a></p>
-<p><strong>Google DeepMind Releases AlphaGenome 2 for Cell-Type-Specific Variant Effects: MarkTechPost</strong></p>
+<p id="story-google-deepmind-releases-alphagenome-2-for-cell-type-specifi"><strong>Google DeepMind Releases AlphaGenome 2 for Cell-Type-Specific Variant Effects: MarkTechPost</strong></p>
 <p>Training used 2048 TPU v4 chips across bulk and single-cell tracks, followed by condition refinement, distillation, and post-training that maps raw scRNA-seq counts into the model's condition space. On GTEx tissues the median Pearson r for cross-tissue expression changes rose from 0.61 to 0.71. The model outputs RNA coverage, CAGE, splicing, chromatin accessibility, histone marks, TF binding, contact maps, and CpG methylation. Source: <a href="https://www.marktechpost.com/2026/11/11/google-deepmind-alphagenome-2-cell-type-variant-effects/" target="_blank" rel="noopener">marktechpost.com</a></p>
 <hr>
 <h2 id="agent-tool-developments">Agent & Tool Developments</h2>
@@ -1194,25 +1286,25 @@
 <p>AWS released an official local emulator written entirely by autonomous AI agents that covers 438 API models across more than 200 services. It runs via Docker on macOS and Windows, lets the AWS CLI and SDKs target a local HTTPS endpoint, and supports development and CI without an AWS account or paid keys. Source: <a href="https://simonwillison.net/2026/Nov/11/aws-emulator/" target="_blank" rel="noopener">simonwillison.net</a></p>
 <hr>
 <h2 id="practical-community">Practical & Community</h2>
-<p><strong>WhiteMatter: $20 Million Series A To Expand Enterprise AI Agent Governance: Pulse 2.0</strong></p>
+<p id="story-whitematter-20-million-series-a-to-expand-enterprise-ai-agen"><strong>WhiteMatter: $20 Million Series A To Expand Enterprise AI Agent Governance: Pulse 2.0</strong></p>
 <p>WhiteMatter raised $20 million led by Blumberg Capital to scale its platform that governs autonomous AI agents across endpoints, browsers, SaaS apps, cloud, and code. The system deploys a dedicated Guardian agent for every customer agent, enforces policies in 2.24 ms, and currently manages 2.25 million agents with 116 billion interactions governed. Source: <a href="https://pulse2.com/whitematter-20-million-series-a-to-expand-enterprise-ai-agent-governance/" target="_blank" rel="noopener">pulse2.com</a></p>
-<p><strong>Plurai raises $13M to catch AI agent failures before customers do: Ynetnews</strong></p>
+<p id="story-plurai-raises-13m-to-catch-ai-agent-failures-before-customer"><strong>Plurai raises $13M to catch AI agent failures before customers do: Ynetnews</strong></p>
 <p>Plurai closed a $13 million seed round led by Team8 to advance its simulation and reliability platform for AI agents. The funding will expand work on catching failures in autonomous systems before they reach production users. Source: <a href="https://www.ynetnews.com/business/article/bkhfcabame/" target="_blank" rel="noopener">ynetnews.com</a></p>
-<p><strong>How to Use Apple's fm CLI to Run On-Device LLMs From Python: Towards Data Science</strong></p>
+<p id="story-how-to-use-apples-fm-cli-to-run-on-device-llms-from-python"><strong>How to Use Apple's fm CLI to Run On-Device LLMs From Python: Towards Data Science</strong></p>
 <p>The post demonstrates Apple's fm command-line tool for running on-device language models from Python scripts. It covers installation, model selection, and integration patterns for private, local inference without cloud calls. Source: <a href="https://towardsdatascience.com/how-to-use-apples-fm-cli-to-run-on-device-llms-from-python/" target="_blank" rel="noopener">towardsdatascience.com</a></p>
 <hr>
 <h2 id="also-today">Also Today</h2>
-<p><strong>JetBlue president says airlines should follow customers' lead on AI booking agents: Reuters</strong></p>
+<p id="story-jetblue-president-says-airlines-should-follow-customers-lead"><strong>JetBlue president says airlines should follow customers' lead on AI booking agents: Reuters</strong></p>
 <p>JetBlue's president stated that airlines should observe how customers already use AI booking agents rather than blocking them. Source: <a href="https://www.reuters.com/legal/litigation/jetblue-president-says-airlines-should-follow-customers-lead-ai-booking-agents-2026-11-12/" target="_blank" rel="noopener">reuters.com</a></p>
-<p><strong>United Airlines Blocks A.I. Agents From Booking Flights on Customers’ Behalf: The New York Times</strong></p>
+<p id="story-united-airlines-blocks-ai-agents-from-booking-flights-on-cus"><strong>United Airlines Blocks A.I. Agents From Booking Flights on Customers’ Behalf: The New York Times</strong></p>
 <p>United Airlines implemented blocks preventing third-party AI agents from completing flight bookings on its app and website. Source: <a href="https://www.nytimes.com/2026/11/11/business/united-airlines-ai-agents-booking-flights.html" target="_blank" rel="noopener">nytimes.com</a></p>
-<p><strong>Google Brings Gemini Live to Apple CarPlay: PYMNTS.com</strong></p>
+<p id="story-google-brings-gemini-live-to-apple-carplay"><strong>Google Brings Gemini Live to Apple CarPlay: PYMNTS.com</strong></p>
 <p>Google extended Gemini Live voice interaction to Apple CarPlay, allowing drivers to use the assistant while driving. Source: <a href="https://www.pymnts.com/news/artificial-intelligence/2026/google-brings-gemini-live-to-apple-carplay/" target="_blank" rel="noopener">pymnts.com</a></p>
-<p><strong>United blocks third-party AI agents from app, website: PhocusWire</strong></p>
+<p id="story-united-blocks-third-party-ai-agents-from-app-website"><strong>United blocks third-party AI agents from app, website: PhocusWire</strong></p>
 <p>United expanded its restrictions to stop third-party AI agents from accessing its booking systems through the app and website. Source: <a href="https://www.phocuswire.com/news/technology/united-blocks-third-party-ai-agents-from-app-website" target="_blank" rel="noopener">phocuswire.com</a></p>
-<p><strong>NVIDIA expands open-source contributions for AI agents and Kubernetes infrastructure: varindia</strong></p>
+<p id="story-nvidia-expands-open-source-contributions-for-ai-agents-and-k"><strong>NVIDIA expands open-source contributions for AI agents and Kubernetes infrastructure: varindia</strong></p>
 <p>NVIDIA released additional open-source components aimed at AI agent security and Kubernetes-based inference infrastructure. Source: <a href="https://www.varindia.com/news/nvidia-expands-open-source-contributions-for-ai-agents-and-kubernetes-infrastructure" target="_blank" rel="noopener">varindia.com</a></p>
-<p><strong>WikiTrace: Evidence-Linked Memory System Enhances LLM Agent Performance: Blockchain News</strong></p>
+<p id="story-wikitrace-evidence-linked-memory-system-enhances-llm-agent-p"><strong>WikiTrace: Evidence-Linked Memory System Enhances LLM Agent Performance: Blockchain News</strong></p>
 <p>WikiTrace adds an evidence-linked memory layer that improves LLM agent performance by tying retrieved facts to verifiable sources. Source: <a href="https://blockchain.news/news/wikitrace-evidence-linked-memory-llm" target="_blank" rel="noopener">blockchain.news</a></p>
 <hr>
 <h2 id="under-the-hood-context-rot-in-long-running-ai-agents">Under the Hood: Context Rot in Long-Running AI Agents</h2>
@@ -1307,88 +1399,88 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://simonwillison.net/2026/Nov/11/gemini-decisions-api/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=simonwillison.net&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">simonwillison.net</span>
+                        <img src="https://www.google.com/s2/favicons?domain=simonwillison.net&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Google's Gemini Decision 1 scores up to 1,000 multimodal questions in one 150-250 ms pass at $0.10 per million input tokens with zero output cost.</span><span class="source-domain source-domain--sub">simonwillison.net</span></span>
                     </a>
                     
                     <a href="https://www.alphagenomedocs.com/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=alphagenomedocs.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">alphagenomedocs.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=alphagenomedocs.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Announcing AlphaGenome 2 DNA sequence model</span><span class="source-domain source-domain--sub">alphagenomedocs.com</span></span>
                     </a>
                     
                     <a href="https://www.marktechpost.com/2026/11/11/google-deepmind-alphagenome-2-cell-type-variant-effects/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=marktechpost.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">marktechpost.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=marktechpost.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Google DeepMind Releases AlphaGenome 2 for Cell-Type-Specific Variant Effects</span><span class="source-domain source-domain--sub">marktechpost.com</span></span>
                     </a>
                     
                     <a href="https://smbtech.au/news/databricks-rebuilds-its-genie-ai-platform-as-an-always-on-autonomous-enterprise-agent/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=smbtech.au&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">smbtech.au</span>
+                        <img src="https://www.google.com/s2/favicons?domain=smbtech.au&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Databricks Rebuilds Its Genie AI Platform As An Always-On Autonomous Enterprise Agent</span><span class="source-domain source-domain--sub">smbtech.au</span></span>
                     </a>
                     
                     <a href="https://aws.amazon.com/blogs/machine-learning/build-autonomous-ai-agents-with-amazon-bedrock-and-spring-ai/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=aws.amazon.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">aws.amazon.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=aws.amazon.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Build autonomous AI agents with Amazon Bedrock and Spring AI</span><span class="source-domain source-domain--sub">aws.amazon.com</span></span>
                     </a>
                     
                     <a href="https://www.scworld.com/brief/google-releases-open-source-agent-substrate-for-secure-ai-sandboxing/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=scworld.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">scworld.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=scworld.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Google releases open-source agent substrate for secure AI sandboxing</span><span class="source-domain source-domain--sub">scworld.com</span></span>
                     </a>
                     
                     <a href="https://simonwillison.net/2026/Nov/11/aws-emulator/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=simonwillison.net&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">simonwillison.net</span>
+                        <img src="https://www.google.com/s2/favicons?domain=simonwillison.net&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">aws-emulator: Simon Willison (AI builder)</span><span class="source-domain source-domain--sub">simonwillison.net</span></span>
                     </a>
                     
                     <a href="https://pulse2.com/whitematter-20-million-series-a-to-expand-enterprise-ai-agent-governance/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=pulse2.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">pulse2.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=pulse2.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">WhiteMatter: $20 Million Series A To Expand Enterprise AI Agent Governance</span><span class="source-domain source-domain--sub">pulse2.com</span></span>
                     </a>
                     
                     <a href="https://www.ynetnews.com/business/article/bkhfcabame/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=ynetnews.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">ynetnews.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=ynetnews.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Plurai raises $13M to catch AI agent failures before customers do</span><span class="source-domain source-domain--sub">ynetnews.com</span></span>
                     </a>
                     
                     <a href="https://towardsdatascience.com/how-to-use-apples-fm-cli-to-run-on-device-llms-from-python/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=towardsdatascience.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">towardsdatascience.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=towardsdatascience.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">How to Use Apple's fm CLI to Run On-Device LLMs From Python</span><span class="source-domain source-domain--sub">towardsdatascience.com</span></span>
                     </a>
                     
                     <a href="https://www.reuters.com/legal/litigation/jetblue-president-says-airlines-should-follow-customers-lead-ai-booking-agents-2026-11-12/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=reuters.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">reuters.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=reuters.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">JetBlue president says airlines should follow customers' lead on AI booking agents</span><span class="source-domain source-domain--sub">reuters.com</span></span>
                     </a>
                     
                     <a href="https://www.nytimes.com/2026/11/11/business/united-airlines-ai-agents-booking-flights.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=nytimes.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">nytimes.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=nytimes.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">United Airlines Blocks A.I. Agents From Booking Flights on Customers’ Behalf</span><span class="source-domain source-domain--sub">nytimes.com</span></span>
                     </a>
                     
                     <a href="https://www.pymnts.com/news/artificial-intelligence/2026/google-brings-gemini-live-to-apple-carplay/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=pymnts.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">pymnts.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=pymnts.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Google Brings Gemini Live to Apple CarPlay</span><span class="source-domain source-domain--sub">pymnts.com</span></span>
                     </a>
                     
                     <a href="https://www.phocuswire.com/news/technology/united-blocks-third-party-ai-agents-from-app-website" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phocuswire.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phocuswire.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phocuswire.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">United blocks third-party AI agents from app, website</span><span class="source-domain source-domain--sub">phocuswire.com</span></span>
                     </a>
                     
                     <a href="https://www.varindia.com/news/nvidia-expands-open-source-contributions-for-ai-agents-and-kubernetes-infrastructure" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=varindia.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">varindia.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=varindia.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">NVIDIA expands open-source contributions for AI agents and Kubernetes infrastructure</span><span class="source-domain source-domain--sub">varindia.com</span></span>
                     </a>
                     
                     <a href="https://blockchain.news/news/wikitrace-evidence-linked-memory-llm" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=blockchain.news&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">blockchain.news</span>
+                        <img src="https://www.google.com/s2/favicons?domain=blockchain.news&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">WikiTrace: Evidence-Linked Memory System Enhances LLM Agent Performance</span><span class="source-domain source-domain--sub">blockchain.news</span></span>
                     </a>
                     
                     <a href="https://www.thoughtworks.com/insights/blog/generative-ai/what-is-context-rot" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=thoughtworks.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">thoughtworks.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=thoughtworks.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Context Rot in Long-Running AI Agents</span><span class="source-domain source-domain--sub">thoughtworks.com</span></span>
                     </a>
                     
                 </div>
@@ -1705,48 +1797,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 17 sources</span> <span aria-hidden="true">·</span> <span>7 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20Models%20%26%20Agents%20Ep232&body=Re%3A%20https%3A//nerranetwork.com/blog/models_agents/ep232.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get Nerra Daily, the free 7:00 AM Eastern email with the day’s stories from every show. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-              data-newsletter="1"
-          data-source="src-nerranetwork"
-          data-show="models_agents"
-          data-form-id="blog-models_agents-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Send me Nerra Daily"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-models_agents"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-models_agents" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-models_agents">Company</label>
-            <input type="text" id="spi-post-company-models_agents" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Send me Nerra Daily
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        One email a day. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-        <a href="../../personal-interest.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra Personal →</a>
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20Models%20%26%20Agents%20Ep232&body=Re: https://nerranetwork.com/blog/models_agents/ep232.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1779,6 +1829,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1840,7 +1891,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep230.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 230</span>
-                        <h3>Anthropic cut Fable 5.2 prices 20 percent while raising… · Models & Agents</h3>
+                        <h3>Anthropic cut Fable 5.2 prices 20 percent · Models & Agents</h3>
                     </a>
                     
                     <a href="ep235.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -2333,7 +2384,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=7c005f65" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>

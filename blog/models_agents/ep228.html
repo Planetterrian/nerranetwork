@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><meta name="description" content="Ten open MoE models expose routing choices that swing sparsity from 4x to 128x and change which hardware setups actually fit. Models & Agents, episode 228.">
     
-    <meta name="keywords" content="AI models, agent frameworks, LLM news, AI briefings, Models and Agents"><title>Ten open MoE models expose routing choices that swing… · Models & Agents</title>
+    <meta name="keywords" content="AI models, agent frameworks, LLM news, AI briefings, Models and Agents"><title>Ten open MoE models expose routing choices · Models & Agents</title>
     <meta name="theme-color" content="#7C3AED"><!-- Open Graph -->
-    <meta property="og:title" content="Ten open MoE models expose routing choices that swing… · Models & Agents">
+    <meta property="og:title" content="Ten open MoE models expose routing choices · Models & Agents">
     <meta property="og:description" content="Ten open MoE models expose routing choices that swing sparsity from 4x to 128x and change which hardware setups actually fit. Models & Agents, episode 228.">
     <meta property="og:type" content="article">
     <meta property="og:image" content="https://audio.nerranetwork.com/share/models_agents/ep228-scene.jpg">
@@ -19,7 +19,7 @@
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Ten open MoE models expose routing choices that swing… · Models & Agents">
+    <meta name="twitter:title" content="Ten open MoE models expose routing choices · Models & Agents">
     <meta name="twitter:description" content="Ten open MoE models expose routing choices that swing sparsity from 4x to 128x and change which hardware setups actually fit. Models & Agents, episode 228.">
     <meta name="twitter:image" content="https://audio.nerranetwork.com/share/models_agents/ep228-scene.jpg">
     <meta name="twitter:image:alt" content="Models &amp; Agents, episode 228: Ten open MoE models expose routing choices that swing sparsity from 4x to 128x and change which hardware setups actually fit."><meta name="twitter:site" content="@nerranetwork">
@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="Models & Agents Blog RSS" href="https://nerranetwork.com/blog_models_agents.rss">
@@ -154,7 +154,7 @@
   "@type": "BreadcrumbList",
   "itemListElement": [
     {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://nerranetwork.com/"},
-    {"@type": "ListItem", "position": 2, "name": "Models & Agents", "item": "https://nerranetwork.com/models-agents.html"},
+    {"@type": "ListItem", "position": 2, "name": "Models \u0026 Agents", "item": "https://nerranetwork.com/models-agents.html"},
     {"@type": "ListItem", "position": 3, "name": "Blog", "item": "https://nerranetwork.com/blog/models_agents/index.html"},
     {"@type": "ListItem", "position": 4, "name": "Episode 228"}
   ]
@@ -360,7 +360,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1117,6 +1117,42 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow Models & Agents</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="models_agents"
+                   href="https://podcasts.apple.com/us/podcast/models-agents/id1885231539?utm_source=nerranetwork&utm_medium=blog&utm_campaign=models_agents"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="spotify" data-show="models_agents"
+                   href="https://open.spotify.com/show/28dfMGTVsgQxPuUs7YoJYD?utm_source=nerranetwork&utm_medium=blog&utm_campaign=models_agents"
+                   target="_blank" rel="noopener">Spotify</a>
+                
+                <a class="blog-follow-chip" data-follow="youtube" data-show="models_agents"
+                   href="https://www.youtube.com/playlist?list=PLRHMnzNNXPYAUq0HBfZahYXJaEaknuTGg"
+                   target="_blank" rel="noopener">YouTube</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="models_agents"
+                   href="../../models_agents_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/models_agents/ep228.html"
+                        data-share-title="Ten open MoE models expose routing choices that swing sparsity from 4x to 128x and change which hardware setups actually fit.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1168,18 +1204,73 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get Models & Agents in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="models_agents"
+                      data-form-id="blog-models_agents-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="Models & Agents">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>A verified table shows expert counts ranging from 8 in Mixtral to 384 in DeepSeek-V4-Pro and Kimi K2. <a href="https://www.marktechpost.com/2026/11/08/moe-model-routing-comparison/" target="_blank" rel="noopener" class="blog-key-facts-src">marktechpost.com</a></li>
+                    <li>Kimi K2 demonstrated that raising sparsity from 8 to 48 cut FLOPs by 1.69x at identical validation loss. <a href="https://www.marktechpost.com/2026/11/08/moe-model-routing-comparison/" target="_blank" rel="noopener" class="blog-key-facts-src">marktechpost.com</a></li>
+                    <li>The Hamburg data-protection office received 4,220 complaints under Article 77 of the GDPR in 2025, 62 percent more than the year before. <a href="https://ppc.land/hamburg-regulator-uses-openai-model-to-draft-letters-as-complaints-rise-62/" target="_blank" rel="noopener" class="blog-key-facts-src">ppc.land</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">10 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-grfnet-pytorch-model-for-multichannel-time-series-classifica">GRFNet, PyTorch model for multichannel time-series classification [P]: r/MachineLearning</a></li>
+                    <li><a href="#story-timestral-t0-tabby-and-morpheus-20-compared-on-gift-eval">Timestral, t0, Tabby, and Morpheus-2.0 Compared on GIFT-Eval</a></li>
+                    <li><a href="#story-locally-trained-vla-model-with-minimal-attention-based-visio">Locally trained VLA model with minimal attention based vision encoder. [p]: r/MachineLearning</a></li>
+                    <li><a href="#story-what-if-diffusion-models-generates-neural-network-weights-ge">What if diffusion models generates Neural Network weights? Gen AI generate Gen AI [R]: r/MachineLearning</a></li>
+                    <li><a href="#story-tristantube-youtube-viewer-from-tristans-top-channels-andrej">TristanTube: YouTube viewer from Tristan's top channels: Andrej Karpathy</a></li>
+                </ol>
+                <details class="blog-stories-more">
+                    <summary>All 10 stories</summary>
+                    <ol start="6">
+                        <li><a href="#story-garak-llm-vulnerability-scanner-probing-guide">Garak: LLM Vulnerability Scanner & Probing Guide</a></li>
+                        <li><a href="#story-hamburg-regulator-uses-openai-model-to-draft-letters-as-comp">Hamburg regulator uses OpenAI model to draft letters as complaints rise 62%</a></li>
+                        <li><a href="#story-staff-at-the-us-center-for-ai-safety-are-reporting-to-the-wh">Staff at the US center for AI safety are reporting to the White House, raising independence concerns</a></li>
+                        <li><a href="#story-advice-needed-regarding-classical-ml-conference-submission-d">Advice needed regarding classical ML conference submission [D]: r/MachineLearning</a></li>
+                        <li><a href="#story-can-i-become-an-mlai-engineer-with-a-bs-mathematics-and-data">Can I become an ML/AI Engineer with a BS Mathematics and Data Science degree instead of Computer Science? [D]: r/MachineLearning</a></li>
+                    </ol>
+                </details>
+            </nav>
+            
             <p><strong>What You Need to Know:</strong> A verified table from model configs shows DeepSeek-V4-Pro using 384 experts with sqrtsoftplus gating and hash routing in three layers, while Llama 4 Maverick keeps its gating method undisclosed. Hamburg’s data-protection office adopted GPT-5.6 Terra inside a wrapper that blocks personal-data leakage even though the model itself likely retains training data. The U.S. Center for Advancing Innovation and Standards for Super Intelligence now routes staff reports informally to the White House, raising questions about research independence.</p>
 <hr>
 <h2 id="top-story">Top Story</h2>
 <p>MarkTechPost published a side-by-side audit of routing knobs across ten open Mixture-of-Experts models drawn directly from their Hugging Face config.json files and technical reports. Expert counts range from 8 in Mixtral to 384 in DeepSeek-V4-Pro and Kimi K2; top-k selection runs from 1 in Llama 4 Maverick to 8 in several Qwen and Kimi variants. DeepSeek-V3 and later variants replace the usual auxiliary loss with an aux-loss-free bias that steers expert selection without altering mixing weights. Kimi K2 demonstrated that raising sparsity from 8 to 48 cut FLOPs by 1.69x at identical validation loss. Builders now have an auditable reference for deciding whether a given MoE will run on a single 80 GB GPU or requires expert parallelism across multiple cards. The same outlet released a companion guide the same day that walks through the seven routing strategies in production use. Source: <a href="https://www.marktechpost.com/2026/11/08/moe-model-routing-comparison/" target="_blank" rel="noopener">marktechpost.com</a> Source: <a href="https://www.marktechpost.com/2026/11/07/moe-routing-strategies-explained/" target="_blank" rel="noopener">marktechpost.com</a></p>
 <h2 id="model-updates">Model Updates</h2>
-<p><strong>GRFNet, PyTorch model for multichannel time-series classification [P]: r/MachineLearning</strong></p>
+<p id="story-grfnet-pytorch-model-for-multichannel-time-series-classifica"><strong>GRFNet, PyTorch model for multichannel time-series classification [P]: r/MachineLearning</strong></p>
 <p>The model mixes input channels with learned spatial filters initialized from electrode positions when available, then passes the result through a bank of mostly frozen dilated convolutions. It extracts summary statistics, gates them, and classifies with a 3,847-parameter head on the default 22-channel, 4-class setting. The architecture accepts variable-length inputs and adapts to sampling rate without retraining. A subject-independent evaluation on PhysioNet EEGMMIDB is underway, comparing against EEGNet and ShallowConvNet. Source: <a href="https://www.reddit.com/r/MachineLearning/comments/1xqqj67/grfnet_pytorch_model_for_multichannel_timeseries/" target="_blank" rel="noopener">reddit.com</a></p>
-<p><strong>Timestral, t0, Tabby, and Morpheus-2.0 Compared on GIFT-Eval: Towards Data Science</strong></p>
+<p id="story-timestral-t0-tabby-and-morpheus-20-compared-on-gift-eval"><strong>Timestral, t0, Tabby, and Morpheus-2.0 Compared on GIFT-Eval: Towards Data Science</strong></p>
 <p>All four time-series foundation models scale, patch, and output quantiles; the decisive difference lies in how each series shares information across the batch. The post walks through the architectural split that determines whether models treat series independently or borrow statistical strength from one another during training. Source: <a href="https://towardsdatascience.com/timestral-t0-tabby-and-morpheus-20-compared-on-gift-eval/" target="_blank" rel="noopener">towardsdatascience.com</a></p>
-<p><strong>Locally trained VLA model with minimal attention based vision encoder. [p]: r/MachineLearning</strong></p>
+<p id="story-locally-trained-vla-model-with-minimal-attention-based-visio"><strong>Locally trained VLA model with minimal attention based vision encoder. [p]: r/MachineLearning</strong></p>
 <p>A 25.5 M parameter recurrent model maintains a 768×768 state matrix with per-cell LSTM-style gates and learns visual attention directly over raw 128×128 RGB pixels without a separate pretrained encoder. It was transitioned from a language-modeling checkpoint and now performs a shape-naming task in 1-, 2-, and 3-room 3-D environments, reaching >90 %, >80 %, and >60 % success respectively on randomized test runs. Training used supervised imitation on 70 k steps with batch size 4 after an initial 150 k language-modeling steps. Source: <a href="https://www.reddit.com/r/MachineLearning/comments/1xqrtcz/locally_trained_vla_model_with_minimal_attention/" target="_blank" rel="noopener">reddit.com</a></p>
 <h2 id="agent-tool-developments">Agent & Tool Developments</h2>
 <p><strong>Nine AI agents tried autonomous research on open questions from US national labs and none passed the experts' bar: The Decoder</strong></p>
@@ -1189,20 +1280,20 @@
 <p><strong>Amazon Quick Unveils Taxonomy for Agentic AI Primitives: The Chenab Times</strong></p>
 <p>Amazon Quick released a taxonomy that breaks agentic systems into named primitives for planning, tool use, memory, and verification. The taxonomy is intended to give developers a common vocabulary when composing multi-step agents on AWS infrastructure. Source: <a href="https://thechenabtimes.com/2026/11/07/amazon-quick-unveils-taxonomy-for-agentic-ai-primitives/" target="_blank" rel="noopener">thechenabtimes.com</a></p>
 <h2 id="practical-community">Practical & Community</h2>
-<p><strong>What if diffusion models generates Neural Network weights? Gen AI generate Gen AI [R]: r/MachineLearning</strong></p>
+<p id="story-what-if-diffusion-models-generates-neural-network-weights-ge"><strong>What if diffusion models generates Neural Network weights? Gen AI generate Gen AI [R]: r/MachineLearning</strong></p>
 <p>A small diffusion model was trained to output neural-network weight tensors instead of images, with a proof-of-concept repository and web demo that lets users request simple controllers such as a Pong paddle network. The author reports partial success after 3 000 of 4 000 training steps on CPU and invites community contributions or pointers to related papers. Source: <a href="https://www.reddit.com/r/MachineLearning/comments/1xqsl8d/what_if_diffusion_models_generates_neural_network/" target="_blank" rel="noopener">reddit.com</a></p>
-<p><strong>TristanTube: YouTube viewer from Tristan's top channels: Andrej Karpathy</strong></p>
+<p id="story-tristantube-youtube-viewer-from-tristans-top-channels-andrej"><strong>TristanTube: YouTube viewer from Tristan's top channels: Andrej Karpathy</strong></p>
 <p>Karpathy built a YouTube-style viewer over the 47 k videos in Tristan’s tier list, adding dark mode, an about page, and a TV mode for passive watching. The entire site was generated in three minutes with Claude Code. Source: <a href="https://karpathy.ai/tristan-tube/" target="_blank" rel="noopener">karpathy.ai</a> Source: <a href="https://x.com/karpathy/status/2119130029699547594" target="_blank" rel="noopener">x.com</a></p>
-<p><strong>Garak: LLM Vulnerability Scanner & Probing Guide: CASRAI</strong></p>
+<p id="story-garak-llm-vulnerability-scanner-probing-guide"><strong>Garak: LLM Vulnerability Scanner & Probing Guide: CASRAI</strong></p>
 <p>CASRAI published a practical guide to Garak, an open-source scanner that probes LLMs for prompt-injection, data-leakage, and jailbreak vulnerabilities. The guide walks through installation, probe selection, and result interpretation for red-team workflows. Source: <a href="https://casrai.org/guides/garak" target="_blank" rel="noopener">casrai.org</a></p>
 <h2 id="also-today">Also Today</h2>
-<p><strong>Hamburg regulator uses OpenAI model to draft letters as complaints rise 62%: PPC Land</strong></p>
+<p id="story-hamburg-regulator-uses-openai-model-to-draft-letters-as-comp"><strong>Hamburg regulator uses OpenAI model to draft letters as complaints rise 62%: PPC Land</strong></p>
 <p>The Hamburg data-protection office reviewed and then deployed an OpenAI-based chatbot wrapped so that personal data cannot leak back out, using it to draft routine correspondence while humans retain final legal reasoning. Source: <a href="https://ppc.land/hamburg-regulator-uses-openai-model-to-draft-letters-as-complaints-rise-62/" target="_blank" rel="noopener">ppc.land</a></p>
-<p><strong>Staff at the US center for AI safety are reporting to the White House, raising independence concerns: ABC News</strong></p>
+<p id="story-staff-at-the-us-center-for-ai-safety-are-reporting-to-the-wh"><strong>Staff at the US center for AI safety are reporting to the White House, raising independence concerns: ABC News</strong></p>
 <p>The Center for Advancing Innovation and Standards for Super Intelligence lacks a permanent director, has stopped publishing research, and now routes staff work informally to the White House, prompting concerns that findings on frontier systems could be muted. Source: <a href="https://abcnews.com/US/wireStory/staff-us-center-ai-safety-reporting-white-house-137950879" target="_blank" rel="noopener">abcnews.com</a></p>
-<p><strong>Advice needed regarding classical ML conference submission [D]: r/MachineLearning</strong></p>
+<p id="story-advice-needed-regarding-classical-ml-conference-submission-d"><strong>Advice needed regarding classical ML conference submission [D]: r/MachineLearning</strong></p>
 <p>A PhD student reports that area chairs at top conferences rejected classical ML work on SVMs and logistic regression as “done and dusted,” even when reviewers found the claims novel, and asks whether such topics now belong only in journals or on arXiv. Source: <a href="https://www.reddit.com/r/MachineLearning/comments/1xqqrof/advice_needed_regarding_classical_ml_conference/" target="_blank" rel="noopener">reddit.com</a></p>
-<p><strong>Can I become an ML/AI Engineer with a BS Mathematics and Data Science degree instead of Computer Science? [D]: r/MachineLearning</strong></p>
+<p id="story-can-i-become-an-mlai-engineer-with-a-bs-mathematics-and-data"><strong>Can I become an ML/AI Engineer with a BS Mathematics and Data Science degree instead of Computer Science? [D]: r/MachineLearning</strong></p>
 <p>A student pursuing a mathematics-and-data-science degree asks whether employers view the credential as sufficient for ML engineering roles and what additional CS fundamentals would close any perceived gap. Source: <a href="https://www.reddit.com/r/MachineLearning/comments/1xqcl2h/can_i_become_an_mlai_engineer_with_a_bs/" target="_blank" rel="noopener">reddit.com</a></p>
 <hr>
 <h2 id="things-to-try-this-week">Things to Try This Week</h2>
@@ -1283,83 +1374,83 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://www.marktechpost.com/2026/11/08/moe-model-routing-comparison/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=marktechpost.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">marktechpost.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=marktechpost.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Ten open MoE models expose routing choices that swing sparsity from 4x to 128x and change which hardware setups actually fit.</span><span class="source-domain source-domain--sub">marktechpost.com</span></span>
                     </a>
                     
                     <a href="https://www.marktechpost.com/2026/11/07/moe-routing-strategies-explained/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=marktechpost.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">marktechpost.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=marktechpost.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Ten open MoE models expose routing choices that swing sparsity from 4x to 128x and change which hardware setups actually fit.</span><span class="source-domain source-domain--sub">marktechpost.com</span></span>
                     </a>
                     
                     <a href="https://www.reddit.com/r/MachineLearning/comments/1xqqj67/grfnet_pytorch_model_for_multichannel_timeseries/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=reddit.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">reddit.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=reddit.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">GRFNet, PyTorch model for multichannel time-series classification [P]</span><span class="source-domain source-domain--sub">reddit.com</span></span>
                     </a>
                     
                     <a href="https://towardsdatascience.com/timestral-t0-tabby-and-morpheus-20-compared-on-gift-eval/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=towardsdatascience.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">towardsdatascience.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=towardsdatascience.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Timestral, t0, Tabby, and Morpheus-2.0 Compared on GIFT-Eval</span><span class="source-domain source-domain--sub">towardsdatascience.com</span></span>
                     </a>
                     
                     <a href="https://www.reddit.com/r/MachineLearning/comments/1xqrtcz/locally_trained_vla_model_with_minimal_attention/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=reddit.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">reddit.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=reddit.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Locally trained VLA model with minimal attention based vision encoder. [p]</span><span class="source-domain source-domain--sub">reddit.com</span></span>
                     </a>
                     
                     <a href="https://the-decoder.com/nine-ai-agents-tried-autonomous-research-on-open-questions-from-us-national-labs-and-none-passed-the-experts-bar/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=the-decoder.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">the-decoder.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=the-decoder.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Nine AI agents tried autonomous research on open questions from US national labs and none passed the experts' bar</span><span class="source-domain source-domain--sub">the-decoder.com</span></span>
                     </a>
                     
                     <a href="https://www.nytimes.com/2026/11/07/business/dealbook/crosby-ai-agent-liability-malpractice-insurance.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=nytimes.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">nytimes.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=nytimes.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Law Firms Have Malpractice Insurance. Should Their A.I. Agents?</span><span class="source-domain source-domain--sub">nytimes.com</span></span>
                     </a>
                     
                     <a href="https://thechenabtimes.com/2026/11/07/amazon-quick-unveils-taxonomy-for-agentic-ai-primitives/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=thechenabtimes.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">thechenabtimes.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=thechenabtimes.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Amazon Quick Unveils Taxonomy for Agentic AI Primitives</span><span class="source-domain source-domain--sub">thechenabtimes.com</span></span>
                     </a>
                     
                     <a href="https://www.reddit.com/r/MachineLearning/comments/1xqsl8d/what_if_diffusion_models_generates_neural_network/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=reddit.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">reddit.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=reddit.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">What if diffusion models generates Neural Network weights? Gen AI generate Gen AI [R]</span><span class="source-domain source-domain--sub">reddit.com</span></span>
                     </a>
                     
                     <a href="https://karpathy.ai/tristan-tube/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=karpathy.ai&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">karpathy.ai</span>
+                        <img src="https://www.google.com/s2/favicons?domain=karpathy.ai&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">TristanTube: YouTube viewer from Tristan's top channels</span><span class="source-domain source-domain--sub">karpathy.ai</span></span>
                     </a>
                     
                     <a href="https://x.com/karpathy/status/2119130029699547594" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">x.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">TristanTube: YouTube viewer from Tristan's top channels</span><span class="source-domain source-domain--sub">x.com</span></span>
                     </a>
                     
                     <a href="https://casrai.org/guides/garak" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=casrai.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">casrai.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=casrai.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Garak: LLM Vulnerability Scanner & Probing Guide</span><span class="source-domain source-domain--sub">casrai.org</span></span>
                     </a>
                     
                     <a href="https://ppc.land/hamburg-regulator-uses-openai-model-to-draft-letters-as-complaints-rise-62/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=ppc.land&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">ppc.land</span>
+                        <img src="https://www.google.com/s2/favicons?domain=ppc.land&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Hamburg regulator uses OpenAI model to draft letters as complaints rise 62%</span><span class="source-domain source-domain--sub">ppc.land</span></span>
                     </a>
                     
                     <a href="https://abcnews.com/US/wireStory/staff-us-center-ai-safety-reporting-white-house-137950879" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=abcnews.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">abcnews.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=abcnews.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Staff at the US center for AI safety are reporting to the White House, raising independence concerns</span><span class="source-domain source-domain--sub">abcnews.com</span></span>
                     </a>
                     
                     <a href="https://www.reddit.com/r/MachineLearning/comments/1xqqrof/advice_needed_regarding_classical_ml_conference/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=reddit.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">reddit.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=reddit.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Advice needed regarding classical ML conference submission [D]</span><span class="source-domain source-domain--sub">reddit.com</span></span>
                     </a>
                     
                     <a href="https://www.reddit.com/r/MachineLearning/comments/1xqcl2h/can_i_become_an_mlai_engineer_with_a_bs/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=reddit.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">reddit.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=reddit.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Can I become an ML/AI Engineer with a BS Mathematics and Data Science degree instead of Computer Science? [D]</span><span class="source-domain source-domain--sub">reddit.com</span></span>
                     </a>
                     
                 </div>
@@ -1643,12 +1734,12 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep228.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep228-share%26utm_content%3Dbody&text=Ten%20open%20MoE%20models%20expose%20routing%20choices%20that%20swing%E2%80%A6%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep228.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep228-share%26utm_content%3Dbody&text=Ten%20open%20MoE%20models%20expose%20routing%20choices%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/models_agents/ep228.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep228-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/models_agents/ep228.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep228-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
-                <a href="https://wa.me/?text=Ten%20open%20MoE%20models%20expose%20routing%20choices%20that%20swing%E2%80%A6%20%C2%B7%20Models%20%26%20Agents%20%E2%80%94%20https%3A//nerranetwork.com/blog/models_agents/ep228.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep228-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
-                <a href="https://t.me/share/url?url=https%3A//nerranetwork.com/blog/models_agents/ep228.html%3Futm_source%3Dtelegram%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep228-share%26utm_content%3Dbody&amp;text=Ten%20open%20MoE%20models%20expose%20routing%20choices%20that%20swing%E2%80%A6%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener" aria-label="Share on Telegram">Telegram</a>
-                <a href="mailto:?subject=Ten%20open%20MoE%20models%20expose%20routing%20choices%20that%20swing%E2%80%A6%20%C2%B7%20Models%20%26%20Agents&body=https%3A//nerranetwork.com/blog/models_agents/ep228.html%3Futm_source%3Demail_share%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep228-share%26utm_content%3Dbody" aria-label="Share by email">&#9993; Email</a>
+                <a href="https://wa.me/?text=Ten%20open%20MoE%20models%20expose%20routing%20choices%20%C2%B7%20Models%20%26%20Agents%20%E2%80%94%20https%3A//nerranetwork.com/blog/models_agents/ep228.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep228-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
+                <a href="https://t.me/share/url?url=https%3A//nerranetwork.com/blog/models_agents/ep228.html%3Futm_source%3Dtelegram%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep228-share%26utm_content%3Dbody&amp;text=Ten%20open%20MoE%20models%20expose%20routing%20choices%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener" aria-label="Share on Telegram">Telegram</a>
+                <a href="mailto:?subject=Ten%20open%20MoE%20models%20expose%20routing%20choices%20%C2%B7%20Models%20%26%20Agents&body=https%3A//nerranetwork.com/blog/models_agents/ep228.html%3Futm_source%3Demail_share%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep228-share%26utm_content%3Dbody" aria-label="Share by email">&#9993; Email</a>
                 <button onclick="navigator.clipboard.writeText(window.location.href).then(function(){this.textContent='\u2713 Copied'}.bind(this))" aria-label="Copy link">&#128279; Copy link</button>
             </div>
 
@@ -1664,48 +1755,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 16 sources</span> <span aria-hidden="true">·</span> <span>9 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20Models%20%26%20Agents%20Ep228&body=Re%3A%20https%3A//nerranetwork.com/blog/models_agents/ep228.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get Nerra Daily, the free 7:00 AM Eastern email with the day’s stories from every show. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-              data-newsletter="1"
-          data-source="src-nerranetwork"
-          data-show="models_agents"
-          data-form-id="blog-models_agents-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Send me Nerra Daily"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-models_agents"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-models_agents" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-models_agents">Company</label>
-            <input type="text" id="spi-post-company-models_agents" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Send me Nerra Daily
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        One email a day. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-        <a href="../../personal-interest.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra Personal →</a>
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20Models%20%26%20Agents%20Ep228&body=Re: https://nerranetwork.com/blog/models_agents/ep228.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1738,6 +1787,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1789,7 +1839,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep227.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 227</span>
-                        <h3>Ling-3.2-flash ships a 560B/25B multimodal MoE with 1M… · Models & Agents</h3>
+                        <h3>Ling-3.2-flash ships a 560B/25B multimodal MoE · Models & Agents</h3>
                     </a>
                     
                     <a href="ep230.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1799,7 +1849,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep226.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 226</span>
-                        <h3>Gemini Omni 1.2 Flash handles longer video clips on edge… · Models & Agents</h3>
+                        <h3>Gemini Omni 1.2 Flash handles longer video clips · Models & Agents</h3>
                     </a>
                     
                     <a href="ep231.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -2292,7 +2342,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=7c005f65" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>

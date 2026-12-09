@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="Planetterrian Daily Blog RSS" href="https://nerranetwork.com/blog_planetterrian.rss">
@@ -349,7 +349,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1106,6 +1106,42 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow Planetterrian Daily</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="planetterrian"
+                   href="https://podcasts.apple.com/us/podcast/planetterrian-daily/id1857782085?utm_source=nerranetwork&utm_medium=blog&utm_campaign=planetterrian"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="spotify" data-show="planetterrian"
+                   href="https://open.spotify.com/show/0GgrsEDFLaZfTOQkQm5DI2?utm_source=nerranetwork&utm_medium=blog&utm_campaign=planetterrian"
+                   target="_blank" rel="noopener">Spotify</a>
+                
+                <a class="blog-follow-chip" data-follow="youtube" data-show="planetterrian"
+                   href="https://www.youtube.com/playlist?list=PLRHMnzNNXPYD3F_DWI36sW4YCEeocVqz4"
+                   target="_blank" rel="noopener">YouTube</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="planetterrian"
+                   href="../../planetterrian_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/planetterrian/ep242.html"
+                        data-share-title="A light-activated protein now lets researchers block autophagy within minutes to identify what cells recycle first.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1145,40 +1181,95 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get Planetterrian Daily in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="planetterrian"
+                      data-form-id="blog-planetterrian-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="Planetterrian Daily">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>Women in the highest PFOS exposure group showed a 93 percent higher rate of ER-negative breast cancer than the lowest group. <a href="https://www.sciencedaily.com/releases/2026/11/261112025527.htm" target="_blank" rel="noopener" class="blog-key-facts-src">sciencedaily.com</a></li>
+                    <li>Screening of 150-year-old herbarium specimens showed Ampelomyces fungi occur commonly inside powdery mildew hosts. <a href="https://phys.org/news/2026-11-parasites-fungus-infects-powdery-mildew.html" target="_blank" rel="noopener" class="blog-key-facts-src">phys.org</a></li>
+                    <li>Sequencing of nearly 100,000 Americans uncovered thousands of previously unreported genetic variants in pharmacogenes. <a href="https://www.statnews.com/2026/11/11/all-of-us-study-finds-gene-variants-drug-responses/?utm_campaign=rss" target="_blank" rel="noopener" class="blog-key-facts-src">statnews.com</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">10 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-light-tool-blocks-autophagy-to-map-rapid-cell-recycling-targ">Light tool blocks autophagy to map rapid cell recycling targets</a></li>
+                    <li><a href="#story-higher-pfoa-and-pfos-levels-tied-to-elevated-er-negative-bre">Higher PFOA and PFOS levels tied to elevated ER-negative breast cancer rates</a></li>
+                    <li><a href="#story-electric-fields-and-applied-potential-separately-shape-catal">Electric fields and applied potential separately shape catalyst surface reactions</a></li>
+                    <li><a href="#story-vibrating-microscopic-elements-store-quantum-information-lik">Vibrating microscopic elements store quantum information like guitar strings</a></li>
+                    <li><a href="#story-genetic-mapping-shows-regional-differences-in-bovine-tubercu">Genetic mapping shows regional differences in bovine tuberculosis strains across Wales</a></li>
+                </ol>
+                <details class="blog-stories-more">
+                    <summary>All 10 stories</summary>
+                    <ol start="6">
+                        <li><a href="#story-fungus-that-parasitizes-powdery-mildew-proves-more-widesprea">Fungus that parasitizes powdery mildew proves more widespread than museum records suggested</a></li>
+                        <li><a href="#story-explosive-directional-sports-raise-bone-formation-markers-mo">Explosive directional sports raise bone-formation markers more than walking or steady lifting</a></li>
+                        <li><a href="#story-first-land-vertebrates-evolved-stiff-necks-for-limb-driven-l">First land vertebrates evolved stiff necks for limb-driven locomotion, not head turning</a></li>
+                        <li><a href="#story-all-of-us-project-identifies-thousands-of-new-variants-that">All of Us project identifies thousands of new variants that alter drug response across diverse populations</a></li>
+                        <li><a href="#story-fructose-released-by-surviving-ovarian-cancer-cells-weakens">Fructose released by surviving ovarian cancer cells weakens cell-cell adhesion and promotes spread</a></li>
+                    </ol>
+                </details>
+            </nav>
+            
             <p>🌍 <strong>Planetterrian Daily</strong> - Science, Longevity & Health Discoveries</p>
 <hr>
 <h2 id="top-12-science-health-discoveries">Top 12 Science & Health Discoveries</h2>
 <ol>
-<li><strong>Light tool blocks autophagy to map rapid cell recycling targets — Phys.org</strong>
+<li id="story-light-tool-blocks-autophagy-to-map-rapid-cell-recycling-targ"><strong>Light tool blocks autophagy to map rapid cell recycling targets — Phys.org</strong>
 <p class="blog-list-cont">Researchers at the Salk Institute engineered ASAP, an optogenetic protein that relocates after light exposure to halt autophagy reversibly in any cell type. In human cell cultures, blocking autophagy for five to sixty minutes caused immediate accumulation of known autophagy substrates plus previously unknown targets including nuclear pore complexes. The tool confirmed that autophagy selectively clears only partially assembled nuclear pores while sparing intact ones. Collaboration with the D'Angelo lab at Sanford Burnham Prebys identified the specific signal on nuclear pores recognized by autophagy machinery. Protein condensates also emerged as novel autophagy substrates in the screen. The study appears in Nature Cell Biology. Source: <a href="https://phys.org/news/2026-11-tool-halts-cellular-recycling-disease.html" target="_blank" rel="noopener">phys.org</a></p>
 </li>
-<li><strong>Higher PFOA and PFOS levels tied to elevated ER-negative breast cancer rates — ScienceDaily</strong>
+<li id="story-higher-pfoa-and-pfos-levels-tied-to-elevated-er-negative-bre"><strong>Higher PFOA and PFOS levels tied to elevated ER-negative breast cancer rates — ScienceDaily</strong>
 <p class="blog-list-cont">An NIH analysis of blood samples collected years before diagnosis in the Sister Study cohort linked elevated perfluorooctanoic acid and perfluorooctanesulfonic acid to higher incidence of estrogen receptor-negative breast cancer. Women in the highest exposure group showed a 67 percent higher rate for PFOA and a 93 percent higher rate for PFOS compared with the lowest group. No association appeared with overall breast cancer incidence. The findings were confirmed by meta-analysis of prior studies and published in the Journal of Clinical Oncology. Source: <a href="https://www.sciencedaily.com/releases/2026/11/261112025527.htm" target="_blank" rel="noopener">sciencedaily.com</a></p>
 </li>
-<li><strong>Electric fields and applied potential separately shape catalyst surface reactions — Phys.org</strong>
+<li id="story-electric-fields-and-applied-potential-separately-shape-catal"><strong>Electric fields and applied potential separately shape catalyst surface reactions — Phys.org</strong>
 <p class="blog-list-cont">Researchers at the Interface Science Department demonstrated that applied potential drives electrochemical reactions at solid-solution interfaces while surrounding electric fields alter the ensembles that set activation parameters. The two factors act through distinct physical routes even though both involve electric fields. Experiments distinguished thermodynamic driving force from modulation of transition-state ensembles. Source: <a href="https://phys.org/news/2026-11-potentials-electric-fields-reactions-catalyst.html" target="_blank" rel="noopener">phys.org</a></p>
 </li>
-<li><strong>Vibrating microscopic elements store quantum information like guitar strings — ScienceDaily</strong>
+<li id="story-vibrating-microscopic-elements-store-quantum-information-lik"><strong>Vibrating microscopic elements store quantum information like guitar strings — ScienceDaily</strong>
 <p class="blog-list-cont">A quantum computing architecture stores data in microscopic mechanical vibrations rather than conventional superconducting circuits. The system performed advanced quantum calculations while demonstrating improved coherence times. The approach may allow smaller devices with better error resistance. Source: <a href="https://www.sciencedaily.com/releases/2026/11/261109205416.htm" target="_blank" rel="noopener">sciencedaily.com</a></p>
 </li>
-<li><strong>Genetic mapping shows regional differences in bovine tuberculosis strains across Wales — Phys.org</strong>
+<li id="story-genetic-mapping-shows-regional-differences-in-bovine-tubercu"><strong>Genetic mapping shows regional differences in bovine tuberculosis strains across Wales — Phys.org</strong>
 <p class="blog-list-cont">Whole-genome sequencing of Mycobacterium bovis isolates revealed distinct evolutionary patterns in different Welsh regions. The analysis provides the most detailed view to date of how the pathogen varies spatially. Findings can inform targeted control strategies for cattle and farming communities. Source: <a href="https://phys.org/news/2026-11-genetic-landscape-bovine-tb-wales.html" target="_blank" rel="noopener">phys.org</a></p>
 </li>
-<li><strong>Fungus that parasitizes powdery mildew proves more widespread than museum records suggested — Phys.org</strong>
+<li id="story-fungus-that-parasitizes-powdery-mildew-proves-more-widesprea"><strong>Fungus that parasitizes powdery mildew proves more widespread than museum records suggested — Phys.org</strong>
 <p class="blog-list-cont">Screening of 150-year-old herbarium specimens showed Ampelomyces fungi occur commonly inside powdery mildew hosts. Many historical labels misidentified the parasite. The work from North Carolina State University expands understanding of hyperparasite distribution. Source: <a href="https://phys.org/news/2026-11-parasites-fungus-infects-powdery-mildew.html" target="_blank" rel="noopener">phys.org</a></p>
 </li>
-<li><strong>Explosive directional sports raise bone-formation markers more than walking or steady lifting — ScienceDaily</strong>
+<li id="story-explosive-directional-sports-raise-bone-formation-markers-mo"><strong>Explosive directional sports raise bone-formation markers more than walking or steady lifting — ScienceDaily</strong>
 <p class="blog-list-cont">High-intensity activities with rapid changes in direction increased markers of bone formation by up to 46 percent in study participants. Conventional walking, jogging, and weight training produced smaller responses. The pattern suggests that impact and shear forces provide stronger osteogenic stimuli than repetitive linear loading. Source: <a href="https://www.sciencedaily.com/releases/2026/11/261110042601.htm" target="_blank" rel="noopener">sciencedaily.com</a></p>
 </li>
-<li><strong>First land vertebrates evolved stiff necks for limb-driven locomotion, not head turning — ScienceDaily</strong>
+<li id="story-first-land-vertebrates-evolved-stiff-necks-for-limb-driven-l"><strong>First land vertebrates evolved stiff necks for limb-driven locomotion, not head turning — ScienceDaily</strong>
 <p class="blog-list-cont">Fossil analysis of early tetrapods from nearly 380 million years ago shows rigid neck joints that stabilized the head during forelimb propulsion. The finding overturns the prior assumption that necks primarily evolved to increase head mobility on land. Source: <a href="https://www.sciencedaily.com/releases/2026/11/261108233101.htm" target="_blank" rel="noopener">sciencedaily.com</a></p>
 </li>
-<li><strong>All of Us project identifies thousands of new variants that alter drug response across diverse populations — STAT News</strong>
+<li id="story-all-of-us-project-identifies-thousands-of-new-variants-that"><strong>All of Us project identifies thousands of new variants that alter drug response across diverse populations — STAT News</strong>
 <p class="blog-list-cont">Sequencing of nearly 100,000 Americans uncovered thousands of previously unreported genetic variants in pharmacogenes. The variants affect how individuals metabolize or respond to prescription medications. Inclusion of underrepresented ancestry groups expanded the catalog beyond prior European-biased datasets. Source: <a href="https://www.statnews.com/2026/11/11/all-of-us-study-finds-gene-variants-drug-responses/" target="_blank" rel="noopener">statnews.com</a></p>
 </li>
-<li><strong>Fructose released by surviving ovarian cancer cells weakens cell-cell adhesion and promotes spread — ScienceDaily</strong>
+<li id="story-fructose-released-by-surviving-ovarian-cancer-cells-weakens"><strong>Fructose released by surviving ovarian cancer cells weakens cell-cell adhesion and promotes spread — ScienceDaily</strong>
 <p class="blog-list-cont">Chemotherapy-surviving ovarian cancer cells secrete fructose that disrupts junctions between neighboring tumor cells. Elevated dietary fructose and statin use further enhanced this effect in preclinical models. The mechanism offers a new angle on how metabolic changes facilitate metastasis. Source: <a href="https://www.sciencedaily.com/releases/2026/11/261111221501.htm" target="_blank" rel="noopener">sciencedaily.com</a></p>
 </li>
 </ol>
@@ -1204,68 +1295,68 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://phys.org/news/2026-11-tool-halts-cellular-recycling-disease.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Light tool blocks autophagy to map rapid cell recycling targets</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://www.sciencedaily.com/releases/2026/11/261112025527.htm" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=sciencedaily.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">sciencedaily.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=sciencedaily.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Higher PFOA and PFOS levels tied to elevated ER-negative breast cancer rates</span><span class="source-domain source-domain--sub">sciencedaily.com</span></span>
                     </a>
                     
                     <a href="https://phys.org/news/2026-11-potentials-electric-fields-reactions-catalyst.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Electric fields and applied potential separately shape catalyst surface reactions</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://www.sciencedaily.com/releases/2026/11/261109205416.htm" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=sciencedaily.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">sciencedaily.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=sciencedaily.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Vibrating microscopic elements store quantum information like guitar strings</span><span class="source-domain source-domain--sub">sciencedaily.com</span></span>
                     </a>
                     
                     <a href="https://phys.org/news/2026-11-genetic-landscape-bovine-tb-wales.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Genetic mapping shows regional differences in bovine tuberculosis strains across Wales</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://phys.org/news/2026-11-parasites-fungus-infects-powdery-mildew.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Fungus that parasitizes powdery mildew proves more widespread than museum records suggested</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://www.sciencedaily.com/releases/2026/11/261110042601.htm" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=sciencedaily.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">sciencedaily.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=sciencedaily.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Explosive directional sports raise bone-formation markers more than walking or steady lifting</span><span class="source-domain source-domain--sub">sciencedaily.com</span></span>
                     </a>
                     
                     <a href="https://www.sciencedaily.com/releases/2026/11/261108233101.htm" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=sciencedaily.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">sciencedaily.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=sciencedaily.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">First land vertebrates evolved stiff necks for limb-driven locomotion, not head turning</span><span class="source-domain source-domain--sub">sciencedaily.com</span></span>
                     </a>
                     
                     <a href="https://www.statnews.com/2026/11/11/all-of-us-study-finds-gene-variants-drug-responses/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=statnews.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">statnews.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=statnews.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">All of Us project identifies thousands of new variants that alter drug response across diverse populations</span><span class="source-domain source-domain--sub">statnews.com</span></span>
                     </a>
                     
                     <a href="https://www.sciencedaily.com/releases/2026/11/261111221501.htm" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=sciencedaily.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">sciencedaily.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=sciencedaily.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Fructose released by surviving ovarian cancer cells weakens cell-cell adhesion and promotes spread</span><span class="source-domain source-domain--sub">sciencedaily.com</span></span>
                     </a>
                     
                     <a href="https://phys.org/news/2026-11-independent-technique-validates-landmark-m87.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">New imaging method independently confirms 2019 Event Horizon Telescope picture of M87* black hole</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://www.sciencedaily.com/releases/2026/11/261109205411.htm" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=sciencedaily.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">sciencedaily.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=sciencedaily.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Parker Solar Probe data reveal magnetic field rotation reversals at small scales in solar wind turbulence</span><span class="source-domain source-domain--sub">sciencedaily.com</span></span>
                     </a>
                     
                     <a href="https://phys.org/news/2026-11-fluorescent-probes-reveal-fluid-barriers.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Researchers at Johannes Gutenberg University Mainz, the Max Planck Institute for Biophysics, and Wuhan University used</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                 </div>
@@ -1578,48 +1669,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 14 sources</span> <span aria-hidden="true">·</span> <span>9 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20Planetterrian%20Daily%20Ep242&body=Re%3A%20https%3A//nerranetwork.com/blog/planetterrian/ep242.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get Nerra Daily, the free 7:00 AM Eastern email with the day’s stories from every show. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-              data-newsletter="1"
-          data-source="src-nerranetwork"
-          data-show="planetterrian"
-          data-form-id="blog-planetterrian-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Send me Nerra Daily"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-planetterrian"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-planetterrian" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-planetterrian">Company</label>
-            <input type="text" id="spi-post-company-planetterrian" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Send me Nerra Daily
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        One email a day. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-        <a href="../../personal-interest.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra Personal →</a>
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20Planetterrian%20Daily%20Ep242&body=Re: https://nerranetwork.com/blog/planetterrian/ep242.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1652,6 +1701,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1715,7 +1765,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep240.html" class="blog-related-card" style="--card-show-color: #017A99">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #017A99, white 35%)">Ep 240</span>
-                        <h3>Arctic ice cores show Montana mining sent heavy metals… · Planetterrian Daily</h3>
+                        <h3>Arctic ice cores show Montana mining sent heavy metals · Planetterrian Daily</h3>
                     </a>
                     
                     <a href="ep245.html" class="blog-related-card" style="--card-show-color: #017A99">
@@ -1737,24 +1787,24 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                 <h2>You Might Also Like</h2>
                 <div class="blog-related-grid">
                     
+                    <a href="../../blog/longevity/ep008.html" class="blog-related-card" style="--card-show-color: #3F6212">
+                        
+                        <span class="blog-related-show" style="color: color-mix(in srgb, #3F6212, white 35%)">Longevity Weekly</span>
+                        <h3>An observational study of 120,000 older adults links bone drugs to 24 percent lower dementia risk.</h3>
+                        
+                    </a>
+                    
+                    <a href="../../blog/spacex/ep160.html" class="blog-related-card" style="--card-show-color: #1A5CFF">
+                        
+                        <span class="blog-related-show" style="color: color-mix(in srgb, #1A5CFF, white 35%)">SpaceX Daily</span>
+                        <h3>Zelensky reports Starshield speed limits resumed at 161 kilometers per hour for frontline troops.</h3>
+                        
+                    </a>
+                    
                     <a href="../../blog/fascinating_frontiers/ep251.html" class="blog-related-card" style="--card-show-color: #6B47FF">
                         
                         <span class="blog-related-show" style="color: color-mix(in srgb, #6B47FF, white 35%)">Fascinating Frontiers</span>
                         <h3>Gravitational waves from white dwarf pairs may reveal hidden exoplanets through frequency sidebands that LISA can detect.</h3>
-                        
-                    </a>
-                    
-                    <a href="../../blog/nerra_daily/ep084.html" class="blog-related-card" style="--card-show-color: #007A99">
-                        
-                        <span class="blog-related-show" style="color: color-mix(in srgb, #007A99, white 35%)">Nerra Daily</span>
-                        <h3>Thursday edition — Starshield limits, nonstop Robotaxis, and AI safety checks</h3>
-                        
-                    </a>
-                    
-                    <a href="../../blog/models_agents/ep232.html" class="blog-related-card" style="--card-show-color: #7C3AED">
-                        
-                        <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Models & Agents</span>
-                        <h3>Google's Gemini Decision 1 scores up to 1,000 multimodal questions in one 150-250 ms pass at $0.10 per million input tokens with zero output cost.</h3>
                         
                     </a>
                     
@@ -2208,7 +2258,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=7c005f65" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>

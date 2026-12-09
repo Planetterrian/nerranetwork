@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="Prediction Markets Daily Blog RSS" href="https://nerranetwork.com/blog_prediction_markets.rss">
@@ -349,7 +349,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1101,6 +1101,34 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow Prediction Markets Daily</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="prediction_markets"
+                   href="https://podcasts.apple.com/us/podcast/id6818850961?utm_source=nerranetwork&utm_medium=blog&utm_campaign=prediction_markets"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="prediction_markets"
+                   href="../../prediction_markets_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/prediction_markets/ep058.html"
+                        data-share-title="Three judges split as the Fourth Circuit lets Maryland enforce gambling laws against Kalshi.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1144,36 +1172,93 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get Prediction Markets Daily in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="prediction_markets"
+                      data-form-id="blog-prediction_markets-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="Prediction Markets Daily">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>Five Kalshi entities moved to intervene in the U.S. and CFTC lawsuit against Louisiana before Judge Lance M. Africk, and the motion is set for submission December 9. <a href="https://rg.org/news/prediction-markets/kalshi-motion-intervene-cftc-lawsuit-louisiana-federal-court" target="_blank" rel="noopener" class="blog-key-facts-src">rg.org</a></li>
+                    <li>On Polymarket, read at 2026-11-19 11:08 UTC, Marine Le Pen was at 45.6 percent implied probability, down 3.0 points in 24 hours, with $1.7 million in 24-hour volume. <a href="https://polymarket.com/event/next-french-presidential-election" target="_blank" rel="noopener" class="blog-key-facts-src">polymarket.com</a></li>
+                    <li>On Kalshi, Zendaya was at a 27 percent implied probability to be cast as a Bond girl, up 4.0 points from the previous day, with 20,000 contracts in 24-hour volume. <a href="https://kalshi.com/markets/kxperformrole007" target="_blank" rel="noopener" class="blog-key-facts-src">kalshi.com</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">12 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-kalshi-moves-to-join-the-federal-lawsuit-against-louisiana-a">Kalshi moves to join the federal lawsuit against Louisiana, and drops its own</a></li>
+                    <li><a href="#story-polymarket-us-lists-wti-crude-and-natural-gas-updown-markets">Polymarket US lists WTI crude and natural gas up/down markets</a></li>
+                    <li><a href="#story-nyc-mayor-mamdani-says-he-finds-prediction-markets-troubling">NYC Mayor Mamdani says he finds prediction markets troubling</a></li>
+                    <li><a href="#story-polymarket-founder-says-trump-jrs-involvement-is-heavily-ove">Polymarket founder says Trump Jr.'s involvement is heavily overblown</a></li>
+                    <li><a href="#story-prospect-prediction-markets-nominates-vaneck-canada-ceo-to-i">Prospect Prediction Markets nominates VanEck Canada CEO to its board</a></li>
+                </ol>
+                <details class="blog-stories-more">
+                    <summary>All 12 stories</summary>
+                    <ol start="6">
+                        <li><a href="#story-ohio-ag-joins-states-opposing-a-cftc-sports-prediction-marke">Ohio AG joins states opposing a CFTC sports prediction-market rule</a></li>
+                        <li><a href="#story-prediction-markets-top-of-mind-as-cftc-nominees-testify">Prediction markets top of mind as CFTC nominees testify</a></li>
+                        <li><a href="#story-omenx-raises-2-million-and-debuts-30-second-bitcoin-markets">OmenX raises $2 million and debuts 30-second Bitcoin markets</a></li>
+                        <li><a href="#story-kalshi-hires-a-gta-vi-researcher-from-33000-applicants">Kalshi hires a GTA VI researcher from 33,000 applicants</a></li>
+                        <li><a href="#story-anchorage-adds-custodied-crypto-margin-for-kalshi-prime">Anchorage adds custodied crypto margin for Kalshi Prime</a></li>
+                        <li><a href="#story-kalshi-turns-to-compute-desk-in-a-renewed-push-for-gpu-futur">Kalshi turns to Compute Desk in a renewed push for GPU futures</a></li>
+                        <li><a href="#story-nasdaq-readies-235-trading-as-polymarket-and-robinhood-defen">Nasdaq readies 23/5 trading as Polymarket and Robinhood defend the markets at DealBook</a></li>
+                    </ol>
+                </details>
+            </nav>
+            
             <p><strong>What You Need to Know:</strong> Three judges split as the Fourth Circuit lets Maryland enforce gambling laws against Kalshi's sports event contracts. Kalshi dropped its own Louisiana case and moved to join the federal government's suit against the state, while Polymarket US moved to list oil and gas up/down contracts. New York's mayor called these markets troubling, and Polymarket's founder called accounts of Donald Trump Jr.'s role overstated.</p>
 <h2 id="top-story">Top Story</h2>
 <p>The Fourth Circuit on Tuesday affirmed a Maryland district court's refusal to preliminarily block state officials from enforcing Maryland gambling laws against Kalshi's sports event contracts. The published decision is per curiam and split: Judges Roger Gregory and Stephanie Thacker affirmed, Judge DeAndrea Benjamin dissented, and the only line they share is that the district court's judgment is affirmed. Gregory assumed the contracts were swaps and still found no sign Congress meant to strip Maryland's authority, writing that nothing in the Commodity Exchange Act or the CFTC's regulations "converts agency inaction into a determination carrying sweeping preemptive consequences"; Thacker concluded the contracts are not swaps and wrote, "What is happening here is sports betting." Benjamin's dissent treats them as swaps whose payments depend on an event with economic consequences, so the Act's exclusive-jurisdiction provision should stop Maryland from regulating them. Maryland Attorney General Anthony Brown said Wednesday that the ruling means Kalshi must meet the same consumer-protection standards as every other sportsbook serving Maryland residents. Better Markets legal director Dominick Freda, whose group filed an amicus brief for Maryland and who pointed to similar results in the Sixth and Ninth Circuits, said the judges in the majority "just couldn't agree on which of Kalshi's arguments to avoid state gambling laws was worse," because a bet on who wins Sunday's game is a sports bet. Source: <a href="https://www.legalsportsreport.com/287822/fourth-circuit-affirms-denial-of-kalshi-bid-to-block-maryland-enforcement/" target="_blank" rel="noopener">legalsportsreport.com</a></p>
 <h2 id="the-ecosystem">The Ecosystem</h2>
-<p><strong>Kalshi moves to join the federal lawsuit against Louisiana, and drops its own: RG.org</strong></p>
+<p id="story-kalshi-moves-to-join-the-federal-lawsuit-against-louisiana-a"><strong>Kalshi moves to join the federal lawsuit against Louisiana, and drops its own: RG.org</strong></p>
 <p>Five Kalshi entities moved to intervene as plaintiffs in the United States and CFTC case against Louisiana before U.S. District Judge Lance M. Africk in the Eastern District of Louisiana, asked the court to expedite, and moved to join the government's November 17 request for a temporary restraining order and preliminary injunction; that intervention motion is set for submission December 9. On November 17, UDM LLC, Underdog Exchange DCM Inc. and Underdog Sports Holdings Inc., and separately Foris DAX entities with Derivatives North America and North American Derivatives Exchange Inc., filed their own motions to intervene and to join that same restraining-order request, set for submission December 2. Source: <a href="https://rg.org/news/prediction-markets/kalshi-motion-intervene-cftc-lawsuit-louisiana-federal-court" target="_blank" rel="noopener">rg.org</a> · <a href="https://www.wbrz.com/news/kalshi-files-to-voluntarily-dismiss-its-lawsuit-against-louisiana/" target="_blank" rel="noopener">wbrz.com</a></p>
-<p><strong>Polymarket US lists WTI crude and natural gas up/down markets: RG.org</strong></p>
+<p id="story-polymarket-us-lists-wti-crude-and-natural-gas-updown-markets"><strong>Polymarket US lists WTI crude and natural gas up/down markets: RG.org</strong></p>
 <p>QCX LLC, doing business as Polymarket US, self-certified a WTI crude oil futures-price contract, product code CPWTIF, in a CFTC filing dated November 17 and said it intends to list the product no earlier than November 19, 2026; a November 18 changelog announced WTI and natural gas up/down markets. Windows follow CME Globex hours, from 6:15 p.m. ET Sunday to 5 p.m. ET Friday, and each window settles on the mid price Chainlink's futures data stream publishes at the start and end, from bid and ask quotes on the front-month contract — the changelog says that figure is not a traded price or an exchange settlement price, and Chainlink decides which contract month the stream follows and when it rolls. The filing's example is a one-dollar contract on whether the WTI futures mid will be above $100 at 2:30 p.m. ET on December 8, with a position-accountability level of $25,000; Polymarket US submitted it as a single event contract, said it intends to rely on that filing for a later certification of a class of swaps, and asked the CFTC to keep the product explanation confidential. The same account says Polymarket US recently filed fee tiers with the CFTC that differed from its public fee page, and that it barred Louisiana users from opening new positions this month after a state judge's temporary restraining order. Source: <a href="https://rg.org/news/prediction-markets/polymarket-us-wti-crude-oil-natural-gas-up-down-markets-cftc" target="_blank" rel="noopener">rg.org</a></p>
-<p><strong>NYC Mayor Mamdani says he finds prediction markets troubling: Washington Times</strong></p>
+<p id="story-nyc-mayor-mamdani-says-he-finds-prediction-markets-troubling"><strong>NYC Mayor Mamdani says he finds prediction markets troubling: Washington Times</strong></p>
 <p>New York City Mayor Zohran Mamdani said he finds prediction markets troubling and that they "degrade so much of life." Source: <a href="https://www.washingtontimes.com/news/2026/nov/18/zohran-mamdani-says-finds-prediction-markets-troubling/" target="_blank" rel="noopener">washingtontimes.com</a> · <a href="https://www.businessinsider.com/zohran-mamdani-prediction-markets-trading-polymarket-kalshi-dealbook-summit-2026-11" target="_blank" rel="noopener">businessinsider.com</a></p>
-<p><strong>Polymarket founder says Trump Jr.'s involvement is heavily overblown: The New York Times</strong></p>
+<p id="story-polymarket-founder-says-trump-jrs-involvement-is-heavily-ove"><strong>Polymarket founder says Trump Jr.'s involvement is heavily overblown: The New York Times</strong></p>
 <p>Polymarket founder Shayne Coplan said tales of Donald Trump Jr.'s involvement are heavily overblown, and a New York Times video presents him defending the partnership. Source: <a href="https://www.nytimes.com/2026/11/18/business/dealbook/polymarket-donald-trump-jr-shayne-coplan.html" target="_blank" rel="noopener">nytimes.com</a> · <a href="https://www.casino.org/news/polymarket-ceo-coplan-says-tales-of-trump-jr-involvement-are-overstated/" target="_blank" rel="noopener">casino.org</a></p>
-<p><strong>Prospect Prediction Markets nominates VanEck Canada CEO to its board: TradingView</strong></p>
+<p id="story-prospect-prediction-markets-nominates-vaneck-canada-ceo-to-i"><strong>Prospect Prediction Markets nominates VanEck Canada CEO to its board: TradingView</strong></p>
 <p>Prospect Prediction Markets Inc., ticker MKT, nominated the chief executive of VanEck Canada to its board. Source: <a href="https://www.tradingview.com/news/tradingview:2386951b82cfe:0-prospect-prediction-markets-inc-mkt-nominates-vaneck-canada-ceo-to-board/" target="_blank" rel="noopener">tradingview.com</a></p>
 <h2 id="also-today">Also Today</h2>
-<p><strong>Ohio AG joins states opposing a CFTC sports prediction-market rule: Your Ohio News</strong></p>
+<p id="story-ohio-ag-joins-states-opposing-a-cftc-sports-prediction-marke"><strong>Ohio AG joins states opposing a CFTC sports prediction-market rule: Your Ohio News</strong></p>
 <p>Ohio's attorney general joined states opposing a CFTC rule on sports prediction markets. Source: <a href="https://www.yourohionews.com/carroll-county/ohio-challenges-federal-sports-contract-rule/1098972" target="_blank" rel="noopener">yourohionews.com</a></p>
-<p><strong>Prediction markets top of mind as CFTC nominees testify: iGaming Business</strong></p>
+<p id="story-prediction-markets-top-of-mind-as-cftc-nominees-testify"><strong>Prediction markets top of mind as CFTC nominees testify: iGaming Business</strong></p>
 <p>Prediction markets were at the front of CFTC nominees' testimony before a Senate committee. Source: <a href="https://igamingbusiness.com/prediction-markets/prediction-markets-top-of-mind-as-cftc-nominees-testify-before-senate-committee/" target="_blank" rel="noopener">igamingbusiness.com</a></p>
-<p><strong>OmenX raises $2 million and debuts 30-second Bitcoin markets: Casino.org</strong></p>
+<p id="story-omenx-raises-2-million-and-debuts-30-second-bitcoin-markets"><strong>OmenX raises $2 million and debuts 30-second Bitcoin markets: Casino.org</strong></p>
 <p>Prediction market OmenX raised $2 million and debuted 30-second Bitcoin markets. Source: <a href="https://www.casino.org/news/prediction-market-omenx-raises-2m-debuts-30-second-bitcoin-markets/" target="_blank" rel="noopener">casino.org</a></p>
-<p><strong>Kalshi hires a GTA VI researcher from 33,000 applicants: Inc.com</strong></p>
+<p id="story-kalshi-hires-a-gta-vi-researcher-from-33000-applicants"><strong>Kalshi hires a GTA VI researcher from 33,000 applicants: Inc.com</strong></p>
 <p>Kalshi hired a GTA VI researcher from 33,000 applicants, and he plans to follow Jeff Bezos in one unexpected way. Source: <a href="https://www.inc.com/article-auerbach/kalshi-hired-gta-vi-researcher-plans-follow-jeff-bezos-1-unexpected-way/91439480" target="_blank" rel="noopener">inc.com</a></p>
-<p><strong>Anchorage adds custodied crypto margin for Kalshi Prime: The Defiant</strong></p>
+<p id="story-anchorage-adds-custodied-crypto-margin-for-kalshi-prime"><strong>Anchorage adds custodied crypto margin for Kalshi Prime: The Defiant</strong></p>
 <p>Anchorage added custodied crypto as margin for Kalshi Prime. Source: <a href="https://thedefiant.io/converge/tradfi-and-fintech/anchorage-adds-custodied-crypto-margin-for-kalshi-prime" target="_blank" rel="noopener">thedefiant.io</a></p>
-<p><strong>Kalshi turns to Compute Desk in a renewed push for GPU futures: Bloomberg</strong></p>
+<p id="story-kalshi-turns-to-compute-desk-in-a-renewed-push-for-gpu-futur"><strong>Kalshi turns to Compute Desk in a renewed push for GPU futures: Bloomberg</strong></p>
 <p>Kalshi turned to Compute Desk in a renewed push for GPU futures. Source: <a href="https://www.bloomberg.com/news/articles/2026-11-18/kalshi-turns-to-compute-desk-in-renewed-push-for-gpu-futures" target="_blank" rel="noopener">bloomberg.com</a></p>
-<p><strong>Nasdaq readies 23/5 trading as Polymarket and Robinhood defend the markets at DealBook: Dealroom</strong></p>
+<p id="story-nasdaq-readies-235-trading-as-polymarket-and-robinhood-defen"><strong>Nasdaq readies 23/5 trading as Polymarket and Robinhood defend the markets at DealBook: Dealroom</strong></p>
 <p>Nasdaq is preparing 23/5 trading with price guardrails from December 6, as Polymarket and Robinhood defend prediction markets at DealBook. Source: <a href="https://app.dealroom.co/news/note/nasdaq-readies-23-5-trading-with-price-guardrails-from-6-december-as-polymarket-and-robinhood-defend-prediction-markets-at-dealbook" target="_blank" rel="noopener">app.dealroom.co</a></p>
 <h2 id="the-board">The Board</h2>
 <p>Next French presidential election: Marine Le Pen at a 45.6 percent implied probability, down 3.0 points in 24 hours, on Polymarket; 24-hour volume $1.7 million; read 2026-11-19 11:08 UTC.</p>
@@ -1201,98 +1286,98 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://www.legalsportsreport.com/287822/fourth-circuit-affirms-denial-of-kalshi-bid-to-block-maryland-enforcement/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=legalsportsreport.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">legalsportsreport.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=legalsportsreport.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Three judges split as the Fourth Circuit lets Maryland enforce gambling laws against Kalshi.</span><span class="source-domain source-domain--sub">legalsportsreport.com</span></span>
                     </a>
                     
                     <a href="https://rg.org/news/prediction-markets/kalshi-motion-intervene-cftc-lawsuit-louisiana-federal-court" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=rg.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">rg.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=rg.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Kalshi moves to join the federal lawsuit against Louisiana, and drops its own</span><span class="source-domain source-domain--sub">rg.org</span></span>
                     </a>
                     
                     <a href="https://rg.org/news/prediction-markets/polymarket-us-wti-crude-oil-natural-gas-up-down-markets-cftc" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=rg.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">rg.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=rg.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Polymarket US lists WTI crude and natural gas up/down markets</span><span class="source-domain source-domain--sub">rg.org</span></span>
                     </a>
                     
                     <a href="https://www.washingtontimes.com/news/2026/nov/18/zohran-mamdani-says-finds-prediction-markets-troubling/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=washingtontimes.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">washingtontimes.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=washingtontimes.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">NYC Mayor Mamdani says he finds prediction markets troubling</span><span class="source-domain source-domain--sub">washingtontimes.com</span></span>
                     </a>
                     
                     <a href="https://www.nytimes.com/2026/11/18/business/dealbook/polymarket-donald-trump-jr-shayne-coplan.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=nytimes.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">nytimes.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=nytimes.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Polymarket founder says Trump Jr.'s involvement is heavily overblown</span><span class="source-domain source-domain--sub">nytimes.com</span></span>
                     </a>
                     
                     <a href="https://www.tradingview.com/news/tradingview:2386951b82cfe:0-prospect-prediction-markets-inc-mkt-nominates-vaneck-canada-ceo-to-board/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=tradingview.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">tradingview.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=tradingview.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Prospect Prediction Markets nominates VanEck Canada CEO to its board</span><span class="source-domain source-domain--sub">tradingview.com</span></span>
                     </a>
                     
                     <a href="https://www.yourohionews.com/carroll-county/ohio-challenges-federal-sports-contract-rule/1098972" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=yourohionews.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">yourohionews.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=yourohionews.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Ohio AG joins states opposing a CFTC sports prediction-market rule</span><span class="source-domain source-domain--sub">yourohionews.com</span></span>
                     </a>
                     
                     <a href="https://igamingbusiness.com/prediction-markets/prediction-markets-top-of-mind-as-cftc-nominees-testify-before-senate-committee/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=igamingbusiness.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">igamingbusiness.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=igamingbusiness.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Prediction markets top of mind as CFTC nominees testify</span><span class="source-domain source-domain--sub">igamingbusiness.com</span></span>
                     </a>
                     
                     <a href="https://www.casino.org/news/prediction-market-omenx-raises-2m-debuts-30-second-bitcoin-markets/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=casino.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">casino.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=casino.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">OmenX raises $2 million and debuts 30-second Bitcoin markets</span><span class="source-domain source-domain--sub">casino.org</span></span>
                     </a>
                     
                     <a href="https://www.inc.com/article-auerbach/kalshi-hired-gta-vi-researcher-plans-follow-jeff-bezos-1-unexpected-way/91439480" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=inc.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">inc.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=inc.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Kalshi hires a GTA VI researcher from 33,000 applicants</span><span class="source-domain source-domain--sub">inc.com</span></span>
                     </a>
                     
                     <a href="https://thedefiant.io/converge/tradfi-and-fintech/anchorage-adds-custodied-crypto-margin-for-kalshi-prime" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=thedefiant.io&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">thedefiant.io</span>
+                        <img src="https://www.google.com/s2/favicons?domain=thedefiant.io&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Anchorage adds custodied crypto margin for Kalshi Prime</span><span class="source-domain source-domain--sub">thedefiant.io</span></span>
                     </a>
                     
                     <a href="https://www.bloomberg.com/news/articles/2026-11-18/kalshi-turns-to-compute-desk-in-renewed-push-for-gpu-futures" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=bloomberg.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">bloomberg.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=bloomberg.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Kalshi turns to Compute Desk in a renewed push for GPU futures</span><span class="source-domain source-domain--sub">bloomberg.com</span></span>
                     </a>
                     
                     <a href="https://app.dealroom.co/news/note/nasdaq-readies-23-5-trading-with-price-guardrails-from-6-december-as-polymarket-and-robinhood-defend-prediction-markets-at-dealbook" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=app.dealroom.co&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">app.dealroom.co</span>
+                        <img src="https://www.google.com/s2/favicons?domain=app.dealroom.co&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Nasdaq readies 23/5 trading as Polymarket and Robinhood defend the markets at DealBook</span><span class="source-domain source-domain--sub">app.dealroom.co</span></span>
                     </a>
                     
                     <a href="https://polymarket.com/event/next-french-presidential-election" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=polymarket.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=polymarket.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">polymarket.com</span>
                     </a>
                     
                     <a href="https://polymarket.com/event/democratic-presidential-nominee-2028" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=polymarket.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=polymarket.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">polymarket.com</span>
                     </a>
                     
                     <a href="https://polymarket.com/event/israel-x-iran-ceasefire-continues-throughptptpt-20260716224448963" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=polymarket.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=polymarket.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">polymarket.com</span>
                     </a>
                     
                     <a href="https://kalshi.com/markets/kxperformrole007" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=kalshi.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=kalshi.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">kalshi.com</span>
                     </a>
                     
                     <a href="https://polymarket.com/event/jensen-huang-rejoins-nvidia-byptptpt" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=polymarket.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=polymarket.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">polymarket.com</span>
                     </a>
                     
                     <a href="https://polymarket.com/event/anthropic-ipo-first-day-pop-above?dub_id=5HKA1w67E9GsZlRl" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=polymarket.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">polymarket.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=polymarket.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Polymarket opened a market on whether Anthropic's IPO first-day percent pop clears a set of thresholds.</span><span class="source-domain source-domain--sub">polymarket.com</span></span>
                     </a>
                     
                 </div>
@@ -1630,48 +1715,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 23 sources</span> <span aria-hidden="true">·</span> <span>20 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20Prediction%20Markets%20Daily%20Ep58&body=Re%3A%20https%3A//nerranetwork.com/blog/prediction_markets/ep058.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get Nerra Daily, the free 7:00 AM Eastern email with the day’s stories from every show. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-              data-newsletter="1"
-          data-source="src-nerranetwork"
-          data-show="prediction_markets"
-          data-form-id="blog-prediction_markets-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Send me Nerra Daily"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-prediction_markets"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-prediction_markets" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-prediction_markets">Company</label>
-            <input type="text" id="spi-post-company-prediction_markets" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Send me Nerra Daily
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        One email a day. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-        <a href="../../personal-interest.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra Personal →</a>
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20Prediction%20Markets%20Daily%20Ep58&body=Re: https://nerranetwork.com/blog/prediction_markets/ep058.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1704,6 +1747,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1757,7 +1801,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep057.html" class="blog-related-card" style="--card-show-color: #A21CAF">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #A21CAF, white 35%)">Ep 57</span>
-                        <h3>Ninety million dollars a month in speech contracts is… · Prediction Markets Daily</h3>
+                        <h3>Ninety million dollars a month · Prediction Markets Daily</h3>
                     </a>
                     
                     <a href="ep060.html" class="blog-related-card" style="--card-show-color: #A21CAF">
@@ -1767,7 +1811,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep056.html" class="blog-related-card" style="--card-show-color: #A21CAF">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #A21CAF, white 35%)">Ep 56</span>
-                        <h3>Two firms just won the first CFTC path to blockchain… · Prediction Markets Daily</h3>
+                        <h3>Two firms just won the first CFTC path · Prediction Markets Daily</h3>
                     </a>
                     
                     <a href="ep061.html" class="blog-related-card" style="--card-show-color: #A21CAF">
@@ -2260,7 +2304,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=7c005f65" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>

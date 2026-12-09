@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><meta name="description" content="A 19-year-old woman is dead after an e-scooter hit a bus on Seymour Street. Vancouver Daily News, episode 47.">
     
-    <meta name="keywords" content="vancouver news, metro vancouver, bc news, british columbia, translink, vancouver podcast, local news"><title>A 19-year-old woman is dead after an e-scooter hit a bus… · Vancouver Daily News</title>
+    <meta name="keywords" content="vancouver news, metro vancouver, bc news, british columbia, translink, vancouver podcast, local news"><title>A 19-year-old woman is dead after an e-scooter hit a bus · Vancouver Daily News</title>
     <meta name="theme-color" content="#0D6E8C"><!-- Open Graph -->
-    <meta property="og:title" content="A 19-year-old woman is dead after an e-scooter hit a bus… · Vancouver Daily News">
+    <meta property="og:title" content="A 19-year-old woman is dead after an e-scooter hit a bus · Vancouver Daily News">
     <meta property="og:description" content="A 19-year-old woman is dead after an e-scooter hit a bus on Seymour Street. Vancouver Daily News, episode 47.">
     <meta property="og:type" content="article">
     <meta property="og:image" content="https://audio.nerranetwork.com/share/vancouver/ep047-art.jpg">
@@ -19,7 +19,7 @@
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="A 19-year-old woman is dead after an e-scooter hit a bus… · Vancouver Daily News">
+    <meta name="twitter:title" content="A 19-year-old woman is dead after an e-scooter hit a bus · Vancouver Daily News">
     <meta name="twitter:description" content="A 19-year-old woman is dead after an e-scooter hit a bus on Seymour Street. Vancouver Daily News, episode 47.">
     <meta name="twitter:image" content="https://audio.nerranetwork.com/share/vancouver/ep047-art.jpg">
     <meta name="twitter:image:alt" content="Vancouver Daily News, episode 47: A 19-year-old woman is dead after an e-scooter hit a bus on Seymour Street."><meta name="twitter:site" content="@nerranetwork">
@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="Vancouver Daily News Blog RSS" href="https://nerranetwork.com/blog_vancouver.rss">
@@ -349,7 +349,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1101,6 +1101,34 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow Vancouver Daily News</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="vancouver"
+                   href="https://podcasts.apple.com/us/podcast/id6818850783?utm_source=nerranetwork&utm_medium=blog&utm_campaign=vancouver"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="vancouver"
+                   href="../../vancouver_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/vancouver/ep047.html"
+                        data-share-title="A 19-year-old woman is dead after an e-scooter hit a bus on Seymour Street.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1140,27 +1168,74 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get Vancouver Daily News in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="vancouver"
+                      data-form-id="blog-vancouver-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="Vancouver Daily News">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>A 19-year-old woman was killed after an e-scooter collided head-on with the side of a westbound transit bus while travelling northbound on Seymour Street in Vancouver. <a href="https://www.cbc.ca/news/canada/british-columbia/vancouver-e-scooter-fatality-bus-9.7413724?cmp=rss" target="_blank" rel="noopener" class="blog-key-facts-src">cbc.ca</a></li>
+                    <li>More than 15,000 customers lacked power in Langley and Surrey on Saturday, and Langley RCMP responded to crashes from fallen trees. <a href="https://fraservalleytoday.ca/2026/11/07/thousands-without-power-in-langley-surrey-saturday-night/" target="_blank" rel="noopener" class="blog-key-facts-src">fraservalleytoday.ca</a></li>
+                    <li>The Whitecaps offered Belal Halbouni, 26, diagnosed with Hodgkin lymphoma, a contract through the end of the 2027-28 season. <a href="https://vancouversun.com/sports/whitecaps-standing-strong-for-belal-halbouni-in-his-cancer-fight/wcm/8dd267f9-87ed-4b06-a9ab-df6973b37be9" target="_blank" rel="noopener" class="blog-key-facts-src">vancouversun.com</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">7 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-19-year-old-woman-killed-in-collision-between-e-scooter-and">19-year-old woman killed in collision between e-scooter and transit bus in Vancouver</a></li>
+                    <li><a href="#story-its-not-over-yet-bc-hydro-warns-of-more-storm-systems-on-the">It's not over yet: B.C. Hydro warns of more storm systems on the way</a></li>
+                    <li><a href="#story-whitecaps-standing-strong-for-belal-halbouni-in-his-cancer-f">Whitecaps standing strong for Belal Halbouni in his cancer fight</a></li>
+                    <li><a href="#story-17m-vancouver-home-sells-for-half-the-price-at-tax-auction">$1.7M Vancouver home sells for half the price at tax auction</a></li>
+                    <li><a href="#story-absolutely-possible-vancouver-victoria-mayors-back-ottawas-b">'Absolutely' possible: Vancouver, Victoria mayors back Ottawa's bid to end homelessness</a></li>
+                    <li><a href="#story-draisaitl-nets-2-as-edmonton-oilers-dump-vancouver-canucks-4">Draisaitl nets 2 as Edmonton Oilers dump Vancouver Canucks 4-2: Surrey Now-Leader</a></li>
+                    <li><a href="#story-cf-montréal-0-whitecaps-fc-2-sørensen-sets-mls-record">CF Montréal 0 – Whitecaps FC 2: Sørensen sets MLS record</a></li>
+                </ol>
+            </nav>
+            
             <p><strong>What You Need to Know:</strong> A 19-year-old woman is dead after an e-scooter and a transit bus collided on Seymour Street in Vancouver. Police say she and a man were riding the scooter northbound when they hit the side of a westbound bus head-on, and the Vancouver Sun reports neither rider was wearing a helmet. Wind warnings, Highway 10 in Surrey, and more storm systems are the other immediate problems for anyone moving around the South Coast this morning.</p>
 <h2 id="top-stories">Top Stories</h2>
-<p><strong>19-year-old woman killed in collision between e-scooter and transit bus in Vancouver: CBC British Columbia</strong></p>
+<p id="story-19-year-old-woman-killed-in-collision-between-e-scooter-and"><strong>19-year-old woman killed in collision between e-scooter and transit bus in Vancouver: CBC British Columbia</strong></p>
 <p>Police say a man and a woman were riding an e-scooter northbound on Seymour Street when they collided head-on with the side of a westbound transit bus. The woman, 19, was killed. The Vancouver Sun reports that neither the victim nor the man riding with her on the scooter was wearing a helmet. CBC's account is the collision itself: two people on one scooter, a transit bus travelling west, and a head-on strike into the side of that bus on Seymour. The Sun's added fact is the helmets. Neither outlet's copy in today's file names the bus route, the hour, or whether anyone else was hurt. Source: <a href="https://www.cbc.ca/news/canada/british-columbia/vancouver-e-scooter-fatality-bus-9.7413724" target="_blank" rel="noopener">cbc.ca</a> Source: <a href="https://vancouversun.com/news/woman-hit-by-bus-killed-while-riding-e-scooter-in-vancouver" target="_blank" rel="noopener">vancouversun.com</a></p>
-<p><strong>It's not over yet: B.C. Hydro warns of more storm systems on the way: Vancouver Sun</strong></p>
+<p id="story-its-not-over-yet-bc-hydro-warns-of-more-storm-systems-on-the"><strong>It's not over yet: B.C. Hydro warns of more storm systems on the way: Vancouver Sun</strong></p>
 <p>After B.C. was hit by wet, windy weather on Friday, B.C. Hydro says to expect more challenging weather in the days ahead. The Vancouver Sun's headline puts it plainly: it is not over yet, and more storm systems are on the way. Global News reports that as storms continue, authorities are warning about high winds bringing more power outages and about the dangers of rising water levels, after what officials called minor flooding from the first of the season's storms. CBC reports that a round of blustery fall weather had already caused ferry cancellations and knocked out power to thousands, and that the South Coast appears set for another blast of wind. Fraser Valley Today reports more than 15,000 customers lacked power in Langley and Surrey on Saturday, and that Langley RCMP were responding to crashes caused by fallen trees. Farther north, CBC reports wind gusts up to 100 km/h in Prince George and the region on Friday night, with trees down on homes and, in one case, a traffic light gone from its location. The local picture this morning is the same system still moving through: outages already counted in the thousands in Langley and Surrey, ferries already cancelled in the earlier round, minor flooding already reported, and Hydro saying the next systems are still ahead. Source: <a href="https://vancouversun.com/news/its-not-over-b-c-hydro-warns-of-storm-systems" target="_blank" rel="noopener">vancouversun.com</a> Source: <a href="https://globalnews.ca/news/12141176/bc-storms-minor-flooding/" target="_blank" rel="noopener">globalnews.ca</a> Source: <a href="https://www.cbc.ca/news/canada/british-columbia/bc-south-coast-wind-warnings-9.7413548" target="_blank" rel="noopener">cbc.ca</a></p>
-<p><strong>Whitecaps standing strong for Belal Halbouni in his cancer fight: Vancouver Sun</strong></p>
+<p id="story-whitecaps-standing-strong-for-belal-halbouni-in-his-cancer-f"><strong>Whitecaps standing strong for Belal Halbouni in his cancer fight: Vancouver Sun</strong></p>
 <p>The new fact is the contract. Centre back Belal Halbouni revealed Friday that he has been diagnosed with Hodgkin lymphoma, a cancer that affects white blood cells and is considered aggressive, though B.C. Cancer says treatment works well for most people. He is 26. He began treatment last week in his hometown of London, Ontario. He has not played since last fall, after a knee injury at the end of the playoff series against Los Angeles FC that needed surgical repair. He had been a key performer late in the season and in the playoffs while other Whitecaps defenders were hurt. The club and the player had hoped he would be back by now. His deal had been up at the end of this season. The Whitecaps offered a contract that does not stop at the end of the 2027 sprint season next June. It runs through the end of the 2027-28 season. Chief executive Axel Schuster told Postmedia the club does not know when Halbouni will be able to play again, and that doing the right thing for the player did not seem to have been in doubt. Schuster said, in the team's account: "As a club, we have made the decision to support Belal throughout this difficult process by providing him with stability, security, and peace of mind, while also giving him a positive goal to work toward, his return to the training field and to playing in MLS." He added, "We will be here for him every step of the way, and we look forward to welcoming him back when the time is right." Halbouni said in a statement released by the team: "I want to express my gratitude to Vancouver Whitecaps FC. The way this club has stood by me goes far beyond football, and it has reminded me what it truly means to be part of a family. I'm proud to represent this badge, grateful to call Vancouver home, and thankful for the light at the end of the tunnel that they give me." Source: <a href="https://vancouversun.com/sports/whitecaps-standing-strong-for-belal-halbouni-in-his-cancer-fight/wcm/8dd267f9-87ed-4b06-a9ab-df6973b37be9" target="_blank" rel="noopener">vancouversun.com</a></p>
 <h2 id="city-province">City & Province</h2>
-<p><strong>$1.7M Vancouver home sells for half the price at tax auction: CBC British Columbia</strong></p>
+<p id="story-17m-vancouver-home-sells-for-half-the-price-at-tax-auction"><strong>$1.7M Vancouver home sells for half the price at tax auction: CBC British Columbia</strong></p>
 <p>CBC reports a Vancouver home valued at $1.7 million sold for half that price at this year's City of Vancouver tax sale. The home was among more than 60 properties auctioned off. The sale was set off by owners who have not paid their taxes for three years in a row. Reserve prices, also called upset prices, were set at the amounts owed to the city. That is the mechanism in the copy: three missed years, a city auction, a floor equal to the tax debt, and at least one house whose assessed figure was $1.7 million changing hands at half that. Source: <a href="https://www.cbc.ca/news/canada/british-columbia/vancouver-tax-auction-affordable-homes-9.7410067" target="_blank" rel="noopener">cbc.ca</a></p>
-<p><strong>'Absolutely' possible: Vancouver, Victoria mayors back Ottawa's bid to end homelessness: CBC British Columbia</strong></p>
+<p id="story-absolutely-possible-vancouver-victoria-mayors-back-ottawas-b"><strong>'Absolutely' possible: Vancouver, Victoria mayors back Ottawa's bid to end homelessness: CBC British Columbia</strong></p>
 <p>The mayors of Vancouver and Victoria are backing Ottawa's bid to end homelessness, CBC reports. The federal Liberal budget, delivered Thursday, set aside $11.2 billion over the next four years in a bid to end homelessness in the next 10 years. The local stake is that two B.C. mayors, including Vancouver's, have lined up behind that federal timetable and that dollar figure. The money is federal. The people the bid is aimed at live in the cities those mayors represent. Source: <a href="https://www.cbc.ca/news/canada/british-columbia/bc-reaction-federal-homelessness-plan-9.7412841" target="_blank" rel="noopener">cbc.ca</a></p>
 <h2 id="getting-around">Getting Around</h2>
 <p>Highway 10 in Surrey is closed because a tree is on the road, from 394 metres east of 180 Street to 398 metres west of 182 Street. DriveBC's last update was 4:56 a.m. Pacific time, with a next update listed for 7:00 a.m. On Highway 1 through the Langley district, road construction runs from 216th Street to 264th Street, also signed as Highway 13, from 9:00 p.m. Friday, November 6, until 7:00 a.m. Tuesday, November 10. The overnight window is 9:00 p.m. to 7:00 a.m. the next day, Monday and Friday through Sunday, with lane closures in both directions. The eastbound off-ramp at 232nd Street is closed for installation of a sign bridge and for paving. End times will vary. A separate Highway 1 closure runs from 256th Street in Langley to Lefeuvre Road in Abbotsford, all day, every day, from October 30 until 12:00 a.m. on December 31, with a detour in effect and eastbound traffic shifted south of the median. Highway 91A is reduced to one lane each direction for bridge maintenance until Sunday, November 15. Weekend work runs from 9:30 p.m. to 9:00 a.m. to 5:00 a.m. Crews are on the bridge and a speed-limit reduction is in effect. Highway 7B has bridge construction on weekdays from 7:00 a.m. to 5:00 p.m., two lanes each direction, width restrictions in effect, commercial vehicles required to use both lanes, and oversized loads requiring a permit. That work began December 1, 2025. Another Highway 1 construction window runs until Tuesday, December 15, overnight from 9:00 p.m. to 5:30 a.m. on weekdays and until 7:30 a.m. on weekends, with a 60 km/h speed limit and single-lane traffic in both directions. Environment Canada has a yellow wind warning for Vancouver, issued at 5:06 a.m. Pacific time Sunday, telling people in or near the area to watch for adverse weather and take safety precautions. Special weather statements are also up for the Coquihalla from Hope to Merritt, the Coquihalla from Merritt to Kamloops, and the Okanagan Connector from Merritt to Kelowna, each issued at 4:04 a.m. Current conditions in Vancouver are cloudy and 11.5 degrees. Sunday: a few showers ending this morning, then a mix of sun and cloud with a 30 percent chance of showers, a risk of thunderstorms early this morning, and southwest wind at 40 km/h gusting to 60, except gusting to 90 at times early, becoming southwest 20 gusting to 50 this morning and then light. Sunday night is partly cloudy with a low of plus 4. Monday is a mix of sun and cloud, becoming cloudy near noon, then rain, with an east wind of 20 km/h early in the afternoon, a high of 11, and a UV index of 1, or low. Monday night brings periods of rain and a low of 10. Tuesday is rain, windy, with a high of 12. Source: <a href="https://www.drivebc.ca/" target="_blank" rel="noopener">drivebc.ca</a> Source: <a href="https://weather.gc.ca/rss/weather/49.245_-123.115_e.xml" target="_blank" rel="noopener">weather.gc.ca</a></p>
 <h2 id="sports">Sports</h2>
-<p><strong>Draisaitl nets 2 as Edmonton Oilers dump Vancouver Canucks 4-2: Surrey Now-Leader</strong></p>
+<p id="story-draisaitl-nets-2-as-edmonton-oilers-dump-vancouver-canucks-4"><strong>Draisaitl nets 2 as Edmonton Oilers dump Vancouver Canucks 4-2: Surrey Now-Leader</strong></p>
 <p>The Oilers beat the Canucks 4-2 on Saturday at Rogers Place. Leon Draisaitl scored twice and is at 16 goals. Mattias Ekholm and Jason Dickinson also scored. Connor McDavid added three assists. Devon Levi made 20 saves in his return from injury. Max Sasson and Brock Boeser scored for Vancouver. Leevi Merilainen stopped 26 of 29 shots. The Canucks are 3-15-1. They have lost five straight and 15 of their last 16. The Oilers are 12-3-3, and Global News reports they are 10-0-2 this season when they score first. They snapped a two-game losing skid. Edmonton opened the scoring 9:14 into the first, Ekholm one-timing a pass from McDavid from the right circle for his third goal of the year. Vancouver tied it with nine seconds left in the period, Sasson tipping a Jamie Oleksiak point shot, his fifth of the season, with Guillaume Brisebois also on the play. Shots after one were 12-4 for Edmonton. The second period was scoreless. Shots after 40 minutes were 21-10 for the Oilers. Dickinson made it 2-1 forty-nine seconds into the third, his second goal of the season, on a rebound off a Ty Emberson shot. Draisaitl made it 3-1 on the power play at the four-minute mark, another McDavid setup, his 15th of the season, with Evan Bouchard also assisting. Vancouver pulled Merilainen with four minutes left. Boeser redirected a Filip Hronek point shot with 2:35 left, his seventh, with Elias Pettersson also credited. With the goalie still on the bench, McDavid fed Draisaitl for an empty-netter with 45 seconds left. Global News reports McDavid's season-opening points and assists streak is now 18 games, matching Adam Oates for the second-longest assist streak in NHL history, behind only Wayne Gretzky's 23 games in 1990-91. McDavid leads the league with 10 goals, 37 assists and 47 points, and he is the sixth player in NHL history with a season-opening 18-game point streak. Coach Manny Malhotra said there were positives in the first two periods, that the attention to detail was there, and that the team had a chance to win going into the third. He said momentary lapses, missed assignments and a missed puck battle add up against a team as high-powered as Edmonton. Winger Jake DeBrusk called it a response to Thursday's loss in Winnipeg and said the record is 15 losses out of 16. Centre Max Sasson said the breakouts looked cleaner and that the team used the middle of the ice better for two periods. The Canucks host the Philadelphia Flyers on Monday at 7:30 p.m. at Rogers Arena. The Oilers host the New York Rangers on Monday. Surrey Now-Leader notes Vancouver is 116-129-19-15 all-time against Edmonton, and that defenceman Tom Willander missed a third straight game with a lower-body injury. Edmonton Elks quarterback Cody Fajardo, who earlier Saturday led his team to a Western Final win over the B.C. Lions, was at Rogers Place. The Edmonton Journal reports that football win came in front of 40,000 at Commonwealth Stadium and sent the Elks to the Grey Cup. On the hockey side, Ryan Nugent-Hopkins left after a puck hit the side of his face on a Ryan Shea dump-in midway through the first. He had played 6 minutes 38 seconds, after missing the first nine games and then putting up 11 points in eight. Oilers coach Mike Babcock said he does not think Nugent-Hopkins will miss time. Babcock said the first worry was a broken jaw, that medical staff assessed him, and that he seemed to be doing OK in the hallway. Babcock also said he would have liked a 6-0 win, and that a closer game was better because Vancouver pushed back and Edmonton had to stick to doing it right to get to a 3-1 lead. Source: <a href="https://surreynowleader.com/2026/11/07/draisaitl-nets-2-as-edmonton-oilers-dump-vancouver-canucks-4-2/" target="_blank" rel="noopener">surreynowleader.com</a> Source: <a href="https://globalnews.ca/news/12141670/draisaitl-powers-oilers-past-canucks/" target="_blank" rel="noopener">globalnews.ca</a> Source: <a href="https://www.sportsnet.ca/nhl/article/canucks-match-effort-by-high-powered-oilers-but-crumble-in-third-period/" target="_blank" rel="noopener">sportsnet.ca</a></p>
-<p><strong>CF Montréal 0 – Whitecaps FC 2: Sørensen sets MLS record: Indo-Canadian Voice</strong></p>
+<p id="story-cf-montréal-0-whitecaps-fc-2-sørensen-sets-mls-record"><strong>CF Montréal 0 – Whitecaps FC 2: Sørensen sets MLS record: Indo-Canadian Voice</strong></p>
 <p>The Whitecaps beat CF Montréal 2-0, and Indo-Canadian Voice reports that Sørensen set an MLS record. Source: <a href="https://voiceonline.com/cf-montreal-0-whitecaps-fc-2-sorensen-sets-mls-record/" target="_blank" rel="noopener">voiceonline.com</a></p>
             </div>
             
@@ -1172,73 +1247,73 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://www.cbc.ca/news/canada/british-columbia/vancouver-e-scooter-fatality-bus-9.7413724" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=cbc.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">cbc.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=cbc.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">19-year-old woman killed in collision between e-scooter and transit bus in Vancouver</span><span class="source-domain source-domain--sub">cbc.ca</span></span>
                     </a>
                     
                     <a href="https://vancouversun.com/news/woman-hit-by-bus-killed-while-riding-e-scooter-in-vancouver" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=vancouversun.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">vancouversun.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=vancouversun.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">19-year-old woman killed in collision between e-scooter and transit bus in Vancouver</span><span class="source-domain source-domain--sub">vancouversun.com</span></span>
                     </a>
                     
                     <a href="https://vancouversun.com/news/its-not-over-b-c-hydro-warns-of-storm-systems" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=vancouversun.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">vancouversun.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=vancouversun.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">It's not over yet: B.C. Hydro warns of more storm systems on the way</span><span class="source-domain source-domain--sub">vancouversun.com</span></span>
                     </a>
                     
                     <a href="https://globalnews.ca/news/12141176/bc-storms-minor-flooding/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=globalnews.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">globalnews.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=globalnews.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">It's not over yet: B.C. Hydro warns of more storm systems on the way</span><span class="source-domain source-domain--sub">globalnews.ca</span></span>
                     </a>
                     
                     <a href="https://www.cbc.ca/news/canada/british-columbia/bc-south-coast-wind-warnings-9.7413548" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=cbc.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">cbc.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=cbc.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">It's not over yet: B.C. Hydro warns of more storm systems on the way</span><span class="source-domain source-domain--sub">cbc.ca</span></span>
                     </a>
                     
                     <a href="https://vancouversun.com/sports/whitecaps-standing-strong-for-belal-halbouni-in-his-cancer-fight/wcm/8dd267f9-87ed-4b06-a9ab-df6973b37be9" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=vancouversun.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">vancouversun.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=vancouversun.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Whitecaps standing strong for Belal Halbouni in his cancer fight</span><span class="source-domain source-domain--sub">vancouversun.com</span></span>
                     </a>
                     
                     <a href="https://www.cbc.ca/news/canada/british-columbia/vancouver-tax-auction-affordable-homes-9.7410067" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=cbc.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">cbc.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=cbc.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">$1.7M Vancouver home sells for half the price at tax auction</span><span class="source-domain source-domain--sub">cbc.ca</span></span>
                     </a>
                     
                     <a href="https://www.cbc.ca/news/canada/british-columbia/bc-reaction-federal-homelessness-plan-9.7412841" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=cbc.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">cbc.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=cbc.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">'Absolutely' possible: Vancouver, Victoria mayors back Ottawa's bid to end homelessness</span><span class="source-domain source-domain--sub">cbc.ca</span></span>
                     </a>
                     
                     <a href="https://www.drivebc.ca/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=drivebc.ca&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=drivebc.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">drivebc.ca</span>
                     </a>
                     
                     <a href="https://weather.gc.ca/rss/weather/49.245_-123.115_e.xml" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=weather.gc.ca&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=weather.gc.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">weather.gc.ca</span>
                     </a>
                     
                     <a href="https://surreynowleader.com/2026/11/07/draisaitl-nets-2-as-edmonton-oilers-dump-vancouver-canucks-4-2/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=surreynowleader.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">surreynowleader.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=surreynowleader.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Draisaitl nets 2 as Edmonton Oilers dump Vancouver Canucks 4-2</span><span class="source-domain source-domain--sub">surreynowleader.com</span></span>
                     </a>
                     
                     <a href="https://globalnews.ca/news/12141670/draisaitl-powers-oilers-past-canucks/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=globalnews.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">globalnews.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=globalnews.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Draisaitl nets 2 as Edmonton Oilers dump Vancouver Canucks 4-2</span><span class="source-domain source-domain--sub">globalnews.ca</span></span>
                     </a>
                     
                     <a href="https://www.sportsnet.ca/nhl/article/canucks-match-effort-by-high-powered-oilers-but-crumble-in-third-period/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=sportsnet.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">sportsnet.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=sportsnet.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Draisaitl nets 2 as Edmonton Oilers dump Vancouver Canucks 4-2</span><span class="source-domain source-domain--sub">sportsnet.ca</span></span>
                     </a>
                     
                     <a href="https://voiceonline.com/cf-montreal-0-whitecaps-fc-2-sorensen-sets-mls-record/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=voiceonline.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">voiceonline.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=voiceonline.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">CF Montréal 0 – Whitecaps FC 2: Sørensen sets MLS record</span><span class="source-domain source-domain--sub">voiceonline.com</span></span>
                     </a>
                     
                 </div>
@@ -1501,12 +1576,12 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/vancouver/ep047.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-vancouver-en-post-ep047-share%26utm_content%3Dbody&text=A%2019-year-old%20woman%20is%20dead%20after%20an%20e-scooter%20hit%20a%20bus%E2%80%A6%20%C2%B7%20Vancouver%20Daily%20News" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/vancouver/ep047.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-vancouver-en-post-ep047-share%26utm_content%3Dbody&text=A%2019-year-old%20woman%20is%20dead%20after%20an%20e-scooter%20hit%20a%20bus%20%C2%B7%20Vancouver%20Daily%20News" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/vancouver/ep047.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-vancouver-en-post-ep047-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/vancouver/ep047.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-vancouver-en-post-ep047-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
-                <a href="https://wa.me/?text=A%2019-year-old%20woman%20is%20dead%20after%20an%20e-scooter%20hit%20a%20bus%E2%80%A6%20%C2%B7%20Vancouver%20Daily%20News%20%E2%80%94%20https%3A//nerranetwork.com/blog/vancouver/ep047.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-vancouver-en-post-ep047-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
-                <a href="https://t.me/share/url?url=https%3A//nerranetwork.com/blog/vancouver/ep047.html%3Futm_source%3Dtelegram%26utm_medium%3Dshare%26utm_campaign%3Dnn-vancouver-en-post-ep047-share%26utm_content%3Dbody&amp;text=A%2019-year-old%20woman%20is%20dead%20after%20an%20e-scooter%20hit%20a%20bus%E2%80%A6%20%C2%B7%20Vancouver%20Daily%20News" target="_blank" rel="noopener" aria-label="Share on Telegram">Telegram</a>
-                <a href="mailto:?subject=A%2019-year-old%20woman%20is%20dead%20after%20an%20e-scooter%20hit%20a%20bus%E2%80%A6%20%C2%B7%20Vancouver%20Daily%20News&body=https%3A//nerranetwork.com/blog/vancouver/ep047.html%3Futm_source%3Demail_share%26utm_medium%3Dshare%26utm_campaign%3Dnn-vancouver-en-post-ep047-share%26utm_content%3Dbody" aria-label="Share by email">&#9993; Email</a>
+                <a href="https://wa.me/?text=A%2019-year-old%20woman%20is%20dead%20after%20an%20e-scooter%20hit%20a%20bus%20%C2%B7%20Vancouver%20Daily%20News%20%E2%80%94%20https%3A//nerranetwork.com/blog/vancouver/ep047.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-vancouver-en-post-ep047-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
+                <a href="https://t.me/share/url?url=https%3A//nerranetwork.com/blog/vancouver/ep047.html%3Futm_source%3Dtelegram%26utm_medium%3Dshare%26utm_campaign%3Dnn-vancouver-en-post-ep047-share%26utm_content%3Dbody&amp;text=A%2019-year-old%20woman%20is%20dead%20after%20an%20e-scooter%20hit%20a%20bus%20%C2%B7%20Vancouver%20Daily%20News" target="_blank" rel="noopener" aria-label="Share on Telegram">Telegram</a>
+                <a href="mailto:?subject=A%2019-year-old%20woman%20is%20dead%20after%20an%20e-scooter%20hit%20a%20bus%20%C2%B7%20Vancouver%20Daily%20News&body=https%3A//nerranetwork.com/blog/vancouver/ep047.html%3Futm_source%3Demail_share%26utm_medium%3Dshare%26utm_campaign%3Dnn-vancouver-en-post-ep047-share%26utm_content%3Dbody" aria-label="Share by email">&#9993; Email</a>
                 <button onclick="navigator.clipboard.writeText(window.location.href).then(function(){this.textContent='\u2713 Copied'}.bind(this))" aria-label="Copy link">&#128279; Copy link</button>
             </div>
 
@@ -1522,48 +1597,6 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 20 sources</span> <span aria-hidden="true">·</span> <span>16 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>hosted by an AI, voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20Vancouver%20Daily%20News%20Ep47&body=Re%3A%20https%3A//nerranetwork.com/blog/vancouver/ep047.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get Nerra Daily, the free 7:00 AM Eastern email with the day’s stories from every show. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-              data-newsletter="1"
-          data-source="src-nerranetwork"
-          data-show="vancouver"
-          data-form-id="blog-vancouver-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Send me Nerra Daily"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-vancouver"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-vancouver" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-vancouver">Company</label>
-            <input type="text" id="spi-post-company-vancouver" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Send me Nerra Daily
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        One email a day. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-        <a href="../../personal-interest.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra Personal →</a>
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20Vancouver%20Daily%20News%20Ep47&body=Re: https://nerranetwork.com/blog/vancouver/ep047.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1596,6 +1629,7 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1647,7 +1681,7 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
                     
                     <a href="ep046.html" class="blog-related-card" style="--card-show-color: #0D6E8C">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #0D6E8C, white 35%)">Ep 46</span>
-                        <h3>LifeLabs must pay thirty-two thousand dollars after… · Vancouver Daily News</h3>
+                        <h3>LifeLabs must pay thirty-two thousand dollars · Vancouver Daily News</h3>
                     </a>
                     
                     <a href="ep049.html" class="blog-related-card" style="--card-show-color: #0D6E8C">
@@ -1657,7 +1691,7 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
                     
                     <a href="ep045.html" class="blog-related-card" style="--card-show-color: #0D6E8C">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #0D6E8C, white 35%)">Ep 45</span>
-                        <h3>Three billion dollars is earmarked to replace the Massey… · Vancouver Daily News</h3>
+                        <h3>Three billion dollars is earmarked · Vancouver Daily News</h3>
                     </a>
                     
                     <a href="ep050.html" class="blog-related-card" style="--card-show-color: #0D6E8C">
@@ -2150,7 +2184,7 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=7c005f65" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
