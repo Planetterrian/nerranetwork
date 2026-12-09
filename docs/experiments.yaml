@@ -11040,6 +11040,51 @@ experiments:
       nightly's late cron skips itself after a success in 20 h). ⚠️ AUDIO on
       the three shows: rehearsed before merge. Guards
       tests/test_weekly_review_fixes_2026_12_07.py.
+  - id: ru-audience-capture-2026-12-08
+    title: >
+      @NerraRU's biggest show gets its own Russian page, and a Telegram
+      channel switch (off) for the ask outside YouTube
+    area: distribution
+    shipped: 2026-12-08
+    readout: 2027-01-12
+    status: proposed
+    baseline: >
+      28 days to Dec 4 (api/youtube_stats.json): @NerraRU 63,662 of the
+      network's 99,026 YouTube views (64%), 53,287 from the Shorts feed (84%),
+      60 subscribers gained (0.94 per 1,000 views; EN 2.0, FR 1.9).
+      Fascinating Frontiers carries 65% of the channel's per-video views and
+      its RU Shorts linked the Russian hub, whose lead and footer are about
+      Canadian money and learning Russian. Clicks from RU Shorts to the site:
+      not measured (GA4 Consent Mode; first-party counts start with the
+      gallery Worker deploy of PR 1877). Telegram followers: none, the
+      channel does not exist.
+    target: >
+      Over the four weeks after the gallery Worker deploy: first-party
+      landings on ru/fascinating-frontiers.html from @NerraRU comments are
+      counted every week (any count, so the path is measurable at all); RU
+      subscribers per 1,000 views do not fall below 0.9. If the operator
+      turns Telegram on, 100 channel joins in its first four weeks, counted
+      per invite link in Telegram's own admin panel.
+    criteria: >
+      HIT when landings are counted and the subscribe rate holds, and (if
+      Telegram is on) joins reach 100. MISS when Telegram is on and joins stay
+      under 25, or the subscribe rate falls below 0.7. Else INCONCLUSIVE, naming
+      the part that was not measured.
+    readout_plan: >
+      api/land_counts.json rows whose campaign parses to show
+      fascinating_frontiers, channel ru (engine.funnel.parse_campaign_id);
+      api/youtube_stats.json channels.ru day_series (views,
+      subscribersGained) for the same weeks; Telegram admin panel invite-link
+      join counts, entered by hand.
+    notes: >
+      engine/ru_audience.py owns the RU Short comment (byte-identical while
+      TELEGRAM_RU_CHANNEL is empty), the lander's Telegram button and note, the
+      channel profile text and the daily post composed by
+      scripts/post_ru_telegram.py (dry run by default, no workflow). Russian
+      copy is NATIVE READ PENDING (engine.ru_audience.NATIVE_READ and the
+      fascinating_frontiers entry of generate_html._RU_LANDING_COPY). No email
+      ask: ru-spacex-pilot-2026-07-30 was a MISS. Doc docs/ru_audience.md;
+      guards tests/test_ru_audience_2026_12_08.py.
 
   - id: readout-fixes-2026-12-08
     title: "Readout misses fixed: Omni View stories counted, the re-check asks again, Tesla leads retried, MIT framing, section beats, empty sections, whole interview titles"

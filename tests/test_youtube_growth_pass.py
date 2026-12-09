@@ -206,7 +206,9 @@ class TestAutoComment:
         """
         src = (_ROOT / "engine/ru_dub.py").read_text(encoding="utf-8")
         assert "post_video_comment" in src
-        assert "Полный выпуск" in src
+        # Since Dec 8 2026 the comment's wording lives in engine/ru_audience.py.
+        assert "short_comment" in src
+        assert "Полный выпуск" in (_ROOT / "engine/ru_audience.py").read_text(encoding="utf-8")
         # The RU comment block must still branch on long_url...
         assert "if long_url:" in src
         # ...and the fallback must resolve a RU destination, not a URL

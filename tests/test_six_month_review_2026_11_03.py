@@ -80,11 +80,21 @@ class TestDubViewersLandOnTheirLanguage:
         from engine.config import load_config
         return lambda slug: load_config(ROOT / "shows" / f"{slug}.yaml")
 
-    @pytest.mark.parametrize("slug", ["fascinating_frontiers", "modern_investing"])
+    @pytest.mark.parametrize("slug", ["modern_investing"])
     def test_ru_and_fr_dubs_point_at_the_language_hub(self, load, slug):
         from engine import funnel
         cfg = load(slug)
         assert funnel.destination_for(cfg, channel="ru") == "https://nerranetwork.com/ru/index.html"
+        assert funnel.destination_for(cfg, channel="fr") == "https://nerranetwork.com/fr/index.html"
+
+    def test_fascinating_frontiers_ru_has_its_own_lander(self, load):
+        # Dec 8 2026 (docs/ru_audience.md): FF is 65% of @NerraRU's views, so
+        # its Russian dubs land on ru/fascinating-frontiers.html; French still
+        # falls back to the hub.
+        from engine import funnel
+        cfg = load("fascinating_frontiers")
+        assert funnel.destination_for(cfg, channel="ru") == \
+            "https://nerranetwork.com/ru/fascinating-frontiers.html"
         assert funnel.destination_for(cfg, channel="fr") == "https://nerranetwork.com/fr/index.html"
 
     def test_a_configured_destination_still_wins(self, load):
