@@ -1,0 +1,268 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:29.980
+OpenAI models help Microsoft trace and patch a .NET framework flaw across exchange and SharePoint. This is Models &amp; Agents, Episode 259. Medical Decision Models, Archive Agents, and Community Tools follow. Then things to try on the horizon and under the hood. OpenAI's Codex &amp; Daybreak models, a post on X reports, help determine how far the same .NET framework bug reached across different products on Windows. OpenAI coordinated the disclosure with Microsoft.
+
+00:00:29.980 --> 00:00:34.580
+The model shortened the time between finding a flaw and patching the last affected
+
+00:00:34.580 --> 00:00:34.960
+machine.
+
+00:00:36.039 --> 00:00:41.719
+Jev, a 7B scale discriminative decision model described on archive, matches or exceeds
+
+00:00:41.719 --> 00:00:49.579
+GPT 5.6 sole on 5 of 18 med decision bench tracks, while costing 228 times less and running
+
+00:00:49.579 --> 00:00:55.199
+more than 10 times faster. A confidence rule that roots only low confidence Jev decisions
+
+00:00:55.199 --> 00:01:03.579
+to the large language model, or LLM, recovers full LLM accuracy at 59% of the LLM only API cost.
+
+00:01:04.159 --> 00:01:09.699
+The benchmark covers 9 recurring medical decision steps across 9,310 items.
+
+00:01:10.665 --> 00:01:21.225
+Moroccan Darija speech recognition now has fever-IA ASR, a 1.7B model that reaches 6.09% mean semantic error rate, or SER.
+
+00:01:21.225 --> 00:01:25.725
+on held-out Darija benchmarks while running seven times faster than larger
+
+00:01:25.725 --> 00:01:31.745
+open-weight systems. It's 0.6B 4-bit variant transcribes at six times real-time
+
+00:01:31.745 --> 00:01:39.125
+on a laptop CPU. A new 89,000 token Darija tokenizer cuts subword fertility by 42%
+
+00:01:39.125 --> 00:01:43.565
+and the work introduces a human validated semantic error rate that correlates
+
+00:01:43.565 --> 00:01:49.249
+0.71 with native judgments. Grounding bounding boxes into reasoning traces
+
+00:01:49.249 --> 00:01:55.229
+changes average benchmark scores by at most 0.2 points across 17 tasks for three different
+
+00:01:55.229 --> 00:02:00.469
+trace sources. The only clear gain appears on counting tasks with synthesized traces.
+
+00:02:01.149 --> 00:02:07.209
+Trace source itself moves scores by up to 2.5 points, indicating models mostly learn the format
+
+00:02:07.209 --> 00:02:12.222
+rather than condition reasoning on the boxes. Mathematical chain of thought errors,
+
+00:02:12.462 --> 00:02:18.682
+self-excite, an AR1 model shows an error at step T raises the probability of error at the next step
+
+00:02:18.682 --> 00:02:22.682
+by 1.4 to 3.0 times across five architectures.
+
+00:02:23.202 --> 00:02:30.262
+A controlled injection experiment on 499 paired chains find 75 to 95% still reach the correct
+
+00:02:30.262 --> 00:02:33.422
+final answer, mostly through genuine self-correction.
+
+00:02:34.182 --> 00:02:39.422
+The self-excitation ratio R is proposed as a step-level diagnostic for reasoning quality.
+
+00:02:40.347 --> 00:02:46.007
+Long chain of thought under severe 3-bit or 50% sparsity compression raises non-termination
+
+00:02:46.007 --> 00:02:53.047
+in 48 of 49 model task combinations. Calibrated 4-bit quantization of a larger model stays close
+
+00:02:53.047 --> 00:02:59.147
+to a smaller dense model at equal weight memory, while 3-bit does not. A causal loop detector
+
+00:02:59.147 --> 00:03:04.947
+recovers accuracy with 29 to 64 percent fewer tokens than forcing an answer on loop-dominated
+
+00:03:04.947 --> 00:03:11.398
+compressors. Impact runs a 4-conditioned protocol from a restored pre-invocation state to isolate
+
+00:03:11.398 --> 00:03:16.158
+substitution effects across 88,000 80 live continuations on app world,
+
+00:03:16.538 --> 00:03:22.118
+locomo and sweet bench. Local agreement and final quality often diverge and
+
+00:03:22.118 --> 00:03:26.658
+resource savings do not consistently align with task outcomes. The resulting
+
+00:03:26.658 --> 00:03:31.218
+Atlas supports explicit quality risk resource trade-off decisions for offloading.
+
+00:03:32.025 --> 00:03:36.925
+Historical print is the workload for Mabilan, an open-source agent that zooms on
+
+00:03:36.925 --> 00:03:40.065
+uncertain page regions and checks output before continuing.
+
+00:03:40.385 --> 00:03:49.925
+On 120 printed pages, it improves Claude Haiku 5.5 character error rate from 0.137 to 0.077.
+
+00:03:50.345 --> 00:03:58.705
+GPT 6.1 Saul extraction F1 moves from 0.903 to 0.948 on the two sources where single-call
+
+00:03:58.705 --> 00:03:59.685
+baselines failed.
+
+00:04:00.245 --> 00:04:06.905
+The other 10 model comparisons show no significant gain while costing 1.97 to 9.35 times
+
+00:04:06.905 --> 00:04:12.693
+more. Internet of Things Edge agents are the target for guardmem, which appends immutable
+
+00:04:12.693 --> 00:04:18.253
+raw logs and uses a bi-temporal state table to track permanent rules, temporary exceptions,
+
+00:04:18.573 --> 00:04:23.733
+and tentative plans without model calls on every right. It filters cold streams with causal
+
+00:04:23.733 --> 00:04:30.173
+mention frequency and gates commits with first token log probability margins. Across 1.5
+
+00:04:30.173 --> 00:04:37.293
+into 3.8 billion backbones, it improves semantic conflict accuracy by 20.7 to 27.6 points,
+
+00:04:37.653 --> 00:04:45.893
+and reduces jets and AGX foreground time to first token, or TTFT, 95 to 637.1 milliseconds,
+
+00:04:46.533 --> 00:04:49.173
+inside 1.33 GB peak memory.
+
+00:04:50.134 --> 00:04:54.974
+Patient LM pairs a trained language model with a controller that governs disclosure order
+
+00:04:54.974 --> 00:04:56.994
+according to a structured patient intent.
+
+00:04:56.994 --> 00:05:03.054
+It most completely communicates case-specified information and requests, while scoring highest
+
+00:05:03.054 --> 00:05:06.174
+on naturalness and automatic simulator quality measures.
+
+00:05:06.754 --> 00:05:12.134
+The simulator unifies multiple multi-turn evaluation paradigms, and surfaces weaknesses
+
+00:05:12.134 --> 00:05:14.234
+hidden by fixed patient trajectories.
+
+00:05:15.211 --> 00:05:21.051
+Simon Willison's video on YouTube demonstrates creating restricted access API tokens for
+
+00:05:21.051 --> 00:05:26.271
+inserting and updating data through the new JSON API in the data set 1.0 alpha.
+
+00:05:26.271 --> 00:05:29.971
+The 25-video series continues daily through the month.
+
+00:05:30.758 --> 00:05:37.498
+Cohear transcribed to Nano, approximately 265 megabytes quantized, performs live transcription
+
+00:05:37.498 --> 00:05:43.798
+directly in the browser on WebGPU, and as Simon Willison noted on X, works in mobile
+
+00:05:43.798 --> 00:05:44.938
+Safari on iPhone.
+
+00:05:45.698 --> 00:05:51.938
+Alan AI, the hugging-face blog details, releases Spectre 3 embeddings tuned for scientific literature
+
+00:05:51.938 --> 00:05:53.498
+and patent retrieval tasks.
+
+00:05:53.498 --> 00:05:59.518
+Google Analytics, the Google AI blog notes, now offers ask advisor conversational
+
+00:05:59.518 --> 00:06:05.558
+Gemini insights to diagnose 2026 performance and surface patterns for 2027 planning.
+
+00:06:06.416 --> 00:06:11.836
+In a same day archive batch, Jeff leads all tested systems on five Bengali zero-shot
+
+00:06:11.836 --> 00:06:17.476
+tasks and maintains higher answer consistency under native speaker Romanization than rule-based
+
+00:06:17.476 --> 00:06:18.316
+Romanization.
+
+00:06:18.316 --> 00:06:26.196
+SGR uses structured specifications and sequential Monte Carlo sampling to repair cross-lingual instruction drift,
+
+00:06:26.656 --> 00:06:31.656
+with gains concentrated on low-quality initial outputs and culturally grounded tasks.
+
+00:06:32.356 --> 00:06:37.996
+Independent route revisions often match Lineage-enabled search and preserving feedback across rounds,
+
+00:06:38.296 --> 00:06:42.296
+not inheritance, drives most gains and reflective prompt optimization.
+
+00:06:42.296 --> 00:06:48.516
+Adding pairwise attention features to hidden state probes improves on-to-notes scores by 1.5
+
+00:06:48.516 --> 00:06:54.216
+to 2.5 Cone LLF1 across 18 models up to 7 billion parameters.
+
+00:06:54.776 --> 00:07:02.456
+Flashmemm reduces inference costs by 83.2 to 93.4% across 3-long horizon agent benchmarks
+
+00:07:02.826 --> 00:07:08.956
+while cutting TTFT 30.2% versus prior pick methods through key value reuse.
+
+00:07:08.956 --> 00:07:14.368
+Run Jev on Med Decision Bench tracks to see whether the cost reduction holds for
+
+00:07:14.368 --> 00:07:20.828
+your decision routing patterns. Try Kohir Transcribe to Nano in the browser on 8KHz phone audio
+
+00:07:20.828 --> 00:07:26.588
+to check real-time performance on your own device. Load the Spectre 3 embeddings for a scientific
+
+00:07:26.588 --> 00:07:31.748
+or patent search workload and compare retrieval quality against your current embedding model.
+
+00:07:32.528 --> 00:07:38.288
+Anthropic, a post on X says, will continue engaging directly with California legislators on the new
+
+00:07:38.288 --> 00:07:45.396
+AI safety bills over the coming weeks. Reflex Guard is the pipeline to pop the hood on. It normalizes
+
+00:07:45.396 --> 00:07:51.536
+base 64 and other obfuscations before embedding so that harmful intent remains detectable even
+
+00:07:51.536 --> 00:07:59.096
+after surface token changes. The pipeline runs a 33 million parameter BGE encoder once, then feeds the
+
+00:07:59.096 --> 00:08:04.476
+fixed vector to a lightweight, hissed gradient boosting classifier that outputs the final safety
+
+00:08:04.476 --> 00:08:11.016
+decision. End-to-end latency averages 69.8 milliseconds because the heavy encoder is never
+
+00:08:11.016 --> 00:08:16.676
+rerun inside an LLM call. The design trades the higher recall of generative moderators
+
+00:08:16.676 --> 00:08:23.536
+for a 6.2% false positive rate that stays acceptable in production. Only the 6% of traffic
+
+00:08:23.536 --> 00:08:29.476
+flagged by Reflex Guard goes to a slower generative checker rather than applying the guardrail uniformly.
+
+00:08:29.476 --> 00:08:34.876
+That's Models and Agents for Today. The AI World moves fast. We'll help you keep
+
+00:08:34.876 --> 00:08:41.636
+up. See you tomorrow. Live dashboards, T-S-L-A, SpaceX launches. The investing scoreboard
+
+00:08:41.636 --> 00:08:48.516
+are all at narennetwork.com data. This episode used AI voice synthesis of my voice. Editorial
+
+00:08:48.516 --> 00:08:50.436
+selection and analysis are my own.

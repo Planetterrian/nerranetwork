@@ -1,0 +1,89 @@
+OpenAI models help Microsoft trace and patch a .NET framework flaw across exchange and SharePoint. This is Models & Agents, Episode 259. Medical Decision Models, Archive Agents, and Community Tools follow. Then things to try on the horizon and under the hood. OpenAI's Codex & Daybreak models, a post on X reports, help determine how far the same .NET framework bug reached across different products on Windows. OpenAI coordinated the disclosure with Microsoft.
+The model shortened the time between finding a flaw and patching the last affected
+machine.
+Jev, a 7B scale discriminative decision model described on archive, matches or exceeds
+GPT 5.6 sole on 5 of 18 med decision bench tracks, while costing 228 times less and running
+more than 10 times faster. A confidence rule that roots only low confidence Jev decisions
+to the large language model, or LLM, recovers full LLM accuracy at 59% of the LLM only API cost.
+The benchmark covers 9 recurring medical decision steps across 9,310 items.
+Moroccan Darija speech recognition now has fever-IA ASR, a 1.7B model that reaches 6.09% mean semantic error rate, or SER.
+on held-out Darija benchmarks while running seven times faster than larger
+open-weight systems. It's 0.6B 4-bit variant transcribes at six times real-time
+on a laptop CPU. A new 89,000 token Darija tokenizer cuts subword fertility by 42%
+and the work introduces a human validated semantic error rate that correlates
+0.71 with native judgments. Grounding bounding boxes into reasoning traces
+changes average benchmark scores by at most 0.2 points across 17 tasks for three different
+trace sources. The only clear gain appears on counting tasks with synthesized traces.
+Trace source itself moves scores by up to 2.5 points, indicating models mostly learn the format
+rather than condition reasoning on the boxes. Mathematical chain of thought errors,
+self-excite, an AR1 model shows an error at step T raises the probability of error at the next step
+by 1.4 to 3.0 times across five architectures.
+A controlled injection experiment on 499 paired chains find 75 to 95% still reach the correct
+final answer, mostly through genuine self-correction.
+The self-excitation ratio R is proposed as a step-level diagnostic for reasoning quality.
+Long chain of thought under severe 3-bit or 50% sparsity compression raises non-termination
+in 48 of 49 model task combinations. Calibrated 4-bit quantization of a larger model stays close
+to a smaller dense model at equal weight memory, while 3-bit does not. A causal loop detector
+recovers accuracy with 29 to 64 percent fewer tokens than forcing an answer on loop-dominated
+compressors. Impact runs a 4-conditioned protocol from a restored pre-invocation state to isolate
+substitution effects across 88,000 80 live continuations on app world,
+locomo and sweet bench. Local agreement and final quality often diverge and
+resource savings do not consistently align with task outcomes. The resulting
+Atlas supports explicit quality risk resource trade-off decisions for offloading.
+Historical print is the workload for Mabilan, an open-source agent that zooms on
+uncertain page regions and checks output before continuing.
+On 120 printed pages, it improves Claude Haiku 5.5 character error rate from 0.137 to 0.077.
+GPT 6.1 Saul extraction F1 moves from 0.903 to 0.948 on the two sources where single-call
+baselines failed.
+The other 10 model comparisons show no significant gain while costing 1.97 to 9.35 times
+more. Internet of Things Edge agents are the target for guardmem, which appends immutable
+raw logs and uses a bi-temporal state table to track permanent rules, temporary exceptions,
+and tentative plans without model calls on every right. It filters cold streams with causal
+mention frequency and gates commits with first token log probability margins. Across 1.5
+into 3.8 billion backbones, it improves semantic conflict accuracy by 20.7 to 27.6 points,
+and reduces jets and AGX foreground time to first token, or TTFT, 95 to 637.1 milliseconds,
+inside 1.33 GB peak memory.
+Patient LM pairs a trained language model with a controller that governs disclosure order
+according to a structured patient intent.
+It most completely communicates case-specified information and requests, while scoring highest
+on naturalness and automatic simulator quality measures.
+The simulator unifies multiple multi-turn evaluation paradigms, and surfaces weaknesses
+hidden by fixed patient trajectories.
+Simon Willison's video on YouTube demonstrates creating restricted access API tokens for
+inserting and updating data through the new JSON API in the data set 1.0 alpha.
+The 25-video series continues daily through the month.
+Cohear transcribed to Nano, approximately 265 megabytes quantized, performs live transcription
+directly in the browser on WebGPU, and as Simon Willison noted on X, works in mobile
+Safari on iPhone.
+Alan AI, the hugging-face blog details, releases Spectre 3 embeddings tuned for scientific literature
+and patent retrieval tasks.
+Google Analytics, the Google AI blog notes, now offers ask advisor conversational
+Gemini insights to diagnose 2026 performance and surface patterns for 2027 planning.
+In a same day archive batch, Jeff leads all tested systems on five Bengali zero-shot
+tasks and maintains higher answer consistency under native speaker Romanization than rule-based
+Romanization.
+SGR uses structured specifications and sequential Monte Carlo sampling to repair cross-lingual instruction drift,
+with gains concentrated on low-quality initial outputs and culturally grounded tasks.
+Independent route revisions often match Lineage-enabled search and preserving feedback across rounds,
+not inheritance, drives most gains and reflective prompt optimization.
+Adding pairwise attention features to hidden state probes improves on-to-notes scores by 1.5
+to 2.5 Cone LLF1 across 18 models up to 7 billion parameters.
+Flashmemm reduces inference costs by 83.2 to 93.4% across 3-long horizon agent benchmarks
+while cutting TTFT 30.2% versus prior pick methods through key value reuse.
+Run Jev on Med Decision Bench tracks to see whether the cost reduction holds for
+your decision routing patterns. Try Kohir Transcribe to Nano in the browser on 8KHz phone audio
+to check real-time performance on your own device. Load the Spectre 3 embeddings for a scientific
+or patent search workload and compare retrieval quality against your current embedding model.
+Anthropic, a post on X says, will continue engaging directly with California legislators on the new
+AI safety bills over the coming weeks. Reflex Guard is the pipeline to pop the hood on. It normalizes
+base 64 and other obfuscations before embedding so that harmful intent remains detectable even
+after surface token changes. The pipeline runs a 33 million parameter BGE encoder once, then feeds the
+fixed vector to a lightweight, hissed gradient boosting classifier that outputs the final safety
+decision. End-to-end latency averages 69.8 milliseconds because the heavy encoder is never
+rerun inside an LLM call. The design trades the higher recall of generative moderators
+for a 6.2% false positive rate that stays acceptable in production. Only the 6% of traffic
+flagged by Reflex Guard goes to a slower generative checker rather than applying the guardrail uniformly.
+That's Models and Agents for Today. The AI World moves fast. We'll help you keep
+up. See you tomorrow. Live dashboards, T-S-L-A, SpaceX launches. The investing scoreboard
+are all at narennetwork.com data. This episode used AI voice synthesis of my voice. Editorial
+selection and analysis are my own.

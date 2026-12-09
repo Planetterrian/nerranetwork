@@ -1,0 +1,109 @@
+Open A I models helped Microsoft trace and patch a .NET Framework flaw across Exchange and SharePoint.
+
+This is Models and Agents, episode two hundred fifty-nine.
+
+Medical decision models, archive agents, and community tools follow, then Things to Try, On the Horizon, and Under the Hood.
+
+Open A I's Codex and Daybreak models, a post on X reports, helped determine how far the same .NET Framework bug reached across different products on Windows.
+
+Open A I coordinated the disclosure with Microsoft.
+
+The models shortened the time between finding a flaw and patching the last affected machine.
+
+Jev, a seven-B-scale discriminative decision model described on arXiv, matches or exceeds G P T five-point-six-sol on five of eighteen MedDecisionBench tracks while costing two hundred twenty-eight times less and running more than ten times faster.
+
+A confidence rule that routes only low-confidence Jev decisions to the large language model, or L L M, recovers full L L M accuracy at fifty-nine percent of the L L M only A P I cost.
+
+The benchmark covers nine recurring medical decision steps across nine thousand three hundred ten items.
+
+Moroccan Darija speech recognition now has fihrIA-ASR, a one-point-seven B model that reaches six-point-zero-nine percent mean Semantic Error Rate, or SER, on held-out Darija benchmarks while running seven times faster than larger open-weight systems.
+
+Its zero-point-six B four-bit variant transcribes at six times real time on a laptop CPU.
+
+A new eighty-nine thousand-token Darija tokenizer cuts subword fertility by forty-two percent, and the work introduces a human-validated Semantic Error Rate that correlates zero-point-seven-one with native judgments.
+
+Grounding bounding boxes into reasoning traces changes average benchmark scores by at most zero-point-two points across seventeen tasks for three different trace sources.
+
+The only clear gain appears on counting tasks with synthesized traces.
+
+Trace source itself moves scores by up to two-point-five points, indicating models mostly learn the format rather than condition reasoning on the boxes.
+
+Mathematical chain-of-thought errors self-excite: an A-R-one model shows an error at step t raises the probability of error at the next step by one-point-four to three-point-zero times across five architectures.
+
+A controlled injection experiment on four hundred ninety-nine paired chains finds seventy-five to ninety-five percent still reach the correct final answer, mostly through genuine self-correction.
+
+The self-excitation ratio R is proposed as a step-level diagnostic for reasoning quality.
+
+Long chain-of-thought under severe three-bit or fifty-percent-sparsity compression raises non-termination in forty-eight of forty-nine model-task combinations.
+
+Calibrated four-bit quantization of a larger model stays close to a smaller dense model at equal weight memory while three-bit does not.
+
+A causal loop detector recovers accuracy with twenty-nine to sixty-four percent fewer tokens than forcing an answer on loop-dominated compressors.
+
+IMPACT runs a four-condition protocol from a restored pre-invocation state to isolate substitution effects across eighty-eight thousand eighty live continuations on AppWorld, LoCoMo, and SWE-bench.
+
+Local agreement and final quality often diverge, and resource savings do not consistently align with task outcomes.
+
+The resulting atlas supports explicit quality-risk-resource trade-off decisions for offloading.
+
+Historical print is the workload for Mabillon, an open-source agent that zooms on uncertain page regions and checks output before continuing.
+
+On one hundred twenty printed pages it improves Claude Haiku five-point-five character error rate from zero-point-one-three-seven to zero-point-zero-seven-seven.
+
+G P T six-point-one Sol extraction F1 moves from zero-point-nine-zero-three to zero-point-nine-four-eight on the two sources where single-call baselines failed.
+
+The other ten model comparisons show no significant gain while costing one-point-nine-seven to nine-point-three-five times more.
+
+Internet of Things edge agents are the target for GuardMem, which appends immutable raw logs and uses a bi-temporal state table to track permanent rules, temporary exceptions, and tentative plans without model calls on every write.
+
+It filters cold streams with causal mention frequency and gates commits with first-token log-probability margins.
+
+Across one-point-five B to three-point-eight B backbones it improves semantic conflict accuracy by twenty-point-seven to twenty-seven-point-six points and reduces Jetson AGX foreground Time to First Token, or TTFT, P ninety-five to six hundred thirty-seven-point-one milliseconds inside one-point-three-three GiB peak memory.
+
+PatientLM pairs a trained language model with a controller that governs disclosure order according to a structured patient intent.
+
+It most completely communicates case-specified information and requests while scoring highest on naturalness and automatic simulator-quality measures.
+
+The simulator unifies multiple multi-turn evaluation paradigms and surfaces weaknesses hidden by fixed patient trajectories.
+
+Simon Willison's video on YouTube demonstrates creating restricted-access A P I tokens for inserting and updating data through the new JSON A P I in the Datasette one-point-zero alpha.
+
+The twenty-five-video series continues daily through the month.
+
+Cohere Transcribe 2 Nano, approximately two hundred sixty-five megabytes quantized, performs live transcription directly in the browser on WebGPU and, as Simon Willison noted on X, works in Mobile Safari on iPhone.
+
+AllenAI, the Hugging Face blog details, releases SPECTER3 embeddings tuned for scientific literature and patent retrieval tasks.
+
+Google Analytics, the Google A I Blog notes, now offers Ask Advisor conversational Gemini insights to diagnose twenty twenty-six performance and surface patterns for twenty twenty-seven planning.
+
+In a same-day arXiv batch, Jev leads all tested systems on five Bengali zero-shot tasks and maintains higher answer consistency under native-speaker romanization than rule-based romanization.
+
+SGOR uses structured specifications and Sequential Monte Carlo sampling to repair cross-lingual instruction drift, with gains concentrated on low-quality initial outputs and culturally grounded tasks.
+
+Independent root revisions often match lineage-enabled search, and preserving feedback across rounds, not inheritance, drives most gains in reflective prompt optimization.
+
+Adding pairwise attention features to hidden-state probes improves OntoNotes scores by one-point-five to two-point-five CoNLL F1 across eighteen models up to seven B parameters.
+
+FlashMEM reduces inference costs by eighty-three-point-two to ninety-three-point-four percent across three long-horizon agent benchmarks while cutting TTFT thirty-point-two percent versus prior PIC methods through key-value reuse.
+
+Run Jev on MedDecisionBench tracks to see whether the cost reduction holds for your decision-routing patterns.
+
+Try Cohere Transcribe 2 Nano in the browser on eight kilohertz phone audio to check real-time performance on your own device.
+
+Load the SPECTER3 embeddings for a scientific or patent search workload and compare retrieval quality against your current embedding model.
+
+Anthropic, a post on X says, will continue engaging directly with California legislators on the new A I safety bills over the coming weeks.
+
+Reflex-Guard is the pipeline to pop the hood on: it normalizes Base64 and other obfuscations before embedding so that harmful intent remains detectable even after surface token changes.
+
+The pipeline runs a thirty-three-million-parameter BGE encoder once, then feeds the fixed vector to a lightweight HistGradientBoosting classifier that outputs the final safety decision.
+
+End-to-end latency averages sixty-nine-point-eight milliseconds because the heavy encoder is never re-run inside an L L M call.
+
+The design trades the higher recall of generative moderators for a six-point-two percent false-positive rate that stays acceptable in production.
+
+Only the six percent of traffic flagged by Reflex-Guard goes to a slower generative checker rather than applying the guardrail uniformly.
+
+That's Models and Agents for today. The A I world moves fast. We'll help you keep up. See you tomorrow. Live dashboards — T S L A, Space X launches, the investing scoreboard — are all at nerranetwork dot com data.
+
+This episode used AI voice synthesis of my voice — editorial selection and analysis are my own.
