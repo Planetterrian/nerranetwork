@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="Tesla Shorts Time Blog RSS" href="https://nerranetwork.com/blog_tesla.rss">
@@ -366,7 +366,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1123,6 +1123,42 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow Tesla Shorts Time</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="tesla"
+                   href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=blog&utm_campaign=tesla"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="spotify" data-show="tesla"
+                   href="https://open.spotify.com/show/7I1DIaUaSlVsYliigOe6sS?utm_source=nerranetwork&utm_medium=blog&utm_campaign=tesla"
+                   target="_blank" rel="noopener">Spotify</a>
+                
+                <a class="blog-follow-chip" data-follow="youtube" data-show="tesla"
+                   href="https://www.youtube.com/playlist?list=PLRHMnzNNXPYCRrcYpPwAzjaRXqzKRUl23"
+                   target="_blank" rel="noopener">YouTube</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="tesla"
+                   href="../../podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/tesla/ep660.html"
+                        data-share-title="Giga Texas is positioned to become North America’s largest cell plant as Tesla expands battery output.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1171,57 +1207,117 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get Tesla Shorts Time in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="tesla"
+                      data-form-id="blog-tesla-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="Tesla Shorts Time">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>Tesla began rolling out app version 4.62.0 with a two-column layout for tablets and foldables. <a href="https://www.basenor.com/blogs/news/tesla-app-on-the-big-screen-5-details-that-matter" target="_blank" rel="noopener" class="blog-key-facts-src">basenor.com</a></li>
+                    <li>Tesla sold 8,817 vehicles in China in October, down 66.10% year-on-year. <a href="https://cnevpost.com/2026/11/09/tesla-retail-sales-china-oct-2026/" target="_blank" rel="noopener" class="blog-key-facts-src">cnevpost.com</a></li>
+                    <li>Tesla is seeking a 10-year school tax break worth $115.2 million for its planned $10.1 billion solar plant. <a href="https://shattered.io/tesla-project-crystal-sun-school-tax-break-115-million-fort-bend-2026/" target="_blank" rel="noopener" class="blog-key-facts-src">shattered.io</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">15 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-tesla-exec-giga-texas-to-be-n-americas-largest-cell-plant">Tesla Exec: Giga Texas to Be N. America’s Largest Cell Plant</a></li>
+                    <li><a href="#story-tesla-app-on-the-big-screen">Tesla App on the Big Screen</a></li>
+                    <li><a href="#story-tesla-solar-plant-tax-break">Tesla Solar Plant Tax Break</a></li>
+                    <li><a href="#story-tesla-retail-sales-in-china-fall-to-lowest-since-july-2022-a">Tesla retail sales in China fall to lowest since July 2022 as export share hits record</a></li>
+                    <li><a href="#story-teslas-fsd-supervised-attach-rate-hit-75-on-new-vehicles-her">Tesla's FSD (Supervised) Attach Rate Hit 75% on New Vehicles. Here's Why That Single Number Could Matter More Than Robotaxi for the Stock in 2027.</a></li>
+                </ol>
+                <details class="blog-stories-more">
+                    <summary>All 15 stories</summary>
+                    <ol start="6">
+                        <li><a href="#story-west-coast-customs-turns-a-1955-bel-air-into-project-b-zero">West Coast Customs Turns a 1955 Bel Air Into Project B-Zero With Tesla Power</a></li>
+                        <li><a href="#story-hong-kong-china-october-2026-tesla-model-y-l-and-icaur-v23-c">Hong Kong (China) October 2026: Tesla Model Y L and iCaur V23 clear leaders, BEVs at 73.1% share</a></li>
+                        <li><a href="#story-tesla-announces-it-will-discontinue-the-cybertruck-a-culture">Tesla Announces It Will Discontinue the Cybertruck, a Culture War on Wheels</a></li>
+                        <li><a href="#story-tesla-explains-why-the-cybertruck-was-canceled-will-increase">Tesla Explains Why the Cybertruck Was Canceled, Will Increase Production to Clear Backlog</a></li>
+                        <li><a href="#story-musk-confirms-more-efficient-cybercab-with-smaller-battery-a">Musk confirms more efficient Cybercab with smaller battery and liquid silver paint coming soon</a></li>
+                        <li><a href="#story-tesla-quotes-fsd-supervised-braking-incident">Tesla Quotes FSD Supervised Braking Incident</a></li>
+                        <li><a href="#story-tesla-ai-models">Tesla AI Models</a></li>
+                        <li><a href="#story-optimus-memory-target">Optimus Memory Target</a></li>
+                        <li><a href="#story-model-3-future">Model 3 Future</a></li>
+                        <li><a href="#story-starlink-value">Starlink Value</a></li>
+                    </ol>
+                </details>
+            </nav>
+            
             <p><strong>REAL-TIME TSLA price:</strong> $358.22 ▲ $14.53 (4.2%)</p>
 <h2 id="top-12-news-items">Top 12 News Items</h2>
 <ol>
-<li><strong>Tesla Exec: Giga Texas to Be N. America’s Largest Cell Plant</strong> — FourWeekMBA
+<li id="story-tesla-exec-giga-texas-to-be-n-americas-largest-cell-plant"><strong>Tesla Exec: Giga Texas to Be N. America’s Largest Cell Plant</strong> — FourWeekMBA
 <p class="blog-list-cont">Tesla plans to make Giga Texas the largest cell manufacturing site in North America. Source: <a href="https://fourweekmba.com/ai-tesla-exec-giga-texas-to-be-north-americas-largest-cell/" target="_blank" rel="noopener">fourweekmba.com</a></p>
 </li>
-<li><strong>Tesla App on the Big Screen: 5 Details That Matter</strong> — BASENOR - Tesla Accessories
+<li id="story-tesla-app-on-the-big-screen"><strong>Tesla App on the Big Screen: 5 Details That Matter</strong> — BASENOR - Tesla Accessories
 <p class="blog-list-cont">Tesla began rolling out app version 4.62.0 with a two-column layout for tablets and foldables. Vehicle controls sit in the left column while a larger car or home energy visualization fills the right. Climate, charging, location, security and driver settings remain fully accessible. The redesign also improves the home energy dashboard for Powerwall and solar owners by showing production, storage levels and electricity flow at a glance. The update applies only to the mobile app on Android tablets, iPads and foldable phones. Source: <a href="https://www.basenor.com/blogs/news/tesla-app-on-the-big-screen-5-details-that-matter" target="_blank" rel="noopener">basenor.com</a></p>
 </li>
-<li><strong>Tesla Solar Plant Tax Break: $115.2M Over 10 Years [2026]</strong> — shattered.io
+<li id="story-tesla-solar-plant-tax-break"><strong>Tesla Solar Plant Tax Break: $115.2M Over 10 Years [2026]</strong> — shattered.io
 <p class="blog-list-cont">Tesla is seeking a 10-year school tax break worth $115.2 million for its planned $10.1 billion solar plant. Source: <a href="https://shattered.io/tesla-project-crystal-sun-school-tax-break-115-million-fort-bend-2026/" target="_blank" rel="noopener">shattered.io</a></p>
 </li>
-<li><strong>Tesla retail sales in China fall to lowest since July 2022 as export share hits record</strong> — CnEVPost
+<li id="story-tesla-retail-sales-in-china-fall-to-lowest-since-july-2022-a"><strong>Tesla retail sales in China fall to lowest since July 2022 as export share hits record</strong> — CnEVPost
 <p class="blog-list-cont">Tesla sold 8,817 vehicles in China in October, down 66.10% year-on-year. The Shanghai factory exported 59,012 vehicles, or 87% of wholesale sales. Domestic retail sales fell 86.40% from September. Export growth lifted wholesale sales 10.30% year-on-year despite the domestic drop. Tesla’s share of China’s NEV market fell to 0.80%. Source: <a href="https://cnevpost.com/2026/11/09/tesla-retail-sales-china-oct-2026/" target="_blank" rel="noopener">cnevpost.com</a></p>
 </li>
-<li><strong>Tesla's FSD (Supervised) Attach Rate Hit 75% on New Vehicles. Here's Why That Single Number Could Matter More Than Robotaxi for the Stock in 2027.</strong> — The Motley Fool
+<li id="story-teslas-fsd-supervised-attach-rate-hit-75-on-new-vehicles-her"><strong>Tesla's FSD (Supervised) Attach Rate Hit 75% on New Vehicles. Here's Why That Single Number Could Matter More Than Robotaxi for the Stock in 2027.</strong> — The Motley Fool
 <p class="blog-list-cont">The attach rate for FSD Supervised on new vehicles reached 75%. Source: <a href="https://www.fool.com/investing/2026/11/08/teslas-fsd-supervised-attach-rate-hit-75-on-new-ve/" target="_blank" rel="noopener">fool.com</a></p>
 </li>
-<li><strong>West Coast Customs Turns a 1955 Bel Air Into Project B-Zero With Tesla Power</strong> — TechEBlog -
+<li id="story-west-coast-customs-turns-a-1955-bel-air-into-project-b-zero"><strong>West Coast Customs Turns a 1955 Bel Air Into Project B-Zero With Tesla Power</strong> — TechEBlog -
 <p class="blog-list-cont">West Coast Customs converted a 1955 Bel Air into an electric vehicle using Tesla power components. Source: <a href="https://www.techeblog.com/west-coast-customs-1955-bel-air-electric-b-zero-tesla-powered/" target="_blank" rel="noopener">techeblog.com</a></p>
 </li>
-<li><strong>Hong Kong (China) October 2026: Tesla Model Y L and iCaur V23 clear leaders, BEVs at 73.1% share</strong> — Best Selling Cars Blog
+<li id="story-hong-kong-china-october-2026-tesla-model-y-l-and-icaur-v23-c"><strong>Hong Kong (China) October 2026: Tesla Model Y L and iCaur V23 clear leaders, BEVs at 73.1% share</strong> — Best Selling Cars Blog
 <p class="blog-list-cont">Tesla Model Y L and iCaur V23 led sales in Hong Kong for October while battery electric vehicles captured 73.1% share. Source: <a href="https://bestsellingcarsblog.com/2026/11/hong-kong-china-october-2026-tesla-model-y-l-and-icaur-v23-clear-leaders-bevs-at-73-1-share/" target="_blank" rel="noopener">bestsellingcarsblog.com</a></p>
 </li>
-<li><strong>Tesla Announces It Will Discontinue the Cybertruck, a Culture War on Wheels</strong> — The New York Times
+<li id="story-tesla-announces-it-will-discontinue-the-cybertruck-a-culture"><strong>Tesla Announces It Will Discontinue the Cybertruck, a Culture War on Wheels</strong> — The New York Times
 <p class="blog-list-cont">Tesla announced it will discontinue the Cybertruck. Source: <a href="https://www.nytimes.com/2026/11/08/us/tesla-cybertruck-culture-war.html" target="_blank" rel="noopener">nytimes.com</a></p>
 </li>
-<li><strong>Tesla Explains Why the Cybertruck Was Canceled, Will Increase Production to Clear Backlog</strong> — Not A Tesla App
+<li id="story-tesla-explains-why-the-cybertruck-was-canceled-will-increase"><strong>Tesla Explains Why the Cybertruck Was Canceled, Will Increase Production to Clear Backlog</strong> — Not A Tesla App
 <p class="blog-list-cont">Tesla will add an extra Cybertruck shift to fill orders before the line is dismantled around June or July 2027. Source: <a href="https://www.notateslaapp.com/news/4967/tesla-to-add-extra-cybertruck-shift-to-clear-order-backlog" target="_blank" rel="noopener">notateslaapp.com</a></p>
 </li>
-<li><strong>Musk confirms more efficient Cybercab with smaller battery and liquid silver paint coming soon</strong> — Drive Tesla Canada
+<li id="story-musk-confirms-more-efficient-cybercab-with-smaller-battery-a"><strong>Musk confirms more efficient Cybercab with smaller battery and liquid silver paint coming soon</strong> — Drive Tesla Canada
 <p class="blog-list-cont">Elon Musk said efficiency gains will allow a 40 kWh Cybercab pack instead of the current 47.6 kWh pack. The updated vehicle will also be offered in liquid silver. Source: <a href="https://driveteslacanada.ca/news/tesla-confirms-more-efficient-cybercab-with-smaller-battery-and-liquid-silver-paint-coming-soon/" target="_blank" rel="noopener">driveteslacanada.ca</a></p>
 </li>
-<li><strong>Tesla Quotes FSD Supervised Braking Incident</strong> — <a href="https://x.com/Tesla" target="_blank" rel="noopener">@Tesla</a> (X)
+<li id="story-tesla-quotes-fsd-supervised-braking-incident"><strong>Tesla Quotes FSD Supervised Braking Incident</strong> — <a href="https://x.com/Tesla" target="_blank" rel="noopener">@Tesla</a> (X)
 <p class="blog-list-cont">Tesla posted that FSD Supervised is looking out for drivers. Source: <a href="https://x.com/Tesla/status/2119533178704863309" target="_blank" rel="noopener">x.com</a></p>
 </li>
 </ol>
 <h2 id="tesla-x-takeover-whats-hot-right-now">Tesla X Takeover: What's Hot Right Now</h2>
 <ol>
-<li><strong>Tesla AI Models</strong> - Ming highlights Tesla’s confidence level
+<li id="story-tesla-ai-models"><strong>Tesla AI Models</strong> - Ming highlights Tesla’s confidence level
 <p class="blog-list-cont">Tesla seems very confident in its AI models. Source: <a href="https://x.com/tslaming/status/2119719649860587547" target="_blank" rel="noopener">x.com</a></p>
 </li>
-<li><strong>Optimus Memory Target</strong> - 144GB goal could drive efficiency
+<li id="story-optimus-memory-target"><strong>Optimus Memory Target</strong> - 144GB goal could drive efficiency
 <p class="blog-list-cont">The 144GB target could push Tesla to make its AI models even more memory-efficient for Optimus. Source: <a href="https://x.com/tslaming/status/2119718867241222263" target="_blank" rel="noopener">x.com</a></p>
 </li>
-<li><strong>Model 3 Future</strong> - Teslarati raises production question
+<li id="story-model-3-future"><strong>Model 3 Future</strong> - Teslarati raises production question
 <p class="blog-list-cont">It’s not in Robotaxi fleet. Precious manufacturing space could be used for Cybercab. Y outsells 3. Source: <a href="https://x.com/Teslarati/status/2119460216429519182" target="_blank" rel="noopener">x.com</a></p>
 </li>
-<li><strong>Starlink Value</strong> - Kyle Kuzma comments on Musk’s companies
+<li id="story-starlink-value"><strong>Starlink Value</strong> - Kyle Kuzma comments on Musk’s companies
 <p class="blog-list-cont">Kyle Kuzma knows ball. Here he is discussing Starlink’s potential value and Elon Musk. Source: <a href="https://x.com/Teslarati/status/2119557743866728754" target="_blank" rel="noopener">x.com</a></p>
 </li>
 </ol>
@@ -1492,273 +1588,273 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://fourweekmba.com/ai-tesla-exec-giga-texas-to-be-north-americas-largest-cell/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=fourweekmba.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">fourweekmba.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=fourweekmba.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla Exec: Giga Texas to Be N. America’s Largest Cell Plant</span><span class="source-domain source-domain--sub">fourweekmba.com</span></span>
                     </a>
                     
                     <a href="https://www.basenor.com/blogs/news/tesla-app-on-the-big-screen-5-details-that-matter" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=basenor.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">basenor.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=basenor.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla App on the Big Screen</span><span class="source-domain source-domain--sub">basenor.com</span></span>
                     </a>
                     
                     <a href="https://shattered.io/tesla-project-crystal-sun-school-tax-break-115-million-fort-bend-2026/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=shattered.io&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">shattered.io</span>
+                        <img src="https://www.google.com/s2/favicons?domain=shattered.io&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla Solar Plant Tax Break</span><span class="source-domain source-domain--sub">shattered.io</span></span>
                     </a>
                     
                     <a href="https://cnevpost.com/2026/11/09/tesla-retail-sales-china-oct-2026/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=cnevpost.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">cnevpost.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=cnevpost.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla retail sales in China fall to lowest since July 2022 as export share hits record</span><span class="source-domain source-domain--sub">cnevpost.com</span></span>
                     </a>
                     
                     <a href="https://www.fool.com/investing/2026/11/08/teslas-fsd-supervised-attach-rate-hit-75-on-new-ve/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=fool.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">fool.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=fool.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla's FSD (Supervised) Attach Rate Hit 75% on New Vehicles. Here's Why That Single Number Could Matter More Than Robotaxi for the Stock in 2027.</span><span class="source-domain source-domain--sub">fool.com</span></span>
                     </a>
                     
                     <a href="https://www.techeblog.com/west-coast-customs-1955-bel-air-electric-b-zero-tesla-powered/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=techeblog.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">techeblog.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=techeblog.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">West Coast Customs Turns a 1955 Bel Air Into Project B-Zero With Tesla Power</span><span class="source-domain source-domain--sub">techeblog.com</span></span>
                     </a>
                     
                     <a href="https://bestsellingcarsblog.com/2026/11/hong-kong-china-october-2026-tesla-model-y-l-and-icaur-v23-clear-leaders-bevs-at-73-1-share/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=bestsellingcarsblog.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">bestsellingcarsblog.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=bestsellingcarsblog.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Hong Kong (China) October 2026: Tesla Model Y L and iCaur V23 clear leaders, BEVs at 73.1% share</span><span class="source-domain source-domain--sub">bestsellingcarsblog.com</span></span>
                     </a>
                     
                     <a href="https://www.nytimes.com/2026/11/08/us/tesla-cybertruck-culture-war.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=nytimes.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">nytimes.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=nytimes.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla Announces It Will Discontinue the Cybertruck, a Culture War on Wheels</span><span class="source-domain source-domain--sub">nytimes.com</span></span>
                     </a>
                     
                     <a href="https://www.notateslaapp.com/news/4967/tesla-to-add-extra-cybertruck-shift-to-clear-order-backlog" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=notateslaapp.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">notateslaapp.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=notateslaapp.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla Explains Why the Cybertruck Was Canceled, Will Increase Production to Clear Backlog</span><span class="source-domain source-domain--sub">notateslaapp.com</span></span>
                     </a>
                     
                     <a href="https://driveteslacanada.ca/news/tesla-confirms-more-efficient-cybercab-with-smaller-battery-and-liquid-silver-paint-coming-soon/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=driveteslacanada.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">driveteslacanada.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=driveteslacanada.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Musk confirms more efficient Cybercab with smaller battery and liquid silver paint coming soon</span><span class="source-domain source-domain--sub">driveteslacanada.ca</span></span>
                     </a>
                     
                     <a href="https://x.com/Tesla/status/2119533178704863309" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">x.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla Quotes FSD Supervised Braking Incident</span><span class="source-domain source-domain--sub">x.com</span></span>
                     </a>
                     
                     <a href="https://x.com/tslaming/status/2119719649860587547" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">x.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla AI Models</span><span class="source-domain source-domain--sub">x.com</span></span>
                     </a>
                     
                     <a href="https://x.com/tslaming/status/2119718867241222263" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">x.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Optimus Memory Target</span><span class="source-domain source-domain--sub">x.com</span></span>
                     </a>
                     
                     <a href="https://x.com/Teslarati/status/2119460216429519182" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">x.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Model 3 Future</span><span class="source-domain source-domain--sub">x.com</span></span>
                     </a>
                     
                     <a href="https://x.com/Teslarati/status/2119557743866728754" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">x.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Starlink Value</span><span class="source-domain source-domain--sub">x.com</span></span>
                     </a>
                     
                     <a href="https://www.mk.co.kr/en/business/12202701" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=mk.co.kr&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">mk.co.kr</span>
+                        <img src="https://www.google.com/s2/favicons?domain=mk.co.kr&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Robots from around the world enter the 'production line' ... factories become a battleground for humanoids</span><span class="source-domain source-domain--sub">mk.co.kr</span></span>
                     </a>
                     
                     <a href="https://www.mk.co.kr/en/it/12202705" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=mk.co.kr&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">mk.co.kr</span>
+                        <img src="https://www.google.com/s2/favicons?domain=mk.co.kr&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">"Tesla is a much better car. But we are a much better aircraft." Jim Dukovny Alepp, CEO of Aeronauti..</span><span class="source-domain source-domain--sub">mk.co.kr</span></span>
                     </a>
                     
                     <a href="https://tech-insider.org/spacex-q4-surge-claim-tesla-optimus-1-million-robots-2026/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=tech-insider.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">tech-insider.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=tech-insider.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">SpaceX Q4 Surge Unconfirmed as Optimus Eyes 1M [2026]</span><span class="source-domain source-domain--sub">tech-insider.org</span></span>
                     </a>
                     
                     <a href="https://shattered.io/musk-spacex-q4-70-percent-revenue-jump-tesla-optimus-robotics-2026/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=shattered.io&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">shattered.io</span>
+                        <img src="https://www.google.com/s2/favicons?domain=shattered.io&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Musk Eyes 70% SpaceX Q4 Jump as Tesla Builds Robots [2026]</span><span class="source-domain source-domain--sub">shattered.io</span></span>
                     </a>
                     
                     <a href="https://www.mk.co.kr/en/business/12202350" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=mk.co.kr&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">mk.co.kr</span>
+                        <img src="https://www.google.com/s2/favicons?domain=mk.co.kr&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla (Terra + Chamisul) Golden Ratio, now I'm done with my thoughts.Hite Jinro (CEO Jang In-seop) a..</span><span class="source-domain source-domain--sub">mk.co.kr</span></span>
                     </a>
                     
                     <a href="https://www.ad-hoc-news.de/boerse/news/unternehmensnachrichten/tesla-s-factory-rewrite-a-smaller-cybercab-battery-meets-a-regulatory-roadblock/70478834" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=ad-hoc-news.de&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">ad-hoc-news.de</span>
+                        <img src="https://www.google.com/s2/favicons?domain=ad-hoc-news.de&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla's Factory Rewrite: A Smaller Cybercab Battery Meets a Regulatory Roadblock</span><span class="source-domain source-domain--sub">ad-hoc-news.de</span></span>
                     </a>
                     
                     <a href="https://www.ad-hoc-news.de/boerse/news/unternehmensnachrichten/tesla-trims-2027-spending-plan-to-20-billion-as-musk-redraws-the-texas-factory-floor/70478912" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=ad-hoc-news.de&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">ad-hoc-news.de</span>
+                        <img src="https://www.google.com/s2/favicons?domain=ad-hoc-news.de&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla Trims 2027 Spending Plan to $20 Billion as Musk Redraws the Texas Factory Floor</span><span class="source-domain source-domain--sub">ad-hoc-news.de</span></span>
                     </a>
                     
                     <a href="https://www.aol.com/articles/man-turns-tesla-model-3-055835000.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=aol.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">aol.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=aol.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Man Turns His Tesla Model 3 Into an "Off-Roadster" To Take On Freezing Temperatures and Range Anxiety</span><span class="source-domain source-domain--sub">aol.com</span></span>
                     </a>
                     
                     <a href="https://www.bgr.com/2306260/tesla-blue-snowflake-symbol-means/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=bgr.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">bgr.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=bgr.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Here's What The Blue Snowflake Symbol Means On A Tesla</span><span class="source-domain source-domain--sub">bgr.com</span></span>
                     </a>
                     
                     <a href="https://www.reddit.com/r/teslamotors/comments/1xr48s7/really_cool_3d_animation_on_how_tesla_roadster/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=reddit.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">reddit.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=reddit.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Really Cool 3D Animation on How Tesla Roadster Flying Works</span><span class="source-domain source-domain--sub">reddit.com</span></span>
                     </a>
                     
                     <a href="https://autos.yahoo.com/ev-and-future-tech/articles/first-ever-electric-chevy-bel-182736520.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=autos.yahoo.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">autos.yahoo.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=autos.yahoo.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">The First-Ever Electric Chevy Bel Air Uses a Tesla Model 3 Drivetrain</span><span class="source-domain source-domain--sub">autos.yahoo.com</span></span>
                     </a>
                     
                     <a href="https://tech.yahoo.com/transportation/articles/mans-tesla-powered-jet-boat-170834219.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=tech.yahoo.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">tech.yahoo.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=tech.yahoo.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Man's Tesla-Powered Jet Boat Costs Him $6,000 After One Wrong Move</span><span class="source-domain source-domain--sub">tech.yahoo.com</span></span>
                     </a>
                     
                     <a href="https://www.theglobeandmail.com/investing/markets/markets-news/motley/8726317/here-s-what-a-1-000-investment-in-tesla-stock-could-be-worth-in-5-years/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=theglobeandmail.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">theglobeandmail.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=theglobeandmail.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Here's What a $1,000 Investment in Tesla Stock Could Be Worth in 5 Years</span><span class="source-domain source-domain--sub">theglobeandmail.com</span></span>
                     </a>
                     
                     <a href="https://simplywall.st/stocks/us/automobiles/nasdaq-tsla/tesla/news/tesla-tsla-recasts-its-story-around-robotaxis-but-does-the-v" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=simplywall.st&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">simplywall.st</span>
+                        <img src="https://www.google.com/s2/favicons?domain=simplywall.st&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla (TSLA) Recasts Its Story Around Robotaxis, But Does The Valuation Fit</span><span class="source-domain source-domain--sub">simplywall.st</span></span>
                     </a>
                     
                     <a href="https://driveteslacanada.ca/news/drive-tesla-download-november-2-8/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=driveteslacanada.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">driveteslacanada.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=driveteslacanada.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Drive Tesla Download: Top Stories for November 2-8</span><span class="source-domain source-domain--sub">driveteslacanada.ca</span></span>
                     </a>
                     
                     <a href="https://evcentral.com.au/tesla-and-byd-star-evs-and-hybrids-take-more-than-half-of-october-sales-as-petrol-and-diesel-slide/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=evcentral.com.au&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">evcentral.com.au</span>
+                        <img src="https://www.google.com/s2/favicons?domain=evcentral.com.au&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla and BYD star: EVs and hybrids take more than half of October sales as petrol and diesel slide</span><span class="source-domain source-domain--sub">evcentral.com.au</span></span>
                     </a>
                     
                     <a href="https://www.tradingview.com/news/benzinga:717580748094b:0-ferrari-s-sold-out-luce-tesla-s-cybertruck-pivot-uber-s-roadblocks-and-more-this-week-in-mobility/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=tradingview.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">tradingview.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=tradingview.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Ferrari’s Sold-Out Luce, Tesla’s Cybertruck Pivot, Uber’s Roadblocks and More: This Week in Mobility</span><span class="source-domain source-domain--sub">tradingview.com</span></span>
                     </a>
                     
                     <a href="https://www.autoconnectedcar.com/2026/11/ev-battery-charging-news-tesla-cenntro-ballard-zf-and-forum-mobility/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=autoconnectedcar.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">autoconnectedcar.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=autoconnectedcar.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">EV, battery & Charging News: Tesla, Cenntro, Ballard, ZF and Forum Mobility</span><span class="source-domain source-domain--sub">autoconnectedcar.com</span></span>
                     </a>
                     
                     <a href="https://en.sedaily.com/international/2026/11/09/five-fingers-two-legs-why-humanoid-robots-are-still-not" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=en.sedaily.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">en.sedaily.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=en.sedaily.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Five Fingers, Two Legs: Why Humanoid Robots Are Still Not Ready</span><span class="source-domain source-domain--sub">en.sedaily.com</span></span>
                     </a>
                     
                     <a href="https://finance.biggo.com/news/c2b6f19f-9a1c-4359-8d1a-046137ceb748" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=finance.biggo.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">finance.biggo.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=finance.biggo.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Musk Bets on 'Space Data Centers' to Win AI Race, Opening New Fronts With Terafab and Optimus</span><span class="source-domain source-domain--sub">finance.biggo.com</span></span>
                     </a>
                     
                     <a href="https://www.vietnam.vn/en/chua-kip-ve-viet-nam-tesla-cybertruck-da-nhan-an-khai-tu" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=vietnam.vn&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">vietnam.vn</span>
+                        <img src="https://www.google.com/s2/favicons?domain=vietnam.vn&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Before even arriving in Vietnam, the Tesla Cybertruck has already been declared obsolete?</span><span class="source-domain source-domain--sub">vietnam.vn</span></span>
                     </a>
                     
                     <a href="https://www.claimsjournal.com/news/national/2026/11/09/341167.htm" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=claimsjournal.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">claimsjournal.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=claimsjournal.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla to Phase Out Cybertruck After Years of Poor Sales</span><span class="source-domain source-domain--sub">claimsjournal.com</span></span>
                     </a>
                     
                     <a href="https://www.just-auto.com/news/tesla-wind-down-cybertruck-production/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=just-auto.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">just-auto.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=just-auto.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla to wind down Cybertruck production to focus on Cybercab</span><span class="source-domain source-domain--sub">just-auto.com</span></span>
                     </a>
                     
                     <a href="https://global.morningstar.com/en-eu/stocks/tesla-cybertruck-production-will-end-favor-autonomous-cybercab" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=global.morningstar.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">global.morningstar.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=global.morningstar.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla: Cybertruck Production Will End in Favor of Autonomous Cybercab</span><span class="source-domain source-domain--sub">global.morningstar.com</span></span>
                     </a>
                     
                     <a href="https://www.thetimes.com/business/companies-markets/article/elon-musk-denies-cybertruck-losses-tesla-to-refund-buyers-lvnnqhv35" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=thetimes.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">thetimes.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=thetimes.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Elon Musk denies Cybertruck losses as Tesla to refund buyers</span><span class="source-domain source-domain--sub">thetimes.com</span></span>
                     </a>
                     
                     <a href="https://www.businessinsider.com/tesla-cybertruck-deposit-return-discontinued-elon-musk-cybercab-2026-11" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=businessinsider.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">businessinsider.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=businessinsider.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Elon Musk Says Tesla Will Have to Return a Lot of Cybertruck Deposits</span><span class="source-domain source-domain--sub">businessinsider.com</span></span>
                     </a>
                     
                     <a href="https://www.autocarpro.in/news/tesla-to-end-cybertruck-production-by-mid-2027-due-to-weak-sales-report-135829" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=autocarpro.in&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">autocarpro.in</span>
+                        <img src="https://www.google.com/s2/favicons?domain=autocarpro.in&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla to End Cybertruck Production by Mid-2027 Due to Weak Sales: Report</span><span class="source-domain source-domain--sub">autocarpro.in</span></span>
                     </a>
                     
                     <a href="https://www.basenor.com/blogs/news/tesla-isnt-done-building-new-vehicles-whats-next" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=basenor.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">basenor.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=basenor.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla Isn’t Done Building New Vehicles — What’s Next?</span><span class="source-domain source-domain--sub">basenor.com</span></span>
                     </a>
                     
                     <a href="https://www.basenor.com/blogs/news/spacexsis-ai-data-center-buildout-5-details-that-matter" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=basenor.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">basenor.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=basenor.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">SpaceXSI's AI Data Center Buildout: 5 Details That Matter</span><span class="source-domain source-domain--sub">basenor.com</span></span>
                     </a>
                     
                     <a href="https://cyprus-mail.com/2026/11/09/musks-spacex-tesla-merger-proposal-paves-a-shortcut-to-total-corporate-control" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=cyprus-mail.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">cyprus-mail.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=cyprus-mail.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Musk’s SpaceX-Tesla merger proposal paves a shortcut to total corporate control</span><span class="source-domain source-domain--sub">cyprus-mail.com</span></span>
                     </a>
                     
                     <a href="https://cryptobriefing.com/tesla-robotaxi-21-hours-per-day-austin/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=cryptobriefing.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">cryptobriefing.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=cryptobriefing.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla expands Robotaxi operating hours to 21 hours per day in Austin</span><span class="source-domain source-domain--sub">cryptobriefing.com</span></span>
                     </a>
                     
                     <a href="https://autos.yahoo.com/new-vehicles-and-reviews/articles/250-000-cybertrucks-plan-tesla-173023372.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=autos.yahoo.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">autos.yahoo.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=autos.yahoo.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">250,000 Cybertrucks a Year Was the Plan. Tesla Sold 11,586 in 9 Months, and It’s Ending</span><span class="source-domain source-domain--sub">autos.yahoo.com</span></span>
                     </a>
                     
                     <a href="https://www.torquenews.com/18013/tesla-denied-his-80000-mile-cybertruck-powertrain-claim-after-desert-breakdown-he-swears-hed" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=torquenews.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">torquenews.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=torquenews.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Owner Says Tesla Initially Denied His 80,000-Mile Cybertruck Powertrain Claim After a Desert Breakdown, But He Swears He’d Still Buy Another</span><span class="source-domain source-domain--sub">torquenews.com</span></span>
                     </a>
                     
                     <a href="https://hoodline.com/2026/11/tesla-fraud-ruling-puts-rancho-santa-fe-solar-roof-dispute-on-damages-track/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=hoodline.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">hoodline.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=hoodline.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla Found Liable for Fraud in Rancho Santa Fe Solar Case</span><span class="source-domain source-domain--sub">hoodline.com</span></span>
                     </a>
                     
                     <a href="https://insideevs.com/news/814815/gm-super-cruise-cadillac-europe/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=insideevs.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">insideevs.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=insideevs.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Cadillac Is Bringing GM’s Super Cruise Hands-Free Driving System To Europe</span><span class="source-domain source-domain--sub">insideevs.com</span></span>
                     </a>
                     
                     <a href="https://eletric-vehicles.com/rivian/geode-adds-tesla-lucid-and-rivian-shares-as-carmaker-holdings-lose-4-5b/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=eletric-vehicles.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">eletric-vehicles.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=eletric-vehicles.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Geode Adds Tesla, Lucid, and Rivian Shares as Carmaker Holdings Lose $4.5B</span><span class="source-domain source-domain--sub">eletric-vehicles.com</span></span>
                     </a>
                     
                     <a href="https://eletric-vehicles.com/tesla/teslas-china-sales-sink-to-lowest-since-2022-as-exports-take-87-of-output/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=eletric-vehicles.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">eletric-vehicles.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=eletric-vehicles.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla’s China Sales Sink to Lowest Since 2022 as Exports Take 87% of Output</span><span class="source-domain source-domain--sub">eletric-vehicles.com</span></span>
                     </a>
                     
                     <a href="https://tech-insider.org/tesla-china-retail-sales-8817-lowest-since-july-2022-export-share-87-percent-2026/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=tech-insider.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">tech-insider.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=tech-insider.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla China Sales Hit 8,817, a 2022 Low [Nov 2026]</span><span class="source-domain source-domain--sub">tech-insider.org</span></span>
                     </a>
                     
                     <a href="https://www.teslarati.com/spacex-perform-starship-double-catch-attempt-flight-15/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=teslarati.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">teslarati.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=teslarati.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">SpaceX will perform Starship double catch attempt with Flight 15</span><span class="source-domain source-domain--sub">teslarati.com</span></span>
                     </a>
                     
                 </div>
@@ -2139,48 +2235,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 54 sources</span> <span aria-hidden="true">·</span> <span>14 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20Tesla%20Shorts%20Time%20Ep660&body=Re%3A%20https%3A//nerranetwork.com/blog/tesla/ep660.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get Nerra Daily, the free 7:00 AM Eastern email with the day’s stories from every show. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-              data-newsletter="1"
-          data-source="src-nerranetwork"
-          data-show="tesla"
-          data-form-id="blog-tesla-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Send me Nerra Daily"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-tesla"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-tesla" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-tesla">Company</label>
-            <input type="text" id="spi-post-company-tesla" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Send me Nerra Daily
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        One email a day. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-        <a href="../../personal-interest.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra Personal →</a>
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20Tesla%20Shorts%20Time%20Ep660&body=Re: https://nerranetwork.com/blog/tesla/ep660.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -2213,6 +2267,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -2268,7 +2323,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep659.html" class="blog-related-card" style="--card-show-color: #E31937">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #E31937, white 35%)">Ep 659</span>
-                        <h3>Tesla's Robotaxi service in Austin now begins rides at 5… · Tesla Shorts Time</h3>
+                        <h3>Tesla's Robotaxi service in Austin now begins rides · Tesla Shorts Time</h3>
                     </a>
                     
                     <a href="ep662.html" class="blog-related-card" style="--card-show-color: #E31937">
@@ -2278,7 +2333,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep658.html" class="blog-related-card" style="--card-show-color: #E31937">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #E31937, white 35%)">Ep 658</span>
-                        <h3>A software update left some Australian Tesla owners… · Tesla Shorts Time</h3>
+                        <h3>A software update left some Australian Tesla owners · Tesla Shorts Time</h3>
                     </a>
                     
                     <a href="ep663.html" class="blog-related-card" style="--card-show-color: #E31937">
@@ -2771,7 +2826,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=7c005f65" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>

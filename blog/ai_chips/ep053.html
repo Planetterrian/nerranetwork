@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="AI Chips & Data Centres Daily Blog RSS" href="https://nerranetwork.com/blog_ai_chips.rss">
@@ -143,7 +143,7 @@
   "@type": "BreadcrumbList",
   "itemListElement": [
     {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://nerranetwork.com/"},
-    {"@type": "ListItem", "position": 2, "name": "AI Chips & Data Centres Daily", "item": "https://nerranetwork.com/ai-chips.html"},
+    {"@type": "ListItem", "position": 2, "name": "AI Chips \u0026 Data Centres Daily", "item": "https://nerranetwork.com/ai-chips.html"},
     {"@type": "ListItem", "position": 3, "name": "Blog", "item": "https://nerranetwork.com/blog/ai_chips/index.html"},
     {"@type": "ListItem", "position": 4, "name": "Episode 53"}
   ]
@@ -349,7 +349,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1106,6 +1106,34 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow AI Chips & Data Centres Daily</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="ai_chips"
+                   href="https://podcasts.apple.com/us/podcast/id6818850243?utm_source=nerranetwork&utm_medium=blog&utm_campaign=ai_chips"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="ai_chips"
+                   href="../../ai_chips_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/ai_chips/ep053.html"
+                        data-share-title="Six hundred megawatts of Texas power has a hyperscaler check, and Fermi&#39;s biggest lease is dead.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1151,36 +1179,92 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get AI Chips & Data Centres Daily in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="ai_chips"
+                      data-form-id="blog-ai_chips-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="AI Chips & Data Centres Daily">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>Fermi agreed a deal with an investment-grade hyperscaler to develop 600MW of power at planned Project Matador in Texas, with power beginning next year and $200 million provided up front. <a href="https://www.datacenterdynamics.com/en/news/fermi-does-600mw-power-deal-with-hyperscaler-but-tensorwave-lease-is-officially-dead/" target="_blank" rel="noopener" class="blog-key-facts-src">datacenterdynamics.com</a></li>
+                    <li>Kioxia and Dell configured 157 PB of raw flash in one 42U rack using 640 of Kioxia's 245.76 TB LC9 SSDs across 16 Dell PowerEdge R7725xd servers. <a href="https://www.techpowerup.com/354767/kioxia-and-dell-build-a-157-pb-rack-with-640-ssds" target="_blank" rel="noopener" class="blog-key-facts-src">techpowerup.com</a></li>
+                    <li>JLL forecasts national tender prices will rise 4.2% in 2027, up from 3.1% in 2026. <a href="https://www.datacenterknowledge.com/data-center-construction/labor-shortages-threaten-data-center-schedules" target="_blank" rel="noopener" class="blog-key-facts-src">datacenterknowledge.com</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">11 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-kioxia-and-dell-build-a-157-pb-rack-with-640-ssds">Kioxia and Dell Build a 157 PB Rack With 640 SSDs</a></li>
+                    <li><a href="#story-axelera-ai-unveils-titania-architecture-ahead-of-sc26">Axelera AI Unveils Titania Architecture Ahead of SC26</a></li>
+                    <li><a href="#story-amd-expands-instinct-mi400-gpu-portfolio-for-hpc-and-ai-for">AMD Expands Instinct MI400 GPU Portfolio for HPC and AI for Science</a></li>
+                    <li><a href="#story-nscale-brings-online-two-data-centers-and-25000-gpus-in-25-m">Nscale brings online two data centers and 25,000 GPUs in 2.5 months</a></li>
+                    <li><a href="#story-sttgdc-launches-22mw-data-center-in-noida-india">STTGDC launches 22MW data center in Noida, India</a></li>
+                </ol>
+                <details class="blog-stories-more">
+                    <summary>All 11 stories</summary>
+                    <ol start="6">
+                        <li><a href="#story-labor-shortages-threaten-data-center-schedules">Labor Shortages Threaten Data Center Schedules</a></li>
+                        <li><a href="#story-openai-backs-us-bills-to-tighten-ai-chip-export-controls-to">OpenAI backs US bills to tighten AI chip export controls to China</a></li>
+                        <li><a href="#story-vitrox-reports-nearly-200-ai-powered-x-ray-inspection-system">ViTrox Reports Nearly 200 AI-Powered X-Ray Inspection Systems Deployed</a></li>
+                        <li><a href="#story-hyperaccel-to-showcase-lpu-based-ai-inference-system-at-sc26">HyperAccel to Showcase LPU-Based AI Inference System at SC26</a></li>
+                        <li><a href="#story-amd-siren-halo-apu-rumored-to-pair-dedicated-gddr7-with-lpdd">AMD "Siren Halo" APU Rumored to Pair Dedicated GDDR7 With LPDDR Memory</a></li>
+                        <li><a href="#story-nvidia-confirms-planned-supply-of-gpus-to-s-korea-despite-hu">Nvidia confirms planned supply of GPUs to S. Korea despite Huang's resignation: science minister</a></li>
+                    </ol>
+                </details>
+            </nav>
+            
             <p><strong>What You Need to Know:</strong> An unnamed investment-grade hyperscaler is funding 600 megawatts of power at Fermi's planned Project Matador campus in Texas, while the TensorWave lease is terminated. Nscale's new prospectus puts active GPUs at 50,000 and active and contracted capacity at 1.37 gigawatts. OpenAI has told lawmakers it will back bills meant to tighten advanced-chip exports to China.</p>
 <h2 id="top-story">Top Story</h2>
 <p>Fermi has a deal with an unnamed investment-grade hyperscaler to develop 600 megawatts of power at planned Project Matador in Texas, with that power to start coming online next year. The customer is providing $200 million up front and $15 million under an early construction and site-development agreement, and the two sides are finalizing a $90 million purchase of structural steel and long-lead building materials Fermi had already secured. No lease is signed; Fermi says the client is making financial and development commitments ahead of a lease so power stays on the customer's schedule. The same update ends the August 2026 TensorWave lease, which had been set for up to 650 megawatts and carried AMD credit support, so Matador is again without a tenant. Fermi still describes a possible 17-gigawatt campus near Amarillo on Texas Tech University system land, and chief executive Lee McIntire said converting the current pipeline into leases would fill 2.2 gigawatts of capacity the company already counts. For the three months to the end of September, Fermi reported a $141.6 million net loss, and debt stood at $958.4 million. Source: <a href="https://www.datacenterdynamics.com/en/news/fermi-does-600mw-power-deal-with-hyperscaler-but-tensorwave-lease-is-officially-dead/" target="_blank" rel="noopener">datacenterdynamics.com</a></p>
 <h2 id="silicon">Silicon</h2>
-<p><strong>Kioxia and Dell Build a 157 PB Rack With 640 SSDs: TechPowerUp</strong></p>
+<p id="story-kioxia-and-dell-build-a-157-pb-rack-with-640-ssds"><strong>Kioxia and Dell Build a 157 PB Rack With 640 SSDs: TechPowerUp</strong></p>
 <p>Kioxia and Dell have put 157 petabytes of raw flash in one 42U rack, running Dell ObjectScale on 16 PowerEdge R7725xd servers that together hold 640 of Kioxia's 245.76-terabyte LC9 SSDs. Each 2U server takes 40 E3.L drives, the same layout the two showed in May at 9.8 petabytes per server, so the 16 servers occupy 32U and leave 10U free. The LC9 parts are PCIe 5.0 NVMe drives on Kioxia's eighth-generation BiCS FLASH QLC with a 32-die stack; the full 245.76-terabyte capacity is only in the E3.L form factor. The 2.5-inch and E3.S versions top out at 122.88 terabytes, which would cut a rack built the same way to about 78.6 petabytes. Dell's George Papadopoulos said the point is to consolidate data into fewer systems and racks and cut cabling, power, and cooling. Source: <a href="https://www.techpowerup.com/354767/kioxia-and-dell-build-a-157-pb-rack-with-640-ssds" target="_blank" rel="noopener">techpowerup.com</a></p>
-<p><strong>Axelera AI Unveils Titania Architecture Ahead of SC26: HPCwire</strong></p>
+<p id="story-axelera-ai-unveils-titania-architecture-ahead-of-sc26"><strong>Axelera AI Unveils Titania Architecture Ahead of SC26: HPCwire</strong></p>
 <p>Axelera AI, based in Eindhoven, has unveiled Titania, a third-generation chiplet architecture it says is aimed at the racks enterprises and labs already own. The company describes it as delivering the performance of a data-center-grade server at a cost and power budget below an RTX 6000 server. Source: <a href="https://www.hpcwire.com/off-the-wire/axelera-ai-unveils-titania-architecture-ahead-of-sc26/" target="_blank" rel="noopener">hpcwire.com</a></p>
-<p><strong>AMD Expands Instinct MI400 GPU Portfolio for HPC and AI for Science: HPCwire</strong></p>
+<p id="story-amd-expands-instinct-mi400-gpu-portfolio-for-hpc-and-ai-for"><strong>AMD Expands Instinct MI400 GPU Portfolio for HPC and AI for Science: HPCwire</strong></p>
 <p>AMD is adding detail to the Instinct MI400 series, spanning scientific computing and AI. It is sharing more on the MI430X, introducing the MI450X on the Helios rack-scale system, and reporting a measured inference result it calls a leadership figure for the MI455X on Helios. Source: <a href="https://www.hpcwire.com/off-the-wire/amd-expands-instinct-mi400-gpu-portfolio-for-hpc-and-ai-for-science/" target="_blank" rel="noopener">hpcwire.com</a></p>
 <h2 id="data-centres-power">Data Centres & Power</h2>
-<p><strong>Nscale brings online two data centers and 25,000 GPUs in 2.5 months: Data Center Dynamics</strong></p>
+<p id="story-nscale-brings-online-two-data-centers-and-25000-gpus-in-25-m"><strong>Nscale brings online two data centers and 25,000 GPUs in 2.5 months: Data Center Dynamics</strong></p>
 <p>Nscale has brought two more data centers and about 25,000 GPUs online since August 31, taking active GPUs to 50,000 of a planned 461,000. The August 31 prospectus had listed 25,000 active GPUs, about five percent of the goal; active sites are now seven, up from five that then carried 55 megawatts, with ten more in the pipeline. Active and contracted capacity is 1.37 gigawatts: 1 gigawatt at owned sites, 200 megawatts at leased sites, and 165 megawatts in colocation, with what the company calls a line of sight to 10 gigawatts. The new prospectus reports full-year 2025 revenue of $33 million, up 73 percent from $19.1 million in 2024, after an earlier prospectus had put the six months to the end of June 2026 at $140.6 million of revenue and losses of $1.02 billion, against $368.9 million a year earlier. Active total contract value is $6.4 billion, and active plus contracted TCV is $105.8 billion, compared with $0.5 billion and $38.0 billion at December 31, 2025, under long-term take-or-pay contracts tied to those 461,000 GPUs. Anthropic has exercised a right to more compute in Building 2 at the Monarch campus in West Virginia, on top of the $45 billion agreement signed in August; Nscale expects to fund that build with external financing and operating cash flow, and a missed GPU timeline can let Anthropic end that tranche without liability. Source: <a href="https://www.datacenterdynamics.com/en/news/nscale-brings-online-two-data-centers-and-25000-gpus-in-25-months/" target="_blank" rel="noopener">datacenterdynamics.com</a></p>
-<p><strong>STTGDC launches 22MW data center in Noida, India: Data Center Dynamics</strong></p>
+<p id="story-sttgdc-launches-22mw-data-center-in-noida-india"><strong>STTGDC launches 22MW data center in Noida, India: Data Center Dynamics</strong></p>
 <p>STTGDC has energized a 22-megawatt data center, NOI2, in Noida, Uttar Pradesh. Indian neocloud Neysa is set to lease capacity there and place about 9,000 GPUs in the building. Noida 1 offers 17 megawatts, and Noida 3 is under development at 28 megawatts; the company first announced Noida plans in 2021. STTGDC's India division counts more than 600 megawatts of critical IT load in operation and development across 34 facilities in ten cities. KKR and Singtel fully acquired STT GDC in February and have rebranded it STTGDC. India chief executive Bimal Khandelwal tied the hall to demand for larger, more compute-intensive workloads in the Delhi NCR market. Source: <a href="https://www.datacenterdynamics.com/en/news/sttgdc-launches-22mw-data-center-in-noida-india/" target="_blank" rel="noopener">datacenterdynamics.com</a></p>
-<p><strong>Labor Shortages Threaten Data Center Schedules: Data Center Knowledge</strong></p>
+<p id="story-labor-shortages-threaten-data-center-schedules"><strong>Labor Shortages Threaten Data Center Schedules: Data Center Knowledge</strong></p>
 <p>JLL's 2027 US Construction Perspective forecasts national tender prices up 4.2 percent in 2027, from 3.1 percent in 2026, above a pre-2020 norm of 2 to 3 percent, and that projection is for construction broadly, not data centers alone. The South is expected to add more nonresidential construction growth than any other US region and to carry the heaviest workload per worker by 2028, driven by data centers, power projects, and public civil works. JLL's Matthew Giddings said the cost of a crew runs past wages into overtime, travel, lodging, and relocation, and that extra crews can raise cost without raising output if design, materials, and sequencing are not coordinated. He said utility crews for lines and substations and the electrical trades that energize a hall are not interchangeable, and that JLL has seen halls substantially complete, with power available, still months from operation because commissioning staff were not there. Prefabricated electrical assemblies and standard cooling plant cut on-site labor, but the manufacturers of those assemblies have their own staffing limits; Giddings said repeatable campus designs do more than one-off prefabrication, and that overtime does not move an opening date if the constraint is a transformer, utility energization, or commissioning. Source: <a href="https://www.datacenterknowledge.com/data-center-construction/labor-shortages-threaten-data-center-schedules" target="_blank" rel="noopener">datacenterknowledge.com</a></p>
 <h2 id="supply-chain-policy">Supply Chain & Policy</h2>
-<p><strong>OpenAI backs US bills to tighten AI chip export controls to China: Chosunbiz</strong></p>
+<p id="story-openai-backs-us-bills-to-tighten-ai-chip-export-controls-to"><strong>OpenAI backs US bills to tighten AI chip export controls to China: Chosunbiz</strong></p>
 <p>OpenAI has told US lawmakers it will support a bipartisan package to restrict China's access to advanced AI chips and chipmaking tools, after months of review, Chosunbiz reported from Bloomberg. The three bills would limit exports of advanced AI semiconductors to China, block indirect shipments of Nvidia AI chips, and limit China's access to advanced equipment from ASML; lawmakers want them inside the annual National Defense Authorization Act and passed by year-end. Nvidia and related trade groups have opposed tighter controls. Jensen Huang, who had opposed stricter China rules, resigned on November 12, and the report says that has weakened Nvidia's position on Capitol Hill. The outcome is still open: Congress and the administration are negotiating the text, and a Trump veto signal could collapse the effort. Source: <a href="https://biz.chosun.com/en/en-it/2026/11/13/KJPZBL3ZMFB45AJNF432WNZG3A/" target="_blank" rel="noopener">biz.chosun.com</a></p>
-<p><strong>ViTrox Reports Nearly 200 AI-Powered X-Ray Inspection Systems Deployed: Semiconductor Digest</strong></p>
+<p id="story-vitrox-reports-nearly-200-ai-powered-x-ray-inspection-system"><strong>ViTrox Reports Nearly 200 AI-Powered X-Ray Inspection Systems Deployed: Semiconductor Digest</strong></p>
 <p>ViTrox says nearly 200 of its V810Ai QX1 automated X-ray systems have been deployed within one year at major global AI-server manufacturers. The machine is specified at 2 micrometre resolution and plus or minus 50 degrees of tomography, with AI defect classification and an optional dual-lane layout, for flip-chip and system-in-package boards. On the optical side, the V510Ai ST inspects boards up to 600 by 510 millimetres at up to 64 centimetres per second. The tools feed ViTrox's V-ONE manufacturing-intelligence layer, including ONE View image checks at buy-off and Process Insight ticketing when a defect condition trips. ViTrox is showing the line at SEMICON Europa in Munich, November 10 to 13. Source: <a href="https://www.semiconductor-digest.com/vitrox-reports-nearly-200-ai-powered-x-ray-inspection-systems-deployed/" target="_blank" rel="noopener">semiconductor-digest.com</a></p>
 <h2 id="also-today">Also Today</h2>
-<p><strong>HyperAccel to Showcase LPU-Based AI Inference System at SC26: HPCwire</strong></p>
+<p id="story-hyperaccel-to-showcase-lpu-based-ai-inference-system-at-sc26"><strong>HyperAccel to Showcase LPU-Based AI Inference System at SC26: HPCwire</strong></p>
 <p>South Korean fabless firm HyperAccel will show an eight-LPU server and run a live remote demonstration of its language-model processing unit. Source: <a href="https://www.hpcwire.com/off-the-wire/hyperaccel-to-showcase-lpu-based-ai-inference-system-at-sc26/" target="_blank" rel="noopener">hpcwire.com</a></p>
-<p><strong>AMD "Siren Halo" APU Rumored to Pair Dedicated GDDR7 With LPDDR Memory: TechPowerUp</strong></p>
+<p id="story-amd-siren-halo-apu-rumored-to-pair-dedicated-gddr7-with-lpdd"><strong>AMD "Siren Halo" APU Rumored to Pair Dedicated GDDR7 With LPDDR Memory: TechPowerUp</strong></p>
 <p>TechPowerUp reports a November 12 post credited to Gotou_3rd claiming AMD's unconfirmed Siren Halo keeps LPDDR system memory and adds a dedicated GDDR7 pool. Source: <a href="https://www.techpowerup.com/354765/amd-siren-halo-apu-rumored-to-pair-dedicated-gddr7-with-lpddr-memory" target="_blank" rel="noopener">techpowerup.com</a></p>
-<p><strong>Nvidia confirms planned supply of GPUs to S. Korea despite Huang's resignation: science minister: The Korea Times</strong></p>
+<p id="story-nvidia-confirms-planned-supply-of-gpus-to-s-korea-despite-hu"><strong>Nvidia confirms planned supply of GPUs to S. Korea despite Huang's resignation: science minister: The Korea Times</strong></p>
 <p>The Korea Times reports that Nvidia has confirmed planned GPU supply to South Korea will continue despite Jensen Huang's resignation, according to the science minister. Source: <a href="https://www.koreatimes.co.kr/business/20261113/nvidia-confirms-planned-supply-of-gpus-to-s-korea-despite-jensen-huangs-resignation-science-minister" target="_blank" rel="noopener">koreatimes.co.kr</a></p>
 <h2 id="the-teardown-one-pass-across-the-wafer">The Teardown: One Pass Across the Wafer</h2>
 <p>A line-scan camera does not frame a wafer. It holds one row of pixels in the optical field, and motion turns each readout into the next strip of the map. Semiconductor Digest, covering SEMICON Europa, reports Teledyne Vision Solutions demonstrating that geometry on a 300-millimetre wafer with the Linea ML 32K, which Teledyne calls the world's first true 32K line-scan camera, inspecting the wafer in a single pass at 10 micrometre resolution.</p>
@@ -1208,68 +1292,68 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://www.datacenterdynamics.com/en/news/fermi-does-600mw-power-deal-with-hyperscaler-but-tensorwave-lease-is-officially-dead/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=datacenterdynamics.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">datacenterdynamics.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=datacenterdynamics.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Six hundred megawatts of Texas power has a hyperscaler check, and Fermi's biggest lease is dead.</span><span class="source-domain source-domain--sub">datacenterdynamics.com</span></span>
                     </a>
                     
                     <a href="https://www.techpowerup.com/354767/kioxia-and-dell-build-a-157-pb-rack-with-640-ssds" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=techpowerup.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">techpowerup.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=techpowerup.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Kioxia and Dell Build a 157 PB Rack With 640 SSDs</span><span class="source-domain source-domain--sub">techpowerup.com</span></span>
                     </a>
                     
                     <a href="https://www.hpcwire.com/off-the-wire/axelera-ai-unveils-titania-architecture-ahead-of-sc26/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=hpcwire.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">hpcwire.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=hpcwire.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Axelera AI Unveils Titania Architecture Ahead of SC26</span><span class="source-domain source-domain--sub">hpcwire.com</span></span>
                     </a>
                     
                     <a href="https://www.hpcwire.com/off-the-wire/amd-expands-instinct-mi400-gpu-portfolio-for-hpc-and-ai-for-science/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=hpcwire.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">hpcwire.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=hpcwire.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">AMD Expands Instinct MI400 GPU Portfolio for HPC and AI for Science</span><span class="source-domain source-domain--sub">hpcwire.com</span></span>
                     </a>
                     
                     <a href="https://www.datacenterdynamics.com/en/news/nscale-brings-online-two-data-centers-and-25000-gpus-in-25-months/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=datacenterdynamics.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">datacenterdynamics.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=datacenterdynamics.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Nscale brings online two data centers and 25,000 GPUs in 2.5 months</span><span class="source-domain source-domain--sub">datacenterdynamics.com</span></span>
                     </a>
                     
                     <a href="https://www.datacenterdynamics.com/en/news/sttgdc-launches-22mw-data-center-in-noida-india/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=datacenterdynamics.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">datacenterdynamics.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=datacenterdynamics.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">STTGDC launches 22MW data center in Noida, India</span><span class="source-domain source-domain--sub">datacenterdynamics.com</span></span>
                     </a>
                     
                     <a href="https://www.datacenterknowledge.com/data-center-construction/labor-shortages-threaten-data-center-schedules" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=datacenterknowledge.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">datacenterknowledge.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=datacenterknowledge.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Labor Shortages Threaten Data Center Schedules</span><span class="source-domain source-domain--sub">datacenterknowledge.com</span></span>
                     </a>
                     
                     <a href="https://biz.chosun.com/en/en-it/2026/11/13/KJPZBL3ZMFB45AJNF432WNZG3A/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=biz.chosun.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">biz.chosun.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=biz.chosun.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">OpenAI backs US bills to tighten AI chip export controls to China</span><span class="source-domain source-domain--sub">biz.chosun.com</span></span>
                     </a>
                     
                     <a href="https://www.semiconductor-digest.com/vitrox-reports-nearly-200-ai-powered-x-ray-inspection-systems-deployed/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=semiconductor-digest.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">semiconductor-digest.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=semiconductor-digest.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">ViTrox Reports Nearly 200 AI-Powered X-Ray Inspection Systems Deployed</span><span class="source-domain source-domain--sub">semiconductor-digest.com</span></span>
                     </a>
                     
                     <a href="https://www.hpcwire.com/off-the-wire/hyperaccel-to-showcase-lpu-based-ai-inference-system-at-sc26/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=hpcwire.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">hpcwire.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=hpcwire.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">HyperAccel to Showcase LPU-Based AI Inference System at SC26</span><span class="source-domain source-domain--sub">hpcwire.com</span></span>
                     </a>
                     
                     <a href="https://www.techpowerup.com/354765/amd-siren-halo-apu-rumored-to-pair-dedicated-gddr7-with-lpddr-memory" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=techpowerup.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">techpowerup.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=techpowerup.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">AMD "Siren Halo" APU Rumored to Pair Dedicated GDDR7 With LPDDR Memory</span><span class="source-domain source-domain--sub">techpowerup.com</span></span>
                     </a>
                     
                     <a href="https://www.koreatimes.co.kr/business/20261113/nvidia-confirms-planned-supply-of-gpus-to-s-korea-despite-jensen-huangs-resignation-science-minister" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=koreatimes.co.kr&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">koreatimes.co.kr</span>
+                        <img src="https://www.google.com/s2/favicons?domain=koreatimes.co.kr&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Nvidia confirms planned supply of GPUs to S. Korea despite Huang's resignation: science minister</span><span class="source-domain source-domain--sub">koreatimes.co.kr</span></span>
                     </a>
                     
                     <a href="https://www.semiconductor-digest.com/teledyne-vision-solutions-demonstrates-single-pass-300mm-wafer-inspection/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=semiconductor-digest.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">semiconductor-digest.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=semiconductor-digest.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">One Pass Across the Wafer</span><span class="source-domain source-domain--sub">semiconductor-digest.com</span></span>
                     </a>
                     
                 </div>
@@ -1589,48 +1673,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 15 sources</span> <span aria-hidden="true">·</span> <span>12 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20AI%20Chips%20%26%20Data%20Centres%20Daily%20Ep53&body=Re%3A%20https%3A//nerranetwork.com/blog/ai_chips/ep053.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get Nerra Daily, the free 7:00 AM Eastern email with the day’s stories from every show. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-              data-newsletter="1"
-          data-source="src-nerranetwork"
-          data-show="ai_chips"
-          data-form-id="blog-ai_chips-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Send me Nerra Daily"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-ai_chips"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-ai_chips" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-ai_chips">Company</label>
-            <input type="text" id="spi-post-company-ai_chips" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Send me Nerra Daily
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        One email a day. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-        <a href="../../personal-interest.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra Personal →</a>
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20AI%20Chips%20%26%20Data%20Centres%20Daily%20Ep53&body=Re: https://nerranetwork.com/blog/ai_chips/ep053.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1663,6 +1705,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1718,7 +1761,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep052.html" class="blog-related-card" style="--card-show-color: #4338CA">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #4338CA, white 35%)">Ep 52</span>
-                        <h3>Seventeen degrees in fifteen seconds: Waterloo's… · AI Chips & Data Centres Daily</h3>
+                        <h3>Seventeen degrees in fifteen seconds · AI Chips & Data Centres Daily</h3>
                     </a>
                     
                     <a href="ep055.html" class="blog-related-card" style="--card-show-color: #4338CA">
@@ -1728,7 +1771,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep051.html" class="blog-related-card" style="--card-show-color: #4338CA">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #4338CA, white 35%)">Ep 51</span>
-                        <h3>TSMC cleared up to $1 billion for two AI labs, beside… · AI Chips & Data Centres Daily</h3>
+                        <h3>TSMC cleared up to $1 billion for two AI labs · AI Chips & Data Centres Daily</h3>
                     </a>
                     
                     <a href="ep056.html" class="blog-related-card" style="--card-show-color: #4338CA">
@@ -2221,7 +2264,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=7c005f65" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>

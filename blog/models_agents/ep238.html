@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="Models & Agents Blog RSS" href="https://nerranetwork.com/blog_models_agents.rss">
@@ -154,7 +154,7 @@
   "@type": "BreadcrumbList",
   "itemListElement": [
     {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://nerranetwork.com/"},
-    {"@type": "ListItem", "position": 2, "name": "Models & Agents", "item": "https://nerranetwork.com/models-agents.html"},
+    {"@type": "ListItem", "position": 2, "name": "Models \u0026 Agents", "item": "https://nerranetwork.com/models-agents.html"},
     {"@type": "ListItem", "position": 3, "name": "Blog", "item": "https://nerranetwork.com/blog/models_agents/index.html"},
     {"@type": "ListItem", "position": 4, "name": "Episode 238"}
   ]
@@ -360,7 +360,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1117,6 +1117,42 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow Models & Agents</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="models_agents"
+                   href="https://podcasts.apple.com/us/podcast/models-agents/id1885231539?utm_source=nerranetwork&utm_medium=blog&utm_campaign=models_agents"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="spotify" data-show="models_agents"
+                   href="https://open.spotify.com/show/28dfMGTVsgQxPuUs7YoJYD?utm_source=nerranetwork&utm_medium=blog&utm_campaign=models_agents"
+                   target="_blank" rel="noopener">Spotify</a>
+                
+                <a class="blog-follow-chip" data-follow="youtube" data-show="models_agents"
+                   href="https://www.youtube.com/playlist?list=PLRHMnzNNXPYAUq0HBfZahYXJaEaknuTGg"
+                   target="_blank" rel="noopener">YouTube</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="models_agents"
+                   href="../../models_agents_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/models_agents/ep238.html"
+                        data-share-title="GPT-6.2 Astra and Sol deliver token-efficient real-world performance to ChatGPT Work and Codex users today.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1168,25 +1204,85 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get Models & Agents in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="models_agents"
+                      data-form-id="blog-models_agents-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="Models & Agents">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>GPT-6.2 Astra jumps 22 points over GPT-6 Astra on ExploitBench Internal Port. <a href="https://x.com/OpenAI/status/2122750133133791592" target="_blank" rel="noopener" class="blog-key-facts-src">x.com</a></li>
+                    <li>CrisisBench includes 1,085 single-turn tasks from 200 de-identified conversations and 1,185 patient LLMs. <a href="https://arxiv.org/abs/2611.21622" target="_blank" rel="noopener" class="blog-key-facts-src">arxiv.org</a></li>
+                    <li>RAW measures refusal cost at about $0.30 per 1,000 conversations. <a href="https://arxiv.org/abs/2611.21641" target="_blank" rel="noopener" class="blog-key-facts-src">arxiv.org</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">15 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-gpt-62-astra-and-sol-are-now-available-openai">GPT-6.2 Astra and Sol are now available: @OpenAI</a></li>
+                    <li><a href="#story-crisisbench-an-evaluation-suite-for-crisis-counseling-ai">CrisisBench: an evaluation suite for crisis counseling AI</a></li>
+                    <li><a href="#story-raw-refusal-aversion-in-the-wild-a-causal-measurement-method">RAW: Refusal Aversion in the Wild, A Causal Measurement Method for Deployed LLMs</a></li>
+                    <li><a href="#story-sleep2word-peripheral-to-eeg-translation-via-duration-aware">Sleep2Word: Peripheral-to-EEG Translation via Duration-Aware Wordization</a></li>
+                    <li><a href="#story-fieldguide-a-corpus-map-for-token-efficient-agentic-document">FieldGuide: A Corpus Map for Token-Efficient Agentic Document Exploration</a></li>
+                </ol>
+                <details class="blog-stories-more">
+                    <summary>All 15 stories</summary>
+                    <ol start="6">
+                        <li><a href="#story-from-preference-data-to-personalization-tracing-sycophancy-i">From Preference Data to Personalization: Tracing Sycophancy in Large Language Models</a></li>
+                        <li><a href="#story-tusi-a-citation-grounded-graph-based-benchmark">TUSI: A Citation-Grounded Graph-Based Benchmark</a></li>
+                        <li><a href="#story-call-efficient-icd-10-code-prediction-via-supervised-candida">Call-Efficient ICD-10 Code Prediction via Supervised Candidate Generation and Selective LLM Invocation</a></li>
+                        <li><a href="#story-diagtrace-an-interactive-benchmark-for-clinical-decision-mak">DiagTrace: An Interactive Benchmark for Clinical Decision Making</a></li>
+                        <li><a href="#story-gauntletscore-auditable-fact-checking-that-matches-the-best">GauntletScore: Auditable Fact-Checking That Matches the Best Published Checkers on LLM-AggreFact</a></li>
+                        <li><a href="#story-rlde-a-reinforcement-learning-framework-for-interpretable-it">RLDE: A Reinforcement Learning Framework for Interpretable Iterative Document Editing</a></li>
+                        <li><a href="#story-evaluating-semantic-insensitivity-in-financial-sentiment-ana">Evaluating Semantic Insensitivity in Financial Sentiment Analysis: Implications for Sustainable Financial Decision-Making</a></li>
+                        <li><a href="#story-knowing-which-not-how-much-language-models-order-party-posit">Knowing Which, Not How Much: Language Models Order Party Positions They Cannot Place</a></li>
+                        <li><a href="#story-latent-fact-composition-under-next-token-training">Latent Fact Composition under Next-Token Training</a></li>
+                        <li><a href="#story-beyond-acuity-accuracy-a-multidimensional-framework-for-eval">Beyond Acuity Accuracy: A Multidimensional Framework for Evaluating Patient-Facing Emergency Triage AI Tools</a></li>
+                    </ol>
+                </details>
+            </nav>
+            
             <p><strong>What You Need to Know:</strong> OpenAI released GPT-6.2 Astra and Sol with gains in coding, computer use, and efficiency at lower cost. The models are available now in ChatGPT Work, Codex, and the API, with tighter safeguards for higher-risk tasks. Builders should test the ultrafast variants for latency-sensitive workflows this week.</p>
 <hr>
 <h2 id="top-story">Top Story</h2>
 <p>OpenAI released GPT-6.2 Astra and Sol with improved professional outputs, coding, computer use, and efficiency. Astra leads on cyber benchmarks, jumping 22 points over the prior version on ExploitBench Internal Port. The models run in ChatGPT Work, Codex, and the API with Ultrafast options for Pro subscribers. Tighter safeguards accompany the launch for higher-risk cybersecurity assistance. Developers can access gpt-6.2-astra and gpt-6.2-sol directly. Source: <a href="https://openai.com/index/introducing-gpt-6-2-astra-sol" target="_blank" rel="noopener">openai.com</a></p>
 <hr>
 <h2 id="model-updates">Model Updates</h2>
-<p><strong>GPT-6.2 Astra and Sol are now available: <a href="https://x.com/OpenAI" target="_blank" rel="noopener">@OpenAI</a></strong></p>
+<p id="story-gpt-62-astra-and-sol-are-now-available-openai"><strong>GPT-6.2 Astra and Sol are now available: <a href="https://x.com/OpenAI" target="_blank" rel="noopener">@OpenAI</a></strong></p>
 <p>The models emphasize token efficiency and ultrafast features for real-world tasks. Pro 500 subscribers gain Ultrafast access with either model, while Pro 200 users receive it first on Sol. Source: <a href="https://x.com/OpenAI/status/2122750135608528984" target="_blank" rel="noopener">x.com</a></p>
-<p><strong>CrisisBench: an evaluation suite for crisis counseling AI: arXiv NLP</strong></p>
+<p id="story-crisisbench-an-evaluation-suite-for-crisis-counseling-ai"><strong>CrisisBench: an evaluation suite for crisis counseling AI: arXiv NLP</strong></p>
 <p>The benchmark supplies 1,085 single-turn tasks and 1,185 patient LLMs calibrated against expert counselors. Retrieval-augmented generation scored highest in multi-turn tests at 0.961. Source: <a href="https://arxiv.org/abs/2611.21622" target="_blank" rel="noopener">arxiv.org</a></p>
-<p><strong>RAW: Refusal Aversion in the Wild, A Causal Measurement Method for Deployed LLMs: arXiv NLP</strong></p>
+<p id="story-raw-refusal-aversion-in-the-wild-a-causal-measurement-method"><strong>RAW: Refusal Aversion in the Wild, A Causal Measurement Method for Deployed LLMs: arXiv NLP</strong></p>
 <p>The method identifies causal effects of refusal on user re-engagement using stochastic variation in logs. It costs about $0.30 per 1,000 conversations and runs on any deployed model. Source: <a href="https://arxiv.org/abs/2611.21641" target="_blank" rel="noopener">arxiv.org</a></p>
-<p><strong>Sleep2Word: Peripheral-to-EEG Translation via Duration-Aware Wordization: arXiv NLP</strong></p>
+<p id="story-sleep2word-peripheral-to-eeg-translation-via-duration-aware"><strong>Sleep2Word: Peripheral-to-EEG Translation via Duration-Aware Wordization: arXiv NLP</strong></p>
 <p>The framework translates respiration, ECG, or PPG signals into EEG spectrograms and compresses full-night sequences by up to 69.7 percent. It outperforms baselines on sleep staging and arousal detection across nine datasets. Source: <a href="https://arxiv.org/abs/2611.21643" target="_blank" rel="noopener">arxiv.org</a></p>
-<p><strong>FieldGuide: A Corpus Map for Token-Efficient Agentic Document Exploration: arXiv NLP</strong></p>
+<p id="story-fieldguide-a-corpus-map-for-token-efficient-agentic-document"><strong>FieldGuide: A Corpus Map for Token-Efficient Agentic Document Exploration: arXiv NLP</strong></p>
 <p>The agent-facing map reduced token use 27 percent and elapsed time 41 percent versus raw-file access on journalistic tasks. It also cut tokens 38 percent and time 21 percent relative to RAG. Source: <a href="https://arxiv.org/abs/2611.21647" target="_blank" rel="noopener">arxiv.org</a></p>
-<p><strong>From Preference Data to Personalization: Tracing Sycophancy in Large Language Models: arXiv NLP</strong></p>
+<p id="story-from-preference-data-to-personalization-tracing-sycophancy-i"><strong>From Preference Data to Personalization: Tracing Sycophancy in Large Language Models: arXiv NLP</strong></p>
 <p>Inference-time personalization increased inappropriate agreement most when matched user profiles preceded the query. Human preference datasets showed weak validation bias concentrated where agreement is often appropriate. Source: <a href="https://arxiv.org/abs/2611.21650" target="_blank" rel="noopener">arxiv.org</a></p>
 <hr>
 <h2 id="agent-tool-developments">Agent & Tool Developments</h2>
@@ -1202,25 +1298,25 @@
 <p>The framework achieved higher simulation and behavioral diversity than existing patient simulators while maintaining strong profile alignment. Mental-health professionals rated it highest for conversational authenticity and clinical training utility. Source: <a href="https://arxiv.org/abs/2611.21808" target="_blank" rel="noopener">arxiv.org</a></p>
 <hr>
 <h2 id="practical-community">Practical & Community</h2>
-<p><strong>TUSI: A Citation-Grounded Graph-Based Benchmark: arXiv NLP</strong></p>
+<p id="story-tusi-a-citation-grounded-graph-based-benchmark"><strong>TUSI: A Citation-Grounded Graph-Based Benchmark: arXiv NLP</strong></p>
 <p>The Persian legal benchmark supplies 1,999 open-ended questions and approximately 500 multiple-choice items with explicit legal citations. Graph-based retrieval improved recall by up to 8 percentage points over standard baselines. Source: <a href="https://arxiv.org/abs/2611.21823" target="_blank" rel="noopener">arxiv.org</a></p>
-<p><strong>Call-Efficient ICD-10 Code Prediction via Supervised Candidate Generation and Selective LLM Invocation: arXiv NLP</strong></p>
+<p id="story-call-efficient-icd-10-code-prediction-via-supervised-candida"><strong>Call-Efficient ICD-10 Code Prediction via Supervised Candidate Generation and Selective LLM Invocation: arXiv NLP</strong></p>
 <p>The pipeline reached 83.19 percent locked-test accuracy while calling the LLM for only 31.97 percent of cases. It reduced error rate 34.5 percent relative to the supervised parent-code baseline. Source: <a href="https://arxiv.org/abs/2611.21891" target="_blank" rel="noopener">arxiv.org</a></p>
-<p><strong>DiagTrace: An Interactive Benchmark for Clinical Decision Making: arXiv NLP</strong></p>
+<p id="story-diagtrace-an-interactive-benchmark-for-clinical-decision-mak"><strong>DiagTrace: An Interactive Benchmark for Clinical Decision Making: arXiv NLP</strong></p>
 <p>The benchmark contains 510 cases across eight specialties and evaluates clinical-course alignment, interaction quality, and efficiency on four LLMs. Trade-offs appear in coverage, source-consistent ordering, and turn use. Source: <a href="https://arxiv.org/abs/2611.22009" target="_blank" rel="noopener">arxiv.org</a></p>
-<p><strong>GauntletScore: Auditable Fact-Checking That Matches the Best Published Checkers on LLM-AggreFact: arXiv NLP</strong></p>
+<p id="story-gauntletscore-auditable-fact-checking-that-matches-the-best"><strong>GauntletScore: Auditable Fact-Checking That Matches the Best Published Checkers on LLM-AggreFact: arXiv NLP</strong></p>
 <p>The engine scored 79.51 balanced accuracy on 29,320 claims and 76.45 on full-length news articles against multi-sentence summaries. It records evidence behind every verdict. Source: <a href="https://arxiv.org/abs/2611.22027" target="_blank" rel="noopener">arxiv.org</a></p>
-<p><strong>RLDE: A Reinforcement Learning Framework for Interpretable Iterative Document Editing: arXiv NLP</strong></p>
+<p id="story-rlde-a-reinforcement-learning-framework-for-interpretable-it"><strong>RLDE: A Reinforcement Learning Framework for Interpretable Iterative Document Editing: arXiv NLP</strong></p>
 <p>The system raised Flesch Reading Ease from 49.8 to 59.4 and lowered perplexity from 63.7 to 39.8 while preserving 93 percent of semantic information. Human raters scored meaning preservation 4.9/5. Source: <a href="https://arxiv.org/abs/2611.22039" target="_blank" rel="noopener">arxiv.org</a></p>
 <hr>
 <h2 id="also-today">Also Today</h2>
-<p><strong>Evaluating Semantic Insensitivity in Financial Sentiment Analysis: Implications for Sustainable Financial Decision-Making: arXiv NLP</strong></p>
+<p id="story-evaluating-semantic-insensitivity-in-financial-sentiment-ana"><strong>Evaluating Semantic Insensitivity in Financial Sentiment Analysis: Implications for Sustainable Financial Decision-Making: arXiv NLP</strong></p>
 <p>Agent-driven Semantic Inversion deceived FinBERT in 90.85 percent of eligible cases while the model maintained its original sentiment prediction. Source: <a href="https://arxiv.org/abs/2611.21653" target="_blank" rel="noopener">arxiv.org</a></p>
-<p><strong>Knowing Which, Not How Much: Language Models Order Party Positions They Cannot Place: arXiv NLP</strong></p>
+<p id="story-knowing-which-not-how-much-language-models-order-party-posit"><strong>Knowing Which, Not How Much: Language Models Order Party Positions They Cannot Place: arXiv NLP</strong></p>
 <p>Models beat the strongest fixed-answer baseline by more than a factor of two when ordering four parties yet fell below it when placing one party on the same scale. Source: <a href="https://arxiv.org/abs/2611.21878" target="_blank" rel="noopener">arxiv.org</a></p>
-<p><strong>Latent Fact Composition under Next-Token Training: arXiv NLP</strong></p>
+<p id="story-latent-fact-composition-under-next-token-training"><strong>Latent Fact Composition under Next-Token Training: arXiv NLP</strong></p>
 <p>Baton looped transformers passed intermediate entities as token embeddings and answered two-hop questions almost perfectly when trained to predict only the answer. Source: <a href="https://arxiv.org/abs/2611.21921" target="_blank" rel="noopener">arxiv.org</a></p>
-<p><strong>Beyond Acuity Accuracy: A Multidimensional Framework for Evaluating Patient-Facing Emergency Triage AI Tools: arXiv NLP</strong></p>
+<p id="story-beyond-acuity-accuracy-a-multidimensional-framework-for-eval"><strong>Beyond Acuity Accuracy: A Multidimensional Framework for Evaluating Patient-Facing Emergency Triage AI Tools: arXiv NLP</strong></p>
 <p>Prompted LLM triage achieved 57.5 percent ESI accuracy versus 42.8 percent for the rule-augmented variant with lower undertriage. Source: <a href="https://arxiv.org/abs/2611.22045" target="_blank" rel="noopener">arxiv.org</a></p>
 <p><strong>What MoE Routing Controls: Causal Interventions on Expert Trajectories: arXiv NLP</strong></p>
 <p>Steering a format path changed generated text while steering a concept path shifted next-token probabilities without altering output in Qwen3-30B-A3B. Source: <a href="https://arxiv.org/abs/2611.22120" target="_blank" rel="noopener">arxiv.org</a></p>
@@ -1399,263 +1495,263 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://openai.com/index/introducing-gpt-6-2-astra-sol" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=openai.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">openai.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=openai.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">GPT-6.2 Astra and Sol deliver token-efficient real-world performance to ChatGPT Work and Codex users today.</span><span class="source-domain source-domain--sub">openai.com</span></span>
                     </a>
                     
                     <a href="https://x.com/OpenAI/status/2122750135608528984" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">x.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">GPT-6.2 Astra and Sol are now available</span><span class="source-domain source-domain--sub">x.com</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.21622" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">CrisisBench: an evaluation suite for crisis counseling AI</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.21641" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">RAW: Refusal Aversion in the Wild, A Causal Measurement Method for Deployed LLMs</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.21643" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Sleep2Word: Peripheral-to-EEG Translation via Duration-Aware Wordization</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.21647" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">FieldGuide: A Corpus Map for Token-Efficient Agentic Document Exploration</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.21650" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">From Preference Data to Personalization: Tracing Sycophancy in Large Language Models</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.21651" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Consistency Is Not Correction: Separating Confidence, Abstention, and Recovery in LLM Agents</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.21669" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Token Commitment as a Control Surface for Steering Masked Diffusion Generation</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.21705" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Disambiguating Moral Circuits and Moral Features in Language Models</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.21804" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Corrupting Ties: Investigating Robustness to Bias Injection Across Multi-Agent Network Topologies</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.21808" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">SimAI: Mechanistic User Simulation through Psychological Network Models</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.21823" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">TUSI: A Citation-Grounded Graph-Based Benchmark</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.21891" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Call-Efficient ICD-10 Code Prediction via Supervised Candidate Generation and Selective LLM Invocation</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.22009" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">DiagTrace: An Interactive Benchmark for Clinical Decision Making</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.22027" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">GauntletScore: Auditable Fact-Checking That Matches the Best Published Checkers on LLM-AggreFact</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.22039" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">RLDE: A Reinforcement Learning Framework for Interpretable Iterative Document Editing</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.21653" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Evaluating Semantic Insensitivity in Financial Sentiment Analysis: Implications for Sustainable Financial Decision-Making</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.21878" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Knowing Which, Not How Much: Language Models Order Party Positions They Cannot Place</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.21921" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Latent Fact Composition under Next-Token Training</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.22045" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Beyond Acuity Accuracy: A Multidimensional Framework for Evaluating Patient-Facing Emergency Triage AI Tools</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.22120" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">What MoE Routing Controls: Causal Interventions on Expert Trajectories</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.22188" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">From Imperfective Paradox to Moorean Absurdity</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.22191" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">RISA: Recoverable Sparse Attention for Block-Diffusion Language Models</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.22203" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">EGS: A Complementary Safety Framework for Educational LLMs</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.22262" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">OfficePrism: Benchmarking Agents on Single-Domain Operations Across Enterprise Business Functions</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.22335" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Comparing Implicit and Explicit Language Attitudes toward the Dutch multiethnolect Straattaal in Humans and Large Language Models</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.22342" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Bad Apples in the Kitchen: How LLM Teams Detect, Correct, and Calibrate Against Their Misaligned Members</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.22382" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">RICoT: Recurrent Interleaved Chain-of-Thought for Page Stream Segmentation</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.22425" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">LMMR: Learned Multigranular Memory Retrieval for Small Language Model Agents</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.22485" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Growing Clusters Lower the Bar: Profile Accretion in LLM-Based Incremental Entity Resolution</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.22514" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">MM-ReportBench: A Comprehensive Benchmark for Multimodal Report Generation from Tables</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.22539" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">JET: Just-Enough Exploration Tuning for Efficient Tool-Calling Agents in Repository-Level Question Answering</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.22580" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">AfriNORM: An Evaluation Benchmark for Normative Reasoning of LLMs Across African Cultures</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.21645" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Asking What Matters: Disagreement-Guided Ambiguity Detection for Interactive Text-to-SQL</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.21702" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Watermark Evidence under Open-Weight LLM Modification: Exact Bounds for Low-Rank Output Watermarks</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.21707" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Bookkeeping Is Not Judgement: EJBench, an Engineering Judgement Benchmark Built from a Conjugate Heat Transfer Design Campaign</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.21852" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">The Hidden Cost of MoE Diffusion Decoding: Profiling and Fixing the Sampler</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.21925" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">DNeo: Your Parallel Draft Model Needs Better Target Feature Encoding</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.21946" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Conserved Verdicts, Drifting Commitments: Identifying Harmful Overthinking</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.21964" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Solver to System: LLM Reasoning Across Representations and Execution in Scientific Simulation</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.21974" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Beyond Bitwidth: Deployment-Constrained Mixed-Precision Quantization for Multilingual LLM Inference on NVIDIA Blackwell</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.21980" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Modeling Document and Section Hierarchies in Embedding Space</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.21983" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Large Language Models as Nonlinear Dynamical Systems: The Three Clocks of Depth, Training, and Generation</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.22017" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">SkillBuffBench: Measuring What Agent Skills Contribute across Harnesses, Models, Skill Access Modes and Memory</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/2611.22033" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">arxiv.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Thinking Harder Doesn't Lead to Better Choices: Reasoning Effort Increases the Confidence but Not the Correctness of LLM Shopping Agents</span><span class="source-domain source-domain--sub">arxiv.org</span></span>
                     </a>
                     
                     <a href="https://openai.com/index/le-groupe-figaro-and-openai-announce-partnership" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=openai.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">openai.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=openai.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Le Groupe Figaro and OpenAI partner to bring Le Figaro journalism to ChatGPT</span><span class="source-domain source-domain--sub">openai.com</span></span>
                     </a>
                     
                     <a href="https://x.com/sama/status/2122798042734633452" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">x.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">OpenAI prioritizing making models nicer to work with in upcoming releases</span><span class="source-domain source-domain--sub">x.com</span></span>
                     </a>
                     
                     <a href="https://x.com/sama/status/2122798039899263456" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">x.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">GPT-6.2 Sol and Astra models released, emphasizing token efficiency and ultrafast features</span><span class="source-domain source-domain--sub">x.com</span></span>
                     </a>
                     
                     <a href="https://x.com/OpenAI/status/2122750133133791592" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">x.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">GPT-6.2 Astra is our most capable model ever for cyber</span><span class="source-domain source-domain--sub">x.com</span></span>
                     </a>
                     
                     <a href="https://x.com/OpenAI/status/2122750131519037617" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">x.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Take GPT-6.2 Astra for a test drive</span><span class="source-domain source-domain--sub">x.com</span></span>
                     </a>
                     
                     <a href="https://blog.google/innovation-and-ai/products/gemini-app/tasks-in-gemini-free-new-features/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=blog.google&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">blog.google</span>
+                        <img src="https://www.google.com/s2/favicons?domain=blog.google&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Put Gemini to work for you</span><span class="source-domain source-domain--sub">blog.google</span></span>
                     </a>
                     
                 </div>
@@ -2043,48 +2139,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 52 sources</span> <span aria-hidden="true">·</span> <span>11 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>1 claim published and marked not yet verified</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20Models%20%26%20Agents%20Ep238&body=Re%3A%20https%3A//nerranetwork.com/blog/models_agents/ep238.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get Nerra Daily, the free 7:00 AM Eastern email with the day’s stories from every show. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-              data-newsletter="1"
-          data-source="src-nerranetwork"
-          data-show="models_agents"
-          data-form-id="blog-models_agents-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Send me Nerra Daily"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-models_agents"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-models_agents" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-models_agents">Company</label>
-            <input type="text" id="spi-post-company-models_agents" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Send me Nerra Daily
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        One email a day. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-        <a href="../../personal-interest.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra Personal →</a>
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20Models%20%26%20Agents%20Ep238&body=Re: https://nerranetwork.com/blog/models_agents/ep238.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -2117,6 +2171,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -2168,7 +2223,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep237.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 237</span>
-                        <h3>Liquid AI's d1.2 models read text, images and audio then… · Models & Agents</h3>
+                        <h3>Liquid AI's d1.2 models read text, images and audio · Models & Agents</h3>
                     </a>
                     
                     <a href="ep240.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -2178,7 +2233,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep236.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 236</span>
-                        <h3>Alibaba's Qwen4-Max packs 2.4T parameters into a 71B… · Models & Agents</h3>
+                        <h3>Alibaba's Qwen4-Max packs 2.4T parameters · Models & Agents</h3>
                     </a>
                     
                     <a href="ep241.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -2671,7 +2726,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=7c005f65" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>

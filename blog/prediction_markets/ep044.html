@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="Prediction Markets Daily Blog RSS" href="https://nerranetwork.com/blog_prediction_markets.rss">
@@ -349,7 +349,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1101,6 +1101,34 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow Prediction Markets Daily</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="prediction_markets"
+                   href="https://podcasts.apple.com/us/podcast/id6818850961?utm_source=nerranetwork&utm_medium=blog&utm_campaign=prediction_markets"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="prediction_markets"
+                   href="../../prediction_markets_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/prediction_markets/ep044.html"
+                        data-share-title="Arkansas sued Kalshi, seeking restitution, penalties and an injunction over sports bets.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1144,36 +1172,91 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get Prediction Markets Daily in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="prediction_markets"
+                      data-form-id="blog-prediction_markets-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="Prediction Markets Daily">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>The Block reported on November 4 that Griffin said Kalshi lets users bet on the outcome of almost anything, and that the suit adds Arkansas to a growing list of states suing the platform. <a href="https://www.theblock.co/news/regulation/2026-11-05-arkansas-sues-kalshi-434407" target="_blank" rel="noopener" class="blog-key-facts-src">theblock.co</a></li>
+                    <li>Binance and Polymarket proposed a Polygon hard fork to recover about 70.49 million POL, worth about $6.8 million, from five attacker addresses. <a href="https://www.tradingview.com/news/cointelegraph:147ab19b8094b:0-binance-polymarket-seek-polygon-hard-fork-to-recover-6-8m-in-stolen-crypto/" target="_blank" rel="noopener" class="blog-key-facts-src">tradingview.com</a></li>
+                    <li>The CFTC and USDA announced an MOU on November 4 to safeguard U.S. agricultural market integrity through information sharing and risk monitoring. <a href="https://www.cftc.gov/PressRoom/PressReleases/9321-26" target="_blank" rel="noopener" class="blog-key-facts-src">cftc.gov</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">10 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-binance-polymarket-seek-polygon-hard-fork-to-recover-68m-in">Binance, Polymarket seek Polygon hard fork to recover $6.8M in stolen crypto</a></li>
+                    <li><a href="#story-cftc-and-usda-sign-mou-to-protect-integrity-of-american-agri">CFTC and USDA Sign MOU to Protect Integrity of American Agricultural Markets</a></li>
+                    <li><a href="#story-the-favorite-on-kalshi-won-479-of-487-midterm-races-so-far">The favorite on Kalshi won 479 of 487 midterm races so far.</a></li>
+                    <li><a href="#story-us-appeals-court-denies-kalshis-petition-for-rehearing-in-ne">U.S. appeals court denies Kalshi’s petition for rehearing in Nevada case</a></li>
+                    <li><a href="#story-kansas-senate-race-draws-more-than-19-million-from-predictio">Kansas Senate race draws more than $19 million from prediction markets</a></li>
+                </ol>
+                <details class="blog-stories-more">
+                    <summary>All 10 stories</summary>
+                    <ol start="6">
+                        <li><a href="#story-north-carolina-elections-drew-more-than-15-million-in-kalshi">North Carolina Elections Drew More Than $15 Million in Kalshi Bets</a></li>
+                        <li><a href="#story-prediction-market-ads-will-continue-to-appear-on-youtube">Prediction Market Ads Will Continue to Appear on YouTube</a></li>
+                        <li><a href="#story-kalshi-cites-election-probes-in-response-to-insider-trading">Kalshi Cites Election Probes in Response to Insider Trading Fear</a></li>
+                        <li><a href="#story-kalshi-billionaires-tarek-mansour-luana-lopes-lara-get-us-ba">Kalshi billionaires Tarek Mansour, Luana Lopes Lara get US backing against Utah charges</a></li>
+                        <li><a href="#story-tribal-gaming-industry-prediction-markets-threaten-sovereign">Tribal gaming industry: Prediction markets threaten sovereignty</a></li>
+                    </ol>
+                </details>
+            </nav>
+            
             <p><strong>What You Need to Know:</strong> Arkansas sued Kalshi, seeking restitution, penalties and an injunction over sports bets. Attorney General Tim Griffin’s filing, reported November 4, treats sports event contracts as gambling under Arkansas law and asks a court to stop them. Elsewhere, Binance and Polymarket have asked Polygon governance to hard-fork hacked POL into recovery wallets, and the CFTC and USDA signed a data-sharing memorandum on agricultural markets.</p>
 <h2 id="top-story">Top Story</h2>
 <p>A day after other state cases against the exchanges were already on this show, Arkansas filed its own. Attorney General Tim Griffin’s lawsuit, reported November 4 by The Block, alleges Kalshi operated illegal gambling in Arkansas. Griffin said Kalshi had built a global business that lets users bet on the outcome of “almost anything,” and the state argues that putting money on sporting events is gambling in substance whatever the prediction-market label. Arkansas says Kalshi attracted users in the state without the licensing, oversight and restrictions imposed on gambling operators. The state is seeking restitution for losses, civil penalties and an injunction for alleged violations of Arkansas gambling law. Griffin added that Kalshi knows the platform can expose users to excessive betting, financial losses, depression and other mental-health harms. KARK reported that the same attorney general also sued gaming platform VGW. This is a filing, not a judgment. Source: <a href="https://en.bloomingbit.io/feed/news/123730" target="_blank" rel="noopener">en.bloomingbit.io</a></p>
 <p>Source: <a href="https://www.theblock.co/news/regulation/2026-11-05-arkansas-sues-kalshi-434407" target="_blank" rel="noopener">theblock.co</a></p>
 <p>Source: <a href="https://www.kark.com/news/arkansas-courts/arkansas-attorney-general-tim-griffin-files-suit-against-kalshi-prediction-market-vgw-gaming-platform/" target="_blank" rel="noopener">kark.com</a></p>
 <h2 id="the-ecosystem">The Ecosystem</h2>
-<p><strong>Binance, Polymarket seek Polygon hard fork to recover $6.8M in stolen crypto: TradingView</strong></p>
+<p id="story-binance-polymarket-seek-polygon-hard-fork-to-recover-68m-in"><strong>Binance, Polymarket seek Polygon hard fork to recover $6.8M in stolen crypto: TradingView</strong></p>
 <p>After Binance’s record $6.3 billion hack on October 29, and a separate incident in which Polymarket temporarily suspended trading after a third-party provider was compromised, the two firms have proposed a Polygon hard fork to recover stolen POL. A Wednesday governance proposal targets about 70.49 million POL, worth about $6.8 million, in five attacker-controlled addresses: 23.86 million POL, worth $2.31 million, across four addresses tied to the Polymarket hack, and 46.63 million POL, worth about $4.51 million, in one address tied to the Binance hack. The fork would remove those tokens at a predetermined block and transfer the same amounts to verified recovery wallets designated by the two companies, without changing POL’s total supply. Polygon block producers have already blocked transactions from the affected addresses; the proposal says that freeze is temporary and cannot return the funds. The plan needs governance approval and testing on the Amoy testnet. Discussion was scheduled for November 5, with no confirmed date for a mainnet hard fork. Source: <a href="https://www.tradingview.com/news/cointelegraph:147ab19b8094b:0-binance-polymarket-seek-polygon-hard-fork-to-recover-6-8m-in-stolen-crypto/" target="_blank" rel="noopener">tradingview.com</a></p>
-<p><strong>CFTC and USDA Sign MOU to Protect Integrity of American Agricultural Markets: CFTC</strong></p>
+<p id="story-cftc-and-usda-sign-mou-to-protect-integrity-of-american-agri"><strong>CFTC and USDA Sign MOU to Protect Integrity of American Agricultural Markets: CFTC</strong></p>
 <p>On November 4 the Commodity Futures Trading Commission and the U.S. Department of Agriculture announced a memorandum of understanding to safeguard the integrity of U.S. agricultural markets. The MOU is meant to let the agencies harmonize policies and practices, share information, increase access to risk-management tools, and monitor structural or potential systematic risks. Chairman Michael S. Selig said the partnership should strengthen protections for farmers, ranchers and producers through more efficient data sharing. Secretary Brooke Rollins said faster, more transparent sharing should help the agencies identify risks and improve responses to market events. Source: <a href="https://www.cftc.gov/PressRoom/PressReleases/9321-26" target="_blank" rel="noopener">cftc.gov</a></p>
-<p><strong>The favorite on Kalshi won 479 of 487 midterm races so far.: Kalshi</strong></p>
+<p id="story-the-favorite-on-kalshi-won-479-of-487-midterm-races-so-far"><strong>The favorite on Kalshi won 479 of 487 midterm races so far.: Kalshi</strong></p>
 <p>Kalshi posted that the favorite on its markets won 479 of 487 midterm races so far, which it called 98 percent, forecast before a single vote was counted, and that the markets beat the polls and the models. A second post said candidates priced at 50 percent when polls opened won about 50 percent of the time, and that the same pattern held at the other prices on Kalshi. A third post said the markets forecast better than the models and that people know more than the experts. Those figures are the company’s claims about its own markets. Source: <a href="https://x.com/Kalshi/status/2118015637889114392" target="_blank" rel="noopener">x.com</a></p>
 <p>Source: <a href="https://x.com/Kalshi/status/2118015650035884159" target="_blank" rel="noopener">x.com</a></p>
 <p>Source: <a href="https://x.com/Kalshi/status/2118085980272108011" target="_blank" rel="noopener">x.com</a></p>
-<p><strong>U.S. appeals court denies Kalshi’s petition for rehearing in Nevada case: CDC Gaming</strong></p>
+<p id="story-us-appeals-court-denies-kalshis-petition-for-rehearing-in-ne"><strong>U.S. appeals court denies Kalshi’s petition for rehearing in Nevada case: CDC Gaming</strong></p>
 <p>A U.S. appeals court has denied Kalshi’s petition for rehearing in the Nevada case. Source: <a href="https://cdcgaming.com/u-s-appeals-court-denies-kalshis-petition-for-rehearing-in-nevada-case/" target="_blank" rel="noopener">cdcgaming.com</a></p>
 <h2 id="also-today">Also Today</h2>
-<p><strong>Kansas Senate race draws more than $19 million from prediction markets: FOX4KC.com</strong></p>
+<p id="story-kansas-senate-race-draws-more-than-19-million-from-predictio"><strong>Kansas Senate race draws more than $19 million from prediction markets: FOX4KC.com</strong></p>
 <p>Prediction markets tied to the Kansas Senate race have drawn more than $19 million. Source: <a href="https://fox4kc.com/news/kansas-senate-race-draws-more-than-19-million-from-prediction-markets/" target="_blank" rel="noopener">fox4kc.com</a></p>
-<p><strong>North Carolina Elections Drew More Than $15 Million in Kalshi Bets: The Assembly NC</strong></p>
+<p id="story-north-carolina-elections-drew-more-than-15-million-in-kalshi"><strong>North Carolina Elections Drew More Than $15 Million in Kalshi Bets: The Assembly NC</strong></p>
 <p>North Carolina elections drew more than $15 million in bets on Kalshi. Source: <a href="https://www.theassemblync.com/news/politics/elections/north-carolina-election-kalshi-bets/" target="_blank" rel="noopener">theassemblync.com</a></p>
-<p><strong>Prediction Market Ads Will Continue to Appear on YouTube: Gambling News</strong></p>
+<p id="story-prediction-market-ads-will-continue-to-appear-on-youtube"><strong>Prediction Market Ads Will Continue to Appear on YouTube: Gambling News</strong></p>
 <p>Prediction-market ads will continue to appear on YouTube. This show takes no money from any venue and holds no position. Source: <a href="https://www.gamblingnews.com/news/prediction-market-ads-will-continue-to-appear-on-youtube/" target="_blank" rel="noopener">gamblingnews.com</a></p>
-<p><strong>Kalshi Cites Election Probes in Response to Insider Trading Fear: Bloomberg Law</strong></p>
+<p id="story-kalshi-cites-election-probes-in-response-to-insider-trading"><strong>Kalshi Cites Election Probes in Response to Insider Trading Fear: Bloomberg Law</strong></p>
 <p>Kalshi has cited election probes in answering concern about insider trading. Source: <a href="https://news.bloomberglaw.com/securities-law/kalshi-cites-election-probes-in-response-to-insider-trading-fear" target="_blank" rel="noopener">news.bloomberglaw.com</a></p>
-<p><strong>Kalshi billionaires Tarek Mansour, Luana Lopes Lara get US backing against Utah charges: Billionaires.Africa</strong></p>
+<p id="story-kalshi-billionaires-tarek-mansour-luana-lopes-lara-get-us-ba"><strong>Kalshi billionaires Tarek Mansour, Luana Lopes Lara get US backing against Utah charges: Billionaires.Africa</strong></p>
 <p>Kalshi founders Tarek Mansour and Luana Lopes Lara have U.S. backing against the Utah charges. Source: <a href="https://www.billionaires.africa/2026/11/04/kalshi-billionaires-tarek-mansour-luana-lopes-lara-get-us-backing-against-utah-charges/" target="_blank" rel="noopener">billionaires.africa</a></p>
-<p><strong>Tribal gaming industry: Prediction markets threaten sovereignty: CDC Gaming</strong></p>
+<p id="story-tribal-gaming-industry-prediction-markets-threaten-sovereign"><strong>Tribal gaming industry: Prediction markets threaten sovereignty: CDC Gaming</strong></p>
 <p>The tribal gaming industry says prediction markets threaten tribal sovereignty. Source: <a href="https://cdcgaming.com/brief/tribal-gaming-industry-prediction-markets-threaten-sovereignty/" target="_blank" rel="noopener">cdcgaming.com</a></p>
 <h2 id="the-board">The Board</h2>
 <p>Alaska Senate election winner: Mary Peltola priced at 95.2 cents, a 95.2 percent implied probability, up 10.7 points in 24 hours; Polymarket; 24-hour volume $1.3 million; read 2026-11-05 11:09 UTC. Dan Sullivan was priced at 4.9 cents, down 10.5 points in 24 hours.</p>
@@ -1209,132 +1292,132 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://en.bloomingbit.io/feed/news/123730" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=en.bloomingbit.io&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">en.bloomingbit.io</span>
+                        <img src="https://www.google.com/s2/favicons?domain=en.bloomingbit.io&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Arkansas sued Kalshi, seeking restitution, penalties and an injunction over sports bets.</span><span class="source-domain source-domain--sub">en.bloomingbit.io</span></span>
                     </a>
                     
                     <a href="https://www.theblock.co/news/regulation/2026-11-05-arkansas-sues-kalshi-434407" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=theblock.co&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">theblock.co</span>
+                        <img src="https://www.google.com/s2/favicons?domain=theblock.co&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Arkansas sued Kalshi, seeking restitution, penalties and an injunction over sports bets.</span><span class="source-domain source-domain--sub">theblock.co</span></span>
                     </a>
                     
                     <a href="https://www.kark.com/news/arkansas-courts/arkansas-attorney-general-tim-griffin-files-suit-against-kalshi-prediction-market-vgw-gaming-platform/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=kark.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">kark.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=kark.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Arkansas sued Kalshi, seeking restitution, penalties and an injunction over sports bets.</span><span class="source-domain source-domain--sub">kark.com</span></span>
                     </a>
                     
                     <a href="https://www.tradingview.com/news/cointelegraph:147ab19b8094b:0-binance-polymarket-seek-polygon-hard-fork-to-recover-6-8m-in-stolen-crypto/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=tradingview.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">tradingview.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=tradingview.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Binance, Polymarket seek Polygon hard fork to recover $6.8M in stolen crypto</span><span class="source-domain source-domain--sub">tradingview.com</span></span>
                     </a>
                     
                     <a href="https://www.cftc.gov/PressRoom/PressReleases/9321-26" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=cftc.gov&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">cftc.gov</span>
+                        <img src="https://www.google.com/s2/favicons?domain=cftc.gov&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">CFTC and USDA Sign MOU to Protect Integrity of American Agricultural Markets</span><span class="source-domain source-domain--sub">cftc.gov</span></span>
                     </a>
                     
                     <a href="https://x.com/Kalshi/status/2118015637889114392" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">x.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">The favorite on Kalshi won 479 of 487 midterm races so far.</span><span class="source-domain source-domain--sub">x.com</span></span>
                     </a>
                     
                     <a href="https://x.com/Kalshi/status/2118015650035884159" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">x.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">The favorite on Kalshi won 479 of 487 midterm races so far.</span><span class="source-domain source-domain--sub">x.com</span></span>
                     </a>
                     
                     <a href="https://x.com/Kalshi/status/2118085980272108011" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">x.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">The favorite on Kalshi won 479 of 487 midterm races so far.</span><span class="source-domain source-domain--sub">x.com</span></span>
                     </a>
                     
                     <a href="https://cdcgaming.com/u-s-appeals-court-denies-kalshis-petition-for-rehearing-in-nevada-case/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=cdcgaming.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">cdcgaming.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=cdcgaming.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">U.S. appeals court denies Kalshi’s petition for rehearing in Nevada case</span><span class="source-domain source-domain--sub">cdcgaming.com</span></span>
                     </a>
                     
                     <a href="https://fox4kc.com/news/kansas-senate-race-draws-more-than-19-million-from-prediction-markets/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=fox4kc.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">fox4kc.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=fox4kc.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Kansas Senate race draws more than $19 million from prediction markets</span><span class="source-domain source-domain--sub">fox4kc.com</span></span>
                     </a>
                     
                     <a href="https://www.theassemblync.com/news/politics/elections/north-carolina-election-kalshi-bets/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=theassemblync.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">theassemblync.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=theassemblync.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">North Carolina Elections Drew More Than $15 Million in Kalshi Bets</span><span class="source-domain source-domain--sub">theassemblync.com</span></span>
                     </a>
                     
                     <a href="https://www.gamblingnews.com/news/prediction-market-ads-will-continue-to-appear-on-youtube/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=gamblingnews.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">gamblingnews.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=gamblingnews.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Prediction Market Ads Will Continue to Appear on YouTube</span><span class="source-domain source-domain--sub">gamblingnews.com</span></span>
                     </a>
                     
                     <a href="https://news.bloomberglaw.com/securities-law/kalshi-cites-election-probes-in-response-to-insider-trading-fear" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=news.bloomberglaw.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">news.bloomberglaw.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=news.bloomberglaw.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Kalshi Cites Election Probes in Response to Insider Trading Fear</span><span class="source-domain source-domain--sub">news.bloomberglaw.com</span></span>
                     </a>
                     
                     <a href="https://www.billionaires.africa/2026/11/04/kalshi-billionaires-tarek-mansour-luana-lopes-lara-get-us-backing-against-utah-charges/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=billionaires.africa&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">billionaires.africa</span>
+                        <img src="https://www.google.com/s2/favicons?domain=billionaires.africa&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Kalshi billionaires Tarek Mansour, Luana Lopes Lara get US backing against Utah charges</span><span class="source-domain source-domain--sub">billionaires.africa</span></span>
                     </a>
                     
                     <a href="https://cdcgaming.com/brief/tribal-gaming-industry-prediction-markets-threaten-sovereignty/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=cdcgaming.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">cdcgaming.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=cdcgaming.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tribal gaming industry: Prediction markets threaten sovereignty</span><span class="source-domain source-domain--sub">cdcgaming.com</span></span>
                     </a>
                     
                     <a href="https://polymarket.com/event/alaska-senate-election-winner" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=polymarket.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=polymarket.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">polymarket.com</span>
                     </a>
                     
                     <a href="https://kalshi.com/markets/kxnextspeaker" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=kalshi.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=kalshi.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">kalshi.com</span>
                     </a>
                     
                     <a href="https://kalshi.com/markets/kxbond" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=kalshi.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=kalshi.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">kalshi.com</span>
                     </a>
                     
                     <a href="https://manifold.markets/ManiPart/will-trump-finish-his-second-term" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=manifold.markets&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=manifold.markets&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">manifold.markets</span>
                     </a>
                     
                     <a href="https://polymarket.com/event/iowa-presidential-republican-caucus-winner-202610282?dub_id=mlspyyggMcSaoLZu" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=polymarket.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=polymarket.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">polymarket.com</span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/0906.4838v1" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">arxiv.org</span>
                     </a>
                     
                     <a href="https://doi.org/10.5089/9781463923891.001" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=doi.org&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=doi.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">doi.org</span>
                     </a>
                     
                     <a href="https://doi.org/10.1002/fut.21615" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=doi.org&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=doi.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">doi.org</span>
                     </a>
                     
                     <a href="https://doi.org/10.1287/mnsc.2018.3035" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=doi.org&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=doi.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">doi.org</span>
                     </a>
                     
                     <a href="https://arxiv.org/abs/1504.04819v1" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=arxiv.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">arxiv.org</span>
                     </a>
                     
                     <a href="https://doi.org/10.3390/jrfm17040143" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=doi.org&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=doi.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">doi.org</span>
                     </a>
                     
@@ -1699,46 +1782,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 27 sources</span> <span aria-hidden="true">·</span> <span>30 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>2 claims published and marked not yet verified</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20Prediction%20Markets%20Daily%20Ep44&body=Re%3A%20https%3A//nerranetwork.com/blog/prediction_markets/ep044.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get a quiet nudge with occasional Personal tips. No charge, no card. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-          data-source="src-nerranetwork"
-          data-show="prediction_markets"
-          data-form-id="blog-prediction_markets-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Shows stay free either way."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Save my email"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-prediction_markets"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-prediction_markets" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-prediction_markets">Company</label>
-            <input type="text" id="spi-post-company-prediction_markets" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Save my email
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        We’ll only email you about Nerra Personal. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20Prediction%20Markets%20Daily%20Ep44&body=Re: https://nerranetwork.com/blog/prediction_markets/ep044.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1771,6 +1814,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1834,7 +1878,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep042.html" class="blog-related-card" style="--card-show-color: #A21CAF">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #A21CAF, white 35%)">Ep 42</span>
-                        <h3>Illinois took its blocked prediction-markets law to the… · Prediction Markets Daily</h3>
+                        <h3>Illinois took its blocked prediction-markets law · Prediction Markets Daily</h3>
                     </a>
                     
                     <a href="ep047.html" class="blog-related-card" style="--card-show-color: #A21CAF">
@@ -2117,7 +2161,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                     <p style="margin-top:0.5rem;font-size:0.85rem;">
-                        <a href="../../personal-interest.html">Personal tips by email — no charge →</a>
+                        <a href="../../personal-interest.html">Hear a Nerra Personal sample →</a>
                         <span style="opacity:0.5;margin:0 0.35rem;">·</span>
                         <a href="../../join.html">Or start Nerra Personal →</a>
                         <a class="nn-account-link" href="../../account.html" style="display:none;margin-left:0.75rem;">Your account →</a>
@@ -2327,7 +2371,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=708996ab" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
@@ -2357,7 +2401,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <button type="button" class="nn-consent-close" aria-label="Close">&times;</button>
             <div class="nn-consent-copy">
                 <h2 class="nn-consent-heading" id="nn-consent-heading">Cookies on Nerra</h2>
-                <div class="nn-consent-text">Some cookies keep the site working. Before you choose, Google gets only basic, cookie-free signals (for example, that a page loaded), with no cookies or IDs that identify you. With your OK you can also turn on: Analytics, which uses Google Analytics cookies to show us which pages and episodes are useful, and Ad measurement, which uses Google Ads to measure sign-ups from our ads. When you sign up for Personal tips, Ad measurement also sends Google a coded (hashed) version of your email. Change your mind any time from Cookie settings at the bottom of every page. <a class="nn-consent-privacy" href="../../privacy-policy.html">Privacy policy</a>.</div>
+                <div class="nn-consent-text">Some cookies keep the site working. Before you choose, Google gets only basic, cookie-free signals (for example, that a page loaded), with no cookies or IDs that identify you. With your OK you can also turn on: Analytics, which uses Google Analytics cookies to show us which pages and episodes are useful, and Ad measurement, which uses Google Ads to measure sign-ups from our ads. When you sign up from a Nerra Personal page, Ad measurement also sends Google a coded (hashed) version of your email. Change your mind any time from Cookie settings at the bottom of every page. <a class="nn-consent-privacy" href="../../privacy-policy.html">Privacy policy</a>.</div>
             </div>
             <div class="nn-consent-actions">
                 <button type="button" class="nn-consent-btn" data-nn-consent="accept-all">Accept all</button>

@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="Planetterrian Daily Blog RSS" href="https://nerranetwork.com/blog_planetterrian.rss">
@@ -349,7 +349,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1106,6 +1106,42 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow Planetterrian Daily</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="planetterrian"
+                   href="https://podcasts.apple.com/us/podcast/planetterrian-daily/id1857782085?utm_source=nerranetwork&utm_medium=blog&utm_campaign=planetterrian"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="spotify" data-show="planetterrian"
+                   href="https://open.spotify.com/show/0GgrsEDFLaZfTOQkQm5DI2?utm_source=nerranetwork&utm_medium=blog&utm_campaign=planetterrian"
+                   target="_blank" rel="noopener">Spotify</a>
+                
+                <a class="blog-follow-chip" data-follow="youtube" data-show="planetterrian"
+                   href="https://www.youtube.com/playlist?list=PLRHMnzNNXPYD3F_DWI36sW4YCEeocVqz4"
+                   target="_blank" rel="noopener">YouTube</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="planetterrian"
+                   href="../../planetterrian_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/planetterrian/ep233.html"
+                        data-share-title="New modeling shows U.S. structural fire losses could nearly triple by 2060 without added protections or climate action.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1145,37 +1181,90 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get Planetterrian Daily in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="planetterrian"
+                      data-form-id="blog-planetterrian-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="Planetterrian Daily">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>Researchers at the University of Colorado Boulder's Cooperative Institute for Research in Environmental Sciences reconstructed fire risk to structures from 1945 to 2023 using historical burned-area and development data. <a href="https://phys.org/news/2026-11-losses-triple.html" target="_blank" rel="noopener" class="blog-key-facts-src">phys.org</a></li>
+                    <li>Under moderate climate mitigation and no new adaptations, the model projects up to 449,100 buildings damaged or destroyed. <a href="https://phys.org/news/2026-11-losses-triple.html" target="_blank" rel="noopener" class="blog-key-facts-src">phys.org</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">9 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-fire-losses-to-us-buildings-could-nearly-triple-by-2060-with">Fire losses to U.S. buildings could nearly triple by 2060 without new protections</a></li>
+                    <li><a href="#story-study-dives-into-lesser-known-climate-impacts-of-global-refo">Study dives into lesser-known climate impacts of global reforestation</a></li>
+                    <li><a href="#story-climate-change-is-making-the-tropics-hotter">Climate change is making the tropics hotter</a></li>
+                    <li><a href="#story-uk-storm-surges-have-far-flung-global-climate-connections">UK storm surges have far-flung, global climate connections</a></li>
+                    <li><a href="#story-microbes-at-the-end-of-the-earth-antarcticas-hidden-biodiver">Microbes at the end of the Earth: Antarctica's hidden biodiversity</a></li>
+                </ol>
+                <details class="blog-stories-more">
+                    <summary>All 9 stories</summary>
+                    <ol start="6">
+                        <li><a href="#story-gas-inside-us-could-fight-wound-infections-moth-study-shows">Gas inside us could fight wound infections, moth study shows</a></li>
+                        <li><a href="#story-three-parent-ivf-was-supposed-to-prevent-mitochondrial-disea">‘Three-parent IVF’ was supposed to prevent mitochondrial disease. Studies are raising doubts</a></li>
+                        <li><a href="#story-scientists-discover-new-alzheimers-drug-that-repairs-dna-dam">Scientists discover new Alzheimer’s drug that repairs DNA damage and reduces brain inflammation</a></li>
+                        <li><a href="#story-chinese-phd-students-in-clinical-medicine-can-graduate-witho">Chinese PhD students in clinical medicine can graduate without a thesis</a></li>
+                    </ol>
+                </details>
+            </nav>
+            
             <p>🌍 <strong>Planetterrian Daily</strong> - Science, Longevity & Health Discoveries</p>
 <hr>
 <h2 id="top-12-science-health-discoveries">Top 12 Science & Health Discoveries</h2>
 <ol>
-<li><strong>Fire losses to U.S. buildings could nearly triple by 2060 without new protections — Phys.org</strong>
+<li id="story-fire-losses-to-us-buildings-could-nearly-triple-by-2060-with"><strong>Fire losses to U.S. buildings could nearly triple by 2060 without new protections — Phys.org</strong>
 <p class="blog-list-cont">Researchers at the University of Colorado Boulder's Cooperative Institute for Research in Environmental Sciences reconstructed fire risk to structures from 1945 to 2023 using historical burned-area and development data. They combined that record with weather, climate and housing-density projections to model outcomes through 2060. Under moderate climate mitigation and no new adaptations, the model projects up to 449,100 buildings damaged or destroyed. The largest relative increase in risk appears in the central United States, where grassland fires are rising. In the western states, 30 percent of census tracts facing the steepest risk increases already show high poverty and housing burden. The work appears in Nature Communications. Virginia Iglesias, the lead author, stated that this is a call for action because doing nothing about climate change, building patterns or community involvement will drive fire risk significantly higher. The eastern U.S. experiences fires that are just as destructive as those in the west, yet communities there remain less prepared because they have seen fewer destructive events historically. Colorado adopted a new wildfire resiliency code in July 2025 aimed at reducing risk to life and property, though code changes alone are insufficient without addressing social vulnerability. Iglesias noted that risk is not only about where fires occur but also whether communities have resources to reduce impacts and recover. The results highlight that action requires targeted investment so policies and building codes are applied where they will have the greatest impact. Source: <a href="https://phys.org/news/2026-11-losses-triple.html" target="_blank" rel="noopener">phys.org</a></p>
 </li>
-<li><strong>Study dives into lesser-known climate impacts of global reforestation — Phys.org</strong>
+<li id="story-study-dives-into-lesser-known-climate-impacts-of-global-refo"><strong>Study dives into lesser-known climate impacts of global reforestation — Phys.org</strong>
 <p class="blog-list-cont">Simon Fraser University researchers used an Earth-system model to trace non-CO₂ effects of large-scale forestation. Forests absorb more sunlight than grasslands, especially in snowy regions, and the resulting warmer air can increase atmospheric water vapor. When that air crosses oceans, it raises sea-surface temperatures and evaporation, amplifying the greenhouse effect. Oceans absorb the added heat slowly, so the full remote warming unfolds over centuries. The study was published in Earth System Dynamics. Pierre Etienne Banville, the lead author and a master's student in SFU Geography, explained that large-scale forestation alters land surface properties and leads to temperature changes that travel beyond planting sites. Banville added that the benefit of CO₂ removal occurs relatively quickly as trees grow, yet the non-CO₂ effects may creep up more slowly and offset some of that cooling. The work shows that awareness of these non-CO₂ effects and their differing time frames is essential when developing policies for nature-based solutions. Banville emphasized that achieving climate goals by a specific date requires accounting for all effects that will occur. Source: <a href="https://phys.org/news/2026-11-lesser-climate-impacts-global-reforestation.html" target="_blank" rel="noopener">phys.org</a></p>
 </li>
-<li><strong>Climate change is making the tropics hotter — Phys.org</strong>
+<li id="story-climate-change-is-making-the-tropics-hotter"><strong>Climate change is making the tropics hotter — Phys.org</strong>
 <p class="blog-list-cont">Researchers examined long-term records from La Selva in Costa Rica and El Verde in Puerto Rico. Average temperatures changed little, yet days exceeding the 95th-percentile heat threshold rose from eight per year to thirty at La Selva by 2024. La Selva also recorded more extreme rainfall events, while El Verde saw an increase in dry days from 152 to 170 per year. The findings were published in PLOS Climate. Alonso Ramirez, lead author and professor at North Carolina State University, noted that instances of rainfall exceeding the 99th percentile at La Selva rose from around one event per year between 1983 and 1985 to six per year in 2024. Marcelo Ardon, co-author and professor at NC State, observed that one site is getting wetter and the other drier despite their relative proximity, which was surprising given expectations of similar trends. Ramirez stated that conventional wisdom holds that protected tropical areas should show little change from anthropogenic impacts, yet these research hotspots demonstrate clear shifts in climate and ecosystem functioning. Co-authors included researchers from Universidad de San Carlos de Guatemala, The Jones Center at Ichauway and NC State University. Source: <a href="https://phys.org/news/2026-11-climate-tropics-hotter.html" target="_blank" rel="noopener">phys.org</a></p>
 </li>
-<li><strong>UK storm surges have far-flung, global climate connections — Phys.org</strong>
+<li id="story-uk-storm-surges-have-far-flung-global-climate-connections"><strong>UK storm surges have far-flung, global climate connections — Phys.org</strong>
 <p class="blog-list-cont">Cambridge University scientists analyzed seventy years of sea-level records around northwestern Europe. They isolated extreme surge events and used machine learning to group coastlines that experience them together. Low pressure over Iceland relative to the Azores shifts the jet stream northward and directs surges toward northern and central U.K. coasts. The opposite pressure pattern routes storms southward. The study appears in the Journal of Geophysical Research: Oceans. Lisanne Blok, the lead author from Cambridge Earth Sciences, found that the largest influence on storm surge location comes from atmospheric pressure patterns across the Northern Hemisphere and specifically the North Atlantic. Blok noted that the relationships were clearer than expected, especially across large distances, and that identifying emerging conditions in the Atlantic could allow forecasters to pinpoint which coastal stretches should prepare for flooding. The North Sea's narrow funnel shape and shallow basin amplify surge heights, placing many low-lying communities at heightened risk. Blok added that storms driving extreme surges in southwest England tend to originate off eastern Canada, while those affecting the North Sea and Scotland often come from off Greenland. Source: <a href="https://phys.org/news/2026-11-uk-storm-surges-flung-global.html" target="_blank" rel="noopener">phys.org</a></p>
 </li>
-<li><strong>Microbes at the end of the Earth: Antarctica's hidden biodiversity — Phys.org</strong>
+<li id="story-microbes-at-the-end-of-the-earth-antarcticas-hidden-biodiver"><strong>Microbes at the end of the Earth: Antarctica's hidden biodiversity — Phys.org</strong>
 <p class="blog-list-cont">A study published in Proceedings of the National Academy of Sciences compared Antarctic Arthrobacter strains with isolates from the Atacama Desert, Svalbard and the Tibetan Plateau. Distinct Antarctic lineages emerged that appear absent elsewhere, consistent with fifteen million years of geographic isolation by the circumpolar current. Soil temperatures at the sites range from 8 °C in summer to below −25 °C in winter. The same adaptations that allow survival may yield new antimicrobial compounds. Caray A Walker and Melody Clark, the authors, noted that Antarctic organisms have evolved remarkable solutions to extreme cold, desiccation and high UV-B exposure. Their earlier research cultured bacteria from eight Antarctic marine invertebrate species and found that two strains inhibited growth of epidemic methicillin-resistant Staphylococcus aureus, Micrococcus luteus and Candida albicans in laboratory tests. A separate study monitored antimicrobial resistance around the Rothera Research Station and found that treated wastewater has only a limited effect on surrounding marine microbial communities, though the bacteria adapted easily to warmer temperatures in lab conditions. These microbes play a fundamental role in nutrient cycling and form the base of Antarctic food webs. Source: <a href="https://phys.org/news/2026-11-microbes-earth-antarctica-hidden-biodiversity.html" target="_blank" rel="noopener">phys.org</a></p>
 </li>
-<li><strong>Gas inside us could fight wound infections, moth study shows — Phys.org</strong>
+<li id="story-gas-inside-us-could-fight-wound-infections-moth-study-shows"><strong>Gas inside us could fight wound infections, moth study shows — Phys.org</strong>
 <p class="blog-list-cont">University of Reading researchers loaded nitric oxide into organosilica nanoparticles that release the gas slowly over hours. One hour after infecting wax-moth larvae with skin-infection bacteria, they injected the particles. Nine in ten treated larvae survived three days, compared with roughly six in ten untreated larvae. In separate flask tests the particles reduced bacterial counts by four to five orders of magnitude. The work was published in the Journal of Drug Delivery Science and Technology. Vitaliy Khutoryanskiy, the lead researcher, explained that nitric oxide attacks germs on several fronts at once, making it harder for bacteria to develop resistance, and that the particles address the challenge of storing and releasing the gas slowly. Wax moth larvae weigh about a quarter of a gram yet fight germs in ways similar to humans, allowing tests of both safety and effectiveness while reducing reliance on mammalian experiments. Khutoryanskiy's team is developing tests that use insects and other invertebrates to study new medicines and drug delivery systems. The findings suggest the approach could supply a non-antibiotic option for infected wounds where conventional treatments struggle. Source: <a href="https://phys.org/news/2026-11-gas-wound-infections-moth.html" target="_blank" rel="noopener">phys.org</a></p>
 </li>
-<li><strong>‘Three-parent IVF’ was supposed to prevent mitochondrial disease. Studies are raising doubts — STAT News</strong>
+<li id="story-three-parent-ivf-was-supposed-to-prevent-mitochondrial-disea"><strong>‘Three-parent IVF’ was supposed to prevent mitochondrial disease. Studies are raising doubts — STAT News</strong>
 <p class="blog-list-cont">Eight healthy children born in the U.K. last year demonstrated that mitochondrial replacement techniques can lower transmission of disease-causing mitochondrial mutations. Subsequent U.K. data and small pilot studies elsewhere have raised questions about whether preventing mitochondrial disease is the optimal first clinical use of the method. Regulators in Australia are preparing their own national trial of the approach. The technique combines genes from a mother and father with mutation-free DNA in the mitochondria of a donor egg. Emerging data have prompted scientists and ethicists to rethink potential risks and benefits before wider adoption. Source: <a href="https://www.statnews.com/2026/11/03/three-parent-ivf-safety-ethics-questions-mitochondrial-replacement-technology/" target="_blank" rel="noopener">statnews.com</a></p>
 </li>
-<li><strong>Scientists discover new Alzheimer’s drug that repairs DNA damage and reduces brain inflammation — ScienceDaily</strong>
+<li id="story-scientists-discover-new-alzheimers-drug-that-repairs-dna-dam"><strong>Scientists discover new Alzheimer’s drug that repairs DNA damage and reduces brain inflammation — ScienceDaily</strong>
 <p class="blog-list-cont">King's College London tested KCL-286, an oral small molecule originally developed for spinal-cord injury, in a mouse model of Alzheimer's disease. The compound activates a protein in the retinoic-acid pathway and reduced both DNA double-strand breaks and brain inflammation. KCL-286 has already completed Phase 1 human safety trials for its original indication. Professor Jonathan Corcoran noted that the drug is first-in-class and orally bioavailable, which will dramatically cut the traditional multi-year timeline for new drug development. Dr. Maria Goncalves, who project-managed the development, stated that the findings demonstrate KCL-286 targets DNA damage and reduces inflammation, two processes that occur very early in Alzheimer's progression. The approach differs from treatments focused primarily on amyloid-beta or tau by addressing additional early biological changes. Earlier research linked disruptions in the retinoic-acid pathway to amyloid-beta deposits in rat brains, suggesting the pathway's relevance to the disease. Source: <a href="https://www.sciencedaily.com/releases/2026/11/261102075806.htm" target="_blank" rel="noopener">sciencedaily.com</a></p>
 </li>
-<li><strong>Chinese PhD students in clinical medicine can graduate without a thesis — Nature</strong>
+<li id="story-chinese-phd-students-in-clinical-medicine-can-graduate-witho"><strong>Chinese PhD students in clinical medicine can graduate without a thesis — Nature</strong>
 <p class="blog-list-cont">Draft policy documents released on 22 October allow professional master’s and PhD students in clinical medicine to submit a practical achievement such as a clinical-case analysis instead of a thesis. The change follows a similar pathway introduced for engineering students in 2024. Universities will set their own assessment standards for the new route. Futao Huang, a researcher of higher-education policy at Hiroshima University, said the reform is a step in the right direction because students preparing for professional careers should be trained and assessed in ways that reflect those careers. Zhou Feifei, a spinal surgeon at Peking University Third Hospital, noted that the new pathway means students can be assessed on the contribution their research will bring to patients and society. One student, Tie Dazhao, became the first to graduate with a practical PhD in clinical medicine in June after developing an artificial-intelligence-empowered software program to help physicians classify a rare spine condition. Liping Duan, chief physician of gastroenterology at Peking University Third Hospital, said the biggest challenge will be creating a uniform standard to assess practical achievements across different medical fields. Source: <a href="https://www.nature.com/articles/d41586-026-03480-7" target="_blank" rel="noopener">nature.com</a></p>
 </li>
 </ol>
@@ -1199,48 +1288,48 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://phys.org/news/2026-11-losses-triple.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Fire losses to U.S. buildings could nearly triple by 2060 without new protections</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://phys.org/news/2026-11-lesser-climate-impacts-global-reforestation.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Study dives into lesser-known climate impacts of global reforestation</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://phys.org/news/2026-11-climate-tropics-hotter.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Climate change is making the tropics hotter</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://phys.org/news/2026-11-uk-storm-surges-flung-global.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">UK storm surges have far-flung, global climate connections</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://phys.org/news/2026-11-microbes-earth-antarctica-hidden-biodiversity.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Microbes at the end of the Earth</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://phys.org/news/2026-11-gas-wound-infections-moth.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Gas inside us could fight wound infections, moth study shows</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://www.statnews.com/2026/11/03/three-parent-ivf-safety-ethics-questions-mitochondrial-replacement-technology/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=statnews.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">statnews.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=statnews.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">‘Three-parent IVF’ was supposed to prevent mitochondrial disease. Studies are raising doubts</span><span class="source-domain source-domain--sub">statnews.com</span></span>
                     </a>
                     
                     <a href="https://www.sciencedaily.com/releases/2026/11/261102075806.htm" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=sciencedaily.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">sciencedaily.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=sciencedaily.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Scientists discover new Alzheimer’s drug that repairs DNA damage and reduces brain inflammation</span><span class="source-domain source-domain--sub">sciencedaily.com</span></span>
                     </a>
                     
                     <a href="https://www.nature.com/articles/d41586-026-03480-7" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=nature.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">nature.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=nature.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Chinese PhD students in clinical medicine can graduate without a thesis</span><span class="source-domain source-domain--sub">nature.com</span></span>
                     </a>
                     
                 </div>
@@ -1588,46 +1677,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 10 sources</span> <span aria-hidden="true">·</span> <span>6 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>2 claims published and marked not yet verified</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20Planetterrian%20Daily%20Ep233&body=Re%3A%20https%3A//nerranetwork.com/blog/planetterrian/ep233.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get a quiet nudge with occasional Personal tips. No charge, no card. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-          data-source="src-nerranetwork"
-          data-show="planetterrian"
-          data-form-id="blog-planetterrian-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Shows stay free either way."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Save my email"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-planetterrian"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-planetterrian" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-planetterrian">Company</label>
-            <input type="text" id="spi-post-company-planetterrian" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Save my email
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        We’ll only email you about Nerra Personal. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20Planetterrian%20Daily%20Ep233&body=Re: https://nerranetwork.com/blog/planetterrian/ep233.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1651,7 +1700,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                       data-source="src-nerranetwork"
                       data-form-id="blog-planetterrian-newsletter"
                       data-label-loading="Subscribing…"
-                      data-label-done="Check your email ✓"
+                      data-label-done="You’re in. Nerra Daily arrives at 7 AM Eastern ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
                     <input type="hidden" name="tag" value="Planetterrian Daily">
@@ -1660,6 +1709,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1713,7 +1763,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep232.html" class="blog-related-card" style="--card-show-color: #017A99">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #017A99, white 35%)">Ep 232</span>
-                        <h3>AI cloud lab uses robots and models to compress protein… · Planetterrian Daily</h3>
+                        <h3>AI cloud lab uses robots and models · Planetterrian Daily</h3>
                     </a>
                     
                     <a href="ep235.html" class="blog-related-card" style="--card-show-color: #017A99">
@@ -1723,7 +1773,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep231.html" class="blog-related-card" style="--card-show-color: #017A99">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #017A99, white 35%)">Ep 231</span>
-                        <h3>Researchers identified claudin-4 as the receptor that… · Planetterrian Daily</h3>
+                        <h3>Researchers identified claudin-4 as the receptor · Planetterrian Daily</h3>
                     </a>
                     
                     <a href="ep236.html" class="blog-related-card" style="--card-show-color: #017A99">
@@ -1745,17 +1795,10 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                 <h2>You Might Also Like</h2>
                 <div class="blog-related-grid">
                     
-                    <a href="../../blog/fascinating_frontiers/ep242.html" class="blog-related-card" style="--card-show-color: #6B47FF">
+                    <a href="../../blog/longevity/ep007.html" class="blog-related-card" style="--card-show-color: #3F6212">
                         
-                        <span class="blog-related-show" style="color: color-mix(in srgb, #6B47FF, white 35%)">Fascinating Frontiers</span>
-                        <h3>Six planets around HD110067 orbit in exact resonance, preserving the configuration they held at formation.</h3>
-                        
-                    </a>
-                    
-                    <a href="../../blog/ai_chips/ep043.html" class="blog-related-card" style="--card-show-color: #4338CA">
-                        
-                        <span class="blog-related-show" style="color: color-mix(in srgb, #4338CA, white 35%)">AI Chips & Data Centres Daily</span>
-                        <h3>Twenty billion pounds is lined up for up to one gigawatt beside a Yorkshire power station.</h3>
+                        <span class="blog-related-show" style="color: color-mix(in srgb, #3F6212, white 35%)">Longevity Weekly</span>
+                        <h3>Nearly twelve thousand older adults in a randomised trial had fewer falls and injuries.</h3>
                         
                     </a>
                     
@@ -1763,6 +1806,13 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         
                         <span class="blog-related-show" style="color: color-mix(in srgb, #007A99, white 35%)">Nerra Daily</span>
                         <h3>Tuesday edition — Starlink rescues, AI weight edits, and data-center investments</h3>
+                        
+                    </a>
+                    
+                    <a href="../../blog/spacex/ep150.html" class="blog-related-card" style="--card-show-color: #1A5CFF">
+                        
+                        <span class="blog-related-show" style="color: color-mix(in srgb, #1A5CFF, white 35%)">SpaceX Daily</span>
+                        <h3>Starlink terminals coordinated an Atlantic rescue in real time yesterday.</h3>
                         
                     </a>
                     
@@ -2006,7 +2056,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                     <p style="margin-top:0.5rem;font-size:0.85rem;">
-                        <a href="../../personal-interest.html">Personal tips by email — no charge →</a>
+                        <a href="../../personal-interest.html">Hear a Nerra Personal sample →</a>
                         <span style="opacity:0.5;margin:0 0.35rem;">·</span>
                         <a href="../../join.html">Or start Nerra Personal →</a>
                         <a class="nn-account-link" href="../../account.html" style="display:none;margin-left:0.75rem;">Your account →</a>
@@ -2216,7 +2266,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=708996ab" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
@@ -2246,7 +2296,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <button type="button" class="nn-consent-close" aria-label="Close">&times;</button>
             <div class="nn-consent-copy">
                 <h2 class="nn-consent-heading" id="nn-consent-heading">Cookies on Nerra</h2>
-                <div class="nn-consent-text">Some cookies keep the site working. Before you choose, Google gets only basic, cookie-free signals (for example, that a page loaded), with no cookies or IDs that identify you. With your OK you can also turn on: Analytics, which uses Google Analytics cookies to show us which pages and episodes are useful, and Ad measurement, which uses Google Ads to measure sign-ups from our ads. When you sign up for Personal tips, Ad measurement also sends Google a coded (hashed) version of your email. Change your mind any time from Cookie settings at the bottom of every page. <a class="nn-consent-privacy" href="../../privacy-policy.html">Privacy policy</a>.</div>
+                <div class="nn-consent-text">Some cookies keep the site working. Before you choose, Google gets only basic, cookie-free signals (for example, that a page loaded), with no cookies or IDs that identify you. With your OK you can also turn on: Analytics, which uses Google Analytics cookies to show us which pages and episodes are useful, and Ad measurement, which uses Google Ads to measure sign-ups from our ads. When you sign up from a Nerra Personal page, Ad measurement also sends Google a coded (hashed) version of your email. Change your mind any time from Cookie settings at the bottom of every page. <a class="nn-consent-privacy" href="../../privacy-policy.html">Privacy policy</a>.</div>
             </div>
             <div class="nn-consent-actions">
                 <button type="button" class="nn-consent-btn" data-nn-consent="accept-all">Accept all</button>

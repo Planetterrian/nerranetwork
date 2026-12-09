@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="Longevity Weekly Blog RSS" href="https://nerranetwork.com/blog_longevity.rss">
@@ -349,7 +349,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1101,6 +1101,34 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow Longevity Weekly</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="longevity"
+                   href="https://podcasts.apple.com/us/podcast/id6818850510?utm_source=nerranetwork&utm_medium=blog&utm_campaign=longevity"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="longevity"
+                   href="../../longevity_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/longevity/ep006.html"
+                        data-share-title="A clinical trial found daily fiber eased knee osteoarthritis pain and improved strength.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1144,28 +1172,82 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get Longevity Weekly in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="longevity"
+                      data-form-id="blog-longevity-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="Longevity Weekly">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>A clinical trial found a daily fiber supplement reduced knee osteoarthritis pain, improved muscle strength, and reduced pain sensitivity, with a possible link to gut bacteria and GLP-1. <a href="https://www.sciencedaily.com/releases/2026/10/261027230715.htm" target="_blank" rel="noopener" class="blog-key-facts-src">sciencedaily.com</a></li>
+                    <li>Atorvastatin increased osteoblast formation by restricting RAC1 prenylation and enabling NF-kappa-B-mediated Oln transcription, while estrogen promotes Oln transcription in the same LEPR-positive cells via estrogen receptor-alpha. <a href="https://www.nature.com/articles/s43587-026-01257-1" target="_blank" rel="noopener" class="blog-key-facts-src">nature.com</a></li>
+                    <li>Life Biosciences announced interim data from a Phase 1 clinical trial of ER-100 in three participants. <a href="https://lifespan.io/life-biosciences-announces-first-in-human-phase-1-trial-data/" target="_blank" rel="noopener" class="blog-key-facts-src">lifespan.io</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">9 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-a-simple-daily-fiber-supplement-reduced-arthritis-pain-and-i">A simple daily fiber supplement reduced arthritis pain and improved strength</a></li>
+                    <li><a href="#story-statins-promote-bone-anabolism-in-estrogen-deficiency-by-ind">Statins promote bone anabolism in estrogen deficiency by inducing osteogenic differentiation of skeletal stem/progenitor cells</a></li>
+                    <li><a href="#story-life-biosciences-announces-first-in-human-phase-1-trial-data">Life Biosciences Announces First-in-Human Phase 1 Trial Data</a></li>
+                    <li><a href="#story-longevity-expert-reveals-the-behaviours-that-could-add-15-20">Longevity expert reveals the behaviours that could add ‘15-20 years’ to your life: The Independent</a></li>
+                    <li><a href="#story-reviewing-what-is-known-of-how-the-aging-gut-microbiome-may">Reviewing What is Known of How the Aging Gut Microbiome May Contribute to Osteoporosis: Fight Aging!</a></li>
+                </ol>
+                <details class="blog-stories-more">
+                    <summary>All 9 stories</summary>
+                    <ol start="6">
+                        <li><a href="#story-mir-3155b-is-a-senomorphic-microrna-reducing-senescent-cell">miR-3155b is a Senomorphic MicroRNA, Reducing Senescent Cell Inflammatory Signaling: Fight Aging!</a></li>
+                        <li><a href="#story-fish-oil-supplements-fail-major-test-for-memory-and-brain-ag">Fish Oil Supplements Fail Major Test for Memory and Brain Aging</a></li>
+                        <li><a href="#story-how-important-is-lipid-metabolism-dysfunction-in-the-aging-o">How Important is Lipid Metabolism Dysfunction in the Aging of Microglia?: Fight Aging!</a></li>
+                        <li><a href="#story-the-regulatory-bottleneck-in-aging-biology">The Regulatory Bottleneck in Aging Biology</a></li>
+                    </ol>
+                </details>
+            </nav>
+            
             <p><strong>What You Need to Know:</strong> A clinical trial found a daily fiber supplement eased knee osteoarthritis pain and improved strength, with researchers tying the change to gut bacteria and GLP-1. Separately, a Nature Aging paper linked statin use with a slower bone-density decline after menopause, while the bone-building mechanism it describes is experimental work in leptin-receptor-positive marrow cells. Life Biosciences also said it has interim data from a first-in-human Phase 1 reprogramming trial in three people.</p>
 <h2 id="the-week-in-longevity">The Week in Longevity</h2>
-<p><strong>A simple daily fiber supplement reduced arthritis pain and improved strength: ScienceDaily Nutrition</strong></p>
+<p id="story-a-simple-daily-fiber-supplement-reduced-arthritis-pain-and-i"><strong>A simple daily fiber supplement reduced arthritis pain and improved strength: ScienceDaily Nutrition</strong></p>
 <p>ScienceDaily reported a new clinical trial in which a daily fiber supplement reduced knee osteoarthritis pain, improved muscle strength, and made the body less sensitive to pain. That is a human clinical trial, not an animal study, and these sources do not establish that any regulator has approved a fiber supplement for an aging-related use. Researchers said the benefits may be linked to changes in gut bacteria and the hormone GLP-1. The write-up calls that link a promising approach to arthritis relief, which is a proposed mechanism, not proof that GLP-1 caused the pain change. Source: <a href="https://www.sciencedaily.com/releases/2026/10/261027230715.htm" target="_blank" rel="noopener">sciencedaily.com</a></p>
-<p><strong>Statins promote bone anabolism in estrogen deficiency by inducing osteogenic differentiation of skeletal stem/progenitor cells: Nature Aging</strong></p>
+<p id="story-statins-promote-bone-anabolism-in-estrogen-deficiency-by-ind"><strong>Statins promote bone anabolism in estrogen deficiency by inducing osteogenic differentiation of skeletal stem/progenitor cells: Nature Aging</strong></p>
 <p>Yang and colleagues, in Nature Aging, report that statin use was associated with a slower annual decline in bone mineral density in postmenopausal women, an observational association rather than a randomized trial of bone outcomes. In the same paper, atorvastatin promoted bone anabolism specifically under estrogen-deficient conditions by inducing osteogenic differentiation of leptin-receptor-expressing bone marrow stromal cells, which include skeletal stem and progenitor cells. That cell-level work is experimental: atorvastatin increased osteoblast formation by restricting RAC1 prenylation and enabling nuclear factor kappa B-mediated Oln transcription. Estrogen, the paper says, acts on the same LEPR-positive cells through estradiol–estrogen receptor-alpha signaling to promote Oln transcription, so statins are described as compensating for reduced estrogen signaling by a different route. These sources do not establish regulatory approval of statins for an aging-related bone use; the authors frame the finding as relevant beyond cholesterol management. Earlier observational studies, the paper notes, have varied across cohorts, endpoints, and designs. Source: <a href="https://www.nature.com/articles/s43587-026-01257-1" target="_blank" rel="noopener">nature.com</a></p>
-<p><strong>Life Biosciences Announces First-in-Human Phase 1 Trial Data: Lifespan.io</strong></p>
+<p id="story-life-biosciences-announces-first-in-human-phase-1-trial-data"><strong>Life Biosciences Announces First-in-Human Phase 1 Trial Data: Lifespan.io</strong></p>
 <p>Since October 14, the open question on partial reprogramming was whether a first human trial existed; Life Biosciences has now announced interim data from a Phase 1 clinical trial of ER-100 in three participants. Lifespan.io describes the company as developing cellular rejuvenation medicines aimed at diseases of aging. A Fight Aging! newsletter the day before headed the same development as initial results from the first reprogramming trial. This is an early human trial announcement, not a published efficacy result, and these sources do not establish regulatory approval of ER-100 for any aging-related use. Source: <a href="https://lifespan.io/life-biosciences-announces-first-in-human-phase-1-trial-data/" target="_blank" rel="noopener">lifespan.io</a></p>
-<p><strong>Longevity expert reveals the behaviours that could add ‘15-20 years’ to your life: The Independent</strong></p>
+<p id="story-longevity-expert-reveals-the-behaviours-that-could-add-15-20"><strong>Longevity expert reveals the behaviours that could add ‘15-20 years’ to your life: The Independent</strong></p>
 <p>In an Independent interview, Professor Valter Longo, who heads the Longevity Institute at the University of Southern California, named a mostly plant-based pattern with some fish and little meat, a daily eating window, regular exercise, and better sleep as the low-cost actions he favors. That is expert opinion from an interview, not a new randomized human trial, and these sources do not establish that a regulator has approved a longevity diet. He said a twelve-hour eating window limits excessive eating while avoiding fasting stretches of sixteen hours or more, which he said some research associates with higher heart-disease risk. He also said his longevity diet inspired Michael Mosley’s 5:2 diet. Source: <a href="https://www.independent.co.uk/health-and-fitness/how-to-live-longer-professor-valter-longo-b3074209.html" target="_blank" rel="noopener">independent.co.uk</a></p>
-<p><strong>Reviewing What is Known of How the Aging Gut Microbiome May Contribute to Osteoporosis: Fight Aging!</strong></p>
+<p id="story-reviewing-what-is-known-of-how-the-aging-gut-microbiome-may"><strong>Reviewing What is Known of How the Aging Gut Microbiome May Contribute to Osteoporosis: Fight Aging!</strong></p>
 <p>A Fight Aging! review describes the gut microbiome as thousands of microbial species whose balance shifts with age, with microbes that provoke chronic inflammation growing at the expense of microbes that make beneficial metabolites. The piece says researchers mapping human populations have found correlations between microbiome features, microbial metabolites, and age-related diseases, and it expects osteoporosis to have many such connections. Those are correlations discussed in a review, not a trial showing that changing the microbiome prevents fractures. Source: <a href="https://www.fightaging.org/archives/2026/10/reviewing-what-is-known-of-how-the-aging-gut-microbiome-may-contribute-to-osteoporosis/" target="_blank" rel="noopener">fightaging.org</a></p>
-<p><strong>miR-3155b is a Senomorphic MicroRNA, Reducing Senescent Cell Inflammatory Signaling: Fight Aging!</strong></p>
+<p id="story-mir-3155b-is-a-senomorphic-microrna-reducing-senescent-cell"><strong>miR-3155b is a Senomorphic MicroRNA, Reducing Senescent Cell Inflammatory Signaling: Fight Aging!</strong></p>
 <p>Fight Aging! reports researchers describing miR-3155b as a senomorphic microRNA that suppresses inflammatory signaling from senescent cells, in work aimed at senescent cells left by cancer therapy. Senomorphic approaches, as that piece defines them, suppress harmful senescent-cell behavior rather than destroying the cells, which is the senolytic strategy, or slowing their creation, which is the senostatic strategy. This is a preclinical discovery report, not a human trial, and these sources do not establish regulatory approval of miR-3155b for any use. Source: <a href="https://www.fightaging.org/archives/2026/10/mir-3155b-is-a-senomorphic-microrna-reducing-senescent-cell-inflammatory-signaling/" target="_blank" rel="noopener">fightaging.org</a></p>
 <h2 id="also-today">Also Today</h2>
-<p><strong>Fish Oil Supplements Fail Major Test for Memory and Brain Aging: AOL.com</strong></p>
+<p id="story-fish-oil-supplements-fail-major-test-for-memory-and-brain-ag"><strong>Fish Oil Supplements Fail Major Test for Memory and Brain Aging: AOL.com</strong></p>
 <p>AOL reported that fish oil supplements failed a major test for memory and brain aging. Source: <a href="https://www.aol.com/articles/fish-oil-supplements-fail-major-132200000.html" target="_blank" rel="noopener">aol.com</a></p>
-<p><strong>How Important is Lipid Metabolism Dysfunction in the Aging of Microglia?: Fight Aging!</strong></p>
+<p id="story-how-important-is-lipid-metabolism-dysfunction-in-the-aging-o"><strong>How Important is Lipid Metabolism Dysfunction in the Aging of Microglia?: Fight Aging!</strong></p>
 <p>Fight Aging! writes that microglia become more inflammatory with age, adding to chronic brain inflammation that can disrupt function and contribute to neurodegenerative disease, and that senescence explains only some of that shift. Source: <a href="https://www.fightaging.org/archives/2026/10/how-important-is-lipid-metabolism-dysfunction-in-the-aging-of-microglia/" target="_blank" rel="noopener">fightaging.org</a></p>
-<p><strong>The Regulatory Bottleneck in Aging Biology: Lifespan.io</strong></p>
+<p id="story-the-regulatory-bottleneck-in-aging-biology"><strong>The Regulatory Bottleneck in Aging Biology: Lifespan.io</strong></p>
 <p>Lifespan.io reports that researchers developing biomedical repair therapies meant to address several age-related diseases at once are still put through existing regulatory pathways. Source: <a href="https://lifespan.io/the-regulatory-bottleneck-in-aging-biology/" target="_blank" rel="noopener">lifespan.io</a></p>
 <h2 id="mechanism-of-the-week-biomarkers-of-aging">Mechanism of the Week: Biomarkers of Aging</h2>
 <p>In cognitively unimpaired adults, a conditional network analysis of blood inflammation markers found a CXCL5-driven network associated with age, sex, and the cerebrospinal-fluid ratio of amyloid-beta 42 to amyloid-beta 40. That study, in Neurobiology of Aging, is observational network modeling, not a treatment trial. It asked how blood inflammation markers relate directly to one another in typical aging, then split those networks into eigenvectors with hub proteins and tested the resulting eigenproteins against demographics, core Alzheimer’s biomarkers in cerebrospinal fluid and blood, and immune health history.</p>
@@ -1217,48 +1299,48 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://www.sciencedaily.com/releases/2026/10/261027230715.htm" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=sciencedaily.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">sciencedaily.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=sciencedaily.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">A simple daily fiber supplement reduced arthritis pain and improved strength</span><span class="source-domain source-domain--sub">sciencedaily.com</span></span>
                     </a>
                     
                     <a href="https://www.nature.com/articles/s43587-026-01257-1" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=nature.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">nature.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=nature.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Statins promote bone anabolism in estrogen deficiency by inducing osteogenic differentiation of skeletal stem/progenitor cells</span><span class="source-domain source-domain--sub">nature.com</span></span>
                     </a>
                     
                     <a href="https://lifespan.io/life-biosciences-announces-first-in-human-phase-1-trial-data/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=lifespan.io&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">lifespan.io</span>
+                        <img src="https://www.google.com/s2/favicons?domain=lifespan.io&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Life Biosciences Announces First-in-Human Phase 1 Trial Data</span><span class="source-domain source-domain--sub">lifespan.io</span></span>
                     </a>
                     
                     <a href="https://www.independent.co.uk/health-and-fitness/how-to-live-longer-professor-valter-longo-b3074209.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=independent.co.uk&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">independent.co.uk</span>
+                        <img src="https://www.google.com/s2/favicons?domain=independent.co.uk&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Longevity expert reveals the behaviours that could add ‘15-20 years’ to your life</span><span class="source-domain source-domain--sub">independent.co.uk</span></span>
                     </a>
                     
                     <a href="https://www.fightaging.org/archives/2026/10/reviewing-what-is-known-of-how-the-aging-gut-microbiome-may-contribute-to-osteoporosis/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=fightaging.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">fightaging.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=fightaging.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Reviewing What is Known of How the Aging Gut Microbiome May Contribute to Osteoporosis</span><span class="source-domain source-domain--sub">fightaging.org</span></span>
                     </a>
                     
                     <a href="https://www.fightaging.org/archives/2026/10/mir-3155b-is-a-senomorphic-microrna-reducing-senescent-cell-inflammatory-signaling/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=fightaging.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">fightaging.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=fightaging.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">miR-3155b is a Senomorphic MicroRNA, Reducing Senescent Cell Inflammatory Signaling</span><span class="source-domain source-domain--sub">fightaging.org</span></span>
                     </a>
                     
                     <a href="https://www.aol.com/articles/fish-oil-supplements-fail-major-132200000.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=aol.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">aol.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=aol.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Fish Oil Supplements Fail Major Test for Memory and Brain Aging</span><span class="source-domain source-domain--sub">aol.com</span></span>
                     </a>
                     
                     <a href="https://www.fightaging.org/archives/2026/10/how-important-is-lipid-metabolism-dysfunction-in-the-aging-of-microglia/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=fightaging.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">fightaging.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=fightaging.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">How Important is Lipid Metabolism Dysfunction in the Aging of Microglia?</span><span class="source-domain source-domain--sub">fightaging.org</span></span>
                     </a>
                     
                     <a href="https://lifespan.io/the-regulatory-bottleneck-in-aging-biology/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=lifespan.io&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">lifespan.io</span>
+                        <img src="https://www.google.com/s2/favicons?domain=lifespan.io&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">The Regulatory Bottleneck in Aging Biology</span><span class="source-domain source-domain--sub">lifespan.io</span></span>
                     </a>
                     
                 </div>
@@ -1652,48 +1734,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 16 sources</span> <span aria-hidden="true">·</span> <span>20 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20Longevity%20Weekly%20Ep6&body=Re%3A%20https%3A//nerranetwork.com/blog/longevity/ep006.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get Nerra Daily, the free 7:00 AM Eastern email with the day’s stories from every show. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-              data-newsletter="1"
-          data-source="src-nerranetwork"
-          data-show="longevity"
-          data-form-id="blog-longevity-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Send me Nerra Daily"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-longevity"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-longevity" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-longevity">Company</label>
-            <input type="text" id="spi-post-company-longevity" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Send me Nerra Daily
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        One email a day. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-        <a href="../../personal-interest.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra Personal →</a>
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20Longevity%20Weekly%20Ep6&body=Re: https://nerranetwork.com/blog/longevity/ep006.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1726,6 +1766,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1789,12 +1830,12 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep004.html" class="blog-related-card" style="--card-show-color: #3F6212">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #3F6212, white 35%)">Ep 4</span>
-                        <h3>A 48% higher dementia risk tracked frequent napping in… · Longevity Weekly</h3>
+                        <h3>A 48% higher dementia risk tracked frequent napping · Longevity Weekly</h3>
                     </a>
                     
                     <a href="ep009.html" class="blog-related-card" style="--card-show-color: #3F6212">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #3F6212, white 35%)">Ep 9</span>
-                        <h3>Every extra hour of daytime napping tracked with a 13… · Longevity Weekly</h3>
+                        <h3>Every extra hour of daytime napping tracked · Longevity Weekly</h3>
                     </a>
                     
                 </div>
@@ -2282,7 +2323,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=7c005f65" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>

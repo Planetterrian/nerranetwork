@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="Tesla Shorts Time Blog RSS" href="https://nerranetwork.com/blog_tesla.rss">
@@ -366,7 +366,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1123,6 +1123,42 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow Tesla Shorts Time</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="tesla"
+                   href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=blog&utm_campaign=tesla"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="spotify" data-show="tesla"
+                   href="https://open.spotify.com/show/7I1DIaUaSlVsYliigOe6sS?utm_source=nerranetwork&utm_medium=blog&utm_campaign=tesla"
+                   target="_blank" rel="noopener">Spotify</a>
+                
+                <a class="blog-follow-chip" data-follow="youtube" data-show="tesla"
+                   href="https://www.youtube.com/playlist?list=PLRHMnzNNXPYCRrcYpPwAzjaRXqzKRUl23"
+                   target="_blank" rel="noopener">YouTube</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="tesla"
+                   href="../../podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/tesla/ep671.html"
+                        data-share-title="Italy&#39;s FSD approval nearly doubles the EU population covered by supervised autonomous driving to 28.72 percent.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1173,58 +1209,118 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get Tesla Shorts Time in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="tesla"
+                      data-form-id="blog-tesla-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="Tesla Shorts Time">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>Italy’s nearly 60 million residents push the population represented by approved markets from 15.53% to 28.72% of the EU. <a href="https://x.com/tslaming/status/2123730727049314491" target="_blank" rel="noopener" class="blog-key-facts-src">x.com</a></li>
+                    <li>Energy storage funding surged 49% in the first nine months of 2026. <a href="https://www.mercomindia.com/daily-news-wrap-up-energy-storage-funding-surges-49-in-9m-2026" target="_blank" rel="noopener" class="blog-key-facts-src">mercomindia.com</a></li>
+                    <li>Tesla has integrated transformer, switch, and inverter into a single 7.4-MW unit operable from -40°C to 55°C with warranties up to 25 years. <a href="https://en.clickpetroleoegas.com.br/tesla-packs-a-transformer-switch-and-inverter-into-one-74-mw-unit-runs-it-from-40c-to-55c-offers-warranties-of-up-to-25-years-and-plans-to-mhbb01/" target="_blank" rel="noopener" class="blog-key-facts-src">en.clickpetroleoegas.com.br</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">15 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-italy-approves-tesla-fsd-supervised-as-first-major-eu-countr">Italy Approves Tesla FSD Supervised as First Major EU Country</a></li>
+                    <li><a href="#story-tesla-officially-launches-in-argentina">Tesla officially launches in Argentina</a></li>
+                    <li><a href="#story-tesla-drops-9-new-roadster-design-sketches">Tesla drops 9 new Roadster design sketches</a></li>
+                    <li><a href="#story-tüv-report-2027">TÜV Report 2027</a></li>
+                    <li><a href="#story-tesla-emails-just-five-pages-for-fsd-exemption-application-m">Tesla Emails Just Five Pages for FSD Exemption Application... Ministry Says, "Unable to Review Without Safety Data"</a></li>
+                </ol>
+                <details class="blog-stories-more">
+                    <summary>All 15 stories</summary>
+                    <ol start="6">
+                        <li><a href="#story-tesla-wants-you-to-pay-30000-for-a-car-that-stops-working-if">Tesla wants you to pay $30,000 for a car that stops working if you cancel its subscription</a></li>
+                        <li><a href="#story-hsbc-upgrades-tesla-stock-rating-on-acquisition-potential-ra">HSBC upgrades Tesla stock rating on acquisition potential, raises price target to $359</a></li>
+                        <li><a href="#story-tesla-proposal-could-bring-515-permanent-jobs-to-the-coastal">Tesla proposal could bring 515 permanent jobs to the Coastal Bend</a></li>
+                        <li><a href="#story-tesla-expands-supercharger-waitlist-to-300-sites-across-the">Tesla expands Supercharger Waitlist to 300 sites across the U.S.</a></li>
+                        <li><a href="#story-musk-says-optimus-will-do-the-dishes-within-12-18-months-her">Musk Says Optimus Will Do the Dishes “Within 12-18 Months.” Here’s Where Tesla’s Robot Stands</a></li>
+                        <li><a href="#story-tesla-withholds-details-of-4-cybercab-test-crashes-including">Tesla withholds details of 4 Cybercab test crashes, including a 53 mph collision</a></li>
+                        <li><a href="#story-daily-news-wrap-up">Daily News Wrap-Up</a></li>
+                        <li><a href="#story-tesla-ai-reaches-torment-ii-in-diablo-on-ai4-computer">Tesla AI reaches Torment II in Diablo on AI4 computer</a></li>
+                        <li><a href="#story-comment-on-old-tesla-china-dance-video">Comment on old Tesla China dance video</a></li>
+                        <li><a href="#story-colonies-better-built-on-moon-or-mars-substrate">Colonies better built on Moon or Mars substrate</a></li>
+                    </ol>
+                </details>
+            </nav>
+            
             <p><strong>REAL-TIME TSLA price:</strong> $374.41 ▼ $9.31 (2.4%)</p>
 <h2 id="top-12-news-items">Top 12 News Items</h2>
 <ol>
-<li><strong>Italy Approves Tesla FSD Supervised as First Major EU Country</strong> — TSLAming (X)
+<li id="story-italy-approves-tesla-fsd-supervised-as-first-major-eu-countr"><strong>Italy Approves Tesla FSD Supervised as First Major EU Country</strong> — TSLAming (X)
 <p class="blog-list-cont">Italy has approved Tesla FSD (Supervised) as the first of the EU’s five most populous countries. Italy’s nearly 60 million residents push the population represented by approved markets from 15.53% to 28.72% of the EU. That also makes 12 EU countries on the map. Tesla Europe, Middle East & Africa posted that rollout begins soon after the approval. Source: <a href="https://x.com/tslaming/status/2123730727049314491" target="_blank" rel="noopener">x.com</a></p>
 </li>
-<li><strong>Tesla officially launches in Argentina</strong> — <a href="https://x.com/Teslarati" target="_blank" rel="noopener">@Teslarati</a> (X)
+<li id="story-tesla-officially-launches-in-argentina"><strong>Tesla officially launches in Argentina</strong> — <a href="https://x.com/Teslarati" target="_blank" rel="noopener">@Teslarati</a> (X)
 <p class="blog-list-cont">Tesla has officially launched in Argentina. The configurator online is now available on the website for Model Y and Model 3. Tesla Latinoamérica posted the announcement that the market is open. Source: <a href="https://x.com/Teslarati/status/2123608331101127043" target="_blank" rel="noopener">x.com</a></p>
 </li>
-<li><strong>Tesla drops 9 new Roadster design sketches</strong> — <a href="https://x.com/Teslarati" target="_blank" rel="noopener">@Teslarati</a> (X)
+<li id="story-tesla-drops-9-new-roadster-design-sketches"><strong>Tesla drops 9 new Roadster design sketches</strong> — <a href="https://x.com/Teslarati" target="_blank" rel="noopener">@Teslarati</a> (X)
 <p class="blog-list-cont">Tesla just dropped 9 Roadster design sketches. They show a gold-tinted canopy, sculpted two-seat cabin, a thin red dash accent and multiple takes on the body shape. Tesla posted that sketching upside down is hard. Source: <a href="https://x.com/Teslarati/status/2123570824690970862" target="_blank" rel="noopener">x.com</a></p>
 </li>
-<li><strong>TÜV Report 2027: Tesla Model Y last again as Mazda CX-60 wins</strong> — AutoNext.co
+<li id="story-tüv-report-2027"><strong>TÜV Report 2027: Tesla Model Y last again as Mazda CX-60 wins</strong> — AutoNext.co
 <p class="blog-list-cont">The TÜV Report 2027 placed the Tesla Model Y last again while the Mazda CX-60 won. The annual German reliability survey continues to rank the Model Y at the bottom of the list. Source: <a href="https://www.autonext.co/news/tuv-report-2027-tesla-model-y-last" target="_blank" rel="noopener">autonext.co</a></p>
 </li>
-<li><strong>Tesla Emails Just Five Pages for FSD Exemption Application... Ministry Says, "Unable to Review Without Safety Data"</strong> — Asiae
+<li id="story-tesla-emails-just-five-pages-for-fsd-exemption-application-m"><strong>Tesla Emails Just Five Pages for FSD Exemption Application... Ministry Says, "Unable to Review Without Safety Data"</strong> — Asiae
 <p class="blog-list-cont">The ministry said it was unable to review without safety data. The short submission triggered the response that additional information is required. Source: <a href="https://www.asiae.co.kr/en/article/automobile/2026112017560670930" target="_blank" rel="noopener">asiae.co.kr</a></p>
 </li>
-<li><strong>Tesla wants you to pay $30,000 for a car that stops working if you cancel its subscription</strong> — Digital Trends
+<li id="story-tesla-wants-you-to-pay-30000-for-a-car-that-stops-working-if"><strong>Tesla wants you to pay $30,000 for a car that stops working if you cancel its subscription</strong> — Digital Trends
 <p class="blog-list-cont">Tesla wants customers to pay $30,000 for a car that stops working if they cancel its subscription. The arrangement ties continued operation to an ongoing autonomy subscription. Source: <a href="https://www.digitaltrends.com/cars/tesla-wants-you-to-pay-30000-for-a-car-that-stops-working-if-you-cancel-its-subscription/" target="_blank" rel="noopener">digitaltrends.com</a></p>
 </li>
-<li><strong>HSBC upgrades Tesla stock rating on acquisition potential, raises price target to $359</strong> — Investing.com Australia
+<li id="story-hsbc-upgrades-tesla-stock-rating-on-acquisition-potential-ra"><strong>HSBC upgrades Tesla stock rating on acquisition potential, raises price target to $359</strong> — Investing.com Australia
 <p class="blog-list-cont">HSBC upgraded Tesla’s stock rating on acquisition potential and raised its price target to $359. The move reflects the bank’s view on potential corporate transactions. Source: <a href="https://au.investing.com/news/stock-market-news/hsbc-upgrades-tesla-stock-rating-on-acquisition-potential-raises-price-target-to-359-93CH-4785686" target="_blank" rel="noopener">au.investing.com</a></p>
 </li>
-<li><strong>Tesla proposal could bring 515 permanent jobs to the Coastal Bend</strong> — kiiitv.com
+<li id="story-tesla-proposal-could-bring-515-permanent-jobs-to-the-coastal"><strong>Tesla proposal could bring 515 permanent jobs to the Coastal Bend</strong> — kiiitv.com
 <p class="blog-list-cont">The project is under review for the Texas region. Source: <a href="https://www.kiiitv.com/video/news/local/tesla-proposal-could-bring-515-permanent-jobs-to-the-coastal-bend/503-226e124b-b139-449e-a5d7-d7a00787ab67" target="_blank" rel="noopener">kiiitv.com</a></p>
 </li>
-<li><strong>Tesla expands Supercharger Waitlist to 300 sites across the U.S.</strong> — Drive Tesla Canada
+<li id="story-tesla-expands-supercharger-waitlist-to-300-sites-across-the"><strong>Tesla expands Supercharger Waitlist to 300 sites across the U.S.</strong> — Drive Tesla Canada
 <p class="blog-list-cont">Tesla has expanded its Supercharger Waitlist to 300 sites across the U.S. The list now covers locations in multiple states where new stations are requested. Source: <a href="https://driveteslacanada.ca/news/tesla-supercharger-waitlist-300-us-sites/" target="_blank" rel="noopener">driveteslacanada.ca</a></p>
 </li>
-<li><strong>Musk Says Optimus Will Do the Dishes “Within 12-18 Months.” Here’s Where Tesla’s Robot Stands</strong> — TIKR.com
+<li id="story-musk-says-optimus-will-do-the-dishes-within-12-18-months-her"><strong>Musk Says Optimus Will Do the Dishes “Within 12-18 Months.” Here’s Where Tesla’s Robot Stands</strong> — TIKR.com
 <p class="blog-list-cont">Musk said Optimus will do the dishes within 12-18 months. The timeline places household tasks on the near-term roadmap for the robot. Source: <a href="https://www.tikr.com/blog/musk-says-optimus-will-do-the-dishes-within-12-18-months-heres-where-teslas-robot-stands" target="_blank" rel="noopener">tikr.com</a></p>
 </li>
-<li><strong>Tesla withholds details of 4 Cybercab test crashes, including a 53 mph collision</strong> — The Cool Down
+<li id="story-tesla-withholds-details-of-4-cybercab-test-crashes-including"><strong>Tesla withholds details of 4 Cybercab test crashes, including a 53 mph collision</strong> — The Cool Down
 <p class="blog-list-cont">The incidents occurred during testing in Philadelphia. Source: <a href="https://www.thecooldown.com/green-tech/tesla-cybercab-test-crashes-philadelphia-collision/" target="_blank" rel="noopener">thecooldown.com</a></p>
 </li>
-<li><strong>Daily News Wrap-Up: Energy Storage Funding Surges 49% in 9M 2026</strong> — Mercomindia.com
+<li id="story-daily-news-wrap-up"><strong>Daily News Wrap-Up: Energy Storage Funding Surges 49% in 9M 2026</strong> — Mercomindia.com
 <p class="blog-list-cont">Energy storage funding surged 49% in the first nine months of 2026. The increase covers global investment activity tracked through September. Source: <a href="https://www.mercomindia.com/daily-news-wrap-up-energy-storage-funding-surges-49-in-9m-2026" target="_blank" rel="noopener">mercomindia.com</a></p>
 </li>
 </ol>
 <hr>
 <h2 id="tesla-x-takeover-whats-hot-right-now">Tesla X Takeover: What's Hot Right Now</h2>
 <ol>
-<li><strong>Tesla AI reaches Torment II in Diablo on AI4 computer</strong> - Elon Musk
+<li id="story-tesla-ai-reaches-torment-ii-in-diablo-on-ai4-computer"><strong>Tesla AI reaches Torment II in Diablo on AI4 computer</strong> - Elon Musk
 <p class="blog-list-cont">Tesla’s AI, running on our little AI4 computer, can now reach Torment II in Diablo. The demonstration used the vehicle hardware platform for game performance. Source: <a href="https://x.com/elonmusk/status/2123726569206415815" target="_blank" rel="noopener">x.com</a></p>
 </li>
-<li><strong>Comment on old Tesla China dance video</strong> - Elon Musk
+<li id="story-comment-on-old-tesla-china-dance-video"><strong>Comment on old Tesla China dance video</strong> - Elon Musk
 <p class="blog-list-cont">This is not AI. The post referred to an older video of Tesla activity in China. Source: <a href="https://x.com/elonmusk/status/2123695317375992288" target="_blank" rel="noopener">x.com</a></p>
 </li>
-<li><strong>Colonies better built on Moon or Mars substrate</strong> - Elon Musk
+<li id="story-colonies-better-built-on-moon-or-mars-substrate"><strong>Colonies better built on Moon or Mars substrate</strong> - Elon Musk
 <p class="blog-list-cont">Better to build colonies on a substrate, like the Moon or Mars, but this will be one of the later approaches. The comment addressed long-term settlement planning. Source: <a href="https://x.com/elonmusk/status/2123616621906596273" target="_blank" rel="noopener">x.com</a></p>
 </li>
 </ol>
@@ -1368,98 +1464,98 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://x.com/tslaming/status/2123730727049314491" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">x.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Italy Approves Tesla FSD Supervised as First Major EU Country</span><span class="source-domain source-domain--sub">x.com</span></span>
                     </a>
                     
                     <a href="https://x.com/Teslarati/status/2123608331101127043" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">x.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla officially launches in Argentina</span><span class="source-domain source-domain--sub">x.com</span></span>
                     </a>
                     
                     <a href="https://x.com/Teslarati/status/2123570824690970862" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">x.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla drops 9 new Roadster design sketches</span><span class="source-domain source-domain--sub">x.com</span></span>
                     </a>
                     
                     <a href="https://www.autonext.co/news/tuv-report-2027-tesla-model-y-last" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=autonext.co&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">autonext.co</span>
+                        <img src="https://www.google.com/s2/favicons?domain=autonext.co&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">TÜV Report 2027: Tesla Model Y last again as Mazda CX-60 wins</span><span class="source-domain source-domain--sub">autonext.co</span></span>
                     </a>
                     
                     <a href="https://www.asiae.co.kr/en/article/automobile/2026112017560670930" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=asiae.co.kr&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">asiae.co.kr</span>
+                        <img src="https://www.google.com/s2/favicons?domain=asiae.co.kr&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla Emails Just Five Pages for FSD Exemption Application... Ministry Says, "Unable to Review Without Safety Data"</span><span class="source-domain source-domain--sub">asiae.co.kr</span></span>
                     </a>
                     
                     <a href="https://www.digitaltrends.com/cars/tesla-wants-you-to-pay-30000-for-a-car-that-stops-working-if-you-cancel-its-subscription/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=digitaltrends.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">digitaltrends.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=digitaltrends.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla wants you to pay $30,000 for a car that stops working if you cancel its subscription</span><span class="source-domain source-domain--sub">digitaltrends.com</span></span>
                     </a>
                     
                     <a href="https://au.investing.com/news/stock-market-news/hsbc-upgrades-tesla-stock-rating-on-acquisition-potential-raises-price-target-to-359-93CH-4785686" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=au.investing.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">au.investing.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=au.investing.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">HSBC upgrades Tesla stock rating on acquisition potential, raises price target to $359</span><span class="source-domain source-domain--sub">au.investing.com</span></span>
                     </a>
                     
                     <a href="https://www.kiiitv.com/video/news/local/tesla-proposal-could-bring-515-permanent-jobs-to-the-coastal-bend/503-226e124b-b139-449e-a5d7-d7a00787ab67" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=kiiitv.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">kiiitv.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=kiiitv.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla proposal could bring 515 permanent jobs to the Coastal Bend</span><span class="source-domain source-domain--sub">kiiitv.com</span></span>
                     </a>
                     
                     <a href="https://driveteslacanada.ca/news/tesla-supercharger-waitlist-300-us-sites/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=driveteslacanada.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">driveteslacanada.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=driveteslacanada.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla expands Supercharger Waitlist to 300 sites across the U.S.</span><span class="source-domain source-domain--sub">driveteslacanada.ca</span></span>
                     </a>
                     
                     <a href="https://www.tikr.com/blog/musk-says-optimus-will-do-the-dishes-within-12-18-months-heres-where-teslas-robot-stands" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=tikr.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">tikr.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=tikr.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Musk Says Optimus Will Do the Dishes “Within 12-18 Months.” Here’s Where Tesla’s Robot Stands</span><span class="source-domain source-domain--sub">tikr.com</span></span>
                     </a>
                     
                     <a href="https://www.thecooldown.com/green-tech/tesla-cybercab-test-crashes-philadelphia-collision/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=thecooldown.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">thecooldown.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=thecooldown.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla withholds details of 4 Cybercab test crashes, including a 53 mph collision</span><span class="source-domain source-domain--sub">thecooldown.com</span></span>
                     </a>
                     
                     <a href="https://www.mercomindia.com/daily-news-wrap-up-energy-storage-funding-surges-49-in-9m-2026" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=mercomindia.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">mercomindia.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=mercomindia.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Daily News Wrap-Up: Energy Storage Funding Surges 49% in 9M 2026</span><span class="source-domain source-domain--sub">mercomindia.com</span></span>
                     </a>
                     
                     <a href="https://x.com/elonmusk/status/2123726569206415815" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">x.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla AI reaches Torment II in Diablo on AI4 computer</span><span class="source-domain source-domain--sub">x.com</span></span>
                     </a>
                     
                     <a href="https://x.com/elonmusk/status/2123695317375992288" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">x.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Comment on old Tesla China dance video</span><span class="source-domain source-domain--sub">x.com</span></span>
                     </a>
                     
                     <a href="https://x.com/elonmusk/status/2123616621906596273" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">x.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Colonies better built on Moon or Mars substrate</span><span class="source-domain source-domain--sub">x.com</span></span>
                     </a>
                     
                     <a href="https://teslanorth.com/2026/11/19/us-lawmakers-chinese-vehicle-ban-deal/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=teslanorth.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">teslanorth.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=teslanorth.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">U.S. Lawmakers Near Deal to Ban Chinese Cars</span><span class="source-domain source-domain--sub">teslanorth.com</span></span>
                     </a>
                     
                     <a href="https://www.connectcre.com/stories/tesla-pursuing-3-1b-corpus-christi-area-polysilicon-refinery/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=connectcre.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">connectcre.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=connectcre.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla Pursuing $3.1B Corpus Christi-Area Polysilicon Refinery</span><span class="source-domain source-domain--sub">connectcre.com</span></span>
                     </a>
                     
                     <a href="https://en.clickpetroleoegas.com.br/tesla-packs-a-transformer-switch-and-inverter-into-one-74-mw-unit-runs-it-from-40c-to-55c-offers-warranties-of-up-to-25-years-and-plans-to-mhbb01/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=en.clickpetroleoegas.com.br&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">en.clickpetroleoegas.com.br</span>
+                        <img src="https://www.google.com/s2/favicons?domain=en.clickpetroleoegas.com.br&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla integrates transformer, switch, and inverter into a single 7.4-MW unit</span><span class="source-domain source-domain--sub">en.clickpetroleoegas.com.br</span></span>
                     </a>
                     
                     <a href="https://teslanorth.com/2026/11/19/tesla-powerwall-3p-switzerland/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=teslanorth.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">teslanorth.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=teslanorth.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tesla Opens Powerwall 3P Orders in Switzerland</span><span class="source-domain source-domain--sub">teslanorth.com</span></span>
                     </a>
                     
                 </div>
@@ -1804,48 +1900,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 19 sources</span> <span aria-hidden="true">·</span> <span>13 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20Tesla%20Shorts%20Time%20Ep671&body=Re%3A%20https%3A//nerranetwork.com/blog/tesla/ep671.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get Nerra Daily, the free 7:00 AM Eastern email with the day’s stories from every show. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-              data-newsletter="1"
-          data-source="src-nerranetwork"
-          data-show="tesla"
-          data-form-id="blog-tesla-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Send me Nerra Daily"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-tesla"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-tesla" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-tesla">Company</label>
-            <input type="text" id="spi-post-company-tesla" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Send me Nerra Daily
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        One email a day. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-        <a href="../../personal-interest.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra Personal →</a>
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20Tesla%20Shorts%20Time%20Ep671&body=Re: https://nerranetwork.com/blog/tesla/ep671.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1878,6 +1932,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1933,7 +1988,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep670.html" class="blog-related-card" style="--card-show-color: #E31937">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #E31937, white 35%)">Ep 670</span>
-                        <h3>Tesla is asking Texas for tax relief on a $3.1 billion… · Tesla Shorts Time</h3>
+                        <h3>Tesla is asking Texas for tax relief · Tesla Shorts Time</h3>
                     </a>
                     
                     <a href="ep673.html" class="blog-related-card" style="--card-show-color: #E31937">
@@ -2436,7 +2491,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=7c005f65" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>

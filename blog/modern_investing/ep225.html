@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="Modern Investing Techniques Blog RSS" href="https://nerranetwork.com/blog_modern_investing.rss">
@@ -366,7 +366,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1123,6 +1123,42 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow Modern Investing Techniques</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="modern_investing"
+                   href="https://podcasts.apple.com/us/podcast/modern-investing-techniques/id1886870483?utm_source=nerranetwork&utm_medium=blog&utm_campaign=modern_investing"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="spotify" data-show="modern_investing"
+                   href="https://open.spotify.com/show/2Txa9atsocnmm91r65Ahy9?utm_source=nerranetwork&utm_medium=blog&utm_campaign=modern_investing"
+                   target="_blank" rel="noopener">Spotify</a>
+                
+                <a class="blog-follow-chip" data-follow="youtube" data-show="modern_investing"
+                   href="https://www.youtube.com/playlist?list=PLRHMnzNNXPYCnD0HJiNss4SZPLBsH7z6v"
+                   target="_blank" rel="noopener">YouTube</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="modern_investing"
+                   href="../../modern_investing_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/modern_investing/ep225.html"
+                        data-share-title="Bank of Canada rate decision nine days away means checking duration in your bond ETFs now.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1179,8 +1215,53 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get Modern Investing Techniques in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="modern_investing"
+                      data-form-id="blog-modern_investing-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="Modern Investing Techniques">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>US October payrolls came in at 165,000, beating forecasts, with unemployment falling to 4.1 percent. <a href="https://www.londondaily.news/us-payrolls-top-forecasts-with-165-000-october-gain-as-unemployment-falls-to-4/" target="_blank" rel="noopener" class="blog-key-facts-src">londondaily.news</a></li>
+                    <li>China is expected to invest $940 billion in energy in 2026, the most by any country, according to the Global Energy Transition Report 2026. <a href="https://www.bloomberg.com/news/articles/2026-11-08/china-set-to-lead-world-in-energy-investment-in-2026-cctv-says" target="_blank" rel="noopener" class="blog-key-facts-src">bloomberg.com</a></li>
+                    <li>The Bank of Canada interest rate announcement is scheduled for December 9 at 9:45 ET. <a href="https://www.bankofcanada.ca/2026/12/interest-rate-announcement-december-9-2026/" target="_blank" rel="noopener" class="blog-key-facts-src">bankofcanada.ca</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">5 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-amd-stock-has-more-than-doubled-in-2026">AMD Stock Has More Than Doubled in 2026</a></li>
+                    <li><a href="#story-australia-home-sales-rise">Australia Home Sales Rise</a></li>
+                    <li><a href="#story-eu-uk-carbon-market-linkage">EU-UK Carbon Market Linkage</a></li>
+                    <li><a href="#story-china-energy-investment-leadership">China Energy Investment Leadership</a></li>
+                    <li><a href="#story-senior-loan-officer-survey-release">Senior Loan Officer Survey Release</a></li>
+                </ol>
+            </nav>
+            
             <p>💰 <strong>Modern Investing Techniques</strong> — AI-Powered Daily Market Intelligence</p>
 <p><strong>Market Pulse:</strong> S&P 500 closed at 7,377 up 0.3 percent, NASDAQ at 24,579 up 1.1 percent, and TSX Composite at 35,789 up 0.5 percent on Friday. US October payrolls came in at 165,000, beating forecasts, with unemployment falling to 4.1 percent. Markets are pricing a possible Fed rate hike in December. The Bank of Canada interest rate announcement is scheduled for December 9 at 9:45 ET. China is set to lead global energy investment in 2026 with $940 billion according to the Global Energy Transition Report. About 32 days ago the show picked AMD on a catalyst play and it closed down 4.61 percent, a reminder that even strong names can lag when rotation shifts.</p>
 <hr>
@@ -1241,15 +1322,15 @@
 <p>Displays live bid-ask spreads, open interest, and implied volatility for single-name options directly in the platform. Use the chain to compare covered-call yields on names you already own before deciding whether to layer income on top of a valuation thesis. The platform shows the full depth of market so you can see whether a particular strike has enough open interest to exit early if needed. Canadian users can access the same data in CAD-denominated accounts without additional currency conversion steps.</p>
 <hr>
 <h2 id="quick-hits">Quick Hits</h2>
-<p><strong>AMD Stock Has More Than Doubled in 2026</strong></p>
+<p id="story-amd-stock-has-more-than-doubled-in-2026"><strong>AMD Stock Has More Than Doubled in 2026</strong></p>
 <p>The chipmaker has now doubled in a single year for the ninth time since 1981, giving investors a repeatable pattern to study for position sizing after large runs. Historical data from those prior episodes shows what typically followed in the subsequent twelve months.</p>
-<p><strong>Australia Home Sales Rise</strong></p>
+<p id="story-australia-home-sales-rise"><strong>Australia Home Sales Rise</strong></p>
 <p>Australian home sales and auction clearance rates climbed, offering an early signal that rate-sensitive real-estate sectors may stabilize if similar data appears in Canada. The improvement follows a period of higher interest rates that had previously weighed on transaction volumes. Source: <a href="https://www.bloomberg.com/news/articles/2026-11-07/australia-home-sales-rise-in-fledgling-sign-of-property-recovery" target="_blank" rel="noopener">bloomberg.com</a></p>
-<p><strong>EU-UK Carbon Market Linkage</strong></p>
+<p id="story-eu-uk-carbon-market-linkage"><strong>EU-UK Carbon Market Linkage</strong></p>
 <p>Negotiations are advancing on post-Brexit carbon market linkage, which could affect pricing for Canadian energy exporters with European exposure. Any agreement would create a more unified carbon price signal across the two markets. Source: <a href="https://www.investing.com/news/economy-news/eu-uk-near-postbrexit-carbon-market-linkage-deal--bloomberg-5010176" target="_blank" rel="noopener">investing.com</a></p>
-<p><strong>China Energy Investment Leadership</strong></p>
+<p id="story-china-energy-investment-leadership"><strong>China Energy Investment Leadership</strong></p>
 <p>China is expected to invest $940 billion in energy in 2026, the most by any country, according to the Global Energy Transition Report 2026. The figure covers both traditional and transition-related spending and sets a benchmark for global capital flows in the sector. Source: <a href="https://www.bloomberg.com/news/articles/2026-11-08/china-set-to-lead-world-in-energy-investment-in-2026-cctv-says" target="_blank" rel="noopener">bloomberg.com</a></p>
-<p><strong>Senior Loan Officer Survey Release</strong></p>
+<p id="story-senior-loan-officer-survey-release"><strong>Senior Loan Officer Survey Release</strong></p>
 <p>The Bank of Canada will release its Senior Loan Officer Survey on November 20 at 10:30 ET, providing data on business-lending practices at Canadian financial institutions. The results can inform positioning in bank and financial-services names ahead of the December rate decision. Source: <a href="https://www.bankofcanada.ca/2026/11/release-senior-loan-officer-survey-november-20-2026/" target="_blank" rel="noopener">bankofcanada.ca</a></p>
 <hr>
 <h2 id="listener-challenge">Listener Challenge</h2>
@@ -1392,38 +1473,38 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://simplywall.st/stocks/us/software/nyse-epam/epam-systems/news/epam-systems-epam-after-earnings-beat-and-buyback-plan-what" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=simplywall.st&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=simplywall.st&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">simplywall.st</span>
                     </a>
                     
                     <a href="https://www.fool.com/investing/2026/11/08/amd-stock-has-more-than-doubled-in-2026-here-s-how-its-last-8-doubles-played-out-the-next-year/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=fool.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=fool.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">fool.com</span>
                     </a>
                     
                     <a href="https://ca.finance.yahoo.com/quote/KKR/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=ca.finance.yahoo.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">ca.finance.yahoo.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=ca.finance.yahoo.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Yahoo Finance Earnings Calendar</span><span class="source-domain source-domain--sub">ca.finance.yahoo.com</span></span>
                     </a>
                     
                     <a href="https://www.bloomberg.com/news/articles/2026-11-07/australia-home-sales-rise-in-fledgling-sign-of-property-recovery" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=bloomberg.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">bloomberg.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=bloomberg.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Australia Home Sales Rise</span><span class="source-domain source-domain--sub">bloomberg.com</span></span>
                     </a>
                     
                     <a href="https://www.investing.com/news/economy-news/eu-uk-near-postbrexit-carbon-market-linkage-deal--bloomberg-5010176" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=investing.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">investing.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=investing.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">EU-UK Carbon Market Linkage</span><span class="source-domain source-domain--sub">investing.com</span></span>
                     </a>
                     
                     <a href="https://www.bloomberg.com/news/articles/2026-11-08/china-set-to-lead-world-in-energy-investment-in-2026-cctv-says" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=bloomberg.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">bloomberg.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=bloomberg.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">China Energy Investment Leadership</span><span class="source-domain source-domain--sub">bloomberg.com</span></span>
                     </a>
                     
                     <a href="https://www.bankofcanada.ca/2026/11/release-senior-loan-officer-survey-november-20-2026/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=bankofcanada.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">bankofcanada.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=bankofcanada.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Senior Loan Officer Survey Release</span><span class="source-domain source-domain--sub">bankofcanada.ca</span></span>
                     </a>
                     
                 </div>
@@ -1723,48 +1804,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 9 sources</span> <span aria-hidden="true">·</span> <span>3 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20Modern%20Investing%20Techniques%20Ep225&body=Re%3A%20https%3A//nerranetwork.com/blog/modern_investing/ep225.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get Nerra Daily, the free 7:00 AM Eastern email with the day’s stories from every show. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-              data-newsletter="1"
-          data-source="src-nerranetwork"
-          data-show="modern_investing"
-          data-form-id="blog-modern_investing-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Send me Nerra Daily"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-modern_investing"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-modern_investing" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-modern_investing">Company</label>
-            <input type="text" id="spi-post-company-modern_investing" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Send me Nerra Daily
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        One email a day. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-        <a href="../../personal-interest.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra Personal →</a>
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20Modern%20Investing%20Techniques%20Ep225&body=Re: https://nerranetwork.com/blog/modern_investing/ep225.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1797,6 +1836,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1858,7 +1898,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep223.html" class="blog-related-card" style="--card-show-color: #047857">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #047857, white 35%)">Ep 223</span>
-                        <h3>Wealthsimple's new AI assistant can prepare TFSA trades… · Modern Investing Techniques</h3>
+                        <h3>Wealthsimple's new AI assistant can prepare TFSA trades · Modern Investing Techniques</h3>
                     </a>
                     
                     <a href="ep228.html" class="blog-related-card" style="--card-show-color: #047857">
@@ -2351,7 +2391,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=7c005f65" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>

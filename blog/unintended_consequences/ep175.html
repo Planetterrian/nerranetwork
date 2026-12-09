@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="Unintended Consequences Blog RSS" href="https://nerranetwork.com/blog_unintended_consequences.rss">
@@ -349,7 +349,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1106,6 +1106,42 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow Unintended Consequences</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="unintended_consequences"
+                   href="https://podcasts.apple.com/us/podcast/id1896281344?utm_source=nerranetwork&utm_medium=blog&utm_campaign=unintended_consequences"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="spotify" data-show="unintended_consequences"
+                   href="https://open.spotify.com/show/26R8gUP3sVG0gJGwred9Tx?utm_source=nerranetwork&utm_medium=blog&utm_campaign=unintended_consequences"
+                   target="_blank" rel="noopener">Spotify</a>
+                
+                <a class="blog-follow-chip" data-follow="youtube" data-show="unintended_consequences"
+                   href="https://www.youtube.com/playlist?list=PLRHMnzNNXPYCaZmqVHARd4L1Qi977FL5d"
+                   target="_blank" rel="noopener">YouTube</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="unintended_consequences"
+                   href="../../unintended_consequences_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/unintended_consequences/ep175.html"
+                        data-share-title="After 2012 nutrition standards, students wasted 31 percent of vegetables served in U.S. school lunches.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1133,35 +1169,67 @@
         <aside class="blog-toc">
             <div class="blog-toc-title">Contents</div>
             
-            <a href="#segment-1-the-cold-open" class="">Segment 1 — The Cold Open</a>
+            <a href="#segment-1-the-cold-open" class="">The Cold Open</a>
             
-            <a href="#segment-2-the-good-intention" class="">Segment 2 — The Good Intention</a>
+            <a href="#segment-2-the-good-intention" class="">The Good Intention</a>
             
-            <a href="#segment-3-the-implementation" class="">Segment 3 — The Implementation</a>
+            <a href="#segment-3-the-implementation" class="">The Implementation</a>
             
-            <a href="#segment-4-the-unintended-consequences" class="">Segment 4 — The Unintended Consequences</a>
+            <a href="#segment-4-the-unintended-consequences" class="">The Unintended Consequences</a>
             
-            <a href="#segment-5-the-aftermath" class="">Segment 5 — The Aftermath</a>
+            <a href="#segment-5-the-aftermath" class="">The Aftermath</a>
             
-            <a href="#segment-6-the-lesson" class="">Segment 6 — The Lesson</a>
+            <a href="#segment-6-the-lesson" class="">The Lesson</a>
             
         </aside>
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get Unintended Consequences in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="unintended_consequences"
+                      data-form-id="blog-unintended_consequences-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="Unintended Consequences">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>A 2024 PLOS One analysis of 134 schools found average plate waste of 0.29 lb per student per meal, including 0.10 lb produce. <a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0299043" target="_blank" rel="noopener" class="blog-key-facts-src">journals.plos.org</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
-            <h2 id="segment-1-the-cold-open">Segment 1 — The Cold Open</h2>
+            <h2 id="segment-1-the-cold-open">The Cold Open</h2>
 <p>In school year 2012–2013 the U.S. Department of Agriculture began requiring larger servings of fruits and vegetables on every reimbursable tray under the Healthy, Hunger-Free Kids Act. A nationally representative study of more than 170 schools later measured that students discarded 31 percent of the vegetables placed before them. The standards had been written to raise actual intake of produce; measured consumption did not rise in proportion to the extra food that reached the tray. The added volume therefore increased the absolute amount of produce that left cafeterias as waste rather than entering children’s diets.</p>
-<h2 id="segment-2-the-good-intention">Segment 2 — The Good Intention</h2>
+<h2 id="segment-2-the-good-intention">The Good Intention</h2>
 <p>The National School Lunch Program had long served more than 31 million children each day, yet earlier data showed vegetables and fruit among the most discarded items on trays. Congress passed the Healthy, Hunger-Free Kids Act in 2010 to align meals with the Dietary Guidelines for Americans and to address documented shortfalls in children’s vegetable and whole-grain consumption. USDA staff translated the statute into new minimum portion rules that took effect in the 2012–2013 school year. The agency required every reimbursable lunch to contain at least a half-cup of fruit or vegetable, with many menus now offering both. Officials reasoned that if the items were on the tray and counted toward reimbursement, students would select and eat more of them. At the time, plate-waste studies from the 1990s and 2000s had already established that children threw away large shares of produce when portions were smaller; increasing the required amount therefore appeared a logical next step. The policy rested on the assumption that availability and visibility would translate directly into consumption. That assumption treated the tray as a fixed container whose contents would be accepted once they were present, without separate accounting for the time needed to adjust preferences or the constraints of a typical twenty-minute lunch period.</p>
-<h2 id="segment-3-the-implementation">Segment 3 — The Implementation</h2>
+<h2 id="segment-3-the-implementation">The Implementation</h2>
 <p>Beginning in fall 2012, schools across all 50 states adjusted procurement, menus, and service lines to meet the new daily and weekly vegetable subgroups and the larger fruit requirement. Directors interviewed by USDA reported that many students initially rejected the unfamiliar whole-grain items and the larger raw vegetable portions now placed on every tray. Some districts introduced taste tests and menu redesigns in the first year; others simply added the mandated items and recorded the results. Early monitoring focused on whether schools were serving the required quantities rather than on whether students were eating them. By spring 2013, directors in multiple regions noted that the extra produce was appearing in waste bins at higher rates than the previous year’s smaller portions. The 2014–2015 School Nutrition and Meal Cost Study later captured these patterns at national scale. Because the reimbursement rules tied payment to the presence of the full serving on the tray, kitchens had little latitude to reduce portions even when early tray returns showed the food untouched.</p>
-<h2 id="segment-4-the-unintended-consequences">Segment 4 — The Unintended Consequences</h2>
+<h2 id="segment-4-the-unintended-consequences">The Unintended Consequences</h2>
 <p>The School Nutrition and Meal Cost Study, conducted by Mathematica for USDA and published in 2019, found that students discarded 31 percent of vegetables, 29 percent of milk, and 26 percent of fruit under the new rules. A 2017 systematic review of 53 studies spanning 1978–2015 confirmed that fruits and vegetables remained the highest-waste categories both before and after the 2012 changes. In 2024 a PLOS One analysis of World Wildlife Fund data from 134 schools measured an average 0.29 pounds of total plate waste per student per meal, of which 0.10 pounds was produce. The requirement that every reimbursable meal contain a full serving of each item meant kitchens had to place more food on trays even when prior data indicated low acceptance. Students who had previously selected smaller helpings or skipped the vegetable now faced larger portions they were unaccustomed to eating within the short lunch period. Because younger students and those eating in the earliest or shortest lunch slots generated the most waste, the policy concentrated extra discards among the very groups least likely to finish the new items. Schools that allowed students to choose their own milk quantity reported 76 percent less milk waste, yet the produce rules offered no parallel flexibility. The added volume also raised disposal costs and contributed to the environmental burden already documented in the 2002 USDA Economic Research Service report to Congress. Over time, the gap between served quantities and eaten quantities persisted even as some districts added share tables or classroom tasting programs. The causal sequence began with the statutory mandate for minimum portions, moved through procurement contracts that delivered larger quantities, and ended at the tray where limited time and established preferences determined what was actually consumed.</p>
-<h2 id="segment-5-the-aftermath">Segment 5 — The Aftermath</h2>
+<h2 id="segment-5-the-aftermath">The Aftermath</h2>
 <p>USDA issued implementation guidance that permitted limited menu flexibilities after 2014, yet the core portion requirements remained in place. Subsequent studies tested interventions such as longer lunch periods, student choice in portion size, and non-curricular prompts, with mixed success at scale. The 2024 PLOS One paper noted that schools adopting at least one non-curricular intervention recorded significantly lower produce waste, but adoption remained uneven across the 100,000-plus schools in the program. No comprehensive reversal of the 2012 produce mandates has occurred; the standards continue to shape tray composition while waste-reduction efforts remain largely local. The original rule therefore continued to set the floor for what kitchens must serve, even as individual schools experimented with ways to reduce what students ultimately discarded.</p>
-<h2 id="segment-6-the-lesson">Segment 6 — The Lesson</h2>
+<h2 id="segment-6-the-lesson">The Lesson</h2>
 <p>When a rule sets a minimum quantity that must appear on every tray regardless of prior acceptance data, kitchens respond by increasing what is served even if consumption does not follow. The 2012 standards rewarded compliance with visible portions rather than measured intake, so the extra produce moved from delivery truck to tray to bin. Districts that later introduced choice in milk volume or share tables reduced waste only after they altered the rule that had fixed the amount placed before each child. If a nutrition policy is written today, how will its success be defined—by the weight that leaves the kitchen or by the weight that stays on the plate?</p>
             </div>
             
@@ -1173,43 +1241,43 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0299043" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=journals.plos.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">journals.plos.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=journals.plos.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">After 2012 nutrition standards, students wasted 31 percent of vegetables served in U.S. school lunches.</span><span class="source-domain source-domain--sub">journals.plos.org</span></span>
                     </a>
                     
                     <a href="https://www.mathematica.org/publications/school-nutrition-and-meal-cost-study-final-report-volume-4-student-participation-satisfaction-plate" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=mathematica.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">mathematica.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=mathematica.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">After 2012 nutrition standards, students wasted 31 percent of vegetables served in U.S. school lunches.</span><span class="source-domain source-domain--sub">mathematica.org</span></span>
                     </a>
                     
                     <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5660654/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=pmc.ncbi.nlm.nih.gov&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">pmc.ncbi.nlm.nih.gov</span>
+                        <img src="https://www.google.com/s2/favicons?domain=pmc.ncbi.nlm.nih.gov&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">After 2012 nutrition standards, students wasted 31 percent of vegetables served in U.S. school lunches.</span><span class="source-domain source-domain--sub">pmc.ncbi.nlm.nih.gov</span></span>
                     </a>
                     
                     <a href="https://fns-prod.azureedge.us/sites/default/files/ops/HHFKA-PlateWaste.pdf" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=fns-prod.azureedge.us&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">fns-prod.azureedge.us</span>
+                        <img src="https://www.google.com/s2/favicons?domain=fns-prod.azureedge.us&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">After 2012 nutrition standards, students wasted 31 percent of vegetables served in U.S. school lunches.</span><span class="source-domain source-domain--sub">fns-prod.azureedge.us</span></span>
                     </a>
                     
                     <a href="https://pubmed.ncbi.nlm.nih.gov/25734372/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=pubmed.ncbi.nlm.nih.gov&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">pubmed.ncbi.nlm.nih.gov</span>
+                        <img src="https://www.google.com/s2/favicons?domain=pubmed.ncbi.nlm.nih.gov&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">After 2012 nutrition standards, students wasted 31 percent of vegetables served in U.S. school lunches.</span><span class="source-domain source-domain--sub">pubmed.ncbi.nlm.nih.gov</span></span>
                     </a>
                     
                     <a href="https://www.ajpmonline.org/article/S0749-3797(13" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=ajpmonline.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">ajpmonline.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=ajpmonline.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">After 2012 nutrition standards, students wasted 31 percent of vegetables served in U.S. school lunches.</span><span class="source-domain source-domain--sub">ajpmonline.org</span></span>
                     </a>
                     
                     <a href="https://www.sciencedirect.com/science/article/abs/pii/S074937971200760X" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=sciencedirect.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">sciencedirect.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=sciencedirect.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">After 2012 nutrition standards, students wasted 31 percent of vegetables served in U.S. school lunches.</span><span class="source-domain source-domain--sub">sciencedirect.com</span></span>
                     </a>
                     
                     <a href="https://www.ers.usda.gov/publications/efan-electronic-publications-from-the-food-assistance-nutrition-research-program/efan02009.aspx.htm" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=ers.usda.gov&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">ers.usda.gov</span>
+                        <img src="https://www.google.com/s2/favicons?domain=ers.usda.gov&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">After 2012 nutrition standards, students wasted 31 percent of vegetables served in U.S. school lunches.</span><span class="source-domain source-domain--sub">ers.usda.gov</span></span>
                     </a>
                     
                 </div>
@@ -1428,48 +1496,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 9 sources</span> <span aria-hidden="true">·</span> <span>1 claim checked against its source</span> <span aria-hidden="true">·</span> <span>1 claim published and marked not yet verified</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20Unintended%20Consequences%20Ep175&body=Re%3A%20https%3A//nerranetwork.com/blog/unintended_consequences/ep175.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get Nerra Daily, the free 7:00 AM Eastern email with the day’s stories from every show. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-              data-newsletter="1"
-          data-source="src-nerranetwork"
-          data-show="unintended_consequences"
-          data-form-id="blog-unintended_consequences-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Send me Nerra Daily"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-unintended_consequences"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-unintended_consequences" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-unintended_consequences">Company</label>
-            <input type="text" id="spi-post-company-unintended_consequences" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Send me Nerra Daily
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        One email a day. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-        <a href="../../personal-interest.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra Personal →</a>
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20Unintended%20Consequences%20Ep175&body=Re: https://nerranetwork.com/blog/unintended_consequences/ep175.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1502,6 +1528,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1553,7 +1580,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep174.html" class="blog-related-card" style="--card-show-color: #B45309">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #B45309, white 35%)">Ep 174</span>
-                        <h3>Cola sales at one Dutch border store doubled to 46,800… · Unintended Consequences</h3>
+                        <h3>Cola sales at one Dutch border store doubled · Unintended Consequences</h3>
                     </a>
                     
                     <a href="ep177.html" class="blog-related-card" style="--card-show-color: #B45309">
@@ -1563,7 +1590,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep173.html" class="blog-related-card" style="--card-show-color: #B45309">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #B45309, white 35%)">Ep 173</span>
-                        <h3>Thomas Brocklehurst released two grey squirrels in 1876… · Unintended Consequences</h3>
+                        <h3>Thomas Brocklehurst released two grey squirrels in 1876 · Unintended Consequences</h3>
                     </a>
                     
                     <a href="ep178.html" class="blog-related-card" style="--card-show-color: #B45309">
@@ -2056,7 +2083,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=7c005f65" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>

@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="Vancouver Daily News Blog RSS" href="https://nerranetwork.com/blog_vancouver.rss">
@@ -349,7 +349,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1101,6 +1101,34 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow Vancouver Daily News</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="vancouver"
+                   href="https://podcasts.apple.com/us/podcast/id6818850783?utm_source=nerranetwork&utm_medium=blog&utm_campaign=vancouver"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="vancouver"
+                   href="../../vancouver_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/vancouver/ep040.html"
+                        data-share-title="Three-quarters of Metro Vancouver homes sold this year went for less than assessed value.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1144,23 +1172,77 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get Vancouver Daily News in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="vancouver"
+                      data-form-id="blog-vancouver-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="Vancouver Daily News">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>Vancouver police say a 38-year-old man was arrested within 10 minutes of a call about a robbery in progress in the West End on Friday afternoon. <a href="https://www.cbc.ca/news/canada/british-columbia/vancouver-bank-robbery-arrest-9.7404358?cmp=rss" target="_blank" rel="noopener" class="blog-key-facts-src">cbc.ca</a></li>
+                    <li>The Canucks lost 4-2 to the Maple Leafs and are 3-12-1 with one win in their last 13 games. <a href="https://globalnews.ca/news/12129011/matthews-nylander-lead-leafs-to-win-over-canucks/" target="_blank" rel="noopener" class="blog-key-facts-src">globalnews.ca</a></li>
+                    <li>Nathan Rourke passed for 366 yards and the B.C. Lions beat the Saskatchewan Roughriders 33-26 in the West semifinal. <a href="https://www.cbc.ca/sports/football/cfl/cfl-playoffs-saskatchewan-roughriders-bc-lions-9.7403260?cmp=rss" target="_blank" rel="noopener" class="blog-key-facts-src">cbc.ca</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">9 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-majority-of-metro-vancouver-homes-selling-at-below-assessed">Majority of Metro Vancouver homes selling at below assessed value</a></li>
+                    <li><a href="#story-unions-rally-against-plan-to-privatize-operation-of-vancouve">Unions rally against plan to privatize operation of Vancouver airport</a></li>
+                    <li><a href="#story-vancouver-bank-robbery-suspect-quickly-found-and-arrested-po">Vancouver bank robbery suspect quickly found and arrested, police say</a></li>
+                    <li><a href="#story-aggravation-absolutely-how-bcs-time-change-affects-businesse">Aggravation? 'Absolutely': How B.C.'s time change affects businesses on both sides of the border</a></li>
+                    <li><a href="#story-vancouver-remains-committed-to-trolleybuses-in-the-long-term">Vancouver remains committed to trolleybuses in the long term – off-wire capability could open up new possibilities</a></li>
+                </ol>
+                <details class="blog-stories-more">
+                    <summary>All 9 stories</summary>
+                    <ol start="6">
+                        <li><a href="#story-the-10-must-see-concerts-in-vancouver-this-november">The 10 must-see concerts in Vancouver this November</a></li>
+                        <li><a href="#story-major-wagers-placed-on-bc-elections-amid-prediction-markets">Major wagers placed on B.C. elections amid prediction markets' growing influence</a></li>
+                        <li><a href="#story-matthews-nylander-lead-leafs-to-win-over-canucks-global-bc">Matthews, Nylander lead Leafs to win over Canucks: Global BC</a></li>
+                        <li><a href="#story-bc-lions-defeat-the-saskatchewan-roughriders-in-cfl-west-sem">B.C. Lions defeat the Saskatchewan Roughriders in CFL West semifinal</a></li>
+                    </ol>
+                </details>
+            </nav>
+            
             <p><strong>What You Need to Know:</strong> Three-quarters of homes sold across Metro Vancouver and the Fraser Valley this year went for less than assessed value, Zealty.ca found. Unionized public sector workers rallied Saturday at Vancouver International Airport against federal plans to privatize operations. Vancouver police arrested a 38-year-old man within 10 minutes of a West End bank-robbery call on Friday.</p>
 <h2 id="top-stories">Top Stories</h2>
-<p><strong>Majority of Metro Vancouver homes selling at below assessed value: Vancouver Sun</strong></p>
+<p id="story-majority-of-metro-vancouver-homes-selling-at-below-assessed"><strong>Majority of Metro Vancouver homes selling at below assessed value: Vancouver Sun</strong></p>
 <p>Zealty.ca, a B.C. real estate data platform, found that three-quarters of homes sold across Metro Vancouver and the Fraser Valley this year sold for below their assessed value. The Vancouver Sun described that housing data as another example of the region's struggling residential resale market. The supplied report does not break the share down by city, property type, or month, so the figure stands as a region-wide count for sales so far this year, covering both Metro Vancouver and the Fraser Valley. Source: <a href="https://vancouversun.com/business/real-estate/metro-vancouver-homes-selling-below-assessed-value" target="_blank" rel="noopener">vancouversun.com</a></p>
-<p><strong>Unions rally against plan to privatize operation of Vancouver airport: CBC British Columbia</strong></p>
+<p id="story-unions-rally-against-plan-to-privatize-operation-of-vancouve"><strong>Unions rally against plan to privatize operation of Vancouver airport: CBC British Columbia</strong></p>
 <p>Unionized public sector workers gathered at Vancouver International Airport, YVR, on Saturday to rally against federal plans to privatize the operation of the facility. CBC British Columbia reported the gathering as a protest aimed at those federal plans for how the airport is run. The supplied account names the workers as unionized public sector staff and places them at the airport itself, not at a legislature or a downtown square. Source: <a href="https://www.cbc.ca/news/canada/british-columbia/vancouver-airport-privatization-rally-9.7402960" target="_blank" rel="noopener">cbc.ca</a></p>
-<p><strong>Vancouver bank robbery suspect quickly found and arrested, police say: CBC British Columbia</strong></p>
+<p id="story-vancouver-bank-robbery-suspect-quickly-found-and-arrested-po"><strong>Vancouver bank robbery suspect quickly found and arrested, police say: CBC British Columbia</strong></p>
 <p>Vancouver police say a 38-year-old man was arrested within 10 minutes of officers being called to a robbery in progress in the city's West End Friday afternoon. Police describe him as arrested in connection with that call, not as convicted. The supplied account gives the age, the neighbourhood, the Friday afternoon timing, and the 10-minute window between the call and the arrest, and it identifies the call as a robbery in progress. Source: <a href="https://www.cbc.ca/news/canada/british-columbia/vancouver-bank-robbery-arrest-9.7404358" target="_blank" rel="noopener">cbc.ca</a></p>
 <h2 id="city-province">City & Province</h2>
-<p><strong>Aggravation? 'Absolutely': How B.C.'s time change affects businesses on both sides of the border: Vancouver Sun</strong></p>
+<p id="story-aggravation-absolutely-how-bcs-time-change-affects-businesse"><strong>Aggravation? 'Absolutely': How B.C.'s time change affects businesses on both sides of the border: Vancouver Sun</strong></p>
 <p>With B.C. staying on daylight time, the province will be an hour ahead of Western U.S. states, a shift the Vancouver Sun says requires some adjustment for businesses on both sides of the border. The Sun's headline frames that cross-border gap as aggravation. The piece is about the hour difference itself and the adjustment it forces on firms that work both sides of the line, not about a new vote. Source: <a href="https://vancouversun.com/news/local-news/how-bc-time-change-affects-businesses-us-border" target="_blank" rel="noopener">vancouversun.com</a></p>
-<p><strong>Vancouver remains committed to trolleybuses in the long term – off-wire capability could open up new possibilities: Magyarbusz</strong></p>
+<p id="story-vancouver-remains-committed-to-trolleybuses-in-the-long-term"><strong>Vancouver remains committed to trolleybuses in the long term – off-wire capability could open up new possibilities: Magyarbusz</strong></p>
 <p>Vancouver remains committed to trolleybuses in the long term, Magyarbusz reports, and off-wire capability could open up new possibilities for that fleet. What it does state is a long-term commitment to trolleybuses, with off-wire running described as a capability that could widen what those buses can do. Source: <a href="https://magyarbusz.info/en/2026/11/01/vancouver-remains-committed-to-trolleybuses-in-the-long-term-off-wire-capability-could-open-up-new-possibilities/" target="_blank" rel="noopener">magyarbusz.info</a></p>
 <h2 id="the-closer-look">The Closer Look</h2>
-<p><strong>The 10 must-see concerts in Vancouver this November: Vancouver Sun</strong></p>
+<p id="story-the-10-must-see-concerts-in-vancouver-this-november"><strong>The 10 must-see concerts in Vancouver this November: Vancouver Sun</strong></p>
 <p>November in Vancouver is packed with dated shows, and the Vancouver Sun's list treats the month as the last stretch before holiday songs take over the speakers. The paper notes that early fall is harvest and Halloween, that decorations go up almost as soon as the jack-o'-lantern candle goes out, and that Remembrance Day is the month's most solemn mark. Against that, it offers 10 shows, most of them with a night, a time, and a room.</p>
 <p>The Jade Music Festival runs November 3 to 8 at various times and enters its fifth year larger than ever. Its stated goal is elevating Chinese-language music in Canada and around the world. The Sun points to Vancouver-based jazzy R&B artist Kristin Fung as one way in, among Canadian and international acts working cross-cultural traditions.</p>
 <p>Crazy Diamonds, a Vancouver Pink Floyd tribute with two decades of live work, plays November 14 at 8 p.m. The Sun's case for a tribute is that seeing Pink Floyd itself is something no one will experience again, because the surviving members rarely perform live. Tyla plays November 15 at 8 p.m. at the Doug Mitchell Thunderbird Sports Centre at UBC. The Sun calls her the youngest South African artist in history to win a Grammy, and the "Queen of Popiano," a hybrid of pop and South African amapiano beats. It cites this year's album A*Pop and songs Chanel and That Girl, and says the live show is full of dance.</p>
@@ -1168,18 +1250,18 @@
 <p>The Pointed Sticks play a farewell, billed Last Hurrah, on November 28 at 8 p.m. The Sun calls them a legendary Vancouver New Wave group that put out some of the best singles of that era, skirted global success, later reunited for new records and tours to Europe, Japan, and elsewhere, and is now bidding fans farewell one last time. The same date, November 28, from 6 p.m. to 2 a.m., DJ Tiësto headlines an all-ages EDM festival at Tradex, 1190 Cornell Street in Abbotsford, with Aaron Hibell, Benwal, Darude, Dash Berlin, Matty Ralph, and Modeā. On November 29 at 8 p.m., Edmonton-based tenor saxophonist Jacob Do leads a band at Frankie's Jazz Club, 755 Beatty Street, around his debut album First Chorus on MacEwan University's Bent River Records. The Sun says he was already an award-winning musician before he graduated, and names alto saxophonist Steve Kaldestad, pianist Tilden Webb, bassist Dan Howard, and drummer Joe Poole. One listing in the same piece, Bonobo, is dated March 16 at 8 p.m., not November, with a new album and a live show designed by stage artist Pierre Claude. Source: <a href="https://vancouversun.com/entertainment/the-10-must-see-concerts-in-vancouver-this-november" target="_blank" rel="noopener">vancouversun.com</a></p>
 <h2 id="also-today">Also Today</h2>
 <p><strong>Royal LePage Shelter Foundation Holds NightLightWalk 2026 at Lafarge Lake in Coquitlam: frequencynews.ca</strong> Source: <a href="https://www.frequencynews.ca/news/royal-lepage-shelter-foundation-holds-nightlightwalk-2026-at-lafarge-lake-in-coquitlam/" target="_blank" rel="noopener">frequencynews.ca</a></p>
-<p><strong>Major wagers placed on B.C. elections amid prediction markets' growing influence: CBC British Columbia</strong></p>
+<p id="story-major-wagers-placed-on-bc-elections-amid-prediction-markets"><strong>Major wagers placed on B.C. elections amid prediction markets' growing influence: CBC British Columbia</strong></p>
 <p>CBC British Columbia reports that hundreds of thousands of dollars were on the line as Polymarket and Kalshi took wagers on the provincial vote and on various mayoral contests across the province. Source: <a href="https://www.cbc.ca/news/canada/british-columbia/bc-election-prediction-markets-9.7401509" target="_blank" rel="noopener">cbc.ca</a></p>
 <h2 id="getting-around">Getting Around</h2>
 <p>Highway 1 is closed from 256th Street in Langley to Lefeuvre Road in Abbotsford through December 31, all day, every day, with a detour in effect, delays expected, and eastbound traffic shifted south of the median. On Highway 1A in Surrey, the bridge's northbound lanes stay closed until 5 a.m. Monday, November 2, after a reschedule that began October 30 at 9 p.m., while southbound lanes remain open. Night work on Highway 99 in Delta, from Ladner Trunk Road to Highway 17, runs until November 8, Monday to Saturday, 9 p.m. to 5 a.m., with one lane open each way. The Royal Avenue onramp in New Westminster closes from 9 p.m. to 5 a.m. on Thursday, November 5, and Friday, November 6, with a detour from Royal Avenue to McBride Boulevard, then the Columbia Street onramp. Separate from the Langley-Abbotsford closure, DriveBC also lists night construction on Highway 1 through December 15, single-lane traffic both ways and a 60 km/h limit, plus a November 3 right-lane closure on Highway 7 in Maple Ridge from 203 Street to Dewdney Trunk Road, 9 a.m. to 3 p.m. No watches or warnings are in effect. Conditions were clear and 2.7°C. Sunday is mainly sunny with a high of 11, a UV index of 2 or low, and a night low of plus 3. Monday is a mix of sun and cloud with a high of 11, Monday night is cloudy with a low of 6, and Tuesday is cloudy with a high of 13. Source: <a href="https://www.drivebc.ca/" target="_blank" rel="noopener">drivebc.ca</a> Source: <a href="https://weather.gc.ca/rss/weather/49.245_-123.115_e.xml" target="_blank" rel="noopener">weather.gc.ca</a></p>
 <h2 id="sports">Sports</h2>
-<p><strong>Matthews, Nylander lead Leafs to win over Canucks: Global BC</strong></p>
+<p id="story-matthews-nylander-lead-leafs-to-win-over-canucks-global-bc"><strong>Matthews, Nylander lead Leafs to win over Canucks: Global BC</strong></p>
 <p>The Vancouver Canucks lost 4-2 to the Toronto Maple Leafs on Saturday at home and are 3-12-1, with one win in their last 13 games, a stretch Pacific North Hockey recorded as 1-11-1. Toronto is 8-6-2 and finished a four-game road trip 2-2-0, snapping a two-game skid. William Nylander opened the scoring 83 seconds in, scooping a puck off Jamie Oleksiak's stick for a breakaway and lifting a backhand past Leevi Meriläinen. Brock Boeser tied it on the power play about nine minutes later, his fifth goal of the season, taking a stretch pass from Filip Hronek and beating Anthony Stolarz. Boeser told reporters he and Hronek had been looking for that pass for a few games, and he later said the league is too good to take a period off.</p>
 <p>Auston Matthews scored his team-leading 11th at 3:47 of the second, beating Meriläinen short side after a pass with Darren Raddysh, for a 2-1 lead. He came into the night with 10 goals and now has 46 shots through 15 games. Editor In Leaf reported a point in every road game this season, seven goals and 15 points, and an eight-game road point streak, the longest by a Leaf since Doug Gilmour's 12-game stretch in 1993-94. Zack MacEwen, who played 62 games for Vancouver, scored the winner at 12:34 of the second. Daily Hive and Canadian Press described a point shot that came off Meriläinen's glove, hit Luke Schenn in the back, and rolled in. Teddy Blueger, 198 games as a Canuck, assisted on that goal and scored the empty-netter at 18:24 of the third after Stolarz tried to fire the puck up the ice. Nylander and Blueger each finished with a goal and an assist. Dakota Joshua, back for his first game of the season after a core injury and a veteran of 212 Canucks games, had five shots and seven hits. Chris Tanev, 537 games in Vancouver, played his first game since an upper-body injury on October 10 at Colorado. He told Sportsnet's Dan Murphy he was nervous coming back after three weeks off against a team that works hard and is desperate for a win.</p>
 <p>Max Sasson scored his fourth of the season at 9:27 of the third, off the rebound of a Brendan Gallagher shot after Paul Cotter gained the zone, to make it 3-2. Sasson said the fourth line with Cotter and Gallagher is trying to be simple. Meriläinen made 24 saves in a fourth straight start and stopped first-overall pick Gavin McKenna on a first-period power play, a cross-ice pass from Jack Roslovic. Stolarz stopped 26 of 28 shots for his fifth win, with a 2.66 goals-against average and a .910 save percentage, and picked up his third assist of the season. Even-strength shot attempts were 22-12 Vancouver in the first and 25-12 Toronto in the second. The Leafs outshot the Canucks 13-6 in the middle frame. It was the third time this season Vancouver outshot an opponent overall. Six of the Canucks' last eight losses have been by two goals or fewer.</p>
 <p>Elias Pettersson's six-game point streak ended, a run of two goals and five assists. He drew three penalties, blocked five shots, and threw three hits, but went 7-for-25 on faceoffs, 28 percent. He told Postmedia he was not too good with the puck, made too many errors, and was terrible in the faceoff dot. No NHLer has taken more faceoffs than he has this season: 337 through 16 games, at a 45 percent win rate, and he has no five-on-five goal since January. Head coach Manny Malhotra said Pettersson is frustrated on offence but is blocking shots and recovering pucks with more jam, and that the offence will come. On the loss, Malhotra said there is progress, but it is tough to see when there is no correlation to wins, and he pointed to breakouts through the neutral zone in the second. Boeser said the team is generating more shots and the defensive game is coming along. Sasson said it is tough in the room, and that the group has to stick with the process. Malhotra said every game Meriläinen has played this year he has given them an opportunity to win, and that the run of starts is because of that.</p>
 <p>Centre Jacob Quillan, acquired October 15 in a trade from Toronto and recalled Friday from Abbotsford of the AHL, made his Canucks debut in place of Filip Chytil, who was placed on injured reserve after reaggravating a shoulder injury in Thursday's 3-2 loss at the San Jose Sharks. Malhotra said Quillan made poised plays on breakouts and had a few good forechecks, and that one game is not a full analysis. Jack Roslovic earned an assist on Matthews's goal and extended a six-game point streak to three goals and seven assists. Toronto has 28 wins in 86 games in Vancouver. Leafs coach Jim Hiller said the team has been too inconsistent, and that the second period was as good a forecheck as they have had all year. After the win, Sportsnet reported Nikita Kucherov had requested a trade from Tampa Bay amid a contract stalemate with general manager Julien BriseBois, who has said he has no intention to trade the 33-year-old. The two sides remain millions apart. Elliotte Friedman reported that Toronto and Montreal would be considered among Canadian landing spots. Darren Raddysh, a former Lightning teammate, said he wished both sides the best. Vancouver hosts the Anaheim Ducks on Tuesday. Toronto hosts the Utah Mammoth on Tuesday. Source: <a href="https://globalnews.ca/news/12129011/matthews-nylander-lead-leafs-to-win-over-canucks/" target="_blank" rel="noopener">globalnews.ca</a> Source: <a href="https://globalnews.ca/news/12129050/canucks-point-to-progress-as-losses-pile-up/" target="_blank" rel="noopener">globalnews.ca</a> Source: <a href="https://dailyhive.com/vancouver/i-watched-this-game-ex-canucks-maple-leafs-halloween" target="_blank" rel="noopener">dailyhive.com</a></p>
-<p><strong>B.C. Lions defeat the Saskatchewan Roughriders in CFL West semifinal: CBC British Columbia</strong></p>
+<p id="story-bc-lions-defeat-the-saskatchewan-roughriders-in-cfl-west-sem"><strong>B.C. Lions defeat the Saskatchewan Roughriders in CFL West semifinal: CBC British Columbia</strong></p>
 <p>Nathan Rourke passed for 366 yards and the B.C. Lions came all the way back to beat the Saskatchewan Roughriders 33-26 in the CFL West Division semifinal on Saturday in Vancouver. The Edmonton Elks are set to face the B.C. Lions at Commonwealth Stadium in the Western Final. Source: <a href="https://www.cbc.ca/sports/football/cfl/cfl-playoffs-saskatchewan-roughriders-bc-lions-9.7403260" target="_blank" rel="noopener">cbc.ca</a> Source: <a href="https://cfweradio.ca/2026/10/31/45512/" target="_blank" rel="noopener">cfweradio.ca</a></p>
             </div>
             
@@ -1191,78 +1273,78 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://vancouversun.com/business/real-estate/metro-vancouver-homes-selling-below-assessed-value" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=vancouversun.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">vancouversun.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=vancouversun.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Majority of Metro Vancouver homes selling at below assessed value</span><span class="source-domain source-domain--sub">vancouversun.com</span></span>
                     </a>
                     
                     <a href="https://www.cbc.ca/news/canada/british-columbia/vancouver-airport-privatization-rally-9.7402960" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=cbc.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">cbc.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=cbc.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Unions rally against plan to privatize operation of Vancouver airport</span><span class="source-domain source-domain--sub">cbc.ca</span></span>
                     </a>
                     
                     <a href="https://www.cbc.ca/news/canada/british-columbia/vancouver-bank-robbery-arrest-9.7404358" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=cbc.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">cbc.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=cbc.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Vancouver bank robbery suspect quickly found and arrested, police say</span><span class="source-domain source-domain--sub">cbc.ca</span></span>
                     </a>
                     
                     <a href="https://vancouversun.com/news/local-news/how-bc-time-change-affects-businesses-us-border" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=vancouversun.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">vancouversun.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=vancouversun.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Aggravation? 'Absolutely': How B.C.'s time change affects businesses on both sides of the border</span><span class="source-domain source-domain--sub">vancouversun.com</span></span>
                     </a>
                     
                     <a href="https://magyarbusz.info/en/2026/11/01/vancouver-remains-committed-to-trolleybuses-in-the-long-term-off-wire-capability-could-open-up-new-possibilities/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=magyarbusz.info&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">magyarbusz.info</span>
+                        <img src="https://www.google.com/s2/favicons?domain=magyarbusz.info&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Vancouver remains committed to trolleybuses in the long term – off-wire capability could open up new possibilities</span><span class="source-domain source-domain--sub">magyarbusz.info</span></span>
                     </a>
                     
                     <a href="https://vancouversun.com/entertainment/the-10-must-see-concerts-in-vancouver-this-november" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=vancouversun.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">vancouversun.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=vancouversun.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">The 10 must-see concerts in Vancouver this November</span><span class="source-domain source-domain--sub">vancouversun.com</span></span>
                     </a>
                     
                     <a href="https://www.frequencynews.ca/news/royal-lepage-shelter-foundation-holds-nightlightwalk-2026-at-lafarge-lake-in-coquitlam/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=frequencynews.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">frequencynews.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=frequencynews.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Royal LePage Shelter Foundation Holds NightLightWalk 2026 at Lafarge Lake in Coquitlam</span><span class="source-domain source-domain--sub">frequencynews.ca</span></span>
                     </a>
                     
                     <a href="https://www.cbc.ca/news/canada/british-columbia/bc-election-prediction-markets-9.7401509" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=cbc.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">cbc.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=cbc.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Major wagers placed on B.C. elections amid prediction markets' growing influence</span><span class="source-domain source-domain--sub">cbc.ca</span></span>
                     </a>
                     
                     <a href="https://www.drivebc.ca/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=drivebc.ca&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=drivebc.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">drivebc.ca</span>
                     </a>
                     
                     <a href="https://weather.gc.ca/rss/weather/49.245_-123.115_e.xml" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=weather.gc.ca&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=weather.gc.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">weather.gc.ca</span>
                     </a>
                     
                     <a href="https://globalnews.ca/news/12129011/matthews-nylander-lead-leafs-to-win-over-canucks/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=globalnews.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">globalnews.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=globalnews.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Matthews, Nylander lead Leafs to win over Canucks</span><span class="source-domain source-domain--sub">globalnews.ca</span></span>
                     </a>
                     
                     <a href="https://globalnews.ca/news/12129050/canucks-point-to-progress-as-losses-pile-up/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=globalnews.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">globalnews.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=globalnews.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Matthews, Nylander lead Leafs to win over Canucks</span><span class="source-domain source-domain--sub">globalnews.ca</span></span>
                     </a>
                     
                     <a href="https://dailyhive.com/vancouver/i-watched-this-game-ex-canucks-maple-leafs-halloween" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=dailyhive.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">dailyhive.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=dailyhive.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Matthews, Nylander lead Leafs to win over Canucks</span><span class="source-domain source-domain--sub">dailyhive.com</span></span>
                     </a>
                     
                     <a href="https://www.cbc.ca/sports/football/cfl/cfl-playoffs-saskatchewan-roughriders-bc-lions-9.7403260" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=cbc.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">cbc.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=cbc.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">B.C. Lions defeat the Saskatchewan Roughriders in CFL West semifinal</span><span class="source-domain source-domain--sub">cbc.ca</span></span>
                     </a>
                     
                     <a href="https://cfweradio.ca/2026/10/31/45512/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=cfweradio.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">cfweradio.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=cfweradio.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">B.C. Lions defeat the Saskatchewan Roughriders in CFL West semifinal</span><span class="source-domain source-domain--sub">cfweradio.ca</span></span>
                     </a>
                     
                 </div>
@@ -1662,46 +1744,6 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 18 sources</span> <span aria-hidden="true">·</span> <span>6 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>hosted by an AI, voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20Vancouver%20Daily%20News%20Ep40&body=Re%3A%20https%3A//nerranetwork.com/blog/vancouver/ep040.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get a quiet nudge with occasional Personal tips. No charge, no card. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-          data-source="src-nerranetwork"
-          data-show="vancouver"
-          data-form-id="blog-vancouver-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Shows stay free either way."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Save my email"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-vancouver"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-vancouver" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-vancouver">Company</label>
-            <input type="text" id="spi-post-company-vancouver" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Save my email
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        We’ll only email you about Nerra Personal. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20Vancouver%20Daily%20News%20Ep40&body=Re: https://nerranetwork.com/blog/vancouver/ep040.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1725,7 +1767,7 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
                       data-source="src-nerranetwork"
                       data-form-id="blog-vancouver-newsletter"
                       data-label-loading="Subscribing…"
-                      data-label-done="Check your email ✓"
+                      data-label-done="You’re in. Nerra Daily arrives at 7 AM Eastern ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
                     <input type="hidden" name="tag" value="Vancouver Daily News">
@@ -1734,6 +1776,7 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1780,22 +1823,22 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
                     
                     <a href="ep041.html" class="blog-related-card" style="--card-show-color: #0D6E8C">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #0D6E8C, white 35%)">Ep 41</span>
-                        <h3>One person is dead after a Friday house fire on Young Road…</h3>
+                        <h3>One person is dead after a Friday house fire on Young… · Vancouver Daily News</h3>
                     </a>
                     
                     <a href="ep039.html" class="blog-related-card" style="--card-show-color: #0D6E8C">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #0D6E8C, white 35%)">Ep 39</span>
-                        <h3>A 5.9-billion-dollar Delta port expansion could open four…</h3>
+                        <h3>A 5.9-billion-dollar Delta port expansion could open… · Vancouver Daily News</h3>
                     </a>
                     
                     <a href="ep042.html" class="blog-related-card" style="--card-show-color: #0D6E8C">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #0D6E8C, white 35%)">Ep 42</span>
-                        <h3>Eight court challenges now target an oil pipeline bound for…</h3>
+                        <h3>Eight court challenges now target an oil pipeline bound… · Vancouver Daily News</h3>
                     </a>
                     
                     <a href="ep038.html" class="blog-related-card" style="--card-show-color: #0D6E8C">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #0D6E8C, white 35%)">Ep 38</span>
-                        <h3>Sixteen years and eight months is the sentence for the…</h3>
+                        <h3>Sixteen years and eight months is the sentence · Vancouver Daily News</h3>
                     </a>
                     
                     <a href="ep043.html" class="blog-related-card" style="--card-show-color: #0D6E8C">
@@ -2078,7 +2121,7 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
                         <button type="submit">Subscribe</button>
                     </div>
                     <p style="margin-top:0.5rem;font-size:0.85rem;">
-                        <a href="../../personal-interest.html">Personal tips by email — no charge →</a>
+                        <a href="../../personal-interest.html">Hear a Nerra Personal sample →</a>
                         <span style="opacity:0.5;margin:0 0.35rem;">·</span>
                         <a href="../../join.html">Or start Nerra Personal →</a>
                         <a class="nn-account-link" href="../../account.html" style="display:none;margin-left:0.75rem;">Your account →</a>
@@ -2288,7 +2331,7 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=708996ab" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
@@ -2318,7 +2361,7 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
             <button type="button" class="nn-consent-close" aria-label="Close">&times;</button>
             <div class="nn-consent-copy">
                 <h2 class="nn-consent-heading" id="nn-consent-heading">Cookies on Nerra</h2>
-                <div class="nn-consent-text">Some cookies keep the site working. Before you choose, Google gets only basic, cookie-free signals (for example, that a page loaded), with no cookies or IDs that identify you. With your OK you can also turn on: Analytics, which uses Google Analytics cookies to show us which pages and episodes are useful, and Ad measurement, which uses Google Ads to measure sign-ups from our ads. When you sign up for Personal tips, Ad measurement also sends Google a coded (hashed) version of your email. Change your mind any time from Cookie settings at the bottom of every page. <a class="nn-consent-privacy" href="../../privacy-policy.html">Privacy policy</a>.</div>
+                <div class="nn-consent-text">Some cookies keep the site working. Before you choose, Google gets only basic, cookie-free signals (for example, that a page loaded), with no cookies or IDs that identify you. With your OK you can also turn on: Analytics, which uses Google Analytics cookies to show us which pages and episodes are useful, and Ad measurement, which uses Google Ads to measure sign-ups from our ads. When you sign up from a Nerra Personal page, Ad measurement also sends Google a coded (hashed) version of your email. Change your mind any time from Cookie settings at the bottom of every page. <a class="nn-consent-privacy" href="../../privacy-policy.html">Privacy policy</a>.</div>
             </div>
             <div class="nn-consent-actions">
                 <button type="button" class="nn-consent-btn" data-nn-consent="accept-all">Accept all</button>
