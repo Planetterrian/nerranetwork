@@ -329,16 +329,26 @@ def post_due(*, limit: int = 2, now: Optional[dt.datetime] = None) -> List[dict]
         if not claimed:
             continue
         label = f"{row['show_slug']} ep{row['episode_num']}"
+        # Dec 9 2026: a teaser goes out as bare text only on its LAST attempt.
+        # Before that, a clip that cannot be fetched or uploaded (an X 503, a
+        # broken download) sends the row back for the clip in SPACING.
+        last_try = int(row.get("attempts") or 0) + 1 >= MAX_ATTEMPTS
         with tempfile.TemporaryDirectory() as tmp:
             media = []
+            fetch_failed = False
             if row.get("media_url"):
                 try:
                     media = [_download(row["media_url"], Path(tmp))]
                 except Exception as exc:  # noqa: BLE001 — text alone beats nothing
                     logger.warning("Could not fetch media for %s: %s", label, exc)
-            posted, reason, url, used = post_media(
-                env_prefix=row.get("env_prefix") or "NERRANETWORK_X_",
-                text=row["text"], media_paths=media, label=label)
+                    fetch_failed = True
+            if fetch_failed and not last_try:
+                posted, reason, url, used = False, "no_media", "", ""
+            else:
+                posted, reason, url, used = post_media(
+                    env_prefix=row.get("env_prefix") or "NERRANETWORK_X_",
+                    text=row["text"], media_paths=media, label=label,
+                    text_fallback=last_try)
         if posted:
             _rest("PATCH", TABLE, params={"id": f"eq.{row['id']}"}, prefer="return=minimal",
                   json={"status": "posted", "tweet_url": url, "posted_at": _iso(now),
