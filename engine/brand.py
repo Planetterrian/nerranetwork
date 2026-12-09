@@ -1022,6 +1022,34 @@ VOICE_PROVENANCE = "voiced with Grok TTS"
 #: line; the disclosure the episode speaks on air is the same fact.
 AI_HOST_PROVENANCE = "hosted by an AI"
 
+#: Dec 8 2026 (translated shows review): the closing line a TRANSLATED track
+#: speaks, and the line its language feed prints under every item. The
+#: English line ("This episode used AI voice synthesis of my voice —
+#: editorial selection and analysis are my own.") was re-translated freely
+#: every day — nine Russian and ten French wordings in two weeks — and none
+#: of them said the track is a machine translation, which a listener hearing
+#: Patrick's voice in French has no other way to know.
+#: ``engine.translate.localize_fixed_lines`` writes these in place of the
+#: translated sentence; ``engine.language_feeds`` prints the ``feed`` form.
+#: ⚠️ AUDIO (one sentence at the very end of every dub): A/B-listen.
+DUB_DISCLOSURE = {
+    "ru": {
+        "spoken": ("Этот выпуск переведён с английского с помощью искусственного "
+                   "интеллекта и озвучен синтезом моего голоса; отбор тем и "
+                   "анализ — мои."),
+        "feed": ("Дисклеймер об ИИ: выпуск переведён с английского с помощью ИИ "
+                 "и озвучен синтезом голоса Патрика; оригинал курирует Патрик."),
+    },
+    "fr": {
+        "spoken": ("Cet épisode a été traduit de l'anglais par intelligence "
+                   "artificielle et lu par une synthèse de ma voix ; la sélection "
+                   "éditoriale et l'analyse sont les miennes."),
+        "feed": ("Divulgation IA : épisode traduit de l'anglais par IA et lu par "
+                 "une synthèse de la voix de Patrick, qui prépare l'émission "
+                 "originale."),
+    },
+}
+
 
 def _plural(n: int, singular: str, plural: str = "") -> str:
     return f"{n:,} {singular if n == 1 else (plural or singular + 's')}"

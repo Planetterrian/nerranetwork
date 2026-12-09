@@ -165,6 +165,15 @@ class LLMConfig:
     # 1 = the one-shot retry every other show has had since June.
     digest_expansion_attempts: int = 1
     podcast_chain: bool = False  # Two-stage generation: outline then expand
+    # Dec 8 2026 (script repetition pass): what the chain's outline asks for.
+    # "legacy" = title, 2-3 key-point bullets, a suggested angle and a
+    # transition idea per story (byte-identical to before). "facts" = each
+    # story's facts listed ONCE under the one story that owns them, no angle
+    # and no transition, and nothing listed for the deep dive, the teaser or
+    # the close that a story already owns: the outline the script follows is
+    # then a one-owner-per-fact plan instead of a second summary of every
+    # story. An unknown value is read as "legacy" with a warning.
+    podcast_outline: str = "legacy"
     # Model used when the primary refuses after educational retry. A
     # different model (or different variant of the same family) often
     # has different refusal thresholds and can succeed where the primary

@@ -154,6 +154,42 @@ def track_transcript_path(output_dir: Path, episode_num: int, lang: str) -> Opti
     return matches[-1] if matches else None
 
 
+def track_script_text(output_dir: Path, episode_num: int, lang: str) -> Optional[str]:
+    """The translated script a language track was voiced from
+    (``<stem>.<lang>.txt``), or None. Dec 8 2026: the dub caption tracks
+    take its spelling of names and (French) its numbers."""
+    matches = sorted(Path(output_dir).glob(f"*_Ep{episode_num:03d}_*.{lang}.txt"))
+    if not matches:
+        return None
+    try:
+        return matches[-1].read_text(encoding="utf-8")
+    except OSError:
+        return None
+
+
+def dub_caption_transcript(config, tr_json: Path, episode_num: int, lang: str,
+                           tmp: Path) -> Path:
+    """The Whisper JSON a dub's caption track is built from, respelled from
+    the translated script (``engine.caption_text``). Any failure, or
+    ``youtube.caption_script_text: false``, returns *tr_json* unchanged."""
+    try:
+        if not bool(getattr(config.youtube, "caption_script_text", True)):
+            return tr_json
+        script = track_script_text(PROJECT_ROOT / config.episode.output_dir,
+                                   episode_num, lang)
+        if not script:
+            return tr_json
+        from engine.caption_text import captioned_transcript
+        out, n = captioned_transcript(tr_json, script, tmp, lang=lang)
+        if n:
+            logger.info("dub captions [%s] Ep%s: %d run(s) respelled from the script",
+                        lang, episode_num, n)
+        return out
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("dub captions [%s]: script respelling skipped (%s)", lang, exc)
+        return tr_json
+
+
 def _record_dub_gate(output_dir: Path, lang: str, episode_num: int, payload: dict) -> Path:
     """Read-modify-write ``digests/<slug>/spoken_text_gate.<lang>.json``,
     keyed by episode so a re-run overwrites its own row."""

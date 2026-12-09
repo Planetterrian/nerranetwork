@@ -1043,10 +1043,7 @@ Every long-form video ends on an outro card (`engine/promo_card.py`, `PLACEMENT_
 
 ### Testing
 
-```bash
-pytest                             # Run all tests
-pytest tests/test_rss.py           # One file
-```
+`pytest` (all) or `pytest tests/<file>.py`.
 
 **Phase 1 hardening guards (May 2026)** run in `run-show.yml`'s smoke step ([history](docs/claude_md_history/2026_05_phase1_hardening_guards.md)).
 
@@ -1293,11 +1290,8 @@ English is the canonical master and the fallback everywhere. A channel invisible
 
 ## Refactoring record
 
-The engine/ extraction (Phases 1–3) is complete: every show runs via
-`run_show.py` + YAML in production, and the legacy
-`digests/{tesla_shorts_time,omni_view,fascinating_frontiers,planetterrian}.py`
-scripts are **deprecated** — retained for reference, called by no workflow or
-cron. Module inventory: [history](docs/claude_md_history/2026_02_refactoring_goal_engine.md).
+The engine/ extraction is complete; the legacy `digests/*.py` show scripts
+are deprecated (no workflow calls them). [history](docs/claude_md_history/2026_02_refactoring_goal_engine.md).
 
 ## Known Landmines
 
@@ -1720,7 +1714,7 @@ details in the review doc §4 and `docs/experiments.yaml`):
 - **A post recommends its OWN WEEK** (`_pick_cross_show_related(post_date=)`,
   7 days before to 1 after, nearest first) so old posts stop being rewritten
   every morning; **the per-show regen is `--blogs --latest 3`** on every show
-  run, video job and multilingual sweep (the nightly's full rebuild reaches old
+  run, video job and multilingual sweep (NO job rebuilds older
   posts); **`styles/blog.css` is the one blog stylesheet** (network-first in
   `sw.js`); **no tracked blob over 2 MB under `digests/`**. Guards
   `tests/test_repo_hygiene_2026_11_03.py`, `tests/test_blog_related_stability_2026_11_03.py`.
@@ -1960,6 +1954,10 @@ Register `review-loop-automation-2026-11-24`; guards `tests/test_review_loop_aut
 
 [review](docs/reviews/lake_memory_review_2026_12_01.md); register `lake-memory-2026-12-01`; guards `tests/test_lake_memory_2026_12_01.py`.
 **A one-item feature section claims its story from an earlier headline item; a different angle on the lead keeps both** (`engine.digest_overlap`; brief sections and numbered lists are never features). **The recurrence note quotes the show's own earlier sentence** (`ToldLookup`: the lake, then the show's digests incl. `members/`; nothing from `members/` enters the lake). ⚠️ AUDIO.
+
+### SEO push (Dec 8 2026)
+
+Guards `tests/test_seo_push_2026_12_08.py`. **A template with no JSON-LD gets `engine/page_schema.py`'s** (trail from the canonical URL); one with its own overrides `block page_schema`. **Descriptions: `engine.titles.fit_description`.**
 
 ### Pipeline hardening (Nov 24 2026)
 

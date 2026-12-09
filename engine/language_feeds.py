@@ -106,6 +106,13 @@ def save_channel_i18n(summaries_path: Path, data: Dict[str, dict]) -> None:
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
+def channel_source_sha(en_title: str, en_description: str) -> str:
+    """Short fingerprint of the English channel copy a translation came from."""
+    import hashlib
+    raw = f"{(en_title or '').strip()}\n{(en_description or '').strip()}"
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
+
+
 def resolve_channel_i18n(
     summaries_path: Path,
     lang: str,
@@ -128,7 +135,17 @@ def resolve_channel_i18n(
     """
     cache = load_channel_i18n(summaries_path)
     cached = cache.get(lang)
-    if cached and not refresh and cached.get("title"):
+    sha = channel_source_sha(en_title, en_description)
+    # Dec 8 2026: an entry is current only while the English it was made
+    # from is unchanged. Every cache was written once on June 17 and never
+    # again, so the language feeds kept June's copy after the English
+    # changed (First Principles Daily's French feed still described the
+    # "Indice Idiot" a month after the show renamed it) and kept June's
+    # garbles («Увлекательные Frontiers»). An entry with no ``source_sha``
+    # is from before this rule: kept when there is no way to translate,
+    # replaced when there is.
+    current = bool(cached) and cached.get("source_sha") == sha
+    if cached and cached.get("title") and not refresh and (current or translate_fn is None):
         return cached["title"], cached.get("description") or en_description
 
     if translate_fn is not None:
@@ -138,6 +155,7 @@ def resolve_channel_i18n(
                 cache[lang] = {
                     "title": t_title,
                     "description": t_desc,
+                    "source_sha": sha,
                     "generated_at": _dt.datetime.now(_dt.timezone.utc).isoformat(),
                 }
                 save_channel_i18n(summaries_path, cache)
@@ -195,6 +213,11 @@ def _normalize_for_compare(feed_bytes: bytes) -> bytes:
     import re
     return re.sub(rb"<lastBuildDate>[^<]*</lastBuildDate>", b"", feed_bytes)
 
+
+def dub_feed_disclosure(lang: str) -> str:
+    """The language feed's AI disclosure line for *lang* ('' when none)."""
+    from engine.brand import DUB_DISCLOSURE
+    return (DUB_DISCLOSURE.get(lang) or {}).get("feed", "")
 
 _ITUNES_NS = "http://www.itunes.com/dtds/podcast-1.0.dtd"
 
@@ -299,6 +322,10 @@ def build_language_feed(
         logger.info("[%s/%s] no translated episodes — skipping feed", slug, lang)
         return None
 
+    _ch_disclosure = dub_feed_disclosure(lang)
+    if _ch_disclosure and _ch_disclosure not in (channel_description or ""):
+        channel_description = f"{(channel_description or '').rstrip()} {_ch_disclosure}".strip()
+
     fg = FeedGenerator()
     fg.load_extension("podcast")
     fg.title(channel_title)
@@ -344,6 +371,13 @@ def build_language_feed(
         title = clip_words(track.get("title") or rec.get("episode_title") or f"Episode {num}",
                            PODCAST_EPISODE_TITLE_MAX)
         desc = track.get("description") or title
+        # Dec 8 2026: the language feeds were the one surface with no AI
+        # disclosure (every item was a single translated sentence). The line
+        # says the track is a machine translation in a synthesized voice;
+        # engine.brand owns it.
+        disclosure = dub_feed_disclosure(lang)
+        if disclosure and disclosure not in desc:
+            desc = f"{desc.rstrip()}\n\n{disclosure}"
         fe.title(title)
         fe.description(_markdown_to_rss_html(desc))
         enclosure_url = track["audio_url"]

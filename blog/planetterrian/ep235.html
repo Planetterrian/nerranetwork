@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="Planetterrian Daily Blog RSS" href="https://nerranetwork.com/blog_planetterrian.rss">
@@ -349,7 +349,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1106,6 +1106,42 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow Planetterrian Daily</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="planetterrian"
+                   href="https://podcasts.apple.com/us/podcast/planetterrian-daily/id1857782085?utm_source=nerranetwork&utm_medium=blog&utm_campaign=planetterrian"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="spotify" data-show="planetterrian"
+                   href="https://open.spotify.com/show/0GgrsEDFLaZfTOQkQm5DI2?utm_source=nerranetwork&utm_medium=blog&utm_campaign=planetterrian"
+                   target="_blank" rel="noopener">Spotify</a>
+                
+                <a class="blog-follow-chip" data-follow="youtube" data-show="planetterrian"
+                   href="https://www.youtube.com/playlist?list=PLRHMnzNNXPYD3F_DWI36sW4YCEeocVqz4"
+                   target="_blank" rel="noopener">YouTube</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="planetterrian"
+                   href="../../planetterrian_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/planetterrian/ep235.html"
+                        data-share-title="University of Sydney researchers traced AI unpredictability to fractal &#34;riddled basins&#34; in neural network training landscapes.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1143,51 +1179,109 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get Planetterrian Daily in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="planetterrian"
+                      data-form-id="blog-planetterrian-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="Planetterrian Daily">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>A Bournemouth University analysis of coinage shows the British ruler Verica, previously assumed male, was in fact a woman central to the events leading to the Roman invasion in 43 CE. <a href="https://phys.org/news/2026-11-ancient-coins-influential-iron-age.html" target="_blank" rel="noopener" class="blog-key-facts-src">phys.org</a></li>
+                    <li>A study tracked sewage-associated chemicals and showed they can move 35 km through Pacific currents before aerosolizing along the San Diego coast, with levels dropping 86 percent after flow reductions. <a href="https://www.reddit.com/r/science/comments/1xo7efy/a_study_found_that_wastewater_pollution_from_the/" target="_blank" rel="noopener" class="blog-key-facts-src">reddit.com</a></li>
+                    <li>Researchers examined remains from an English cemetery spanning the Industrial Revolution period between roughly 1760 and 1840 and linked Little Ice Age cooling to higher rickets rates. <a href="https://phys.org/news/2026-11-centuries-cemetery-scientists-link-climate.html" target="_blank" rel="noopener" class="blog-key-facts-src">phys.org</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">13 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-fractal-basins-explain-why-identical-ai-training-yields-diff">Fractal basins explain why identical AI training yields different outcomes</a></li>
+                    <li><a href="#story-gene-required-to-sustain-lifelong-bone-healing-stem-cell-poo">Gene required to sustain lifelong bone-healing stem cell pool</a></li>
+                    <li><a href="#story-cemetery-skeletons-link-little-ice-age-cooling-to-higher-ric">Cemetery skeletons link Little Ice Age cooling to higher rickets rates</a></li>
+                    <li><a href="#story-als-patients-and-families-in-japan-want-greater-research-inv">ALS patients and families in Japan want greater research involvement</a></li>
+                    <li><a href="#story-new-theoretical-route-calculates-gluon-production-in-proton">New theoretical route calculates gluon production in proton-nucleus collisions</a></li>
+                </ol>
+                <details class="blog-stories-more">
+                    <summary>All 13 stories</summary>
+                    <ol start="6">
+                        <li><a href="#story-automated-system-monitors-tea-pests-and-replaces-sticky-trap">Automated system monitors tea pests and replaces sticky traps on schedule</a></li>
+                        <li><a href="#story-tijuana-river-wastewater-travels-35-km-before-becoming-airbo">Tijuana River wastewater travels 35 km before becoming airborne</a></li>
+                        <li><a href="#story-ancient-coins-identify-iron-age-ruler-verica-as-female">Ancient coins identify Iron Age ruler Verica as female</a></li>
+                        <li><a href="#story-first-direct-view-of-hydrogen-atoms-inside-metal-crystal-lat">First direct view of hydrogen atoms inside metal crystal lattices</a></li>
+                        <li><a href="#story-meerklass-project-records-first-large-scale-cosmic-hydrogen">MeerKLASS project records first large-scale cosmic hydrogen clustering</a></li>
+                        <li><a href="#story-traditional-korean-paper-forms-breathable-wearable-health-pa">Traditional Korean paper forms breathable wearable health patch</a></li>
+                        <li><a href="#story-dna-barcoding-of-one-million-insects-shows-one-third-of-cali">DNA barcoding of one million insects shows one-third of California species undescribed</a></li>
+                        <li><a href="#story-epileptic-seizures-nearly-vanish-after-experimental-brain-ge">Epileptic seizures nearly vanish after experimental brain gene therapy</a></li>
+                    </ol>
+                </details>
+            </nav>
+            
             <p>🌍 <strong>Planetterrian Daily</strong> - Science, Longevity & Health Discoveries</p>
 <hr>
 <h2 id="top-12-science-health-discoveries">Top 12 Science & Health Discoveries</h2>
 <ol>
-<li><strong>Fractal basins explain why identical AI training yields different outcomes — Phys.org</strong>
+<li id="story-fractal-basins-explain-why-identical-ai-training-yields-diff"><strong>Fractal basins explain why identical AI training yields different outcomes — Phys.org</strong>
 <p class="blog-list-cont">Researchers at the University of Sydney trained approximately 500,000 neural networks across image recognition and text processing tasks. Professor Pulin Gong from the School of Physics and Ph.D. student Andrew Ly led the work published in Nature Machine Intelligence. They identified that basins of attraction in parameter space follow a riddled fractal structure, so that arbitrarily small changes in initial conditions send training to different solutions. In one larger network, altering a single bit in starting settings produced different internal configurations in about 48 percent of cases. Even increasing starting precision by 10 billion times produced no measurable gain in reproducibility. The effect persisted in fully deterministic computing environments. Lowering the learning rate improved reproducibility but reduced how effectively networks learned. The settings enabling networks to learn most effectively also made outcomes harder to predict. Source: <a href="https://phys.org/news/2026-11-fractal-patterns-reveal-hidden-limits.html" target="_blank" rel="noopener">phys.org</a></p>
 </li>
-<li><strong>Gene required to sustain lifelong bone-healing stem cell pool — r/science</strong>
+<li id="story-gene-required-to-sustain-lifelong-bone-healing-stem-cell-poo"><strong>Gene required to sustain lifelong bone-healing stem cell pool — r/science</strong>
 <p class="blog-list-cont">A new study shows that the action of a key gene maintains the supply of stem cells responsible for bone healing throughout life. Source: <a href="https://www.reddit.com/r/science/comments/1xoef1v/gene_preserves_bone_stem_cell_supply_throughout/" target="_blank" rel="noopener">reddit.com</a></p>
 </li>
-<li><strong>Cemetery skeletons link Little Ice Age cooling to higher rickets rates — Phys.org</strong>
+<li id="story-cemetery-skeletons-link-little-ice-age-cooling-to-higher-ric"><strong>Cemetery skeletons link Little Ice Age cooling to higher rickets rates — Phys.org</strong>
 <p class="blog-list-cont">Researchers examined remains from an English cemetery spanning the Industrial Revolution period between roughly 1760 and 1840. They found that reduced sunlight from cooler Little Ice Age conditions compounded the vitamin D deficiency already driven by indoor labor and pollution. Rickets became common among children as the growing skeleton failed to properly mineralize. The work identifies climate as an overlooked driver alongside urbanization, latitude and socioeconomic status. Source: <a href="https://phys.org/news/2026-11-centuries-cemetery-scientists-link-climate.html" target="_blank" rel="noopener">phys.org</a></p>
 </li>
-<li><strong>ALS patients and families in Japan want greater research involvement — Phys.org</strong>
+<li id="story-als-patients-and-families-in-japan-want-greater-research-inv"><strong>ALS patients and families in Japan want greater research involvement — Phys.org</strong>
 <p class="blog-list-cont">A study published October 30, 2026, in Research Involvement and Engagement surveyed people living with ALS and their families. Most participants had never heard of patient and public involvement yet expressed strong interest in shaping research priorities and study design. Source: <a href="https://phys.org/news/2026-11-japan-als-community-ready-partners.html" target="_blank" rel="noopener">phys.org</a></p>
 </li>
-<li><strong>New theoretical route calculates gluon production in proton-nucleus collisions — Phys.org</strong>
+<li id="story-new-theoretical-route-calculates-gluon-production-in-proton"><strong>New theoretical route calculates gluon production in proton-nucleus collisions — Phys.org</strong>
 <p class="blog-list-cont">The framework treats colliding projectiles as streams of color charges moving along their trajectories. These color charges couple to gluons that produce the particles observed in the final state. The approach derives gluon yields without prior approximations used in earlier models. Source: <a href="https://phys.org/news/2026-11-route-gluon-production-protonnucleus-collisions.html" target="_blank" rel="noopener">phys.org</a></p>
 </li>
-<li><strong>Automated system monitors tea pests and replaces sticky traps on schedule — r/science</strong>
+<li id="story-automated-system-monitors-tea-pests-and-replaces-sticky-trap"><strong>Automated system monitors tea pests and replaces sticky traps on schedule — r/science</strong>
 <p class="blog-list-cont">Researchers built an intelligent device that performs image acquisition, data upload, and sticky-board replacement at set intervals for continuous pest tracking in tea plantations. Source: <a href="https://www.reddit.com/r/science/comments/1xodbpt/researchers_developed_an_intelligent_tea_pest/" target="_blank" rel="noopener">reddit.com</a></p>
 </li>
-<li><strong>Tijuana River wastewater travels 35 km before becoming airborne — r/science</strong>
+<li id="story-tijuana-river-wastewater-travels-35-km-before-becoming-airbo"><strong>Tijuana River wastewater travels 35 km before becoming airborne — r/science</strong>
 <p class="blog-list-cont">A study tracked sewage-associated chemicals and showed they can move 35 km through Pacific currents before aerosolizing along the San Diego coast. Reducing wastewater flows cut a key marker in La Jolla by 86 percent. Source: <a href="https://www.reddit.com/r/science/comments/1xo7efy/a_study_found_that_wastewater_pollution_from_the/" target="_blank" rel="noopener">reddit.com</a></p>
 </li>
-<li><strong>Ancient coins identify Iron Age ruler Verica as female — Phys.org</strong>
+<li id="story-ancient-coins-identify-iron-age-ruler-verica-as-female"><strong>Ancient coins identify Iron Age ruler Verica as female — Phys.org</strong>
 <p class="blog-list-cont">Bournemouth University analysis of coinage shows the British ruler previously assumed male was in fact a woman central to the events leading to the Roman invasion in 43 CE. The discovery rewrites the history of early Roman Britain. Source: <a href="https://phys.org/news/2026-11-ancient-coins-influential-iron-age.html" target="_blank" rel="noopener">phys.org</a></p>
 </li>
-<li><strong>First direct view of hydrogen atoms inside metal crystal lattices — Phys.org</strong>
+<li id="story-first-direct-view-of-hydrogen-atoms-inside-metal-crystal-lat"><strong>First direct view of hydrogen atoms inside metal crystal lattices — Phys.org</strong>
 <p class="blog-list-cont">University of Sydney researchers observed hydrogen dissolving in the spaces between atoms in metal alloys. The world-first observation clarifies mechanisms behind hydrogen embrittlement and points toward more resistant materials. Source: <a href="https://phys.org/news/2026-11-reveal-hydrogen-dissolved-tiny-gaps.html" target="_blank" rel="noopener">phys.org</a></p>
 </li>
-<li><strong>MeerKLASS project records first large-scale cosmic hydrogen clustering — Phys.org</strong>
+<li id="story-meerklass-project-records-first-large-scale-cosmic-hydrogen"><strong>MeerKLASS project records first large-scale cosmic hydrogen clustering — Phys.org</strong>
 <p class="blog-list-cont">An international team measured the spatial distribution of neutral hydrogen across large cosmic volumes for the first time using this technique. The measurement advances methods for charting the universe. Source: <a href="https://phys.org/news/2026-11-cosmic-hydrogen-breakthrough-universe.html" target="_blank" rel="noopener">phys.org</a></p>
 </li>
-<li><strong>Traditional Korean paper forms breathable wearable health patch — Phys.org</strong>
+<li id="story-traditional-korean-paper-forms-breathable-wearable-health-pa"><strong>Traditional Korean paper forms breathable wearable health patch — Phys.org</strong>
 <p class="blog-list-cont">The material allows airflow and sweat evaporation while supporting sensor function, addressing skin irritation and data reliability issues in prolonged monitoring. Source: <a href="https://phys.org/news/2026-11-traditional-korean-paper-breathable-patch.html" target="_blank" rel="noopener">phys.org</a></p>
 </li>
-<li><strong>DNA barcoding of one million insects shows one-third of California species undescribed — r/science</strong>
+<li id="story-dna-barcoding-of-one-million-insects-shows-one-third-of-cali"><strong>DNA barcoding of one million insects shows one-third of California species undescribed — r/science</strong>
 <p class="blog-list-cont">The survey of more than one million insect specimens indicates that at least one third of California's insect biodiversity remains undiscovered. Source: <a href="https://www.reddit.com/r/science/comments/1xo40cc/dna_barcoding_of_more_than_one_million_insect/" target="_blank" rel="noopener">reddit.com</a></p>
 </li>
 </ol>
 <h2 id="also-today">Also Today</h2>
-<p><strong>Epileptic seizures nearly vanish after experimental brain gene therapy — r/science</strong></p>
+<p id="story-epileptic-seizures-nearly-vanish-after-experimental-brain-ge"><strong>Epileptic seizures nearly vanish after experimental brain gene therapy — r/science</strong></p>
 <p>Patients in an early trial experienced near elimination of seizures following targeted gene delivery into the brain. Source: <a href="https://www.reddit.com/r/science/comments/1xocdaa/epileptic_seizures_nearly_vanish_after_people/" target="_blank" rel="noopener">reddit.com</a></p>
 <hr>
 <hr>
@@ -1204,68 +1298,68 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://phys.org/news/2026-11-fractal-patterns-reveal-hidden-limits.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Fractal basins explain why identical AI training yields different outcomes</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://www.reddit.com/r/science/comments/1xoef1v/gene_preserves_bone_stem_cell_supply_throughout/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=reddit.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">reddit.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=reddit.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Gene required to sustain lifelong bone-healing stem cell pool</span><span class="source-domain source-domain--sub">reddit.com</span></span>
                     </a>
                     
                     <a href="https://phys.org/news/2026-11-centuries-cemetery-scientists-link-climate.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Cemetery skeletons link Little Ice Age cooling to higher rickets rates</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://phys.org/news/2026-11-japan-als-community-ready-partners.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">ALS patients and families in Japan want greater research involvement</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://phys.org/news/2026-11-route-gluon-production-protonnucleus-collisions.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">New theoretical route calculates gluon production in proton-nucleus collisions</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://www.reddit.com/r/science/comments/1xodbpt/researchers_developed_an_intelligent_tea_pest/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=reddit.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">reddit.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=reddit.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Automated system monitors tea pests and replaces sticky traps on schedule</span><span class="source-domain source-domain--sub">reddit.com</span></span>
                     </a>
                     
                     <a href="https://www.reddit.com/r/science/comments/1xo7efy/a_study_found_that_wastewater_pollution_from_the/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=reddit.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">reddit.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=reddit.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Tijuana River wastewater travels 35 km before becoming airborne</span><span class="source-domain source-domain--sub">reddit.com</span></span>
                     </a>
                     
                     <a href="https://phys.org/news/2026-11-ancient-coins-influential-iron-age.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Ancient coins identify Iron Age ruler Verica as female</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://phys.org/news/2026-11-reveal-hydrogen-dissolved-tiny-gaps.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">First direct view of hydrogen atoms inside metal crystal lattices</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://phys.org/news/2026-11-cosmic-hydrogen-breakthrough-universe.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">MeerKLASS project records first large-scale cosmic hydrogen clustering</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://phys.org/news/2026-11-traditional-korean-paper-breathable-patch.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Traditional Korean paper forms breathable wearable health patch</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://www.reddit.com/r/science/comments/1xo40cc/dna_barcoding_of_more_than_one_million_insect/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=reddit.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">reddit.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=reddit.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">DNA barcoding of one million insects shows one-third of California species undescribed</span><span class="source-domain source-domain--sub">reddit.com</span></span>
                     </a>
                     
                     <a href="https://www.reddit.com/r/science/comments/1xocdaa/epileptic_seizures_nearly_vanish_after_people/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=reddit.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">reddit.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=reddit.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Epileptic seizures nearly vanish after experimental brain gene therapy</span><span class="source-domain source-domain--sub">reddit.com</span></span>
                     </a>
                     
                 </div>
@@ -1684,46 +1778,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 13 sources</span> <span aria-hidden="true">·</span> <span>12 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20Planetterrian%20Daily%20Ep235&body=Re%3A%20https%3A//nerranetwork.com/blog/planetterrian/ep235.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get a quiet nudge with occasional Personal tips. No charge, no card. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-          data-source="src-nerranetwork"
-          data-show="planetterrian"
-          data-form-id="blog-planetterrian-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Shows stay free either way."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Save my email"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-planetterrian"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-planetterrian" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-planetterrian">Company</label>
-            <input type="text" id="spi-post-company-planetterrian" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Save my email
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        We’ll only email you about Nerra Personal. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20Planetterrian%20Daily%20Ep235&body=Re: https://nerranetwork.com/blog/planetterrian/ep235.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1756,6 +1810,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1841,10 +1896,10 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                 <h2>You Might Also Like</h2>
                 <div class="blog-related-grid">
                     
-                    <a href="../../blog/fascinating_frontiers/ep244.html" class="blog-related-card" style="--card-show-color: #6B47FF">
+                    <a href="../../blog/longevity/ep007.html" class="blog-related-card" style="--card-show-color: #3F6212">
                         
-                        <span class="blog-related-show" style="color: color-mix(in srgb, #6B47FF, white 35%)">Fascinating Frontiers</span>
-                        <h3>European orbiter detects hydrogen chloride above Martian fissures, hinting at lingering volcanic heat beneath the surface.</h3>
+                        <span class="blog-related-show" style="color: color-mix(in srgb, #3F6212, white 35%)">Longevity Weekly</span>
+                        <h3>Nearly twelve thousand older adults in a randomised trial had fewer falls and injuries.</h3>
                         
                     </a>
                     
@@ -1855,10 +1910,10 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         
                     </a>
                     
-                    <a href="../../blog/prediction_markets/ep044.html" class="blog-related-card" style="--card-show-color: #A21CAF">
+                    <a href="../../blog/mag7/ep044.html" class="blog-related-card" style="--card-show-color: #334155">
                         
-                        <span class="blog-related-show" style="color: color-mix(in srgb, #A21CAF, white 35%)">Prediction Markets Daily</span>
-                        <h3>Arkansas sued Kalshi, seeking restitution, penalties and an injunction over sports bets.</h3>
+                        <span class="blog-related-show" style="color: color-mix(in srgb, #334155, white 35%)">MAG 7 Daily</span>
+                        <h3>Hon Hai's October sales rose 46 percent on resilient Nvidia server demand.</h3>
                         
                     </a>
                     
@@ -2102,7 +2157,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                     <p style="margin-top:0.5rem;font-size:0.85rem;">
-                        <a href="../../personal-interest.html">Personal tips by email — no charge →</a>
+                        <a href="../../personal-interest.html">Hear a Nerra Personal sample →</a>
                         <span style="opacity:0.5;margin:0 0.35rem;">·</span>
                         <a href="../../join.html">Or start Nerra Personal →</a>
                         <a class="nn-account-link" href="../../account.html" style="display:none;margin-left:0.75rem;">Your account →</a>
@@ -2312,7 +2367,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=708996ab" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
@@ -2342,7 +2397,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <button type="button" class="nn-consent-close" aria-label="Close">&times;</button>
             <div class="nn-consent-copy">
                 <h2 class="nn-consent-heading" id="nn-consent-heading">Cookies on Nerra</h2>
-                <div class="nn-consent-text">Some cookies keep the site working. Before you choose, Google gets only basic, cookie-free signals (for example, that a page loaded), with no cookies or IDs that identify you. With your OK you can also turn on: Analytics, which uses Google Analytics cookies to show us which pages and episodes are useful, and Ad measurement, which uses Google Ads to measure sign-ups from our ads. When you sign up for Personal tips, Ad measurement also sends Google a coded (hashed) version of your email. Change your mind any time from Cookie settings at the bottom of every page. <a class="nn-consent-privacy" href="../../privacy-policy.html">Privacy policy</a>.</div>
+                <div class="nn-consent-text">Some cookies keep the site working. Before you choose, Google gets only basic, cookie-free signals (for example, that a page loaded), with no cookies or IDs that identify you. With your OK you can also turn on: Analytics, which uses Google Analytics cookies to show us which pages and episodes are useful, and Ad measurement, which uses Google Ads to measure sign-ups from our ads. When you sign up from a Nerra Personal page, Ad measurement also sends Google a coded (hashed) version of your email. Change your mind any time from Cookie settings at the bottom of every page. <a class="nn-consent-privacy" href="../../privacy-policy.html">Privacy policy</a>.</div>
             </div>
             <div class="nn-consent-actions">
                 <button type="button" class="nn-consent-btn" data-nn-consent="accept-all">Accept all</button>

@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
 
     
     <link rel="alternate" type="application/rss+xml" title="Planetterrian Daily Blog RSS" href="https://nerranetwork.com/blog_planetterrian.rss">
@@ -349,7 +349,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -1106,6 +1106,42 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow Planetterrian Daily</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="planetterrian"
+                   href="https://podcasts.apple.com/us/podcast/planetterrian-daily/id1857782085?utm_source=nerranetwork&utm_medium=blog&utm_campaign=planetterrian"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="spotify" data-show="planetterrian"
+                   href="https://open.spotify.com/show/0GgrsEDFLaZfTOQkQm5DI2?utm_source=nerranetwork&utm_medium=blog&utm_campaign=planetterrian"
+                   target="_blank" rel="noopener">Spotify</a>
+                
+                <a class="blog-follow-chip" data-follow="youtube" data-show="planetterrian"
+                   href="https://www.youtube.com/playlist?list=PLRHMnzNNXPYD3F_DWI36sW4YCEeocVqz4"
+                   target="_blank" rel="noopener">YouTube</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="planetterrian"
+                   href="../../planetterrian_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/planetterrian/ep239.html"
+                        data-share-title="Tiny crystals in Andean volcanic rocks share a chemical signature tied to hot magma intrusions that destabilize shallow reservoirs before eruptions.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1143,55 +1179,115 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get Planetterrian Daily in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="planetterrian"
+                      data-form-id="blog-planetterrian-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="Planetterrian Daily">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>University of Queensland researchers examined thin cross-sections of 28 rocks from seven volcanoes and two ancient super-eruptions across a 230-kilometer stretch of the Central Andes. <a href="https://phys.org/news/2026-11-crystals-hint-volcano-ability-erupt.html" target="_blank" rel="noopener" class="blog-key-facts-src">phys.org</a></li>
+                    <li>Kyushu University researchers showed that the H3mm15 subvariant of histone H3.3 cannot be replaced by standard H3.3 during spermatogenesis. <a href="https://phys.org/news/2026-11-small-histone-differences-gene-sperm.html" target="_blank" rel="noopener" class="blog-key-facts-src">phys.org</a></li>
+                    <li>Scientists found that accumulation of the protein Miro1 impairs insulin signaling in muscle tissue. <a href="https://www.sciencedaily.com/releases/2026/11/261106174543.htm" target="_blank" rel="noopener" class="blog-key-facts-src">sciencedaily.com</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">15 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-crystals-record-shared-trigger-for-andean-eruptions">Crystals record shared trigger for Andean eruptions</a></li>
+                    <li><a href="#story-miro1-protein-buildup-drives-muscle-insulin-resistance-in-ty">Miro1 protein buildup drives muscle insulin resistance in type 2 diabetes</a></li>
+                    <li><a href="#story-radiocarbon-analysis-detects-previously-unknown-nankai-troug">Radiocarbon analysis detects previously unknown Nankai Trough earthquakes</a></li>
+                    <li><a href="#story-three-amino-acid-difference-makes-histone-variant-essential">Three-amino-acid difference makes histone variant essential for mouse sperm development</a></li>
+                    <li><a href="#story-clinical-simulation-model-adds-ethics-and-emotional-skills-f">Clinical simulation model adds ethics and emotional skills for nursing training</a></li>
+                </ol>
+                <details class="blog-stories-more">
+                    <summary>All 15 stories</summary>
+                    <ol start="6">
+                        <li><a href="#story-lambayeque-valley-survey-finds-low-violence-during-el-niño-e">Lambayeque Valley survey finds low violence during El Niño events</a></li>
+                        <li><a href="#story-new-killifish-species-discovered-in-three-brazilian-forest-p">New killifish species discovered in three Brazilian forest pools</a></li>
+                        <li><a href="#story-theoretical-gravitational-reconnection-identified-in-einstei">Theoretical gravitational reconnection identified in Einstein equations</a></li>
+                        <li><a href="#story-liquid-assisted-growth-reduces-defects-in-perovskite-films-f">Liquid-assisted growth reduces defects in perovskite films for solar cells and LEDs</a></li>
+                        <li><a href="#story-new-ground-dwelling-bird-species-identified-in-liang-bua-cav">New ground-dwelling bird species identified in Liang Bua cave on Flores</a></li>
+                        <li><a href="#story-dundee-biotech-receives-2-million-gates-foundation-grant-for">Dundee biotech receives £2 million Gates Foundation grant for infectious-disease work</a></li>
+                        <li><a href="#story-magnesium-supports-vitamin-d-activation-and-breakdown-enzyme">Magnesium supports vitamin D activation and breakdown enzymes</a></li>
+                        <li><a href="#story-us-authorities-launch-investigation-into-novartis-gene-thera">US authorities launch investigation into Novartis gene therapy Zolgensma</a></li>
+                        <li><a href="#story-fda-probes-tumour-risk-tied-to-novartis-gene-therapy">FDA probes tumour risk tied to Novartis gene therapy</a></li>
+                        <li><a href="#story-china-researchers-use-gene-therapy-to-reduce-epileptic-seizu">China researchers use gene therapy to reduce epileptic seizures by 92.6% in three patients</a></li>
+                    </ol>
+                </details>
+            </nav>
+            
             <p>🌍 <strong>Planetterrian Daily</strong> - Science, Longevity & Health Discoveries</p>
 <hr>
 <h2 id="top-12-science-health-discoveries">Top 12 Science & Health Discoveries</h2>
 <ol>
-<li><strong>Crystals record shared trigger for Andean eruptions — Phys.org</strong>
+<li id="story-crystals-record-shared-trigger-for-andean-eruptions"><strong>Crystals record shared trigger for Andean eruptions — Phys.org</strong>
 <p class="blog-list-cont">University of Queensland researchers examined thin cross-sections of 28 rocks from seven volcanoes and two ancient super-eruptions across a 230-kilometer stretch of the Central Andes. Ph.D. candidate Daniela Parra-Encalada analyzed the chemical composition of the smallest plagioclase microcrysts, each roughly the width of a human hair. These newest crystals formed during the final stages of eruption and carried the same chemical signature across samples of different ages and eruptive styles. Modeling linked the signature to very hot magma rising from deeper underground and intruding into a shallow reservoir. The team named the pattern the “plagioclase eruptibility field.” Senior author Terese Ubide noted the pattern also appears in other Pacific Ring of Fire datasets. The work is published in Nature Communications. Source: <a href="https://phys.org/news/2026-11-crystals-hint-volcano-ability-erupt.html" target="_blank" rel="noopener">phys.org</a></p>
 </li>
-<li><strong>Miro1 protein buildup drives muscle insulin resistance in type 2 diabetes — ScienceDaily</strong>
+<li id="story-miro1-protein-buildup-drives-muscle-insulin-resistance-in-ty"><strong>Miro1 protein buildup drives muscle insulin resistance in type 2 diabetes — ScienceDaily</strong>
 <p class="blog-list-cont">Scientists found that accumulation of the protein Miro1 impairs insulin signaling in muscle tissue. Preclinical removal of Miro1 restored insulin responsiveness in the affected muscles. Exercise lowered Miro1 levels in people with diabetes. The findings point to a previously unrecognized pathway that contributes to insulin resistance. Source: <a href="https://www.sciencedaily.com/releases/2026/11/261106174543.htm" target="_blank" rel="noopener">sciencedaily.com</a></p>
 </li>
-<li><strong>Radiocarbon analysis detects previously unknown Nankai Trough earthquakes — Phys.org</strong>
+<li id="story-radiocarbon-analysis-detects-previously-unknown-nankai-troug"><strong>Radiocarbon analysis detects previously unknown Nankai Trough earthquakes — Phys.org</strong>
 <p class="blog-list-cont">University of Tokyo researchers applied a new radiocarbon method to a sediment core from the Kumano Sea. The analysis identified multiple hidden earthquake traces in the Nankai Trough. Reconstructing these events improves forecasts of future geophysical activity in the region. The study appears in Radiocarbon. Source: <a href="https://phys.org/news/2026-11-radiocarbon-analysis-uncovers-hidden-earthquakes.html" target="_blank" rel="noopener">phys.org</a></p>
 </li>
-<li><strong>Three-amino-acid difference makes histone variant essential for mouse sperm development — Phys.org</strong>
+<li id="story-three-amino-acid-difference-makes-histone-variant-essential"><strong>Three-amino-acid difference makes histone variant essential for mouse sperm development — Phys.org</strong>
 <p class="blog-list-cont">Kyushu University researchers showed that the H3mm15 subvariant of histone H3.3 cannot be replaced by standard H3.3 during spermatogenesis. The proteins differ at only three amino acids yet produce distinct behavior inside chromatin. H3mm15 helps regulate gene expression required for normal sperm formation. The work demonstrates that minor sequence changes can create non-interchangeable functional roles. Source: <a href="https://phys.org/news/2026-11-small-histone-differences-gene-sperm.html" target="_blank" rel="noopener">phys.org</a></p>
 </li>
-<li><strong>Clinical simulation model adds ethics and emotional skills for nursing training — Phys.org</strong>
+<li id="story-clinical-simulation-model-adds-ethics-and-emotional-skills-f"><strong>Clinical simulation model adds ethics and emotional skills for nursing training — Phys.org</strong>
 <p class="blog-list-cont">Researchers developed a simulation approach that incorporates care ethics, relational presence with patients, and emotional management alongside technical skills. Earlier methods focused mainly on compliance and procedural standards from an interprofessional viewpoint. The new model addresses aspects of nursing practice previously overlooked in standard assessments. Source: <a href="https://phys.org/news/2026-11-clinical-simulation-empowerment-autonomy-nursing.html" target="_blank" rel="noopener">phys.org</a></p>
 </li>
-<li><strong>Lambayeque Valley survey finds low violence during El Niño events — Phys.org</strong>
+<li id="story-lambayeque-valley-survey-finds-low-violence-during-el-niño-e"><strong>Lambayeque Valley survey finds low violence during El Niño events — Phys.org</strong>
 <p class="blog-list-cont">Archaeologists examined social responses to extreme climate episodes in northern Peru. Despite resource stress from catastrophic flooding, violence remained extremely rare across the surveyed periods. The results challenge assumptions that ecological upheaval necessarily increases conflict or ritual sacrifice. Source: <a href="https://phys.org/news/2026-11-sacrificing-people-catastrophic-el-nio.html" target="_blank" rel="noopener">phys.org</a></p>
 </li>
-<li><strong>New killifish species discovered in three Brazilian forest pools — ScienceDaily</strong>
+<li id="story-new-killifish-species-discovered-in-three-brazilian-forest-p"><strong>New killifish species discovered in three Brazilian forest pools — ScienceDaily</strong>
 <p class="blog-list-cont">Researchers identified Laimosemion laranja, a tiny orange-patterned fish less than three centimeters long. The species occurs only in three small pools threatened by mining, deforestation, and pollution. Its restricted range raises immediate conservation concerns. Source: <a href="https://www.sciencedaily.com/releases/2026/11/261104084019.htm" target="_blank" rel="noopener">sciencedaily.com</a></p>
 </li>
-<li><strong>Theoretical gravitational reconnection identified in Einstein equations — ScienceDaily</strong>
+<li id="story-theoretical-gravitational-reconnection-identified-in-einstei"><strong>Theoretical gravitational reconnection identified in Einstein equations — ScienceDaily</strong>
 <p class="blog-list-cont">Columbia University and Universidad Adolfo Ibáñez researchers described structures within gravitational fields that can break and reconnect. The process transfers energy into matter. The finding emerges directly from analysis of the existing equations. Source: <a href="https://www.sciencedaily.com/releases/2026/11/261104084011.htm" target="_blank" rel="noopener">sciencedaily.com</a></p>
 </li>
-<li><strong>Liquid-assisted growth reduces defects in perovskite films for solar cells and LEDs — Phys.org</strong>
+<li id="story-liquid-assisted-growth-reduces-defects-in-perovskite-films-f"><strong>Liquid-assisted growth reduces defects in perovskite films for solar cells and LEDs — Phys.org</strong>
 <p class="blog-list-cont">A team led by Seong Sik Shin at Sungkyunkwan University developed a method that produces perovskite semiconductor thin films with fewer defects. The same platform yielded both high-performance solar cells and LEDs. International collaborators included institutions in Korea, the United States, and Japan. Source: <a href="https://phys.org/news/2026-11-liquid-crystal-growth-perovskite-defects.html" target="_blank" rel="noopener">phys.org</a></p>
 </li>
-<li><strong>New ground-dwelling bird species identified in Liang Bua cave on Flores — Phys.org</strong>
+<li id="story-new-ground-dwelling-bird-species-identified-in-liang-bua-cav"><strong>New ground-dwelling bird species identified in Liang Bua cave on Flores — Phys.org</strong>
 <p class="blog-list-cont">Researchers recovered a 190,000–120,000-year-old leg bone initially set aside as unremarkable. Re-examination established it as the largest known member of its bird group. The find comes from the same cave that yielded Homo floresiensis remains. Source: <a href="https://phys.org/news/2026-11-species-ground-bird-largest-kind.html" target="_blank" rel="noopener">phys.org</a></p>
 </li>
-<li><strong>Dundee biotech receives £2 million Gates Foundation grant for infectious-disease work — streamlinefeed.co.ke</strong>
+<li id="story-dundee-biotech-receives-2-million-gates-foundation-grant-for"><strong>Dundee biotech receives £2 million Gates Foundation grant for infectious-disease work — streamlinefeed.co.ke</strong>
 <p class="blog-list-cont">A Dundee-based firm secured funding to advance early-stage research on pathogens affecting low- and middle-income countries. The grant supports integration into the Gates Foundation’s Global Health Discovery Collaboratory network, providing access to shared assays and compound libraries. Source: <a href="https://streamlinefeed.co.ke/news/dundee-biotech-firm-secures-2m-gates-foundation-grant-for-infectious-disease-research" target="_blank" rel="noopener">streamlinefeed.co.ke</a></p>
 </li>
-<li><strong>Magnesium supports vitamin D activation and breakdown enzymes — Rhonda Patrick</strong>
+<li id="story-magnesium-supports-vitamin-d-activation-and-breakdown-enzyme"><strong>Magnesium supports vitamin D activation and breakdown enzymes — Rhonda Patrick</strong>
 <p class="blog-list-cont">Magnesium participates in the liver and kidney conversions that produce active calcitriol. It also aids parathyroid hormone secretion that helps regulate vitamin D balance. Nearly half of Americans fall short of estimated magnesium requirements from food and beverages. Source: <a href="https://x.com/foundmyfitness/status/2119478647547433412" target="_blank" rel="noopener">x.com</a></p>
 </li>
 </ol>
 <h2 id="also-today">Also Today</h2>
-<p><strong>US authorities launch investigation into Novartis gene therapy Zolgensma: SWI swissinfo.ch</strong></p>
+<p id="story-us-authorities-launch-investigation-into-novartis-gene-thera"><strong>US authorities launch investigation into Novartis gene therapy Zolgensma: SWI swissinfo.ch</strong></p>
 <p>US regulators opened a probe into the Novartis gene therapy Zolgensma. Source: <a href="https://www.swissinfo.ch/eng/healthcare-innovation/us-authorities-launch-investigation-into-novartis-gene-therapy-zolgensma/92349474" target="_blank" rel="noopener">swissinfo.ch</a></p>
-<p><strong>FDA probes tumour risk tied to Novartis gene therapy: pharma.economictimes.indiatimes.com</strong></p>
+<p id="story-fda-probes-tumour-risk-tied-to-novartis-gene-therapy"><strong>FDA probes tumour risk tied to Novartis gene therapy: pharma.economictimes.indiatimes.com</strong></p>
 <p>Regulators are examining possible tumour risk associated with the Novartis gene therapy. Source: <a href="https://pharma.economictimes.indiatimes.com/amp/news/regulatory-update/fda-probes-tumour-risk-tied-to-novartis-gene-therapy/135668889" target="_blank" rel="noopener">pharma.economictimes.indiatimes.com</a></p>
-<p><strong>China researchers use gene therapy to reduce epileptic seizures by 92.6% in three patients: ThePrint</strong></p>
+<p id="story-china-researchers-use-gene-therapy-to-reduce-epileptic-seizu"><strong>China researchers use gene therapy to reduce epileptic seizures by 92.6% in three patients: ThePrint</strong></p>
 <p>An experimental chemogenetic approach combined with clozapine produced an average 92.6 percent drop in seizure frequency in three patients with drug-resistant hippocampal sclerosis. Source: <a href="https://theprint.in/feature/china-researchers-use-gene-therapy-to-reduce-epileptic-seizures-by-92-6-in-three-patients/3094051/" target="_blank" rel="noopener">theprint.in</a></p>
 <p><strong>Hearing loss gene therapy raises hopes, yet experts urge long-term safety checks: Korea Biomedical Review</strong></p>
 <p>Early gene-therapy results for hearing loss prompt calls for extended safety monitoring. Source: <a href="https://www.koreabiomed.com/news/articleView.html?idxno=33782" target="_blank" rel="noopener">koreabiomed.com</a></p>
@@ -1214,93 +1310,93 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://phys.org/news/2026-11-crystals-hint-volcano-ability-erupt.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Crystals record shared trigger for Andean eruptions</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://www.sciencedaily.com/releases/2026/11/261106174543.htm" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=sciencedaily.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">sciencedaily.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=sciencedaily.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Miro1 protein buildup drives muscle insulin resistance in type 2 diabetes</span><span class="source-domain source-domain--sub">sciencedaily.com</span></span>
                     </a>
                     
                     <a href="https://phys.org/news/2026-11-radiocarbon-analysis-uncovers-hidden-earthquakes.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Radiocarbon analysis detects previously unknown Nankai Trough earthquakes</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://phys.org/news/2026-11-small-histone-differences-gene-sperm.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Three-amino-acid difference makes histone variant essential for mouse sperm development</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://phys.org/news/2026-11-clinical-simulation-empowerment-autonomy-nursing.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Clinical simulation model adds ethics and emotional skills for nursing training</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://phys.org/news/2026-11-sacrificing-people-catastrophic-el-nio.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Lambayeque Valley survey finds low violence during El Niño events</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://www.sciencedaily.com/releases/2026/11/261104084019.htm" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=sciencedaily.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">sciencedaily.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=sciencedaily.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">New killifish species discovered in three Brazilian forest pools</span><span class="source-domain source-domain--sub">sciencedaily.com</span></span>
                     </a>
                     
                     <a href="https://www.sciencedaily.com/releases/2026/11/261104084011.htm" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=sciencedaily.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">sciencedaily.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=sciencedaily.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Theoretical gravitational reconnection identified in Einstein equations</span><span class="source-domain source-domain--sub">sciencedaily.com</span></span>
                     </a>
                     
                     <a href="https://phys.org/news/2026-11-liquid-crystal-growth-perovskite-defects.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Liquid-assisted growth reduces defects in perovskite films for solar cells and LEDs</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://phys.org/news/2026-11-species-ground-bird-largest-kind.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">New ground-dwelling bird species identified in Liang Bua cave on Flores</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://streamlinefeed.co.ke/news/dundee-biotech-firm-secures-2m-gates-foundation-grant-for-infectious-disease-research" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=streamlinefeed.co.ke&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">streamlinefeed.co.ke</span>
+                        <img src="https://www.google.com/s2/favicons?domain=streamlinefeed.co.ke&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Dundee biotech receives £2 million Gates Foundation grant for infectious-disease work</span><span class="source-domain source-domain--sub">streamlinefeed.co.ke</span></span>
                     </a>
                     
                     <a href="https://x.com/foundmyfitness/status/2119478647547433412" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">x.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Magnesium supports vitamin D activation and breakdown enzymes</span><span class="source-domain source-domain--sub">x.com</span></span>
                     </a>
                     
                     <a href="https://www.swissinfo.ch/eng/healthcare-innovation/us-authorities-launch-investigation-into-novartis-gene-therapy-zolgensma/92349474" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=swissinfo.ch&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">swissinfo.ch</span>
+                        <img src="https://www.google.com/s2/favicons?domain=swissinfo.ch&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">US authorities launch investigation into Novartis gene therapy Zolgensma</span><span class="source-domain source-domain--sub">swissinfo.ch</span></span>
                     </a>
                     
                     <a href="https://pharma.economictimes.indiatimes.com/amp/news/regulatory-update/fda-probes-tumour-risk-tied-to-novartis-gene-therapy/135668889" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=pharma.economictimes.indiatimes.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">pharma.economictimes.indiatimes.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=pharma.economictimes.indiatimes.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">FDA probes tumour risk tied to Novartis gene therapy</span><span class="source-domain source-domain--sub">pharma.economictimes.indiatimes.com</span></span>
                     </a>
                     
                     <a href="https://theprint.in/feature/china-researchers-use-gene-therapy-to-reduce-epileptic-seizures-by-92-6-in-three-patients/3094051/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=theprint.in&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">theprint.in</span>
+                        <img src="https://www.google.com/s2/favicons?domain=theprint.in&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">China researchers use gene therapy to reduce epileptic seizures by 92.6% in three patients</span><span class="source-domain source-domain--sub">theprint.in</span></span>
                     </a>
                     
                     <a href="https://www.koreabiomed.com/news/articleView.html?idxno=33782" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=koreabiomed.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">koreabiomed.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=koreabiomed.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Hearing loss gene therapy raises hopes, yet experts urge long-term safety checks</span><span class="source-domain source-domain--sub">koreabiomed.com</span></span>
                     </a>
                     
                     <a href="https://www.sciencedaily.com/releases/2026/11/261104084009.htm" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=sciencedaily.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">sciencedaily.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=sciencedaily.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Scientists wipe out deadly brain tumors in every mouse tested with new cancer therapy</span><span class="source-domain source-domain--sub">sciencedaily.com</span></span>
                     </a>
                     
                     <a href="https://www.sciencedaily.com/releases/2026/11/261106174535.htm" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=sciencedaily.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">sciencedaily.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=sciencedaily.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">An ancient ocean full of giant predators reveals a surprising twist in evolution</span><span class="source-domain source-domain--sub">sciencedaily.com</span></span>
                     </a>
                     
                 </div>
@@ -1649,48 +1745,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 18 sources</span> <span aria-hidden="true">·</span> <span>10 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20Planetterrian%20Daily%20Ep239&body=Re%3A%20https%3A//nerranetwork.com/blog/planetterrian/ep239.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get Nerra Daily, the free 7:00 AM Eastern email with the day’s stories from every show. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-              data-newsletter="1"
-          data-source="src-nerranetwork"
-          data-show="planetterrian"
-          data-form-id="blog-planetterrian-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Send me Nerra Daily"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-planetterrian"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-planetterrian" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-planetterrian">Company</label>
-            <input type="text" id="spi-post-company-planetterrian" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Send me Nerra Daily
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        One email a day. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-        <a href="../../personal-interest.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra Personal →</a>
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20Planetterrian%20Daily%20Ep239&body=Re: https://nerranetwork.com/blog/planetterrian/ep239.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1723,6 +1777,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1808,24 +1863,24 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                 <h2>You Might Also Like</h2>
                 <div class="blog-related-grid">
                     
-                    <a href="../../blog/fascinating_frontiers/ep248.html" class="blog-related-card" style="--card-show-color: #6B47FF">
+                    <a href="../../blog/longevity/ep007.html" class="blog-related-card" style="--card-show-color: #3F6212">
                         
-                        <span class="blog-related-show" style="color: color-mix(in srgb, #6B47FF, white 35%)">Fascinating Frontiers</span>
-                        <h3>Dwarf galaxies hold onto only 15 percent of the oxygen their stars create.</h3>
-                        
-                    </a>
-                    
-                    <a href="../../blog/models_agents/ep229.html" class="blog-related-card" style="--card-show-color: #7C3AED">
-                        
-                        <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Models & Agents</span>
-                        <h3>LG just opened free API access to its 750B K-EXAONE 2.5 model for agentic workloads.</h3>
+                        <span class="blog-related-show" style="color: color-mix(in srgb, #3F6212, white 35%)">Longevity Weekly</span>
+                        <h3>Nearly twelve thousand older adults in a randomised trial had fewer falls and injuries.</h3>
                         
                     </a>
                     
-                    <a href="../../blog/unintended_consequences/ep168.html" class="blog-related-card" style="--card-show-color: #B45309">
+                    <a href="../../blog/env_intel/ep076.html" class="blog-related-card" style="--card-show-color: #1B5E20">
                         
-                        <span class="blog-related-show" style="color: color-mix(in srgb, #B45309, white 35%)">Unintended Consequences</span>
-                        <h3>GI Bill mortgages raised homeownership from 44 to 62 percent, steering veterans into car-only suburbs.</h3>
+                        <span class="blog-related-show" style="color: color-mix(in srgb, #1B5E20, white 35%)">Environmental Intelligence</span>
+                        <h3>Federal budget allocates funds for grid expansion as carbon tax faces political challenges.</h3>
+                        
+                    </a>
+                    
+                    <a href="../../blog/modern_investing/ep226.html" class="blog-related-card" style="--card-show-color: #047857">
+                        
+                        <span class="blog-related-show" style="color: color-mix(in srgb, #047857, white 35%)">Modern Investing Techniques</span>
+                        <h3>Gold's climb toward four thousand one hundred offers Canadian investors a hedge against rate-hike expectations.</h3>
                         
                     </a>
                     
@@ -2279,7 +2334,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=7c005f65" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>

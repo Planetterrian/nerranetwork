@@ -2671,6 +2671,17 @@ def _get_jinja_env():
     env.globals["resolve_og_image"] = lambda og="", canonical="", alt="": (
         _share_cards.resolve_og_image(og, canonical, shows=NETWORK_SHOWS, alt=alt))
     env.filters["with_utm"] = _with_utm
+    # Dec 8 2026: structured data for every page that writes none of its own
+    # (base.html.j2 block ``page_schema``; engine/page_schema.py).
+    from engine import page_schema as _page_schema
+    from markupsafe import Markup as _Markup
+
+    def _page_schema_json(canonical_url, page_title="", description="", *,
+                          lang="en", items=None, name="", main=True):
+        return _Markup(_page_schema.to_script_json(_page_schema.page_schema(
+            canonical_url, page_title, description, lang=lang,
+            shows=NETWORK_SHOWS, items=items, name=name, main=main)))
+    env.globals["page_schema_json"] = _page_schema_json
     # Jinja's default ``tojson`` filter inherits Python's
     # ``ensure_ascii=True``, which escapes Cyrillic to ``Ф...``
     # in rendered HTML. That's bad for SEO (Google parsers prefer
@@ -3758,6 +3769,11 @@ def generate_show_page(slug, *, dry_run=False, output_dir=None):
             hook_snippet = _titles.clip_words(hook_snippet, _titles.WEB_TITLE_LEAD_MAX)
             page_title = f"{cfg['name']} — {hook_snippet} | Nerra Network"
             meta_description = f"Latest: {latest_episode_title}. {cfg.get('meta_description', '')}".strip()
+            # Dec 8 2026: with the latest title in front the snippet ran to
+            # 223-231 characters (both Russian shows) and Google cut it
+            # mid-word. Too long, the show's own description stands alone.
+            if not _titles.fits(meta_description, _titles.META_DESCRIPTION_MAX):
+                meta_description = _titles.fit_description(cfg.get("meta_description", ""))
 
     # Phase 3: link to the show's public narrative tracker page when it has one
     # (Tesla has a dedicated page; other shows use the generic generator).
@@ -6309,6 +6325,9 @@ def generate_topic_hub_pages(*, dry_run=False, output_dir=None):
             hub=hub,
             shows=ctx["shows"],
             episodes=ctx["episodes"],
+            # Dec 8 2026: the episodes the hub lists, as its ItemList.
+            schema_items=[{"name": e.get("title"), "url": e.get("url")}
+                          for e in ctx["episodes"]],
             episode_total=ctx["episode_total"],
             other_hubs=others,
         )
@@ -6341,6 +6360,9 @@ def generate_topic_hub_pages(*, dry_run=False, output_dir=None):
         show_color_dark="",
         all_shows=all_shows,
         hubs=contexts,
+        schema_items=[{"name": c["hub"]["title"],
+                       "url": _hubs.hub_page_path(c["hub"]["id"])}
+                      for c in contexts],
         alternatives=_hubs.alternatives_for_thin_hubs(all_shows, index),
     )
     index_path = out_dir / "index.html"
@@ -7337,7 +7359,8 @@ def generate_ru_landing_page(slug, *, dry_run=False):
         "page_lang": "ru",
         "page_title": f"{copy['show_name_ru']} | Nerra Network",
         "page_description": copy["hero_description"],
-        "meta_description": copy["hero_description"],
+        # Dec 8 2026: the hero copy runs past the ~160 a result shows.
+        "meta_description": _titles.fit_description(copy["hero_description"]),
         "theme_color": cfg.get("brand_color", "#6B47FF"),
         "show_color": cfg.get("brand_color", "#6B47FF"),
         "show_color_dark": cfg.get("brand_color_dark",
@@ -7408,9 +7431,9 @@ _LANGUAGE_HUB_COPY = {
     "ru": {
         "title": "Nerra Network по-русски | Подкасты на русском языке",
         "meta_description": (
-            "Подкасты Nerra Network на русском языке: Финансы Просто и Привет, "
-            "Русский!, а также русская озвучка SpaceX Daily, Tesla Shorts Time, "
-            "Fascinating Frontiers и Modern Investing. Бесплатно, из Ванкувера."),
+            "Подкасты Nerra Network на русском: Финансы Просто, Привет, "
+            "Русский! и русская озвучка SpaceX Daily, Tesla Shorts Time и "
+            "других шоу. Бесплатно."),
         "h1": "Подкасты на русском языке",
         "intro": (
             "Два подкаста, которые мы делаем на русском, и русская озвучка наших "
@@ -7522,9 +7545,8 @@ _LANGUAGE_HUB_COPY = {
         "title": "Nerra Network en français | Podcasts traduits en français",
         "meta_description": (
             "Les émissions de Nerra Network en français : SpaceX Daily, Tesla "
-            "Shorts Time, Fascinating Frontiers, Models & Agents, Modern "
-            "Investing et d'autres, traduites et lues en français chaque jour. "
-            "Gratuit, depuis Vancouver."),
+            "Shorts Time, Models & Agents et d'autres, traduites et lues chaque "
+            "jour. Gratuit."),
         "h1": "Nos émissions en français",
         "intro": (
             "Le même épisode que l'original anglais, traduit et lu en français "
@@ -9893,9 +9915,8 @@ def generate_claims_pages(*, dry_run=False, output_dir=None, digests_root=None,
         ledger = _ledger.show_ledger(slug, days=days, today=today,
                                      digests_root=digests_root, blog_url_for=_blog_url)
         desc = (
-            f"Every factual claim {cfg['name']} made in the last {days} days with its "
-            "verification status — verified against its source, published and "
-            "marked, or verified later — and every correction filed."
+            f"Every factual claim {cfg['name']} made in the last {days} days, "
+            "with its verification status and every correction filed."
         )
         html = template.render(
             mode="show",

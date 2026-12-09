@@ -531,9 +531,16 @@ def _ru_short_title(long_title: str, *, body_limit: int = 70,
     needs room for its tail (``keep_whole_if_fits=False``).
     """
     body = _EP_PREFIX_RE.sub("", (long_title or "").strip()).strip()
+    # Dec 8 2026: a long title that already ends in "…" was cut by
+    # clip_words, so its last words may dangle («…entièrement en #Shorts»,
+    # Tesla FR Ep681). Fitting the cap whole is not enough there; the
+    # dangling tail is peeled first.
+    was_clipped = body.endswith("…")
     body = body.rstrip("…").rstrip()
     cap = _YT_TITLE_MAX - len(_SHORTS_SUFFIX)
     if keep_whole_if_fits and len(body) <= cap:
+        if was_clipped:
+            body = _clause_trim(body, len(body), "ru")
         return f"{body}{_SHORTS_SUFFIX}".strip()
     ceiling = min(body_limit, cap)
     body = _clause_trim(body, ceiling, "ru")
@@ -878,8 +885,10 @@ def publish_ru_dub(
                     from engine.captions import transcript_to_srt
                     from engine.youtube import upload_caption_track
                     _srt = tmp / f"ru_ep{episode_num:03d}_long.srt"
-                    transcript_to_srt(tr_json, _srt,
-                                      audio_offset_seconds=base_offset)
+                    from engine.multilingual import dub_caption_transcript
+                    transcript_to_srt(
+                        dub_caption_transcript(config, tr_json, episode_num, "ru", tmp),
+                        _srt, audio_offset_seconds=base_offset)
                     if _srt.exists() and _srt.stat().st_size > 0:
                         _cc_ok = upload_caption_track(
                             credentials=creds, video_id=long_video_id,

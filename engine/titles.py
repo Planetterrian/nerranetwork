@@ -44,6 +44,8 @@ __all__ = [
     "episode_title",
     "fits",
     "web_page_title",
+    "META_DESCRIPTION_MAX",
+    "fit_description",
 ]
 
 # --- Limits -----------------------------------------------------------
@@ -73,6 +75,12 @@ APP_TITLE_FOLLOWUP_MAX = 72
 #: so the show name BEGINS inside the displayed window on most results.
 #: Built by :func:`web_page_title`; nothing else assembles a page title.
 WEB_TITLE_LEAD_MAX = 58
+
+#: A page's ``<meta name="description">``. Google shows about 155-160
+#: characters of a snippet and cuts the rest mid-word. Dec 8 2026: 22
+#: blog show indexes (up to 404 characters), the RU/FR hubs and the
+#: claims pages all shipped longer ones. Built by :func:`fit_description`.
+META_DESCRIPTION_MAX = 160
 
 #: What sits between the lead and the show name in a page ``<title>``.
 WEB_TITLE_SEPARATOR = " · "
@@ -506,3 +514,46 @@ def episode_title(
         return clip_words(label.rstrip(":"), limit)
 
     return f"{label} {clip_words(hook, room)}"
+
+
+# A sentence ends at . ! ? or … followed by space and a capital, a digit
+# or an opening quote. Lower-case after a full stop ("vs. the", "Inc. and")
+# is not a sentence boundary.
+_SENTENCE_END = re.compile(r"(?<=[.!?…])\s+(?=[\"“«(A-ZА-ЯЁÀ-ÖØ-Þ0-9])")
+
+
+def fit_description(text: str, limit: int = META_DESCRIPTION_MAX) -> str:
+    """A meta description that fits *limit*: whole sentences, never a cut word.
+
+    *text* whole when it fits; otherwise the longest run of its leading
+    WHOLE sentences that fits; otherwise its first sentence through
+    :func:`fit_first_clause` (a clause, or the honest ellipsis). The result
+    is always ``<= limit``.
+
+    >>> fit_description("Read all X episodes. A long second sentence.", 25)
+    'Read all X episodes.'
+    """
+    text = " ".join((text or "").split())
+    if len(text) <= limit:
+        return text
+    sentences = _SENTENCE_END.split(text)
+    kept = ""
+    for sentence in sentences:
+        candidate = f"{kept} {sentence}".strip()
+        if len(candidate) > limit:
+            break
+        kept = candidate
+    if kept:
+        return kept
+    # One sentence longer than the budget: a description keeps as much of
+    # it as reads whole, so the LONGEST clause that fits wins (a title
+    # wants the first; a snippet wants the most information).
+    first = sentences[0]
+    heads = [first.partition(sep)[0].rstrip(_TRAILING)
+             for sep in CLAUSE_SEPARATORS if sep in first]
+    heads += [first[:at].rstrip(_TRAILING) for at in _clause_breaks(first)]
+    heads = [h for h in heads if _whole_clause(h, limit - 1)]
+    head = max(heads, key=len) if heads else fit_first_clause(first, limit)
+    if head and head[-1] not in ".!?…" and len(head) < limit:
+        head += "."
+    return head

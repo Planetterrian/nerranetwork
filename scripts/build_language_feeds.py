@@ -44,7 +44,7 @@ try:
 except Exception:  # noqa: BLE001 — dotenv optional in CI
     pass
 
-from engine import language_feeds  # noqa: E402
+from engine import funnel, language_feeds  # noqa: E402
 from engine.config import load_config  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, stream=sys.stdout, format="%(levelname)s %(message)s")
@@ -119,7 +119,10 @@ def build_for_show(
             guid_prefix=config.publishing.guid_prefix,
             channel_title=ch_title,
             channel_description=ch_desc,
-            channel_link=config.publishing.rss_link,
+            # Dec 8 2026: the language's own landing page (ru/tesla.html,
+            # ru/spacex.html, the fr/ front page), never the English show
+            # page a Russian or French subscriber cannot read.
+            channel_link=funnel.destination_for(config, channel=lang),
             channel_author=config.publishing.rss_author,
             channel_email=config.publishing.rss_email,
             channel_image=config.publishing.rss_image,
