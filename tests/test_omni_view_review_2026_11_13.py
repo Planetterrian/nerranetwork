@@ -200,7 +200,11 @@ class TestRoundTwoFromEp235:
         assert "Every sentence names its own subject" in PODCAST
 
     def test_go_deeper_is_a_fact_never_a_coverage_sentence(self):
-        assert "Only if the briefing has a \"Go deeper\" line" in PODCAST
+        # Dec 8 2026: the line is for readers only and is never spoken
+        # (tests/test_script_repetition_2026_12_08.py); the digest's line
+        # still names only what differs.
+        assert "never spoken" in PODCAST
+        assert "saying only what actually differs between them" in DIGEST
         assert "what actually differs in how each frames" not in PODCAST
         assert "frames it as" not in PODCAST
 

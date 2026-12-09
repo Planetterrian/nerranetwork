@@ -2872,8 +2872,13 @@ def build_editorial_score_section(root: Path, today: Optional[_dt.date] = None) 
         slug = str(r.get("show") or "")
         if not slug:
             continue
-        s = per.setdefault(slug, {"scores": [], "critical": 0, "reviews": 0})
+        s = per.setdefault(slug, {"scores": [], "critical": 0, "reviews": 0,
+                                  "flag_reads": 0, "repetitive": 0})
         s["reviews"] += 1
+        flags = r.get("flags")
+        if isinstance(flags, dict) and "REPETITIVE" in flags:
+            s["flag_reads"] += 1
+            s["repetitive"] += bool(flags.get("REPETITIVE"))
         s["critical"] += int(r.get("critical") or 0)
         critical_total += int(r.get("critical") or 0)
         if isinstance(r.get("score"), (int, float)):
@@ -2890,6 +2895,11 @@ def build_editorial_score_section(root: Path, today: Optional[_dt.date] = None) 
             "n": n,
             "reviews": s["reviews"],
             "critical": s["critical"],
+            # Dec 8 2026 (register script-repetition-2026-12-08): the share
+            # of this show's reviews the audit flagged REPETITIVE — null
+            # under the same floor the mean uses, never 0.
+            "repetitive_share": (round(s["repetitive"] / s["flag_reads"], 3)
+                                 if s["flag_reads"] >= EDITORIAL_SCORE_MIN_SHOW else None),
         }
     lowest = sorted((slug for slug, s in shows.items() if s["mean"] is not None),
                     key=lambda slug: (shows[slug]["mean"], slug))
@@ -2924,6 +2934,7 @@ def _editorial_score_live_metrics(root: Path) -> Dict[str, Any]:
     }
     for slug in sorted(slugs):
         out[f"editorial_score_14d_{slug}"] = (shows.get(slug) or {}).get("mean")
+        out[f"repetitive_share_14d_{slug}"] = (shows.get(slug) or {}).get("repetitive_share")
     return out
 
 

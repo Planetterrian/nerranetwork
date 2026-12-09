@@ -299,7 +299,8 @@ class TestTheDashboardReadsTheScore:
         rows.append({"date": "2026-10-01", "show": "tesla", "episode": 680, "score": 1,
                      "critical": 3})  # outside the window
         s = gd.build_editorial_score_section(self._root(tmp_path, rows), today=today)
-        assert s["shows"]["spacex"] == {"mean": 5.0, "n": 12, "reviews": 12, "critical": 12}
+        assert s["shows"]["spacex"] == {"mean": 5.0, "n": 12, "reviews": 12, "critical": 12,
+                                        "repetitive_share": None}  # no flag reads: null
         assert s["shows"]["tesla"]["mean"] is None  # one review: under the floor, never 0
         assert s["network"]["mean"] == round((12 * 5 + 8) / 13, 2)
         assert s["network"]["flags_grounded_share"] == 0.5
@@ -314,7 +315,8 @@ class TestTheDashboardReadsTheScore:
         gd = _gd()
         m = gd._editorial_score_live_metrics(self._root(tmp_path, []))
         assert set(m) == {"editorial_score_14d_mean", "editorial_score_14d_spacex",
-                          "editorial_score_14d_tesla"}
+                          "editorial_score_14d_tesla", "repetitive_share_14d_spacex",
+                          "repetitive_share_14d_tesla"}
         assert all(v is None for v in m.values())
         live = gd._experiment_live_metrics(ROOT)
         assert "editorial_score_14d_mean" in live and "editorial_score_14d_spacex" in live

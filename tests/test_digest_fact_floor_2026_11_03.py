@@ -260,7 +260,10 @@ class TestTheRetryPrompt:
 
     def test_the_word_branch_is_unchanged(self):
         p = gen._build_digest_expansion_retry_prompt(900, 1400, "draft", item_shortfalls=[("Science Stories", 5, 8)])
-        assert "LENGTHEN THAT SECTION first" in p and "FACT FLOOR" not in p
+        # Dec 8 2026 (script-repetition): the word branch no longer asks the
+        # explainer to lengthen first or explain "in general terms".
+        assert "FACT FLOOR" not in p and "SAY EACH FACT ONCE" in p
+        assert "LENGTHEN THAT SECTION" not in p and "general terms" not in p
         assert "The depth rule below ranks second to this floor." in p
         assert "Rewrite it to at least 1400 words" in p
 
