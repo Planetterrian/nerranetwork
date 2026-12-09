@@ -39,10 +39,25 @@ PROMOTION_MARGIN = 2
 _HOOK_RE = re.compile(r"^\s*>\s*\*\*(.+?)\*\*\s*$", re.MULTILINE)
 
 
+#: Dec 8 2026: run_show promotes BEFORE ``transform_daily_body`` turns the
+#: model's ``**HOOK:** ...`` line into the blockquote, so a blockquote-only
+#: reader found no hook and the promoter never fired on Tesla, FF or
+#: Planetterrian (``hook_item_promoted_from`` 0 on every episode since Oct
+#: 15; Tesla Ep686's hook story sat at item 12). The label is read too.
+_HOOK_LABEL_RE = re.compile(
+    r"^\s*\*{0,2}(?:HOOK|ЗАГОЛОВОК)\s*:\s*\*{0,2}\s*(.+?)\s*$",
+    re.IGNORECASE | re.MULTILINE)
+
+
 def digest_hook(digest: str) -> str:
-    """The blockquoted hook sentence, or ``""``."""
+    """The hook sentence: the blockquote, else the ``**HOOK:**`` line, or ``""``."""
     m = _HOOK_RE.search(digest or "")
-    return m.group(1).strip() if m else ""
+    if m:
+        return m.group(1).strip()
+    m = _HOOK_LABEL_RE.search(digest or "")
+    if not m:
+        return ""
+    return re.sub(r"^\[|\]$", "", m.group(1).strip().strip("*")).strip()
 
 
 def _item_tokens(block: str) -> frozenset:

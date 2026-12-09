@@ -55,13 +55,20 @@ def lead_subjects(topics: str) -> List[str]:
     return items[:MAX_SEARCHES] or ([topics.strip()] if topics.strip() else [])
 
 
-def build_lead_prompt(topics: str, max_leads: int, lookback_hours: int) -> str:
+def build_lead_prompt(topics: str, max_leads: int, lookback_hours: int,
+                      start: int = 0) -> str:
     # Oct 12 2026: one search over the whole beat came back NO_LEADS on all
     # four shows in ~7 s; a probe the same day found leads when the model
     # searched subject by subject (x_search over @grok's posts, 2-5 calls).
     # Grok answers thousands of narrow questions; a search for the whole
     # list matches none of them.
     subjects = lead_subjects(topics)
+    if subjects and start:
+        # Dec 8 2026: the retry asks for the same subjects in another order
+        # (see fetch_grok_leads) — the ones the first request reached last
+        # come first.
+        k = start % len(subjects)
+        subjects = subjects[k:] + subjects[:k]
     subject_lines = "\n".join(f"- {s}" for s in subjects)
     return (
         f"Search X for replies posted by @grok in the last {lookback_hours} hours "
@@ -115,22 +122,57 @@ def parse_leads(text: str) -> List[Dict[str, str]]:
 
 def fetch_grok_leads(topics: str, *, max_leads: int = 2,
                      lookback_hours: int = 48,
-                     generate: Optional[Callable] = None) -> List[Dict[str, str]]:
-    """One x_search call restricted to @grok. Never raises."""
+                     generate: Optional[Callable] = None,
+                     stats: Optional[Dict[str, int]] = None) -> List[Dict[str, str]]:
+    """x_search restricted to @grok: one request, and ONE retry with the
+    subjects in another order when the first comes back with no lead.
+    Never raises. *stats*, when given, receives ``requests`` (1 or 2).
+
+    Dec 8 2026 (readout of spacex-story-chapters-and-grok-leads-2026-10-12):
+    Tesla's request came back NO_LEADS on 11 of 14 runs Oct 13-26 and on
+    about half since, against 1 in 14 on SpaceX, M&A and AI Chips. The run
+    logs show the shape: a request that finds leads takes 24-54 s (the
+    model searches subject by subject, as the prompt asks); every NO_LEADS
+    answer came back in 11-19 s — the model ran a search or two and
+    stopped, so the subjects late in the list were never searched. The
+    retry re-asks with the list rotated by
+    half, so the subjects the first request never reached are searched
+    first; it costs one search call and only on a run that had no lead.
+    A failed request (an exception) is never retried — that is search
+    down, not a short search.
+    """
+    if stats is not None:
+        stats["requests"] = 0
     if not (topics or "").strip() or max_leads <= 0:
         return []
-    try:
-        if generate is None:
+    if generate is None:
+        try:
             from digests.xai_grok import grok_generate_text as generate
-        text, _meta = generate(
-            prompt=build_lead_prompt(topics, max_leads * 2, lookback_hours),
-            enable_x_search=True, x_handles=["grok"], max_turns=MAX_SEARCHES,
-            cache_key="nerra-grok-leads",
-        )
-    except Exception as exc:  # noqa: BLE001 — leads are optional
-        logger.warning("Grok leads: x_search failed (%s) — no leads today", exc)
-        return []
-    return parse_leads(text)[: max_leads * 2]
+        except Exception as exc:  # noqa: BLE001 — leads are optional
+            logger.warning("Grok leads: search client unavailable (%s)", exc)
+            return []
+    n_subjects = len(lead_subjects(topics))
+    starts = [0] + ([max(1, n_subjects // 2)] if n_subjects > 1 else [])
+    for start in starts:
+        try:
+            if stats is not None:
+                stats["requests"] += 1
+            text, _meta = generate(
+                prompt=build_lead_prompt(topics, max_leads * 2, lookback_hours,
+                                         start=start),
+                enable_x_search=True, x_handles=["grok"], max_turns=MAX_SEARCHES,
+                cache_key="nerra-grok-leads",
+            )
+        except Exception as exc:  # noqa: BLE001 — leads are optional
+            logger.warning("Grok leads: x_search failed (%s) — no leads today", exc)
+            return []
+        leads = parse_leads(text)
+        if leads:
+            return leads[: max_leads * 2]
+        if start == 0 and len(starts) > 1:
+            logger.info("Grok leads: no lead on the first request — "
+                        "retrying once with the subjects reordered")
+    return []
 
 
 def ground_leads(

@@ -1846,6 +1846,35 @@ def _segment_tokens(seg: "Segment") -> set:
          digest_excerpt(seg.content or ""))))
 
 
+def _norm_show_text(text: str) -> str:
+    return " " + re.sub(r"[^a-z0-9]+", " ", (text or "").lower().replace("&", " and ")) + " "
+
+
+def _named_segment(handoff: str, segments: List["Segment"]) -> Optional[int]:
+    """Index of the segment whose show the handoff names LAST, or None.
+
+    Longer names win over a name they contain ("Omni View Top World News"
+    over "Omni View", "Models & Agents for Beginners" over "Models &
+    Agents"); a span matched by a longer name is never re-read by a shorter
+    one."""
+    text = _norm_show_text(handoff)
+    names = sorted(((i, _norm_show_text(s.show_name).strip()) for i, s in enumerate(segments)
+                    if (s.show_name or "").strip()), key=lambda x: -len(x[1]))
+    taken: List[Tuple[int, int]] = []
+    best: Optional[Tuple[int, int]] = None
+    for idx, name in names:
+        if not name:
+            continue
+        for m in re.finditer(r"(?<= )" + re.escape(name) + r"(?= )", text):
+            a, b = m.start(), m.end()
+            if any(a < tb and ta < b for ta, tb in taken):
+                continue
+            taken.append((a, b))
+            if best is None or a > best[0]:
+                best = (a, idx)
+    return best[1] if best else None
+
+
 def realign_handoffs(links: dict, segments: List["Segment"]) -> dict:
     """Give every segment a handoff about THAT segment.
 
@@ -1875,8 +1904,23 @@ def realign_handoffs(links: dict, segments: List["Segment"]) -> dict:
     def score(h: int, k: int) -> int:
         return len(hand_toks[h] & seg_toks[k])
 
+    # Dec 8 2026: a handoff is a bridge, the outgoing story's last line and
+    # then the next show, so it shares subject words with the segment it
+    # LEAVES as well as the one it introduces. Scored on words alone, Ep093
+    # (Nov 21) moved every handoff from MAG 7 on one slot early and aired
+    # seven introductions of the wrong show. The show a handoff names is
+    # decisive: the last-named show is the one it introduces.
+    named = [_named_segment(h, segments) for h in handoffs]
+
+    def fits(h: int, k: int) -> bool:
+        return named[h] is None or named[h] == k
+
     misplaced = 0
     for i in range(len(targets)):
+        if named[i] is not None:
+            if named[i] != i + 1:
+                misplaced += 1
+            continue
         own = score(i, i + 1)
         rival = max((score(i, k) for k in range(len(segments)) if k != i + 1), default=0)
         if own == 0 and rival >= 2:
@@ -1888,12 +1932,20 @@ def realign_handoffs(links: dict, segments: List["Segment"]) -> dict:
     repaired = 0
     for i, seg in enumerate(targets):
         k = i + 1
-        if i < len(handoffs) and score(i, k) > 0 and i not in used:
+        if i < len(handoffs) and i not in used and (
+                named[i] == k or (named[i] is None and score(i, k) > 0)):
             new.append(handoffs[i])
             used.add(i)
             continue
+        by_name = [h for h in range(len(handoffs)) if h not in used and named[h] == k]
+        if by_name:
+            h = min(by_name, key=lambda h: abs(h - i))
+            new.append(handoffs[h])
+            used.add(h)
+            repaired += 1
+            continue
         best = max(((score(h, k), -abs(h - i), h) for h in range(len(handoffs))
-                    if h not in used), default=(0, 0, -1))
+                    if h not in used and fits(h, k)), default=(0, 0, -1))
         if best[0] >= 2:
             new.append(handoffs[best[2]])
             used.add(best[2])

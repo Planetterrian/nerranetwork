@@ -599,7 +599,9 @@ def default_fetch(url: str) -> Tuple[int, str]:
 #: stays "nothing unverified ships" — but they are labelled so the repair
 #: pass can ask for a *fetchable* alternative source instead of treating
 #: the model as a fabricator.
-_UNREACHABLE_STATUSES = frozenset({401, 403, 407, 408, 425, 429,
+# Dec 8 2026: 402 (a paywall: USA Today, Detroit News) is unreachable too;
+# it had been published as "not found", the fabrication label.
+_UNREACHABLE_STATUSES = frozenset({401, 402, 403, 407, 408, 425, 429,
                                    500, 502, 503, 504, 522, 524})
 
 
@@ -2227,14 +2229,36 @@ def _coverage_item_prose(block: str) -> str:
     return " ".join(prose.replace("**", "").split())
 
 
-def _digest_items_with_source(text: str) -> List[Tuple[str, str]]:
-    """``(first_sentence, block)`` for every digest item carrying a Source."""
+# Dec 8 2026: a ``### N) Title`` heading IS the story (Omni View). Its body
+# is several bold-labelled paragraphs (What happened / Context / CONTESTED)
+# with the source only in a closing "Read more (sources)" link list, so the
+# per-paragraph split found no Source in the prose blocks and skipped the
+# link list as "not a story": the main stories of every Omni View episode
+# were invisible to the coverage counter AND to the floor, and the metric
+# measured the Also Today run alone (Ep252-259: 5-6 items, 100%).
+_HEADING_ITEM_RE = re.compile(r"^\d+[.)]\s+\S")
+
+
+def _digest_items_with_titles(text: str) -> List[Tuple[str, str, str]]:
+    """``(first_sentence, block, heading_title)`` for every digest item
+    carrying a Source, in document order. ``heading_title`` is the story
+    title of a ``### N) Title`` section (the whole section is one item) and
+    '' for an item that carries its own title line."""
     from engine.digest_lint import sections as _sections
-    out: List[Tuple[str, str]] = []
-    for title, body in _sections(text):
-        if title in ("What This Show Covers", "Evidence Ledger", "The Tape"):
-            continue
-        for block in _coverage_items(body):
+    out: List[Tuple[str, str, str]] = []
+    for full_title, body in _sections(text, full_titles=True):
+        if _HEADING_ITEM_RE.match(full_title or ""):
+            if "Source:" not in body and "http" not in body:
+                continue
+            blocks = [body]
+            heading = re.sub(r"^\d+[.)]\s*", "", full_title).strip()
+        else:
+            if full_title.split(":")[0].strip() in (
+                    "What This Show Covers", "Evidence Ledger", "The Tape"):
+                continue
+            blocks = _coverage_items(body)
+            heading = ""
+        for block in blocks:
             if "Source:" not in block and "http" not in block:
                 continue
             head = block.lstrip().split("\n", 1)[0].lower()
@@ -2243,8 +2267,13 @@ def _digest_items_with_source(text: str) -> List[Tuple[str, str]]:
             prose = _coverage_item_prose(block)
             first = re.split(r"(?<=[.!?])\s+", prose, maxsplit=1)[0].strip() if prose else ""
             if len(first) >= 40:
-                out.append((first, block))
+                out.append((first, block, heading))
     return out
+
+
+def _digest_items_with_source(text: str) -> List[Tuple[str, str]]:
+    """``(first_sentence, block)`` for every digest item carrying a Source."""
+    return [(first, block) for first, block, _h in _digest_items_with_titles(text)]
 
 
 def item_source_coverage(text: str, verified_claims: List[dict]) -> Tuple[int, int, List[str]]:
@@ -2266,12 +2295,12 @@ def _uncovered_items_with_source(
     item no verified entry covers — the item's OWN Source URL, never a
     page the model would have to recall."""
     out: List[Tuple[str, str, str]] = []
-    for first, block in _digest_items_with_source(text):
+    for first, block, heading in _digest_items_with_titles(text):
         if any(_sentence_covered(block, c) for c in verified_claims):
             continue
         lines = block.splitlines()
         m = _COVERAGE_ITEM_TITLE_RE.match(lines[0]) if lines else None
-        title = (m.group("title") if m else
+        title = heading or (m.group("title") if m else
                  re.sub(r"^\s*\d+[.)]\s*|[*#]+", "", lines[0]).strip() if lines else "")
         out.append((first, title.strip(), _block_source_url(lines, 0, len(lines))))
     return out

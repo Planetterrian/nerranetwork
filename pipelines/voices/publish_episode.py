@@ -343,7 +343,8 @@ def notes_lede(notes: str) -> str:
     return ""
 
 
-def interview_episode_title(episode_num: int, guest: str, thesis: str) -> str:
+def interview_episode_title(episode_num: int, guest: str, thesis: str, *,
+                            topics=(), role: str = "") -> str:
     """``Ep<n>: <guest> — <thesis>``, guaranteed to fit the feed's title cap.
 
     The thesis is a full sentence and Ep5–Ep11 shipped 220–254-character
@@ -353,8 +354,19 @@ def interview_episode_title(episode_num: int, guest: str, thesis: str) -> str:
     first clause, whole — six of nineteen titles had ended in an ellipsis
     because the whole sentence was clipped at a word). Nothing here
     splits the text itself.
+
+    Dec 8 2026: when no clause of the thesis fits, the guest's own topics
+    (their application, in their words) and then their role line
+    ("<title>, <organization>") are tried, each only WHOLE, before the
+    clipped thesis: Age of AI Ep18 shipped "...agentic-AI advisor maps
+    why…" with "Organizations get faster while judgment gets weaker" and
+    "Author, The River Doesn't Wait" unused beside it. The ellipsis stays
+    the last resort, never the first.
     """
-    from engine.titles import PODCAST_EPISODE_TITLE_MAX, clip_words, fit_first_clause
+    from engine.titles import (
+        FIRST_CLAUSE_MIN_WORDS, PODCAST_EPISODE_TITLE_MAX, clip_words,
+        fit_first_clause, fits, whole_clause,
+    )
 
     label = f"Ep{episode_num}: {(guest or '').strip()}"
     thesis = (thesis or "").strip()
@@ -363,6 +375,20 @@ def interview_episode_title(episode_num: int, guest: str, thesis: str) -> str:
     room = PODCAST_EPISODE_TITLE_MAX - len(label) - len(" — ")
     if room < 20:
         return clip_words(label, PODCAST_EPISODE_TITLE_MAX)
+    lead = whole_clause(thesis, room)
+    if not lead:
+        for topic in topics or ():
+            # A one- or two-word topic ("AI") is a tag, not a title.
+            lead = whole_clause(str(topic or ""), room,
+                                min_words=FIRST_CLAUSE_MIN_WORDS)
+            if lead:
+                break
+    if not lead:
+        role = str(role or "").strip()
+        if role and fits(role, room):
+            lead = role
+    if lead:
+        return f"{label} — {_chapter_case(lead)}"
     return f"{label} — {fit_first_clause(thesis, room)}"
 
 
@@ -917,8 +943,10 @@ def publish_one(interview_id: str) -> int:
 
     episode_num = _next_episode_number(show)
     today = dt.date.today()
-    title = interview_episode_title(episode_num, app["name"],
-                                    interview.get("episode_thesis") or show.name)
+    title = interview_episode_title(
+        episode_num, app["name"], interview.get("episode_thesis") or show.name,
+        topics=application_topics(app),
+        role=", ".join(x for x in (app.get("title"), app.get("organization")) if x))
     description = pkg.get("episode_notes") or interview.get("episode_thesis") or ""
     # The guest gave us an hour; the least the episode owes them is a working
     # link. The notes pass is asked for this block too, so only add it here if
