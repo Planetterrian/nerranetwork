@@ -190,6 +190,11 @@ def nerra_daily_signup_markdown(
     return f"📬 {NERRA_DAILY_SIGNUP_LINE}: [sign up free]({url})"
 
 
+#: Shows whose listeners read Russian, with the Russian page that carries
+#: the show's own email signup (Dec 8 2026; see build_show_notes_footer).
+_RUSSIAN_AUDIENCE_SHOWS = {"finansy_prosto": "ru/finansy-prosto.html"}
+
+
 def build_show_notes_footer(
     base_url: str,
     show_slug: str,
@@ -246,14 +251,25 @@ def build_show_notes_footer(
                 source=SOURCE_PODCAST, variant=variant,
             )
 
+        # Dec 8 2026 (translated shows review): Финансы Просто's listeners
+        # read Russian, and every description they saw ended in three English
+        # lines. The labels follow the audience; Привет, Русский! keeps
+        # English (its listeners are English speakers learning Russian).
+        ru_footer = channel == "ru" and show_slug in _RUSSIAN_AUDIENCE_SHOWS
         if has_blog and show_slug:
             blog_url = (
                 f"{site}/{blog_path_prefix.strip('/')}/{show_slug}/ep{episode_num:03d}.html"
             )
-            parts.append(
-                "📝 Full show notes, transcript & sources: "
-                f"[read the episode page]({_tagged(blog_url)})"
-            )
+            if ru_footer:
+                parts.append(
+                    "📝 Полные заметки к выпуску, расшифровка и источники: "
+                    f"[страница выпуска]({_tagged(blog_url)})"
+                )
+            else:
+                parts.append(
+                    "📝 Full show notes, transcript & sources: "
+                    f"[read the episode page]({_tagged(blog_url)})"
+                )
             # One plain ask for the free account/newsletter, the network's
             # capture surface (12 subscribers against ~12,000 monthly
             # downloads on Oct 17 2026; no feed had ever asked).
@@ -267,7 +283,15 @@ def build_show_notes_footer(
             # English feeds only: the Russian feeds keep their line as it
             # was (they send their own email and Personal is English). Never
             # on a members-only show, whose listeners are members already.
-            if channel != "en":
+            if ru_footer:
+                # The show's own Russian email, signed up on its Russian
+                # page (join.html is the English My Nerra page).
+                page = _RUSSIAN_AUDIENCE_SHOWS[show_slug]
+                parts.append(
+                    "📬 Заметки и источники на почту, бесплатно: "
+                    f"[подписаться на рассылку]({_tagged(f'{site}/{page}#newsletter-signup', 'join')})"
+                )
+            elif channel != "en":
                 parts.append(
                     "📬 Get the sources and notes by email, free: "
                     f"[join the newsletter]({_tagged(site + '/join.html', 'join')})"
@@ -285,10 +309,16 @@ def build_show_notes_footer(
                     parts.append(nerra_daily_signup_markdown(
                         site, show_slug, episode_num, channel=channel))
         domain = site.split("//", 1)[-1]
-        parts.append(
-            "🌐 Part of the Nerra Network — explore every show at "
-            f"[{domain}]({site})."
-        )
+        if ru_footer:
+            parts.append(
+                "🌐 Часть сети Nerra Network — все подкасты на "
+                f"[{domain}]({site}/ru/index.html)."
+            )
+        else:
+            parts.append(
+                "🌐 Part of the Nerra Network — explore every show at "
+                f"[{domain}]({site})."
+            )
     return "\n\n".join(parts)
 
 

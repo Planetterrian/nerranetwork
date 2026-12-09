@@ -127,7 +127,12 @@ class TestCancelledRunsStillWake:
         assert "steps.pipeline.outcome == 'success'" in block
         assert "steps.pipeline.outputs.skipped != 'true'" in block
         doc = yaml.safe_load(_wf("multilingual.yml"))
-        assert "if" not in doc["jobs"]["resolve"]
+        # Dec 8 2026: the one condition resolve may carry is the dub
+        # rehearsal's (a rehearsal dispatch runs the rehearse job instead);
+        # it never reads a run's conclusion.
+        cond = doc["jobs"]["resolve"].get("if", "")
+        assert cond in ("", "github.event_name != 'workflow_dispatch' "
+                            "|| github.event.inputs.rehearse_episode == ''")
         assert "workflow_run" not in (doc.get("on") or doc.get(True))
 
     def test_multilingual_translates_only_a_show_that_published(self):

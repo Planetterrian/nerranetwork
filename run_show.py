@@ -212,6 +212,16 @@ _AI_DISCLOSURE_RSS = (
 # changes shipped audio → A/B-listen per landmine #17).
 _RUSSIAN_SHOWS = ("finansy_prosto", "privet_russian")
 
+# The Russian show whose LISTENERS read Russian (Привет, Русский!'s are
+# English speakers learning it). Dec 8 2026: its prompt date is Russian.
+_RUSSIAN_AUDIENCE_SHOWS = ("finansy_prosto",)
+
+
+def _russian_date_label(day) -> str:
+    """``7 декабря 2026`` (engine.language_front owns the month names)."""
+    from engine.language_front import date_label
+    return date_label(day, "ru")
+
 _AI_DISCLOSURE_RU = (
     "Этот выпуск озвучен с помощью ИИ-синтеза голоса — "
     "подбор тем и анализ остаются за человеком."
@@ -2603,9 +2613,16 @@ def run(args: argparse.Namespace) -> None:
                 "on this show)"
             )
 
+        # Dec 8 2026 (translated shows review): Финансы Просто's digest opened
+        # «**Дата:** December 07, 2026» — an English date on every Russian
+        # blog post, RSS description and email. Its prompts read the date in
+        # Russian; every other show's prompt input is unchanged.
+        _prompt_date = (
+            _russian_date_label(today) if args.show in _RUSSIAN_AUDIENCE_SHOWS
+            else today_str)
         template_vars = {
-            "today_str": today_str,
-            "date_human": today_str,  # alias used by Omni View prompts
+            "today_str": _prompt_date,
+            "date_human": _prompt_date,  # alias used by Omni View prompts
             "news_section": news_section,
             "sections_json": news_section,  # alias used by Omni View digest prompt
             "episode_num": episode_num,

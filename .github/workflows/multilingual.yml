@@ -47,6 +47,16 @@ on:
         required: false
         default: false
         type: boolean
+      rehearse_episode:
+        description: 'Rehearse instead of publish (Dec 8 2026): translate and voice ONE episode of the named show with the dispatched ref''s code, upload the text and MP3 as a 3-day artifact, and stop. Nothing is committed, uploaded to R2 or YouTube, or written to a feed. Leave empty for a normal sweep.'
+        required: false
+        default: ''
+        type: string
+      rehearse_languages:
+        description: 'Languages for a rehearsal (comma list)'
+        required: false
+        default: 'ru,fr'
+        type: string
 
 # Concurrency is per SHOW, on the translate job (Oct 11 2026). A
 # workflow-level group keeps only ONE pending run: when four shows finished
@@ -75,7 +85,62 @@ jobs:
   # parallel and (b) removes the all-or-nothing timeout risk — each show
   # commits its own tracks independently, so a slow/failed show can't lose the
   # others' work.
+  # Dec 8 2026: a rehearsal dispatch runs ONLY the rehearse job below. The
+  # resolve job is skipped, so translate (which needs it) never starts and
+  # nothing in this workflow can publish.
+  rehearse:
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.rehearse_episode != ''
+    runs-on: ubuntu-26.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    env:
+      IN_SHOW: ${{ github.event.inputs.show }}
+      IN_EPISODE: ${{ github.event.inputs.rehearse_episode }}
+      IN_LANGS: ${{ github.event.inputs.rehearse_languages }}
+    steps:
+      - name: Checkout the dispatched ref
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - uses: ./.github/actions/setup-python
+        with:
+          python-version: '3.14'
+          requirements-file: 'requirements.txt'
+          system-packages: 'ffmpeg'
+          skip-checkout: 'true'
+
+      - name: Translate and voice one episode
+        env:
+          GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
+          XAI_API_KEY: ${{ secrets.GROK_API_KEY }}
+          GROK_CLONED_VOICE_ID: ${{ secrets.GROK_CLONED_VOICE_ID }}
+        run: |
+          if [[ ! "$IN_SHOW" =~ ^[a-z0-9_]+$ ]] || [[ ! "$IN_EPISODE" =~ ^[0-9]+$ ]] || [[ ! "$IN_LANGS" =~ ^[a-z,]+$ ]]; then
+            echo "::error::rehearsal needs a show slug, an episode number and a language list"; exit 1
+          fi
+          python scripts/rehearse_translation.py "$IN_SHOW" --episode "$IN_EPISODE" --languages "$IN_LANGS" --out rehearsal_dubs </dev/null
+
+      - name: Upload the rehearsal
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: dub-rehearsal-${{ github.run_id }}
+          path: rehearsal_dubs/
+          if-no-files-found: error
+          retention-days: 3
+
+      - name: Print the rehearsal text
+        if: always()
+        continue-on-error: true
+        run: |
+          for f in rehearsal_dubs/*.txt; do
+            echo "::group::$f"; cat "$f"; echo; echo "::endgroup::"
+          done
+
   resolve:
+    if: github.event_name != 'workflow_dispatch' || github.event.inputs.rehearse_episode == ''
     runs-on: ubuntu-26.04
     outputs:
       shows: ${{ steps.single.outputs.shows || steps.resolve.outputs.shows }}
