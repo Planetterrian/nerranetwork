@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Vancouver Daily News Blog RSS" href="https://nerranetwork.com/blog_vancouver.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1280,107 +1281,107 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://www.cbc.ca/news/canada/british-columbia/b-c-impaired-driving-enforcement-for-december-9.7449824" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=cbc.ca&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=cbc.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">B.C. police ramp up impaired driving checks as December sees highest number of crashes</span><span class="source-domain source-domain--sub">cbc.ca</span></span>
                     </a>
                     
                     <a href="https://www.cbc.ca/news/canada/british-columbia/iio-investigates-collision-in-surrey-involving-off-duty-rcmp-officer-9.7449921" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=cbc.ca&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=cbc.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">B.C. police watchdog investigating Surrey collision involving off-duty RCMP officer</span><span class="source-domain source-domain--sub">cbc.ca</span></span>
                     </a>
                     
                     <a href="https://www.ctvnews.ca/vancouver/article/off-duty-rcmp-officer-involved-in-surrey-collision-man-hospitalized-iio/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=ctvnews.ca&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=ctvnews.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">B.C. police watchdog investigating Surrey collision involving off-duty RCMP officer</span><span class="source-domain source-domain--sub">ctvnews.ca</span></span>
                     </a>
                     
                     <a href="https://globalnews.ca/news/12180544/orca-rescue-bc-bay/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=globalnews.ca&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=globalnews.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Northern resident orcas refuse to leave B.C. bay despite rescue efforts</span><span class="source-domain source-domain--sub">globalnews.ca</span></span>
                     </a>
                     
                     <a href="https://vpd.ca/news/2026/12/05/iio-notified-following-seven-hour-stand-off-with-barricaded-man/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=vpd.ca&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=vpd.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">IIO notified following seven-hour stand-off with barricaded man</span><span class="source-domain source-domain--sub">vpd.ca</span></span>
                     </a>
                     
                     <a href="https://vancouversun.com/news/bc-news/bc-government-plans-overhaul-land-reserve/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=vancouversun.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=vancouversun.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">B.C. government makes plans to overhaul agricultural land reserve</span><span class="source-domain source-domain--sub">vancouversun.com</span></span>
                     </a>
                     
                     <a href="https://www.richmond-news.com/local-news/richmond-bc-teachers-union-responds-to-provinces-removal-of-sogi-materials-13094844" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=richmond-news.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=richmond-news.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Richmond teachers' union responds to province's removal of SOGI materials</span><span class="source-domain source-domain--sub">richmond-news.com</span></span>
                     </a>
                     
                     <a href="https://surreynowleader.com/2026/12/05/rantanen-nets-2-as-dallas-stars-thump-vancouver-canucks-5-2/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=surreynowleader.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=surreynowleader.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Rantanen nets 2 as Dallas Stars thump Vancouver Canucks 5-2</span><span class="source-domain source-domain--sub">surreynowleader.com</span></span>
                     </a>
                     
                     <a href="https://dailyhive.com/vancouver/i-watched-this-game-rebuilding-canucks-youth-continue-to-produce" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=dailyhive.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=dailyhive.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Rantanen nets 2 as Dallas Stars thump Vancouver Canucks 5-2</span><span class="source-domain source-domain--sub">dailyhive.com</span></span>
                     </a>
                     
                     <a href="https://www.dallasnews.com/sports/stars/sports/stars/article/canucks-versus-stars-mikko-rantanen-roope-hintz-22566747.php" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=dallasnews.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=dallasnews.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Rantanen nets 2 as Dallas Stars thump Vancouver Canucks 5-2</span><span class="source-domain source-domain--sub">dallasnews.com</span></span>
                     </a>
                     
                     <a href="https://sports.ndtv.com/us/nhl/stars-outshoot-canucks-32-12-in-dominant-5-2-win-jake-oettinger-needs-only-10-saves-in-vancouver-12424533" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=sports.ndtv.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=sports.ndtv.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Rantanen nets 2 as Dallas Stars thump Vancouver Canucks 5-2</span><span class="source-domain source-domain--sub">sports.ndtv.com</span></span>
                     </a>
                     
                     <a href="https://ca.news.yahoo.com/repair-cafe-port-coquitlam-offering-023930820.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=ca.news.yahoo.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=ca.news.yahoo.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Repair Cafe Port Coquitlam offering free restoration of household items</span><span class="source-domain source-domain--sub">ca.news.yahoo.com</span></span>
                     </a>
                     
                     <a href="https://surreynowleader.com/2026/12/05/vendor-applications-open-for-2027-cloverdale-market-days/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=surreynowleader.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=surreynowleader.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Vendor applications open for 2027 Cloverdale Market Days</span><span class="source-domain source-domain--sub">surreynowleader.com</span></span>
                     </a>
                     
                     <a href="https://canucksarmy.com/news/vancouver-giants-mathis-preston-says-tough-watching-childhoold-vancouver-canucks-pass-thrice-2026-nhl-draft" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=canucksarmy.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=canucksarmy.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Giants’ Mathis Preston says it was ‘tough’ watching childhood team Canucks pass on him thrice at 2026 NHL Draft</span><span class="source-domain source-domain--sub">canucksarmy.com</span></span>
                     </a>
                     
                     <a href="https://surreynowleader.com/2026/12/05/manager-named-for-unique-cloverdale-care-home/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=surreynowleader.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=surreynowleader.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Manager named for unique Cloverdale care home</span><span class="source-domain source-domain--sub">surreynowleader.com</span></span>
                     </a>
                     
                     <a href="https://www.drivebc.ca/?pan=-122.77782657943793%2C49.192800907667475&zoom=10.131413371292837&type=event&display_category=minorEvents&id=RIDE-109550" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=drivebc.ca&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=drivebc.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">drivebc.ca</span>
                     </a>
                     
                     <a href="https://www.drivebc.ca/?pan=-122.86757248215474%2C49.12813849985773&zoom=10.792204226109252&type=event&display_category=minorEvents&id=RIDE-109551" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=drivebc.ca&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=drivebc.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">drivebc.ca</span>
                     </a>
                     
                     <a href="https://www.drivebc.ca/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=drivebc.ca&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=drivebc.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">drivebc.ca</span>
                     </a>
                     
                     <a href="https://weather.gc.ca/rss/weather/49.245_-123.115_e.xml" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=weather.gc.ca&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=weather.gc.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">weather.gc.ca</span>
                     </a>
                     
                     <a href="https://www.cbc.ca/sports/hockey/pwhl/pwhl-opener-vancouver-goldeneyes-seattle-torrent-dec-5-9.7449753" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=cbc.ca&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=cbc.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Vancouver Goldeneyes top Seattle Torrent 3-2 in PWHL season opener, Katie Chan scores game winner</span><span class="source-domain source-domain--sub">cbc.ca</span></span>
                     </a>
                     
                     <a href="https://surreynowleader.com/2026/12/05/video-giants-extend-winning-streak-to-5/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=surreynowleader.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=surreynowleader.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">VIDEO: Vancouver Giants extend winning streak to 5</span><span class="source-domain source-domain--sub">surreynowleader.com</span></span>
                     </a>
                     
@@ -1652,7 +1653,7 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/vancouver/ep075.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-vancouver-en-post-ep075-share%26utm_content%3Dbody&text=The%20Canucks%20lost%205-2%20to%20the%20Stars%20%C2%B7%20Vancouver%20Daily%20News" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/vancouver/ep075.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-vancouver-en-post-ep075-share%26utm_content%3Dbody&text=The%20Canucks%20lost%205-2%20to%20the%20Stars%20%C2%B7%20Vancouver%20Daily%20News" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/vancouver/ep075.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-vancouver-en-post-ep075-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/vancouver/ep075.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-vancouver-en-post-ep075-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=The%20Canucks%20lost%205-2%20to%20the%20Stars%20%C2%B7%20Vancouver%20Daily%20News%20%E2%80%94%20https%3A//nerranetwork.com/blog/vancouver/ep075.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-vancouver-en-post-ep075-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1770,9 +1771,9 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
                         <h3>Vancouver property owners face a 10.5 per cent tax… · Vancouver Daily News</h3>
                     </a>
                     
-                    <a href="ep072.html" class="blog-related-card" style="--card-show-color: #0D6E8C">
-                        <span class="blog-related-show" style="color: color-mix(in srgb, #0D6E8C, white 35%)">Ep 72</span>
-                        <h3>Vancouver property owners keep a three per cent empty… · Vancouver Daily News</h3>
+                    <a href="ep078.html" class="blog-related-card" style="--card-show-color: #0D6E8C">
+                        <span class="blog-related-show" style="color: color-mix(in srgb, #0D6E8C, white 35%)">Ep 78</span>
+                        <h3>Surrey council rezones 2.9 hectares in Newton · Vancouver Daily News</h3>
                     </a>
                     
                 </div>
@@ -1827,7 +1828,7 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1924,20 +1925,20 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -1957,7 +1958,7 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1981,7 +1982,7 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2148,19 +2149,40 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2261,7 +2283,7 @@ Mira is an AI host. This episode is AI voice synthesis, and its stories were cho
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
     <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"
