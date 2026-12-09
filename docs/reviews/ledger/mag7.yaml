@@ -593,6 +593,89 @@ reviews:
       rationale: ep70/73/76/77 script fact-free 34-41% with audit Incoherent/Repetitive on ep74-76; podcast stage is padding without new facts. Reinforce floor shape without length levers or specimen sentences.
       status: applied
     agent_cost_usd: 0.1515
+  - date: '2026-12-09'
+    pr: null
+    doc: docs/reviews/mag7_review_2026_12_09.md
+    generated_by: grok-4.5
+    summary: Dec 8 header/menu/fact-free prompt ships still miss on ep78 (under-floor + menu) and ep76 copied Thread title, while bare Top News chapters and elevated fact-free/audit Repetitive remain live; Tesla boundary and teaser de-seeds hold—escalate chapter titles and length substrate, reinforce header+menu bans without length levers.
+    scored_prior_predictions:
+    - metric: 'episodes whose _tts.txt copies a digest section header/title line (The Thread: … / ### heading) into spoken script (next 7)'
+      verdict: miss
+      evidence: 'ep76 density copied-sections still ''The Thread: Agents that stay'' after Dec 8 header ban; ep73 same class in window'
+    - metric: episodes whose first body chapter title is the bare role name Top News (next 7 chapter JSON files)
+      verdict: miss
+      evidence: chapters_ep069.json and chapters_ep074.json first body title is bare 'Top News'
+    - metric: post-identity openers that menu segment role-names (counterpoint/thread/calendar) before the lead's next fact (next 7)
+      verdict: miss
+      evidence: ep76/ep78 (plus ep69/70/72) still menu counterpoint/thread/calendar or role rundown after identity
+    - metric: script fact-free share median (density column) next 7
+      verdict: miss
+      evidence: ep70/73/76/77/78 script fact-free 34–41%; median >30% with multiple ≥40%
+    - metric: script word-count under min_podcast_words 1250 (next 7 _tts.txt, digest-side only)
+      verdict: miss
+      evidence: ep75 1097 and ep78 1104 under floor (2/10); breaks ≤1/7 — escalate digest substance only
+    - metric: Tesla vehicle/product/FSD/Semi/robotaxi/Cybercab as Top News, Desk, or Thread (next 7 hold)
+      verdict: hit
+      evidence: 'ep69–78: no vehicle/FSD/Semi/robotaxi/Cybercab lead or Thread; company/capital/regulatory only'
+    shipped: []
+    deferred:
+    - Live-prune x_accounts after per-handle fetch counts (ledger carry)
+    - Network-wide absence-sentence filter default (still opt-in on mag7)
+    - Dedicated music_file (still assets/music/ModernInvesting.mp3)
+    - Hard drop of Tesla product URLs in hooks/mag7.py pre_fetch — only if boundary misses again (operator decision)
+    - 'OPERATOR DECISION — explicit digest TST product reject list + Thread multi-company pin: proposed multiple cycles; boundary held ep34–78 without shipping — do not third-file identical prompt; ship only if a product Thread/lead returns'
+    - 'OPERATOR DECISION — length (second miss ep75+ep78 under 1250): measure digest words vs floor on thin days; raise digest section substance / full-text yield / Also Today floors only — never podcast_expand or higher min_podcast_words'
+    - 'Code fix: chapter title path must not emit bare role name Top News when lead headline exists (ep69/74; Nov 12 ep51 class)'
+    - Deterministic strip/reject of digest heading lines from script path before TTS (prompt reinforced this pass; generator strip is defense-in-depth)
+    - 'Optional engine/generator.py strip of ### The Tape from script briefing if close boards return (quiet ep69–78)'
+    - Opaque source-garble class (Ep026/Ep49 domain-as-subject) — monitor without specimen ban
+    - Successor-tic watch after segment-menu de-seed (next fixed post-identity shape)
+    - Sticky cross-promo weighting toward AI Chips / Modern Investing / TST on genuine overlap
+    - YouTube long-form retention (~12.9%) packaging review — separate from prompt identity work
+    - Fetch-filter leakage rows remain snapshot detector FPs (operator 2026-11-02 class) — do not tighten patterns without a real drop/admit defect
+    predictions:
+    - metric: 'episodes whose _tts.txt copies a digest section header/title line (The Thread: … / ### heading) (next 7)'
+      baseline: 2/10 density copied-sections (ep73, ep76)
+      expected: 0/7 after reinforced podcast header-speech ban
+      verdict: pending
+      evidence: null
+    - metric: post-identity openers that menu segment role-names (counterpoint/thread/calendar/case-against) before the lead's next fact (next 7)
+      baseline: ≥5/10 in ep69–78 (ep69/70/72/76/78 explicit)
+      expected: 0/7 after reinforced shape ban; watch successor tic
+      verdict: pending
+      evidence: null
+    - metric: script fact-free share median next 7 (density column)
+      baseline: last-10 script fact-free ~22–41% with five ⚠ ≥34%
+      expected: median ≤30% and ≤1/7 at ≥40% after zero-commentary reinforce
+      verdict: pending
+      evidence: null
+    - metric: script word-count under min_podcast_words 1250 (next 7 _tts.txt, digest-side only)
+      baseline: 2/10 (ep75 1097, ep78 1104)
+      expected: ≤1/7 under 1250; if ≥2/7 again, operator must decide digest substance levers only (no podcast_expand)
+      verdict: pending
+      evidence: null
+    - metric: episodes whose first body chapter title is the bare role name Top News (next 7 chapter JSON)
+      baseline: 2/10 (ep69, ep74)
+      expected: 0/7 once chapter title prefers lead headline (code path; score even if deferred)
+      verdict: pending
+      evidence: null
+    - metric: Tesla vehicle/product/FSD/Semi/robotaxi/Cybercab as Top News, Desk, or Thread (next 7 hold)
+      baseline: 0/10 in ep69–78
+      expected: 0/7 hold without new reject-list ship
+      verdict: pending
+      evidence: null
+    proposed_changes_in_pr:
+    - file: shows/prompts/mag7_podcast.txt
+      kind: prompt
+      ab_listen_required: true
+      rationale: P0 ep76 still copied Thread title into _tts after Dec 8 ban; P1 ep78/ep76/ep69/70/72 still menu roles after identity. Reinforce header-speech + menu shape bans without specimen replacement (de-seed-by-shape meta-rule).
+      status: applied
+    - file: shows/prompts/mag7_podcast.txt
+      kind: prompt
+      ab_listen_required: true
+      rationale: ep70/73/76/77/78 script fact-free 34–41% with audit Incoherent/Repetitive on ep75–77; podcast stage pads without new facts. Reinforce floor shape without length levers or specimen sentences.
+      status: applied
+    agent_cost_usd: 0.1572
 do_not_retry:
 - 'A memory fence or prompt ban against the Sunday week-in-review on mag7: it is the designed weekly_summary_segment (landmine #19), not leaked memory.'
 - 'A prompt or template change for "I''m Patrick and Vancouver" on mag7: every _tts.txt says "in"; the "and" is Whisper. Read the _tts.txt before scoring a spoken line from a transcript.'
