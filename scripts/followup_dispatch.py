@@ -195,8 +195,38 @@ def read_skip_marker(out_dir: Path, today: dt.date) -> Optional[dict]:
     return data if isinstance(data, dict) else None
 
 
-def published_on(out_dir: Path, today: dt.date) -> bool:
+def _committed_names(out_dir: Path, ref: str) -> Optional[list]:
+    """File paths under *out_dir* on git *ref*, or ``None`` when git cannot say."""
+    import subprocess
+
+    try:
+        rel = out_dir.resolve().relative_to(ROOT.resolve())
+        out = subprocess.run(
+            ["git", "ls-tree", "-r", "--name-only", ref, "--", f"{rel.as_posix()}/"],
+            cwd=ROOT, capture_output=True, text=True, timeout=60, check=True)
+    except (ValueError, OSError, subprocess.SubprocessError):
+        return None
+    return [line for line in out.stdout.splitlines() if line]
+
+
+def published_on(out_dir: Path, today: dt.date, ref: str = "") -> bool:
+    """True when today's digest is published for the show in *out_dir*.
+
+    Dec 9 2026: with *ref* (the retry passes ``origin/main``) the answer comes
+    from what is committed there. The working tree also holds the run's own
+    draft: run_show saves the digest BEFORE the script's length check, so
+    every thin-script skip left ``*_<today>.md`` beside its skip marker and
+    the chance-skip retry read it as "already published today". UC, First
+    Principles and Planetterrian all skipped thin on Dec 9 and none was
+    retried. Without *ref*, or when git cannot answer, the working tree.
+    """
     stamp = today.strftime("%Y%m%d")
+    if ref:
+        names = _committed_names(out_dir, ref)
+        if names is not None:
+            return any(Path(n).name.endswith(f"_{stamp}.md")
+                       and Path(n).parent.name in (out_dir.name, "members")
+                       for n in names)
     return any(out_dir.glob(f"*_{stamp}.md")) or any(
         (out_dir / "members").glob(f"*_{stamp}.md"))
 
@@ -210,7 +240,7 @@ def cmd_retry(args) -> int:
     go, why = retry_decision(
         read_skip_marker(out_dir, today),
         today_iso=today.isoformat(),
-        published_today=published_on(out_dir, today),
+        published_today=published_on(out_dir, today, ref="origin/main"),
         is_retry=bool((args.retry_of or "").strip()),
         deep_dive=bool((args.deep_dive or "").strip()),
         rehearsal=args.rehearsal,

@@ -249,7 +249,7 @@ class TestRetryWiring:
         monkeypatch.setattr(fd, "read_skip_marker", lambda *_: {
             "date": fd.dt.datetime.now(fd.dt.timezone.utc).date().isoformat(),
             "reason": "spoken_text_gate", "skips_today": 1})
-        monkeypatch.setattr(fd, "published_on", lambda *_: False)
+        monkeypatch.setattr(fd, "published_on", lambda *_, **__: False)
         assert fd.main(["retry", "--show", "omni_view_north_america", "--run-id", "42"]) == 0
         assert sent == [("run-show.yml", {"show": "omni_view_north_america", "retry_of": "42"})]
         sent.clear()
