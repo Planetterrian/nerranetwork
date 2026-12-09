@@ -11296,3 +11296,30 @@ experiments:
       ceilings, and the narrative digest expansion retry says each fact once.
       ⚠️ AUDIO on all four shows: rehearsed before merge. Guards
       tests/test_script_repetition_2026_12_08.py.
+  - id: post-merge-check-2026-12-09
+    title: "The short-script retry stops re-saying values; thin days publish shorter on UC, First Principles and Planetterrian"
+    area: shows
+    shipped: 2026-12-09
+    readout: 2026-12-23
+    status: reading
+    metric: null
+    criteria: >
+      HIT when, over the 14 days after merge, none of UC, First Principles or
+      Planetterrian skips for podcast_script_too_thin, and no retried script
+      airs a sentence _strip_restated_sentences would remove (re-run it over
+      each retried episode's _tts.txt). MISS on any thin-script skip of the
+      three, or three or more restatement sentences in one retried episode.
+      Else INCONCLUSIVE. Confound: script-repetition-2026-12-08 is reading on
+      the same shows; read its Repetitive shares beside this one.
+    readout_plan: >
+      digests/<slug>/.skip_*.json for the three shows; Expansion retry log
+      lines "restated earlier sentences" in run-show job logs (count per
+      episode); the retried episodes' _tts.txt through
+      engine.generator._strip_restated_sentences.
+    notes: >
+      Dec 9 slate (first on #1895/#1898): UC (686 words), First Principles
+      (801) and Planetterrian (814) were skipped; the retry added 63/60/200
+      words where it had doubled drafts the week before. SpaceX Ep187's retry
+      (761 -> 1,456) aired 27 sentences that re-said a value as what it is.
+      Skip floors 780/840/850 -> 650/720/750 (Patrick's Dec 6 preference:
+      publishing every day matters more than capping padding). ⚠️ AUDIO.

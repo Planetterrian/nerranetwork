@@ -98,3 +98,19 @@ class TestRetryPromptsNameTheShape:
             for specimen in ("is the site for", "is the vehicle that",
                              "is the destination for", "is the year"):
                 assert specimen not in prompt
+
+
+class TestThinDaysPublishShorter:
+    """The three shows the Dec 9 slate lost publish a clean short episode."""
+
+    def test_skip_floors(self):
+        from pathlib import Path
+
+        from engine.config import load_config
+
+        root = Path(__file__).resolve().parent.parent
+        floors = {"unintended_consequences": 650, "first_principles": 720,
+                  "planetterrian": 750}
+        for slug, floor in floors.items():
+            cfg = load_config(root / "shows" / f"{slug}.yaml")
+            assert cfg.llm.min_podcast_publish_words == floor, slug
