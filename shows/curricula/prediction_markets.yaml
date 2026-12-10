@@ -1012,6 +1012,28 @@ queue:
   produced: true
   episode_number: 78
   produced_date: '2026-12-09'
+- id: regression-to-the-mean
+  title: Regression to the Mean
+  brief: Why an extreme result tends to be followed by a more ordinary one for reasons of chance alone, the classic cases where it was mistaken for the effect of praise, punishment or a new policy, and how it distorts judgements of a forecaster or trader who has just had an unusually good or bad run. Education only; never a recommendation, a pick or a strategy to follow.
+  category: risk
+  search: regression to the mean
+  require:
+  - regression to the mean|regression toward the mean|regression towards the mean
+  exclude:
+  - cortical
+  produced: false
+- id: social-media-forecasts
+  title: Can Social Media Forecast an Election?
+  brief: The wave of studies that tried to forecast elections by counting posts, mentions and sentiment on social platforms, why the early headline results proved hard to reproduce, and what the research now says about where online chatter adds information to polls and markets and where it only echoes them. Education only; never a recommendation, a pick or a strategy to follow.
+  category: evidence
+  search: predicting elections with Twitter social media
+  require:
+  - twitter|social media|tweets
+  - elect|predict|forecast
+  exclude:
+  - cortical
+  arxiv: abs:twitter AND abs:"election prediction"
+  produced: false
 - id: problem-of-points
   title: 'Where Probability Began: Pascal, Fermat and the Problem of Points'
   brief: The gambling puzzle of how to split the stakes of an interrupted game fairly, the 1654 letters between Pascal and Fermat that solved it, and how their answer, pricing a game by its chances rather than its score, became the idea behind every price on a modern event contract. Education only; never a recommendation, a pick or a strategy to follow.
@@ -1019,6 +1041,39 @@ queue:
   search: problem of points Pascal Fermat history of probability
   require:
   - problem of points|pascal|fermat|history of probability
+  exclude:
+  - cortical
+  produced: false
+- id: conjunction-fallacy
+  title: 'The Conjunction Fallacy: Why a Detailed Story Feels More Likely'
+  brief: The finding that people often rate a specific combination of events as more probable than one of its parts alone, the experiments that established it and the debate over why it happens, and why a market asking a detailed, story-shaped question can invite the same error. Education only; never a recommendation, a pick or a strategy to follow.
+  category: risk
+  search: conjunction fallacy probability judgment
+  require:
+  - conjunction fallacy|conjunction effect|conjunctive
+  exclude:
+  - cortical
+  arxiv: abs:"conjunction fallacy"
+  produced: false
+- id: economic-derivatives
+  title: 'Betting on the Jobs Report: Markets in Economic Data'
+  brief: The markets that once let traders bet on the next payroll, retail sales or inflation figure, the research comparing their prices with the surveys of professional forecasters, what those markets revealed about the uncertainty around a release, and the event contracts on economic data trading today. Education only; never a recommendation, a pick or a strategy to follow.
+  category: evidence
+  search: macroeconomic derivatives market-based forecasts economic data releases
+  require:
+  - macroeconomic|economic derivative|economic data|survey forecast|announcement
+  - derivative|market|forecast
+  exclude:
+  - cortical
+  produced: false
+- id: lloyds-coffee-house
+  title: 'A Market in Risk: Marine Insurance and the Coffee House'
+  brief: How merchants in seventeenth- and eighteenth-century London priced the chance that a ship would not come home, the underwriting that grew out of Lloyd's coffee house, and what historians say about how well those early premiums tracked real losses, as an early case of putting a price on an uncertain event. Education only; never a recommendation, a pick or a strategy to follow.
+  category: history
+  search: marine insurance history Lloyd's underwriting eighteenth century
+  require:
+  - insurance|underwrit|lloyd
+  - marine|maritime|lloyd|eighteenth|history
   exclude:
   - cortical
   produced: false
@@ -1034,25 +1089,14 @@ queue:
   - cortical
   arxiv: abs:"credit default swap" AND abs:"default probabilit"
   produced: false
-- id: lab-bubbles
-  title: Bubbles in the Laboratory
-  brief: The experiments in which economists gave volunteers a simple asset with a known value and watched prices rise far above it and crash, what changed when the same traders came back for another round, and what this research says about when a market price can drift away from anything its traders could know. Education only; never a recommendation, a pick or a strategy to follow.
-  category: research
-  search: bubbles experimental asset markets laboratory
-  require:
-  - bubble
-  - experiment|laborator
-  exclude:
-  - cortical
-  arxiv: abs:bubbles AND abs:"experimental asset market"
-  produced: false
-- id: regression-to-the-mean
-  title: Regression to the Mean
-  brief: Why an extreme result tends to be followed by a more ordinary one for reasons of chance alone, the classic cases where it was mistaken for the effect of praise, punishment or a new policy, and how it distorts judgements of a forecaster or trader who has just had an unusually good or bad run. Education only; never a recommendation, a pick or a strategy to follow.
+- id: availability-heuristic
+  title: 'The Availability Heuristic: Judging Chances by What Comes to Mind'
+  brief: How people estimate how often something happens by how easily examples come to mind, the research showing vivid, recent or heavily reported events judged more likely than their records support, and what that predicts for prices on questions that are in the news. Education only; never a recommendation, a pick or a strategy to follow.
   category: risk
-  search: regression to the mean
+  search: availability heuristic risk perception frequency judgment
   require:
-  - regression to the mean|regression toward the mean|regression towards the mean
+  - availability
+  - heuristic|bias|cascade|judg|risk
   exclude:
   - cortical
   produced: false
@@ -1067,26 +1111,24 @@ queue:
   - cortical
   arxiv: abs:"Dutch book"
   produced: false
-- id: social-media-forecasts
-  title: Can Social Media Forecast an Election?
-  brief: The wave of studies that tried to forecast elections by counting posts, mentions and sentiment on social platforms, why the early headline results proved hard to reproduce, and what the research now says about where online chatter adds information to polls and markets and where it only echoes them. Education only; never a recommendation, a pick or a strategy to follow.
+- id: point-spread
+  title: The Point Spread as a Forecast
+  brief: How a sports betting line works as a public forecast of the margin of victory, the long research record testing whether those lines are efficient and where small biases have been reported, and what the comparison of lines with final scores teaches about forecasting in general rather than about betting. Education only; never a recommendation, a pick or a strategy to follow.
   category: evidence
-  search: predicting elections with Twitter social media
+  search: point spread betting market efficiency NFL
   require:
-  - twitter|social media|tweets
-  - elect|predict|forecast
+  - point spread|betting line|betting market|sports betting|wagering
+  - efficien|forecast|predict|bias
   exclude:
   - cortical
-  arxiv: abs:twitter AND abs:"election prediction"
   produced: false
-- id: lloyds-coffee-house
-  title: 'A Market in Risk: Marine Insurance and the Coffee House'
-  brief: How merchants in seventeenth- and eighteenth-century London priced the chance that a ship would not come home, the underwriting that grew out of Lloyd's coffee house, and what historians say about how well those early premiums tracked real losses, as an early case of putting a price on an uncertain event. Education only; never a recommendation, a pick or a strategy to follow.
+- id: chance-of-rain
+  title: How Weather Forecasters Learned to Say a Percentage
+  brief: The history of the probability-of-precipitation forecast, why national weather services moved from yes-or-no forecasts to percentages, how forecast verification research showed those percentages becoming well calibrated, and what the public research finds about how people understand a stated chance of rain. Education only; never a recommendation, a pick or a strategy to follow.
   category: history
-  search: marine insurance history Lloyd's underwriting eighteenth century
+  search: probability of precipitation forecasts public understanding verification
   require:
-  - insurance|underwrit|lloyd
-  - marine|maritime|lloyd|eighteenth|history
+  - precipitation|weather forecast|probabilistic forecast
   exclude:
   - cortical
   produced: false
@@ -1101,27 +1143,27 @@ queue:
   - cortical
   arxiv: abs:"short-sale constraints"
   produced: false
-- id: nowcasting
-  title: 'Nowcasting: Measuring Today Before the Official Numbers'
-  brief: How economists and epidemiologists estimate where things stand right now before the official numbers are published, using search queries, card payments and other fast data, what the published evaluations find about these nowcasts, and the well-known case of a search-based flu tracker that drifted off course. Education only; never a recommendation, a pick or a strategy to follow.
+- id: lab-bubbles
+  title: Bubbles in the Laboratory
+  brief: The experiments in which economists gave volunteers a simple asset with a known value and watched prices rise far above it and crash, what changed when the same traders came back for another round, and what this research says about when a market price can drift away from anything its traders could know. Education only; never a recommendation, a pick or a strategy to follow.
   category: research
-  search: nowcasting Google search data
+  search: bubbles experimental asset markets laboratory
   require:
-  - nowcast
+  - bubble
+  - experiment|laborator
   exclude:
   - cortical
-  arxiv: ti:nowcasting
+  arxiv: abs:bubbles AND abs:"experimental asset market"
   produced: false
-- id: conjunction-fallacy
-  title: 'The Conjunction Fallacy: Why a Detailed Story Feels More Likely'
-  brief: The finding that people often rate a specific combination of events as more probable than one of its parts alone, the experiments that established it and the debate over why it happens, and why a market asking a detailed, story-shaped question can invite the same error. Education only; never a recommendation, a pick or a strategy to follow.
+- id: planning-fallacy
+  title: 'The Planning Fallacy: Why Deadlines Slip'
+  brief: The well-studied tendency to underestimate how long one's own project will take even when similar projects ran late, the experiments and infrastructure studies that measured it, the outside-view method proposed to correct it, and why questions about launch dates and delivery deadlines are prone to the same error. Education only; never a recommendation, a pick or a strategy to follow.
   category: risk
-  search: conjunction fallacy probability judgment
+  search: planning fallacy task completion time underestimation
   require:
-  - conjunction fallacy|conjunction effect|conjunctive
+  - planning fallacy|optimism bias|cost overrun|completion time
   exclude:
   - cortical
-  arxiv: abs:"conjunction fallacy"
   produced: false
 - id: knightian-uncertainty
   title: 'Risk Against Uncertainty: Questions With No Base Rate'
@@ -1134,26 +1176,27 @@ queue:
   - cortical
   arxiv: abs:"Knightian uncertainty"
   produced: false
-- id: economic-derivatives
-  title: 'Betting on the Jobs Report: Markets in Economic Data'
-  brief: The markets that once let traders bet on the next payroll, retail sales or inflation figure, the research comparing their prices with the surveys of professional forecasters, what those markets revealed about the uncertainty around a release, and the event contracts on economic data trading today. Education only; never a recommendation, a pick or a strategy to follow.
+- id: crowdsourced-forecasting-platforms-and-participation
+  title: Crowdsourced Forecasting Platforms and Participation
+  brief: The segment reviews platform data that link user activity patterns to forecast quality over time. Research compares performance across incentive schemes and question types. It explains how sustained engagement influences the reliability of aggregated predictions. Education only; never a recommendation, a pick or a strategy to follow.
   category: evidence
-  search: macroeconomic derivatives market-based forecasts economic data releases
+  search: crowdsourced forecasting platform
   require:
-  - macroeconomic|economic derivative|economic data|survey forecast|announcement
-  - derivative|market|forecast
+  - crowdsourced
   exclude:
   - cortical
+  arxiv: ti:crowdsourced forecasting
   produced: false
-- id: chance-of-rain
-  title: How Weather Forecasters Learned to Say a Percentage
-  brief: The history of the probability-of-precipitation forecast, why national weather services moved from yes-or-no forecasts to percentages, how forecast verification research showed those percentages becoming well calibrated, and what the public research finds about how people understand a stated chance of rain. Education only; never a recommendation, a pick or a strategy to follow.
+- id: intrade-history
+  title: The Rise and Fall of Intrade
+  brief: 'The Dublin-based exchange that made election contracts familiar to news readers in the 2000s: how it worked, what researchers learned from its records, and how regulatory action and its own financial problems ended it. What its story shows about where the money sits on a venue. Education only; never a recommendation, a pick or a strategy to follow.'
   category: history
-  search: probability of precipitation forecasts public understanding verification
+  search: Intrade prediction market history closure
   require:
-  - precipitation|weather forecast|probabilistic forecast
+  - Intrade|InTrade|TradeSports
   exclude:
   - cortical
+  arxiv: abs:Intrade
   produced: false
 - id: contract-types
   title: Winner-Take-All, Index and Spread Contracts
@@ -1166,36 +1209,24 @@ queue:
   - cortical
   arxiv: ti:"prediction market" AND abs:contract
   produced: false
-- id: event-contracts-vs-gambling-law
-  title: Event Contract or Bet? The Legal Line
-  brief: Why the same contract can be a regulated derivative in one jurisdiction and unlicensed gambling in another; the federal-versus-state contest in the US, the provincial regime in Canada, and how other countries draw the line. Education only; never a recommendation, a pick or a view on which side is mispriced.
-  category: regulation
-  search: event contracts gambling law jurisdiction
-  require:
-  - gambling|gaming|jurisdiction
-  exclude:
-  - cortical
-  arxiv: abs:"prediction market" AND (abs:gambling OR abs:regulation)
-  produced: false
-- id: clinical-versus-statistical
-  title: 'Formulas Against Experts: Clinical Versus Statistical Prediction'
-  brief: The decades of studies comparing the judgement of trained experts with simple statistical formulas on the same predictions, why the formulas have so often matched or beaten the experts, the objections to that finding, and what it suggests about weighing a market price against a pundit or a model. Education only; never a recommendation, a pick or a strategy to follow.
+- id: nowcasting
+  title: 'Nowcasting: Measuring Today Before the Official Numbers'
+  brief: How economists and epidemiologists estimate where things stand right now before the official numbers are published, using search queries, card payments and other fast data, what the published evaluations find about these nowcasts, and the well-known case of a search-based flu tracker that drifted off course. Education only; never a recommendation, a pick or a strategy to follow.
   category: research
-  search: clinical versus statistical prediction actuarial judgment
+  search: nowcasting Google search data
   require:
-  - clinical|actuarial|mechanical prediction|expert judgment
-  - prediction|statistical|judgment
+  - nowcast
   exclude:
   - cortical
+  arxiv: ti:nowcasting
   produced: false
-- id: availability-heuristic
-  title: 'The Availability Heuristic: Judging Chances by What Comes to Mind'
-  brief: How people estimate how often something happens by how easily examples come to mind, the research showing vivid, recent or heavily reported events judged more likely than their records support, and what that predicts for prices on questions that are in the news. Education only; never a recommendation, a pick or a strategy to follow.
+- id: clearinghouses-and-counterparty-risk-in
+  title: Clearinghouses and Counterparty Risk in Event Markets
+  brief: The segment outlines how clearing arrangements shift default risk away from individual traders. Papers examine margin rules and guarantee funds used by exchanges. The discussion shows what happens to prices when traders doubt settlement safety. Education only; never a recommendation, a pick or a strategy to follow.
   category: risk
-  search: availability heuristic risk perception frequency judgment
+  search: clearing house prediction market
   require:
-  - availability
-  - heuristic|bias|cascade|judg|risk
+  - clearing
   exclude:
   - cortical
   produced: false
@@ -1210,39 +1241,25 @@ queue:
   - cortical
   arxiv: abs:"polling error"
   produced: false
-- id: point-spread
-  title: The Point Spread as a Forecast
-  brief: How a sports betting line works as a public forecast of the margin of victory, the long research record testing whether those lines are efficient and where small biases have been reported, and what the comparison of lines with final scores teaches about forecasting in general rather than about betting. Education only; never a recommendation, a pick or a strategy to follow.
+- id: expert-elicitation-versus-market-aggregation
+  title: Expert Elicitation versus Market Aggregation
+  brief: The segment reviews head-to-head comparisons of structured expert surveys and prediction-market prices. Studies measure calibration and resolution for both methods across domains. It highlights trade-offs in cost and timeliness. Education only; never a recommendation, a pick or a strategy to follow.
   category: evidence
-  search: point spread betting market efficiency NFL
+  search: expert elicitation market comparison
   require:
-  - point spread|betting line|betting market|sports betting|wagering
-  - efficien|forecast|predict|bias
+  - expert elicitation
   exclude:
   - cortical
   produced: false
-- id: intrade-history
-  title: The Rise and Fall of Intrade
-  brief: 'The Dublin-based exchange that made election contracts familiar to news readers in the 2000s: how it worked, what researchers learned from its records, and how regulatory action and its own financial problems ended it. What its story shows about where the money sits on a venue. Education only; never a recommendation, a pick or a strategy to follow.'
+- id: the-policy-analysis-market-episode
+  title: The Policy Analysis Market Episode Revisited
+  brief: The segment recounts the design and rapid termination of a government-sponsored market on geopolitical events. Archival papers detail the contract structure and the public controversy that followed. It illustrates early institutional resistance to prediction markets inside the state. Education only; never a recommendation, a pick or a strategy to follow.
   category: history
-  search: Intrade prediction market history closure
+  search: Policy Analysis Market
   require:
-  - Intrade|InTrade|TradeSports
+  - policy analysis
   exclude:
   - cortical
-  arxiv: abs:Intrade
-  produced: false
-- id: taxes-on-event-contracts
-  title: 'The Tax Line: How a Payout Is Taxed'
-  brief: How the United States and Canada treat a payout from an event contract (capital gain, gambling winnings or ordinary income), what the venue reports, why the regulatory label of the contract decides the tax treatment, and the difference between a regulated exchange and an offshore venue for a filer. Education only; never a recommendation, a pick or a view on which side is mispriced.
-  category: law
-  search: event contracts tax treatment Kalshi 1099 capital gains Canada
-  require:
-  - tax|1099|capital gain|CRA|IRS
-  - event contract|prediction market|Kalshi
-  exclude:
-  - cortical
-  arxiv: abs:"prediction market" AND abs:tax
   produced: false
 - id: question-design
   title: How a Question Is Written Changes the Price
@@ -1256,47 +1273,24 @@ queue:
   - cortical
   arxiv: abs:"prediction market" AND abs:resolution
   produced: false
-- id: media-and-markets-odds-on-air
-  title: 'Odds on the News: When Broadcasters Show Market Prices'
-  brief: How news organisations have started displaying market prices, the commercial arrangements behind some of them, the newsroom ethics guidance on reporting a price as a forecast, and the difference between a price and a poll for a viewer. Education only; never a recommendation, a pick or a view on which side is mispriced.
-  category: people
-  search: news media prediction market prices journalism ethics
-  require:
-  - media|journalis|news
-  exclude:
-  - cortical
-  arxiv: abs:"prediction market" AND abs:media
-  produced: false
-- id: canada-event-contracts
-  title: Event Contracts in Canada
-  brief: 'Where a Canadian stands: provincial gambling regulators, the securities regulators'' view of event contracts, which venues accept Canadian traders and under what rules, and how the Criminal Code''s betting provisions apply. Education only; never a recommendation, a pick or a view on which side is mispriced.'
-  category: regulation
-  search: Canada prediction markets event contracts legal provincial regulator
-  require:
-  - Canad|Ontario|Quebec|British Columbia|AGCO|OSC
-  - prediction market|event contract|Polymarket|Kalshi
-  exclude:
-  - cortical
-  arxiv: abs:"prediction market" AND abs:Canada
-  produced: false
-- id: probability-words
-  title: 'What Likely Means: Words Against Numbers'
-  brief: How differently people read verbal probability words, the intelligence-analysis research that measured the spread and led agencies to attach numbers to them, and why a market price is a number where a headline gives a word. Education only; never a recommendation, a pick or a strategy to follow.
+- id: clinical-versus-statistical
+  title: 'Formulas Against Experts: Clinical Versus Statistical Prediction'
+  brief: The decades of studies comparing the judgement of trained experts with simple statistical formulas on the same predictions, why the formulas have so often matched or beaten the experts, the objections to that finding, and what it suggests about weighing a market price against a pundit or a model. Education only; never a recommendation, a pick or a strategy to follow.
   category: research
-  search: verbal probability expressions words of estimative probability interpretation
+  search: clinical versus statistical prediction actuarial judgment
   require:
-  - verbal probabilit|probability words|estimative|probability phrase|linguistic probabilit
+  - clinical|actuarial|mechanical prediction|expert judgment
+  - prediction|statistical|judgment
   exclude:
   - cortical
-  arxiv: abs:"verbal probability"
   produced: false
-- id: planning-fallacy
-  title: 'The Planning Fallacy: Why Deadlines Slip'
-  brief: The well-studied tendency to underestimate how long one's own project will take even when similar projects ran late, the experiments and infrastructure studies that measured it, the outside-view method proposed to correct it, and why questions about launch dates and delivery deadlines are prone to the same error. Education only; never a recommendation, a pick or a strategy to follow.
+- id: survivorship-in-publicized-trading-records
+  title: Survivorship in Publicized Trading Records
+  brief: The segment discusses how only successful traders or funds become visible in media coverage. Research models the resulting bias in perceived returns. It shows why observed performance overstates typical trader outcomes. Education only; never a recommendation, a pick or a strategy to follow.
   category: risk
-  search: planning fallacy task completion time underestimation
+  search: survivorship bias trading
   require:
-  - planning fallacy|optimism bias|cost overrun|completion time
+  - survivorship bias
   exclude:
   - cortical
   produced: false
@@ -1311,4 +1305,185 @@ queue:
   exclude:
   - cortical
   arxiv: abs:"market selection" AND abs:beliefs
+  produced: false
+- id: weather-derivative-markets-and-agricultural
+  title: Weather-Derivative Markets and Agricultural Hedging
+  brief: The segment reviews markets whose payoffs depend on temperature or rainfall indices. Empirical studies compare prices with meteorological forecasts. The work illustrates hedging use outside political events. Education only; never a recommendation, a pick or a strategy to follow.
+  category: evidence
+  search: weather derivative market
+  require:
+  - weather derivative
+  exclude:
+  - cortical
+  produced: false
+- id: the-iowa-electronic-markets-academic
+  title: The Iowa Electronic Markets Academic Series
+  brief: The segment traces the university-run markets that served as test beds for real-money election contracts. Published accounts describe rule evolution and regulatory accommodations obtained. It places these markets as the bridge between laboratory work and commercial venues. Education only; never a recommendation, a pick or a strategy to follow.
+  category: history
+  search: Iowa Electronic Markets history
+  require:
+  - iowa electronic
+  exclude:
+  - cortical
+  produced: false
+- id: logarithmic-market-scoring-rules-in
+  title: Logarithmic Market Scoring Rules in Practice
+  brief: The segment describes an automated market maker that updates prices with a logarithmic scoring function and keeps the book balanced. Published work examines how the rule bounds loss for the operator and shapes trader incentives. It shows why such makers suit thin or combinatorial event markets. Education only; never a recommendation, a pick or a strategy to follow.
+  category: mechanism
+  search: Logarithmic Market Scoring Rule
+  require:
+  - scoring rule
+  exclude:
+  - cortical
+  arxiv: ti:Logarithmic Market Scoring
+  produced: false
+- id: media-and-markets-odds-on-air
+  title: 'Odds on the News: When Broadcasters Show Market Prices'
+  brief: How news organisations have started displaying market prices, the commercial arrangements behind some of them, the newsroom ethics guidance on reporting a price as a forecast, and the difference between a price and a poll for a viewer. Education only; never a recommendation, a pick or a view on which side is mispriced.
+  category: people
+  search: news media prediction market prices journalism ethics
+  require:
+  - media|journalis|news
+  exclude:
+  - cortical
+  arxiv: abs:"prediction market" AND abs:media
+  produced: false
+- id: event-contracts-vs-gambling-law
+  title: Event Contract or Bet? The Legal Line
+  brief: Why the same contract can be a regulated derivative in one jurisdiction and unlicensed gambling in another; the federal-versus-state contest in the US, the provincial regime in Canada, and how other countries draw the line. Education only; never a recommendation, a pick or a view on which side is mispriced.
+  category: regulation
+  search: event contracts gambling law jurisdiction
+  require:
+  - gambling|gaming|jurisdiction
+  exclude:
+  - cortical
+  arxiv: abs:"prediction market" AND (abs:gambling OR abs:regulation)
+  produced: false
+- id: probability-words
+  title: 'What Likely Means: Words Against Numbers'
+  brief: How differently people read verbal probability words, the intelligence-analysis research that measured the spread and led agencies to attach numbers to them, and why a market price is a number where a headline gives a word. Education only; never a recommendation, a pick or a strategy to follow.
+  category: research
+  search: verbal probability expressions words of estimative probability interpretation
+  require:
+  - verbal probabilit|probability words|estimative|probability phrase|linguistic probabilit
+  exclude:
+  - cortical
+  arxiv: abs:"verbal probability"
+  produced: false
+- id: availability-and-representativeness-in-trader
+  title: Availability and Representativeness in Trader Judgment
+  brief: The segment examines how vivid recent events distort probability assessments inside markets. Laboratory and field studies document the resulting price deviations. It identifies question types most susceptible to these distortions. Education only; never a recommendation, a pick or a strategy to follow.
+  category: risk
+  search: availability heuristic prediction market
+  require:
+  - availability heuristic
+  exclude:
+  - cortical
+  produced: false
+- id: dutch-book-arguments-and-coherent
+  title: Dutch-Book Arguments and Coherent Pricing
+  brief: The segment explains how inconsistent prices can be exploited by a series of trades that guarantee loss for the market maker. Formal proofs link coherence to the existence of a probability measure. The result underpins why operators monitor price relationships. Education only; never a recommendation, a pick or a strategy to follow.
+  category: theory
+  search: Dutch book argument
+  require:
+  - dutch book
+  exclude:
+  - cortical
+  arxiv: ti:Dutch book
+  produced: false
+- id: forecast-combination-and-ensemble-methods
+  title: Forecast Combination and Ensemble Methods
+  brief: The segment reviews statistical techniques that blend market prices with other models. Studies test whether ensembles reduce error relative to any single source. The results guide weighting choices. Education only; never a recommendation, a pick or a strategy to follow.
+  category: evidence
+  search: forecast combination ensemble market
+  require:
+  - forecast combination
+  exclude:
+  - cortical
+  produced: false
+- id: marine-insurance-origins-of-modern
+  title: Marine Insurance Origins of Modern Contracts
+  brief: The segment traces seventeenth-century coffee-house markets that wrote policies on ship arrivals and losses. Historical accounts document how underwriters aggregated dispersed information. The parallel illustrates continuity in risk-transfer institutions. Education only; never a recommendation, a pick or a strategy to follow.
+  category: history
+  search: marine insurance prediction
+  require:
+  - marine insurance
+  exclude:
+  - cortical
+  produced: false
+- id: taxes-on-event-contracts
+  title: 'The Tax Line: How a Payout Is Taxed'
+  brief: How the United States and Canada treat a payout from an event contract (capital gain, gambling winnings or ordinary income), what the venue reports, why the regulatory label of the contract decides the tax treatment, and the difference between a regulated exchange and an offshore venue for a filer. Education only; never a recommendation, a pick or a view on which side is mispriced.
+  category: law
+  search: event contracts tax treatment Kalshi 1099 capital gains Canada
+  require:
+  - tax|1099|capital gain|CRA|IRS
+  - event contract|prediction market|Kalshi
+  exclude:
+  - cortical
+  arxiv: abs:"prediction market" AND abs:tax
+  produced: false
+- id: margin-requirements-and-trader-default
+  title: Margin Requirements and Trader Default Risk
+  brief: The segment explains how exchanges set collateral levels to cover potential losses. Modeling papers simulate default cascades under different margin regimes. The analysis shows price effects of tighter or looser rules. Education only; never a recommendation, a pick or a strategy to follow.
+  category: mechanism
+  search: margin requirement prediction market
+  require:
+  - margin requirement
+  exclude:
+  - cortical
+  produced: false
+- id: public-perception-of-market-based
+  title: Public Perception of Market-Based Forecasts
+  brief: The segment reviews survey evidence on how audiences interpret and trust prices shown in news segments. Work measures whether viewers treat prices as predictions or as bets. It informs media presentation choices. Education only; never a recommendation, a pick or a strategy to follow.
+  category: people
+  search: public perception prediction market
+  require:
+  - public perception
+  exclude:
+  - cortical
+  produced: false
+- id: canada-event-contracts
+  title: Event Contracts in Canada
+  brief: 'Where a Canadian stands: provincial gambling regulators, the securities regulators'' view of event contracts, which venues accept Canadian traders and under what rules, and how the Criminal Code''s betting provisions apply. Education only; never a recommendation, a pick or a view on which side is mispriced.'
+  category: regulation
+  search: Canada prediction markets event contracts legal provincial regulator
+  require:
+  - Canad|Ontario|Quebec|British Columbia|AGCO|OSC
+  - prediction market|event contract|Polymarket|Kalshi
+  exclude:
+  - cortical
+  arxiv: abs:"prediction market" AND abs:Canada
+  produced: false
+- id: bayesian-truth-serum-for-honest
+  title: Bayesian Truth Serum for Honest Reporting
+  brief: The segment explains a scoring method that rewards reports consistent with others while penalizing strategic distortion. Research tests the rule in laboratory elicitation tasks and shows it can recover private signals without requiring a verifiable outcome. The finding clarifies how platforms can gather beliefs when ground truth arrives late or never. Education only; never a recommendation, a pick or a strategy to follow.
+  category: research
+  search: Bayesian Truth Serum
+  require:
+  - bayesian
+  exclude:
+  - cortical
+  arxiv: ti:Bayesian Truth Serum
+  produced: false
+- id: overreaction-to-salient-news-in
+  title: Overreaction to Salient News in Prices
+  brief: The segment covers studies that measure price responses to attention-grabbing stories versus quieter information. Findings separate transitory spikes from lasting belief changes. The evidence informs how quickly to read a new price. Education only; never a recommendation, a pick or a strategy to follow.
+  category: risk
+  search: overreaction news prediction market
+  require:
+  - overreaction
+  exclude:
+  - cortical
+  produced: false
+- id: combinatorial-markets-and-computational-complexity
+  title: Combinatorial Markets and Computational Complexity
+  brief: The segment describes markets whose outcomes are logical combinations of many base events. Research analyzes pricing algorithms that remain tractable despite exponential state spaces. The discussion shows limits on expressiveness. Education only; never a recommendation, a pick or a strategy to follow.
+  category: theory
+  search: combinatorial prediction market
+  require:
+  - combinatorial
+  exclude:
+  - cortical
+  arxiv: ti:combinatorial prediction market
   produced: false
