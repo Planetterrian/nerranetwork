@@ -69,7 +69,7 @@
     <script defer src="assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="styles/main.css?v=7020043a">
     <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","@id":"https://nerranetwork.com/first-principles-summaries.html#webpage","url":"https://nerranetwork.com/first-principles-summaries.html","name":"Latest episodes, summarised · First Principles Daily","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Nerra Network","url":"https://nerranetwork.com/"},"publisher":{"@type":"Organization","name":"Nerra Network","url":"https://nerranetwork.com/"},"description":"Summaries of the latest First Principles Daily episodes, each with a player and its sources. Every episode and transcript is in the archive.","breadcrumb":{"@id":"https://nerranetwork.com/first-principles-summaries.html#breadcrumb"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Nerra Network","item":"https://nerranetwork.com/"},{"@type":"ListItem","position":2,"name":"First Principles Daily","item":"https://nerranetwork.com/first-principles.html"},{"@type":"ListItem","position":3,"name":"Summaries","item":"https://nerranetwork.com/first-principles-summaries.html"}],"@id":"https://nerranetwork.com/first-principles-summaries.html#breadcrumb"}]}
     </script>
@@ -85,21 +85,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -139,10 +141,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -875,6 +876,20 @@
     <!-- Summaries -->
     <section style="padding:var(--sp-4) 0 var(--sp-12);">
         <div class="container"><div id="summaries-container">
+                <div class="nn-summary-item" data-date="2026-12-10">
+                    <div class="nn-summary-header">
+                        <div>
+                            <div class="nn-summary-date">December 10, 2026</div>
+                            <div class="nn-summary-title" style="font-weight:600;color:var(--show-color-text, var(--show-color));font-family:var(--font-ui);font-size:0.88rem;">Ep 186: Cessna 172 Certification Costs Dominate Price</div>
+                        </div>
+                        <div class="nn-summary-actions">
+                            <audio class="nn-summary-audio" controls preload="none" src="https://audio.nerranetwork.com/first_principles/First_Principles_Ep186_20261209.mp3" aria-label="Ep 186: Cessna 172 Certification Costs Dominate Price audio"></audio>
+                            <a class="nn-summary-link" href="https://audio.nerranetwork.com/first_principles/First_Principles_Ep186_20261209.mp3" target="_blank" rel="noopener">Download</a>
+                            <a class="nn-summary-link" href="blog/first_principles/ep186.html">Read transcript</a>
+                        </div>
+                    </div>
+                    <div class="nn-summary-content"><p style="border-left:3px solid var(--show-color, var(--nn-purple));padding-left:0.75rem;font-weight:600;">A new Cessna 172 sells for four hundred thirty eight thousand dollars while its aluminum airframe and basic engine cost far less.</p><h3>Segment 1 — The Cold Open</h3><p>A four-seat piston airplane built from aluminum sheet and an air-cooled engine now carries a price tag that matches a modest suburban house. The design itself has changed little in decades, yet the cost of proving each part airworthy under current rules has grown large enough to dominate the final number. Kit-built alternatives already show what the airframe alone can cost when those rules are set aside.</p><h3>Segment 2 — Why It Costs What It Costs Today</h3><p>Manufacturers still follow the same certification path that grew up around low-volume production after the 1980s liability crisis. Each new part or material change must pass Part 23 testing that can stretch for years and cost millions in engineering and flight-test hours. Low annual output spreads those fixed expenses across only a few dozen aircraft, so the per-unit burden stays high. Liability exposure that can last decades further discourages design updates or new entrants. The result is that most new four-seat piston aircraft still rely on aluminum construction and legacy engines whose basic architecture dates back generations. Supply chains remain fragmented because no single buyer orders enough volume to justify dedicated tooling or long-term contracts. Financing and dealer margins add another layer that compounds through the long certification timeline. The 2022 ScienceDirect paper on GA cost models lists engineering, flight test, tooling, and certification as separate line items that together exceed the materials and supplier components. The same models show that military-derived parametric tools over-predict GA costs precisely because they assume higher production rates and different regulatory overhead. FAA data on operating costs confirm that new aircraft in the four-to-nine-seat class carry fixed annual burdens far above those of older airframes already in the fleet. Inside the industry this structure feels normal because every surviving manufacturer has adapted its processes to the same rules rather than questioning the rules themselves.</p><h3>Segment 3 — The Magic Wand Number &amp; The First Principles Ratio</h3><p>The sources supplied for this episode give current aluminum prices but do not state the exact quantity of aluminum sheet or other raw inputs required for a complete four-seat airframe, so a precise magic-wand floor cannot be assembled. The closest concrete proxy is the Van’s Aircraft RV-14 standard kit price of roughly sixty-five thousand dollars, which already includes formed aluminum parts, empennage, wings, fuselage, and finishing components yet excludes engine, propeller, and avionics. Against the four-hundred-thirty-eight-thousand-dollar reference price for a Cessna 172 given in the 2024 IIETA parametric study, that kit figure produces a First Principles Ratio of approximately six to seven. The largest share of the gap sits in certification and regulatory compliance, followed by low-volume production overhead and the multi-decade liability reserve. Tooling and engineering amortization per unit rank next because annual output remains small. Material cost itself is a minor fraction once the aluminum has been purchased and formed. The ratio therefore measures how much of today’s price is created by process and rules rather than by the physics of flight or the cost of aluminum at three thousand ninety-three dollars per metric ton.</p><h3>Segment 4 — The First-Principles Opportunity</h3><p>Van’s Aircraft already demonstrates one concrete step by selling complete four-seat kits that builders can assemble under experimental amateur-built rules. The FAA’s MOSAIC final rule, effective in stages through 2026, expands the light-sport category to four seats and performance-based standards while shifting from full Part 23 type certification to ASTM consensus standards and manufacturer statements of compliance. A redesign that begins with those standards could eliminate the separate certification program whose costs the DAPCA-derived models isolate as engineering, flight test, and quality-control overhead. The first attack would target part families that currently require individual substantiation; a single set of consensus tests could cover an entire family if the rule change is used aggressively. The second move would be to increase annual volume enough to justify dedicated stamping or forming dies, which the current certification timeline prevents. The third would be to align avionics and powerplant choices with automotive-grade components already produced at scale, provided the new standards permit it. The genuinely hard constraint remains that any aircraft sold under the new rules must still meet stall-speed and structural requirements that protect safety; lowering cost cannot trade away those physical limits. If those three moves succeeded, the ratio could fall toward two or three, limited mainly by the irreducible cost of aluminum, fasteners, and an air-cooled engine.</p><h3>Segment 5 — The Lesson</h3><p>When certification rules written for one production volume become the dominant cost driver, the first lever to pull is the rule itself rather than another round of part-by-part optimization inside the old frame. The signal to watch is any manufacturer that files a statement of compliance under the new light-sport standards for a four-seat design whose kit price already sits near sixty-five thousand dollars. Who will be the first to run those numbers end to end and publish the resulting bill of materials?</p><h3>Sources</h3><ul><li><a href="https://www.faa.gov/regulations_policies/policy_guidance/benefit_cost/econ-value-section-4-op-costs.pdf" target="_blank" rel="noopener">faa.gov</a> — econ-value-section-4-op-costs.pdf</li><li><a href="https://www.sciencedirect.com/science/article/pii/S0969699722000424" target="_blank" rel="noopener">sciencedirect.com</a> — Predicting the unpredictable: General Aviation (GA) aircraft cost estimation evaluation</li><li><a href="https://peer.asee.org/cost-estimating-software-for-general-aviation-aircraft-design" target="_blank" rel="noopener">peer.asee.org</a> — Cost Estimating Software For General Aviation Aircraft Design</li><li><a href="https://www.researchgate.net/publication/344058425_Cost_Estimating_Software_For_General_Aviation_Aircraft_Design" target="_blank" rel="noopener">researchgate.net</a> — Cost Estimating Software for General Aviation Aircraft Design</li><li><a href="https://www.faa.gov/aircraft/MOSAIC" target="_blank" rel="noopener">faa.gov</a> — Modernization of Special Airworthiness Certification (MOSAIC)</li><li><a href="https://www.vansaircraft.com/order-a-kit/kit-prices-and-lead-times/" target="_blank" rel="noopener">vansaircraft.com</a> — Kit Prices and Lead Times</li><li><a href="https://fred.stlouisfed.org/series/WPU10240229" target="_blank" rel="noopener">fred.stlouisfed.org</a> — Producer Price Index by Commodity: Metals and Metal Products: Secondary Aluminum (WPU10240229)</li><li><a href="https://www.focus-economics.com/commodities/base-metals/aluminium/" target="_blank" rel="noopener">focus-economics.com</a> — Aluminium Price: Charts, Forecasts &amp; News</li><li><a href="https://iieta.org/journals/mmep/paper/10.18280/mmep.110902" target="_blank" rel="noopener">iieta.org</a> — Parametric Cost Prediction Models for Light General Aviation Aircraft in the Early Design Phase</li><li><a href="https://businesscraft.se/data/catalog/series/wb_pinksheet%3AALUMINIUM" target="_blank" rel="noopener">businesscraft.se</a> — Aluminium, USD per metric tonne, monthly average (World Bank Pink Sheet)</li></ul></div>
+                </div>
                 <div class="nn-summary-item" data-date="2026-12-08">
                     <div class="nn-summary-header">
                         <div>
@@ -1140,20 +1155,6 @@
                         </div>
                     </div>
                     <div class="nn-summary-content"><p style="border-left:3px solid var(--show-color, var(--nn-purple));padding-left:0.75rem;font-weight:600;">Vacuum distillation columns operate at 50 to 100 millimeters of mercury to produce lubricants without cracking.</p><h3>Segment 1 — The Cold Open</h3><p>Before the 1920s, lubricant fractions came from batch stills that heated heavy petroleum residues at atmospheric pressure until the oil cracked into lighter, less valuable products. Engineers at the U.S. Bureau of Mines and in private labs then built tall columns that lowered the boiling point by pulling a vacuum, letting the same residues yield clean base-oil cuts at temperatures that stayed below the cracking threshold. The change replaced repeated heating cycles with a continuous flow through a single vessel whose steel shell and vacuum pumps became the dominant hardware.</p><h3>Segment 2 — The Old Way (Reasoning By Analogy)</h3><p>Atmospheric batch stills had been the standard since the earliest refineries because operators simply scaled up the equipment already used for kerosene and fuel oil. Each batch required repeated heating and cooling, and the heavy residues had to reach temperatures high enough to drive off the lubricant molecules, which often exceeded the thermal stability limit of the oil itself. The 1926 paper by B.T. Brooks in Industrial &amp; Engineering Chemistry described how those conditions produced cracked, unstable fractions that needed extra treating steps later. Refiners accepted the losses because the apparatus already existed and the market for lubricants was small enough that incremental yield improvements did not justify new capital. The finished cost therefore embedded the price of lost material, extra labor for batch handling, and the downstream processing required to stabilize cracked oil. No one had measured a raw-material floor because the process itself was treated as fixed. The convention persisted because every new refinery copied the layout of the previous one, adding only incremental capacity rather than questioning the pressure at which the separation occurred. When a batch finished, the still had to be cooled, emptied, cleaned, and recharged, which multiplied the fuel burned per barrel of finished base stock. The resulting cracked material then required additional clay treating or acid washing that atmospheric distillation never avoided. Those extra vessels and their operating crews became accepted overhead because no one had yet demonstrated that a different pressure regime could eliminate the cracking step entirely.</p><h3>Segment 3 — The First-Principles Move</h3><p>The vacuum approach began with the physical fact that boiling point drops when surrounding pressure falls. The 1930 Bureau of Mines report BM-RI-2996 and the 1931 patent US1804941 both record operating pressures between 50 and 100 mm Hg, which allowed distillation temperatures to remain under 425 °C. The sources list the main physical inputs as the steel shell of the column, the steam ejectors or vacuum pumps that maintain the low pressure, and the reboiler heat needed to vaporize the feed. No commodity prices for those items appear in the reports, so a precise magic-wand number cannot be assembled from the given data; the floor is therefore left as the cost of that steel plus the energy to sustain vacuum and reboil. The First Principles Ratio cannot be stated as a single number because the finished price of the lubricant base stock is also absent from the sources. What the documents do show is the sequence of design changes that moved cost downward: continuous feed replaced batch charging, side-stream draws collected light, medium, and heavy lube cuts in one pass, and steam stripping inside the tower removed the last traces of volatile material without extra vessels. Each of those steps eliminated a separate heating cycle and its associated fuel and labor. The 1938 National Bureau of Standards paper RP1142 records one concrete run that processed 240 gallons of dewaxed Oklahoma City crude at pressures down to 1 mm Hg, confirming that narrow, stable fractions could be taken without cracking. The key engineering trade-off was keeping the column diameter large enough for the vapor volume at low pressure while still maintaining the vacuum; the sources note that diameters increased compared with atmospheric towers precisely to manage that volume. A larger diameter means more steel plate per unit height, yet the single tall vessel still replaced the multiple smaller stills and their connecting piping that batch operations required. The continuous flow also removed the need for intermediate storage tanks between heating stages, cutting both the steel inventory and the heat lost during transfers. Operators had to solve the problem of entrainment, where liquid droplets could be carried upward into the wrong side stream; the sources describe internal baffles and wash zones that captured those droplets without adding an entire second column. Maintaining the vacuum demanded reliable steam ejectors sized for the non-condensable gases that inevitably entered with the feed; any leak raised the pressure and risked cracking the heaviest fractions. The redesign therefore traded higher capital in the column shell and ejector system for lower operating energy per barrel once the unit reached steady state. The 1926 Brooks paper already noted that the lower temperature preserved the viscosity index of the base oil, which reduced the volume of downstream additives needed to meet finished lubricant specifications.</p><h3>Segment 4 — The Result &amp; The Limits</h3><p>Yields of usable base oil rose because less material was lost to cracking, and the resulting oils required fewer finishing steps. The 1927–1938 reports treat the continuous vacuum tower as the new baseline rather than an experiment, indicating that the capital cost of the taller column and vacuum system was recovered through higher throughput and better product quality. The gap that remains is the energy still required to maintain the vacuum and the steel and fabrication cost of the column itself; those elements sit close to the physical floor once the process is running at scale. What the sources do not resolve is how much of the final lubricant price is set by crude-oil acquisition rather than by the distillation step. The larger vapor volume at low pressure also meant that any given mass of feed occupied more space inside the column, so throughput gains depended on both the increased diameter and the continuous operation that avoided repeated heat-up and cool-down losses. Once the vacuum system was running, the marginal cost of an additional barrel became dominated by the reboiler heat and the steam supplied to the ejectors rather than by additional labor or lost product.</p><h3>Segment 5 — The Lesson</h3><p>A tall column whose diameter is sized for low-pressure vapor flow shows how one change in surrounding pressure removes an entire chain of thermal damage and rework. The same logic applies whenever a process temperature is dictated by the equipment rather than by the stability limit of the material being handled. Who will next measure the energy actually consumed inside an operating vacuum tower and ask whether a different internal geometry could cut that figure further?</p><h3>Sources</h3><ul><li><a href="https://www.osti.gov/biblio/7113770" target="_blank" rel="noopener">osti.gov</a> — Apparatus for vacuum distillation of lubricating and heavy petroleum oils (Technical Report)</li><li><a href="https://pubs.acs.org/doi/10.1021/ie50200a005" target="_blank" rel="noopener">pubs.acs.org</a> — The Distillation of Lubricating Oils under High Vacuum</li><li><a href="https://doi.org/10.6028/jres.021.029" target="_blank" rel="noopener">doi.org</a> — A CONTINUOUS HIGH VACUUM STILL AND BOILING-POINT APPARATUS, AND THE SYSTEMATIC DISTILLATION OF A DEWAXED LUBRICANT FRACTION OF PETROLEUM</li><li><a href="https://www.britannica.com/technology/petroleum-refining/Vacuum-distillation" target="_blank" rel="noopener">britannica.com</a> — Petroleum refining - Vacuum Distillation</li><li><a href="https://archive.nptel.ac.in/content/storage2/courses/103105110/m3l19.pdf" target="_blank" rel="noopener">archive.nptel.ac.in</a> — Vacuum distillation</li><li><a href="https://patentimages.storage.googleapis.com/c2/76/88/ffc6646376fd22/US1804941.pdf" target="_blank" rel="noopener">patentimages.storage.googleapis.com</a> — Vacuum Distillation</li><li><a href="https://www.machinerylubrication.com/Read/472/base-oil-industry" target="_blank" rel="noopener">machinerylubrication.com</a> — The Evolution of Base Oil Technology Industry Focus</li><li><a href="https://documentsdelivered.com/source/049/405/049405851.php" target="_blank" rel="noopener">documentsdelivered.com</a> — The Distillation of Petroleum for the Manufacture of Lubricating Oils</li></ul></div>
-                </div>
-                <div class="nn-summary-item" data-date="2026-11-19">
-                    <div class="nn-summary-header">
-                        <div>
-                            <div class="nn-summary-date">November 19, 2026</div>
-                            <div class="nn-summary-title" style="font-weight:600;color:var(--show-color-text, var(--show-color));font-family:var(--font-ui);font-size:0.88rem;">Ep 166: A two-thousand-dollar ambulance bill mostly pays for crew readiness instead of the actual…</div>
-                        </div>
-                        <div class="nn-summary-actions">
-                            <audio class="nn-summary-audio" controls preload="none" src="https://audio.nerranetwork.com/first_principles/First_Principles_Ep166_20261119.mp3" aria-label="Ep 166: A two-thousand-dollar ambulance bill mostly pays for crew readiness instead of the actual… audio"></audio>
-                            <a class="nn-summary-link" href="https://audio.nerranetwork.com/first_principles/First_Principles_Ep166_20261119.mp3" target="_blank" rel="noopener">Download</a>
-                            <a class="nn-summary-link" href="blog/first_principles/ep166.html">Read transcript</a>
-                        </div>
-                    </div>
-                    <div class="nn-summary-content"><p style="border-left:3px solid var(--show-color, var(--nn-purple));padding-left:0.75rem;font-weight:600;">A two-thousand-dollar ambulance bill mostly pays for crew readiness instead of the actual transport.</p><h3>Segment 1 — The Cold Open</h3><p>An ambulance ride billed at roughly two thousand dollars often covers only a few miles. The charge reflects the expense of keeping a staffed vehicle and trained crew on standby around the clock, not the fuel or chassis time used on that single trip. This billing structure turns readiness itself into the product that gets priced per ride. The result is that a short journey carries a price tag set by the need to have help available at every hour, regardless of whether any patient actually uses it that shift.</p><h3>Segment 2 — Why It Costs What It Costs Today</h3><p>Ambulance services must maintain 24-hour coverage to meet response-time standards such as eight minutes in urban areas. The Massachusetts Ambulance Association states that keeping one unit staffed and ready costs about one hundred dollars per hour, or two thousand four hundred dollars per day, whether the crew answers eight calls or two. Personnel account for roughly seventy percent of total expenses, according to LegalClarity. A single 24/7 ambulance therefore runs about eight hundred fifty thousand dollars a year before any transport occurs. When volume is low, each billed trip must recover a larger share of that fixed daily cost. Medicare reimburses an average of four hundred eighty dollars per emergency call, while MassHealth pays around four hundred fifty dollars for an ALS transport whose listed rate sits between nineteen hundred and twenty-four hundred dollars. Roughly thirty percent of 911 responses produce no transport at all, yet the readiness expense remains unchanged. Billing therefore spreads the standby cost across the transports that do occur. Mileage fees of ten to twenty dollars per mile cover only the marginal fuel and wear on the actual journey. The result is that the listed price feels normal inside the industry because the service model prices availability rather than distance traveled. Backup requirements compound the fixed cost: when one ambulance leaves on a call, another must already be positioned and staffed so the next emergency does not wait. Communities therefore keep several units on duty simultaneously, each accumulating the same daily standby total. Collection shortfalls widen the gap further, since many billed amounts are never recovered in full from insurers or patients. The structure persists because the dominant expense—continuous crew availability—does not shrink when fewer patients are moved.</p><h3>Segment 3 — The Magic Wand Number &amp; The First Principles Ratio</h3><p>The sources supplied for this episode contain no figures for the raw commodity prices of steel, aluminum, medical-grade plastics, or electronics that would go into a van chassis and its medical module. Without those material quantities and prices, no magic-wand floor or First Principles Ratio can be calculated from the given data. The gap between listed charges and actual trip costs therefore sits outside the reach of a material-based ratio. The Massachusetts Ambulance Association and LegalClarity both locate the dominant expense in continuous crew wages, training, and vehicle availability rather than in consumables used during a ride. Fixed costs for facilities, insurance, and equipment add further layers that do not scale with the number of transports. Because the service must be ready for the next call even while one unit is occupied, communities maintain multiple staffed ambulances, multiplying the daily standby total. Collection rates below full billed amounts widen the spread between what is charged and what is recovered. In short, the price structure reflects the requirement to purchase coverage on demand rather than any physical assembly process whose material content could be isolated and compared. The largest single stage carrying the gap is therefore the continuous payment for trained personnel who must remain idle between calls. A secondary stage is the duplication of entire units required to guarantee immediate response when the first unit is already committed. These layers are not manufacturing steps that could be streamlined by changing how steel or plastics are formed; they are scheduling and contractual commitments that stay fixed regardless of how many miles any one van ultimately travels.</p><h3>Segment 4 — The First-Principles Opportunity</h3><p>The Massachusetts Ambulance Association describes how the cost of readiness stays constant regardless of call volume. Community paramedicine programs, reviewed in a 2024 Springer Nature study, have reduced emergency-department transports by fourteen to seventy-eight percent across eleven studies, cutting attendance costs by hundreds of dollars per case in higher-quality evaluations. Public-utility models, traced by EMS World to economist Jack Stout and the University of Oklahoma team in the late 1970s, separate clinical oversight from operations through competitive bidding and performance contracts. Under such arrangements the authority owns assets and receivables while contractors compete on cost and response metrics. A redesign would first separate the fixed cost of coverage from per-ride billing, funding standby directly through contracts or taxes. It would next expand community paramedicine to handle lower-acuity calls on site, lowering the number of full ambulance dispatches required. Scale would then allow fewer total units to cover the same geography once response patterns are measured rather than assumed. The hard constraint remains guaranteeing response times during peak demand and night shifts; any model must still solve that coverage problem without inflating the price attached to each transport that does occur. Even with reduced overall dispatches, peak-hour surges and rural coverage gaps would still require some minimum number of staffed units whose daily cost must be met through dedicated payments rather than ride-by-ride charges. The first concrete signal of progress would be a published contract that pays an operator a fixed daily rate for coverage and a separate, much smaller fee only for actual transports performed.</p><h3>Segment 5 — The Lesson</h3><p>Readiness is a fixed daily purchase whose cost cannot be wished away by billing it only to the patients who happen to need transport that day. Separating coverage contracts from transport fees lets communities buy the first service at its actual scale and the second at its marginal cost. The same separation applies whenever a necessary standby function is financed through usage charges instead of dedicated capacity payments. Who will first publish the measured cost of a full day of ambulance coverage under a direct-readiness contract, and what utilization threshold would make that contract cheaper than today’s per-ride model?</p><h3>Sources</h3><ul><li><a href="https://ambulancefeeguide.com/compare/" target="_blank" rel="noopener">ambulancefeeguide.com</a> — Ambulance Rates Compared: All Current Official Prices</li><li><a href="https://www.massambulance.org/blog/the-price-of-being-ready" target="_blank" rel="noopener">massambulance.org</a> — The Price of Being Ready: The Economics of Running an Ambulance Service</li><li><a href="https://www.hmpgloballearningnetwork.com/site/emsworld/article/10325080/ems-myth-8-public-utility-models-are-most-efficient-model-providing-prehospital-care" target="_blank" rel="noopener">hmpgloballearningnetwork.com</a> — EMS Myth #8: Public Utility Models are the most efficient model for providing prehospital care</li><li><a href="https://www.hmpgloballearningnetwork.com/site/emsworld/article/10324844/public-utility-model-ems" target="_blank" rel="noopener">hmpgloballearningnetwork.com</a> — Public Utility Model EMS</li><li><a href="https://legalclarity.org/how-much-does-an-ambulance-cost-bills-insurance-and-disputes/" target="_blank" rel="noopener">legalclarity.org</a> — How Much Does an Ambulance Cost? Bills, Insurance, and Disputes</li><li><a href="https://ncretac.org/data-and-reports/colorado-ems-financial-models/ems-financial-models-cost-structure/" target="_blank" rel="noopener">ncretac.org</a> — Ambulance Cost Structure &amp; Economies of Scale</li><li><a href="https://www.law.cornell.edu/cfr/text/42/414.610" target="_blank" rel="noopener">law.cornell.edu</a> — 42 CFR § 414.610 - Basis of payment.</li><li><a href="https://link.springer.com/article/10.1007/s40258-024-00902-3" target="_blank" rel="noopener">link.springer.com</a> — The Economic Impact of Community Paramedics Within Emergency Medical Services: A Systematic Review</li></ul></div>
                 </div>
             </div>
             <noscript>
@@ -1612,7 +1613,7 @@
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1709,20 +1710,20 @@
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="blog/index.html">All Blog Posts</a>
                     <a href="topics/index.html">Browse by topic</a>
                     <a href="blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="network.rss">Network RSS</a>
                     <a href="how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="about.html">About Nerra Network</a>
                     <a href="start-here.html">Start Here</a>
                     <a href="mira.html">Mira, the AI host</a>
@@ -1742,7 +1743,7 @@
                     <a href="support.html">Support the Network</a><a href="management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1766,7 +1767,7 @@
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -1933,19 +1934,40 @@
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
     <script>
@@ -2468,7 +2490,7 @@
     <script src="assets/js/search.js?v=eca36a37" defer></script>
     <script src="assets/js/language-control.js?v=38af1572" defer></script>
     <script src="assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"
