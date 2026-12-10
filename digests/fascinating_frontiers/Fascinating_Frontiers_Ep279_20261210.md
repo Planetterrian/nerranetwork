@@ -1,0 +1,41 @@
+# Fascinating Frontiers
+🚀 **Fascinating Frontiers** - Space & Astronomy News
+> **JWST data show three candidate moons orbiting a young Jupiter-mass object in the Orion Nebula.**
+
+### Top 12 Space & Astronomy Stories
+1. **Three candidate exomoons orbit young Jupiter-mass world** — Phys.org Space
+   Astronomers using the James Webb Space Telescope observed four dips in brightness from STORM 58, an object eight times more massive than Jupiter located roughly 1,500 light-years away in the Orion Nebula. The signals are strongest potential exomoon detections to date, with radii estimated at 3, 5 and 7 Earth radii. Two of the four transits match in depth and duration, suggesting they come from the same body. The candidate moons likely complete orbits in 0.82, 1.5 and 3 days. Their estimated masses range from 0.5 to 3 Earth masses, though one could reach 10 Earth masses. The objects appear only about one million years old and may still carry hydrogen-helium envelopes. Researchers favor the moon interpretation over dust clumps because the transits are smooth and symmetrical. The team plans additional JWST observations to test the findings. Source: [phys.org](https://phys.org/news/2026-12-webb-survey-unexpected-flares-young.html)
+
+2. **Large gas reservoir found in youngest known dead galaxy** — ESO
+   Astronomers using ALMA detected a substantial gas cloud around RUBIES-UDS-QG-z7, a galaxy observed as it was when the universe was 700 million years old. The reservoir extends roughly 40 times farther than the galaxy’s stars. Most of the gas appears to be moving outward, suggesting it was pushed from the galaxy. The galaxy formed stars rapidly before shutting down, yet retains enough raw material for new stars. Researchers note it is like a fire that has gone out in a room full of firewood. A supermassive black hole at the center is one suspected cause of the gas expulsion. The gas is unlikely to escape the galaxy’s gravity and could fall back in later. Source: [eso.org](https://www.eso.org/public/news/eso2615/)
+
+3. **AI identifies new dwarf planet candidate beyond Neptune** — India Today
+   Anthropic’s Claude Fable 5.2 examined public TESS telescope archives and flagged a candidate roughly 700 to 900 kilometres across. The object, about one-third Pluto’s diameter, appeared in 2019, 2022 and 2023 observations. An MIT team independently confirmed the same body as TESS TNO-2. Researcher Nolan Koblischke prompted the model to search for Planet Nine; it completed the initial scan in under five hours. A second candidate was found in separate Vera C. Rubin Observatory data by another researcher using the same model. Both objects require further orbit verification before confirmation. Source: [indiatoday.in](https://www.indiatoday.in/amp/science/story/claude-finds-two-dwarf-planets-could-ai-find-solar-systems-elusive-planet-nine-3057674-2026-12-10)
+
+4. **EXCITE balloon mission prepared for Antarctic exoplanet flight** — Phys.org Space
+   NASA’s EXCITE telescope has completed pre-flight checks for a multiday Antarctic balloon campaign. The instrument will study exoplanet atmospheres during the 2026–2027 austral summer from near McMurdo Station. The mission targets infrared observations of worlds beyond the solar system. Launch timing aligns with the National Science Foundation’s long-duration balloon window. Source: [phys.org](https://phys.org/news/2026-12-nasa-balloon-mission-ready-antarctic.html)
+
+5. **Chandra confirms closest supermassive black hole pair in young universe** — Phys.org Space
+   New Chandra X-ray data combined with MUSE spectroscopy show two black holes in MG B2016+112 separated by 570 light-years. The system is seen when the universe was about 2 billion years old. Each black hole has at least 10 million solar masses. Gravitational lensing magnified the X-ray emission, allowing the pair to be resolved. The black holes are not yet gravitationally bound. The galaxies that hosted them are thought to have merged, driving the black holes closer together. Source: [phys.org](https://phys.org/news/2026-12-chandra-black-hole-pair.html)
+
+6. **Mars Odyssey orbiter ends 25-year mission after fuel depletion** — Ars Technica Space
+   NASA’s Mars Odyssey spacecraft has run out of propellant after operating since 2001. The orbiter provided the longest continuous dataset from another planet. Its THEMIS camera mapped surface mineralogy and monitored seasonal changes. Odyssey also served as a communications relay for surface missions. The spacecraft’s final fuel status was confirmed in recent tracking. Source: [arstechnica.com](https://arstechnica.com/space/2026/12/nasas-mars-odyssey-orbiter-ends-record-setting-mission/)
+
+7. **BepiColombo orbiters separate at Mercury** — Space
+   The European-Japanese BepiColombo mission saw its two orbiters separate at Mercury. The separation marks a key milestone for the joint ESA-JAXA project to study the innermost planet. Source: [space.com](https://www.space.com/space-exploration/missions/watch-live-bepicolombos-2-orbiters-to-separate-at-mercury-today)
+
+8. **Radio telescopes catch plasma clumps colliding in black hole jet** — Phys.org Space
+   An international team from Japan, South Korea, China, Russia and Italy observed a faster plasma clump catching up with a slower one in the jet of active galaxy 3C 111. The collision produced a measurable increase in radio brightness. The observations provide the first direct evidence of such interactions near a supermassive black hole. Source: [phys.org](https://phys.org/news/2026-12-radio-telescopes-plasma-clumps-colliding.html)
+
+### Also Today
+**Moroccan meteorite reveals asteroid carbon and water history:** A meteorite that landed in Morocco two years ago shows how water and unusually heavy carbon isotopes evolved inside water-bearing asteroids, according to a Yale-led study. Source: [phys.org](https://phys.org/news/2026-12-moroccan-meteorite-hints-asteroids-heavy.html)
+
+**Nearby galaxies show less central dark matter than simulations predict:** A study of 136 galaxies finds inner dark matter content falls short of model expectations, with the discrepancy larger in more massive systems. Source: [universetustoday.com](https://www.universetustoday.com/articles/nearby-galaxies-present-new-challenges-for-dark-matter)
+
+### Cosmic Spotlight
+Three-dimensional models of star pairs reveal a gravitational anomaly at accelerations below one-billionth of a metre per second squared. The international team’s analysis of 136 nearby systems shows the effect grows stronger in more massive pairs. The finding challenges standard Newtonian predictions and raises fresh questions about how gravity behaves at the weakest scales. The models draw on precise orbital data that earlier two-dimensional approaches could not resolve. Source: [phys.org](https://phys.org/news/2026-12-3d-star-pairs-hint-newtonian.html)
+
+### Cosmic Deep Dive: How free-floating planets could keep habitable moons
+Free-floating planets ejected early in a solar system’s life can retain moons if the moons orbit close enough and the ejection is not too violent. Some of these moons could maintain subsurface oceans heated by tidal forces long after the planet leaves its original star. The energy comes from the gradual circularization of the moon’s orbit and the slowing of the planet’s initial fast spin. In our own solar system, Europa and Enceladus show how tidal heating can sustain liquid water beneath ice shells. A similar process around a free-floating Jupiter-mass planet could keep an ocean warm for billions of years without any external starlight. The nearest such system is expected within a few light-years given current population estimates of roughly 20 billion free-floating Jupiter-mass worlds in the Milky Way. No exomoons around free-floating planets have been detected yet, so all numbers come from dynamical simulations rather than direct observation. What remains unknown is how often moons survive ejection and whether their oceans stay liquid long enough for complex chemistry to develop. Source: [phys.org](https://phys.org/news/2026-12-rogue-moons-frontier-habitability.html)
+
+Space exploration continues to turn up surprises in both nearby systems and the distant universe.
