@@ -63,13 +63,44 @@ def _median(values: Iterable[float], min_n: int = MIN_N) -> Optional[float]:
     return round(statistics.median(vals), 2) if len(vals) >= min_n else None
 
 
-def weekly_series(history: Optional[dict], weeks: int = WEEKS) -> Dict[str, List[dict]]:
+def _analytics_week_views(day_series: Optional[list], end: _dt.date) -> Optional[int]:
+    """Views in the seven days ending *end* from the Analytics ``day_series``.
+
+    ``None`` unless all seven days are in the series (it runs ~28 days and
+    lags the snapshot by about three days). CLAUDE.md, Sep 9 2026: the
+    Analytics ``day_series`` is the view-flow source; ``total_views`` is a
+    lower bound that FALLS when videos are deleted.
+    """
+    by_day = {}
+    for row in day_series or []:
+        try:
+            by_day[str(row["day"])] = int(row["views"])
+        except (KeyError, TypeError, ValueError):
+            continue
+    days = [(end - _dt.timedelta(days=i)).isoformat() for i in range(7)]
+    if not all(d in by_day for d in days):
+        return None
+    return sum(by_day[d] for d in days)
+
+
+def weekly_series(history: Optional[dict], weeks: int = WEEKS,
+                  stats: Optional[dict] = None) -> Dict[str, List[dict]]:
     """Per channel: ``[{week_ending, subscribers, net_subscribers, views}]``.
 
     A week is the seven days ending on the channel's latest snapshot date,
     stepped back; each row is the difference between two snapshots exactly
     seven days apart. A week missing either snapshot is left out.
+
+    Dec 10 2026: a week whose snapshot difference is negative (videos were
+    deleted that week) takes its views from the Analytics ``day_series`` in
+    *stats* (``api/youtube_stats.json``) when that covers all seven days, and
+    says so in ``views_source``. The Nov 29 RSS-copy removal had left EN's
+    week ending Dec 2 null, and with it every four-week views total until
+    Dec 30. Weeks that read cleanly keep the snapshot difference: the two
+    sources agree within a few percent, and one source per row keeps the
+    series comparable with its own history.
     """
+    channel_stats = (stats or {}).get("channels") or {}
     by: Dict[str, Dict[str, dict]] = defaultdict(dict)
     for row in (history or {}).get("rows") or []:
         if row.get("channel") and row.get("date"):
@@ -85,6 +116,12 @@ def weekly_series(history: Optional[dict], weeks: int = WEEKS) -> Dict[str, List
                 continue
             try:
                 views = int(b["total_views"]) - int(a["total_views"])
+                source = "snapshots"
+                if views < 0:
+                    filled = _analytics_week_views(
+                        (channel_stats.get(ch) or {}).get("day_series"), end)
+                    if filled is not None:
+                        views, source = filled, "analytics"
                 rows.append({
                     "week_ending": end.isoformat(),
                     "subscribers": int(b["subscribers"]),
@@ -95,6 +132,7 @@ def weekly_series(history: Optional[dict], weeks: int = WEEKS) -> Dict[str, List
                     # A negative difference is not a week's views: null,
                     # never a number (the four-week sums go null with it).
                     "views": views if views >= 0 else None,
+                    "views_source": source if views >= 0 else None,
                 })
             except (KeyError, TypeError, ValueError):
                 continue
@@ -498,7 +536,7 @@ def build(root: Path = ROOT, today: Optional[_dt.date] = None) -> dict:
     reach = _load(api / "youtube_early_reach.json")
     stats = _load(api / "youtube_stats.json")
     today = today or _dt.datetime.now(_dt.timezone.utc).date()
-    series = weekly_series(history)
+    series = weekly_series(history, stats=stats)
     return {
         "schema_version": 1,
         "generated": today.isoformat(),

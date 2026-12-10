@@ -625,6 +625,15 @@ jobs:
         # episode (exit 0). Run a guard job with --strict to hard-fail instead.
         run: python scripts/youtube_quota_preflight.py || true
 
+      - name: Pin the run's date
+        # Dec 10 2026: the commit messages that the same-day duplicate guard
+        # reads were dated by the clock at COMMIT time. First Principles'
+        # Dec 9 episode (Ep186, files dated 20261209) started 23:55 UTC and
+        # committed after midnight as "Auto-generated: first_principles
+        # 2026-12-10", which told the gate the Dec 10 episode was already out.
+        # Both commits now carry the date the run started on, as the files do.
+        run: echo "NERRA_RUN_DATE=$(date -u +%Y-%m-%d)" >> "$GITHUB_ENV"
+
       - name: Run show pipeline
         id: pipeline
         run: |
@@ -1143,7 +1152,7 @@ jobs:
             exit 0
           fi
 
-          git commit -m "Auto-generated: ${{ matrix.show }} $(date +%Y-%m-%d)"
+          git commit -m "Auto-generated: ${{ matrix.show }} ${NERRA_RUN_DATE:-$(date -u +%Y-%m-%d)}"
 
           # Push with retry (handles concurrent pushes from matrix jobs).
           # Delegated to a script so the conflict-resolution logic is
