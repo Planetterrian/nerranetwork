@@ -116,7 +116,8 @@ def test_the_duplicate_guard_reads_the_checkpoint_commit():
     # "Auto-generated: <show> <date> (audio)" must count as published.
     assert "m.startswith(marker)" in WF
     script = (ROOT / "scripts" / "checkpoint_publish.sh").read_text(encoding="utf-8")
-    assert 'git commit -q -m "Auto-generated: ${SHOW} $(date -u +%Y-%m-%d) (audio)"' in script
+    assert ('git commit -q -m "Auto-generated: ${SHOW} '
+            '${NERRA_RUN_DATE:-$(date -u +%Y-%m-%d)} (audio)"') in script
 
 
 # ------------------------------------------------------------- real git --

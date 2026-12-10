@@ -13,7 +13,8 @@
 # pushes whatever the video half adds.
 #
 # Environment:
-#   SHOW  show slug (the workflow's matrix.show)
+#   SHOW             show slug (the workflow's matrix.show)
+#   NERRA_RUN_DATE   the run's date, YYYY-MM-DD (optional; today, UTC, if unset)
 #
 # Exit status: 0 when the checkpoint landed or there was nothing to push,
 # non-zero when the push failed (the caller logs it; nothing is lost).
@@ -32,7 +33,10 @@ if git diff --cached --quiet; then
   exit 0
 fi
 
-git commit -q -m "Auto-generated: ${SHOW} $(date -u +%Y-%m-%d) (audio)"
+# Dec 10 2026: the run's own date (the workflow pins NERRA_RUN_DATE before
+# the pipeline starts), never the clock at commit time — a run that crosses
+# UTC midnight must not claim the next day's slot.
+git commit -q -m "Auto-generated: ${SHOW} ${NERRA_RUN_DATE:-$(date -u +%Y-%m-%d)} (audio)"
 
 # The run is still writing files (metrics, the video half's outputs), so the
 # tree is not clean the way it is at the final commit. Autostash for this one
