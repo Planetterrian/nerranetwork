@@ -1,0 +1,322 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:27.540
+Andthropic links pre-training data to misalignment and calls on labs to filter high-risk content before training begins. This is Models &amp; Agents Episode 260, compact chemistry models, long-term agent memory, and open ai's query emissions accounting follow, then things to try. Andthropic published an alignment science blog post gathering several lines of evidence. The findings are presented as actionable guidance for labs rather than a completed mitigation study.
+
+00:00:27.540 --> 00:00:34.358
+Vectaic C1, posted on Archive, covers English and Chinese chemistry reasoning with open-weight
+
+00:00:34.358 --> 00:00:40.098
+models and verifiers from 0.75 billion to 8.95 billion parameters.
+
+00:00:40.758 --> 00:00:48.838
+Vectaic C1 Pro, the largest, hits 0.5867 on inspect chem bench after four stages, continued
+
+00:00:48.838 --> 00:00:55.058
+pre-training, hybrid-thinking supervised fine-tuning, GRPO, and temperature-calibrated verification.
+
+00:00:55.058 --> 00:01:01.938
+A local 5-member committee of those models spends 1.47 times the tokens of 1 verbose 9 billion
+
+00:01:01.938 --> 00:01:02.318
+call.
+
+00:01:03.294 --> 00:01:09.014
+Alpha 1 trains from scratch as a 520 million parameter bilingual Spanish and English model
+
+00:01:09.274 --> 00:01:14.134
+on Alama QN style architecture, with Spanish as the primary language.
+
+00:01:14.574 --> 00:01:21.274
+Training ran on 80 billion tokens across warm-up, WSD stable, and annealing stages, with
+
+00:01:21.274 --> 00:01:22.814
+a final 8K context.
+
+00:01:22.814 --> 00:01:28.734
+On an in-house Spanish benchmark, it scores 6 out of 10, the highest among models of its scale,
+
+00:01:29.214 --> 00:01:33.894
+and it runs on a single consumer GPU or embedded board such as the Raspberry Pi.
+
+00:01:35.028 --> 00:01:40.888
+Redefiner extracts and labels exact character spans as a 0.8 billion non-generative model,
+
+00:01:41.328 --> 00:01:46.888
+following a plain English rulebook of entity types, numbered rules, precedents, and exclusions.
+
+00:01:47.308 --> 00:01:51.708
+The rulebook is encoded once and can be edited at inference time without weight changes.
+
+00:01:51.708 --> 00:01:58.188
+images. On Gali's 13 named entity recognition, or NEAR, data sets, the release checkpoint
+
+00:01:58.188 --> 00:02:05.235
+reaches an unweighted mean F1 of 59.8. Direct mixture optimization minimizes the negative
+
+00:02:05.235 --> 00:02:10.235
+log likelihood of the mixture defined by a learned exit distribution over depths in looped
+
+00:02:10.235 --> 00:02:16.495
+language models. Across 80 million and 135 million parameter models, it improves language
+
+00:02:16.495 --> 00:02:22.255
+modeling and downstream performance over expected CE training while producing more adaptive depth
+
+00:02:22.255 --> 00:02:28.515
+allocation. VMF Clip models each embedding as a Vaughn-Mese's Fisher distribution, whose norm
+
+00:02:28.515 --> 00:02:33.595
+becomes a learned concentration parameter, and a probability product kernel that incorporates
+
+00:02:33.595 --> 00:02:39.055
+both direction and concentration improves retrieval over standard Clip under the same score.
+
+00:02:40.026 --> 00:02:46.086
+CMEM organizes intact history into scopes with owners, and a planner follows cues across owners
+
+00:02:46.086 --> 00:02:48.326
+while allocating a structured read budget.
+
+00:02:48.766 --> 00:02:57.106
+On memory agent bench, it scores 63.3 plus or minus 0.6 versus 59.2 for long-context reading
+
+00:02:57.106 --> 00:02:58.586
+at roughly half the tokens.
+
+00:02:59.266 --> 00:03:02.726
+And on beam, it leads from 100,000 to 1 million tokens.
+
+00:03:03.785 --> 00:03:09.765
+Disjoint write units are the grain multi-granular tree memory curves from interaction streams, each
+
+00:03:09.765 --> 00:03:12.565
+emitting apparent summary plus atomic child facts.
+
+00:03:12.565 --> 00:03:17.525
+Democrats. Across three textual and visual memory benchmarks, it achieves leading LLM
+
+00:03:17.525 --> 00:03:23.785
+judge scores, while using at most 22.3% of the right-stage generative tokens of comparably
+
+00:03:23.785 --> 00:03:29.785
+accurate baselines. Compass Rag maintains a dynamic evidence graph that records answer relevant
+
+00:03:29.785 --> 00:03:35.645
+facts as source-linked triples across turns. And on three multi-hop question-answering benchmarks,
+
+00:03:35.885 --> 00:03:40.625
+it outperforms existing baselines while compressing retrieval history without loss of reasoning
+
+00:03:40.625 --> 00:03:41.165
+quality.
+
+00:03:42.078 --> 00:03:46.938
+Kosta is a fine-tuned open-weight router that selects one of four model tiers using the
+
+00:03:46.938 --> 00:03:52.298
+current message, summaries of prior turns and tool activity, previously used tool names
+
+00:03:52.298 --> 00:03:53.258
+and turn count.
+
+00:03:53.838 --> 00:03:59.198
+On a 6,000-example synthetic benchmark and offline replay against two deployed routers,
+
+00:03:59.618 --> 00:04:05.558
+it exceeds the untuned production router's tier-label accuracy by 16.7 points while lowering
+
+00:04:05.558 --> 00:04:06.538
+estimated cost.
+
+00:04:06.538 --> 00:04:13.103
+Corpus relations stay in a sentence-level implicit graph under rope, which compiles the question
+
+00:04:13.103 --> 00:04:18.083
+into dependency-aware relation queries and retrieves candidate sentences in parallel before
+
+00:04:18.083 --> 00:04:25.163
+control assembly. Across hotpot QA, two wiki multi-hop QA, and Musiki, it improves average
+
+00:04:25.163 --> 00:04:30.923
+accuracy by 4.7 points over the strongest baseline under a common encoder and answer model.
+
+00:04:31.813 --> 00:04:36.713
+Open AI released a full technical report measuring the energy, water, and greenhouse gas
+
+00:04:36.713 --> 00:04:41.953
+missions required to answer a typical chat GPT or Codex query. Mazda's
+
+00:04:41.953 --> 00:04:46.753
+collaboration with OpenAI shows agents performing design, meshing, simulation,
+
+00:04:47.213 --> 00:04:52.426
+and optimization loops for automotive aerodynamics. Google AI Ultra now lets
+
+00:04:52.426 --> 00:04:57.546
+users run Gemini 4 directly inside participating coding agents. Those agents
+
+00:04:57.546 --> 00:05:04.966
+include AMP Code, FX from Versel, Hermi's Agent, OMP, OpenClaw, OpenCode, and Pi.
+
+00:05:04.966 --> 00:05:09.943
+Hugging face shows practical builds with small language models on the Lenovo
+
+00:05:09.943 --> 00:05:16.043
+ThinkStation PGX with NVIDIA GB10 hardware during a one-day hackathon. IBM
+
+00:05:16.043 --> 00:05:21.283
+research describes CUGA agents that wake on external signals, act, and report
+
+00:05:21.283 --> 00:05:26.583
+results back without constant polling. Moonshot and OpenAI are adding in-chat warnings
+
+00:05:26.583 --> 00:05:31.863
+to chat GPT to help prevent violence-related harm. Temporary account pauses are
+
+00:05:31.863 --> 00:05:37.591
+part of the same intervention. In other papers, FindSum is an 8 billion model distilled
+
+00:05:37.591 --> 00:05:44.651
+from LAMA 3.370 billion instruct that produces single sentence, personally identifiable information
+
+00:05:44.651 --> 00:05:51.051
+free summaries, preserving error codes and component identifiers, improving BM25 recall
+
+00:05:51.051 --> 00:05:59.151
+at 3 by up to 3.5 points in enterprise case-to-knowledge base retrieval. Dial2Lang lets LLM agents iteratively
+
+00:05:59.151 --> 00:06:04.671
+to still interaction histories into role-specific linguistic insights without parameter updates,
+
+00:06:05.031 --> 00:06:10.511
+achieving at least 16% higher task success on referential games and swarm bench, while
+
+00:06:10.511 --> 00:06:14.711
+enabling transfer with 0.3% of the tokens needed for relearning.
+
+00:06:15.531 --> 00:06:20.471
+Multilingual reasoning models produce sub-proportional reasoning traces in high fertility languages,
+
+00:06:21.011 --> 00:06:27.551
+and back-translating those traces into English supervised fine-tuning targets yields 23.9% more
+
+00:06:27.551 --> 00:06:30.331
+concise English traces at comparable accuracy.
+
+00:06:31.051 --> 00:06:35.751
+Authority KV is a training-free rule that protects governing instructions during key-value
+
+00:06:35.751 --> 00:06:37.151
+cache or KV cache.
+
+00:06:37.731 --> 00:06:44.271
+Compression and removes 91% to 97% of authority reversals across three models, and three compressors
+
+00:06:44.271 --> 00:06:46.351
+while preserving system-prompt compliance.
+
+00:06:47.091 --> 00:06:52.771
+Paschie MT delivers the first Italian to Eastern Lombard machine translation models, and
+
+00:06:52.771 --> 00:06:59.931
+In a 23-million-parameter character model reaches 58.4 crf++ and outperforms a fine-tuned
+
+00:06:59.931 --> 00:07:02.251
+NLLB 27x larger.
+
+00:07:03.011 --> 00:07:11.171
+Simon Willison demonstrated Quinn 435 BA3B and Quinn 3.54B running locally with Dataset.
+
+00:07:12.108 --> 00:07:17.968
+Use the new Dataset Lama server plugin to test SQL generation and custom JavaScript dashboard
+
+00:07:17.968 --> 00:07:20.448
+creation under 50GB of RAM.
+
+00:07:20.448 --> 00:07:26.108
+Test Vectag C1 Fusion adjudicator on chemistry benchmarks if you need compact
+
+00:07:26.108 --> 00:07:31.628
+bilingual reasoning with calibrated abstention. Try Coast's Conversation State
+
+00:07:31.628 --> 00:07:36.348
+router on your multi-turn assistant traces to measure tier-label accuracy and
+
+00:07:36.348 --> 00:07:40.568
+cost savings against your current production router. Experiment with authority
+
+00:07:40.568 --> 00:07:45.188
+KV on any KV cache compressor you already use to quantify reduction in
+
+00:07:45.188 --> 00:07:50.128
+authority reversals for instruction heavy prompts. Google AI Ultra Support for
+
+00:07:50.128 --> 00:07:53.388
+Additional coding agents is rolling out to eligible users now.
+
+00:07:54.387 --> 00:07:59.487
+Let me pop the hood on mass diffusion language models, which generate by unmasking multiple
+
+00:07:59.487 --> 00:08:04.007
+tokens per step, so output quality hinges on the unmasking scheduler.
+
+00:08:04.447 --> 00:08:09.647
+Across six schedulers, three mass diffusion language models, four tasks, and three budgets,
+
+00:08:10.227 --> 00:08:12.047
+scheduler rankings proved unstable.
+
+00:08:12.667 --> 00:08:16.927
+A scheduler that ranks best in one configuration can rank near worst in another.
+
+00:08:16.927 --> 00:08:22.327
+Another, an archive analysis decomposes generation error into prediction error from how the model
+
+00:08:22.327 --> 00:08:26.927
+fills revealed positions, and selection error from which positions are revealed together,
+
+00:08:27.347 --> 00:08:29.827
+then introduces observable proxies for each.
+
+00:08:30.367 --> 00:08:35.147
+On a synthetic grammar, the proxies recover the true scheduler ranking, and on real tasks
+
+00:08:35.147 --> 00:08:36.887
+they track evaluation scores.
+
+00:08:37.447 --> 00:08:42.367
+History-matched interventions show that model scheduler interactions act mainly through position
+
+00:08:42.367 --> 00:08:42.927
+selection.
+
+00:08:42.927 --> 00:08:48.127
+Because the proxies are observable after only a few steps, they can guide test time
+
+00:08:48.127 --> 00:08:54.407
+scheduler choice per input, recovering 69 to 85% of the best schedulers gain, while
+
+00:08:54.407 --> 00:08:58.867
+using 58 to 64% less compute than evaluating every scheduler.
+
+00:08:59.287 --> 00:09:00.967
+That's models and agents for today.
+
+00:09:01.547 --> 00:09:02.967
+The AI world moves fast.
+
+00:09:03.427 --> 00:09:04.427
+We'll help you keep up.
+
+00:09:04.747 --> 00:09:05.307
+See you tomorrow.
+
+00:09:05.827 --> 00:09:10.327
+If this show earns a place in your day, follow it in your podcast app so the next episode
+
+00:09:10.327 --> 00:09:11.207
+is waiting for you.
+
+00:09:11.207 --> 00:09:17.507
+This episode used AI voice synthesis of my voice, editorial selection and analysis are my own.

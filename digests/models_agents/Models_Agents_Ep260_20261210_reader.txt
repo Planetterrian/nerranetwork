@@ -1,0 +1,107 @@
+Anthropic links pretraining data to misalignment and calls on labs to filter high-risk content before training begins.
+
+This is Models and Agents, episode 260.
+
+Compact chemistry models, long-term agent memory, and OpenAI's query emissions accounting follow, then Things to Try.
+
+Anthropic published an Alignment Science blog post gathering several lines of evidence.
+
+The findings are presented as actionable guidance for labs rather than a completed mitigation study.
+
+Vectaix C1, posted on arXiv, covers English and Chinese chemistry reasoning with open-weight models and verifiers from zero point seven five billion to eight point nine five billion parameters.
+
+Vectaix C1 Pro, the largest, hits zero point five eight six seven on inspect-chembench after four stages: continued pretraining, hybrid-thinking supervised fine-tuning, GRPO, and temperature-calibrated verification.
+
+A local five-member committee of those models spends one point four seven times the tokens of one verbose nine billion call.
+
+Alfa 1 trains from scratch as a five hundred twenty million parameter bilingual Spanish and English model on a Llama/Qwen-style architecture, with Spanish as the primary language.
+
+Training ran on eighty billion tokens across warmup, WSD stable, and annealing stages, with a final eight K context.
+
+On an in-house Spanish benchmark it scores six out of ten, the highest among models of its scale, and it runs on a single consumer GPU or embedded boards such as the Raspberry Pi.
+
+ReDefiNER extracts and labels exact character spans as a zero point eight billion non-generative model, following a plain-English rulebook of entity types, numbered rules, precedence, and exclusions.
+
+The rulebook is encoded once and can be edited at inference time without weight changes.
+
+On GoLLIE's thirteen named entity recognition, or NER, datasets, the released checkpoint reaches an unweighted mean F1 of fifty-nine point eight.
+
+Direct Mixture Optimization minimizes the negative log-likelihood of the mixture defined by a learned exit distribution over depths in looped language models.
+
+Across eighty million and one hundred thirty-five million parameter models, it improves language-modeling and downstream performance over expected-CE training while producing more adaptive depth allocation.
+
+vMF-CLIP models each embedding as a von Mises-Fisher distribution whose norm becomes a learned concentration parameter, and a probability product kernel that incorporates both direction and concentration improves retrieval over standard CLIP under the same score.
+
+SeaMem organizes intact history into scopes with Owners, and a Planner follows cues across Owners while allocating a structured read budget.
+
+On MemoryAgentBench it scores sixty-three point three plus or minus zero point six versus fifty-nine point two for long-context reading at roughly half the tokens, and on BEAM it leads from one hundred thousand to one million tokens.
+
+Disjoint write units are the grain Multi-Granular Tree Memory carves from interaction streams, each emitting a parent summary plus atomic child facts.
+
+Across three textual and visual memory benchmarks it achieves leading LLM-judge scores while using at most twenty-two point three percent of the write-stage generative tokens of comparably accurate baselines.
+
+CompassRAG maintains a Dynamic Evidence Graph that records answer-relevant facts as source-linked triples across turns, and on three multi-hop question answering benchmarks it outperforms existing baselines while compressing retrieval history without loss of reasoning quality.
+
+CoSTA is a fine-tuned open-weight router that selects one of four model tiers using the current message, summaries of prior turns and tool activity, previously used tool names, and turn count.
+
+On a six thousand example synthetic benchmark and offline replay against two deployed routers, it exceeds the untuned production router's tier-label accuracy by sixteen point seven points while lowering estimated cost.
+
+Corpus relations stay in a sentence-level implicit graph under ROPE, which compiles the question into dependency-aware relation queries and retrieves candidate sentences in parallel before controlled assembly.
+
+Across HotpotQA, 2WikiMultihopQA, and MuSiQue it improves average accuracy by four point seven points over the strongest baseline under a common encoder and answer model.
+
+OpenAI released a full technical report measuring the energy, water, and greenhouse gas emissions required to answer a typical ChatGPT or Codex query.
+
+Mazda's collaboration with OpenAI shows agents performing design, meshing, simulation, and optimization loops for automotive aerodynamics.
+
+Google AI Ultra now lets users run Gemini 4 directly inside participating coding agents.
+
+Those agents include Amp Code, fx from Vercel, Hermes Agent, omp, OpenClaw, OpenCode, and Pi.
+
+Hugging Face shows practical builds with small language models on the Lenovo ThinkStation PGX with NVIDIA GB ten hardware during a one-day hackathon.
+
+IBM Research describes CUGA agents that wake on external signals, act, and report results back without constant polling.
+
+Moonshot and OpenAI are adding in-chat warnings to ChatGPT to help prevent violence-related harm.
+
+Temporary account pauses are part of the same intervention.
+
+In other papers, FineSum is an eight billion model distilled from LLaMA three point three seventy billion Instruct that produces single-sentence, personally identifiable information-free summaries preserving error codes and component identifiers, improving BM25 Recall at three by up to three point five points in enterprise case-to-knowledge-base retrieval.
+
+Dial2Lang lets LLM agents iteratively distill interaction histories into role-specific linguistic insights without parameter updates, achieving at least sixteen percent higher task success on referential games and SwarmBench while enabling transfer with zero point three percent of the tokens needed for relearning.
+
+Multilingual reasoning models produce sub-proportional reasoning traces in high-fertility languages, and back-translating those traces into English supervised fine-tuning targets yields twenty-three point nine percent more concise English traces at comparable accuracy.
+
+AuthorityKV is a training-free rule that protects governing instructions during key-value cache, or KV-cache, compression and removes ninety-one to ninety-seven percent of authority reversals across three models and three compressors while preserving system-prompt compliance.
+
+PacìMT delivers the first Italian-to-Eastern Lombard machine translation models, and a twenty-three million parameter character model reaches fifty-eight point four chrF plus plus and outperforms a fine-tuned NLLB twenty-seven times larger.
+
+Simon Willison demonstrated Qwen four thirty-five B-A three B and Qwen three point five four B running locally with Datasette.
+
+Use the new datasette-llama-server plugin to test SQL generation and custom JavaScript dashboard creation under fifty gigabytes of RAM.
+
+Test Vectaix C1 Fusion Adjudicator on chemistry benchmarks if you need compact bilingual reasoning with calibrated abstention.
+
+Try CoSTA's conversation-state router on your multi-turn assistant traces to measure tier-label accuracy and cost savings against your current production router.
+
+Experiment with AuthorityKV on any KV-cache compressor you already use to quantify reduction in authority reversals for instruction-heavy prompts.
+
+Google AI Ultra support for additional coding agents is rolling out to eligible users now.
+
+Let me pop the hood on masked diffusion language models, which generate by unmasking multiple tokens per step, so output quality hinges on the unmasking scheduler.
+
+Across six schedulers, three masked diffusion language models, four tasks, and three budgets, scheduler rankings proved unstable.
+
+A scheduler that ranks best in one configuration can rank near-worst in another.
+
+An arXiv analysis decomposes generation error into prediction error from how the model fills revealed positions and selection error from which positions are revealed together, then introduces observable proxies for each.
+
+On a synthetic grammar the proxies recover the true scheduler ranking, and on real tasks they track evaluation scores.
+
+History-matched interventions show that model-scheduler interactions act mainly through position selection.
+
+Because the proxies are observable after only a few steps, they can guide test-time scheduler choice per input, recovering sixty-nine to eighty-five percent of the best scheduler's gain while using fifty-eight to sixty-four percent less compute than evaluating every scheduler.
+
+That's Models and Agents for today. The AI world moves fast. We'll help you keep up. See you tomorrow. If this show earns a place in your day, follow it in your podcast app so the next episode is waiting for you.
+
+This episode used AI voice synthesis of my voice — editorial selection and analysis are my own.

@@ -1,0 +1,107 @@
+Andthropic links pre-training data to misalignment and calls on labs to filter high-risk content before training begins. This is Models & Agents Episode 260, compact chemistry models, long-term agent memory, and open ai's query emissions accounting follow, then things to try. Andthropic published an alignment science blog post gathering several lines of evidence. The findings are presented as actionable guidance for labs rather than a completed mitigation study.
+Vectaic C1, posted on Archive, covers English and Chinese chemistry reasoning with open-weight
+models and verifiers from 0.75 billion to 8.95 billion parameters.
+Vectaic C1 Pro, the largest, hits 0.5867 on inspect chem bench after four stages, continued
+pre-training, hybrid-thinking supervised fine-tuning, GRPO, and temperature-calibrated verification.
+A local 5-member committee of those models spends 1.47 times the tokens of 1 verbose 9 billion
+call.
+Alpha 1 trains from scratch as a 520 million parameter bilingual Spanish and English model
+on Alama QN style architecture, with Spanish as the primary language.
+Training ran on 80 billion tokens across warm-up, WSD stable, and annealing stages, with
+a final 8K context.
+On an in-house Spanish benchmark, it scores 6 out of 10, the highest among models of its scale,
+and it runs on a single consumer GPU or embedded board such as the Raspberry Pi.
+Redefiner extracts and labels exact character spans as a 0.8 billion non-generative model,
+following a plain English rulebook of entity types, numbered rules, precedents, and exclusions.
+The rulebook is encoded once and can be edited at inference time without weight changes.
+images. On Gali's 13 named entity recognition, or NEAR, data sets, the release checkpoint
+reaches an unweighted mean F1 of 59.8. Direct mixture optimization minimizes the negative
+log likelihood of the mixture defined by a learned exit distribution over depths in looped
+language models. Across 80 million and 135 million parameter models, it improves language
+modeling and downstream performance over expected CE training while producing more adaptive depth
+allocation. VMF Clip models each embedding as a Vaughn-Mese's Fisher distribution, whose norm
+becomes a learned concentration parameter, and a probability product kernel that incorporates
+both direction and concentration improves retrieval over standard Clip under the same score.
+CMEM organizes intact history into scopes with owners, and a planner follows cues across owners
+while allocating a structured read budget.
+On memory agent bench, it scores 63.3 plus or minus 0.6 versus 59.2 for long-context reading
+at roughly half the tokens.
+And on beam, it leads from 100,000 to 1 million tokens.
+Disjoint write units are the grain multi-granular tree memory curves from interaction streams, each
+emitting apparent summary plus atomic child facts.
+Democrats. Across three textual and visual memory benchmarks, it achieves leading LLM
+judge scores, while using at most 22.3% of the right-stage generative tokens of comparably
+accurate baselines. Compass Rag maintains a dynamic evidence graph that records answer relevant
+facts as source-linked triples across turns. And on three multi-hop question-answering benchmarks,
+it outperforms existing baselines while compressing retrieval history without loss of reasoning
+quality.
+Kosta is a fine-tuned open-weight router that selects one of four model tiers using the
+current message, summaries of prior turns and tool activity, previously used tool names
+and turn count.
+On a 6,000-example synthetic benchmark and offline replay against two deployed routers,
+it exceeds the untuned production router's tier-label accuracy by 16.7 points while lowering
+estimated cost.
+Corpus relations stay in a sentence-level implicit graph under rope, which compiles the question
+into dependency-aware relation queries and retrieves candidate sentences in parallel before
+control assembly. Across hotpot QA, two wiki multi-hop QA, and Musiki, it improves average
+accuracy by 4.7 points over the strongest baseline under a common encoder and answer model.
+Open AI released a full technical report measuring the energy, water, and greenhouse gas
+missions required to answer a typical chat GPT or Codex query. Mazda's
+collaboration with OpenAI shows agents performing design, meshing, simulation,
+and optimization loops for automotive aerodynamics. Google AI Ultra now lets
+users run Gemini 4 directly inside participating coding agents. Those agents
+include AMP Code, FX from Versel, Hermi's Agent, OMP, OpenClaw, OpenCode, and Pi.
+Hugging face shows practical builds with small language models on the Lenovo
+ThinkStation PGX with NVIDIA GB10 hardware during a one-day hackathon. IBM
+research describes CUGA agents that wake on external signals, act, and report
+results back without constant polling. Moonshot and OpenAI are adding in-chat warnings
+to chat GPT to help prevent violence-related harm. Temporary account pauses are
+part of the same intervention. In other papers, FindSum is an 8 billion model distilled
+from LAMA 3.370 billion instruct that produces single sentence, personally identifiable information
+free summaries, preserving error codes and component identifiers, improving BM25 recall
+at 3 by up to 3.5 points in enterprise case-to-knowledge base retrieval. Dial2Lang lets LLM agents iteratively
+to still interaction histories into role-specific linguistic insights without parameter updates,
+achieving at least 16% higher task success on referential games and swarm bench, while
+enabling transfer with 0.3% of the tokens needed for relearning.
+Multilingual reasoning models produce sub-proportional reasoning traces in high fertility languages,
+and back-translating those traces into English supervised fine-tuning targets yields 23.9% more
+concise English traces at comparable accuracy.
+Authority KV is a training-free rule that protects governing instructions during key-value
+cache or KV cache.
+Compression and removes 91% to 97% of authority reversals across three models, and three compressors
+while preserving system-prompt compliance.
+Paschie MT delivers the first Italian to Eastern Lombard machine translation models, and
+In a 23-million-parameter character model reaches 58.4 crf++ and outperforms a fine-tuned
+NLLB 27x larger.
+Simon Willison demonstrated Quinn 435 BA3B and Quinn 3.54B running locally with Dataset.
+Use the new Dataset Lama server plugin to test SQL generation and custom JavaScript dashboard
+creation under 50GB of RAM.
+Test Vectag C1 Fusion adjudicator on chemistry benchmarks if you need compact
+bilingual reasoning with calibrated abstention. Try Coast's Conversation State
+router on your multi-turn assistant traces to measure tier-label accuracy and
+cost savings against your current production router. Experiment with authority
+KV on any KV cache compressor you already use to quantify reduction in
+authority reversals for instruction heavy prompts. Google AI Ultra Support for
+Additional coding agents is rolling out to eligible users now.
+Let me pop the hood on mass diffusion language models, which generate by unmasking multiple
+tokens per step, so output quality hinges on the unmasking scheduler.
+Across six schedulers, three mass diffusion language models, four tasks, and three budgets,
+scheduler rankings proved unstable.
+A scheduler that ranks best in one configuration can rank near worst in another.
+Another, an archive analysis decomposes generation error into prediction error from how the model
+fills revealed positions, and selection error from which positions are revealed together,
+then introduces observable proxies for each.
+On a synthetic grammar, the proxies recover the true scheduler ranking, and on real tasks
+they track evaluation scores.
+History-matched interventions show that model scheduler interactions act mainly through position
+selection.
+Because the proxies are observable after only a few steps, they can guide test time
+scheduler choice per input, recovering 69 to 85% of the best schedulers gain, while
+using 58 to 64% less compute than evaluating every scheduler.
+That's models and agents for today.
+The AI world moves fast.
+We'll help you keep up.
+See you tomorrow.
+If this show earns a place in your day, follow it in your podcast app so the next episode
+is waiting for you.
+This episode used AI voice synthesis of my voice, editorial selection and analysis are my own.
