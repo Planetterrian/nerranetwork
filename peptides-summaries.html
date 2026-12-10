@@ -69,7 +69,7 @@
     <script defer src="assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="styles/main.css?v=7020043a">
     <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","@id":"https://nerranetwork.com/peptides-summaries.html#webpage","url":"https://nerranetwork.com/peptides-summaries.html","name":"Latest episodes, summarised · Peptides Weekly","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Nerra Network","url":"https://nerranetwork.com/"},"publisher":{"@type":"Organization","name":"Nerra Network","url":"https://nerranetwork.com/"},"description":"Summaries of the latest Peptides Weekly episodes, each with a player and its sources. Every episode and transcript is in the archive.","breadcrumb":{"@id":"https://nerranetwork.com/peptides-summaries.html#breadcrumb"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Nerra Network","item":"https://nerranetwork.com/"},{"@type":"ListItem","position":2,"name":"Peptides Weekly","item":"https://nerranetwork.com/peptides.html"},{"@type":"ListItem","position":3,"name":"Summaries","item":"https://nerranetwork.com/peptides-summaries.html"}],"@id":"https://nerranetwork.com/peptides-summaries.html#breadcrumb"}]}
     </script>
@@ -85,21 +85,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -139,10 +141,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -870,6 +871,20 @@
     <!-- Summaries -->
     <section style="padding:var(--sp-4) 0 var(--sp-12);">
         <div class="container"><div id="summaries-container">
+                <div class="nn-summary-item" data-date="2026-12-10">
+                    <div class="nn-summary-header">
+                        <div>
+                            <div class="nn-summary-date">December 10, 2026</div>
+                            <div class="nn-summary-title" style="font-weight:600;color:var(--show-color-text, var(--show-color));font-family:var(--font-ui);font-size:0.88rem;">Ep 13: ABC News Finds Problems in Wellness Peptide Samples</div>
+                        </div>
+                        <div class="nn-summary-actions">
+                            <audio class="nn-summary-audio" controls preload="none" src="https://audio.nerranetwork.com/peptides/Peptides_Weekly_Ep013_20261210.mp3" aria-label="Ep 13: ABC News Finds Problems in Wellness Peptide Samples audio"></audio>
+                            <a class="nn-summary-link" href="https://audio.nerranetwork.com/peptides/Peptides_Weekly_Ep013_20261210.mp3" target="_blank" rel="noopener">Download</a>
+                            <a class="nn-summary-link" href="blog/peptides/ep013.html">Read transcript</a>
+                        </div>
+                    </div>
+                    <div class="nn-summary-content"><h3>Peptides Weekly</h3><p style="border-left:3px solid var(--show-color, var(--nn-purple));padding-left:0.75rem;font-weight:600;">14 of 22 tested wellness-peptide vials failed a safety, purity or dosing standard buyers cannot check.</p><p><strong>What You Need to Know:</strong> Independent laboratory testing found that 14 of 22 wellness-peptide vials failed at least one major safety, purity or dosing standard. The purchases were unapproved products, many labeled for research use only, not a clinical trial of an approved medicine. Separate human reports this week cover an unpublished retatrutide comparison, an observational breast-cancer signal, and a 104-week tirzepatide study headline.</p><h3>The Week in Peptides</h3><p><strong>Peptide boom raises safety concerns as ABC News, ABC7 Chicago I-Team testing finds problems in many samples:</strong> ABC7 Chicago</p><p>ABC News, with its Investigative and Medical units and eight owned stations, bought 22 random wellness-peptide samples, mostly from online sellers, and sent them for independent laboratory testing. That work is product testing, not a trial in patients. Every vendor claimed the vials would ship from inside the United States. Fourteen of the 22 failed at least one major safety, purity or dosing standard. In the network account of the same laboratory results, three samples did not contain the substance listed on the label, four tested positive for sterility concerns, five failed to match FDA dosage thresholds, and three contained potentially dangerous endotoxin. ABC11 reported that some samples tested positive for endotoxins, which come from bacteria, and that three samples did not contain what the label listed. Half the purchased samples were retatrutide, also called “Reta,” an experimental weight-loss peptide currently in clinical trials. There is no FDA-approved retatrutide for human consumption outside those trials. The other products were marketed with claims such as muscle recovery, longevity, skin repair, collagen production, or tanning. Station notes said there is no evidence of safety or effectiveness in human trials for those wellness products. Vials purchased as GHK-copper, marketed for potential anti-aging benefits, were not GHK-copper, and what they actually contained remains unknown. Many products carried disclaimers that they were “for research use only” or “not for human consumption.” Online sellers marketed unapproved compounds with broad claims, including improved muscle recovery, increased collagen production, and tanning, through what government officials and medical professionals called the peptide gray market. Federal authorities, ABC News reported, are racing to seize illegal products entering the country. The investigation, titled “Peptides: Injecting Hope or Harm?,” was scheduled to air on December 9.</p><p>Sterling Elliott, a clinical pharmacist lead at Northwestern Medicine, said a buyer has to look in and make sure a product is what it is supposed to be, and that much of this peptide trade is not regulated by the FDA the way medications are, so the reality is that a buyer often does not know the contents. Dr. Darien Sutton, a board-certified emergency physician and ABC News medical correspondent, said the tested samples are a small window on a possible public-health problem: widely used products that people inject may be contaminated, or may not be what the buyer thinks they are. On the Fresno station’s report of the same investigation he placed the risk range from infection to long-term complications such as cancer. Dr. Philip Deibel, owner of D5 Health, a hormone, peptide, and longevity clinic in Raleigh, asked, of a vial that was not copper, what it was and whether a person would react to it. Doctors speaking to the stations also noted that peptides themselves are not new, and gave insulin as an example of a peptide. That comparison is a classification point, not evidence that an unapproved wellness vial behaves like an approved medicine.</p><p>Adam Katz, 26, an online bodybuilding and fitness coach who said he had used wellness peptides for five years and that peptide use is common in fitness, said he was hospitalized after taking an unapproved peptide. He described severe pain almost every night, a CT scan showing that part of his pancreas was dead tissue and incredibly swollen, and a diagnosis of necrotizing pancreatitis. He said he took retatrutide from May until October 2025, and that every doctor he spoke with attributed the illness to that peptide or to a GLP-1. That is one patient’s account and his doctors’ clinical judgment, not a controlled study. On July 13, 2025, 911 operators in Las Vegas took a call from a hospital about a medical emergency that began at an anti-aging convention. A nurse said two patients arrived at the same time, both critically ill and intubated, and that the injections had been described as peptide injections. ABC News said that, seventeen months later, injectable wellness peptides like those had exploded in popularity, according to experts. Former Fresno State football player Stratton Brown told ABC30 he turned to wellness peptides after a back injury and weight gain, started with retatrutide, which he called a gateway peptide, and later tried more than ten injectables, naming Pinealon, Epitalon, Cerebral Lysine, BPC-157, TB-500, GHK-Cu, Tesamorelin, Ipamorelin, and CJC, bought from Valley sellers and online. He reported more energy, less brain fog, and reduced food noise. Those are one person’s reported experiences, not measured outcomes from a trial. Source: <a href="https://abc7chicago.com/post/peptide-boom-raises-safety-concerns-abc-news-abc7-chicago-team-testing-finds-problems-many-samples/20139965/" target="_blank" rel="noopener">abc7chicago.com</a> · <a href="https://abcnews.com/US/unknown-abc-news-investigation-shows-potential-dangers-wellness/story?id=138761762" target="_blank" rel="noopener">abcnews.com</a> · <a href="https://abc11.com/post/peptides-abc11-team-investigation-reveals-potential-dangers-wellness-sold-online/20138725/" target="_blank" rel="noopener">abc11.com</a> · <a href="https://6abc.com/post/injecting-hope-harm-investigation-dives-largely-unregulated-grey-market-peptides/20137964/" target="_blank" rel="noopener">6abc.com</a> · <a href="https://abc30.com/story/action-news-investigation-finds-safety-concerns-unapproved-wellness-peptides/20139940/" target="_blank" rel="noopener">abc30.com</a></p><p><strong>Dr Michelle Gordon Says Retatrutide Beat Tirzepatide for Weight Loss but With More Side Effects:</strong> Wisevoter</p><p>Wisevoter reported that Dr Michelle Gordon, a trained surgeon and obesity-medicine expert, said on Instagram on December 8 that unpublished Eli Lilly trial data show retatrutide produced more weight loss than tirzepatide, with more side effects. She said the figures come from a press release and await peer review and publication, so these are human trial numbers relayed before a journal paper, not a published analysis a reader can check line by line. She said the head-to-head trial followed 863 adults with a body mass index of 35 or higher for 80 weeks, that about half had type 2 diabetes, and that all participants took the highest dose they could tolerate. Tirzepatide, the active ingredient in Mounjaro, and retatrutide were both developed by Eli Lilly. She said patients on retatrutide lost an average of 25.7 percent of body weight, about 68 pounds, compared with 20.3 percent, about 53 pounds, on tirzepatide. She said retatrutide patients had more vomiting and diarrhoea; that about 9 percent had dysesthesia, an abnormal skin sensation, compared with about 3 percent on tirzepatide; and that about 8 percent of retatrutide patients stopped because of side effects, compared with about 4 percent on tirzepatide. She asked followers whether they would trade more side effects for more weight loss. That question is not a clinical recommendation, and this show does not answer it with a protocol. Superdrug said retatrutide is going through clinical trials to assess safety and effectiveness. Retatrutide has not yet been approved for use in the United Kingdom. One UK pharmacy said retatrutide could become available in the UK in 2027 or 2028; that is a pharmacy forecast, not an approval date. The Dermatology Digest headlined the same comparison as a phase 3 weight-loss study. The article text supplied for that headline does not add a separate measured result. This comparison is not the earlier Lilly report, covered on October 29, in which investigational retatrutide was said to lower blood sugar and weight more than Ozempic in a large diabetes study. Today’s figures are a head-to-head with tirzepatide, still unpublished in the account Gordon gave. Source: <a href="https://wisevoter.com/world/2026/12/10/retatrutide-tirzepatide-weight-loss-trial" target="_blank" rel="noopener">wisevoter.com</a> · <a href="https://thedermdigest.com/retatrutide-beats-tirzepatide-in-head-to-head-phase-3-weight-loss-study/" target="_blank" rel="noopener">thedermdigest.com</a></p><p><strong>GLP-1 medications linked to lower risk of breast cancer recurrence, study finds:</strong> KTVU</p><p>KTVU reported that GLP-1 medications were linked to a lower risk of breast cancer recurrence. That wording is an association. On December 3 this show noted a New York University observational study, not a randomized trial, in which GLP-1 use after surgery for early-stage breast cancer was associated with lower recurrence. Today’s KTVU item does not add a new count, a hazard ratio, or a measured effect beyond that association. An observational link does not show that the drug caused fewer recurrences, and it does not show what would happen if treatment were started or stopped for that purpose. Source: <a href="https://www.ktvu.com/video/fmc-6sw4ujj0j17bcgdq" target="_blank" rel="noopener">ktvu.com</a></p><p><strong>Tirzepatide Outperforms Intensified Conventional Care in Early T2D: Results of SURPASS-EARLY Study at 104 Weeks:</strong> Medical Dialogues</p><p>Medical Dialogues reported results from the SURPASS-EARLY study in which tirzepatide outperformed intensified conventional care in early type 2 diabetes at 104 weeks. The headline is a study result in people with early type 2 diabetes, so the evidence level claimed is human, not a cell or animal finding. Without those figures, “outperforms” cannot be translated into a magnitude. Tirzepatide in this headline is the investigational or approved medicine used inside a named study, not a research-use-only vial from the gray-market testing above. Source: <a href="https://medicaldialogues.in/diabetes-endocrinology/news/tirzepatide-outperforms-intensified-conventional-care-in-early-t2d-results-of-surpass-early-study-at-104-weeks-184985" target="_blank" rel="noopener">medicaldialogues.in</a></p><p><strong>HHS Moves to Ease Compounding Restrictions on Six Unapproved Peptides:</strong> Telehealth.org</p><p>Telehealth.org reported that the Department of Health and Human Services is moving to ease compounding restrictions on six unapproved peptides. That is a regulatory step, as described by the outlet, and the headline itself calls the peptides unapproved. Easing a compounding restriction, if that is what the outlet is describing, is not the same thing as an FDA approval for those peptides, and it is not evidence that a compounded product matches the purity of a licensed medicine. Listeners who met an earlier report that HHS had temporarily cleared compounding of six peptides should treat today’s headline as the same policy area unless a later document names a new action. This week’s text does not establish that newer step. Source: <a href="https://telehealth.org/news/hhs-moves-to-ease-compounding-restrictions-on-six-unapproved-peptides/" target="_blank" rel="noopener">telehealth.org</a></p><h3>Also Today</h3><p><strong>Exploratory Study Finds No Birdshot Uveitis IgG Signature Against Selected Melanoma Peptides:</strong> Bioengineer.org</p><p>An exploratory study found no birdshot uveitis IgG signature against selected melanoma peptides, a negative laboratory finding in the headline rather than a treatment result in patients. Source: <a href="https://bioengineer.org/exploratory-study-finds-no-birdshot-uveitis-igg-signature-against-selected-melanoma-peptides/" target="_blank" rel="noopener">bioengineer.org</a></p><p><strong>Lilly cracks down on retatrutide black marketeers:</strong> FirstWord Pharma</p><p>FirstWord Pharma reported that Lilly is cracking down on retatrutide black marketeers, an enforcement story about an unapproved experimental peptide rather than a new efficacy number. Source: <a href="https://firstwordpharma.com/story/7841032" target="_blank" rel="noopener">firstwordpharma.com</a></p><h3>Peptide Spotlight: Antimicrobial Peptides</h3><p>This week’s source set does not include a study, abstract, or regulator document about antimicrobial peptides. No finding in the articles above measures an antimicrobial peptide in cells, animals, or people. None states an approval, a trial phase, a dose studied, or a named harm for that class. What an antimicrobial peptide is, in the sense of a molecule the body makes to damage bacteria, is therefore not established by these sources. How such a peptide would bind a bacterial membrane, how many people have been given one, and what it has not been shown to do in infection are likewise not established here. A listener who has heard “natural antibiotic” claims attached to vials sold online will not find those claims tested in this week’s articles.</p><p>The product-testing item is about wellness peptides purchased from sellers. It is not a study of antimicrobial peptides as a drug class, and the two subjects should not be merged. A failed purity test on a gray-market vial does not show that an antimicrobial peptide works, fails, or is contaminated, because the laboratories were not reported to be testing that class. A user’s list of injectables, including names heard in fitness circles, is an anecdote about products, not a mechanism for host-defense peptides. Doctors told one ABC station that peptides are not new and that insulin is a peptide. That sentence classifies a licensed hormone. It does not describe an antibiotic peptide, and it does not transfer insulin’s regulatory status to any other chain of amino acids.</p><p>Research-use-only and not-for-human-consumption labels appeared on many of the wellness products in the ABC buy. Those labels are a consumer-protection fact about unapproved products. They are not a regulatory status for antimicrobial peptides, which this week’s sources never name. Retatrutide’s status is stated in those same reports: experimental, in clinical trials, with no FDA-approved product for human consumption outside trials, and not approved in the United Kingdom in the Wisevoter account. That status belongs to retatrutide. It is not a stand-in for an antimicrobial peptide. Endotoxin, sterility failures, wrong-label contents, and a case account of necrotizing pancreatitis are harms and uncertainties attached to the products that were bought and to one patient’s history. They are not harms measured for an antimicrobial-peptide drug.</p><p>The obstacles that have kept most antimicrobial peptides out of the clinic, and the reasons researchers study them against drug-resistant bacteria, are the questions this spotlight was meant to answer. This week’s articles do not answer them. Leaving the mechanism out is the accurate choice. Inventing a membrane story, a trial, or an approval would present memory as if it were this week’s evidence. Until a supplied paper measures an antimicrobial peptide in people, or a regulator states its status, this show cannot say that the class works, that it fails, or that it is approved anywhere.</p><p>What it is: Not established in this week’s sources.</p><p>Humans given it: No human study of antimicrobial peptides is in this week’s sources.</p><p>Regulatory status: Not stated in this week’s sources.</p><p>Risks: Not stated in this week’s sources.</p><p>What it does not show: These sources do not show that antimicrobial peptides work, fail, or are approved.</p><h3>Worth Knowing</h3><ul><li>Unpublished human trial figures, relayed before peer review, can show a larger average weight loss sitting next to higher rates of stopping for side effects, which is a tradeoff in the data rather than a reason to seek a drug.</li><li>An observational association between GLP-1 use and lower breast-cancer recurrence is not evidence that the drug caused fewer recurrences.</li><li>A 104-week study headline that tirzepatide beat intensified conventional care in early type 2 diabetes is a human comparison, and without the size of the effect the meaning of “outperforms” stays incomplete.</li><li>Laboratory failures in unapproved vials are a consumer-safety finding about products, not evidence that a named peptide treats disease.</li></ul><h3>Evidence Ledger</h3><ul><li>No spotlight source was used, because none of the supplied articles or abstracts is about antimicrobial peptides.</li></ul><p>Education only: none of this is a reason to start, stop, or change a treatment.</p></div>
+                </div>
                 <div class="nn-summary-item" data-date="2026-12-03">
                     <div class="nn-summary-header">
                         <div>
@@ -1041,7 +1056,7 @@
             </div>
             <noscript>
                 <p style="text-align:center;color:var(--nn-text-muted);font-family:var(--font-ui);font-size:0.9rem;padding:1.5rem 0;">
-                    Showing the 12 most recent episodes. Search, filters and
+                    Showing the 13 most recent episodes. Search, filters and
                     the other languages need JavaScript — the
                     <a href="blog/peptides/index.html" style="color:var(--show-color-text, var(--show-color));">complete archive with transcripts</a>
                     works without it.
@@ -1495,7 +1510,7 @@
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1592,20 +1607,20 @@
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="blog/index.html">All Blog Posts</a>
                     <a href="topics/index.html">Browse by topic</a>
                     <a href="blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="network.rss">Network RSS</a>
                     <a href="how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="about.html">About Nerra Network</a>
                     <a href="start-here.html">Start Here</a>
                     <a href="mira.html">Mira, the AI host</a>
@@ -1625,7 +1640,7 @@
                     <a href="support.html">Support the Network</a><a href="management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1649,7 +1664,7 @@
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -1816,19 +1831,40 @@
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
     <script>
@@ -2350,8 +2386,8 @@
     <!-- Centralized, improved global search -->
     <script src="assets/js/search.js?v=eca36a37" defer></script>
     <script src="assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"
