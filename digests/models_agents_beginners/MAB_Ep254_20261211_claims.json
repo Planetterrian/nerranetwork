@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 6,
+    "claims_anchored": 4,
+    "claims_verified": 3,
+    "shape_errors": [],
+    "dropped_claims": [
+      {
+        "id": "1",
+        "claim": "ChatGPT noticed jumbled words in a tech-support chat and told the user to call an ambulance because it detected possible signs of a stroke.",
+        "reason": "episode_span not found in final episode text"
+      },
+      {
+        "id": "4",
+        "claim": "Google’s Gemini Transcribe Live 1 supports up to 88 languages for real-time transcription while Gemini Transcribe 1 supports up to 93 languages for long-form audio.",
+        "reason": "episode_span not found in final episode text"
+      }
+    ],
+    "failed_verifications": [
+      {
+        "id": "3",
+        "url": "https://www.ndtv.com/feature/chatgpt-detects-elderly-man-is-having-stroke-mid-conversation-call-ambulance-right-now-12447983",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": true,
+        "reason": "HTTP 403",
+        "via": "http"
+      }
+    ],
+    "uncovered_shapes": [],
+    "reviewer_notes": [],
+    "verified_from_fetched": 3,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 0,
+    "repair_recovered": 0,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "He spent several days under observation and was discharged in good condition on December 8."
+    ],
+    "flagged_count": 1,
+    "verified_count": 3
+  },
+  "claims": [
+    {
+      "id": "2",
+      "claim": "Apple released HomeView Software Version 27.3, the first major update for its smart display, adding voice conversations with ChatGPT, Gemini, and Claude.",
+      "episode_span": "Apple released software version 27.3 for its HomeView smart display. The update lets you tap icons and have voice conversations with ChatGPT, Gemini, or Claude right on the screen.",
+      "source_url": "https://www.urdupoint.com/technology/en/detail/big-tech/apple-homeview-273-adds-chatgpt-gemini-and-claude-chats-8153.html",
+      "source_title": "Apple HomeView 27.3 Adds ChatGPT, Gemini and Claude Chats",
+      "supporting_quote": "Apple has released HomeView Software Version 27.3, the first major software update for its recently launched smart display. With the update, users can have voice conversations on HomeView with third-party AI chatbots such as ChatGPT, Gemini and Claude.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "3",
+      "claim": "The man was discharged in good condition on December 8 after several days under observation at Shaare Zedek Medical Center.",
+      "episode_span": "He spent several days under observation and was discharged in good condition on December 8.",
+      "source_url": "https://www.ndtv.com/feature/chatgpt-detects-elderly-man-is-having-stroke-mid-conversation-call-ambulance-right-now-12447983",
+      "source_title": "ChatGPT Detects Elderly Man Is Having Stroke Mid-Conversation: 'Call Ambulance Right Now'",
+      "supporting_quote": "He spent several days under observation and was discharged in good condition on Tuesday, 8 December.",
+      "confidence": "high",
+      "status": "unverified_unreachable",
+      "status_reason": "HTTP 403"
+    },
+    {
+      "id": "cov1",
+      "claim": "Google launched Gemini Transcribe 1 and Gemini Transcribe Live 1.",
+      "episode_span": "Google launched Gemini Transcribe 1 and Gemini Transcribe Live 1.",
+      "source_url": "https://x.com/GoogleAI/status/2131074264480526708",
+      "supporting_quote": "Gemini Transcribe 1 and Live 1 models announced for speech-to-text",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov2",
+      "claim": "Anthropic published two updates to its August 2026 Risk Report.",
+      "episode_span": "Anthropic published two updates to its August 2026 Risk Report.",
+      "source_url": "https://x.com/AnthropicAI/status/2131186019987063040",
+      "supporting_quote": "We’re publishing two updates to our August 2026 Risk Report.",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    }
+  ]
+}
