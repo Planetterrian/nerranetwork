@@ -8897,6 +8897,22 @@ def _publish_youtube(
                     yt_title_variants = _kept_titles
             except Exception as _pm_exc:  # noqa: BLE001 — never block a publish
                 logger.warning("Title price-move check skipped: %s", _pm_exc)
+            # Dec 11 2026: a follow-up day ships the candidate that leads
+            # with what changed, never a restatement of a recent title
+            # (engine.youtube_titles.prefer_fresh_title; Tesla Dec 10/11).
+            try:
+                from engine.youtube_titles import prefer_fresh_title, recent_long_titles
+
+                _recent = recent_long_titles(digests_dir, today=f"{today:%Y-%m-%d}")
+                _fresh = prefer_fresh_title(yt_title_variants, _recent,
+                                            show_name=config.name)
+                if _fresh and yt_title_variants and _fresh[0] != yt_title_variants[0]:
+                    result["youtube_title_repeat_demoted"] = 1
+                    logger.info("YouTube title %r restates a recent title; shipping %r",
+                                yt_title_variants[0], _fresh[0])
+                yt_title_variants = _fresh
+            except Exception as _fr_exc:  # noqa: BLE001 — never block a publish
+                logger.warning("Title freshness check skipped: %s", _fr_exc)
             yt_punch_text = (
                 str(_bundle.get("punch_text") or "")
                 if getattr(config.youtube, "thumbnail_punch_text", True)

@@ -9645,7 +9645,7 @@ experiments:
     area: growth
     shipped: 2026-11-24
     readout: 2026-12-15
-    status: reading
+    status: done
     baseline: >
       Median of 141 EN long-form retention curves published Sep 16 - Nov 21:
       0.85 of viewers at 10 s, 0.63 at 20 s, 0.47 at 30 s, 0.29 at 60 s;
@@ -9688,6 +9688,13 @@ experiments:
       (the Nov 14 instrument has never run: the Reporting API is off in the
       Google Cloud project). Guards tests/test_long_form_skip_map_2026_11_24.py,
       tests/test_youtube_growth_2026_11_24.py.
+    outcome: >
+      READ 2026-12-11, four days early (Patrick, "do the highest impact";
+      docs/reviews/youtube_x_check_2026_12_11.md): no difference. Retention
+      0.47 at 30 s in both arms (14 and 13 curves, short of 20), median
+      average view duration 65 s cut vs 64.5 s kept, views 1,789 (49 videos)
+      vs 1,884 (50), subscribers 3 vs 6. Per the criteria "no difference:
+      off"; long_form_skip_map set to "off", the map stays.
   - id: market-review-2026-11-24
     title: "The on-air outro rotation asks for the Nerra Daily email"
     area: growth
@@ -10009,7 +10016,7 @@ experiments:
     area: youtube
     shipped: 2026-12-01
     readout: 2026-12-15
-    status: reading
+    status: done
     baseline: >
       From Oct 19, when EN videos began waiting for the 7:00-9:45 ET slot, the
       EN hook Short's day-3 median fell from 18 to 7 on every arm: flagship
@@ -10037,6 +10044,15 @@ experiments:
       engine/release_schedule.py youtube_release_for (a hash of show and
       episode with its own salt). Review docs/reviews/video_misses_2026_12_01.md;
       guards tests/test_video_misses_2026_12_01.py.
+    outcome: >
+      READ 2026-12-11, four days early (Patrick, "do the highest impact";
+      docs/reviews/youtube_x_check_2026_12_11.md): release_ab.verdict
+      upload_ahead. Hook Shorts on upload median 7.5 views at day 3 (36
+      Shorts, 5 subscribers) against 2 on the slot (24, 0); per show 1.6x.
+      Long-forms at day 7: median 29 on upload (13) against 32 on the slot
+      (7), mean 38 against 29: short of 20 an arm and inside the noise, so
+      the "not below" half of the criterion is not met to the letter but
+      shows no cost. Set youtube_release_mode to "upload".
   - id: shorts-subscribe-pill-ab-2026-12-01
     title: "The EN Shorts subscribe pill on half the episodes, read against the same weeks"
     area: youtube
@@ -11323,6 +11339,29 @@ experiments:
       (761 -> 1,456) aired 27 sentences that re-said a value as what it is.
       Skip floors 780/840/850 -> 650/720/750 (Patrick's Dec 6 preference:
       publishing every day matters more than capping padding). ⚠️ AUDIO.
+  - id: youtube-title-fresh-2026-12-11
+    title: "A follow-up day's YouTube long-form ships the title candidate that leads with what changed"
+    area: youtube
+    shipped: 2026-12-11
+    readout: 2027-01-08
+    status: reading
+    metric: null
+    criteria: >
+      HIT when no EN long-form published after merge restates a title its show
+      published in the three days before (engine.youtube_titles.is_repeat_title
+      over digests/*/youtube_videos.json), except where every candidate in its
+      youtube_title_variants repeated. MISS on any other repeat. A safety rule,
+      not a reach bet: the population is about two videos a month.
+    readout_plan: >
+      Re-run the Dec 11 sweep (is_repeat_title over each show's EN long-forms
+      against the previous three days) for Dec 12 - Jan 7; count
+      youtube_title_repeat_demoted in digests/*/metrics_ep*.json.
+    notes: >
+      2 of 340 EN long-forms Nov 10 - Dec 11 restated the day before's title,
+      both Tesla this week (merger talks Dec 8/9, Cybercab Miami Dec 10/11);
+      the bundle's second candidate led with the change both times. Candidates
+      are re-ordered, never rewritten or clipped; metadata only.
+      Guards tests/test_youtube_x_2026_12_11.py.
   - id: planetterrian-dubs-2026-12-11
     title: "Planetterrian ships Russian and French dub Shorts to @NerraRU and @NerraFR"
     area: youtube

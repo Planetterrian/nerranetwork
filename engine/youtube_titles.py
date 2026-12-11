@@ -318,3 +318,79 @@ def generate_title_bundle(
                          range(len(windows))],
     }
 
+
+
+# ------------------------------------------------- follow-up-day titles --
+# Dec 11 2026 (docs/reviews/youtube_x_check_2026_12_11.md): Tesla's Dec 10
+# and Dec 11 long-forms shipped as "Tesla Cybercab Rides Launch in Miami
+# Public Test" and "... Miami With 200 Cabs": a subscriber saw what looked
+# like the same video twice, while the bundle's second candidate ("Tesla
+# Robotaxi Hits Second State as Miami Cybercabs Go Live") led with what
+# changed. The candidates are re-ordered, never rewritten and never clipped:
+# the first one that does not restate a recent title of the show's ships.
+
+#: Days of the show's own long-form titles a candidate is compared with.
+RECENT_TITLE_DAYS = 3
+#: Share of the shorter title's salient words two titles must share to
+#: count as the same title (show-name words excluded).
+REPEAT_OVERLAP = 0.6
+
+
+def _title_words(title: str, ignore: frozenset) -> frozenset:
+    from engine.story_recurrence import headline_tokens
+
+    return frozenset(t for t in headline_tokens(title) if t not in ignore)
+
+
+def recent_long_titles(digests_dir: Path, *, today: str,
+                       days: int = RECENT_TITLE_DAYS) -> List[str]:
+    """The show's EN long-form titles published in the *days* before *today*
+    (``YYYY-MM-DD``), newest first. Unreadable index = ``[]``."""
+    import datetime as _dt
+    import json
+
+    try:
+        data = json.loads((Path(digests_dir) / "youtube_videos.json").read_text(encoding="utf-8"))
+        day = _dt.date.fromisoformat(str(today)[:10])
+    except Exception:  # noqa: BLE001 — never block a publish
+        return []
+    floor = (day - _dt.timedelta(days=days)).isoformat()
+    rows = data.get("videos") if isinstance(data, dict) else data
+    out = []
+    for v in rows or []:
+        if not isinstance(v, dict) or v.get("kind") != "long":
+            continue
+        published = str(v.get("published") or "")[:10]
+        if floor <= published < day.isoformat() and v.get("title"):
+            out.append((published, str(v["title"])))
+    return [t for _, t in sorted(out, reverse=True)]
+
+
+def is_repeat_title(candidate: str, recent: List[str], *, show_name: str = "") -> bool:
+    """True when *candidate* shares ``REPEAT_OVERLAP`` of its (or a recent
+    title's, whichever is shorter) salient words with a recent title."""
+    ignore = _title_words(show_name, frozenset()) if show_name else frozenset()
+    mine = _title_words(candidate, ignore)
+    if len(mine) < 2:
+        return False
+    for other in recent:
+        theirs = _title_words(other, ignore)
+        if len(theirs) < 2:
+            continue
+        if len(mine & theirs) / min(len(mine), len(theirs)) >= REPEAT_OVERLAP:
+            return True
+    return False
+
+
+def prefer_fresh_title(variants: List[str], recent: List[str], *,
+                       show_name: str = "") -> List[str]:
+    """*variants* with the first one that is not a repeat moved to the front.
+
+    Order is otherwise kept; when every candidate repeats (or there is no
+    recent title) the list comes back unchanged."""
+    if not variants or not recent:
+        return list(variants)
+    for i, title in enumerate(variants):
+        if not is_repeat_title(title, recent, show_name=show_name):
+            return [title] + [t for j, t in enumerate(variants) if j != i]
+    return list(variants)

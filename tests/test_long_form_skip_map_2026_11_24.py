@@ -240,7 +240,7 @@ class TestWiring:
 
         assert YouTubeConfig().long_form_skip_map == "off"
         defaults = yaml.safe_load((ROOT / "shows" / "_defaults.yaml").read_text(encoding="utf-8"))
-        assert defaults["youtube"]["long_form_skip_map"] == "ab"
+        assert defaults["youtube"]["long_form_skip_map"] == "off"  # stopped Dec 11 2026
         pipeline = (ROOT / "engine" / "pipeline.py").read_text(encoding="utf-8")
         assert 'metrics.record("long_form_map_arm"' in pipeline
         assert 'metrics.record("long_form_map_cut_s"' in pipeline

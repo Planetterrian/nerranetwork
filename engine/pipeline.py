@@ -216,6 +216,9 @@ def record_youtube_outcomes(
         if youtube_urls.get("youtube_title_price_move_dropped"):
             metrics.record("youtube_title_price_move_dropped",
                            int(youtube_urls["youtube_title_price_move_dropped"]))
+        if youtube_urls.get("youtube_title_repeat_demoted"):
+            metrics.record("youtube_title_repeat_demoted",
+                           int(youtube_urls["youtube_title_repeat_demoted"]))
 
         # Rich YouTube feature metrics (May 2026 improvements observability)
         metrics.record("pexels_photos_filtered", int(youtube_urls.get("pexels_photos_filtered", 0) or 0))
