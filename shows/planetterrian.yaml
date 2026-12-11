@@ -294,8 +294,17 @@ keywords:
   - mouse lifespan
 
 multilingual:
-  # English-only show (operator decision June 2026) — no translations.
-  enabled: false
+  # Dec 11 2026 (operator-directed, "Build it now"): FR + RU tracks feed the
+  # @NerraRU / @NerraFR dub Shorts. Fascinating Frontiers' RU Shorts were the
+  # network's main reach and subscriber source (63 Shorts Nov 20-Dec 7,
+  # median 251 views, 18 net subs) and Planetterrian is the closest science
+  # show. Was English-only since June 2026. Register planetterrian-dubs-2026-12-11.
+  enabled: true
+  auto: true
+  languages:
+  - fr
+  - ru
+  zh_approved: false
 
 llm:
   provider: xai
@@ -583,6 +592,13 @@ youtube:
     - health
     - neuroscience
     - science podcast
+  # Dec 11 2026: Russian (engine.ru_dub) and French (engine.lang_dub) dub
+  # Shorts from the multilingual tracks above, seeded Shorts-only (tier C)
+  # like FF. No dub playlists yet: uploads publish without them (warned);
+  # create and flag them in Studio, then set ru_podcast_playlist_id and
+  # dub_playlist_ids (landmine #15).
+  ru_dub_enabled: true
+  dub_languages: [fr]
 
 # Spotify catalog IDs (creators.spotify.com) — enables nightly Spotify analytics
 spotify_show_id: 0GgrsEDFLaZfTOQkQm5DI2
@@ -590,3 +606,11 @@ spotify_show_id: 0GgrsEDFLaZfTOQkQm5DI2
 # Apple Podcasts show IDs (podcastsconnect.apple.com) — enables nightly Apple
 # engagement analytics (followers/plays/listeners/time-listened)
 apple_show_id: 1857782085
+
+# Dec 11 2026: read only via engine/funnel.py. The new @NerraRU Shorts link
+# the show's own Russian page (ru/planetterrian.html, built from
+# generate_html._RU_LANDING_COPY), never the English page or the hub.
+funnel:
+  enabled: true
+  destinations:
+    ru: https://nerranetwork.com/ru/planetterrian.html

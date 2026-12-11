@@ -7154,6 +7154,33 @@ _RU_LANDING_COPY = {
         ),
         "launches": True,
     },
+    # Dec 11 2026 — Planetterrian joins @NerraRU (dub Shorts, operator-
+    # directed). Its Shorts link here, never the English page or the hub.
+    # NATIVE READ PENDING: this copy goes public on merge, so a native
+    # speaker reads it first.
+    "planetterrian": {
+        "show_name_ru": "Наука о здоровье по-русски",
+        # The eyebrow's icon (the template defaults to the space shows' 🚀).
+        "eyebrow_icon": "🧬",
+        "hero_title": "Наука о здоровье. Каждый день. По-русски.",
+        "hero_description": (
+            "Мозг, сон, микробиом, старение клеток и питание — что нашли "
+            "исследователи в новых работах из Nature, Science и других "
+            "журналов, за 10–12 минут в день. Источники названы, факты "
+            "отделены от догадок."
+        ),
+        "ask_title": "Новый выпуск — каждый день",
+        "ask_description": (
+            "Подпишитесь на канал @NerraRU, где каждый выпуск о науке "
+            "здоровья выходит по-русски, или добавьте RSS-ленту в своё "
+            "подкаст-приложение."
+        ),
+        "listen_note": (
+            "Русская озвучка выходит вслед за английским выпуском — "
+            "тот же сценарий, тот же день."
+        ),
+        "launches": False,
+    },
 }
 
 _RU_AI_DISCLOSURE = (

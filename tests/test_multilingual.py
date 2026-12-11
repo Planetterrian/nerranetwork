@@ -37,6 +37,8 @@ class TestMultilingualConfig:
             "tesla": ["fr", "ru"],
             "spacex": ["fr", "ru"],
             "fascinating_frontiers": ["fr", "ru"],
+            # Dec 11 2026: RU/FR dub Shorts (operator-directed).
+            "planetterrian": ["fr", "ru"],
         }
         for slug, langs in expected.items():
             cfg = load_config(f"shows/{slug}.yaml")
@@ -77,7 +79,8 @@ class TestMultilingualConfig:
         # Dec 1 2026 (operator-directed cost pass): the FR tracks on M&A,
         # FPD and Env Intel and MIT's RU/FR tracks are off; their feeds are
         # frozen (tests/test_cost_pass_2026_12_01.py).
-        for slug in ("planetterrian", "omni_view",
+        # Dec 11 2026: planetterrian moved to the dub shows (RU/FR Shorts).
+        for slug in ("omni_view",
                      "models_agents_beginners", "unintended_consequences",
                      "first_principles", "models_agents", "env_intel",
                      "modern_investing"):
