@@ -1,0 +1,99 @@
+Anthropic raised its misalignment risk rating for frontier models from very low to low after testing its newest internal systems.
+
+This is Models and Agents, episode two hundred sixty-one.
+
+A Darija code-switch probe, in-context tool lists for a drug-discovery agent, and temporal questions on earnings calls, then Things to Try.
+
+Anthropic, posting on X, published two updates to its August twenty twenty-six Risk Report covering catastrophic risk from automated A I research as well as misalignment.
+
+No specific incident triggered the revisions, and the report describes the approach taken to reduce both risks.
+
+Full write-ups of the updates and the risk-reduction work sit on the company's site.
+
+Gemini three point one Flash-Lite and Claude Sonnet five were tested, in an arXiv paper, on a native-reviewed diagnostic set covering French-Darija code-switch, Arabizi, and Arabic-script Darija.
+
+The set has sixty items, and the main miss was register infidelity: content came back right, but the reply sat in the wrong register, with Arabizi prompts most often collapsing into formal Modern Standard Arabic, or MSA.
+
+When French sat on the surface of a prompt, the models often answered entirely in French, even on questions specific to Morocco.
+
+The probe spans three registers and three task types — factual question answering, reasoning, and instruction-following — and the paper ships the items, the evaluation harness, and a style guide.
+
+The authors call it a diagnostic probe and flag that they did not include controlled single-register baselines.
+
+A deployed drug-discovery agent stopped false denials of real tools when a complete registry sat in context, but that same list still allowed plausible fake tool names to be invented.
+
+The registry listed forty-one tools.
+
+A retrieval gate with no training, resolving entities against the registry before the answer, abstained on every probe and never falsely refused a real entity.
+
+Rounds of contrastive supervised fine-tuning, or SFT, and direct preference optimization, or DPO, only brought abstention on plausible fakes to four to fourteen percent.
+
+A second independent fourteen-billion-parameter agent showed the same effect, and deterministic scorers based on string matching got abstention wrong in both directions.
+
+ChronoRAG-G turns temporal questions into ordered evidence obligations and keeps slot identities stable through a Graph Temporal Context Corpus.
+
+Audited answer accuracy on one thousand five questions drawn from four hundred eighty earnings-call transcripts was eighty point seven zero percent, with a ninety-five percent Wilson confidence interval from seventy-eight point one four to eighty-three point zero two percent.
+
+Trace-derived slot coverage under a strict rule hit ninety-five point nine two percent, and the system ran temporal and semantic compatibility checks plus one bounded correction step.
+
+One hundred sixty-seven rejected answers still carried complete traces, and the remaining miss sits in answer construction.
+
+PacificMedQuality pediatric ADHD benchmarks received fully synthetic stand-ins free of protected health information, or PHI, covering two private sets.
+
+On one task the synthetic sets kept the same model ranking, they went into the open-source MedHELM project, and Claude Opus four point eight ranked first on both.
+
+Clinicians reviewed every one of two thousand one hundred thirty-six items, rejected none, and flipped no labels.
+
+PQ26-ADHDBehavior kept the published order of the two models that had been scored on the private originals, though the best model still missed one hundred forty of one thousand sixty-eight PQ26-ADHDBehavior items.
+
+DSPy-based prompt optimization, fine-tuned detectors, encoder-based detectors, and L L M as-Judge methods went up against one another as hallucination detectors for financial retrieval-augmented generation, or rag, on public and finance-specific benchmarks including the new FinDER-HD set.
+
+Detector performance varied substantially across datasets, topics, and context lengths, and GEPA stayed the most stable under longer contexts.
+
+Filing-scale robustness was also checked on PHANTOM, which varies context length, evidence position, and filing type.
+
+DSPy methods heavy on demonstrations looked strong in short contexts and then degraded more sharply as context grew.
+
+Simon Willison, in a short command-line demo on YouTube, showed sqlite-utils capturing a migration sequence and playing it back on different SQLite databases.
+
+History lives in a dedicated table named underscore sqlite underscore migrations, so that record rides along inside the database file.
+
+One sequence can be applied across development, staging, and production without anyone tracking SQL by hand.
+
+Higher-income countries ranked safety first in a public A I interview release Anthropic posted through its institute, while access ranked higher in lower-income countries.
+
+The company put out one hundred eighty-seven thousand ninety-eight full interview transcripts from nearly five hundred thousand respondents across one hundred eighty countries, for browsing or bulk download, and the set supports direct analysis of public priorities on A I development.
+
+Google, on the Google A I Blog, wired C2PA Content Credentials checks into SynthID Detector and launched the Verify A I A P I.
+
+Users can check A I generated material and older provenance metadata in one workflow, a response to demand for reliable detection across mixed media sources.
+
+On a fresh batch of arXiv papers, ST-Crisis pairs situational-awareness posts with crisis-need queries so large language models, or L L M's, and rag systems can be tested on spatiotemporal reasoning, covering vanilla models and spatiotemporally grounded retrieval-augmented generation and exposing limits on fast-moving crisis information across heterogeneous platforms.
+
+Fine-tuned L L M's beat non-L L M methods by ten to nineteen F one points on authorship verification, QLoRA and token pruning trim memory and latency, and TrainAVUE plus InferAVUE relate kept F one gains to measured time and memory across five L L M's on English and German benchmarks.
+
+CoRefact resolves coreferences across prose and tables, emits standalone claims on far fewer tokens than earlier extractors, and beats seven baselines on prior tests and on CoRefact Bench, staying competitive from zero point six billion to five hundred fifty billion parameters.
+
+CTC pre-training, supervised fine-tuning, and GRPO reinforcement learning produced a state-of-the-art one-billion-parameter English automatic speech recognition, or ASR, system, and ablations at each stage mark which architecture and training choices raise or lower word error rate.
+
+Download the Anthropic interview dataset and browse or bulk-download the transcripts for your own cut on public priorities.
+
+Run ST-Crisis against your current rag setup and measure spatiotemporal grounding on crisis queries.
+
+Try sqlite-utils migration recording on a local database so schema history stays portable across environments.
+
+Anthropic will keep putting out regular Risk Report updates as new internal models are evaluated.
+
+Let me pop the hood on CoRefact, because claim extraction still breaks when answers mix prose, tables, and lists.
+
+Most prior methods assume clean paragraphs, so a lightweight verification pass runs only after references are already resolved, and the coreference resolver operates before any generative step, which keeps downstream verification from seeing ambiguous or format-dependent references.
+
+On CoRefact Bench the approach holds extraction quality while cutting token consumption compared with FActScore, SAFE, Claimify, AFaCTA, Factcheck-G P T, VeriScore, and DnD.
+
+Regulated domains require auditable claim-level outputs.
+
+The practical rule is to run the coreference resolver first whenever the source material is not guaranteed to be plain prose; otherwise token cost rises and downstream verification becomes unreliable.
+
+That's Models and Agents for today. The A I world moves fast. We'll help you keep up. See you tomorrow. If you want another show, try Modern Investing Techniques — modern strategies for Canadian and U.S. investors, free at nerranetwork dot com.
+
+This episode used AI voice synthesis of my voice — editorial selection and analysis are my own.

@@ -1,0 +1,103 @@
+Anthropic raised its misalignment risk rating for frontier models from very low to low after testing its newest internal systems. This is Models & Agents, Episode 261. A Dereja Code Switch probe in context tool lists for a drug discovery agent, and temporal questions on earnings calls, then things to try. Anthropic, posting on X, published two updates to its August 2026 Risk Report, covering catastrophic risk from automated AI research as well as misalignment.
+No specific incident triggered the revisions, and the report describes the approach taken
+to reduce both risks.
+Full write-ups of the updates and the risk reduction work sit on the company's site.
+Gemini 3.1 flashlight and Claude Sonnet 5 were tested in an archive paper on a native
+review diagnostic set covering French D'Aurigea code switch, Arabic and Arabic script D'Aurigea.
+The set has 60 items and the main miss was register infidelity.
+quality.
+Content came back right, but the reply sat in the wrong register, with Arabisi prompts
+most often collapsing into formal modern standard Arabic, or MSA.
+When French sat on the surface of a prompt, the models often answered entirely in French,
+even on questions specific to Morocco.
+The probe spans three registers and three task types, factual question answering, reasoning,
+and instruction following, and the paper ships the items, the evaluation harness, and a
+style guide. The authors call it a diagnostic probe and flag that they did not include controlled
+single register baselines. A deployed drug discovery agent stopped false denials of real tools
+when a complete registry sat in context, but that same list still allowed plausible fake tool names
+to be invented. The registry listed 41 tools, a retrieval gate with no training, resolving entities
+against the registry before the answer, abstained on every probe and never falsely refused a real
+entity. Rounds of contrastive supervised fine-tuning, or SFT, and direct preference optimization,
+or DPO, only brought abstention on plausible fakes to 4-14%. A second independent 14 billion
+parameter agent showed the same effect, and deterministic score is based on string matching
+got abstention wrong in both directions. ChronoRagG turns temporal questions into ordered evidence
+obligations, and keep slot identities stable through a graph temporal context corpus.
+Audited answer accuracy on 1,000 5 questions drawn from 480 earnings call transcripts
+was 80.70%, with a 95% Wilson confidence interval from 78.14 to 83.02%.
+Trace derived slot coverage under a strict rule hit 95.92%, and the system ran temporal and
+semantic compatibility checks, plus one bounded correction step, 167 rejected answers still
+carried complete traces, and the remaining mists sits in answer construction.
+Pacific Med Quality Pediatric ADHD benchmarks received fully synthetic standards, free
+of protected health information, or PHI, covering two private sets.
+On one task, the synthetic sets kept the same model ranking.
+They went into the open-source Medhelm project, and Claude Opus 4.8 ranked first on both.
+Clinicians reviewed every one of 2,136 items, rejected none, and flipped no labels.
+PQ-26 ADHD behavior kept the published order of the two models that had been scored on
+the private originals, though the best model still missed 140 of 1068 PQ-26 ADHD behavior
+items.
+DSPY-based prompt optimization, fine-tuned detectors, encoder-based detectors, and LLM
+as judge methods, went up against one another as hallucination detectors for financial
+retrieval augmented generation, or RAG, on public and finance-specific benchmarks, including
+the new Finder HD set.
+Detector performance varied substantially across data sets, topics and context links, and
+GPA stayed the most stable under longer contexts.
+Filing scale robustness was also checked on Phantom, which varies context length, evidence
+position, and filing type. DSPY methods heavy on demonstrations look strong in short
+contexts, and then degraded more sharply as context grew. Simon Willison, in a short
+command line demo on YouTube, showed SQLite utils capturing a migration sequence and playing
+it back on different SQLite databases. History lives in a dedicated table named underscores
+SQLite underscore migrations, so that record rides along inside the database file.
+One sequence can be applied across development, staging, and production without anyone tracking
+SQL by hand.
+Higher-income countries rank safety first in a public AI interview release, and Thropic
+posted through its institute, while access ranked higher in lower-income countries.
+The company put out 187,098 full interview transcripts from nearly 500,000 respondents
+across 180 countries for browsing or bulk download, and the set supports direct analysis
+of public priorities on AI development.
+Google on the Google AI blog wired C2PA content credentials checks into Synth ID detector
+and launched the Verify AI API.
+users can check AI-generated material and older provenance metadata in one
+workflow, a response to demand for reliable detection across mixed media sources.
+On a fresh batch of archive papers, ST crisis pairs situational awareness posts
+with crisis-need queries, so large language models or LLMs, and RAG systems can
+be tested on spatial temporal reasoning, covering vanilla models and spatial
+temporarily grounded retrieval-augmented generation, and exposing limits on fast-moving
+crisis information across heterogeneous platforms.
+Fintuned LLMs beat non-LLM methods by 10-19 F1 points on authorship verification, Q-Lora
+and token pruning trim memory and latency, and train-a-view plus infer-a-view-related kept
+F1 gains to measured time and memory across five LLMs on English and German benchmarks.
+co-refact resolves core frenses across pros and tables, emits stand-alone claims on far
+fewer tokens than earlier extractors, and beats seven baselines on prior tests and
+on co-refact bench, staying competitive from 0.6 billion to 550 billion parameters.
+CTC pre-training, supervised fine-tuning, and GRPO reinforcement learning produced a state
+of the art 1 billion parameter English automatic speech recognition, or ASR system, and
+ablations at each stage mark which architecture and training choices raise or lower word
+error rate.
+Download the Anthropic Interview data set and browse or bulk download the transcripts for
+your own cut on public priorities.
+Run ST crisis against your current RAG setup and measure spatial temporal grounding on crisis
+queries.
+Try SQLite Utils Migration Recording on a local database so schema history stays portable
+across environments.
+Andthropic will keep putting out regular risk report updates as new internal models
+are evaluated.
+Let me pop the hood on co-refact, because claim extraction still breaks when answers mixed
+pros, tables, and lists.
+Most prior methods assume clean paragraphs, so a lightweight verification pass runs only
+after references are already resolved, and the co-reference resolver operates before
+any generative step, which keeps downstream verification from seeing ambiguous or format
+dependent references.
+On co-refact bench, the approach holds extraction quality while cutting token consumption compared
+with FACC score, safe, claimify, FACTA, FACC check GPT, VeraScore, and D&D.
+Regulated domains require auditable claim-level outputs.
+The practical rule is to run the co-reference resolver first whenever the source material
+is not guaranteed to be plain pros, otherwise token cost rises and downstream verification
+becomes unreliable.
+That's models and agents for today.
+The AI world moves fast.
+We'll help you keep up.
+See you tomorrow.
+If you want another show, try modern investing techniques, modern strategies for Canadian and
+US investors, free at narennetwork.com.
+This episode used AI voice synthesis of my voice.
+Editorial selection and analysis are my own.

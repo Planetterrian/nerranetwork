@@ -1,0 +1,310 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:29.640
+Anthropic raised its misalignment risk rating for frontier models from very low to low after testing its newest internal systems. This is Models &amp; Agents, Episode 261. A Dereja Code Switch probe in context tool lists for a drug discovery agent, and temporal questions on earnings calls, then things to try. Anthropic, posting on X, published two updates to its August 2026 Risk Report, covering catastrophic risk from automated AI research as well as misalignment.
+
+00:00:29.640 --> 00:00:34.940
+No specific incident triggered the revisions, and the report describes the approach taken
+
+00:00:34.940 --> 00:00:36.260
+to reduce both risks.
+
+00:00:36.840 --> 00:00:40.740
+Full write-ups of the updates and the risk reduction work sit on the company's site.
+
+00:00:41.764 --> 00:00:47.964
+Gemini 3.1 flashlight and Claude Sonnet 5 were tested in an archive paper on a native
+
+00:00:47.964 --> 00:00:54.424
+review diagnostic set covering French D'Aurigea code switch, Arabic and Arabic script D'Aurigea.
+
+00:00:54.844 --> 00:00:58.544
+The set has 60 items and the main miss was register infidelity.
+
+00:00:58.544 --> 00:00:58.664
+quality.
+
+00:00:59.064 --> 00:01:04.204
+Content came back right, but the reply sat in the wrong register, with Arabisi prompts
+
+00:01:04.204 --> 00:01:08.764
+most often collapsing into formal modern standard Arabic, or MSA.
+
+00:01:09.224 --> 00:01:13.904
+When French sat on the surface of a prompt, the models often answered entirely in French,
+
+00:01:14.424 --> 00:01:16.244
+even on questions specific to Morocco.
+
+00:01:16.944 --> 00:01:22.324
+The probe spans three registers and three task types, factual question answering, reasoning,
+
+00:01:22.704 --> 00:01:27.864
+and instruction following, and the paper ships the items, the evaluation harness, and a
+
+00:01:27.864 --> 00:01:33.484
+style guide. The authors call it a diagnostic probe and flag that they did not include controlled
+
+00:01:33.484 --> 00:01:39.699
+single register baselines. A deployed drug discovery agent stopped false denials of real tools
+
+00:01:39.699 --> 00:01:45.699
+when a complete registry sat in context, but that same list still allowed plausible fake tool names
+
+00:01:45.699 --> 00:01:52.339
+to be invented. The registry listed 41 tools, a retrieval gate with no training, resolving entities
+
+00:01:52.339 --> 00:01:58.019
+against the registry before the answer, abstained on every probe and never falsely refused a real
+
+00:01:58.019 --> 00:02:04.579
+entity. Rounds of contrastive supervised fine-tuning, or SFT, and direct preference optimization,
+
+00:02:05.059 --> 00:02:12.239
+or DPO, only brought abstention on plausible fakes to 4-14%. A second independent 14 billion
+
+00:02:12.239 --> 00:02:17.279
+parameter agent showed the same effect, and deterministic score is based on string matching
+
+00:02:17.279 --> 00:02:23.699
+got abstention wrong in both directions. ChronoRagG turns temporal questions into ordered evidence
+
+00:02:23.699 --> 00:02:28.859
+obligations, and keep slot identities stable through a graph temporal context corpus.
+
+00:02:29.619 --> 00:02:35.679
+Audited answer accuracy on 1,000 5 questions drawn from 480 earnings call transcripts
+
+00:02:35.679 --> 00:02:45.339
+was 80.70%, with a 95% Wilson confidence interval from 78.14 to 83.02%.
+
+00:02:45.479 --> 00:02:52.339
+Trace derived slot coverage under a strict rule hit 95.92%, and the system ran temporal and
+
+00:02:52.339 --> 00:02:59.119
+semantic compatibility checks, plus one bounded correction step, 167 rejected answers still
+
+00:02:59.119 --> 00:03:03.199
+carried complete traces, and the remaining mists sits in answer construction.
+
+00:03:03.799 --> 00:03:09.619
+Pacific Med Quality Pediatric ADHD benchmarks received fully synthetic standards, free
+
+00:03:09.619 --> 00:03:14.019
+of protected health information, or PHI, covering two private sets.
+
+00:03:14.479 --> 00:03:17.679
+On one task, the synthetic sets kept the same model ranking.
+
+00:03:17.679 --> 00:03:23.939
+They went into the open-source Medhelm project, and Claude Opus 4.8 ranked first on both.
+
+00:03:24.579 --> 00:03:30.759
+Clinicians reviewed every one of 2,136 items, rejected none, and flipped no labels.
+
+00:03:31.399 --> 00:03:36.719
+PQ-26 ADHD behavior kept the published order of the two models that had been scored on
+
+00:03:36.719 --> 00:03:44.319
+the private originals, though the best model still missed 140 of 1068 PQ-26 ADHD behavior
+
+00:03:44.319 --> 00:03:44.839
+items.
+
+00:03:44.839 --> 00:03:51.839
+DSPY-based prompt optimization, fine-tuned detectors, encoder-based detectors, and LLM
+
+00:03:51.839 --> 00:03:56.559
+as judge methods, went up against one another as hallucination detectors for financial
+
+00:03:56.559 --> 00:04:02.619
+retrieval augmented generation, or RAG, on public and finance-specific benchmarks, including
+
+00:04:02.619 --> 00:04:04.259
+the new Finder HD set.
+
+00:04:04.879 --> 00:04:10.519
+Detector performance varied substantially across data sets, topics and context links, and
+
+00:04:10.519 --> 00:04:13.439
+GPA stayed the most stable under longer contexts.
+
+00:04:13.439 --> 00:04:19.339
+Filing scale robustness was also checked on Phantom, which varies context length, evidence
+
+00:04:19.339 --> 00:04:25.119
+position, and filing type. DSPY methods heavy on demonstrations look strong in short
+
+00:04:25.119 --> 00:04:31.192
+contexts, and then degraded more sharply as context grew. Simon Willison, in a short
+
+00:04:31.192 --> 00:04:36.792
+command line demo on YouTube, showed SQLite utils capturing a migration sequence and playing
+
+00:04:36.792 --> 00:04:42.492
+it back on different SQLite databases. History lives in a dedicated table named underscores
+
+00:04:42.492 --> 00:04:47.552
+SQLite underscore migrations, so that record rides along inside the database file.
+
+00:04:48.498 --> 00:04:53.338
+One sequence can be applied across development, staging, and production without anyone tracking
+
+00:04:53.338 --> 00:04:54.458
+SQL by hand.
+
+00:04:55.118 --> 00:05:00.198
+Higher-income countries rank safety first in a public AI interview release, and Thropic
+
+00:05:00.198 --> 00:05:04.818
+posted through its institute, while access ranked higher in lower-income countries.
+
+00:05:04.818 --> 00:05:12.318
+The company put out 187,098 full interview transcripts from nearly 500,000 respondents
+
+00:05:12.318 --> 00:05:18.418
+across 180 countries for browsing or bulk download, and the set supports direct analysis
+
+00:05:18.418 --> 00:05:20.658
+of public priorities on AI development.
+
+00:05:21.596 --> 00:05:28.156
+Google on the Google AI blog wired C2PA content credentials checks into Synth ID detector
+
+00:05:28.416 --> 00:05:30.856
+and launched the Verify AI API.
+
+00:05:30.856 --> 00:05:36.036
+users can check AI-generated material and older provenance metadata in one
+
+00:05:36.036 --> 00:05:40.996
+workflow, a response to demand for reliable detection across mixed media sources.
+
+00:05:42.079 --> 00:05:47.279
+On a fresh batch of archive papers, ST crisis pairs situational awareness posts
+
+00:05:47.279 --> 00:05:53.099
+with crisis-need queries, so large language models or LLMs, and RAG systems can
+
+00:05:53.099 --> 00:05:57.599
+be tested on spatial temporal reasoning, covering vanilla models and spatial
+
+00:05:57.599 --> 00:06:02.799
+temporarily grounded retrieval-augmented generation, and exposing limits on fast-moving
+
+00:06:02.799 --> 00:06:05.659
+crisis information across heterogeneous platforms.
+
+00:06:06.199 --> 00:06:13.979
+Fintuned LLMs beat non-LLM methods by 10-19 F1 points on authorship verification, Q-Lora
+
+00:06:13.979 --> 00:06:19.399
+and token pruning trim memory and latency, and train-a-view plus infer-a-view-related kept
+
+00:06:19.399 --> 00:06:24.979
+F1 gains to measured time and memory across five LLMs on English and German benchmarks.
+
+00:06:24.979 --> 00:06:31.479
+co-refact resolves core frenses across pros and tables, emits stand-alone claims on far
+
+00:06:31.479 --> 00:06:36.479
+fewer tokens than earlier extractors, and beats seven baselines on prior tests and
+
+00:06:36.479 --> 00:06:42.499
+on co-refact bench, staying competitive from 0.6 billion to 550 billion parameters.
+
+00:06:43.119 --> 00:06:49.019
+CTC pre-training, supervised fine-tuning, and GRPO reinforcement learning produced a state
+
+00:06:49.019 --> 00:06:55.059
+of the art 1 billion parameter English automatic speech recognition, or ASR system, and
+
+00:06:55.059 --> 00:06:59.859
+ablations at each stage mark which architecture and training choices raise or lower word
+
+00:06:59.859 --> 00:07:00.479
+error rate.
+
+00:07:01.254 --> 00:07:05.834
+Download the Anthropic Interview data set and browse or bulk download the transcripts for
+
+00:07:05.834 --> 00:07:07.514
+your own cut on public priorities.
+
+00:07:08.194 --> 00:07:13.494
+Run ST crisis against your current RAG setup and measure spatial temporal grounding on crisis
+
+00:07:13.494 --> 00:07:13.974
+queries.
+
+00:07:13.974 --> 00:07:19.974
+Try SQLite Utils Migration Recording on a local database so schema history stays portable
+
+00:07:19.974 --> 00:07:21.014
+across environments.
+
+00:07:21.734 --> 00:07:25.934
+Andthropic will keep putting out regular risk report updates as new internal models
+
+00:07:25.934 --> 00:07:26.714
+are evaluated.
+
+00:07:27.739 --> 00:07:32.579
+Let me pop the hood on co-refact, because claim extraction still breaks when answers mixed
+
+00:07:32.579 --> 00:07:34.259
+pros, tables, and lists.
+
+00:07:34.959 --> 00:07:40.439
+Most prior methods assume clean paragraphs, so a lightweight verification pass runs only
+
+00:07:40.439 --> 00:07:45.119
+after references are already resolved, and the co-reference resolver operates before
+
+00:07:45.119 --> 00:07:50.359
+any generative step, which keeps downstream verification from seeing ambiguous or format
+
+00:07:50.359 --> 00:07:51.419
+dependent references.
+
+00:07:52.059 --> 00:07:57.239
+On co-refact bench, the approach holds extraction quality while cutting token consumption compared
+
+00:07:57.239 --> 00:08:04.119
+with FACC score, safe, claimify, FACTA, FACC check GPT, VeraScore, and D&amp;D.
+
+00:08:04.719 --> 00:08:07.759
+Regulated domains require auditable claim-level outputs.
+
+00:08:07.759 --> 00:08:12.799
+The practical rule is to run the co-reference resolver first whenever the source material
+
+00:08:12.799 --> 00:08:18.739
+is not guaranteed to be plain pros, otherwise token cost rises and downstream verification
+
+00:08:18.739 --> 00:08:19.959
+becomes unreliable.
+
+00:08:20.419 --> 00:08:22.219
+That's models and agents for today.
+
+00:08:22.799 --> 00:08:24.179
+The AI world moves fast.
+
+00:08:24.539 --> 00:08:25.419
+We'll help you keep up.
+
+00:08:26.019 --> 00:08:26.599
+See you tomorrow.
+
+00:08:26.959 --> 00:08:32.039
+If you want another show, try modern investing techniques, modern strategies for Canadian and
+
+00:08:32.039 --> 00:08:35.199
+US investors, free at narennetwork.com.
+
+00:08:35.199 --> 00:08:38.619
+This episode used AI voice synthesis of my voice.
+
+00:08:39.099 --> 00:08:41.459
+Editorial selection and analysis are my own.
