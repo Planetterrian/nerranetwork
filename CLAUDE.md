@@ -1214,7 +1214,7 @@ RU reach is a Studio read, not a pipeline fix. A sub-10 s chapter is dropped (th
 ### The long-form opens on the story (Nov 24 2026)
 
 [review](docs/reviews/youtube_growth_review_2026_11_24.md); register `long-form-skip-map-2026-11-24`; guards `tests/test_{long_form_skip_map,youtube_growth}_2026_11_24.py`.
-**`youtube.long_form_skip_map: ab` cuts the map from the EN long-form on ODD episodes**; the whole YouTube stage reads ONE spliced timeline. **Evergreen b-roll never opens a long-form.** Readout `api/youtube_growth.json`.
+**`youtube.long_form_skip_map` is `off` since Dec 11 (no difference; the `ab` cut ODD episodes)**; EN videos go public on upload (`youtube_release_mode: upload`); a follow-up day ships the title candidate that is not a repeat (`engine.youtube_titles.prefer_fresh_title`); the whole YouTube stage reads ONE spliced timeline. **Evergreen b-roll never opens a long-form.** Readout `api/youtube_growth.json`.
 
 ### The long-form body: each story its own pictures (Dec 1 2026)
 

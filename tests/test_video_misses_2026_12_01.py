@@ -141,7 +141,7 @@ class TestReleaseAb:
         from engine.config import YouTubeConfig
         assert YouTubeConfig().youtube_release_mode == "slot"
         defaults = yaml.safe_load((ROOT / "shows" / "_defaults.yaml").read_text(encoding="utf-8"))
-        assert defaults["youtube"]["youtube_release_mode"] == "ab"
+        assert defaults["youtube"]["youtube_release_mode"] == "upload"  # decided Dec 11 2026
         for path in (ROOT / "shows").glob("*.yaml"):
             if path.name.startswith("_"):
                 continue

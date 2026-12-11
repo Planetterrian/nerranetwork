@@ -603,7 +603,11 @@ youtube:
   # upload, as before Oct 17, to test whether the morning slot cost the EN
   # hook Short its reach. Readout: api/youtube_growth.json release_ab.
   # Patrick, Dec 1 2026 (17a): "ab" for two weeks, readout Dec 15.
-  youtube_release_mode: ab
+  # Dec 11 2026 (docs/reviews/youtube_x_check_2026_12_11.md; Patrick, "do
+  # the highest impact"): hook Shorts public on upload read a median 7.5
+  # views at day 3 against 2 for the slot (36 vs 24 Shorts, 5 subs vs 0);
+  # long-forms 29 vs 32 at day 7, no difference. Everything on upload.
+  youtube_release_mode: upload
   # ---- Site-showcase video endings (Aug 2026, operator-directed) ----
   # Long-form videos fade in a 1920x1080 outro card over their last
   # outro_card_duration_seconds. Nov 3 2026: the card renders from DATA
@@ -665,7 +669,9 @@ youtube:
   # Nov 24 2026: the EN long-form skips the map on ODD episode numbers and
   # keeps it on even ones (the A/B; render-only, the episode keeps it).
   # Experiment long-form-skip-map-2026-11-24. "on" after a HIT, "off" to stop.
-  long_form_skip_map: ab
+  # Dec 11 2026: stopped, no effect (views 1,789 cut vs 1,884 kept,
+  # retention 0.47 at 30 s in both, subscribers 3 vs 6). The map stays.
+  long_form_skip_map: "off"
   # Dec 1 2026 (engine/story_body.py): each story its own pictures and a
   # story label on half the EN long-forms (a hash arm, independent of the
   # map cut). Patrick, Dec 1 (15a). Experiment long-form-story-body-2026-12-01,
