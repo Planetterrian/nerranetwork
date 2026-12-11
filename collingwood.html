@@ -69,7 +69,7 @@
     <script defer src="assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="styles/main.css?v=7020043a">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Nerra Network","item":"https://nerranetwork.com/"},{"@type":"ListItem","position":2,"name":"Collingwood Weekly","item":"https://nerranetwork.com/collingwood.html"}],"@id":"https://nerranetwork.com/collingwood.html#breadcrumb"}]}
 </script>
@@ -123,21 +123,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -177,10 +179,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -942,24 +943,24 @@
     <!-- Latest Episode -->
     <section class="nn-section" style="padding-top: var(--sp-8);">
         <div class="container">
-            <div class="latest-episode glass-card" id="latest-player" data-episode="11">
+            <div class="latest-episode glass-card" id="latest-player" data-episode="12">
                 <div class="latest-episode-label">Latest Episode</div>
                 <div class="nn-latest-grid">
                     <div class="nn-latest-listen">
-                        <div class="latest-episode-title" id="latest-title" data-rendered="1">Ep 11: Scott Greig faces more than $100 million in Grey County builds as warden.</div>
-                        <div class="latest-episode-date" id="latest-date">December 4, 2026</div>
+                        <div class="latest-episode-title" id="latest-title" data-rendered="1">Ep 12: Collingwood council ends other towns' leachate at its landfill on June 30, 2027.</div>
+                        <div class="latest-episode-date" id="latest-date">December 11, 2026</div>
                         
-                        <audio id="latest-audio" controls preload="metadata" data-nn-card data-nn-title-from="#latest-title" data-show="Collingwood Weekly" data-cover="assets/covers/collingwood.jpg" src="https://op3.dev/e/audio.nerranetwork.com/collingwood/Collingwood_Weekly_Ep011_20261204.mp3" aria-label="Latest episode audio player" style="width:100%;height:42px;border-radius:8px;"></audio>
+                        <audio id="latest-audio" controls preload="metadata" data-nn-card data-nn-title-from="#latest-title" data-show="Collingwood Weekly" data-cover="assets/covers/collingwood.jpg" src="https://op3.dev/e/audio.nerranetwork.com/collingwood/Collingwood_Weekly_Ep012_20261211.mp3" aria-label="Latest episode audio player" style="width:100%;height:42px;border-radius:8px;"></audio>
                         
                         <div id="latest-langs" style="display:none;margin-top:10px;align-items:center;flex-wrap:wrap;gap:6px;" aria-label="Listen in another language"></div>
                     </div>
 
                     <div class="nn-latest-read">
                         <div class="nn-latest-read-label">Read this episode</div>
-                        <div class="nn-latest-summary" id="latest-summary">Scott Greig faces more than $100 million in Grey County builds as warden.</div>
+                        <div class="nn-latest-summary" id="latest-summary">Collingwood council ends other towns' leachate at its landfill on June 30, 2027.</div>
                         <div class="nn-latest-actions">
                             
-                            <a id="latest-article" href="blog/collingwood/ep011.html" class="nn-btn nn-btn-primary" style="font-size:0.9rem;padding:var(--sp-3) var(--sp-6);">Article &amp; transcript &rarr;</a>
+                            <a id="latest-article" href="blog/collingwood/ep012.html" class="nn-btn nn-btn-primary" style="font-size:0.9rem;padding:var(--sp-3) var(--sp-6);">Article &amp; transcript &rarr;</a>
                             
                             
                             <a class="nn-latest-archive" href="blog/collingwood/index.html">Every episode, written up</a>
@@ -993,6 +994,14 @@
             
             <div id="episodes-grid" class="episodes-grid">
                 
+                
+                <div class="episode-card glass-card">
+                    <div class="episode-card-title">Ep 12: Collingwood council ends other towns' leachate at its landfill on June 30, 2027.</div>
+                    <div class="episode-card-date">Fri, Dec 11, 2026</div>
+                    
+                    <audio controls preload="none" src="https://op3.dev/e/audio.nerranetwork.com/collingwood/Collingwood_Weekly_Ep012_20261211.mp3" style="width:100%;height:36px;border-radius:8px;margin-top:var(--sp-2);"></audio>
+                    
+                </div>
                 
                 <div class="episode-card glass-card">
                     <div class="episode-card-title">Ep 11: Scott Greig faces more than $100 million in Grey County builds as warden.</div>
@@ -1171,6 +1180,19 @@
             </div>
             <div class="blog-idx-grid" style="max-width:900px;padding-bottom:var(--sp-8)">
                 
+                <a href="blog/collingwood/ep012.html" class="blog-idx-card">
+                    <div class="blog-idx-card-top">
+                        <span class="blog-idx-date">December 11, 2026</span>
+                        <span class="blog-idx-ep">Ep 12</span>
+                        <span class="blog-idx-reading">7 min</span>
+                    </div>
+                    <h2>Collingwood council ends other towns' leachate at its landfill on June 30, 2027.</h2>
+                    
+                    <p>Collingwood council ends other towns' leachate at its landfill on June 30, 2027.</p>
+                    
+                    <span class="blog-idx-read-more">Read article &rarr;</span>
+                </a>
+                
                 <a href="blog/collingwood/ep011.html" class="blog-idx-card">
                     <div class="blog-idx-card-top">
                         <span class="blog-idx-date">December 04, 2026</span>
@@ -1193,19 +1215,6 @@
                     <h2>Two hundred million dollars is what Simcoe's board wants for three school builds, led by a new Collingwood Collegiate.</h2>
                     
                     <p>Two hundred million dollars is what Simcoe's board wants for three school builds, led by a new Collingwood Collegiate.</p>
-                    
-                    <span class="blog-idx-read-more">Read article &rarr;</span>
-                </a>
-                
-                <a href="blog/collingwood/ep009.html" class="blog-idx-card">
-                    <div class="blog-idx-card-top">
-                        <span class="blog-idx-date">November 20, 2026</span>
-                        <span class="blog-idx-ep">Ep 9</span>
-                        <span class="blog-idx-reading">7 min</span>
-                    </div>
-                    <h2>Ten Grey County councillors will not return after the term's last meeting.</h2>
-                    
-                    <p>Ten Grey County councillors will not return after the term's last meeting.</p>
                     
                     <span class="blog-idx-read-more">Read article &rarr;</span>
                 </a>
@@ -1358,7 +1367,7 @@
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1455,20 +1464,20 @@
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="blog/index.html">All Blog Posts</a>
                     <a href="topics/index.html">Browse by topic</a>
                     <a href="blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="network.rss">Network RSS</a>
                     <a href="how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="about.html">About Nerra Network</a>
                     <a href="start-here.html">Start Here</a>
                     <a href="mira.html">Mira, the AI host</a>
@@ -1488,7 +1497,7 @@
                     <a href="support.html">Support the Network</a><a href="management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1512,7 +1521,7 @@
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -1679,22 +1688,44 @@
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
     
+    <script type="application/json" id="nn-episode-data">[{"audio_url": "https://audio.nerranetwork.com/collingwood/Collingwood_Weekly_Ep012_20261211.mp3", "content": "# Collingwood Weekly\n\u003e **Collingwood council ends other towns\u0027 leachate at its landfill on June 30, 2027.**\n\n**What You Need to Know:** Collingwood council has set June 30, 2027, as the end of taking landfill leachate from other Simcoe County sites at the Tenth Line landfill. Blue Mountain has postponed the ski opening it had planned for December 10, with the next update due December 15. Council also gave initial approval to send all Mayor\u0027s Golf Challenge proceeds to Special Olympics for four years.\n\n### The Week\u0027s Stories\n**Council sets end date for leachate sent to Collingwood landfill: OrilliaMatters**\nOn Monday, December 7, Collingwood council amended a proposed agreement so the town stops accepting leachate from other County of Simcoe landfills on June 30, 2027. Councillor Ian MacCulloch, who put the date forward, said, \"My stated aim is to end this process and not to continue it,\" and said that if the town could reasonably end the agreement that day he would, but he did not think that was reasonable for the county. He said the notice covers leachate from Essa, Nottawasaga, Tosorontio, Oro and Wasaga Beach, and that council was not deciding Collingwood\u0027s own leachate that day. Oro\u0027s leachate was ", "date": "2026-12-11", "episode_num": 12, "episode_title": "Ep 12: Collingwood council ends other towns\u0027 leachate at its landfill on June 30, 2027."}, {"audio_url": "https://audio.nerranetwork.com/collingwood/Collingwood_Weekly_Ep011_20261204.mp3", "content": "# Collingwood Weekly\n\u003e **Scott Greig faces more than $100 million in Grey County builds as warden.**\n\n**What You Need to Know:** Grey County council has elected Owen Sound Deputy Mayor Scott Greig warden for 2027, and he says more than $100 million in construction still has to be absorbed. Wasaga Beach took a Platinum MarCom Award for BeachLife plus two Golds. Blue Mountain is offering free March lift tickets for youth 17 and under on resort stays.\n\n### The Week\u0027s Stories\n**Scott Greig elected Warden of Grey County: CKNX News Today**\nGrey County council elected Owen Sound Deputy Mayor Scott Greig warden at Tuesday\u0027s inaugural meeting, only the second time since 1919 that a member from Owen Sound has been chosen. He defeated West Grey Mayor Kevin Eccles, who was warden in 2008, 2009 and 2015, after nominations from councillors Rob Uhrig and Paul McQueen. The warden is chosen by secret ballot of county councillors, not by voters, for a one-year term; Greig will serve in 2027. He is in his second term on county council, his fourth on Owen Sound council, and his second as deputy mayor after being acclaimed for 2026 to 2030. His father, Howard Greig, was warden in 1993 and 2000. His brother Shawn Greig sits", "date": "2026-12-04", "episode_num": 11, "episode_title": "Ep 11: Scott Greig faces more than $100 million in Grey County builds as warden."}, {"audio_url": "https://audio.nerranetwork.com/collingwood/Collingwood_Weekly_Ep010_20261127.mp3", "content": "# Collingwood Weekly\n\u003e **Two hundred million dollars is what Simcoe\u0027s board wants for three school builds, led by a new Collingwood Collegiate.**\n\n**What You Need to Know:** Two hundred million dollars is what Simcoe\u0027s board wants for three school builds, led by a new Collingwood Collegiate. The Simcoe County District School Board is filing that ask with the Ministry of Education by January 5, and trustee Jodi Lloyd told the November 25 meeting the board may get none of it. A replacement for Collingwood Collegiate Institute is ranked first, at an expected $83 million.\n\n### The Week\u0027s Stories\n**Simcoe County board applying for new school projects in Collingwood, Elmvale and Bradford: CollingwoodToday**\nAt the November 25 meeting, board chief executive Dawn Stephens told trustees a Ministry of Education capital-priority call arrived November 13, with business cases due January 5. The board will ask, in order, for a replacement Collingwood Collegiate Institute, an addition at Huronia Centennial Elementary School in Elmvale, and a new Bradford West Gwillimbury secondary school. The three projects are estimated at $200 million; in past calls the province has typically set aside $500 million province-wide. O", "date": "2026-11-27", "episode_num": 10, "episode_title": "Ep 10: Two hundred million dollars is what Simcoe\u0027s board wants for three school builds, led by a…"}, {"audio_url": "https://audio.nerranetwork.com/collingwood/Collingwood_Weekly_Ep009_20261120.mp3", "content": "# Collingwood Weekly\n\u003e **Ten Grey County councillors will not return after the term\u0027s last meeting.**\n\n**What You Need to Know:** Ten Grey County councillors will not return after the term\u0027s last meeting. Warden Andrea Matrosovs closed the 2023-2026 term on November 12 with service pins, a Rockwood Terrace rebuild she said is 75 per cent complete, and two new paramedic bases. The week also includes a serious school-bus crash near Stayner with no students aboard, Collingwood\u0027s overnight parking ban until April, and a new Blue Mountain ski-week package.\n\n### The Week\u0027s Stories\n**Grey County warden proud of accomplishments of outgoing council: Sarnia News Today**\nGrey County Council closed its 2023-2026 term on November 12 and bid farewell to ten members who are not returning, Sarnia News Today reported. Bronze pins went to Warden Andrea Matrosovs, Ross Kentner and Dane Nielsen after four years, to Peter Bordignon after five, and to Terry McKay and Tom Hutchinson after eight; silver pins went to Sue Paterson, Ian Boddy and Scott Mackey after twelve years and to Brian Milne after sixteen. In her closing address, Matrosovs said that behind every decision there are heads, hands and hearts, and she pointed to", "date": "2026-11-20", "episode_num": 9, "episode_title": "Ep 9: Ten Grey County councillors will not return after the term\u0027s last meeting."}, {"audio_url": "https://audio.nerranetwork.com/collingwood/Collingwood_Weekly_Ep008_20261113.mp3", "content": "# Collingwood Weekly\n\u003e **More than four hundred fifty thousand dollars a year rides on Collingwood taking Oro leachate.**\n\n**What You Need to Know:** Simcoe County is asking Collingwood to keep taking Oro Landfill leachate for at least another year, because staff say walking away adds more than $450,000 a year in hauling and treatment. Collingwood council voted unanimously in July to end that arrangement on about 60 days\u0027 notice. County council has backed a second letter asking the town to extend it.\n\n### The Week\u0027s Stories\n**County seeks extension from Collingwood to accept Oro Landfill leachate: CollingwoodToday**\nSimcoe County wants the Town of Collingwood to keep accepting leachate from the Oro Landfill for at least one more year. Staff say the replacement arrangement, a site outside the county, is expected to raise annual hauling and treatment costs by more than $450,000, add transportation-related environmental impacts, and cut revenue the town had been receiving. Collingwood council voted unanimously in July to give two months\u0027 notice that it would no longer run Oro-Medonte landfill leachate through the town\u0027s wastewater treatment plant. Rob Elliott, the county\u0027s commissioner of engineering, pla", "date": "2026-11-13", "episode_num": 8, "episode_title": "Ep 8: More than four hundred fifty thousand dollars a year rides on Collingwood taking Oro leachate."}, {"audio_url": "https://audio.nerranetwork.com/collingwood/Collingwood_Weekly_Ep007_20261106.mp3", "content": "# Collingwood Weekly\n\u003e **A dozen gold bars were seized in a Collingwood OPP probe that charged two people.**\n\n**What You Need to Know:** Collingwood OPP charged two people after a months-long drug trafficking probe that seized a dozen gold bars, weapons and cash, with search warrants for homes in Collingwood, Midland and other Ontario locations. Grey County is raising winter shelter capacity and telling drivers how to share the road with plows. Wasaga Beach’s Beach Drive remains closed from Spruce Street to 3rd Street while that rebuild continues.\n\n### The Week\u0027s Stories\n**Dozen gold bars, weapons and drugs seized during widespread probe: BarrieToday**\nCollingwood OPP led a months-long drug trafficking investigation that involved search warrants for homes in Collingwood, Midland and other locations across Ontario. Officers seized a dozen gold bars, guns, two crossbows, 29 cell phones, weapons, drugs and cash. Kawartha 411 reported that two Peterborough residents were charged. Barrie 360 described a massive seizure in the probe led by Collingwood OPP. The people charged are accused, not convicted. Source: [barrietoday.com](https://www.barrietoday.com/police-beat/dozen-gold-bars-weapons-and-drugs-seized-", "date": "2026-11-06", "episode_num": 7, "episode_title": "Ep 7: A dozen gold bars were seized in a Collingwood OPP probe that charged two people."}, {"audio_url": "https://audio.nerranetwork.com/collingwood/Collingwood_Weekly_Ep006_20261030.mp3", "content": "# Collingwood Weekly\n\u003e **A forty-million-dollar ticket sold in Grey County was claimed hours before the prize expired.**\n\n**What You Need to Know:** A forty-million-dollar ticket sold in Grey County was claimed hours before the prize expired. OLG says the ticket was validated at a lottery terminal and that rightful ownership still has to be confirmed. South Georgian Bay also has its new council slates, and Grey County\u0027s Gather in Grey campaign took a provincial tourism award.\n\n### The Week\u0027s Stories\n**$40M Lotto ticket sold in Grey County claimed hours before expiry: CKNX News Today**\nA $40 million LOTTO MAX ticket sold in Grey County was validated at an OLG lottery terminal with just hours left before a midnight deadline. CKNX News Today reported that the ticket was sold for the October 28, 2025 draw. OLG said it has contacted the person or persons who validated the ticket and that the next step is a meeting to determine whether they are the rightful owners. OLG said prize claims over $1,000 are reviewed, and that a retailer sale means the corporation does not know who bought the ticket. OLG had said that if nobody came forward by the end of Wednesday, October 28, the prize would return to the Lotto M", "date": "2026-10-30", "episode_num": 6, "episode_title": "Ep 6: A forty-million-dollar ticket sold in Grey County was claimed hours before the prize expired."}, {"audio_url": "https://audio.nerranetwork.com/collingwood/Collingwood_Weekly_Ep005_20261023.mp3", "content": "# Collingwood Weekly\n\u003e **Collingwood CAO Sonya Skinner is one of two winners of Canada\u0027s public-service leadership award.**\n\n**What You Need to Know:** Collingwood CAO Sonya Skinner is one of two winners of Canada\u0027s public-service leadership award, the 2026 Institute of Public Administration of Canada Established Leader Award, presented in Ottawa on October 7. A 33-year-old Wasaga Beach resident stands charged in a child exploitation investigation and is due in court on October 27. Grey County paramedic chief Kevin McNab is the only 2026 recipient of the Ontario Association of Paramedic Chiefs\u0027 Richard Armstrong Leadership Award.\n\n### The Week\u0027s Stories\n**Collingwood CAO Sonya Skinner Receives National Public Service Award: Barrie 360**\nCollingwood chief administrative officer Sonya Skinner is one of two winners of the 2026 Institute of Public Administration of Canada Established Leader Award, which Barrie 360 describes as one of Canada\u0027s top public-service honours. The award was presented at IPAC\u0027s National Public Service Symposium in Ottawa on October 7, and Skinner was chosen from a national shortlist of seven. She has been Collingwood\u0027s CAO since 2020, after more than two decades in executive and b", "date": "2026-10-23", "episode_num": 5, "episode_title": "Ep 5: Collingwood CAO Sonya Skinner is one of two winners of Canada\u0027s public-service leadership…"}, {"audio_url": "https://audio.nerranetwork.com/collingwood/Collingwood_Weekly_Ep004_20261016.mp3", "content": "# Collingwood Weekly\n\u003e **Collingwood council endorsed a 19-goal climate plan to steer budgets against heavier rain and heat.**\n\n**What You Need to Know:** Collingwood council endorsed a 19-goal climate plan to steer budgets against heavier rain and heat. The plan now moves into work plans and ordinary budgets. Elsewhere this week, provincial police charged a Wasaga Beach resident in a March motel fire, and Blue Mountain set a December 10 opening day.\n\n### The Week\u0027s Stories\n**Collingwood endorses climate change adaptation plan: Ontario Construction News**\nCouncil endorsed a Climate Change Adaptation Action Plan with 19 goals for heavier rainfall, flooding, extreme heat, shoreline erosion and warmer winters. The plan is organized around People and Community, Services and Operations, and Natural Environment, and is meant to guide planning and spending. Mayor Hamlin said in a statement, \"Adaptation is about practical planning for weather conditions we are already seeing in Collingwood,\" and that preparing early protects residents, properties and services and can reduce emergency-repair costs. Local climate data, technical analysis, staff and regional partners, and community feedback shaped the risks and t", "date": "2026-10-16", "episode_num": 4, "episode_title": "Ep 4: Collingwood council endorsed a 19-goal climate plan to steer budgets against heavier rain…"}, {"audio_url": "https://audio.nerranetwork.com/collingwood/Collingwood_Weekly_Ep003_20261009.mp3", "content": "# Collingwood Weekly\n\u003e **Collingwood voters gained internet ballots at ten Thursday, ahead of October twenty-six.**\n\n**What You Need to Know:** Collingwood voters gained internet ballots at ten Thursday, ahead of October twenty-six, and paper ballots are planned at more than one point through the rest of the month. Clearview’s window opens Monday, October 12, and runs to October 26, online, by phone, or at an Election Services Centre, using the voter information letters mailed in September. A Simcoe County Transit Service Delivery Review describes a split county-and-town network, Collingwood marked Probus Month for more than 2,300 residents in 10 local clubs, and the County of Simcoe says the Simcoe County Museum stays open Thanksgiving Monday while the archives close.\n\n### The Week\u0027s Stories\n**Voting starts today in Collingwood. Here\u0027s what you need to know: CollingwoodToday**\nCollingwoodToday reports that internet voting in the town opened at 10 a.m. on October 8. The same account says multiple paper voting options are planned throughout the month, so a paper ballot is not limited to a single day. Election day is October 26. The opening of internet voting on October 8 is the dated start of the town’s", "date": "2026-10-09", "episode_num": 3, "episode_title": "Ep 3: Collingwood voters gained internet ballots at ten Thursday, ahead of October twenty-six."}, {"audio_url": "https://audio.nerranetwork.com/collingwood/Collingwood_Weekly_Ep002_20261002.mp3", "content": "# Collingwood Weekly\n\u003e **Wasaga council approved 214 Beachwood Road homes after a flood-channel land promise.**\n\n**What You Need to Know:** Wasaga Beach council approved amendments for a 214-unit project on Beachwood Road after a flooding reassurance, with a large petition and environmental concerns still on the record. Collingwood had a house fire that forced three adults out, and impaired-driving charges followed local crashes. A $2-billion Wasaga beach-and-downtown vision is on the table, mayor and deputy mayor candidates met on transportation, and the weekend forecast turns clearer after Friday’s wind.\n\n### The Week\u0027s Stories\n**Three adults evacuated after a Collingwood house fire: CTV News**\nFire officials told CTV News that three adults had to be evacuated after a house fire in Collingwood on Wednesday. Officials said there was extensive damage to the home. Source: [ctvnews.ca](https://www.ctvnews.ca/barrie/video/2026/10/01/three-adults-had-to-be-evacuated-after-a-house-fire-in-collingwood-wednesday/)\n\n**Impaired charges after Collingwood-area crashes: CollingwoodToday**\nCollingwoodToday reports that two crashes in one day left a Collingwood resident and an Elmvale resident facing impaired charge", "date": "2026-10-02", "episode_num": 2, "episode_title": "Ep 2: Wasaga council approved 214 Beachwood Road homes after a flood-channel land promise."}, {"audio_url": "https://audio.nerranetwork.com/collingwood/Collingwood_Weekly_Ep001_20260923.mp3", "content": "# Collingwood Weekly\n\u003e **Police captured a bull moose in Collingwood and will move him north.**\n\n**What You Need to Know:** On Tuesday, police, firefighters and provincial staff tranquilized a young bull moose at Collingwood’s waterfront and loaded him for a move farther north. Simcoe County is planning a one-day controlled burn on about 5 hectares in the Nottawasaga Tract in Clearview, as early as late September. Highway 26 has nightly full closures in Clearview, and no weather warnings are in effect.\n\n### What This Show Covers\nEvery Friday morning, the week in Collingwood and the south Georgian Bay towns — Wasaga Beach, Clearview and The Blue Mountains — is gathered for year-round residents, weekenders, seasonal workers, business owners and parents who want to know what the town, the county and the bay did, and what the weekend holds. That means council and county decisions on budget, development, water, roads and services; the local economy when a number is attached; public safety from a named police or fire source; local sport results; and events a source names with a date and a place. Roads and weather come only from Ontario 511 and Environment Canada. When a local issue is contested, each side is", "date": "2026-09-23", "episode_num": 1, "episode_title": "Ep 1: Police captured a bull moose in Collingwood and will move him north."}]</script>
     <script>
         const JSON_URL = 'digests/collingwood/summaries_collingwood.json';
         const JSON_FORMAT = 'wrapped';
@@ -1704,7 +1735,7 @@
            only the server can tell an article from a redirect stub. An
            episode missing from this map renders without a link, never with a
            broken one. */
-        const EPISODE_POST_URLS = {"1": "blog/collingwood/ep001.html", "10": "blog/collingwood/ep010.html", "11": "blog/collingwood/ep011.html", "2": "blog/collingwood/ep002.html", "3": "blog/collingwood/ep003.html", "4": "blog/collingwood/ep004.html", "5": "blog/collingwood/ep005.html", "6": "blog/collingwood/ep006.html", "7": "blog/collingwood/ep007.html", "8": "blog/collingwood/ep008.html", "9": "blog/collingwood/ep009.html"};
+        const EPISODE_POST_URLS = {"1": "blog/collingwood/ep001.html", "10": "blog/collingwood/ep010.html", "11": "blog/collingwood/ep011.html", "12": "blog/collingwood/ep012.html", "2": "blog/collingwood/ep002.html", "3": "blog/collingwood/ep003.html", "4": "blog/collingwood/ep004.html", "5": "blog/collingwood/ep005.html", "6": "blog/collingwood/ep006.html", "7": "blog/collingwood/ep007.html", "8": "blog/collingwood/ep008.html", "9": "blog/collingwood/ep009.html"};
         const PATH_PREFIX = "";
         const SHOW_NAME = "Collingwood Weekly";
 
@@ -1901,7 +1932,18 @@
                not evidence about the data, and falling back on it means a DOM
                bug gets announced to the reader as an empty show. */
             let episodes;
-            try {
+            /* Dec 8 2026: the records this page draws are inlined at build
+               (generate_html._show_page_episode_payload) — the full summaries
+               file was 423 KB on Tesla for 13 cards. The fetch stays as the
+               fallback for a page built without them. */
+            const inlined = document.getElementById('nn-episode-data');
+            if (inlined) {
+                try {
+                    const rows = JSON.parse(inlined.textContent);
+                    if (Array.isArray(rows) && rows.length) { episodes = rows; }
+                } catch (e) { episodes = undefined; }
+            }
+            if (!episodes) try {
                 const resp = await fetch(JSON_URL);
                 if (!resp.ok) throw new Error('JSON not found');
                 const data = await resp.json();
@@ -2166,8 +2208,8 @@
     <!-- Centralized, improved global search -->
     <script src="assets/js/search.js?v=eca36a37" defer></script>
     <script src="assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

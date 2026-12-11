@@ -69,7 +69,7 @@
     <script defer src="assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="styles/main.css?v=7020043a">
     <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","@id":"https://nerranetwork.com/collingwood-summaries.html#webpage","url":"https://nerranetwork.com/collingwood-summaries.html","name":"Latest episodes, summarised · Collingwood Weekly","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Nerra Network","url":"https://nerranetwork.com/"},"publisher":{"@type":"Organization","name":"Nerra Network","url":"https://nerranetwork.com/"},"description":"Summaries of the latest Collingwood Weekly episodes, each with a player and its sources. Every episode and transcript is in the archive.","breadcrumb":{"@id":"https://nerranetwork.com/collingwood-summaries.html#breadcrumb"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Nerra Network","item":"https://nerranetwork.com/"},{"@type":"ListItem","position":2,"name":"Collingwood Weekly","item":"https://nerranetwork.com/collingwood.html"},{"@type":"ListItem","position":3,"name":"Summaries","item":"https://nerranetwork.com/collingwood-summaries.html"}],"@id":"https://nerranetwork.com/collingwood-summaries.html#breadcrumb"}]}
     </script>
@@ -85,21 +85,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -139,10 +141,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -870,6 +871,20 @@
     <!-- Summaries -->
     <section style="padding:var(--sp-4) 0 var(--sp-12);">
         <div class="container"><div id="summaries-container">
+                <div class="nn-summary-item" data-date="2026-12-11">
+                    <div class="nn-summary-header">
+                        <div>
+                            <div class="nn-summary-date">December 11, 2026</div>
+                            <div class="nn-summary-title" style="font-weight:600;color:var(--show-color-text, var(--show-color));font-family:var(--font-ui);font-size:0.88rem;">Ep 12: Collingwood council ends other towns' leachate at its landfill on June 30, 2027.</div>
+                        </div>
+                        <div class="nn-summary-actions">
+                            <audio class="nn-summary-audio" controls preload="none" src="https://audio.nerranetwork.com/collingwood/Collingwood_Weekly_Ep012_20261211.mp3" aria-label="Ep 12: Collingwood council ends other towns' leachate at its landfill on June 30, 2027. audio"></audio>
+                            <a class="nn-summary-link" href="https://audio.nerranetwork.com/collingwood/Collingwood_Weekly_Ep012_20261211.mp3" target="_blank" rel="noopener">Download</a>
+                            <a class="nn-summary-link" href="blog/collingwood/ep012.html">Read transcript</a>
+                        </div>
+                    </div>
+                    <div class="nn-summary-content"><h3>Collingwood Weekly</h3><p style="border-left:3px solid var(--show-color, var(--nn-purple));padding-left:0.75rem;font-weight:600;">Collingwood council ends other towns&#x27; leachate at its landfill on June 30, 2027.</p><p><strong>What You Need to Know:</strong> Collingwood council has set June 30, 2027, as the end of taking landfill leachate from other Simcoe County sites at the Tenth Line landfill. Blue Mountain has postponed the ski opening it had planned for December 10, with the next update due December 15. Council also gave initial approval to send all Mayor&#x27;s Golf Challenge proceeds to Special Olympics for four years.</p><h3>The Week&#x27;s Stories</h3><p><strong>Council sets end date for leachate sent to Collingwood landfill: OrilliaMatters</strong></p><p>On Monday, December 7, Collingwood council amended a proposed agreement so the town stops accepting leachate from other County of Simcoe landfills on June 30, 2027. Councillor Ian MacCulloch, who put the date forward, said, &quot;My stated aim is to end this process and not to continue it,&quot; and said that if the town could reasonably end the agreement that day he would, but he did not think that was reasonable for the county. He said the notice covers leachate from Essa, Nottawasaga, Tosorontio, Oro and Wasaga Beach, and that council was not deciding Collingwood&#x27;s own leachate that day. Oro&#x27;s leachate was redirected to Collingwood after the City of Barrie told the county on November 1, 2025, that it would stop taking it on January 1, 2026; in July, county councillors voted to spend $600,000 on a bigger tank, and on July 23 Collingwood council voted to stop Oro leachate after a two-month transition, later extended into December. Councillor Mariane McLeod asked whether the county being an &quot;active participant&quot; in the wastewater plant expansion meant it would bring its wallet; water and wastewater manager Peggy Slama said yes, that would be a consideration if the town kept taking the leachate. Collingwood faces a $300-million bill to expand that plant, and treated water is discharged into Georgian Bay. Councillor Christopher Baines said he was troubled that none of the county&#x27;s other 15 member municipalities had stepped up. Source: <a href="https://www.orilliamatters.com/local-news/council-sets-end-date-for-leachate-sent-to-collingwood-landfill-13112657" target="_blank" rel="noopener">orilliamatters.com</a> Source: <a href="https://www.barrietoday.com/local-news/town-council-sets-end-date-for-leachate-sent-to-collingwood-landfill-13112555" target="_blank" rel="noopener">barrietoday.com</a></p><p><strong>Trio of young men charged with stunt driving on same day: BarrieToday</strong></p><p>Nottawasaga OPP said three young men were charged with stunt driving on the same day. All three drivers received an immediate 30-day licence suspension, and their vehicles were impounded for two weeks. Source: <a href="https://www.barrietoday.com/police-beat/trio-of-young-men-charged-with-stunt-driving-in-one-day-opp-13118447" target="_blank" rel="noopener">barrietoday.com</a></p><p><strong>No prison time for Brampton truck driver involved in deadly Grey County collision in 2025: edge injury law</strong></p><p>A Brampton truck driver involved in a deadly Grey County collision in 2025 will not serve prison time, edge injury law reported. Source: <a href="https://www.edgelegal.ca/news/no-prison-time-for-brampton-truck-driver-involved-in-deadly-grey-county-collision-in-2025/" target="_blank" rel="noopener">edgelegal.ca</a></p><h3>Council &amp; County</h3><p><strong>Grey County Draft Budget Proposes 7.96% Levy Increase for 2027: The Owen Sound Current</strong></p><p>At the county table, Grey County&#x27;s draft budget proposes a 7.96 percent levy increase for 2027, The Owen Sound Current reported. Source: <a href="https://www.owensoundcurrent.com/p/grey-county-draft-budget-proposes" target="_blank" rel="noopener">owensoundcurrent.com</a></p><p><strong>25-metre cell tower proposed for Wasaga Beach property on Mosley Street: Simcoe.com</strong></p><p>A 25-metre cell tower is proposed for a commercial property on Mosley Street in Wasaga Beach. Source: <a href="https://www.simcoe.com/news/wasaga-beach-cell-tower-application/article_aac2d88a-8e93-5140-b383-c20ff1aeec51.html" target="_blank" rel="noopener">simcoe.com</a></p><h3>The Closer Look</h3><p><strong>Blue Mountain delays ski opening past December 10: deeparrival</strong></p><p>The resort&#x27;s website says opening day is postponed, no replacement date is set, and the next update comes Tuesday, December 15. In a post quoted by the Toronto Sun and carried on the resort&#x27;s social pages, Blue Mountain said this week&#x27;s forecast was not giving it the cold to make snow and open as planned, and that snowmaking crews are ready the moment temperatures drop. Deeparrival reported the resort lists 360 acres of snowmaking coverage across 364 skiable acres, so a cold window can build a base quickly, but crews cannot start in mild air. The same report said this is not the first late start in an El Niño winter: the latest opening was December 30, 2015, the resort opened November 15 in 2019, and last season it opened December 9. CKNX News Today said temperatures will be too warm to make enough snow for the December 10, 2026, start, and that skiers can check the Mountain Report. Guests who booked lift tickets, rentals or lessons for the affected dates will be contacted directly. Deeparrival, citing Canadian Travel News, said refunds for those products are processed automatically to the original payment method. Skiing and snowboarding are on hold. The village, shops and restaurants stay open. Deeparrival said the Ridge Runner Mountain Coaster and Canopy Climb are open daily from 10 a.m. to 6 p.m., snowshoe trail access was open as of December 9, and Guest Services in Activity Central is open daily from 10 a.m. to 6 p.m. Big Dipper Snow Tubing and Woodview Mountaintop Skating are listed as opening soon. The Plunge Aquatic Centre is listed as opening December 18. Mount St. Louis Moonstone, near Coldwater, has also pushed back its opening. General manager Robert Huter told partners, as reported via CTV News, that what concerned him was the lack of sustained daytime temperatures below freezing. The resort used temperatures that dipped to minus 4 last month and as many as 250 snow guns. Yahoo News Canada reported the hill is planning to open December 23 from 9 a.m. to 9 p.m., with reduced hours on Christmas Eve and a closure on Christmas Day. Deeparrival reported that a December 23 target, carried by Canadian Travel News, was not confirmed on the resort&#x27;s own site, and that the hill was listed closed on December 10. Huter said long-range forecasts can change, sometimes quite dramatically, and that the resort must plan around the conditions in front of it. Source: <a href="https://deeparrival.com/news/blue-mountain-ontario-ski-opening-delayed-december-2026/" target="_blank" rel="noopener">deeparrival.com</a> Source: <a href="https://www.cknxnewstoday.ca/midwestern/news/2026/12/09/blue-mountain-delays-ski-season-opener" target="_blank" rel="noopener">cknxnewstoday.ca</a> Source: <a href="https://ca.news.yahoo.com/blue-mountain-mount-st-louis-155410477.html" target="_blank" rel="noopener">ca.news.yahoo.com</a></p><h3>Also Today</h3><p><strong>Paula&#x27;s Pantry Marks 40 Years in Collingwood Bakery Business: Wisevoter</strong></p><p>Paula&#x27;s Pantry has marked 40 years in the Collingwood bakery business. Source: <a href="https://wisevoter.com/world/ca/on/collingwood/2026/12/09/paulas-pantry-40th-anniversary-collingwood" target="_blank" rel="noopener">wisevoter.com</a></p><p><strong>Thornbury woman had $40M winning lotto ticket for a year: OrilliaMatters</strong></p><p>A Thornbury woman had a $40 million winning lottery ticket for a year, OrilliaMatters reported, after a Grey County LOTTO MAX ticket was validated with hours left before a midnight deadline. Source: <a href="https://www.orilliamatters.com/local-news/thornbury-woman-had-40m-winning-lotto-ticket-for-a-year-13105760" target="_blank" rel="noopener">orilliamatters.com</a></p><p><strong>Collingwood Celebrity Hockey Classic raises over $140,000 for Easter Seals kids: CollingwoodToday</strong></p><p>The Collingwood Celebrity Hockey Classic raised over $140,000 for Easter Seals kids. Source: <a href="https://www.collingwoodtoday.ca/spotlight/a-win-worth-celebrating-collingwood-celebrity-hockey-classic-raises-over-140000-for-easter-seals-kids-13102739" target="_blank" rel="noopener">collingwoodtoday.ca</a></p><p><strong>Vector Science Completes Second Cleanroom for Peptide Production in Collingwood: Wisevoter</strong></p><p>Vector Science has completed a second cleanroom for peptide production in Collingwood. Source: <a href="https://wisevoter.com/world/ca/on/collingwood/2026/12/10/vector-science-second-cleanroom-collingwood" target="_blank" rel="noopener">wisevoter.com</a></p><p><strong>Grey County paramedic pay rises significantly under new contract: Owen Sound Sun Times</strong></p><p>Grey County paramedic pay rises significantly under a new contract, the Owen Sound Sun Times reported. Source: <a href="https://www.owensoundsuntimes.com/news/grey-county-paramedic-pay-rises-significantly-under-new-contract/" target="_blank" rel="noopener">owensoundsuntimes.com</a></p><h3>Roads &amp; Weather Ahead</h3><p>Environment Canada has no watches or warnings in effect for Collingwood. Friday is cloudy, with a few rain showers or flurries beginning early in the morning, fog patches dissipating, wind becoming northwest 20 km/h gusting to 40, and a high of plus 3; current conditions were 2.8°C. Friday night is cloudy, with a 40 percent chance of flurries or rain showers in the evening, wind northwest 20 km/h becoming light, a low of minus 3, and a wind chill of minus 7 overnight. Saturday clears in the morning, with wind becoming south 20 km/h early in the afternoon, a high of plus 3, a morning wind chill of minus 7, and a UV index of 1 or low; Saturday night has cloudy periods, a 30 percent chance of showers, and a low of plus 2. Sunday is cloudy with a 40 percent chance of showers and a high of 6. Source: <a href="https://weather.gc.ca/rss/weather/44.5_-80.217_e.xml" target="_blank" rel="noopener">weather.gc.ca</a></p><h3>Sport</h3><p><strong>Trinity Lions fend off Stayner in historic boys basketball debut: Barrie News</strong></p><p>The Trinity Lions fended off Stayner in a historic boys basketball debut. Source: <a href="https://www.barrietoday.com/local-sports/trinity-lions-fend-off-stayner-in-historic-boys-basketball-debut-13114490" target="_blank" rel="noopener">barrietoday.com</a></p><h3>The Weekend</h3><p><strong>Theatre Collingwood&#x27;s Teen Conservatory program putting youth on stage and behind the curtain: CollingwoodToday</strong></p><p>CollingwoodToday reported on December 10 that Theatre Collingwood&#x27;s Teen Conservatory presents an 80s version of Romeo and Juliet starting the next day, December 11. Source: <a href="https://www.collingwoodtoday.ca/arts-culture/theatre-collingwoods-teen-conservatory-program-putting-youth-on-stage-and-behind-the-curtain-13114956" target="_blank" rel="noopener">collingwoodtoday.ca</a></p><h3>Both Sides: Mayor&#x27;s Golf Challenge proceeds</h3><p>Collingwood council gave only initial approval on December 7 to send 100 percent of Mayor&#x27;s Golf Challenge proceeds to Collingwood &amp; District Special Olympics for the next four years. The motion on the agenda would have kept the 70/30 split used for the last two years, with 30 percent combined with operating-budget dollars for council community grants. Deputy Mayor Chris Potts put forward the amendment. He said he goes back to the original intent of what the Mayor&#x27;s Golf Challenge was for. For years the sitting mayor chose the causes; the tournament did not run from 2020 to 2024 because of COVID-19, and for many years before that the funds went in full to Special Olympics. Councillor Rob Ring said that when he attends, he hears many sponsors take part because the event supports Special Olympics. Culture and events manager Jennifer Parker said the organization receives no provincial or federal funding, that the work is locally driven, and that it has been historically connected to the tournament. Councillor Mariane McLeod voted in favour and said she is very proud of the work and happy to support them in any way and more. Mayor Yvonne Hamlin asked whether the switch would mean fewer dollars for community-grant recipients. Parker confirmed it would. Hamlin told council, &quot;Keep in mind we haven&#x27;t asked those who wouldn&#x27;t be receiving the funds what their thoughts are. So be prepared.&quot; In 2024 she had proposed sending all proceeds through the grant process; the rest of council was not on board, and council compromised at 70/30. This year the challenge raised $24,614.02, and Special Olympics received $17,229.81. Council community grants totalled $102,626 earlier in 2026. Under the motion, Special Olympics will submit an annual funding request each September, the first in September 2027, outlining proposed use of funds and support requirements. Source: <a href="https://www.collingwoodtoday.ca/local-news/fore-more-years-collingwood-pledges-full-support-for-special-olympics-13112662" target="_blank" rel="noopener">collingwoodtoday.ca</a> Source: <a href="https://wisevoter.com/world/ca/on/collingwood/2026/12/10/collingwood-golf-challenge-proceeds-special-olympics" target="_blank" rel="noopener">wisevoter.com</a></p></div>
+                </div>
                 <div class="nn-summary-item" data-date="2026-12-04">
                     <div class="nn-summary-header">
                         <div>
@@ -1027,7 +1042,7 @@
             </div>
             <noscript>
                 <p style="text-align:center;color:var(--nn-text-muted);font-family:var(--font-ui);font-size:0.9rem;padding:1.5rem 0;">
-                    Showing the 11 most recent episodes. Search, filters and
+                    Showing the 12 most recent episodes. Search, filters and
                     the other languages need JavaScript — the
                     <a href="blog/collingwood/index.html" style="color:var(--show-color-text, var(--show-color));">complete archive with transcripts</a>
                     works without it.
@@ -1481,7 +1496,7 @@
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1578,20 +1593,20 @@
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="blog/index.html">All Blog Posts</a>
                     <a href="topics/index.html">Browse by topic</a>
                     <a href="blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="network.rss">Network RSS</a>
                     <a href="how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="about.html">About Nerra Network</a>
                     <a href="start-here.html">Start Here</a>
                     <a href="mira.html">Mira, the AI host</a>
@@ -1611,7 +1626,7 @@
                     <a href="support.html">Support the Network</a><a href="management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1635,7 +1650,7 @@
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -1802,19 +1817,40 @@
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
     <script>
@@ -2336,8 +2372,8 @@
     <!-- Centralized, improved global search -->
     <script src="assets/js/search.js?v=eca36a37" defer></script>
     <script src="assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"
