@@ -101,6 +101,7 @@ POST_FOOTER = "Озвучка создаётся ИИ-синтезом голо�
 #: Show names as the Telegram post prints them. NATIVE READ PENDING.
 SHOW_NAMES_RU = {
     "fascinating_frontiers": "Космос: Fascinating Frontiers",
+    "planetterrian": "Наука о здоровье: Planetterrian",
     "spacex": "SpaceX по-русски",
     "tesla": "Tesla по-русски",
 }

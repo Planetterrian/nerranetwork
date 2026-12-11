@@ -201,6 +201,7 @@ class TestPolicyChannel:
             "tesla": "C",
             "spacex": "C",
             "fascinating_frontiers": "C",
+            "planetterrian": "C",
             "modern_investing": "C",
         }
 
@@ -212,7 +213,7 @@ class TestPolicyChannel:
 class TestShowYamls:
     # modern_investing culled 2026-09-02 (operator): 533 views from 71 dub
     # videos in 28 days.
-    _SHOWS = ["tesla", "spacex", "fascinating_frontiers"]
+    _SHOWS = ["tesla", "spacex", "fascinating_frontiers", "planetterrian"]
 
     def test_four_shows_opt_into_fr(self):
         for slug in self._SHOWS:

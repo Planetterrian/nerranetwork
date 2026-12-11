@@ -227,7 +227,12 @@ class TestHubs:
         body = _body(h)
         producing = [s for s in G._english_shows(G._public_shows())
                      if "fr" in (L.track_languages(s["slug"]) or ())
-                     and (ROOT / f"{Path(s['rss_file']).stem}.fr.rss").exists()]
+                     and (ROOT / f"{Path(s['rss_file']).stem}.fr.rss").exists()
+                     # Dec 11 2026: a relaunched track's feed (Planetterrian's,
+                     # frozen since June) is listed once it publishes again —
+                     # the hub's own 45-day freshness gate.
+                     and not G._language_feed_is_stale(
+                         ROOT / f"{Path(s['rss_file']).stem}.fr.rss")]
         # Dec 1 2026 cost pass: MIT, M&A, FPD and Env Intel's FR tracks are
         # off, leaving the three flagships' feeds.
         assert len(producing) >= 3

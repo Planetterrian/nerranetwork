@@ -264,6 +264,8 @@ SEED_TIERS: Dict[str, Dict[str, str]] = {
         "tesla": "C",
         "spacex": "C",
         "fascinating_frontiers": "C",
+        # Dec 11 2026: Planetterrian dubs (Shorts-only, like FF).
+        "planetterrian": "C",
         "modern_investing": "C",
         "finansy_prosto": "C",
         "privet_russian": "C",
@@ -276,6 +278,7 @@ SEED_TIERS: Dict[str, Dict[str, str]] = {
         "tesla": "C",
         "spacex": "C",
         "fascinating_frontiers": "C",
+        "planetterrian": "C",
         "modern_investing": "C",
     },
 }
