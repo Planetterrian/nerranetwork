@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 3,
+    "claims_anchored": 3,
+    "claims_verified": 2,
+    "shape_errors": [],
+    "dropped_claims": [],
+    "failed_verifications": [
+      {
+        "id": "1",
+        "url": "https://en.wikipedia.org/wiki/Johannes_Juul",
+        "resolved": true,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": false,
+        "reason": "supporting_quote not found in source",
+        "via": "http"
+      }
+    ],
+    "uncovered_shapes": [],
+    "reviewer_notes": [],
+    "verified_from_fetched": 2,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 0,
+    "repair_recovered": 0,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "Johannes Juul's 1957 Gedser turbine ran reliably for eleven years at 200 kW"
+    ],
+    "flagged_count": 1,
+    "verified_count": 2
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "Johannes Juul built the 200 kW Gedser turbine in 1957, which operated reliably for eleven years.",
+      "episode_span": "Johannes Juul's 1957 Gedser turbine ran reliably for eleven years at 200 kW",
+      "source_url": "https://en.wikipedia.org/wiki/Johannes_Juul",
+      "supporting_quote": "The turbine operated from 1957 to 1967 without major issues",
+      "status": "unverified_quote_mismatch",
+      "status_reason": "supporting_quote not found in source"
+    },
+    {
+      "id": "2",
+      "claim": "Power output scales with the square of blade length because swept area is proportional to radius squared.",
+      "episode_span": "Swept area, and therefore power, scales with the square of blade length.",
+      "source_url": "https://engicalchub.com/guides/wind-turbine-power-guide/",
+      "source_title": "Wind Turbine Power Guide",
+      "supporting_quote": "Three variables dominate wind power output: wind speed (cubed in the formula, so a small change has a huge effect), swept area (proportional to rotor radius squared), and air density",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "3",
+      "claim": "Vestas acquired the Herborg design from Karl Erik Jørgensen and Henrik Stiesdal and began series production of 30 kW turbines with 10-metre rotors in 1979.",
+      "episode_span": "Vestas acquired the Herborg design from Karl Erik Jørgensen and Henrik Stiesdal in the late 1970s, tested it in secret, then moved to series production of 30-kilowatt units with 10-metre rotors.",
+      "source_url": "https://www.vestas.com/en/about/this-is-vestas/history/from-1971-1986",
+      "source_title": "From 1971-1986",
+      "supporting_quote": "They call Vestas to ask for help. Vestas tests their design - essentially the same three-blade model used today - and invites Karl and Henrik to join the team. Vestas sells and installs its first turbine – with a 10-metre rotor and capacity of 30 KW",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    }
+  ]
+}
