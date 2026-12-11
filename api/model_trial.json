@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-10T16:58:17Z",
-  "since": "2026-11-26",
-  "baseline_start": "2026-11-12",
+  "generated": "2026-12-11T16:57:37Z",
+  "since": "2026-11-27",
+  "baseline_start": "2026-11-13",
   "timeout_s": 600.0,
   "p95_timeout_share_limit": 0.5,
   "max_p95_regression_pct": 50.0,
@@ -10,7 +10,7 @@
       "stages": {
         "fetch_and_dedup": {
           "n": 15,
-          "p50": 27.28,
+          "p50": 27.26,
           "p95": 36.92,
           "max": 120.06,
           "failures": 0,
@@ -20,7 +20,7 @@
         },
         "generate_digest": {
           "n": 15,
-          "p50": 35.4,
+          "p50": 33.87,
           "p95": 73.88,
           "max": 84.05,
           "failures": 0,
@@ -29,8 +29,8 @@
           "llm_stage": true
         },
         "generate_digest_structural_retry": {
-          "n": 6,
-          "p50": 27.83,
+          "n": 7,
+          "p50": 30.84,
           "p95": 44.33,
           "max": 44.33,
           "failures": 0,
@@ -44,13 +44,13 @@
           "p95": 571.85,
           "max": 614.44,
           "failures": 0,
-          "baseline_p95": 737.62,
+          "baseline_p95": 490.95,
           "p95_timeout_share": 0.953,
           "llm_stage": true
         },
         "grok_leads": {
           "n": 15,
-          "p50": 72.53,
+          "p50": 73.96,
           "p95": 107.16,
           "max": 107.92,
           "failures": 0,
@@ -81,8 +81,8 @@
         "source_integrity_gate": {
           "n": 15,
           "p50": 0.0,
-          "p95": 0.02,
-          "max": 0.69,
+          "p95": 0.01,
+          "max": 0.02,
           "failures": 0,
           "baseline_p95": 1.18,
           "p95_timeout_share": 0.0,
@@ -99,7 +99,7 @@
       "stages": {
         "fetch_and_dedup": {
           "n": 15,
-          "p50": 56.27,
+          "p50": 63.32,
           "p95": 113.69,
           "max": 132.15,
           "failures": 0,
@@ -110,15 +110,15 @@
         "generate_digest": {
           "n": 15,
           "p50": 67.36,
-          "p95": 160.34,
-          "max": 169.94,
+          "p95": 107.22,
+          "max": 160.34,
           "failures": 0,
-          "baseline_p95": 158.7,
-          "p95_timeout_share": 0.267,
+          "baseline_p95": 162.32,
+          "p95_timeout_share": 0.179,
           "llm_stage": true
         },
         "generate_digest_structural_retry": {
-          "n": 9,
+          "n": 10,
           "p50": 54.65,
           "p95": 124.77,
           "max": 124.77,
@@ -129,22 +129,22 @@
         },
         "generate_podcast_script": {
           "n": 15,
-          "p50": 286.9,
-          "p95": 382.23,
-          "max": 435.53,
+          "p50": 305.72,
+          "p95": 435.53,
+          "max": 585.37,
           "failures": 0,
           "baseline_p95": 363.23,
-          "p95_timeout_share": 0.637,
+          "p95_timeout_share": 0.726,
           "llm_stage": true
         },
         "grok_leads": {
           "n": 15,
-          "p50": 80.21,
-          "p95": 114.3,
+          "p50": 88.68,
+          "p95": 140.62,
           "max": 204.22,
           "failures": 0,
           "baseline_p95": 89.84,
-          "p95_timeout_share": 0.191,
+          "p95_timeout_share": 0.234,
           "llm_stage": false
         },
         "market_move_search": {
@@ -170,7 +170,7 @@
         "source_integrity_gate": {
           "n": 15,
           "p50": 0.01,
-          "p95": 0.06,
+          "p95": 0.1,
           "max": 0.3,
           "failures": 0,
           "baseline_p95": 0.58,
@@ -181,14 +181,14 @@
       "episodes": 15,
       "fallbacks": 0,
       "gate_failures": [
-        "tesla/generate_podcast_script: p95 382s is 64% of the 600s request timeout \u2014 no headroom (playbook rule 2)"
+        "tesla/generate_podcast_script: p95 436s is 73% of the 600s request timeout \u2014 no headroom (playbook rule 2)"
       ]
     },
     "models_agents": {
       "stages": {
         "fetch_and_dedup": {
           "n": 15,
-          "p50": 55.98,
+          "p50": 63.58,
           "p95": 83.35,
           "max": 83.64,
           "failures": 0,
@@ -218,7 +218,7 @@
         },
         "generate_podcast_script": {
           "n": 15,
-          "p50": 242.62,
+          "p50": 232.47,
           "p95": 321.15,
           "max": 324.28,
           "failures": 0,
@@ -297,12 +297,12 @@
         },
         "generate_podcast_script": {
           "n": 15,
-          "p50": 301.32,
-          "p95": 391.6,
-          "max": 437.2,
+          "p50": 302.24,
+          "p95": 437.2,
+          "max": 606.58,
           "failures": 0,
           "baseline_p95": 287.76,
-          "p95_timeout_share": 0.653,
+          "p95_timeout_share": 0.729,
           "llm_stage": true
         },
         "source_integrity_flag": {
@@ -317,11 +317,11 @@
         },
         "source_integrity_gate": {
           "n": 15,
-          "p50": 0.02,
+          "p50": 0.01,
           "p95": 0.62,
           "max": 2.32,
           "failures": 0,
-          "baseline_p95": 0.22,
+          "baseline_p95": 0.27,
           "p95_timeout_share": 0.001,
           "llm_stage": false
         }
@@ -329,14 +329,15 @@
       "episodes": 15,
       "fallbacks": 0,
       "gate_failures": [
-        "modern_investing/generate_podcast_script: p95 392s is 65% of the 600s request timeout \u2014 no headroom (playbook rule 2)"
+        "modern_investing/generate_podcast_script: p95 437s is +52% against a 288s baseline (limit +50%)",
+        "modern_investing/generate_podcast_script: p95 437s is 73% of the 600s request timeout \u2014 no headroom (playbook rule 2)"
       ]
     },
     "fascinating_frontiers": {
       "stages": {
         "fetch_and_dedup": {
           "n": 15,
-          "p50": 25.54,
+          "p50": 26.03,
           "p95": 38.51,
           "max": 39.9,
           "failures": 0,
@@ -346,7 +347,7 @@
         },
         "generate_digest": {
           "n": 15,
-          "p50": 71.11,
+          "p50": 69.17,
           "p95": 112.33,
           "max": 126.25,
           "failures": 0,
@@ -376,7 +377,7 @@
         },
         "generate_podcast_script": {
           "n": 15,
-          "p50": 279.9,
+          "p50": 272.9,
           "p95": 472.47,
           "max": 1091.56,
           "failures": 0,
@@ -396,11 +397,11 @@
         },
         "source_integrity_gate": {
           "n": 15,
-          "p50": 0.11,
+          "p50": 0.04,
           "p95": 0.45,
           "max": 0.48,
           "failures": 0,
-          "baseline_p95": 0.41,
+          "baseline_p95": 0.26,
           "p95_timeout_share": 0.001,
           "llm_stage": false
         }
@@ -428,7 +429,7 @@
         },
         "generate_digest": {
           "n": 14,
-          "p50": 60.12,
+          "p50": 70.15,
           "p95": 103.52,
           "max": 111.44,
           "failures": 0,
@@ -437,8 +438,8 @@
           "llm_stage": true
         },
         "generate_digest_structural_retry": {
-          "n": 7,
-          "p50": 57.33,
+          "n": 6,
+          "p50": 43.51,
           "p95": 90.43,
           "max": 90.43,
           "failures": 0,
@@ -452,7 +453,7 @@
           "p95": 513.03,
           "max": 669.86,
           "failures": 0,
-          "baseline_p95": 233.9,
+          "baseline_p95": 238.91,
           "p95_timeout_share": 0.855,
           "llm_stage": true
         },
@@ -480,7 +481,7 @@
       "episodes": 14,
       "fallbacks": 0,
       "gate_failures": [
-        "planetterrian/generate_podcast_script: p95 513s is +119% against a 234s baseline (limit +50%)",
+        "planetterrian/generate_podcast_script: p95 513s is +115% against a 239s baseline (limit +50%)",
         "planetterrian/generate_podcast_script: p95 513s is 86% of the 600s request timeout \u2014 no headroom (playbook rule 2)"
       ]
     }
@@ -492,14 +493,15 @@
   "any_trial_data": true,
   "failures": [
     "spacex/generate_podcast_script: p95 572s is 95% of the 600s request timeout \u2014 no headroom (playbook rule 2)",
-    "tesla/generate_podcast_script: p95 382s is 64% of the 600s request timeout \u2014 no headroom (playbook rule 2)",
+    "tesla/generate_podcast_script: p95 436s is 73% of the 600s request timeout \u2014 no headroom (playbook rule 2)",
     "models_agents/generate_podcast_script: p95 321s is 54% of the 600s request timeout \u2014 no headroom (playbook rule 2)",
-    "modern_investing/generate_podcast_script: p95 392s is 65% of the 600s request timeout \u2014 no headroom (playbook rule 2)",
+    "modern_investing/generate_podcast_script: p95 437s is +52% against a 288s baseline (limit +50%)",
+    "modern_investing/generate_podcast_script: p95 437s is 73% of the 600s request timeout \u2014 no headroom (playbook rule 2)",
     "fascinating_frontiers/generate_digest_structural_retry: p95 900s is +711% against a 111s baseline (limit +50%)",
     "fascinating_frontiers/generate_digest_structural_retry: p95 900s is 150% of the 600s request timeout \u2014 no headroom (playbook rule 2)",
     "fascinating_frontiers/generate_digest_structural_retry: 1 failed stage(s) in the trial window",
     "fascinating_frontiers/generate_podcast_script: p95 472s is 79% of the 600s request timeout \u2014 no headroom (playbook rule 2)",
-    "planetterrian/generate_podcast_script: p95 513s is +119% against a 234s baseline (limit +50%)",
+    "planetterrian/generate_podcast_script: p95 513s is +115% against a 239s baseline (limit +50%)",
     "planetterrian/generate_podcast_script: p95 513s is 86% of the 600s request timeout \u2014 no headroom (playbook rule 2)"
   ],
   "gate": "FAIL"
