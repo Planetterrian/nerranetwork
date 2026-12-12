@@ -9,7 +9,7 @@
     <docs>http://www.rssboard.org/rss-specification</docs>
     <generator>python-feedgen</generator>
     <language>en-us</language>
-    <lastBuildDate>Fri, 11 Dec 2026 10:53:22 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 12 Dec 2026 10:56:47 +0000</lastBuildDate>
     <itunes:author>Patrick</itunes:author>
     <itunes:category text="Technology" />
     <itunes:category text="News">
@@ -23,6 +23,149 @@
     </itunes:owner>
     <itunes:summary>The day's AI model releases and agent tools, each with its source, the link to where it was announced. For people who use these tools, not people who sell them: new models, open-weight drops, agent frameworks, benchmarks and pricing. Corrections and the claim record at nerranetwork.com/claims.</itunes:summary>
     <itunes:type>episodic</itunes:type>
+    <item>
+      <title>Ep 262: OpenAI Releases GPT-6.3 Astra Flagship Model</title>
+      <description>Models &amp; Agents
+&lt;b&gt;OpenAI's GPT-6.3 Astra triples usage limits for ChatGPT subscribers while adding native audio and video processing.&lt;/b&gt;
+
+&lt;b&gt;What You Need to Know:&lt;/b&gt; OpenAI released GPT-6.3 Astra as its new flagship model, with direct audio-video input, a persistent reasoning mode that can run up to 24 hours, 25% faster API serving, and 3x usage allowances on paid ChatGPT plans. It leads on Terminal-Bench 4.1 at roughly one-tenth the cost per task of Claude Fable 5.2. Builders should test the new persistent mode and video understanding tool in the Responses API this week for long-horizon coding and design tasks.
+
+Top Story
+OpenAI introduced GPT-6.3 Astra, its new flagship model for coding, visual design, and professional work. The model processes audio and video directly as tokens rather than relying on transcripts or frame extraction. It includes a persistent reasoning mode that lets the model work on a single request for up to 24 hours. On Terminal-Bench 4.1 the model scores higher than Gemini 4 Neon and Claude Fable 5.2 at one-tenth of Fable’s cost per task. ChatGPT Plus, Pro, and Business users receive three times the usage allowance compared with GPT-6.2 Astra. In the API both standard and fast modes run 25 percent faster at the same pricing as the prior version. The model is rolling out today to Plus, Pro, Business, Enterprise, and Edu users in ChatGPT and Codex, and is available now in the API. GPT-6.3 Astra sets a new frontier across coding, visual design, and professional work. It unlocks the ability to build things end to end that no model could before. At medium effort the model achieves the highest scores and the lowest cost per task across key benchmarks including AA Intelligence Index v5.0.2, Terminal-Bench-Science 0.1, Harvey Legal Agent Benchmark-AA v1.1, and internal Data Science tasks. The model communicates clearly, uses context effectively, and better understands user intent. Early testers noted it feels approachable even when handling complex ideas. GPT-6.3 Astra is the first Astra version that can perceive motion and sound directly. This capability allows it to understand how speech, audio, and action fit together. Internal designers found its frontend designs more stylistically creative and responsive. Across 855 website prompts reviewers preferred sites built by GPT-6.3 Astra over those built by GPT-6.2 Astra in nearly four out of five comparisons. The model learns from how a team has built and tested similar features and follows project conventions. It is also better at judging when to involve a developer. GPT-6.3 Astra sets a new high of 89.6 percent on the Vals AI Code Migration benchmark, which measures how well models rewrite programs in another language without changing behavior. Source: &lt;a href="https://openai.com/index/introducing-gpt-6-3-astra"&gt;openai.com&lt;/a&gt;
+
+Model Updates
+&lt;b&gt;Alibaba's Qwen team unveils Qwen-SVG, an AI model that generates images, animation, text, and sound as code: The Decoder&lt;/b&gt;
+Qwen-SVG outputs complete cartoon scenes with visuals, animation, subtitles, and sound entirely in editable SVG and CodeAudio formats. The approach keeps every element modifiable after generation instead of using internal numerical representations. No benchmarks or model-size details were released. Source: &lt;a href="https://the-decoder.com/alibabas-qwen-team-unveils-qwen-svg-an-ai-model-that-generates-images-animation-text-and-sound-as-code/"&gt;the-decoder.com&lt;/a&gt;
+
+&lt;b&gt;Zyphra Releases ZAYA1.5-8B-Diffusion: A Self-Speculative MoE Diffusion LLM With 1.3B Active Parameters and Up to 2.1x Faster Decoding: MarkTechPost&lt;/b&gt;
+ZAYA1.5-8B-Diffusion is an Apache 2.0 MoE diffusion language model with 8.8B total parameters and 1.3B active parameters. It drafts and verifies tokens in a single forward pass. The model achieves up to 2.1x faster decoding than prior approaches. Source: &lt;a href="https://www.marktechpost.com/2026/12/11/zyphra-zaya1-5-8b-diffusion-release/"&gt;marktechpost.com&lt;/a&gt;
+
+&lt;b&gt;IndiaAI Mission-supported Chariot-1 Foundation Models Launched to Boost Indigenous AI Capabilities: DD News&lt;/b&gt;
+The IndiaAI Mission released Chariot-1 foundation models to strengthen domestic AI capabilities. The announcement focuses on building models from scratch within India. Source: &lt;a href="https://ddnews.gov.in/en/indiaai-mission-supported-chariot-1-foundation-models-launched-to-boost-indigenous-ai-capabilities/"&gt;ddnews.gov.in&lt;/a&gt;
+
+&lt;b&gt;LLM vs SLM: 5x Cheaper Tokens and When Small Wins: shattered.io&lt;/b&gt;
+Small language models deliver up to 5x lower token costs than large models on equivalent tasks. The comparison highlights scenarios where smaller models remain competitive on quality while cutting inference expense. Source: &lt;a href="https://shattered.io/llm-vs-slm-gpt-6-2-astra-8-vs-gemini-4-hydrogen-1-50-input-dec-11/"&gt;shattered.io&lt;/a&gt;
+
+Agent &amp; Tool Developments
+&lt;b&gt;CrowdStrike and Nvidia Partner towards a Kill Switch for AI Agents: Redmond Channel Partner&lt;/b&gt;
+CrowdStrike and Nvidia are developing controls that can halt or contain autonomous AI agents. The partnership targets enterprise safety requirements for agentic systems. Source: &lt;a href="https://rcpmag.com/articles/2026/12/11/crowdstrike-and-nvidia-partner.aspx"&gt;rcpmag.com&lt;/a&gt;
+
+&lt;b&gt;Microsoft gives Copilot Studio customers until December 23 to preserve real-time AI agent protections: Computerworld&lt;/b&gt;
+Microsoft extended a deadline to December 23 for Copilot Studio users to maintain existing real-time protections on AI agents. Customers must take action before the cutoff to retain current safeguards. Source: &lt;a href="https://www.computerworld.com/article/4259987/microsoft-gives-copilot-studio-customers-until-december-23-to-preserve-real-time-ai-agent-protections.html"&gt;computerworld.com&lt;/a&gt;
+
+&lt;b&gt;AWS re:Invent 2026 – can Greenlight make autonomous agents safe for enterprise use?: Diginomica&lt;/b&gt;
+Greenlight was presented at AWS re:Invent as a potential control layer for running autonomous agents safely inside enterprise environments. The session examined governance and oversight mechanisms. Source: &lt;a href="https://diginomica.com/aws-reinvent-2026-can-greenlight-make-autonomous-agents-safe-enterprise-use"&gt;diginomica.com&lt;/a&gt;
+
+Practical &amp; Community
+&lt;b&gt;Adding GraphQL support to Datasette, and assembling queries with Datasette Agent (Advent Day 11): Simon Willison&lt;/b&gt;
+The datasette-graphql plugin now integrates with Datasette Agent so the agent can help compose and test GraphQL queries against SQLite data. A demonstration video shows the agent suggesting a creative workaround for denormalized data. Source: &lt;a href="https://simonwillison.net/2026/Dec/11/adding-graphql-support-to-datasette/"&gt;simonwillison.net&lt;/a&gt;
+
+&lt;b&gt;Cloudflare open-sources Infire, its Rust LLM inference engine: MLQ.ai&lt;/b&gt;
+Cloudflare released Infire, a Rust-based LLM inference engine, under an open-source license. The engine supports RDMA disaggregated prefill and decode stages. Source: &lt;a href="https://mlq.ai/news/cloudflare-open-sources-infire-its-rust-llm-inference-engine-with-rdma-disaggregated-prefilldecode/"&gt;mlq.ai&lt;/a&gt;
+
+&lt;b&gt;Anthropic opens Claude Duet to more than 150 countries: The Rundown AI&lt;/b&gt;
+Anthropic expanded access to Claude Duet across more than 150 countries. The rollout broadens availability of the multi-model agent interface. Source: &lt;a href="https://www.therundown.ai/news/claude-duet-global-rollout"&gt;therundown.ai&lt;/a&gt;
+
+&lt;b&gt;Corvic AI and IndyKite Announce Partnership to Advance Enterprise AI Agent Intelligence and Governance: AiThority&lt;/b&gt;
+Corvic AI and IndyKite formed a partnership focused on enterprise agent intelligence and governance tooling. The collaboration targets production deployment of agent systems. Source: &lt;a href="https://aithority.com/machine-learning/generative-ai/corvic-ai-and-indykite-announce-partnership-to-advance-enterprise-ai-agent-intelligence-and-governance/"&gt;aithority.com&lt;/a&gt;
+
+Also Today
+&lt;b&gt;Best Know Your Agent (KYA) Software: 4 Platforms Compared: shattered.io&lt;/b&gt; Source: &lt;a href="https://shattered.io/best-know-your-agent-kya-software/"&gt;shattered.io&lt;/a&gt;
+
+&lt;b&gt;Cut Enterprise AI Agent Costs Without Moving Data: Snowflake&lt;/b&gt; Source: &lt;a href="https://www.snowflake.com/en/blog/lower-ai-agent-costs-snowflake-aible/"&gt;snowflake.com&lt;/a&gt;
+
+&lt;b&gt;Governing autonomy: How to inventory, manage and control AI agents: SC Media&lt;/b&gt; Source: &lt;a href="https://www.scworld.com/resource/governing-autonomy-how-to-inventory-manage-and-control-ai-agents"&gt;scworld.com&lt;/a&gt;
+
+&lt;b&gt;AI in the Workplace in 2027: From Doing the Work to Managing AI Agents: citybiz&lt;/b&gt; Source: &lt;a href="https://www.citybiz.co/article/945617/ai-in-the-workplace-in-2027-from-doing-the-work-to-managing-ai-agents/"&gt;citybiz.co&lt;/a&gt;
+
+Under the Hood: Tracking open-weight model downloads
+The TRACE Act creates separate compliance paths for uploading versus downloading open model weights. Uploaders face disclosure rules tied to distribution scale, while downloaders must maintain records of acquisition and intended use. The design separates liability so that large-scale distribution triggers review without blocking individual or small-team experimentation. Enforcement focuses on verifiable logs rather than content inspection of the weights themselves. This structure reduces the compliance burden on researchers and startups while still giving regulators visibility into high-volume transfers. Builders evaluating open models should confirm whether their planned usage volume crosses any reporting thresholds before integrating weights into production pipelines. The legislation distinguishes obligations based on role in the supply chain. Uploaders of large volumes must provide distribution details that allow oversight of widespread releases. Downloaders keep acquisition logs that support traceability without requiring inspection of model contents. The approach aims to balance regulatory visibility with continued access for smaller users and research groups. Practical implementation relies on record-keeping rather than technical restrictions on the weights. Teams planning production use of open models can review their expected download volumes against the thresholds described in the act to determine whether additional logging steps apply. Source: &lt;a href="https://latent.space/p/ainews-template-substack-style-02ee96225573512b/"&gt;latent.space&lt;/a&gt;
+
+Things to Try This Week
+• Test GPT-6.3 Astra’s persistent reasoning mode in the Responses API on a multi-hour coding or design task to see how the 24-hour deadline changes output quality.
+• Try Qwen-SVG for generating fully editable animated scenes if your workflow needs vector output that remains modifiable after generation.
+• Run the new datasette-graphql plugin with Datasette Agent to let the agent help write and debug GraphQL queries against your SQLite datasets.
+• Compare ZAYA1.5-8B-Diffusion against your current decoder on latency-sensitive tasks to measure the 2.1x speedup in practice.
+• Review the TRACE Act requirements if you distribute or consume open-weight models at scale to ensure your logging meets the new obligations.
+
+On the Horizon
+• Microsoft requires Copilot Studio customers to act by December 23 to keep current real-time AI agent protections: https://www.computerworld.com/article/4259987/microsoft-gives-copilot-studio-customers-until-december-23-to-preserve-real-time-ai-agent-protections.html</description>
+      <guid isPermaLink="false">models-agents-video-ep262-20261212</guid>
+      <enclosure url="https://audio.nerranetwork.com/video/models_agents/Models_Agents_Ep262_20261212.mp4" length="197254909" type="video/mp4" />
+      <pubDate>Sat, 12 Dec 2026 08:00:00 +0000</pubDate>
+      <itunes:image href="https://audio.nerranetwork.com/art/models_agents/Models_Agents_Ep262_20261212.jpg" />
+      <itunes:duration>07:57</itunes:duration>
+      <itunes:explicit>no</itunes:explicit>
+      <itunes:summary># Models &amp; Agents
+&gt; **OpenAI's GPT-6.3 Astra triples usage limits for ChatGPT subscribers while adding native audio and video processing.**
+
+**What You Need to Know:** OpenAI released GPT-6.3 Astra as its new flagship model, with direct audio-video input, a persistent reasoning mode that can run up to 24 hours, 25% faster API serving, and 3x usage allowances on paid ChatGPT plans. It leads on Terminal-Bench 4.1 at roughly one-tenth the cost per task of Claude Fable 5.2. Builders should test the new persistent mode and video understanding tool in the Responses API this week for long-horizon coding and design tasks.
+---
+### Top Story
+OpenAI introduced GPT-6.3 Astra, its new flagship model for coding, visual design, and professional work. The model processes audio and video directly as tokens rather than relying on transcripts or frame extraction. It includes a persistent reasoning mode that lets the model work on a single request for up to 24 hours. On Terminal-Bench 4.1 the model scores higher than Gemini 4 Neon and Claude Fable 5.2 at one-tenth of Fable’s cost per task. ChatGPT Plus, Pro, and Business users receive three times the usage allowance compared with GPT-6.2 Astra. In the API both standard and fast modes run 25 percent faster at the same pricing as the prior version. The model is rolling out today to Plus, Pro, Business, Enterprise, and Edu users in ChatGPT and Codex, and is available now in the API. GPT-6.3 Astra sets a new frontier across coding, visual design, and professional work. It unlocks the ability to build things end to end that no model could before. At medium effort the model achieves the highest scores and the lowest cost per task across key benchmarks including AA Intelligence Index v5.0.2, Terminal-Bench-Science 0.1, Harvey Legal Agent Benchmark-AA v1.1, and internal Data Science tasks. The model communicates clearly, uses context effectively, and better understands user intent. Early testers noted it feels approachable even when handling complex ideas. GPT-6.3 Astra is the first Astra version that can perceive motion and sound directly. This capability allows it to understand how speech, audio, and action fit together. Internal designers found its frontend designs more stylistically creative and responsive. Across 855 website prompts reviewers preferred sites built by GPT-6.3 Astra over those built by GPT-6.2 Astra in nearly four out of five comparisons. The model learns from how a team has built and tested similar features and follows project conventions. It is also better at judging when to involve a developer. GPT-6.3 Astra sets a new high of 89.6 percent on the Vals AI Code Migration benchmark, which measures how well models rewrite programs in another language without changing behavior. Source: [openai.com](https://openai.com/index/introducing-gpt-6-3-astra)
+---
+### Model Updates
+**Alibaba's Qwen team unveils Qwen-SVG, an AI model that generates images, animation, text, and sound as code: The Decoder**
+Qwen-SVG outputs complete cartoon scenes with visuals, animation, subtitles, and sound entirely in editable SVG and CodeAudio formats. The approach keeps every element modifiable after generation instead of using internal numerical representations. No benchmarks or model-size details were released. Source: [the-decoder.com](https://the-decoder.com/alibabas-qwen-team-unveils-qwen-svg-an-ai-model-that-generates-images-animation-text-and-sound-as-code/)
+
+**Zyphra Releases ZAYA1.5-8B-Diffusion: A Self-Speculative MoE Diffusion LLM With 1.3B Active Parameters and Up to 2.1x Faster Decoding: MarkTechPost**
+ZAYA1.5-8B-Diffusion is an Apache 2.0 MoE diffusion language model with 8.8B total parameters and 1.3B active parameters. It drafts and verifies tokens in a single forward pass. The model achieves up to 2.1x faster decoding than prior approaches. Source: [marktechpost.com](https://www.marktechpost.com/2026/12/11/zyphra-zaya1-5-8b-diffusion-release/)
+
+**IndiaAI Mission-supported Chariot-1 Foundation Models Launched to Boost Indigenous AI Capabilities: DD News**
+The IndiaAI Mission released Chariot-1 foundation models to strengthen domestic AI capabilities. The announcement focuses on building models from scratch within India. Source: [ddnews.gov.in](https://ddnews.gov.in/en/indiaai-mission-supported-chariot-1-foundation-models-launched-to-boost-indigenous-ai-capabilities/)
+
+**LLM vs SLM: 5x Cheaper Tokens and When Small Wins: shattered.io**
+Small language models deliver up to 5x lower token costs than large models on equivalent tasks. The comparison highlights scenarios where smaller models remain competitive on quality while cutting inference expense. Source: [shattered.io](https://shattered.io/llm-vs-slm-gpt-6-2-astra-8-vs-gemini-4-hydrogen-1-50-input-dec-11/)
+---
+### Agent &amp; Tool Developments
+**CrowdStrike and Nvidia Partner towards a Kill Switch for AI Agents: Redmond Channel Partner**
+CrowdStrike and Nvidia are developing controls that can halt or contain autonomous AI agents. The partnership targets enterprise safety requirements for agentic systems. Source: [rcpmag.com](https://rcpmag.com/articles/2026/12/11/crowdstrike-and-nvidia-partner.aspx)
+
+**Microsoft gives Copilot Studio customers until December 23 to preserve real-time AI agent protections: Computerworld**
+Microsoft extended a deadline to December 23 for Copilot Studio users to maintain existing real-time protections on AI agents. Customers must take action before the cutoff to retain current safeguards. Source: [computerworld.com](https://www.computerworld.com/article/4259987/microsoft-gives-copilot-studio-customers-until-december-23-to-preserve-real-time-ai-agent-protections.html)
+
+**AWS re:Invent 2026 – can Greenlight make autonomous agents safe for enterprise use?: Diginomica**
+Greenlight was presented at AWS re:Invent as a potential control layer for running autonomous agents safely inside enterprise environments. The session examined governance and oversight mechanisms. Source: [diginomica.com](https://diginomica.com/aws-reinvent-2026-can-greenlight-make-autonomous-agents-safe-enterprise-use)
+---
+### Practical &amp; Community
+**Adding GraphQL support to Datasette, and assembling queries with Datasette Agent (Advent Day 11): Simon Willison**
+The datasette-graphql plugin now integrates with Datasette Agent so the agent can help compose and test GraphQL queries against SQLite data. A demonstration video shows the agent suggesting a creative workaround for denormalized data. Source: [simonwillison.net](https://simonwillison.net/2026/Dec/11/adding-graphql-support-to-datasette/)
+
+**Cloudflare open-sources Infire, its Rust LLM inference engine: MLQ.ai**
+Cloudflare released Infire, a Rust-based LLM inference engine, under an open-source license. The engine supports RDMA disaggregated prefill and decode stages. Source: [mlq.ai](https://mlq.ai/news/cloudflare-open-sources-infire-its-rust-llm-inference-engine-with-rdma-disaggregated-prefilldecode/)
+
+**Anthropic opens Claude Duet to more than 150 countries: The Rundown AI**
+Anthropic expanded access to Claude Duet across more than 150 countries. The rollout broadens availability of the multi-model agent interface. Source: [therundown.ai](https://www.therundown.ai/news/claude-duet-global-rollout)
+
+**Corvic AI and IndyKite Announce Partnership to Advance Enterprise AI Agent Intelligence and Governance: AiThority**
+Corvic AI and IndyKite formed a partnership focused on enterprise agent intelligence and governance tooling. The collaboration targets production deployment of agent systems. Source: [aithority.com](https://aithority.com/machine-learning/generative-ai/corvic-ai-and-indykite-announce-partnership-to-advance-enterprise-ai-agent-intelligence-and-governance/)
+---
+### Also Today
+**Best Know Your Agent (KYA) Software: 4 Platforms Compared: shattered.io** Source: [shattered.io](https://shattered.io/best-know-your-agent-kya-software/)
+
+**Cut Enterprise AI Agent Costs Without Moving Data: Snowflake** Source: [snowflake.com](https://www.snowflake.com/en/blog/lower-ai-agent-costs-snowflake-aible/)
+
+**Governing autonomy: How to inventory, manage and control AI agents: SC Media** Source: [scworld.com](https://www.scworld.com/resource/governing-autonomy-how-to-inventory-manage-and-control-ai-agents)
+
+**AI in the Workplace in 2027: From Doing the Work to Managing AI Agents: citybiz** Source: [citybiz.co](https://www.citybiz.co/article/945617/ai-in-the-workplace-in-2027-from-doing-the-work-to-managing-ai-agents/)
+---
+### Under the Hood: Tracking open-weight model downloads
+The TRACE Act creates separate compliance paths for uploading versus downloading open model weights. Uploaders face disclosure rules tied to distribution scale, while downloaders must maintain records of acquisition and intended use. The design separates liability so that large-scale distribution triggers review without blocking individual or small-team experimentation. Enforcement focuses on verifiable logs rather than content inspection of the weights themselves. This structure reduces the compliance burden on researchers and startups while still giving regulators visibility into high-volume transfers. Builders evaluating open models should confirm whether their planned usage volume crosses any reporting thresholds before integrating weights into production pipelines. The legislation distinguishes obligations based on role in the supply chain. Uploaders of large volumes must provide distribution details that allow oversight of widespread releases. Downloaders keep acquisition logs that support traceability without requiring inspection of model contents. The approach aims to balance regulatory visibility with continued access for smaller users and research groups. Practical implementation relies on record-keeping rather than technical restrictions on the weights. Teams planning production use of open models can review their expected download volumes against the thresholds described in the act to determine whether additional logging steps apply. Source: [latent.space](https://latent.space/p/ainews-template-substack-style-02ee96225573512b/)
+---
+### Things to Try This Week
+- Test GPT-6.3 Astra’s persistent reasoning mode in the Responses API on a multi-hour coding or design task to see how the 24-hour deadline changes output quality.
+- Try Qwen-SVG for generating fully editable animated scenes if your workflow needs vector output that remains modifiable after generation.
+- Run the new datasette-graphql plugin with Datasette Agent to let the agent help write and debug GraphQL queries against your SQLite datasets.
+- Compare ZAYA1.5-8B-Diffusion against your current decoder on latency-sensitive tasks to measure the 2.1x speedup in practice.
+- Review the TRACE Act requirements if you distribute or consume open-weight models at scale to ensure your logging meets the new obligations.
+---
+### On the Horizon
+- Microsoft requires Copilot Studio customers to act by December 23 to keep current real-time AI agent protections: https://www.computerworld.com/article/4259987/microsoft-gives-copilot-studio-customers-until-december-23-to-preserve-real-time-ai-agent-protections.html
+</itunes:summary>
+      <itunes:episode>262</itunes:episode>
+      <itunes:title>Ep 262: OpenAI Releases GPT-6.3 Astra Flagship Model</itunes:title>
+      <itunes:episodeType>full</itunes:episodeType>
+    <podcast:transcript url="https://nerranetwork.com/digests/models_agents/Models_Agents_Ep262_20261212_transcript.json" type="application/json" /><podcast:chapters url="https://nerranetwork.com/digests/models_agents/chapters_ep262.json" type="application/json+chapters" /></item>
     <item>
       <title>Ep 261: Anthropic Revises Catastrophic Risk Assessment</title>
       <description>&lt;b&gt;Anthropic raised its misalignment risk rating for frontier models from very low to low after testing its newest internal systems.&lt;/b&gt;
@@ -4606,162 +4749,5 @@ The maintainer of Inkvec proposes a 1D CNN over closed outlines for node placeme
       <itunes:title>Ep 233: Gemini 4 Hydrogen ships at $1.50/$7.50 per million tokens and powers the free tier plus…</itunes:title>
       <itunes:episodeType>full</itunes:episodeType>
     <podcast:transcript url="https://nerranetwork.com/digests/models_agents/Models_Agents_Ep233_20261113_transcript.json" type="application/json" /><podcast:chapters url="https://nerranetwork.com/digests/models_agents/chapters_ep233.json" type="application/json+chapters" /></item>
-    <item>
-      <title>Ep 232: Google's Gemini Decision 1 scores up to 1,000 multimodal questions in one 150-250 ms pass…</title>
-      <description>Models &amp; Agents
-&lt;b&gt;Google's Gemini Decision 1 scores up to 1,000 multimodal questions in one 150-250 ms pass at $0.10 per million input tokens with zero output cost.&lt;/b&gt;
-
-&lt;b&gt;What You Need to Know:&lt;/b&gt; Google launched the Gemini Decisions API powered by Gemini Decision 1, a specialized model that returns calibrated probabilities for yes/no, choice, and rubric questions over text, images, audio, video, and PDFs without generating tokens. The API targets agent routing, policy checks, and tool selection with 256K context and native multimodality. Builders should test it against Jev and OpenAI's decision endpoints for cost and latency on shared workloads.
-
-Top Story
-Google launched the Gemini Decisions API powered by the new Gemini Decision 1 model. It evaluates up to 1,000 independent yes/no, choice, or rubric questions against one shared multimodal input in a single forward pass and returns calibrated probabilities plus per-answer scores. The model supports text, images, audio, video, and PDFs up to 256K tokens, runs only on Google's hosted API, and bills $0.10 per million input tokens with zero output tokens. It leads seven of nine internal benchmarks with the lowest calibration error while delivering 150-250 ms end-to-end latency. Developers can use it today for fast branching decisions inside agents by passing a shared input and a map of typed questions. Watch how teams integrate it for routing and policy enforcement versus generating free-form text with standard models. Source: &lt;a href="https://simonwillison.net/2026/Nov/11/gemini-decisions-api/"&gt;simonwillison.net&lt;/a&gt;
-
-Model Updates
-&lt;b&gt;Announcing AlphaGenome 2 DNA sequence model: Demis Hassabis (DeepMind)&lt;/b&gt;
-AlphaGenome 2 is a conditional DNA sequence model that predicts regulatory activity and variant effects in specific cell types from a 1 Mb window plus a 256-dimensional cell-state embedding. It resolves closely related cell types and adapts to unseen single-cell datasets without fine-tuning, outperforming fine-tuned AlphaGenome 1, Borzoi, and Scooby on single-cell eQTL and enhancer-gene benchmarks. The model is available for non-commercial academic research through the AlphaGenome API. Source: &lt;a href="https://www.alphagenomedocs.com/"&gt;alphagenomedocs.com&lt;/a&gt;
-
-&lt;b&gt;Google DeepMind Releases AlphaGenome 2 for Cell-Type-Specific Variant Effects: MarkTechPost&lt;/b&gt;
-Training used 2048 TPU v4 chips across bulk and single-cell tracks, followed by condition refinement, distillation, and post-training that maps raw scRNA-seq counts into the model's condition space. On GTEx tissues the median Pearson r for cross-tissue expression changes rose from 0.61 to 0.71. The model outputs RNA coverage, CAGE, splicing, chromatin accessibility, histone marks, TF binding, contact maps, and CpG methylation. Source: &lt;a href="https://www.marktechpost.com/2026/11/11/google-deepmind-alphagenome-2-cell-type-variant-effects/"&gt;marktechpost.com&lt;/a&gt;
-
-Agent &amp; Tool Developments
-&lt;b&gt;Databricks Rebuilds Its Genie AI Platform As An Always-On Autonomous Enterprise Agent: SMBtech&lt;/b&gt;
-Databricks rebuilt Genie as a persistent autonomous enterprise agent that runs continuously rather than on-demand. The update targets production workloads where agents must maintain state and act without repeated human triggers. Source: &lt;a href="https://smbtech.au/news/databricks-rebuilds-its-genie-ai-platform-as-an-always-on-autonomous-enterprise-agent/"&gt;smbtech.au&lt;/a&gt;
-
-&lt;b&gt;Build autonomous AI agents with Amazon Bedrock and Spring AI: Amazon Web Services (AWS)&lt;/b&gt;
-The guide shows how to combine Amazon Bedrock foundation models with Spring AI to orchestrate autonomous agents that call tools, maintain memory, and handle multi-step workflows. It includes code examples for defining agents, tool schemas, and execution loops inside Spring Boot applications. Source: &lt;a href="https://aws.amazon.com/blogs/machine-learning/build-autonomous-ai-agents-with-amazon-bedrock-and-spring-ai/"&gt;aws.amazon.com&lt;/a&gt;
-
-&lt;b&gt;Google releases open-source agent substrate for secure AI sandboxing: SC Media&lt;/b&gt;
-Google open-sourced an agent substrate that provides a controlled sandbox for running AI agents with enforced boundaries on actions and data access. The release aims to reduce risks when agents interact with external systems or sensitive resources. Source: &lt;a href="https://www.scworld.com/brief/google-releases-open-source-agent-substrate-for-secure-ai-sandboxing/"&gt;scworld.com&lt;/a&gt;
-
-&lt;b&gt;aws-emulator: Simon Willison (AI builder)&lt;/b&gt;
-AWS released an official local emulator written entirely by autonomous AI agents that covers 438 API models across more than 200 services. It runs via Docker on macOS and Windows, lets the AWS CLI and SDKs target a local HTTPS endpoint, and supports development and CI without an AWS account or paid keys. Source: &lt;a href="https://simonwillison.net/2026/Nov/11/aws-emulator/"&gt;simonwillison.net&lt;/a&gt;
-
-Practical &amp; Community
-&lt;b&gt;WhiteMatter: $20 Million Series A To Expand Enterprise AI Agent Governance: Pulse 2.0&lt;/b&gt;
-WhiteMatter raised $20 million led by Blumberg Capital to scale its platform that governs autonomous AI agents across endpoints, browsers, SaaS apps, cloud, and code. The system deploys a dedicated Guardian agent for every customer agent, enforces policies in 2.24 ms, and currently manages 2.25 million agents with 116 billion interactions governed. Source: &lt;a href="https://pulse2.com/whitematter-20-million-series-a-to-expand-enterprise-ai-agent-governance/"&gt;pulse2.com&lt;/a&gt;
-
-&lt;b&gt;Plurai raises $13M to catch AI agent failures before customers do: Ynetnews&lt;/b&gt;
-Plurai closed a $13 million seed round led by Team8 to advance its simulation and reliability platform for AI agents. The funding will expand work on catching failures in autonomous systems before they reach production users. Source: &lt;a href="https://www.ynetnews.com/business/article/bkhfcabame/"&gt;ynetnews.com&lt;/a&gt;
-
-&lt;b&gt;How to Use Apple's fm CLI to Run On-Device LLMs From Python: Towards Data Science&lt;/b&gt;
-The post demonstrates Apple's fm command-line tool for running on-device language models from Python scripts. It covers installation, model selection, and integration patterns for private, local inference without cloud calls. Source: &lt;a href="https://towardsdatascience.com/how-to-use-apples-fm-cli-to-run-on-device-llms-from-python/"&gt;towardsdatascience.com&lt;/a&gt;
-
-Also Today
-&lt;b&gt;JetBlue president says airlines should follow customers' lead on AI booking agents: Reuters&lt;/b&gt;
-JetBlue's president stated that airlines should observe how customers already use AI booking agents rather than blocking them. Source: &lt;a href="https://www.reuters.com/legal/litigation/jetblue-president-says-airlines-should-follow-customers-lead-ai-booking-agents-2026-11-12/"&gt;reuters.com&lt;/a&gt;
-
-&lt;b&gt;United Airlines Blocks A.I. Agents From Booking Flights on Customers’ Behalf: The New York Times&lt;/b&gt;
-United Airlines implemented blocks preventing third-party AI agents from completing flight bookings on its app and website. Source: &lt;a href="https://www.nytimes.com/2026/11/11/business/united-airlines-ai-agents-booking-flights.html"&gt;nytimes.com&lt;/a&gt;
-
-&lt;b&gt;Google Brings Gemini Live to Apple CarPlay: PYMNTS.com&lt;/b&gt;
-Google extended Gemini Live voice interaction to Apple CarPlay, allowing drivers to use the assistant while driving. Source: &lt;a href="https://www.pymnts.com/news/artificial-intelligence/2026/google-brings-gemini-live-to-apple-carplay/"&gt;pymnts.com&lt;/a&gt;
-
-&lt;b&gt;United blocks third-party AI agents from app, website: PhocusWire&lt;/b&gt;
-United expanded its restrictions to stop third-party AI agents from accessing its booking systems through the app and website. Source: &lt;a href="https://www.phocuswire.com/news/technology/united-blocks-third-party-ai-agents-from-app-website"&gt;phocuswire.com&lt;/a&gt;
-
-&lt;b&gt;NVIDIA expands open-source contributions for AI agents and Kubernetes infrastructure: varindia&lt;/b&gt;
-NVIDIA released additional open-source components aimed at AI agent security and Kubernetes-based inference infrastructure. Source: &lt;a href="https://www.varindia.com/news/nvidia-expands-open-source-contributions-for-ai-agents-and-kubernetes-infrastructure"&gt;varindia.com&lt;/a&gt;
-
-&lt;b&gt;WikiTrace: Evidence-Linked Memory System Enhances LLM Agent Performance: Blockchain News&lt;/b&gt;
-WikiTrace adds an evidence-linked memory layer that improves LLM agent performance by tying retrieved facts to verifiable sources. Source: &lt;a href="https://blockchain.news/news/wikitrace-evidence-linked-memory-llm"&gt;blockchain.news&lt;/a&gt;
-
-Under the Hood: Context Rot in Long-Running AI Agents
-Agents lose track of earlier instructions because new tokens steadily dilute the relative weight of the system prompt inside a growing context window. Attention in transformers follows a U-shaped pattern that favors the very start and very end of the sequence while the middle receives sharply lower weight. Once a long-running agent accumulates tool outputs, reasoning traces, and sub-agent replies, the original constraints drift into that low-attention zone and stop influencing generation. The mechanical fix is to move critical rules out of the single context window entirely: store them in persistent external memory, retrieve them at every step, and re-inject them as structured context rather than relying on positional attention. Periodic summarization or hierarchical task graphs further reduce noise by compressing history while preserving goal structure. Teams that keep the system prompt static and let the context grow past roughly 20k-50k tokens see the highest drift rates; the practical safeguard is to treat the prompt as a short, high-priority prefix and treat everything else as queryable memory. When to prefer this approach: any agent expected to run more than a few dozen turns or handle conflicting sub-goals; the alternative of simply lengthening the context window only delays the same attention decay. Source: &lt;a href="https://www.thoughtworks.com/insights/blog/generative-ai/what-is-context-rot"&gt;thoughtworks.com&lt;/a&gt;
-
-Things to Try This Week
-• Test the Gemini Decisions API on a routing or policy-check task inside an existing agent loop to measure latency and cost against your current text-generation approach.
-• Spin up the AWS local emulator in Docker to run SDK and CLI tests against 200+ services without an AWS account or network calls.
-• Walk through the Amazon Bedrock + Spring AI tutorial to build a tool-calling agent that maintains memory across steps in a familiar Java stack.
-• Evaluate WhiteMatter's Guardian architecture if you need policy enforcement and spend controls across multiple autonomous agents in production.
-• Experiment with Apple's fm CLI to run on-device models from Python scripts when privacy or offline requirements rule out cloud APIs.
-
-On the Horizon
-• More labs are expected to release specialized decision or routing models that return probabilities instead of tokens.
-• Further open-source agent sandboxes and governance layers will appear as enterprises scale autonomous systems.
-• Airlines and travel platforms will continue testing or restricting third-party AI booking agents.
-• Additional funding rounds for agent reliability and simulation platforms are likely before year end.</description>
-      <guid isPermaLink="false">models-agents-video-ep232-20261112</guid>
-      <enclosure url="https://audio.nerranetwork.com/video/models_agents/Models_Agents_Ep232_20261112.mp4" length="183155111" type="video/mp4" />
-      <pubDate>Thu, 12 Nov 2026 08:00:00 +0000</pubDate>
-      <itunes:image href="https://audio.nerranetwork.com/art/models_agents/Models_Agents_Ep232_20261112.jpg" />
-      <itunes:duration>08:57</itunes:duration>
-      <itunes:explicit>no</itunes:explicit>
-      <itunes:summary># Models &amp; Agents
-&gt; **Google's Gemini Decision 1 scores up to 1,000 multimodal questions in one 150-250 ms pass at $0.10 per million input tokens with zero output cost.**
-
-**What You Need to Know:** Google launched the Gemini Decisions API powered by Gemini Decision 1, a specialized model that returns calibrated probabilities for yes/no, choice, and rubric questions over text, images, audio, video, and PDFs without generating tokens. The API targets agent routing, policy checks, and tool selection with 256K context and native multimodality. Builders should test it against Jev and OpenAI's decision endpoints for cost and latency on shared workloads.
----
-### Top Story
-Google launched the Gemini Decisions API powered by the new Gemini Decision 1 model. It evaluates up to 1,000 independent yes/no, choice, or rubric questions against one shared multimodal input in a single forward pass and returns calibrated probabilities plus per-answer scores. The model supports text, images, audio, video, and PDFs up to 256K tokens, runs only on Google's hosted API, and bills $0.10 per million input tokens with zero output tokens. It leads seven of nine internal benchmarks with the lowest calibration error while delivering 150-250 ms end-to-end latency. Developers can use it today for fast branching decisions inside agents by passing a shared input and a map of typed questions. Watch how teams integrate it for routing and policy enforcement versus generating free-form text with standard models. Source: [simonwillison.net](https://simonwillison.net/2026/Nov/11/gemini-decisions-api/)
----
-### Model Updates
-**Announcing AlphaGenome 2 DNA sequence model: Demis Hassabis (DeepMind)**
-AlphaGenome 2 is a conditional DNA sequence model that predicts regulatory activity and variant effects in specific cell types from a 1 Mb window plus a 256-dimensional cell-state embedding. It resolves closely related cell types and adapts to unseen single-cell datasets without fine-tuning, outperforming fine-tuned AlphaGenome 1, Borzoi, and Scooby on single-cell eQTL and enhancer-gene benchmarks. The model is available for non-commercial academic research through the AlphaGenome API. Source: [alphagenomedocs.com](https://www.alphagenomedocs.com/)
-
-**Google DeepMind Releases AlphaGenome 2 for Cell-Type-Specific Variant Effects: MarkTechPost**
-Training used 2048 TPU v4 chips across bulk and single-cell tracks, followed by condition refinement, distillation, and post-training that maps raw scRNA-seq counts into the model's condition space. On GTEx tissues the median Pearson r for cross-tissue expression changes rose from 0.61 to 0.71. The model outputs RNA coverage, CAGE, splicing, chromatin accessibility, histone marks, TF binding, contact maps, and CpG methylation. Source: [marktechpost.com](https://www.marktechpost.com/2026/11/11/google-deepmind-alphagenome-2-cell-type-variant-effects/)
----
-### Agent &amp; Tool Developments
-**Databricks Rebuilds Its Genie AI Platform As An Always-On Autonomous Enterprise Agent: SMBtech**
-Databricks rebuilt Genie as a persistent autonomous enterprise agent that runs continuously rather than on-demand. The update targets production workloads where agents must maintain state and act without repeated human triggers. Source: [smbtech.au](https://smbtech.au/news/databricks-rebuilds-its-genie-ai-platform-as-an-always-on-autonomous-enterprise-agent/)
-
-**Build autonomous AI agents with Amazon Bedrock and Spring AI: Amazon Web Services (AWS)**
-The guide shows how to combine Amazon Bedrock foundation models with Spring AI to orchestrate autonomous agents that call tools, maintain memory, and handle multi-step workflows. It includes code examples for defining agents, tool schemas, and execution loops inside Spring Boot applications. Source: [aws.amazon.com](https://aws.amazon.com/blogs/machine-learning/build-autonomous-ai-agents-with-amazon-bedrock-and-spring-ai/)
-
-**Google releases open-source agent substrate for secure AI sandboxing: SC Media**
-Google open-sourced an agent substrate that provides a controlled sandbox for running AI agents with enforced boundaries on actions and data access. The release aims to reduce risks when agents interact with external systems or sensitive resources. Source: [scworld.com](https://www.scworld.com/brief/google-releases-open-source-agent-substrate-for-secure-ai-sandboxing/)
-
-**aws-emulator: Simon Willison (AI builder)**
-AWS released an official local emulator written entirely by autonomous AI agents that covers 438 API models across more than 200 services. It runs via Docker on macOS and Windows, lets the AWS CLI and SDKs target a local HTTPS endpoint, and supports development and CI without an AWS account or paid keys. Source: [simonwillison.net](https://simonwillison.net/2026/Nov/11/aws-emulator/)
----
-### Practical &amp; Community
-**WhiteMatter: $20 Million Series A To Expand Enterprise AI Agent Governance: Pulse 2.0**
-WhiteMatter raised $20 million led by Blumberg Capital to scale its platform that governs autonomous AI agents across endpoints, browsers, SaaS apps, cloud, and code. The system deploys a dedicated Guardian agent for every customer agent, enforces policies in 2.24 ms, and currently manages 2.25 million agents with 116 billion interactions governed. Source: [pulse2.com](https://pulse2.com/whitematter-20-million-series-a-to-expand-enterprise-ai-agent-governance/)
-
-**Plurai raises $13M to catch AI agent failures before customers do: Ynetnews**
-Plurai closed a $13 million seed round led by Team8 to advance its simulation and reliability platform for AI agents. The funding will expand work on catching failures in autonomous systems before they reach production users. Source: [ynetnews.com](https://www.ynetnews.com/business/article/bkhfcabame/)
-
-**How to Use Apple's fm CLI to Run On-Device LLMs From Python: Towards Data Science**
-The post demonstrates Apple's fm command-line tool for running on-device language models from Python scripts. It covers installation, model selection, and integration patterns for private, local inference without cloud calls. Source: [towardsdatascience.com](https://towardsdatascience.com/how-to-use-apples-fm-cli-to-run-on-device-llms-from-python/)
----
-### Also Today
-**JetBlue president says airlines should follow customers' lead on AI booking agents: Reuters**
-JetBlue's president stated that airlines should observe how customers already use AI booking agents rather than blocking them. Source: [reuters.com](https://www.reuters.com/legal/litigation/jetblue-president-says-airlines-should-follow-customers-lead-ai-booking-agents-2026-11-12/)
-
-**United Airlines Blocks A.I. Agents From Booking Flights on Customers’ Behalf: The New York Times**
-United Airlines implemented blocks preventing third-party AI agents from completing flight bookings on its app and website. Source: [nytimes.com](https://www.nytimes.com/2026/11/11/business/united-airlines-ai-agents-booking-flights.html)
-
-**Google Brings Gemini Live to Apple CarPlay: PYMNTS.com**
-Google extended Gemini Live voice interaction to Apple CarPlay, allowing drivers to use the assistant while driving. Source: [pymnts.com](https://www.pymnts.com/news/artificial-intelligence/2026/google-brings-gemini-live-to-apple-carplay/)
-
-**United blocks third-party AI agents from app, website: PhocusWire**
-United expanded its restrictions to stop third-party AI agents from accessing its booking systems through the app and website. Source: [phocuswire.com](https://www.phocuswire.com/news/technology/united-blocks-third-party-ai-agents-from-app-website)
-
-**NVIDIA expands open-source contributions for AI agents and Kubernetes infrastructure: varindia**
-NVIDIA released additional open-source components aimed at AI agent security and Kubernetes-based inference infrastructure. Source: [varindia.com](https://www.varindia.com/news/nvidia-expands-open-source-contributions-for-ai-agents-and-kubernetes-infrastructure)
-
-**WikiTrace: Evidence-Linked Memory System Enhances LLM Agent Performance: Blockchain News**
-WikiTrace adds an evidence-linked memory layer that improves LLM agent performance by tying retrieved facts to verifiable sources. Source: [blockchain.news](https://blockchain.news/news/wikitrace-evidence-linked-memory-llm)
----
-### Under the Hood: Context Rot in Long-Running AI Agents
-Agents lose track of earlier instructions because new tokens steadily dilute the relative weight of the system prompt inside a growing context window. Attention in transformers follows a U-shaped pattern that favors the very start and very end of the sequence while the middle receives sharply lower weight. Once a long-running agent accumulates tool outputs, reasoning traces, and sub-agent replies, the original constraints drift into that low-attention zone and stop influencing generation. The mechanical fix is to move critical rules out of the single context window entirely: store them in persistent external memory, retrieve them at every step, and re-inject them as structured context rather than relying on positional attention. Periodic summarization or hierarchical task graphs further reduce noise by compressing history while preserving goal structure. Teams that keep the system prompt static and let the context grow past roughly 20k-50k tokens see the highest drift rates; the practical safeguard is to treat the prompt as a short, high-priority prefix and treat everything else as queryable memory. When to prefer this approach: any agent expected to run more than a few dozen turns or handle conflicting sub-goals; the alternative of simply lengthening the context window only delays the same attention decay. Source: [thoughtworks.com](https://www.thoughtworks.com/insights/blog/generative-ai/what-is-context-rot)
----
-### Things to Try This Week
-- Test the Gemini Decisions API on a routing or policy-check task inside an existing agent loop to measure latency and cost against your current text-generation approach.
-- Spin up the AWS local emulator in Docker to run SDK and CLI tests against 200+ services without an AWS account or network calls.
-- Walk through the Amazon Bedrock + Spring AI tutorial to build a tool-calling agent that maintains memory across steps in a familiar Java stack.
-- Evaluate WhiteMatter's Guardian architecture if you need policy enforcement and spend controls across multiple autonomous agents in production.
-- Experiment with Apple's fm CLI to run on-device models from Python scripts when privacy or offline requirements rule out cloud APIs.
----
-### On the Horizon
-- More labs are expected to release specialized decision or routing models that return probabilities instead of tokens.
-- Further open-source agent sandboxes and governance layers will appear as enterprises scale autonomous systems.
-- Airlines and travel platforms will continue testing or restricting third-party AI booking agents.
-- Additional funding rounds for agent reliability and simulation platforms are likely before year end.
-</itunes:summary>
-      <itunes:episode>232</itunes:episode>
-      <itunes:title>Ep 232: Google's Gemini Decision 1 scores up to 1,000 multimodal questions in one 150-250 ms pass…</itunes:title>
-      <itunes:episodeType>full</itunes:episodeType>
-    <podcast:transcript url="https://nerranetwork.com/digests/models_agents/Models_Agents_Ep232_20261112_transcript.json" type="application/json" /><podcast:chapters url="https://nerranetwork.com/digests/models_agents/chapters_ep232.json" type="application/json+chapters" /></item>
   <podcast:locked owner="patrick@planetterrian.com">yes</podcast:locked><itunes:keywords>ai, llm, machine learning, openai, anthropic, agents, claude, gpt, ai news</itunes:keywords></channel>
 </rss>
