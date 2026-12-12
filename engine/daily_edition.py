@@ -686,11 +686,13 @@ _YOUTUBE_LEAD_PATTERN = re.compile(
 #: seams kept "A rating on Apple Podcasts or Spotify takes ten seconds…" —
 #: ten rating asks in one edition. When the ask sits just before the frame
 #: cut, the cut moves to the ask (frame-grade: the words are the pipeline's
-#: own). Whisper-tolerant on the numbers and the app names.
+#: own). Whisper-tolerant on the numbers and the app names. Dec 12 2026:
+#: Whisper wrote "Apple podcast" (Planetterrian Ep271), so the plural is
+#: optional; the segment had fallen to the disclosure-only trim.
 _PLATFORM_ASK_PATTERN = re.compile(
     r"\b(?:if this show earns a place in your day\b"
     r"|follow it in your podcast app so the next episode\b"
-    r"|(?:a\s+)?rating on apple podcasts or spotify takes (?:ten|10) seconds\b)"
+    r"|(?:a\s+)?rating on apple podcasts? or spotify takes (?:ten|10) seconds\b)"
 )
 PLATFORM_ASK_WINDOW_SECONDS = 25.0
 #: A cut anchored on the YouTube CTA alone (no frame matched after it) may
