@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 3,
+    "claims_anchored": 3,
+    "claims_verified": 3,
+    "shape_errors": [],
+    "dropped_claims": [],
+    "failed_verifications": [],
+    "uncovered_shapes": [
+      {
+        "pattern": "(?i)\\baccording to (?:a|an|the) [a-z]",
+        "match": "according to the T",
+        "sentence": "Chlorination accounts for one quarter of current cost according to the TiAlloy breakdown; the magnesium reduction and distillation steps account for two thirds."
+      }
+    ],
+    "reviewer_notes": [],
+    "verified_from_fetched": 2,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 0,
+    "repair_recovered": 1,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "Chlorination accounts for one quarter of current cost according to the TiAlloy breakdown; the magnesium reduction and distillation steps account for two thirds."
+    ],
+    "flagged_count": 1,
+    "verified_count": 3
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "U.S. imported titanium sponge traded at $12/kg in 2025 estimates from TiAlloy.",
+      "episode_span": "TiAlloy reports the 2025 U.S. import price of titanium sponge at twelve dollars per kilogram.",
+      "source_url": "https://tialloy.com/blog/why-is-titanium-so-expensive/",
+      "supporting_quote": "US imported titanium sponge averaged an estimated $12/kg ($5.44/lb) in 2025",
+      "status": "verified"
+    },
+    {
+      "id": "2",
+      "claim": "Orca Sciences places titanium content of ilmenite ore at roughly one dollar per kilogram of contained titanium.",
+      "episode_span": "Orca Sciences places the titanium content of ilmenite ore at roughly one dollar per kilogram of contained titanium.",
+      "source_url": "https://www.orcasciences.com/articles/there-has-to-be-a-better-way-to-make-titanium",
+      "source_title": "There has to be a better way to make titanium",
+      "supporting_quote": "We mine TiO2 as ilmenite ore, which is widespread and fairly concentrated at 40-65% TiO2. (~$1/kg Ti)",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "3",
+      "claim": "Orca Sciences states finished titanium prices of $25-$50/kg.",
+      "episode_span": "Even if the upper finished price of twenty-five dollars cited by Orca is used",
+      "source_url": "https://www.orcasciences.com/articles/there-has-to-be-a-better-way-to-make-titanium",
+      "source_title": "There has to be a better way to make titanium",
+      "supporting_quote": "At $25-$50/kg, titanium is just too expensive to be widely used.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "u1",
+      "claim": "Chlorination accounts for one quarter of current cost according to the TiAlloy breakdown; the magnesium reduction and distillation steps account for two thirds.",
+      "episode_span": "Chlorination accounts for one quarter of current cost according to the TiAlloy breakdown; the magnesium reduction and distillation steps account for two thirds.",
+      "source_url": "",
+      "supporting_quote": "",
+      "status": "unverified_uncovered",
+      "status_reason": "citation shape 'according to the T' with no covering verified claim"
+    }
+  ]
+}
