@@ -390,7 +390,9 @@ class TestLanguageFrontPages:
                    "Fascinating", "Frontiers", "Modern", "Investing", "Techniques",
                    "Apple", "Podcasts", "YouTube", "NerraRU", "English", "Français", "RSS",
                    "Starship", "Falcon", "Starlink", "Dragon", "SPCX", "TSLA", "Optimus",
-                   "Cybercab", "Models", "Agents", "Beginners", "Привет"}
+                   "Cybercab", "Models", "Agents", "Beginners", "Привет",
+                   # Dec 12 2026: Planetterrian joined the RU dubs (#1930).
+                   "Planetterrian"}
         leaked = {w for w in words if w not in allowed and not w.isupper()}
         assert not leaked, sorted(leaked)[:20]
 
