@@ -46,13 +46,15 @@ class TestPortraitSceneCount:
 
     def test_the_real_dubbed_shows_keep_their_scenes(self):
         from engine.config import load_config
-        for slug in ("tesla", "spacex", "fascinating_frontiers"):
+        # Dec 11 2026: planetterrian joined the RU/FR dubs (PR #1930), so
+        # its dub Shorts are a consumer even on an EN zero-Short day.
+        for slug in ("tesla", "spacex", "fascinating_frontiers", "planetterrian"):
             cfg = load_config(ROOT / "shows" / f"{slug}.yaml")
             assert portrait_scene_count(cfg.youtube, shorts_planned=0) > 0, slug
 
     def test_the_probe_tier_shows_generate_nothing_on_a_zero_short_day(self):
         from engine.config import load_config
-        for slug in ("omni_view", "modern_investing", "planetterrian"):
+        for slug in ("omni_view", "modern_investing"):
             cfg = load_config(ROOT / "shows" / f"{slug}.yaml")
             assert portrait_scene_count(cfg.youtube, shorts_planned=0) == 0, slug
 
