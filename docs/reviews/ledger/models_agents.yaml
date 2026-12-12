@@ -1513,6 +1513,94 @@ reviews:
     ab_listen_required: true
     rationale: 'Belt-and-suspenders with the code gate for ep226-class full-section drops. Meta-rule: shape + verbatim presence, no quotable tic menu. A/B-listen required (landmine #17).'
   agent_cost_usd: 0.1991
+- date: '2026-12-12'
+  pr: null
+  doc: docs/reviews/models_agents_review_2026_12_12.md
+  generated_by: grok-4.5
+  summary: UTH recovered to 10/10 after the Nov-24 digest presence fix, but 4/10 scripts sit under the live 1200 floor, names-kept is only 3/10 ≥75%, and the Before-we-go Tomorrow Teaser is missing from 5/10 recent episodes.
+  scored_prior_predictions:
+  - metric: 'episodes with Under the Hood chapter AND spoken pop-the-hood when digest has ### Under the Hood, last 10'
+    verdict: hit
+    evidence: 10/10 ep253–262 chapters + EN transcripts; Nov-24 required-section regen cleared Nov-14’s 3/10
+  - metric: episodes below live min_podcast_words (1200), last 10
+    verdict: miss
+    evidence: 4/10 under 1200 (ep256=1199, ep257=1124, ep259=1197, ep262=1123); was 0/10
+  - metric: script_entity_retention_pct ≥75%, last 10
+    verdict: miss
+    evidence: only 3/10 ≥75% (85/55/85/72/54/68/68/67/73/86); names_to_keep live but needle down vs Nov-14’s 5/10
+  - metric: digest-verbatim median last 10 (grok-4.6 hold)
+    verdict: hit
+    evidence: median ~11.5% (range 5–30%) well under ≤35%
+  - metric: '"Everyone talks/Most people" UTH opener + keep-an-eye teaser (regression)'
+    verdict: hit
+    evidence: 0 contrast-cliché UTH openers; 0 keep-an-eye teasers in ep253–262
+  - metric: ep230-class spoken UTH anchor without Under the Hood chapter row, last 10
+    verdict: hit
+    evidence: 0/10 — every pop-the-hood body has a UTH chapter row
+  - metric: named Model Updates/Agent/Practical section chapter rows forced via digest_section
+    verdict: miss
+    evidence: n/a-lever-not-shipped / do_not_retry — story-auto shape; not a live hope
+  shipped: []
+  deferred:
+  - 'OPERATOR DECISION (names-kept exhausted after names_to_keep): accept <75% on half the window vs entity-drop rewrite-gate only — no fourth podcast entity paragraph'
+  - Code-side Tomorrow Teaser presence gate mirroring UTH if prompt-only presence still misses ≥3/10 next pass
+  - Digest-driven / position-aware mid-item chapter titles (network-wide; story autos preferred after Nov-1 rejected section-label wiring)
+  - RSS title truncation ownership (hook under 120 vs 100-char title cap vs title-bundle optimized title)
+  - Same-day double publish Ep155+Ep156 prune (operator; renumbering unsafe)
+  - podcast:transcript from pre-pronunciation text or Whisper post-correct (network-wide LoRA/RAG/Quinn class)
+  - July-2 selection rebalance A/B (lab product/feature outrank preprints; arXiv ≤40%) — still relevant given Ep260/261 Incoherent on paper-stack days
+  - 'Narrative tracker: advance last_mentioned only on headline mentions; seed-only last_major_update nulls (data-side)'
+  - 'MAB sibling: Big Story / Deep Dive / Cool Stuff / Quick Bits required-anchor treatment'
+  - Sunday weekly_summary_segment must synthesize, not splice dailies’ sentences
+  - Brand anchors pop the hood / Before we go phrase / pinned closing — do_not_retry de-seed or multi-variant closing re-expand
+  - Non-UTH digest_section on Model Updates/Agent/Practical — do_not_retry (Nov-1 replay)
+  - Podcast-side length levers / silent min_digest_words=1600 — do_not_retry
+  - facts×2 / copied-section tail on dense days — watch before another content_discipline paragraph
+  - Sep-24 source_integrity / per-ep x.com snapshot fields — instrumentation, not show prompt
+  - YT long retention ~10.4% — watch; cold-open already at 0 s; no enclosure/path bug this pass
+  predictions:
+  - metric: 'episodes with Under the Hood chapter AND spoken pop-the-hood when digest has ### Under the Hood, last 10'
+    baseline: 10/10 (ep253–262)
+    expected: ≥9/10 sustained (Nov-24 gate hold)
+    verdict: pending
+    evidence: null
+  - metric: episodes with spoken Before-we-go Tomorrow Teaser beat AND Teaser chapter row, last 10
+    baseline: 5/10 missing teaser body+chapter (ep255/259–262)
+    expected: ≥9/10 after structural teaser presence merges
+    verdict: pending
+    evidence: null
+  - metric: episodes below live min_podcast_words (1200), last 10
+    baseline: 4/10
+    expected: ≤2/10 natural variance under option C; do not score silent 1600 hope
+    verdict: pending
+    evidence: null
+  - metric: script_entity_retention_pct ≥75%, last 10
+    baseline: 3/10 ≥75%
+    expected: n/a-lever-exhausted on names_to_keep readout; rescore only if operator picks accept vs rewrite-gate
+    verdict: pending
+    evidence: null
+  - metric: digest-verbatim median last 10 (grok-4.6 hold)
+    baseline: ~11.5%
+    expected: median ≤35% sustained; if median ≥45%, document experiment miss
+    verdict: pending
+    evidence: null
+  - metric: '"Everyone talks/Most people" UTH opener + keep-an-eye teaser (regression)'
+    baseline: 0/10 both
+    expected: ≤1/10 each sustained
+    verdict: pending
+    evidence: null
+  - metric: AI-review Incoherent flags in last 7 audit window
+    baseline: 2 (Ep260, Ep261)
+    expected: ≤1 per 7-ep window after selection/coherence watch; no prompt hope scored
+    verdict: pending
+    evidence: null
+  proposed_changes_in_pr:
+  - file: shows/prompts/models_agents_podcast.txt
+    kind: prompt
+    ab_listen_required: true
+    rationale: '5/10 recent EN episodes (ep255, 259–262) drop the Before-we-go teaser entirely and lose the Tomorrow Teaser chapter; brand anchor must stay present (do_not_retry only blocks de-seeding the phrase, not requiring the segment). Shape + mandatory presence, no replacement tease menu (meta-rule). A/B-listen (landmine #17).'
+    status: applied
+  agent_cost_usd: 0.1906
 do_not_retry:
 - idea: De-seed or rotate the 'Before we go' Tomorrow Teaser opener — Sep-4 closed it as a brand chapter anchor (same class as Tesla/SpaceX); residual keep-an-eye is already cleared
   evidence: flagged 2026-09-08 (Grok review)
