@@ -1,24 +1,17 @@
 {
-  "date": "20261211",
-  "timestamp": "2026-12-11T16:57:51.197354",
-  "episodes_checked": 16,
+  "date": "20261212",
+  "timestamp": "2026-12-12T16:56:39.952392",
+  "episodes_checked": 15,
   "escalations_required": 1,
   "results": [
     {
       "slug": "tesla",
       "show_name": "Tesla Shorts Time",
-      "timestamp": "2026-12-11T16:57:49.762666",
+      "timestamp": "2026-12-12T16:56:38.598101",
       "checks": {
         "chapters": {
           "status": "flagged",
           "findings": [
-            {
-              "type": "low_chapter_count",
-              "value": 2,
-              "threshold": 3,
-              "confidence": 0.85,
-              "description": "Episode has only 2 chapters (expected \u22653)"
-            },
             {
               "type": "multiple_marker_misses",
               "missed": [
@@ -47,7 +40,7 @@
               "description": "Multiple chapter markers not found: ['Top Stories', 'Tesla X Takeover', 'Also Today', 'The Counterpoint']"
             }
           ],
-          "chapter_count": 2
+          "chapter_count": 3
         },
         "phonetics": {
           "status": "ok",
@@ -57,14 +50,15 @@
           "status": "flagged",
           "findings": [
             {
-              "type": "significantly_short",
-              "word_count": 891,
-              "target_percentage": 63.642857142857146,
-              "confidence": 0.8,
-              "description": "Episode is 64% of target"
+              "type": "below_target_length",
+              "word_count": 1329,
+              "floor": 1400,
+              "deficit": 71,
+              "confidence": 0.7126785714285714,
+              "description": "Episode 1329w (floor 1400w, -71w)"
             }
           ],
-          "word_count": 891,
+          "word_count": 1329,
           "floor": 1400
         },
         "metadata": {
@@ -76,7 +70,7 @@
     {
       "slug": "omni_view",
       "show_name": "Omni View",
-      "timestamp": "2026-12-11T16:57:49.870872",
+      "timestamp": "2026-12-12T16:56:38.707860",
       "checks": {
         "chapters": {
           "status": "ok",
@@ -90,7 +84,7 @@
         "word_count": {
           "status": "ok",
           "findings": [],
-          "word_count": 2012,
+          "word_count": 1866,
           "floor": 1400
         },
         "metadata": {
@@ -102,7 +96,7 @@
     {
       "slug": "fascinating_frontiers",
       "show_name": "Fascinating Frontiers",
-      "timestamp": "2026-12-11T16:57:49.963249",
+      "timestamp": "2026-12-12T16:56:38.801909",
       "checks": {
         "chapters": {
           "status": "flagged",
@@ -140,15 +134,14 @@
           "status": "flagged",
           "findings": [
             {
-              "type": "below_target_length",
-              "word_count": 1261,
-              "floor": 1400,
-              "deficit": 139,
-              "confidence": 0.7248214285714285,
-              "description": "Episode 1261w (floor 1400w, -139w)"
+              "type": "significantly_short",
+              "word_count": 947,
+              "target_percentage": 67.64285714285714,
+              "confidence": 0.8,
+              "description": "Episode is 68% of target"
             }
           ],
-          "word_count": 1261,
+          "word_count": 947,
           "floor": 1400
         },
         "metadata": {
@@ -160,29 +153,21 @@
     {
       "slug": "planetterrian",
       "show_name": "Planetterrian Daily",
-      "timestamp": "2026-12-11T16:57:50.063241",
+      "timestamp": "2026-12-12T16:56:38.900169",
       "checks": {
         "chapters": {
           "status": "ok",
           "findings": [],
-          "chapter_count": 7
+          "chapter_count": 6
         },
         "phonetics": {
           "status": "ok",
           "findings": []
         },
         "word_count": {
-          "status": "flagged",
-          "findings": [
-            {
-              "type": "significantly_short",
-              "word_count": 845,
-              "target_percentage": 52.81249999999999,
-              "confidence": 0.8,
-              "description": "Episode is 53% of target"
-            }
-          ],
-          "word_count": 845,
+          "status": "ok",
+          "findings": [],
+          "word_count": 1748,
           "floor": 1600
         },
         "metadata": {
@@ -194,7 +179,7 @@
     {
       "slug": "models_agents",
       "show_name": "Models & Agents",
-      "timestamp": "2026-12-11T16:57:50.158639",
+      "timestamp": "2026-12-12T16:56:38.997078",
       "checks": {
         "chapters": {
           "status": "flagged",
@@ -218,11 +203,6 @@
                   "where": ""
                 },
                 {
-                  "title": "Agent & Tool Developments",
-                  "pattern": "agent and tool developments|tool developments|agentic systems|agent news",
-                  "where": ""
-                },
-                {
                   "title": "Practical & Community",
                   "pattern": "practical and community|community corner",
                   "where": ""
@@ -239,19 +219,28 @@
                 }
               ],
               "confidence": 0.7,
-              "description": "Multiple chapter markers not found: ['What You Need to Know', 'Top Story', 'Model Updates', 'Agent & Tool Developments', 'Practical & Community', 'Also Today', 'On the Horizon']"
+              "description": "Multiple chapter markers not found: ['What You Need to Know', 'Top Story', 'Model Updates', 'Practical & Community', 'Also Today', 'On the Horizon']"
             }
           ],
-          "chapter_count": 4
+          "chapter_count": 6
         },
         "phonetics": {
           "status": "ok",
           "findings": []
         },
         "word_count": {
-          "status": "ok",
-          "findings": [],
-          "word_count": 1221,
+          "status": "flagged",
+          "findings": [
+            {
+              "type": "below_target_length",
+              "word_count": 1123,
+              "floor": 1200,
+              "deficit": 77,
+              "confidence": 0.7160416666666666,
+              "description": "Episode 1123w (floor 1200w, -77w)"
+            }
+          ],
+          "word_count": 1123,
           "floor": 1200
         },
         "metadata": {
@@ -263,21 +252,29 @@
     {
       "slug": "models_agents_beginners",
       "show_name": "Models & Agents for Beginners",
-      "timestamp": "2026-12-11T16:57:50.249495",
+      "timestamp": "2026-12-12T16:56:39.087963",
       "checks": {
         "chapters": {
           "status": "ok",
           "findings": [],
-          "chapter_count": 6
+          "chapter_count": 5
         },
         "phonetics": {
           "status": "ok",
           "findings": []
         },
         "word_count": {
-          "status": "ok",
-          "findings": [],
-          "word_count": 1238,
+          "status": "flagged",
+          "findings": [
+            {
+              "type": "significantly_short",
+              "word_count": 792,
+              "target_percentage": 79.2,
+              "confidence": 0.8,
+              "description": "Episode is 79% of target"
+            }
+          ],
+          "word_count": 792,
           "floor": 1000
         },
         "metadata": {
@@ -289,7 +286,7 @@
     {
       "slug": "modern_investing",
       "show_name": "Modern Investing Techniques",
-      "timestamp": "2026-12-11T16:57:50.333067",
+      "timestamp": "2026-12-12T16:56:39.170629",
       "checks": {
         "chapters": {
           "status": "flagged",
@@ -327,7 +324,7 @@
               "description": "Multiple chapter markers not found: ['Strategy Spotlight', 'Investor Education', 'Trade Review & Lessons', 'Tools & Techniques', 'Quick Hits']"
             }
           ],
-          "chapter_count": 7
+          "chapter_count": 5
         },
         "phonetics": {
           "status": "ok",
@@ -338,13 +335,13 @@
           "findings": [
             {
               "type": "significantly_short",
-              "word_count": 1355,
-              "target_percentage": 75.27777777777777,
+              "word_count": 1365,
+              "target_percentage": 75.83333333333333,
               "confidence": 0.8,
-              "description": "Episode is 75% of target"
+              "description": "Episode is 76% of target"
             }
           ],
-          "word_count": 1355,
+          "word_count": 1365,
           "floor": 1800
         },
         "metadata": {
@@ -356,7 +353,7 @@
     {
       "slug": "unintended_consequences",
       "show_name": "Unintended Consequences",
-      "timestamp": "2026-12-11T16:57:50.427856",
+      "timestamp": "2026-12-12T16:56:39.266054",
       "checks": {
         "chapters": {
           "status": "flagged",
@@ -405,13 +402,13 @@
           "findings": [
             {
               "type": "significantly_short",
-              "word_count": 815,
-              "target_percentage": 74.0909090909091,
+              "word_count": 879,
+              "target_percentage": 79.9090909090909,
               "confidence": 0.8,
-              "description": "Episode is 74% of target"
+              "description": "Episode is 80% of target"
             }
           ],
-          "word_count": 815,
+          "word_count": 879,
           "floor": 1100
         },
         "metadata": {
@@ -423,12 +420,12 @@
     {
       "slug": "first_principles",
       "show_name": "First Principles Daily",
-      "timestamp": "2026-12-11T16:57:50.508368",
+      "timestamp": "2026-12-12T16:56:39.342899",
       "checks": {
         "chapters": {
           "status": "ok",
           "findings": [],
-          "chapter_count": 9
+          "chapter_count": 11
         },
         "phonetics": {
           "status": "ok",
@@ -439,13 +436,13 @@
           "findings": [
             {
               "type": "significantly_short",
-              "word_count": 825,
-              "target_percentage": 68.75,
+              "word_count": 837,
+              "target_percentage": 69.75,
               "confidence": 0.8,
-              "description": "Episode is 69% of target"
+              "description": "Episode is 70% of target"
             }
           ],
-          "word_count": 825,
+          "word_count": 837,
           "floor": 1200
         },
         "metadata": {
@@ -457,7 +454,7 @@
     {
       "slug": "spacex",
       "show_name": "SpaceX Daily",
-      "timestamp": "2026-12-11T16:57:50.586188",
+      "timestamp": "2026-12-12T16:56:39.421585",
       "checks": {
         "chapters": {
           "status": "ok",
@@ -472,14 +469,15 @@
           "status": "flagged",
           "findings": [
             {
-              "type": "significantly_short",
-              "word_count": 920,
-              "target_percentage": 70.76923076923077,
-              "confidence": 0.8,
-              "description": "Episode is 71% of target"
+              "type": "below_target_length",
+              "word_count": 1298,
+              "floor": 1300,
+              "deficit": 2,
+              "confidence": 0.7003846153846154,
+              "description": "Episode 1298w (floor 1300w, -2w)"
             }
           ],
-          "word_count": 920,
+          "word_count": 1298,
           "floor": 1300
         },
         "metadata": {
@@ -491,21 +489,65 @@
     {
       "slug": "ai_chips",
       "show_name": "AI Chips & Data Centres Daily",
-      "timestamp": "2026-12-11T16:57:50.693992",
+      "timestamp": "2026-12-12T16:56:39.531023",
       "checks": {
         "chapters": {
-          "status": "ok",
-          "findings": [],
-          "chapter_count": 3
+          "status": "flagged",
+          "findings": [
+            {
+              "type": "low_chapter_count",
+              "value": 1,
+              "threshold": 3,
+              "confidence": 0.85,
+              "description": "Episode has only 1 chapters (expected \u22653)"
+            },
+            {
+              "type": "multiple_marker_misses",
+              "missed": [
+                {
+                  "title": "Introduction",
+                  "pattern": "This is AI Chips and Data Centres|first episode of|AI Chips and Data Centres, episode",
+                  "where": "start"
+                },
+                {
+                  "title": "Also Today",
+                  "pattern": "also today",
+                  "where": "body"
+                },
+                {
+                  "title": "The Teardown",
+                  "pattern": "\\btake\\b[^.!?\\n]{0,40}?\\bapart\\b",
+                  "where": ""
+                },
+                {
+                  "title": "On the Horizon",
+                  "pattern": "on the horizon",
+                  "where": "body"
+                }
+              ],
+              "confidence": 0.7,
+              "description": "Multiple chapter markers not found: ['Introduction', 'Also Today', 'The Teardown', 'On the Horizon']"
+            }
+          ],
+          "chapter_count": 1
         },
         "phonetics": {
           "status": "ok",
           "findings": []
         },
         "word_count": {
-          "status": "ok",
-          "findings": [],
-          "word_count": 1964,
+          "status": "flagged",
+          "findings": [
+            {
+              "type": "below_target_length",
+              "word_count": 1303,
+              "floor": 1400,
+              "deficit": 97,
+              "confidence": 0.7173214285714286,
+              "description": "Episode 1303w (floor 1400w, -97w)"
+            }
+          ],
+          "word_count": 1303,
           "floor": 1400
         },
         "metadata": {
@@ -517,12 +559,35 @@
     {
       "slug": "mag7",
       "show_name": "MAG 7 Daily",
-      "timestamp": "2026-12-11T16:57:50.781106",
+      "timestamp": "2026-12-12T16:56:39.618329",
       "checks": {
         "chapters": {
-          "status": "ok",
-          "findings": [],
-          "chapter_count": 4
+          "status": "flagged",
+          "findings": [
+            {
+              "type": "multiple_marker_misses",
+              "missed": [
+                {
+                  "title": "Top News",
+                  "pattern": "top of the tape",
+                  "where": "body"
+                },
+                {
+                  "title": "The Thread",
+                  "pattern": "across the seven|runs through (several|more than one) of (them|these companies)",
+                  "where": ""
+                },
+                {
+                  "title": "On the Calendar",
+                  "pattern": "on the calendar",
+                  "where": "body"
+                }
+              ],
+              "confidence": 0.7,
+              "description": "Multiple chapter markers not found: ['Top News', 'The Thread', 'On the Calendar']"
+            }
+          ],
+          "chapter_count": 3
         },
         "phonetics": {
           "status": "ok",
@@ -531,7 +596,7 @@
         "word_count": {
           "status": "ok",
           "findings": [],
-          "word_count": 1515,
+          "word_count": 1760,
           "floor": 1250
         },
         "metadata": {
@@ -543,7 +608,7 @@
     {
       "slug": "prediction_markets",
       "show_name": "Prediction Markets Daily",
-      "timestamp": "2026-12-11T16:57:50.869510",
+      "timestamp": "2026-12-12T16:56:39.707733",
       "checks": {
         "chapters": {
           "status": "ok",
@@ -557,7 +622,7 @@
         "word_count": {
           "status": "ok",
           "findings": [],
-          "word_count": 1602,
+          "word_count": 1555,
           "floor": 1400
         },
         "metadata": {
@@ -569,7 +634,7 @@
     {
       "slug": "vancouver",
       "show_name": "Vancouver Daily News",
-      "timestamp": "2026-12-11T16:57:50.949247",
+      "timestamp": "2026-12-12T16:56:39.789201",
       "checks": {
         "chapters": {
           "status": "flagged",
@@ -583,8 +648,8 @@
                   "where": "body"
                 },
                 {
-                  "title": "Also Today",
-                  "pattern": "also today",
+                  "title": "What's On",
+                  "pattern": "what'?s on around town",
                   "where": "body"
                 },
                 {
@@ -594,9 +659,35 @@
                 }
               ],
               "confidence": 0.7,
-              "description": "Multiple chapter markers not found: ['The Closer Look', 'Also Today', 'Both Sides']"
+              "description": "Multiple chapter markers not found: ['The Closer Look', \"What's On\", 'Both Sides']"
             }
           ],
+          "chapter_count": 5
+        },
+        "phonetics": {
+          "status": "ok",
+          "findings": []
+        },
+        "word_count": {
+          "status": "ok",
+          "findings": [],
+          "word_count": 1564,
+          "floor": 1450
+        },
+        "metadata": {
+          "status": "ok",
+          "findings": []
+        }
+      }
+    },
+    {
+      "slug": "omni_view_world",
+      "show_name": "Omni View Top World News",
+      "timestamp": "2026-12-12T16:56:39.875749",
+      "checks": {
+        "chapters": {
+          "status": "ok",
+          "findings": [],
           "chapter_count": 5
         },
         "phonetics": {
@@ -608,74 +699,14 @@
           "findings": [
             {
               "type": "below_target_length",
-              "word_count": 1431,
-              "floor": 1450,
-              "deficit": 19,
-              "confidence": 0.7032758620689654,
-              "description": "Episode 1431w (floor 1450w, -19w)"
+              "word_count": 1678,
+              "floor": 1750,
+              "deficit": 72,
+              "confidence": 0.7102857142857142,
+              "description": "Episode 1678w (floor 1750w, -72w)"
             }
           ],
-          "word_count": 1431,
-          "floor": 1450
-        },
-        "metadata": {
-          "status": "ok",
-          "findings": []
-        }
-      }
-    },
-    {
-      "slug": "collingwood",
-      "show_name": "Collingwood Weekly",
-      "timestamp": "2026-12-11T16:57:51.035530",
-      "checks": {
-        "chapters": {
-          "status": "ok",
-          "findings": [],
-          "chapter_count": 9
-        },
-        "phonetics": {
-          "status": "ok",
-          "findings": []
-        },
-        "word_count": {
-          "status": "ok",
-          "findings": [],
-          "word_count": 1553,
-          "floor": 1150
-        },
-        "metadata": {
-          "status": "ok",
-          "findings": []
-        }
-      }
-    },
-    {
-      "slug": "omni_view_world",
-      "show_name": "Omni View Top World News",
-      "timestamp": "2026-12-11T16:57:51.120289",
-      "checks": {
-        "chapters": {
-          "status": "ok",
-          "findings": [],
-          "chapter_count": 3
-        },
-        "phonetics": {
-          "status": "ok",
-          "findings": []
-        },
-        "word_count": {
-          "status": "flagged",
-          "findings": [
-            {
-              "type": "significantly_short",
-              "word_count": 1453,
-              "target_percentage": 83.02857142857142,
-              "confidence": 0.8,
-              "description": "Episode is 83% of target"
-            }
-          ],
-          "word_count": 1453,
+          "word_count": 1678,
           "floor": 1750
         },
         "metadata": {
@@ -687,9 +718,9 @@
   ],
   "escalations": [
     {
-      "slug": "tesla",
-      "show_name": "Tesla Shorts Time",
-      "escalation_score": 0.78,
+      "slug": "ai_chips",
+      "show_name": "AI Chips & Data Centres Daily",
+      "escalation_score": 0.76,
       "flagged_checks": [
         "chapters",
         "word_count"
