@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 7,
+    "claims_anchored": 5,
+    "claims_verified": 5,
+    "shape_errors": [],
+    "dropped_claims": [
+      {
+        "id": "2",
+        "claim": "CIBC shows a book value of CA$73.27 per share, stable EPS of CA$12.66 and cost of equity of CA$5.40, producing an excess return of CA$7.27 per share at an average ROE of 17.36%.",
+        "reason": "episode_span not found in final episode text"
+      },
+      {
+        "id": "3",
+        "claim": "The average correlation between the 23 KOSPI sectors rose to 0.54 this year from 0.36 last year.",
+        "reason": "episode_span not found in final episode text"
+      }
+    ],
+    "failed_verifications": [],
+    "uncovered_shapes": [
+      {
+        "pattern": "(?i)\\baccording to (?:a|an|the) [a-z]",
+        "match": "according to the G",
+        "sentence": "Full-time US MBA applications fell 27% this year according to the Graduate Management Admission Council's 2026 survey, with international applications dropping 38% while domestic applications fell only 6%."
+      },
+      {
+        "pattern": "(?i)\\bestimates (?:from|compiled by)\\b",
+        "match": "estimates from",
+        "sentence": "Investors apply this by pulling the latest book value and analyst EPS estimates from a screener, subtracting the cost of equity, and comparing the result to the current share price to decide if the premium is justified."
+      }
+    ],
+    "reviewer_notes": [],
+    "verified_from_fetched": 5,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 1,
+    "repair_recovered": 0,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "Full-time US MBA applications fell 27% this year according to the Graduate Management Admission Council's 2026 survey, with international applications dropping 38% while domestic applications fell only 6%."
+    ],
+    "flagged_count": 1,
+    "verified_count": 5
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "CIBC received Ontario Superior Court approval for a $10 million NSF fee settlement.",
+      "episode_span": "Ontario Superior Court approved CIBC's $10 million NSF fee settlement.",
+      "source_url": "https://finance.yahoo.com/markets/stocks/articles/does-canadian-imperial-bank-commerce-070805247.html",
+      "source_title": "What Does Canadian Imperial Bank Of Commerce (TSX:CM) Settlement Approval Mean?",
+      "supporting_quote": "Canadian Imperial Bank of Commerce (TSX:CM) received Ontario Superior Court approval for a $10 million NSF fee settlement.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "4",
+      "claim": "Analysts expect 20% EPS growth and 0.93% revenue growth for Lightspeed Commerce in the next release.",
+      "episode_span": "Analysts expect 20% EPS growth and 0.93% revenue growth in the next release",
+      "source_url": "https://finance.yahoo.com/markets/stocks/articles/upcoming-earnings-could-key-test-191515542.html",
+      "source_title": "Upcoming Earnings Could Be A Key Test For Lightspeed Stock (TSX:LSPD)",
+      "supporting_quote": "analysts expecting EPS to be 20.00% higher than the same quarter last year and revenue to be 0.93% above the prior year period",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "5",
+      "claim": "Brookfield filed a new $790.8 million shelf registration for 20,000,000 Class A shares tied to an employee share ownership plan.",
+      "episode_span": "Brookfield files $790.8 million Class A share shelf for employee ownership plan",
+      "source_url": "https://simplywall.st/stocks/ca/diversified-financials/tsx-bn/brookfield-shares/news/brookfield-tsxbn-just-gave-investors-something-to-think-abou",
+      "source_title": "Brookfield (TSX:BN) Just Gave Investors Something To Think About",
+      "supporting_quote": "Brookfield (TSX:BN) has put fresh capital plans on the table. The company filed a new $790.8 million shelf registration for 20,000,000 Class A shares tied to an employee share ownership plan.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "6",
+      "claim": "ETFs have now had more than $2 Trillion of inflows so far in 2026 more than any other year prior.",
+      "episode_span": "ETFs record more than $2 trillion in inflows so far in 2026",
+      "source_url": "https://x.com/StockMKTNewz/status/2131840178222444660",
+      "source_title": "ETFs See Record $2 Trillion Inflows in 2026",
+      "supporting_quote": "ETFs have now had more than $2 Trillion of inflows so far in 2026 more than any other year prior",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov3",
+      "claim": "The compensation change aligns management incentives with a specific price target and updates how earnings are presented to investors.",
+      "episode_span": "The compensation change aligns management incentives with a specific price target and updates how earnings are presented to investors.",
+      "source_url": "https://www.marketbeat.com/instant-alerts/event-apollo-global-management-ties-executive-pay-to-220-share-price-revamps-earnings-reporting-2026-12-12/",
+      "supporting_quote": "Ties Executive Pay to $220 Share Price, Revamps Earnings Reporting",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "u1",
+      "claim": "Full-time US MBA applications fell 27% this year according to the Graduate Management Admission Council's 2026 survey, with international applications dropping 38% while domestic applications fell only 6%.",
+      "episode_span": "Full-time US MBA applications fell 27% this year according to the Graduate Management Admission Council's 2026 survey, with international applications dropping 38% while domestic applications fell only 6%.",
+      "source_url": "",
+      "supporting_quote": "",
+      "status": "unverified_uncovered",
+      "status_reason": "citation shape 'according to the G' with no covering verified claim"
+    }
+  ]
+}
