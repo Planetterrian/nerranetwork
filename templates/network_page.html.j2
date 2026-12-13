@@ -45,6 +45,37 @@
 <script type="application/ld+json">{{ item_list | tojson }}</script>
 {%- endif %}
 {% include "_landing_styles.html.j2" %}
+{%- if christmas %}
+<style>
+/* Christmas 2026 (generate_network_page's ``christmas``): a card with a string
+   of lights linking the studio's gift guide. Delete after January 6, 2027. */
+.nn-xmas { position: relative; overflow: hidden; border-radius: 16px; border: 1px solid var(--lt-rule-strong);
+  padding: 46px var(--sp-6) var(--sp-6); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-4) var(--sp-8);
+  background: radial-gradient(520px 240px at 100% 115%, rgba(226, 72, 72, 0.24), transparent 65%),
+    radial-gradient(460px 240px at 0% 0%, color-mix(in srgb, var(--nn-purple) 40%, transparent), transparent 62%),
+    linear-gradient(150deg, #151a2e 0%, #0B0F1A 100%); }
+.nn-xmas-lights { position: absolute; left: 18px; right: 18px; top: 0; height: 30px; display: flex; justify-content: space-between;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.18); pointer-events: none; }
+.nn-xmas-lights i { position: relative; width: 9px; height: 13px; margin-top: 6px; border-radius: 50% 50% 46% 46%; background: var(--c);
+  box-shadow: 0 0 12px 1px var(--c); animation: nn-xmas-glow 2.6s ease-in-out infinite; }
+.nn-xmas-lights i::before { content: ""; position: absolute; left: 2.5px; top: -4px; width: 4px; height: 4px; border-radius: 1px; background: #2c3350; }
+.nn-xmas-lights i:nth-child(even) { margin-top: 12px; animation-delay: -1.3s; }
+.nn-xmas-lights i:nth-child(4n+1) { --c: #F5C860; } .nn-xmas-lights i:nth-child(4n+2) { --c: #ff6b6b; }
+.nn-xmas-lights i:nth-child(4n+3) { --c: #5eead4; } .nn-xmas-lights i:nth-child(4n) { --c: #b9a8ff; }
+.nn-xmas-lights i:nth-child(n+11) { display: none; }
+@media (min-width: 720px) { .nn-xmas-lights i:nth-child(n+11) { display: block; } }
+@keyframes nn-xmas-glow { 50% { opacity: 0.55; box-shadow: 0 0 4px 0 var(--c); } }
+@media (prefers-reduced-motion: reduce) { .nn-xmas-lights i { animation: none; } }
+.nn-xmas-copy { flex: 1 1 22rem; min-width: 0; }
+.nn-xmas-kicker { font-family: var(--lt-ui); font-size: 0.76rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #F5C860; margin: 0 0 6px; }
+.nn-xmas h2 { font-family: var(--lt-head); font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 700; margin: 0 0 6px; color: var(--nn-white); }
+.nn-xmas p.nn-xmas-body { font-family: var(--lt-ui); font-size: 0.95rem; line-height: 1.5; color: var(--lt-ink); opacity: 0.88; margin: 0; max-width: 52ch; }
+.nn-xmas-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-5); }
+.lt-page a.nn-xmas-guide { font-family: var(--lt-ui); font-weight: 700; font-size: 0.9rem; color: var(--nn-white); text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.4); text-underline-offset: 4px; }
+.lt-page a.nn-xmas-guide:hover { text-decoration-color: var(--nn-white); }
+@media (max-width: 560px) { .nn-xmas { padding: 44px var(--sp-4) var(--sp-5); } .nn-xmas-links, .nn-xmas-links .lt-btn { width: 100%; justify-content: center; } }
+</style>
+{%- endif %}
 {% endblock %}
 
 {#- ---------------------------------------------------------------------- -#}
@@ -562,6 +593,28 @@
     the network's two biggest shows, the next thing a visitor meets is the
     breadth of the network, one show a card (Oct 18 2026). -#}
 {{ shorts_reel() }}
+
+{#- Christmas 2026 (Dec 13 2026): the studio's gift guide and advent calendar
+    on planetterrian.com, after the flagships and well below the email ask.
+    Built only until January 6, 2027; data-until takes it off a page built
+    before then (script below). Delete after that date. -#}
+{% if christmas %}
+<section class="lt-block container" id="christmas" aria-labelledby="nn-xmas-h" data-until="{{ christmas.until }}">
+    <div class="nn-xmas">
+        <span class="nn-xmas-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <div class="nn-xmas-copy">
+            <p class="nn-xmas-kicker">Christmas 2026</p>
+            <h2 id="nn-xmas-h">The 12 days of Christmas</h2>
+            <p class="nn-xmas-body">A new window opens every day from December 14 to 25, with gifts from Nerra and its sister apps.</p>
+        </div>
+        <div class="nn-xmas-links">
+            <a class="lt-btn lt-btn--primary" href="{{ christmas.advent | e }}">Open the advent calendar</a>
+            <a class="nn-xmas-guide" href="{{ christmas.guide | e }}">See the gift guide &rarr;</a>
+        </div>
+    </div>
+</section>
+<script>(function () { var s = document.getElementById('christmas'); if (s && Date.now() >= Date.parse(s.getAttribute('data-until'))) s.remove(); })();</script>
+{% endif %}
 
 {#- For you (Oct 28 2026): the front page as the app's home screen. A visitor
     picks the shows they'd listen to (kept in this browser as nnMe.draft) and
