@@ -6204,6 +6204,25 @@ def generate_network_page(*, dry_run=False, output_dir=None, all_shows=None,
         f"Nerra Network: {_brand_home.NETWORK_TAGLINE} "
         f"{_brand_home.network_promise_visitor()} "
         "Featuring SpaceX Daily and Tesla Shorts Time.")
+    # Christmas 2026 (Dec 13 2026, Patrick): the studio's gift guide and its
+    # 12 days of Christmas on planetterrian.com. Built only before the advent
+    # offers end (January 6, 2027, Vancouver time); the page's own script
+    # drops the card from a visitor's browser at the same moment, in case no
+    # homepage build runs that day. Links follow convention v1 through
+    # engine.funnel (pv_x_nerra_christmas). Delete after January 6, 2027.
+    from engine.funnel import cross_brand_link as _xlink
+    _xmas_until = datetime(2027, 1, 7, 8, 0, tzinfo=timezone.utc)
+    christmas = None
+    if now < _xmas_until:
+        christmas = {
+            "until": _xmas_until.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "guide": _xlink("https://planetterrian.com/christmas", "planetterrian",
+                            medium="house_ad", placement="home_banner", push="christmas"),
+            "advent": _xlink("https://planetterrian.com/christmas#advent", "planetterrian",
+                             medium="house_ad", placement="home_banner_advent", push="christmas"),
+        }
+        if not (christmas["guide"] and christmas["advent"]):
+            christmas = None
     context = {
         "path_prefix": "",
         "page_title": _home_title,
@@ -6258,6 +6277,7 @@ def generate_network_page(*, dry_run=False, output_dir=None, all_shows=None,
         # Oct 28 2026: the For you band's show picker — the Personal lineup's
         # public shows (a members-only desk is picked inside My Nerra).
         "picker_shows": [s for s in _personal_shows_list() if not s["access_note"]],
+        "christmas": christmas,
         **v2,
     }
     html = _get_jinja_env().get_template("network_page.html.j2").render(**context)
