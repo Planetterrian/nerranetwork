@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Modern Investing Techniques Blog RSS" href="https://nerranetwork.com/blog_modern_investing.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1226,7 +1227,7 @@
 <p>Today's conditions make this relevant because the closure of the Strait of Hormuz has removed approximately 20% of global oil supply, accelerating core inflation and recreating the "impossible trade" the Fed faced in the 1970s. Raising rates would worsen unemployment and growth; cutting rates would likely send inflation higher. Historical parallels show severe drawdowns: the S&P 500 fell 48% in real terms from 1973-1975 with inflation reaching 12.3%, and similar dynamics played out in 1978-1980.</p>
 <p>To implement, screen for ETFs with proven performance in high-inflation/low-growth periods. Focus on energy, broad commodities, and TIPS while avoiding long-duration fixed income and overexposure to private credit that cannot easily refinance at higher rates. Rebalance when inflation metrics or oil supply data shift the regime probability. Platforms like Wealthsimple or Interactive Brokers allow easy ETF rotation with low commissions.</p>
 <p>This strategy worked best in the 1970s inflationary decade but carries risks including high volatility in commodities and potential opportunity cost if inflation moderates faster than expected. The key discipline is treating it as probabilistic regime allocation rather than a permanent tilt.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://x.com/OptionsPlay/status/2047374951297253397" target="_blank" rel="noopener" aria-describedby="cite-card">x.com</a><span class="cite-card" id="cite-card" role="tooltip">https://x.com/OptionsPlay/status/2047374951297253397</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://x.com/OptionsPlay/status/2047374951297253397" target="_blank" rel="noopener" aria-describedby="cite-card-1">x.com</a><span class="cite-card" id="cite-card-1" role="tooltip">https://x.com/OptionsPlay/status/2047374951297253397</span></span></p>
 <h2 id="investor-education-mark-to-model-valuation-risks-in-private-credit">Investor Education: Mark-to-Model Valuation Risks in Private Credit</h2>
 <p>Imagine you allocated $50,000 to a private credit fund in 2024 seeking steady 8-10% yields with "low volatility." Your quarterly statements show consistent returns and a stable NAV. But here's what actually happened behind the scenes: the fund is likely using mark-to-model valuations instead of observable market prices, meaning losses from defaults can remain hidden for 1-2 quarters before appearing in reported numbers.</p>
 <p>The mechanism works like this: unlike publicly traded bonds that reprice daily, private loans are valued based on internal models. Current data shows a shadow default rate of 6.4% while headline figures sit under 2%; one sub-segment sits at 9.2%. Forty percent of borrowers are now generating negative free cash flow (up from 25% in 2021), and over $350 billion in debt matures in 2026-2027 at rates 2-4 percentage points higher than origination. These pressures build quietly until models are forced to adjust.</p>
@@ -1255,7 +1256,7 @@
 </li>
 </ul>
 <p><strong>Why This Teaches:</strong> This trade demonstrates how to evaluate company-specific results within a broader macro and sector context rather than in isolation. Listeners should practice identifying when an earnings beat aligns with (or conflicts with) larger commodity or input-cost trends. The exercise reinforces the value of written targets and stops regardless of whether the position ultimately delivers alpha versus the NASDAQ.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bnnbloomberg.ca/investing/market-outlook/2026/04/23/market-outlook-teck-rises-after-earnings-beat-while-fuel-costs-loom/" target="_blank" rel="noopener" aria-describedby="cite-card">bnnbloomberg.ca</a><span class="cite-card" id="cite-card" role="tooltip">https://www.bnnbloomberg.ca/investing/market-outlook/2026/04/23/market-outlook-teck-rises-after-earnings-beat-while-fuel-costs-loom/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bnnbloomberg.ca/investing/market-outlook/2026/04/23/market-outlook-teck-rises-after-earnings-beat-while-fuel-costs-loom/" target="_blank" rel="noopener" aria-describedby="cite-card-2">bnnbloomberg.ca</a><span class="cite-card" id="cite-card-2" role="tooltip">https://www.bnnbloomberg.ca/investing/market-outlook/2026/04/23/market-outlook-teck-rises-after-earnings-beat-while-fuel-costs-loom/</span></span></p>
 <h2 id="yesterdays-trade-review">Yesterday's Trade Review</h2>
 <p><strong>Last Flash Trade:</strong> CLDX — Analyst upgrade play on successful Phase 3 results and accelerated enrollment</p>
 <p><strong>Entry:</strong> $35.79 (market open) → <strong>Exit:</strong> $34.38 (market close)</p>
@@ -1292,19 +1293,19 @@
 <p id="story-tesla-surpasses-20-billion-cumulative-free-cash-flow"><strong>Tesla Surpasses $20 Billion Cumulative Free Cash Flow</strong></p>
 <p>Tesla has now generated more than $20 billion in cumulative free cash flow, highlighting improving capital efficiency and cash generation power.</p>
 <p><strong>Action:</strong> Review existing EV/AI exposure and consider adding on a 5-8% pullback if FCF trend remains the primary long-term driver.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://x.com/StockMKTNewz/status/2047463272127869399" target="_blank" rel="noopener" aria-describedby="cite-card">x.com</a><span class="cite-card" id="cite-card" role="tooltip">https://x.com/StockMKTNewz/status/2047463272127869399</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://x.com/StockMKTNewz/status/2047463272127869399" target="_blank" rel="noopener" aria-describedby="cite-card-3">x.com</a><span class="cite-card" id="cite-card-3" role="tooltip">https://x.com/StockMKTNewz/status/2047463272127869399</span></span></p>
 <p id="story-amd-crosses-500-billion-market-cap"><strong>AMD Crosses $500 Billion Market Cap</strong></p>
 <p>AMD's market capitalization climbed above $500 billion in after-hours trading for the first time, accompanied by a more than 6% gain.</p>
 <p><strong>Action:</strong> Rebalance any single-name semiconductor positions that now exceed 5% of total portfolio weight following the valuation expansion.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://x.com/StockMKTNewz/status/2047426386772557968" target="_blank" rel="noopener" aria-describedby="cite-card">x.com</a><span class="cite-card" id="cite-card" role="tooltip">https://x.com/StockMKTNewz/status/2047426386772557968</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://x.com/StockMKTNewz/status/2047426386772557968" target="_blank" rel="noopener" aria-describedby="cite-card-4">x.com</a><span class="cite-card" id="cite-card-4" role="tooltip">https://x.com/StockMKTNewz/status/2047426386772557968</span></span></p>
 <p id="story-softbank-seeks-10-billion-margin-loan-backed-by-openai-share"><strong>SoftBank Seeks $10 Billion Margin Loan Backed by OpenAI Shares</strong></p>
 <p>SoftBank is seeking a $10 billion margin loan collateralized by its OpenAI shares amid continued AI investment appetite.</p>
 <p><strong>Action:</strong> Audit personal margin usage and reduce leverage if AI-themed holdings represent more than 25% of your account.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://x.com/unusual_whales/status/2047518643240534435" target="_blank" rel="noopener" aria-describedby="cite-card">x.com</a><span class="cite-card" id="cite-card" role="tooltip">https://x.com/unusual_whales/status/2047518643240534435</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://x.com/unusual_whales/status/2047518643240534435" target="_blank" rel="noopener" aria-describedby="cite-card-5">x.com</a><span class="cite-card" id="cite-card-5" role="tooltip">https://x.com/unusual_whales/status/2047518643240534435</span></span></p>
 <p id="story-figure-shares-sink-9-after-1b-lending-milestone"><strong>Figure Shares Sink 9% After $1B Lending Milestone</strong></p>
 <p>FIGR shares fell 9% despite reaching a $1 billion lending milestone as broader sentiment weighed on crypto-linked equities.</p>
 <p><strong>Action:</strong> Avoid initiating new positions in blockchain-based fintech names until daily volatility drops below 4% and price stabilizes above recent lows.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://cointelegraph.com/news/figure-shares-sink-9-as-1b-lending-milestone-meets-market-volatility" target="_blank" rel="noopener" aria-describedby="cite-card">cointelegraph.com</a><span class="cite-card" id="cite-card" role="tooltip">https://cointelegraph.com/news/figure-shares-sink-9-as-1b-lending-milestone-meets-market-volatility</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://cointelegraph.com/news/figure-shares-sink-9-as-1b-lending-milestone-meets-market-volatility" target="_blank" rel="noopener" aria-describedby="cite-card-6">cointelegraph.com</a><span class="cite-card" id="cite-card-6" role="tooltip">https://cointelegraph.com/news/figure-shares-sink-9-as-1b-lending-milestone-meets-market-volatility</span></span></p>
 <h2 id="listener-challenge">Listener Challenge</h2>
 <p>Open your brokerage account (TFSA, RRSP or non-registered) and locate your three largest holdings. For each, note the percentage of portfolio and whether it would benefit or suffer in a stagflation regime (energy/commodities positive, long-duration bonds negative). Decide on one specific reallocation you would make this week if inflation data continues to surprise to the upside. Takes under 15 minutes.</p>
 <p><strong>Financial Disclaimer:</strong> This podcast is for EDUCATIONAL and ENTERTAINMENT purposes only. Nothing discussed constitutes financial advice, investment recommendations, or solicitations to buy or sell securities. The "Practice Investment of the Day" uses SIMULATED trades with NO real money — it is a learning exercise to demonstrate analytical techniques. Past performance does not predict future results. Markets involve risk of loss. Always do your own research and consult a licensed financial advisor before making investment decisions. The host and Nerra Network have no fiduciary relationship with listeners.</p>
@@ -1710,7 +1711,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/modern_investing/ep027.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep027-share%26utm_content%3Dbody&text=Fed%20faces%20stagflation%20trap%20as%20Hormuz%20closure%20removes%2020%25%E2%80%A6%20%C2%B7%20Modern%20Investing%20Techniques" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/modern_investing/ep027.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep027-share%26utm_content%3Dbody&text=Fed%20faces%20stagflation%20trap%20as%20Hormuz%20closure%20removes%2020%25%E2%80%A6%20%C2%B7%20Modern%20Investing%20Techniques" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/modern_investing/ep027.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep027-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/modern_investing/ep027.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep027-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=Fed%20faces%20stagflation%20trap%20as%20Hormuz%20closure%20removes%2020%25%E2%80%A6%20%C2%B7%20Modern%20Investing%20Techniques%20%E2%80%94%20https%3A//nerranetwork.com/blog/modern_investing/ep027.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep027-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1804,7 +1805,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep028.html" class="blog-related-card" style="--card-show-color: #047857">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #047857, white 35%)">Ep 28</span>
-                        <h3>Stalled Iran talks lift oil $2.50 while global shares gain…</h3>
+                        <h3>Stalled Iran talks lift oil $2.50 while global shares gain · Modern Investing Techniques</h3>
                     </a>
                     
                     <a href="ep026.html" class="blog-related-card" style="--card-show-color: #047857">
@@ -1814,7 +1815,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep029.html" class="blog-related-card" style="--card-show-color: #047857">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #047857, white 35%)">Ep 29</span>
-                        <h3>Oil tops $110 on stalled Iran talks while clean power eyes…</h3>
+                        <h3>Oil tops $110 on stalled Iran talks · Modern Investing Techniques</h3>
                     </a>
                     
                     <a href="ep025.html" class="blog-related-card" style="--card-show-color: #047857">
@@ -1824,7 +1825,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep030.html" class="blog-related-card" style="--card-show-color: #047857">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #047857, white 35%)">Ep 30</span>
-                        <h3>Big Tech earnings and Powell’s final FOMC tomorrow loom as…</h3>
+                        <h3>Big Tech earnings and Powell’s final FOMC tomorrow loom · Modern Investing Techniques</h3>
                     </a>
                     
                 </div>
@@ -1879,7 +1880,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1976,20 +1977,20 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -2009,7 +2010,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -2033,7 +2034,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2200,19 +2201,40 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2312,8 +2334,8 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

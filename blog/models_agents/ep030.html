@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><meta name="description" content="Aaron Levie declares the enterprise AI shift from chatbots to agents is now underway, moving beyond the "Chat Era.". Models & Agents, episode 30.">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><meta name="description" content="Aaron Levie declares the enterprise AI shift from chatbots to agents is now underway, moving beyond the &quot;Chat Era.&quot;. Models & Agents, episode 30.">
     
     <meta name="keywords" content="AI models, agent frameworks, LLM news, AI briefings, Models and Agents"><title>Aaron Levie declares the enterprise AI shift from chatbots · Models & Agents</title>
     <meta name="theme-color" content="#7C3AED"><!-- Open Graph -->
     <meta property="og:title" content="Aaron Levie declares the enterprise AI shift from chatbots · Models & Agents">
-    <meta property="og:description" content="Aaron Levie declares the enterprise AI shift from chatbots to agents is now underway, moving beyond the "Chat Era.". Models & Agents, episode 30.">
+    <meta property="og:description" content="Aaron Levie declares the enterprise AI shift from chatbots to agents is now underway, moving beyond the &quot;Chat Era.&quot;. Models & Agents, episode 30.">
     <meta property="og:type" content="article">
     <meta property="og:image" content="https://nerranetwork.com/assets/share/shows/models_agents.jpg">
     <meta property="og:image:width" content="1200">
@@ -20,7 +20,7 @@
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Aaron Levie declares the enterprise AI shift from chatbots · Models & Agents">
-    <meta name="twitter:description" content="Aaron Levie declares the enterprise AI shift from chatbots to agents is now underway, moving beyond the "Chat Era.". Models & Agents, episode 30.">
+    <meta name="twitter:description" content="Aaron Levie declares the enterprise AI shift from chatbots to agents is now underway, moving beyond the &quot;Chat Era.&quot;. Models & Agents, episode 30.">
     <meta name="twitter:image" content="https://nerranetwork.com/assets/share/shows/models_agents.jpg">
     <meta name="twitter:image:alt" content="Models &amp; Agents, episode 30: Aaron Levie declares the enterprise AI shift from chatbots to agents is now underway, moving beyond the &#34;Chat Era.&#34;"><meta name="twitter:site" content="@nerranetwork">
     <meta name="twitter:creator" content="@nerranetwork">
@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Models & Agents Blog RSS" href="https://nerranetwork.com/blog_models_agents.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1224,34 +1225,34 @@
 <h2 id="top-story">Top Story</h2>
 <p id="story-aaron-levie-says-enterprise-ai-is-shifting-from-chatbots-to"><strong>Aaron Levie Says Enterprise AI Is Shifting From Chatbots To Agents, Warns 'We're Moving From Chat Era...' - Benzinga</strong></p>
 <p>Box CEO Aaron Levie stated that enterprise AI is transitioning from chatbot-style interfaces to full agents capable of executing complex, multi-step work. He argues the “Chat Era” is ending because organizations now demand systems that can act autonomously inside business processes rather than merely answer questions. This matches the surge in agent tooling and frameworks we’re seeing across both startups and big tech. Practitioners building internal tools should start experimenting with agentic patterns now—especially those that combine planning, tool use, and memory—before their competitors treat agents as table stakes. The next 12–18 months will likely separate companies that merely have a chatbot from those running fleets of specialized agents.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMi5gFBVV95cUxQY1BkNzlMbEdkN21sUzZzTEJoX2JlMkR5aU5ZLXMxdDdxalIwQ0RLSkxYY09wMjFXcy1lRlZ6RXlOS0R0NDl5YkJ1MW1aZ0xoTkQ3aXhUcENSbGF5ZXJWZzJ5V1U5aFJPNHplVlU4QzU1R2hEemV0dE11c2wyT0VWbm1Vc0ZBT3N2VVMtN0dobDJkMmNzTEZHMnJXZF9HLUdRWlQtWUg4ZnU2RXJSZFlmQ2dQSVVPNHpfY1lGdnNjNkI2XzREclJjcUlDZFFlN01JcEZkNkhkTWFvemo5dFFhbDkxbVA5UQ?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card">news.google.com</a><span class="cite-card" id="cite-card" role="tooltip">https://news.google.com/rss/articles/CBMi5gFBVV95cUxQY1BkNzlMbEdkN21sUzZzTEJoX2JlMkR5aU5ZLXMxdDdxalIwQ0RLSkxYY09wMjFXcy1lRlZ6RXlOS0R0NDl5YkJ1MW1aZ0xoTkQ3aXhUcENSbGF5ZXJWZzJ5V1U5aFJPNHplVlU4QzU1R2hEemV0dE11c2wyT0VWbm1Vc0ZBT3N2VVMtN0dobDJkMmNzTEZHMnJXZF9HLUdRWlQtWUg4ZnU2RXJSZFlmQ2dQSVVPNHpfY1lGdnNjNkI2XzREclJjcUlDZFFlN01JcEZkNkhkTWFvemo5dFFhbDkxbVA5UQ?oc=5</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMi5gFBVV95cUxQY1BkNzlMbEdkN21sUzZzTEJoX2JlMkR5aU5ZLXMxdDdxalIwQ0RLSkxYY09wMjFXcy1lRlZ6RXlOS0R0NDl5YkJ1MW1aZ0xoTkQ3aXhUcENSbGF5ZXJWZzJ5V1U5aFJPNHplVlU4QzU1R2hEemV0dE11c2wyT0VWbm1Vc0ZBT3N2VVMtN0dobDJkMmNzTEZHMnJXZF9HLUdRWlQtWUg4ZnU2RXJSZFlmQ2dQSVVPNHpfY1lGdnNjNkI2XzREclJjcUlDZFFlN01JcEZkNkhkTWFvemo5dFFhbDkxbVA5UQ?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card-1">news.google.com</a><span class="cite-card" id="cite-card-1" role="tooltip">https://news.google.com/rss/articles/CBMi5gFBVV95cUxQY1BkNzlMbEdkN21sUzZzTEJoX2JlMkR5aU5ZLXMxdDdxalIwQ0RLSkxYY09wMjFXcy1lRlZ6RXlOS0R0NDl5YkJ1MW1aZ0xoTkQ3aXhUcENSbGF5ZXJWZzJ5V1U5aFJPNHplVlU4QzU1R2hEemV0dE11c2wyT0VWbm1Vc0ZBT3N2VVMtN0dobDJkMmNzTEZHMnJXZF9HLUdRWlQtWUg4ZnU2RXJSZFlmQ2dQSVVPNHpfY1lGdnNjNkI2XzREclJjcUlDZFFlN01JcEZkNkhkTWFvemo5dFFhbDkxbVA5UQ?oc=5</span></span></p>
 <h2 id="model-updates">Model Updates</h2>
 <p id="story-exaone-45-technical-report"><strong>EXAONE 4.5 Technical Report</strong></p>
 <p>LG AI Research released EXAONE 4.5, its first open-weight vision-language model built by adding a dedicated visual encoder to the EXAONE 4.0 text backbone. The model was trained with heavy emphasis on curated document-centric corpora, delivering strong gains in document understanding and Korean contextual reasoning while extending context to 256K tokens. It competes well on general benchmarks and outperforms same-scale models on document tasks. Enterprises working with PDFs, forms, or Korean-language content should evaluate it immediately.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2604.08644" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2604.08644</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2604.08644" target="_blank" rel="noopener" aria-describedby="cite-card-2">arxiv.org</a><span class="cite-card" id="cite-card-2" role="tooltip">https://arxiv.org/abs/2604.08644</span></span></p>
 <p id="story-gemma-4-has-a-systemic-attention-failure-heres-the-proof"><strong>Gemma 4 has a systemic attention failure. Here's the proof.</strong></p>
 <p>An independent researcher using a custom tensor-distribution diagnostic found that Gemma 4 26B (A4B, Q8_0 quant) exhibits severe KL-divergence drift in 21 of 29 affected tensors, almost all belonging to attention layers (attn_k, attn_q, attn_v). In contrast, Qwen 3.5 35B A3B showed healthy attention distributions with only a single broken layer. The analysis suggests Gemma 4 shipped with a systemic architectural or training flaw that standard benchmarks missed. Anyone running Gemma 4 in production should test against this diagnostic before trusting outputs on long or complex sequences.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1sk2s46/gemma_4_has_a_systemic_attention_failure_heres/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1sk2s46/gemma_4_has_a_systemic_attention_failure_heres/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1sk2s46/gemma_4_has_a_systemic_attention_failure_heres/" target="_blank" rel="noopener" aria-describedby="cite-card-3">reddit.com</a><span class="cite-card" id="cite-card-3" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1sk2s46/gemma_4_has_a_systemic_attention_failure_heres/</span></span></p>
 <p id="story-medical-reasoning-with-large-language-models-a-survey-and-mr"><strong>Medical Reasoning with Large Language Models: A Survey and MR-Bench</strong></p>
 <p>A new survey formalizes medical reasoning as iterative abduction-deduction-induction cycles and evaluates training-based and training-free methods under unified conditions. The authors introduce MR-Bench, built from real hospital data, revealing a large gap between exam-style performance and genuine clinical decision accuracy. The work gives practitioners a clearer map of current limitations and a harder benchmark for future medical LLMs.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2604.08559" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2604.08559</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2604.08559" target="_blank" rel="noopener" aria-describedby="cite-card-4">arxiv.org</a><span class="cite-card" id="cite-card-4" role="tooltip">https://arxiv.org/abs/2604.08559</span></span></p>
 <h2 id="agent-tool-developments">Agent & Tool Developments</h2>
 <p><strong>ZeroID: Open-source identity platform for autonomous AI agents - Help Net Security</strong></p>
 <p>ZeroID is a new open-source identity and authentication platform built specifically for autonomous AI agents operating across untrusted environments. It addresses core needs around verifiable identity, authorization, and auditability that generic auth systems ignore when the principal is software rather than a human. Developers building multi-agent systems or agents that cross organizational boundaries can integrate it today to reduce spoofing and permission-creep risks.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMiowFBVV95cUxNQ0tqVkFiZV9IbjR1R1ZMVVZVdHpMZjcta0VTV3hxSllhNkpmaUFWYzdSZmFZQjd3SlZ5UzNlU083Ql9pa0E1ajF4alBYRktpdEVFYnFlTVprNHBQTXNwWWFFNVFhVVdlVmRKdkNHVjdCTFFFSnIwSmgzdDdMOTJKTThjbURYOU9LOUFTcGotQ1NqVmhraFA2OGswMGhxQWlfamZv?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card">news.google.com</a><span class="cite-card" id="cite-card" role="tooltip">https://news.google.com/rss/articles/CBMiowFBVV95cUxNQ0tqVkFiZV9IbjR1R1ZMVVZVdHpMZjcta0VTV3hxSllhNkpmaUFWYzdSZmFZQjd3SlZ5UzNlU083Ql9pa0E1ajF4alBYRktpdEVFYnFlTVprNHBQTXNwWWFFNVFhVVdlVmRKdkNHVjdCTFFFSnIwSmgzdDdMOTJKTThjbURYOU9LOUFTcGotQ1NqVmhraFA2OGswMGhxQWlfamZv?oc=5</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMiowFBVV95cUxNQ0tqVkFiZV9IbjR1R1ZMVVZVdHpMZjcta0VTV3hxSllhNkpmaUFWYzdSZmFZQjd3SlZ5UzNlU083Ql9pa0E1ajF4alBYRktpdEVFYnFlTVprNHBQTXNwWWFFNVFhVVdlVmRKdkNHVjdCTFFFSnIwSmgzdDdMOTJKTThjbURYOU9LOUFTcGotQ1NqVmhraFA2OGswMGhxQWlfamZv?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card-5">news.google.com</a><span class="cite-card" id="cite-card-5" role="tooltip">https://news.google.com/rss/articles/CBMiowFBVV95cUxNQ0tqVkFiZV9IbjR1R1ZMVVZVdHpMZjcta0VTV3hxSllhNkpmaUFWYzdSZmFZQjd3SlZ5UzNlU083Ql9pa0E1ajF4alBYRktpdEVFYnFlTVprNHBQTXNwWWFFNVFhVVdlVmRKdkNHVjdCTFFFSnIwSmgzdDdMOTJKTThjbURYOU9LOUFTcGotQ1NqVmhraFA2OGswMGhxQWlfamZv?oc=5</span></span></p>
 <p><strong>MiniMax Releases MMX-CLI: A Command-Line Interface That Gives AI Agents Native Access to Image, Video, Speech, Music, Vision, and Search</strong></p>
 <p>MiniMax open-sourced MMX-CLI, a Node.js command-line tool that exposes its full omni-modal stack (image, video, speech, music, vision, search) to both human developers and AI agents running inside Cursor, Claude Code, or OpenCode. Agents can now call these capabilities natively without custom wrappers. If you are building agents that need to generate or analyze multimodal content, this is one of the cleanest ways to give them those superpowers today.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marktechpost.com/2026/04/12/minimax-releases-mmx-cli-a-command-line-interface-that-gives-ai-agents-native-access-to-image-video-speech-music-vision-and-search/" target="_blank" rel="noopener" aria-describedby="cite-card">marktechpost.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.marktechpost.com/2026/04/12/minimax-releases-mmx-cli-a-command-line-interface-that-gives-ai-agents-native-access-to-image-video-speech-music-vision-and-search/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marktechpost.com/2026/04/12/minimax-releases-mmx-cli-a-command-line-interface-that-gives-ai-agents-native-access-to-image-video-speech-music-vision-and-search/" target="_blank" rel="noopener" aria-describedby="cite-card-6">marktechpost.com</a><span class="cite-card" id="cite-card-6" role="tooltip">https://www.marktechpost.com/2026/04/12/minimax-releases-mmx-cli-a-command-line-interface-that-gives-ai-agents-native-access-to-image-video-speech-music-vision-and-search/</span></span></p>
 <p><strong>Aethir Claw Enables AI Agents to Execute Creative Workflows - Cryptonews.net</strong></p>
 <p>Aethir Claw is a new execution environment that lets AI agents run creative production workflows (design, video, music, copy) at scale with decentralized compute. It removes many of the orchestration and resource-allocation headaches that previously limited agent creativity. Teams experimenting with generative creative pipelines should test it for cost-effective parallel execution.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMiXEFVX3lxTE54cDh5SzA3cXU4NXBrQzFtWkRseUxNT1hXbTU0aklTUkZaaE5xckg5Xzg3eHVBbk96OHFNYUFMWXNrcml0LVd1ZjV6NmRUM09LUnpIbGZ1NW54TzB0?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card">news.google.com</a><span class="cite-card" id="cite-card" role="tooltip">https://news.google.com/rss/articles/CBMiXEFVX3lxTE54cDh5SzA3cXU4NXBrQzFtWkRseUxNT1hXbTU0aklTUkZaaE5xckg5Xzg3eHVBbk96OHFNYUFMWXNrcml0LVd1ZjV6NmRUM09LUnpIbGZ1NW54TzB0?oc=5</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMiXEFVX3lxTE54cDh5SzA3cXU4NXBrQzFtWkRseUxNT1hXbTU0aklTUkZaaE5xckg5Xzg3eHVBbk96OHFNYUFMWXNrcml0LVd1ZjV6NmRUM09LUnpIbGZ1NW54TzB0?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card-7">news.google.com</a><span class="cite-card" id="cite-card-7" role="tooltip">https://news.google.com/rss/articles/CBMiXEFVX3lxTE54cDh5SzA3cXU4NXBrQzFtWkRseUxNT1hXbTU0aklTUkZaaE5xckg5Xzg3eHVBbk96OHFNYUFMWXNrcml0LVd1ZjV6NmRUM09LUnpIbGZ1NW54TzB0?oc=5</span></span></p>
 <h2 id="practical-community">Practical & Community</h2>
 <p id="story-llamacpp-on-chromebook-4-gb-ram"><strong>Llamacpp on chromebook 4 gb ram</strong></p>
 <p>A developer successfully compiled and ran llama.cpp on a 4 GB RAM Chromebook, achieving 3–4 tokens/sec with Qwen 3.5 0.8B 4-bit. The post proves that extremely low-resource devices can still run capable small models locally. If you’re looking for on-device prototyping or want to validate edge deployment targets, this is an encouraging data point and recipe worth replicating.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1sk0fdn/llamacpp_on_chromebook_4_gb_ram/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1sk0fdn/llamacpp_on_chromebook_4_gb_ram/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1sk0fdn/llamacpp_on_chromebook_4_gb_ram/" target="_blank" rel="noopener" aria-describedby="cite-card-8">reddit.com</a><span class="cite-card" id="cite-card-8" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1sk0fdn/llamacpp_on_chromebook_4_gb_ram/</span></span></p>
 <p id="story-decomposing-the-delta-what-do-models-actually-learn-from-pre"><strong>Decomposing the Delta: What Do Models Actually Learn from Preference Pairs?</strong></p>
 <p>New research dissects preference optimization (DPO/KTO) by separating generator-level delta (capability gap between chosen/rejected trace producers) from sample-level delta (quality difference within a pair). Larger generator deltas steadily improve out-of-domain reasoning; filtering by sample-level delta yields more data-efficient training. The paper supplies a practical recipe: maximize generator delta when creating pairs and use LLM-as-a-judge filtering to pick the highest-signal examples.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2604.08723" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2604.08723</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2604.08723" target="_blank" rel="noopener" aria-describedby="cite-card-9">arxiv.org</a><span class="cite-card" id="cite-card-9" role="tooltip">https://arxiv.org/abs/2604.08723</span></span></p>
 <h2 id="under-the-hood-diffusion-language-model-safety">Under the Hood: Diffusion Language Model Safety</h2>
 <p>Everyone talks about diffusion LLMs (dLLMs) as though safety is baked into the denoising schedule the same way alignment is baked into RLHF. In practice, their safety alignment rests on one extremely fragile architectural assumption: that the denoising process is strictly monotonic and that once a token is committed it is never revisited.</p>
 <p>The core mechanism works like this. A dLLM starts with a fully masked sequence and iteratively unmasks or refines tokens over a fixed number of steps (commonly 64). Safety-tuned versions are trained so that harmful prompts trigger refusal tokens (e.g., “I cannot assist…”) within the first 8–16 steps. Because the schedule treats those early commitments as permanent, the model never reconsiders them. Researchers showed that simply re-masking the refusal tokens and injecting a short affirmative prefix is enough to break safety in two trivial steps—no gradients, no search—achieving 76–82 % attack success rate on HarmBench against current dLLM instruct models.</p>
@@ -1623,7 +1624,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep030.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep030-share%26utm_content%3Dbody&text=Aaron%20Levie%20declares%20the%20enterprise%20AI%20shift%20from%20chatbots%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep030.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep030-share%26utm_content%3Dbody&text=Aaron%20Levie%20declares%20the%20enterprise%20AI%20shift%20from%20chatbots%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/models_agents/ep030.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep030-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/models_agents/ep030.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep030-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=Aaron%20Levie%20declares%20the%20enterprise%20AI%20shift%20from%20chatbots%20%C2%B7%20Models%20%26%20Agents%20%E2%80%94%20https%3A//nerranetwork.com/blog/models_agents/ep030.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep030-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1717,7 +1718,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep031.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 31</span>
-                        <h3>Google DeepMind's Gemini Robotics-ER 1.6 upgrade delivers…</h3>
+                        <h3>Google DeepMind's Gemini Robotics-ER 1.6 upgrade… · Models & Agents</h3>
                     </a>
                     
                     <a href="ep029.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1727,7 +1728,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep032.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 32</span>
-                        <h3>Qwen3.6-35B-A3B brings sparse MoE vision-language…</h3>
+                        <h3>Qwen3.6-35B-A3B brings sparse MoE vision-language… · Models & Agents</h3>
                     </a>
                     
                     <a href="ep028.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1737,7 +1738,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep033.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 33</span>
-                        <h3>MetaComp just released the world's first dedicated AI agent…</h3>
+                        <h3>MetaComp just released the world's first dedicated AI… · Models & Agents</h3>
                     </a>
                     
                 </div>
@@ -1792,7 +1793,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1889,20 +1890,20 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -1922,7 +1923,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1946,7 +1947,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2113,19 +2114,40 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2225,8 +2247,8 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

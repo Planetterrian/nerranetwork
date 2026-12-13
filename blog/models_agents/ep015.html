@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Models & Agents Blog RSS" href="https://nerranetwork.com/blog_models_agents.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1219,27 +1220,27 @@
 <p><strong>What You Need to Know:</strong> Google DeepMind unveiled Aletheia, an AI agent that iterates on natural language proofs to tackle professional math research, bridging the gap from competition benchmarks to real-world discoveries. Meanwhile, Anthropic slashed costs for million-token contexts in Claude Opus 4.6 and Sonnet 4.6, and China is subsidizing OpenClaw for AI-driven "one-person companies." Pay attention to how these agentic and context upgrades could supercharge your RAG pipelines and autonomous workflows this week.</p>
 <h2 id="top-story">Top Story</h2>
 <p>Google DeepMind introduced Aletheia, a specialized AI agent that moves beyond gold-medal IMO performance to enable fully autonomous professional math research by iteratively generating, verifying, and revising natural language solutions. Building on models that aced the 2025 IMO, Aletheia addresses the challenges of vast literature navigation and long-horizon proofs, outperforming prior agents limited to competition-style problems. It compares favorably to tools like AlphaProof but emphasizes end-to-end autonomy without human intervention. Developers and researchers can now prototype agentic systems for complex domains like theorem proving, while math pros should explore it for accelerating discoveries. Keep an eye on integrations with frameworks like LangGraph for broader applications, and try fine-tuning it on custom datasets via DeepMind's APIs. Upcoming betas may extend Aletheia to fields like physics or biology.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marktechpost.com/2026/03/13/google-deepmind-introduces-aletheia-the-ai-agent-moving-from-math-competitions-to-fully-autonomous-professional-research-discoveries/" target="_blank" rel="noopener" aria-describedby="cite-card">marktechpost.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.marktechpost.com/2026/03/13/google-deepmind-introduces-aletheia-the-ai-agent-moving-from-math-competitions-to-fully-autonomous-professional-research-discoveries/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marktechpost.com/2026/03/13/google-deepmind-introduces-aletheia-the-ai-agent-moving-from-math-competitions-to-fully-autonomous-professional-research-discoveries/" target="_blank" rel="noopener" aria-describedby="cite-card-1">marktechpost.com</a><span class="cite-card" id="cite-card-1" role="tooltip">https://www.marktechpost.com/2026/03/13/google-deepmind-introduces-aletheia-the-ai-agent-moving-from-math-competitions-to-fully-autonomous-professional-research-discoveries/</span></span></p>
 <h2 id="model-updates">Model Updates</h2>
 <p id="story-anthropic-drops-the-surcharge-for-million-token-context-wind"><strong>Anthropic drops the surcharge for million-token context windows, making Opus 4.6 and Sonnet 4.6 far cheaper: The Decoder</strong></p>
 <p>Anthropic eliminated the extra fees for contexts over 200,000 tokens in Claude Opus 4.6 and Sonnet 4.6, potentially halving costs for million-token requests compared to previous pricing. This makes them more competitive with Gemini's 1M windows and OpenAI's offerings, especially for RAG-heavy tasks where long contexts were prohibitively expensive. It matters for developers building large-scale knowledge apps, as it lowers barriers to experimenting with massive inputs without breaking the bank.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://the-decoder.com/anthropic-drops-the-surcharge-for-million-token-context-windows-making-opus-4-6-and-sonnet-4-6-far-cheaper/" target="_blank" rel="noopener" aria-describedby="cite-card">the-decoder.com</a><span class="cite-card" id="cite-card" role="tooltip">https://the-decoder.com/anthropic-drops-the-surcharge-for-million-token-context-windows-making-opus-4-6-and-sonnet-4-6-far-cheaper/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://the-decoder.com/anthropic-drops-the-surcharge-for-million-token-context-windows-making-opus-4-6-and-sonnet-4-6-far-cheaper/" target="_blank" rel="noopener" aria-describedby="cite-card-2">the-decoder.com</a><span class="cite-card" id="cite-card-2" role="tooltip">https://the-decoder.com/anthropic-drops-the-surcharge-for-million-token-context-windows-making-opus-4-6-and-sonnet-4-6-far-cheaper/</span></span></p>
 <p id="story-ainews-context-drought"><strong>[AINews] Context Drought: Latent.Space</strong></p>
 <p>Anthropic's general availability of 1M context windows arrives after similar rollouts from Gemini and OpenAI, highlighting a "drought" in further context innovations amid a quiet news day. These windows enable processing entire codebases or books in one go, but Anthropic's lag means it's catching up rather than leading—still, it's a win for consistency across Claude models. Practitioners should note this for cost-effective long-context tasks, though real-world needle-in-haystack retrieval remains a challenge compared to specialized RAG setups.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.latent.space/p/ainews-context-drought" target="_blank" rel="noopener" aria-describedby="cite-card">latent.space</a><span class="cite-card" id="cite-card" role="tooltip">https://www.latent.space/p/ainews-context-drought</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.latent.space/p/ainews-context-drought" target="_blank" rel="noopener" aria-describedby="cite-card-3">latent.space</a><span class="cite-card" id="cite-card-3" role="tooltip">https://www.latent.space/p/ainews-context-drought</span></span></p>
 <p id="story-google-explains-the-differences-between-its-three-nano-banan"><strong>Google explains the differences between its three Nano Banana image generation models: The Decoder</strong></p>
 <p>Google detailed its Nano Banana lineup, with Nano Banana 2 offering 95% of the Pro version's capabilities at lower cost, including web search for reference images before generation. Compared to models like DALL-E or Stable Diffusion, the cheaper variant excels in efficiency for edge deployment but may lag in fine-grained control. This guide helps developers pick the right model for tasks like quick prototyping, balancing performance and inference costs in production apps.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://the-decoder.com/google-explains-the-differences-between-its-three-nano-banana-image-generation-models/" target="_blank" rel="noopener" aria-describedby="cite-card">the-decoder.com</a><span class="cite-card" id="cite-card" role="tooltip">https://the-decoder.com/google-explains-the-differences-between-its-three-nano-banana-image-generation-models/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://the-decoder.com/google-explains-the-differences-between-its-three-nano-banana-image-generation-models/" target="_blank" rel="noopener" aria-describedby="cite-card-4">the-decoder.com</a><span class="cite-card" id="cite-card-4" role="tooltip">https://the-decoder.com/google-explains-the-differences-between-its-three-nano-banana-image-generation-models/</span></span></p>
 <h2 id="agent-tool-developments">Agent & Tool Developments</h2>
 <p><strong>China pushes OpenClaw "one-person companies" with millions in AI agent subsidies: The Decoder</strong></p>
 <p>Chinese governments are funding OpenClaw projects with millions to enable "one-person companies" where AI agents act as employees for tasks like operations and decision-making. This builds on frameworks like AutoGPT by emphasizing scalable agent ecosystems, with improvements in tool calling and browser automation for business automation. Try integrating OpenClaw with your APIs via its open-source repo to prototype solo ventures today.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://the-decoder.com/china-pushes-openclaw-one-person-companies-with-millions-in-ai-agent-subsidies/" target="_blank" rel="noopener" aria-describedby="cite-card">the-decoder.com</a><span class="cite-card" id="cite-card" role="tooltip">https://the-decoder.com/china-pushes-openclaw-one-person-companies-with-millions-in-ai-agent-subsidies/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://the-decoder.com/china-pushes-openclaw-one-person-companies-with-millions-in-ai-agent-subsidies/" target="_blank" rel="noopener" aria-describedby="cite-card-5">the-decoder.com</a><span class="cite-card" id="cite-card-5" role="tooltip">https://the-decoder.com/china-pushes-openclaw-one-person-companies-with-millions-in-ai-agent-subsidies/</span></span></p>
 <p><strong>Nyne, founded by a father-son duo, gives AI agents the human context they’re missing: TechCrunch</strong></p>
 <p>Nyne's data infrastructure startup, backed by $5.3M in seed funding, provides AI agents with human-like context through enhanced embeddings and vector databases, addressing gaps in semantic understanding. It's an upgrade over basic RAG in LangChain, enabling more reliable agentic decisions in dynamic environments. Developers can sign up for their beta API to test context injection in agent frameworks like CrewAI.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://techcrunch.com/2026/03/13/nyne-founded-by-a-father-son-duo-gives-ai-agents-the-human-context-theyre-missing/" target="_blank" rel="noopener" aria-describedby="cite-card">techcrunch.com</a><span class="cite-card" id="cite-card" role="tooltip">https://techcrunch.com/2026/03/13/nyne-founded-by-a-father-son-duo-gives-ai-agents-the-human-context-theyre-missing/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://techcrunch.com/2026/03/13/nyne-founded-by-a-father-son-duo-gives-ai-agents-the-human-context-theyre-missing/" target="_blank" rel="noopener" aria-describedby="cite-card-6">techcrunch.com</a><span class="cite-card" id="cite-card-6" role="tooltip">https://techcrunch.com/2026/03/13/nyne-founded-by-a-father-son-duo-gives-ai-agents-the-human-context-theyre-missing/</span></span></p>
 <p><strong>Beyond Semantic Similarity: Introducing NVIDIA NeMo Retriever’s Generalizable Agentic Retrieval Pipeline: Hugging Face - Blog</strong></p>
 <p>NVIDIA's NeMo Retriever introduces an agentic pipeline that goes beyond semantic similarity for retrieval, using multi-step reasoning and tool calling for more accurate RAG in agents. This improves on standard embeddings in vector DBs like Pinecone, making it ideal for complex queries where traditional methods fail. Access it via Hugging Face integrations to enhance your agent setups with NVIDIA hardware optimizations.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://huggingface.co/blog/nvidia/nemo-retriever-agentic-retrieval" target="_blank" rel="noopener" aria-describedby="cite-card">huggingface.co</a><span class="cite-card" id="cite-card" role="tooltip">https://huggingface.co/blog/nvidia/nemo-retriever-agentic-retrieval</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://huggingface.co/blog/nvidia/nemo-retriever-agentic-retrieval" target="_blank" rel="noopener" aria-describedby="cite-card-7">huggingface.co</a><span class="cite-card" id="cite-card-7" role="tooltip">https://huggingface.co/blog/nvidia/nemo-retriever-agentic-retrieval</span></span></p>
 <h2 id="practical-community">Practical & Community</h2>
 <p>(none this briefing — insufficient qualifying articles without overlap from above sections)</p>
 <h2 id="things-to-try-this-week">Things to Try This Week</h2>
@@ -1498,7 +1499,7 @@ That's Models and Agents for March fourteenth, twenty twenty-six. If you found t
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep015.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep015-share%26utm_content%3Dbody&text=Google%20DeepMind%27s%20Aletheia%20agent%20autonomously%20advances%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep015.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep015-share%26utm_content%3Dbody&text=Google%20DeepMind%27s%20Aletheia%20agent%20autonomously%20advances%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/models_agents/ep015.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep015-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/models_agents/ep015.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep015-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=Google%20DeepMind%27s%20Aletheia%20agent%20autonomously%20advances%20%C2%B7%20Models%20%26%20Agents%20%E2%80%94%20https%3A//nerranetwork.com/blog/models_agents/ep015.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep015-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1592,7 +1593,7 @@ That's Models and Agents for March fourteenth, twenty twenty-six. If you found t
                     
                     <a href="ep016.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 16</span>
-                        <h3>RL agents scaled to 1,024 layers unlock emergent parkour…</h3>
+                        <h3>RL agents scaled to 1,024 layers unlock emergent parkour… · Models & Agents</h3>
                     </a>
                     
                     <a href="ep014.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1602,7 +1603,7 @@ That's Models and Agents for March fourteenth, twenty twenty-six. If you found t
                     
                     <a href="ep017.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 17</span>
-                        <h3>Picsart launches AI agent marketplace, starting with four…</h3>
+                        <h3>Picsart launches AI agent marketplace, starting · Models & Agents</h3>
                     </a>
                     
                     <a href="ep013.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1612,7 +1613,7 @@ That's Models and Agents for March fourteenth, twenty twenty-six. If you found t
                     
                     <a href="ep018.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 18</span>
-                        <h3>LlamaIndex drops LiteParse, a spatial PDF parser built…</h3>
+                        <h3>LlamaIndex drops LiteParse, a spatial PDF parser built… · Models & Agents</h3>
                     </a>
                     
                 </div>
@@ -1667,7 +1668,7 @@ That's Models and Agents for March fourteenth, twenty twenty-six. If you found t
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1764,20 +1765,20 @@ That's Models and Agents for March fourteenth, twenty twenty-six. If you found t
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -1797,7 +1798,7 @@ That's Models and Agents for March fourteenth, twenty twenty-six. If you found t
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1821,7 +1822,7 @@ That's Models and Agents for March fourteenth, twenty twenty-six. If you found t
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -1988,19 +1989,40 @@ That's Models and Agents for March fourteenth, twenty twenty-six. If you found t
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2100,8 +2122,8 @@ That's Models and Agents for March fourteenth, twenty twenty-six. If you found t
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

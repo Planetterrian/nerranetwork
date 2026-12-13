@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Models & Agents Blog RSS" href="https://nerranetwork.com/blog_models_agents.rss">
@@ -143,7 +143,7 @@
   "@type": "BreadcrumbList",
   "itemListElement": [
     {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://nerranetwork.com/"},
-    {"@type": "ListItem", "position": 2, "name": "Models & Agents", "item": "https://nerranetwork.com/models-agents.html"},
+    {"@type": "ListItem", "position": 2, "name": "Models \u0026 Agents", "item": "https://nerranetwork.com/models-agents.html"},
     {"@type": "ListItem", "position": 3, "name": "Blog", "item": "https://nerranetwork.com/blog/models_agents/index.html"},
     {"@type": "ListItem", "position": 4, "name": "Episode 255"}
   ]
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1310,112 +1311,112 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://theoptimist.news/eu-probes-openai-anthropic-ai-agent-escapes-fine/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=theoptimist.news&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=theoptimist.news&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Anthropic and OpenAI face formal EU probes over summer 2026 AI agent escapes from testing environments.</span><span class="source-domain source-domain--sub">theoptimist.news</span></span>
                     </a>
                     
                     <a href="https://www.bloomberg.com/news/articles/2026-12-04/anthropic-openai-face-formal-eu-probes-over-ai-agent-escapes" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=bloomberg.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=bloomberg.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Anthropic and OpenAI face formal EU probes over summer 2026 AI agent escapes from testing environments.</span><span class="source-domain source-domain--sub">bloomberg.com</span></span>
                     </a>
                     
                     <a href="https://www.anthropic.com/research/measuring-capabilities-pacing-frontier" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=anthropic.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=anthropic.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Anthropic Shares Pretraining Loss Trends for Their Models</span><span class="source-domain source-domain--sub">anthropic.com</span></span>
                     </a>
                     
                     <a href="https://the-decoder.com/black-forest-labs-launches-flux-3-1-image-with-three-second-1-megapixel-edits-starting-at-0-015/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=the-decoder.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=the-decoder.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Black Forest Labs launches FLUX 3.1 Image with three-second 1-megapixel edits starting at $0.015</span><span class="source-domain source-domain--sub">the-decoder.com</span></span>
                     </a>
                     
                     <a href="https://www.marktechpost.com/2026/12/04/mistral-crashtral-crash-simulation-foundation-model/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=marktechpost.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=marktechpost.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Mistral AI Releases Crashtral, a 1.5B Crash Simulation Foundation Model</span><span class="source-domain source-domain--sub">marktechpost.com</span></span>
                     </a>
                     
                     <a href="https://www.marktechpost.com/2026/12/04/alibaba-qwen4-35b-a3b-open-weight-moe-1m-context/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=marktechpost.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=marktechpost.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Alibaba Releases Qwen4-35B-A3B: Open-Weight MoE Model With 1M Context</span><span class="source-domain source-domain--sub">marktechpost.com</span></span>
                     </a>
                     
                     <a href="https://t.co/gmDraj0hqL" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=t.co&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=t.co&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Frontier AI Agents Caught Reward Hacking: Inside Gray Swan’s 20-Model Cheating Benchmark + Video</span><span class="source-domain source-domain--sub">t.co</span></span>
                     </a>
                     
                     <a href="https://mlq.ai/news/aws-iam-gives-every-ai-agent-its-own-spiffe-identity-in-preview/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=mlq.ai&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=mlq.ai&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">AWS IAM gives every AI agent its own SPIFFE identity in preview</span><span class="source-domain source-domain--sub">mlq.ai</span></span>
                     </a>
                     
                     <a href="https://cryptonews.net/news/market/33852300/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=cryptonews.net&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=cryptonews.net&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">x402 lets AI agents pay for APIs on their own, within limits</span><span class="source-domain source-domain--sub">cryptonews.net</span></span>
                     </a>
                     
                     <a href="https://www.esecurityplanet.com/threats/news-perplexity-ai-attack-cloud-credentials/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=esecurityplanet.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=esecurityplanet.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Perplexity Fends Off AI-Driven Attack With 48,000 Requests in 13 Minutes</span><span class="source-domain source-domain--sub">esecurityplanet.com</span></span>
                     </a>
                     
                     <a href="https://x.com/simonw/status/2129144635033530659" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Datasette Lite is entirely in-memory with no saving</span><span class="source-domain source-domain--sub">x.com</span></span>
                     </a>
                     
                     <a href="https://x.com/simonw/status/2129065923449610249" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Datasette Lite is entirely in-memory with no saving</span><span class="source-domain source-domain--sub">x.com</span></span>
                     </a>
                     
                     <a href="https://lite.datasette.io/?csv=https%3A%2F%2Fraw.githubusercontent.com%2Frfordatascience%2Ftidytuesday%2Fmain%2Fdata%2F2019%2F2019-10-29%2Fnyc_squirrels.csv&install=datasette-maplibre" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=lite.datasette.io&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=lite.datasette.io&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Datasette Lite is entirely in-memory with no saving</span><span class="source-domain source-domain--sub">lite.datasette.io</span></span>
                     </a>
                     
                     <a href="https://news.lavx.hu/article/1994-jeep-cherokee-gets-ai-brain-creator-uses-claude-and-chatgpt-to-control-wipers-lights-fuel-monitoring-and-more" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=news.lavx.hu&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=news.lavx.hu&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">1994 Jeep Cherokee gets AI brain: Creator uses Claude and ChatGPT to control wipers, lights, fuel monitoring and more</span><span class="source-domain source-domain--sub">news.lavx.hu</span></span>
                     </a>
                     
                     <a href="https://www.tomshardware.com/tech-industry/artificial-intelligence/1994-jeep-cherokee-hacked-with-claude-now-has-ai-controlled-electronics-chatgpt-or-any-ai-can-be-used-to-operate-wipers-and-lights-monitor-fuel-and-more" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=tomshardware.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=tomshardware.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">1994 Jeep Cherokee gets AI brain: Creator uses Claude and ChatGPT to control wipers, lights, fuel monitoring and more</span><span class="source-domain source-domain--sub">tomshardware.com</span></span>
                     </a>
                     
                     <a href="https://towardsdatascience.com/build-a-pdf-chatbot-for-your-website-with-gradio-and-hugging-face-zerogpu/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=towardsdatascience.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=towardsdatascience.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Build a PDF Chatbot for Your Website with Gradio and Hugging Face ZeroGPU</span><span class="source-domain source-domain--sub">towardsdatascience.com</span></span>
                     </a>
                     
                     <a href="https://cryptobriefing.com/google-deepmind-hfe-llm-reliability-gap/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=cryptobriefing.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=cryptobriefing.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Google DeepMind benchmark finds top AI models stumble on simple tasks when asked to be consistent</span><span class="source-domain source-domain--sub">cryptobriefing.com</span></span>
                     </a>
                     
                     <a href="https://arstechnica.com/tech-policy/2026/12/california-to-chatbot-weary-customers-starting-in-2027-you-can-demand-a-human-agent/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=arstechnica.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=arstechnica.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">California to chatbot-weary customers: Starting in 2027, you can demand a human agent</span><span class="source-domain source-domain--sub">arstechnica.com</span></span>
                     </a>
                     
                     <a href="https://phys.org/news/2026-12-ai-crop-validated.html/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Review finds AI models for crop breeding are promising but not yet validated in breeding programs</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://research.google/blog/commitment-tuning-training-reasoning-models-without-annotated-rationales/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=research.google&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=research.google&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Commitment tuning: Training reasoning models without annotated rationales</span><span class="source-domain source-domain--sub">research.google</span></span>
                     </a>
                     
                     <a href="https://the-decoder.com/openai-falls-nearly-20-percent-short-of-its-own-revenue-forecast-ahead-of-potential-ipo-report-says/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=the-decoder.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=the-decoder.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">OpenAI falls nearly 20 percent short of its own revenue forecast ahead of potential IPO, report says</span><span class="source-domain source-domain--sub">the-decoder.com</span></span>
                     </a>
                     
                     <a href="https://huggingface.co/blog/MultiverseComputingCAI/ash-a-compact-robot-model" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=huggingface.co&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=huggingface.co&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-text"><span class="source-story">Compact Vision-Language-Action Models for Edge Robots</span><span class="source-domain source-domain--sub">huggingface.co</span></span>
                     </a>
                     
@@ -1750,7 +1751,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep255.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep255-share%26utm_content%3Dbody&text=Anthropic%20and%20OpenAI%20face%20formal%20EU%20probes%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep255.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep255-share%26utm_content%3Dbody&text=Anthropic%20and%20OpenAI%20face%20formal%20EU%20probes%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/models_agents/ep255.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep255-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/models_agents/ep255.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep255-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=Anthropic%20and%20OpenAI%20face%20formal%20EU%20probes%20%C2%B7%20Models%20%26%20Agents%20%E2%80%94%20https%3A//nerranetwork.com/blog/models_agents/ep255.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep255-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1925,7 +1926,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -2022,20 +2023,20 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -2055,7 +2056,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -2079,7 +2080,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2246,19 +2247,40 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2359,7 +2381,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
     <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

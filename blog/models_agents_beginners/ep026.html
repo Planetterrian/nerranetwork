@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Models & Agents for Beginners Blog RSS" href="https://nerranetwork.com/blog_models_agents_beginners.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1220,7 +1221,7 @@
 <p>This matters for you because faster, cheaper, more capable AI agents could soon help with homework planning, creative projects, or even reminding you about deadlines in ways that feel natural. Imagine an AI that doesn’t just suggest a science project idea but actually helps you outline the steps, find safe materials, and schedule your time.</p>
 <p>The big question this raises is how quickly these powerful agents will move from big companies into tools you can use at school or on your phone. It also shows that the hardware underneath the AI we talk to every day is getting purpose-built for helpful, acting AI instead of just smart autocomplete.</p>
 <p>You can try something related right now for free. Go to gemini.google.com (you may need a parent’s help to sign in with a Google account if you don’t have one). Ask Gemini to plan a fun weekend project for you including steps, materials, and a schedule. Notice how it reasons through multiple steps — that’s exactly the kind of “agent” thinking these new chips are designed to make faster and cheaper.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://x.com/GoogleAI/status/2049546885371670895" target="_blank" rel="noopener" aria-describedby="cite-card">x.com</a><span class="cite-card" id="cite-card" role="tooltip">https://x.com/GoogleAI/status/2049546885371670895</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://x.com/GoogleAI/status/2049546885371670895" target="_blank" rel="noopener" aria-describedby="cite-card-1">x.com</a><span class="cite-card" id="cite-card-1" role="tooltip">https://x.com/GoogleAI/status/2049546885371670895</span></span></p>
 <h2 id="explain-like-im-14">Explain Like I'm 14</h2>
 <p id="story-how-ai-actually-thinks-in-multiple-steps-when-acting-like-an"><strong>How AI actually “thinks” in multiple steps when acting like an agent</strong></p>
 <p>You know how when you’re trying to plan a birthday party, you don’t just blurt out the first idea that pops into your head? You think “Okay, first I need a date that works for everyone… then I need to decide on food… then I need to figure out games…” You hold a few ideas in your head at once and keep checking back as you go.</p>
@@ -1233,18 +1234,18 @@
 <p>Anthropic gave its latest Claude model 99 real bioinformatics problems — that’s the science of analyzing biological data like genes, proteins, and living systems. On 23 problems where human experts were completely stuck, Claude solved roughly 30 percent and made progress on most of the rest. It’s not just memorizing facts; it’s coming up with creative solutions to open-ended research questions.</p>
 <p>This is exciting because it shows AI is starting to help with real scientific discovery instead of just school homework. Future doctors, biologists, or even curious students might use AI as a brainstorming partner for science projects.</p>
 <p>You can try a version of this yourself right now. Go to claude.ai (you may need a parent’s help to create a free account). In the chat, type: “Act like a bioinformatics researcher. Here’s some simple DNA sequence data: [paste any short made-up or copied DNA letters like ATGCATGC]. Suggest two interesting things this might tell us about the organism.” Watch how it reasons step-by-step — that’s the same style of thinking that helped it tackle the harder biology problems. It’s a fun way to see AI as a science thinking partner.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://x.com/AnthropicAI/status/2049624600741560340" target="_blank" rel="noopener" aria-describedby="cite-card">x.com</a><span class="cite-card" id="cite-card" role="tooltip">https://x.com/AnthropicAI/status/2049624600741560340</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://x.com/AnthropicAI/status/2049624600741560340" target="_blank" rel="noopener" aria-describedby="cite-card-2">x.com</a><span class="cite-card" id="cite-card-2" role="tooltip">https://x.com/AnthropicAI/status/2049624600741560340</span></span></p>
 <p><strong>The Ultimate Procrastination Cat:</strong> LinusEkenstam</p>
 <p>Someone created a Chrome extension called Cat Gatekeeper that throws a giant, adorable, very determined fat cat onto your screen whenever you try to visit distracting websites. Instead of another timer or blocker that you can ignore, this one literally blocks the page with a cat that won’t let you continue until you deal with it. The creator thanked their friend Min for helping make it real.</p>
 <p>It’s cool because it turns productivity into something silly and visual instead of stressful. Perfect for students who need to finish homework but keep opening TikTok.</p>
 <p>Try it right now: Open Chrome on your laptop or phone, go to <a href="https://chromewebstore.google.com/detail/cat-gatekeeper/elbikiflgfhjdjmficnigpeegjbhdidh" target="_blank" rel="noopener">https://chromewebstore.google.com/detail/cat-gatekeeper/elbikiflgfhjdjmficnigpeegjbhdidh</a> and add the extension. Then visit a site you usually get stuck on (like YouTube or Instagram) and watch the cat appear. You can customize which sites trigger it — a fun, zero-pressure way to experiment with focus tools.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://x.com/LinusEkenstam/status/2049774434748072409" target="_blank" rel="noopener" aria-describedby="cite-card">x.com</a><span class="cite-card" id="cite-card" role="tooltip">https://x.com/LinusEkenstam/status/2049774434748072409</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://x.com/LinusEkenstam/status/2049774434748072409" target="_blank" rel="noopener" aria-describedby="cite-card-3">x.com</a><span class="cite-card" id="cite-card-3" role="tooltip">https://x.com/LinusEkenstam/status/2049774434748072409</span></span></p>
 <h2 id="quick-bits">Quick Bits</h2>
 <p id="story-goblins-in-gpt-51"><strong>Goblins in GPT-5.1</strong></p>
 <p>OpenAI shared the funny story of how “goblins” started appearing in responses from their GPT-5.1 model. It turned out to be a quirky personality trait that snuck in during training, and they even used their own Codex tool to help solve the mystery. The culprit? A “nerdy personality” that got a little too enthusiastic. Super relatable — even giant AI companies have to debug weird little habits in their models.</p>
 <p id="story-humanoid-robots-as-airport-baggage-handlers"><strong>Humanoid Robots as Airport Baggage Handlers</strong></p>
 <p>Tokyo airport is getting humanoid robots to work as baggage handlers. It’s a real-world example of robots moving from factories into everyday jobs that involve physical work in busy, changing environments. Pretty wild to think that the robots you see in videos might soon be helping you get your suitcase at the airport.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.engadget.com/2160602/humanoid-robots-will-work-as-baggage-handlers-at-tokyo-airport/" target="_blank" rel="noopener" aria-describedby="cite-card">engadget.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.engadget.com/2160602/humanoid-robots-will-work-as-baggage-handlers-at-tokyo-airport/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.engadget.com/2160602/humanoid-robots-will-work-as-baggage-handlers-at-tokyo-airport/" target="_blank" rel="noopener" aria-describedby="cite-card-4">engadget.com</a><span class="cite-card" id="cite-card-4" role="tooltip">https://www.engadget.com/2160602/humanoid-robots-will-work-as-baggage-handlers-at-tokyo-airport/</span></span></p>
             </div>
             
 
@@ -1529,7 +1530,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents_beginners/ep026.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents_beginners-en-post-ep026-share%26utm_content%3Dbody&text=Google%20just%20dropped%20super-fast%20AI%20chips%20built%20%C2%B7%20Models%20%26%20Agents%20for%20Beginners" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents_beginners/ep026.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents_beginners-en-post-ep026-share%26utm_content%3Dbody&text=Google%20just%20dropped%20super-fast%20AI%20chips%20built%20%C2%B7%20Models%20%26%20Agents%20for%20Beginners" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/models_agents_beginners/ep026.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents_beginners-en-post-ep026-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/models_agents_beginners/ep026.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents_beginners-en-post-ep026-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=Google%20just%20dropped%20super-fast%20AI%20chips%20built%20%C2%B7%20Models%20%26%20Agents%20for%20Beginners%20%E2%80%94%20https%3A//nerranetwork.com/blog/models_agents_beginners/ep026.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents_beginners-en-post-ep026-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1623,7 +1624,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep027.html" class="blog-related-card" style="--card-show-color: #C2410C">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #C2410C, white 35%)">Ep 27</span>
-                        <h3>Google is inviting everyone to create fun AI-powered…</h3>
+                        <h3>Google is inviting everyone to create fun AI-powered… · Models & Agents for Beginners</h3>
                     </a>
                     
                     <a href="ep025.html" class="blog-related-card" style="--card-show-color: #C2410C">
@@ -1633,7 +1634,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep028.html" class="blog-related-card" style="--card-show-color: #C2410C">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #C2410C, white 35%)">Ep 28</span>
-                        <h3>Three AIs debating your toughest questions on a shared…</h3>
+                        <h3>Three AIs debating your toughest questions · Models & Agents for Beginners</h3>
                     </a>
                     
                     <a href="ep024.html" class="blog-related-card" style="--card-show-color: #C2410C">
@@ -1643,7 +1644,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep029.html" class="blog-related-card" style="--card-show-color: #C2410C">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #C2410C, white 35%)">Ep 29</span>
-                        <h3>Google just launched 10 free AI courses anyone can start…</h3>
+                        <h3>Google just launched 10 free AI courses anyone can start… · Models & Agents for Beginners</h3>
                     </a>
                     
                 </div>
@@ -1698,7 +1699,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1795,20 +1796,20 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -1828,7 +1829,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1852,7 +1853,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2019,19 +2020,40 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2131,8 +2153,8 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

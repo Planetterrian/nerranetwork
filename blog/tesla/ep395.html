@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Tesla Shorts Time Blog RSS" href="https://nerranetwork.com/blog_tesla.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1232,28 +1233,28 @@
 <h2 id="top-10-news-items">Top 10 News Items</h2>
 <ol>
 <li id="story-tesla-fsd-supervised-fleet-passes-84-billion-cumulative-mile"><strong>Tesla FSD (Supervised) fleet passes 8.4 billion cumulative miles: 28 February, 2026, 11:57 PM PST, Teslarati</strong>
-<p class="blog-list-cont">Tesla's Full Self-Driving (Supervised) system has now exceeded 8.4 billion miles driven, as updated on the company's safety page, highlighting the rapid accumulation of real-world data for neural network training. This milestone matters for Tesla's autonomy ambitions, as it approaches Elon Musk's estimated 10 billion mile threshold to handle rare edge cases effectively, potentially accelerating regulatory approval for unsupervised driving. For the industry, it underscores how data volume drives AI advancements in self-driving tech, giving Tesla a competitive edge over rivals with smaller datasets. Source: <span class="cite"><a class="cite-pill" href="https://www.teslarati.com/tesla-fsd-supervised-fleet-passes-8-4-billion-cumulative-miles/" target="_blank" rel="noopener" aria-describedby="cite-card">teslarati.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.teslarati.com/tesla-fsd-supervised-fleet-passes-8-4-billion-cumulative-miles/</span></span></p>
+<p class="blog-list-cont">Tesla's Full Self-Driving (Supervised) system has now exceeded 8.4 billion miles driven, as updated on the company's safety page, highlighting the rapid accumulation of real-world data for neural network training. This milestone matters for Tesla's autonomy ambitions, as it approaches Elon Musk's estimated 10 billion mile threshold to handle rare edge cases effectively, potentially accelerating regulatory approval for unsupervised driving. For the industry, it underscores how data volume drives AI advancements in self-driving tech, giving Tesla a competitive edge over rivals with smaller datasets. Source: <span class="cite"><a class="cite-pill" href="https://www.teslarati.com/tesla-fsd-supervised-fleet-passes-8-4-billion-cumulative-miles/" target="_blank" rel="noopener" aria-describedby="cite-card-1">teslarati.com</a><span class="cite-card" id="cite-card-1" role="tooltip">https://www.teslarati.com/tesla-fsd-supervised-fleet-passes-8-4-billion-cumulative-miles/</span></span></p>
 </li>
 <li id="story-tesla-expands-global-fsd-supervised-testing-with-abu-dhabi-t"><strong>Tesla expands global FSD (Supervised) testing with Abu Dhabi trials: 28 February, 2026, 9:49 PM PST, Teslarati</strong>
-<p class="blog-list-cont">Tesla has launched its first formal testing program for Full Self-Driving (Supervised) in Abu Dhabi, marking a key step in global expansion of the technology. This development is significant for Tesla's business as it opens new markets in the Middle East, where regulatory frameworks are adapting to autonomous tech, potentially boosting adoption and sales. For customers, it means more diverse real-world data to refine FSD, improving reliability in varied driving conditions like desert environments. Source: <span class="cite"><a class="cite-pill" href="https://www.teslarati.com/tesla-global-fsd-testing-abu-dhabi/" target="_blank" rel="noopener" aria-describedby="cite-card">teslarati.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.teslarati.com/tesla-global-fsd-testing-abu-dhabi/</span></span></p>
+<p class="blog-list-cont">Tesla has launched its first formal testing program for Full Self-Driving (Supervised) in Abu Dhabi, marking a key step in global expansion of the technology. This development is significant for Tesla's business as it opens new markets in the Middle East, where regulatory frameworks are adapting to autonomous tech, potentially boosting adoption and sales. For customers, it means more diverse real-world data to refine FSD, improving reliability in varied driving conditions like desert environments. Source: <span class="cite"><a class="cite-pill" href="https://www.teslarati.com/tesla-global-fsd-testing-abu-dhabi/" target="_blank" rel="noopener" aria-describedby="cite-card-2">teslarati.com</a><span class="cite-card" id="cite-card-2" role="tooltip">https://www.teslarati.com/tesla-global-fsd-testing-abu-dhabi/</span></span></p>
 </li>
 <li id="story-tesla-rebrands-autopilot-features-in-new-202629-software-upd"><strong>Tesla Rebrands Autopilot Features in New 2026.2.9 Software Update: 28 February, 2026, 9:18 PM PST, TeslaNorth.com</strong>
-<p class="blog-list-cont">Tesla's latest software update renames "Navigate on Autopilot" to "Navigate on Autosteer" and updates hardware references like the FSD Computer, signaling a shift in branding for driver-assistance features. This matters for the technology as it clarifies supervised autonomy to users and regulators, reducing confusion amid scrutiny over self-driving claims. For customers, the rebranding could improve user experience by aligning terminology with actual capabilities, while hinting at future unsupervised evolutions. Source: <span class="cite"><a class="cite-pill" href="https://teslanorth.com/2026/02/28/tesla-rebrands-autopilot-features-in-new-2026-2-9-software-update/" target="_blank" rel="noopener" aria-describedby="cite-card">teslanorth.com</a><span class="cite-card" id="cite-card" role="tooltip">https://teslanorth.com/2026/02/28/tesla-rebrands-autopilot-features-in-new-2026-2-9-software-update/</span></span></p>
+<p class="blog-list-cont">Tesla's latest software update renames "Navigate on Autopilot" to "Navigate on Autosteer" and updates hardware references like the FSD Computer, signaling a shift in branding for driver-assistance features. This matters for the technology as it clarifies supervised autonomy to users and regulators, reducing confusion amid scrutiny over self-driving claims. For customers, the rebranding could improve user experience by aligning terminology with actual capabilities, while hinting at future unsupervised evolutions. Source: <span class="cite"><a class="cite-pill" href="https://teslanorth.com/2026/02/28/tesla-rebrands-autopilot-features-in-new-2026-2-9-software-update/" target="_blank" rel="noopener" aria-describedby="cite-card-3">teslanorth.com</a><span class="cite-card" id="cite-card-3" role="tooltip">https://teslanorth.com/2026/02/28/tesla-rebrands-autopilot-features-in-new-2026-2-9-software-update/</span></span></p>
 </li>
 <li id="story-tesla-shares-new-battery-care-tips-warns-against-relying-on"><strong>Tesla Shares New Battery Care Tips, Warns Against Relying on Superchargers Daily: 28 February, 2026, 1:32 PM PST, Drive Tesla</strong>
-<p class="blog-list-cont">Tesla updated the Model Y owner's manual with battery maintenance advice, emphasizing home charging over daily Supercharger use to preserve long-term battery health. This is important for customers as it provides practical guidance to maximize vehicle longevity and performance, addressing common concerns about degradation. For Tesla's business, it reinforces the ecosystem of home charging solutions, encouraging Wall Connector sales amid growing EV adoption. Source: <span class="cite"><a class="cite-pill" href="https://driveteslacanada.ca/news/tesla-shares-new-battery-care-tips-warns-against-relying-on-superchargers-daily/" target="_blank" rel="noopener" aria-describedby="cite-card">driveteslacanada.ca</a><span class="cite-card" id="cite-card" role="tooltip">https://driveteslacanada.ca/news/tesla-shares-new-battery-care-tips-warns-against-relying-on-superchargers-daily/</span></span></p>
+<p class="blog-list-cont">Tesla updated the Model Y owner's manual with battery maintenance advice, emphasizing home charging over daily Supercharger use to preserve long-term battery health. This is important for customers as it provides practical guidance to maximize vehicle longevity and performance, addressing common concerns about degradation. For Tesla's business, it reinforces the ecosystem of home charging solutions, encouraging Wall Connector sales amid growing EV adoption. Source: <span class="cite"><a class="cite-pill" href="https://driveteslacanada.ca/news/tesla-shares-new-battery-care-tips-warns-against-relying-on-superchargers-daily/" target="_blank" rel="noopener" aria-describedby="cite-card-4">driveteslacanada.ca</a><span class="cite-card" id="cite-card-4" role="tooltip">https://driveteslacanada.ca/news/tesla-shares-new-battery-care-tips-warns-against-relying-on-superchargers-daily/</span></span></p>
 </li>
 <li id="story-tesla-vehicles-finally-come-to-africa-28-february-2026-7"><strong>Tesla Vehicles Finally Come To Africa: 28 February, 2026, 7:30 AM PST, CleanTechnica</strong>
-<p class="blog-list-cont">Tesla announced that Model 3 and Model Y will be available in Morocco starting mid-2026, marking the company's first entry into an African market. This expansion matters for Tesla's international growth, tapping into emerging EV demand in regions with solar potential and infrastructure needs. For the industry, it signals broader global access to electric vehicles, potentially accelerating clean energy transitions in developing markets. Source: <span class="cite"><a class="cite-pill" href="https://cleantechnica.com/2026/02/28/tesla-vehicles-finally-come-to-africa/" target="_blank" rel="noopener" aria-describedby="cite-card">cleantechnica.com</a><span class="cite-card" id="cite-card" role="tooltip">https://cleantechnica.com/2026/02/28/tesla-vehicles-finally-come-to-africa/</span></span></p>
+<p class="blog-list-cont">Tesla announced that Model 3 and Model Y will be available in Morocco starting mid-2026, marking the company's first entry into an African market. This expansion matters for Tesla's international growth, tapping into emerging EV demand in regions with solar potential and infrastructure needs. For the industry, it signals broader global access to electric vehicles, potentially accelerating clean energy transitions in developing markets. Source: <span class="cite"><a class="cite-pill" href="https://cleantechnica.com/2026/02/28/tesla-vehicles-finally-come-to-africa/" target="_blank" rel="noopener" aria-describedby="cite-card-5">cleantechnica.com</a><span class="cite-card" id="cite-card-5" role="tooltip">https://cleantechnica.com/2026/02/28/tesla-vehicles-finally-come-to-africa/</span></span></p>
 </li>
 <li id="story-elon-musk-hints-tesla-investors-will-be-rewarded-heavily-28"><strong>Elon Musk hints Tesla investors will be rewarded heavily: 28 February, 2026, 7:29 AM PST, Teslarati</strong>
-<p class="blog-list-cont">Elon Musk stated that holding Tesla stock could yield significant rewards, betting on the company's future value. This comment is relevant for Tesla's business as it boosts investor confidence amid volatility, tying into advancements in autonomy and energy. For shareholders, it highlights long-term potential, encouraging patience despite short-term market fluctuations. Source: <span class="cite"><a class="cite-pill" href="https://www.teslarati.com/elon-musk-hints-tesla-tsla-investors-will-be-rewarded-heavily/" target="_blank" rel="noopener" aria-describedby="cite-card">teslarati.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.teslarati.com/elon-musk-hints-tesla-tsla-investors-will-be-rewarded-heavily/</span></span></p>
+<p class="blog-list-cont">Elon Musk stated that holding Tesla stock could yield significant rewards, betting on the company's future value. This comment is relevant for Tesla's business as it boosts investor confidence amid volatility, tying into advancements in autonomy and energy. For shareholders, it highlights long-term potential, encouraging patience despite short-term market fluctuations. Source: <span class="cite"><a class="cite-pill" href="https://www.teslarati.com/elon-musk-hints-tesla-tsla-investors-will-be-rewarded-heavily/" target="_blank" rel="noopener" aria-describedby="cite-card-6">teslarati.com</a><span class="cite-card" id="cite-card-6" role="tooltip">https://www.teslarati.com/elon-musk-hints-tesla-tsla-investors-will-be-rewarded-heavily/</span></span></p>
 </li>
 <li id="story-tesla-makes-major-change-to-fsd-transfer-policy-and-march-31"><strong>Tesla Makes Major Change to FSD Transfer Policy and March 31 Deadline: 28 February, 2026, 7:22 AM PST, Drive Tesla</strong>
-<p class="blog-list-cont">Tesla altered its Full Self-Driving transfer program, introducing new restrictions and a March 31 deadline that could impact buyers, especially for models like the Cybertruck. This change matters for customers as it limits flexibility in upgrading vehicles while retaining FSD, potentially affecting resale values and purchase decisions. For Tesla's business, it aims to stabilize software revenue by reducing transfers, but risks alienating loyal owners. Source: <span class="cite"><a class="cite-pill" href="https://driveteslacanada.ca/news/tesla-makes-major-change-to-fsd-transfer-policy-and-march-31-deadline/" target="_blank" rel="noopener" aria-describedby="cite-card">driveteslacanada.ca</a><span class="cite-card" id="cite-card" role="tooltip">https://driveteslacanada.ca/news/tesla-makes-major-change-to-fsd-transfer-policy-and-march-31-deadline/</span></span></p>
+<p class="blog-list-cont">Tesla altered its Full Self-Driving transfer program, introducing new restrictions and a March 31 deadline that could impact buyers, especially for models like the Cybertruck. This change matters for customers as it limits flexibility in upgrading vehicles while retaining FSD, potentially affecting resale values and purchase decisions. For Tesla's business, it aims to stabilize software revenue by reducing transfers, but risks alienating loyal owners. Source: <span class="cite"><a class="cite-pill" href="https://driveteslacanada.ca/news/tesla-makes-major-change-to-fsd-transfer-policy-and-march-31-deadline/" target="_blank" rel="noopener" aria-describedby="cite-card-7">driveteslacanada.ca</a><span class="cite-card" id="cite-card-7" role="tooltip">https://driveteslacanada.ca/news/tesla-makes-major-change-to-fsd-transfer-policy-and-march-31-deadline/</span></span></p>
 </li>
 <li id="story-bmw-discontinues-its-eyes-off-self-driving-tech-28-february"><strong>BMW Discontinues its “Eyes-Off” Self-Driving Tech: 28 February, 2026, 2:02 PM PST, Drive Tesla</strong>
-<p class="blog-list-cont">BMW is dropping its Level 3 "Eyes-Off" autonomous system from the 7 Series, shifting to a simpler Level 2 setup amid development challenges. This highlights difficulties in the self-driving industry, where regulatory and technical hurdles persist, contrasting with Tesla's data-driven FSD progress. For Tesla, it underscores a competitive advantage in pursuing higher autonomy levels through fleet-wide learning. Source: <span class="cite"><a class="cite-pill" href="https://driveteslacanada.ca/news/bmw-discontinues-its-eyes-off-self-driving-tech/" target="_blank" rel="noopener" aria-describedby="cite-card">driveteslacanada.ca</a><span class="cite-card" id="cite-card" role="tooltip">https://driveteslacanada.ca/news/bmw-discontinues-its-eyes-off-self-driving-tech/</span></span></p>
+<p class="blog-list-cont">BMW is dropping its Level 3 "Eyes-Off" autonomous system from the 7 Series, shifting to a simpler Level 2 setup amid development challenges. This highlights difficulties in the self-driving industry, where regulatory and technical hurdles persist, contrasting with Tesla's data-driven FSD progress. For Tesla, it underscores a competitive advantage in pursuing higher autonomy levels through fleet-wide learning. Source: <span class="cite"><a class="cite-pill" href="https://driveteslacanada.ca/news/bmw-discontinues-its-eyes-off-self-driving-tech/" target="_blank" rel="noopener" aria-describedby="cite-card-8">driveteslacanada.ca</a><span class="cite-card" id="cite-card-8" role="tooltip">https://driveteslacanada.ca/news/bmw-discontinues-its-eyes-off-self-driving-tech/</span></span></p>
 </li>
 </ol>
 <h2 id="tesla-x-takeover-whats-hot-right-now">Tesla X Takeover: What's Hot Right Now</h2>
@@ -1261,29 +1262,29 @@
 <ol>
 <li id="story-elon-musk-claps-back-at-wikipedia-founder"><strong>Elon Musk Claps Back at Wikipedia Founder</strong> - Elon Musk responded sharply to Wikipedia co-founder Jimmy Wales calling Grokipedia "ridiculous" and claiming Wikipedia's neutrality.
 <p class="blog-list-cont">This exchange is buzzing because it highlights ongoing debates about AI-driven information platforms versus traditional encyclopedias, with Musk's "famous last words" retort fueling discussions on bias in knowledge sources. It's interesting as it ties into xAI's Grok, which could influence Tesla's AI integrations in the future.</p>
-<p class="blog-list-cont">Source: <span class="cite"><a class="cite-pill" href="https://www.teslarati.com/elon-musk-fires-back-wikipedia-co-founder-neutral-grokipedia-ridiculous/" target="_blank" rel="noopener" aria-describedby="cite-card">teslarati.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.teslarati.com/elon-musk-fires-back-wikipedia-co-founder-neutral-grokipedia-ridiculous/</span></span></p>
+<p class="blog-list-cont">Source: <span class="cite"><a class="cite-pill" href="https://www.teslarati.com/elon-musk-fires-back-wikipedia-co-founder-neutral-grokipedia-ridiculous/" target="_blank" rel="noopener" aria-describedby="cite-card-9">teslarati.com</a><span class="cite-card" id="cite-card-9" role="tooltip">https://www.teslarati.com/elon-musk-fires-back-wikipedia-co-founder-neutral-grokipedia-ridiculous/</span></span></p>
 </li>
 <li id="story-tesla-sweden-battles-union-strike-over-supercharger"><strong>Tesla Sweden Battles Union Strike Over Supercharger</strong> - Tesla is appealing a grid company's refusal to restore a Supercharger site disconnected due to a union strike.
 <p class="blog-list-cont">The story stands out as it reveals ongoing labor tensions in Sweden affecting Tesla's infrastructure, potentially delaying network expansion in Europe. Why it matters: It shows how local regulations and unions can impact global EV charging growth, with implications for Tesla's customer convenience.</p>
-<p class="blog-list-cont">Source: <span class="cite"><a class="cite-pill" href="https://www.teslarati.com/tesla-sweden-appeals-grid-company-refuses-restore-supercharger-union-strike/" target="_blank" rel="noopener" aria-describedby="cite-card">teslarati.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.teslarati.com/tesla-sweden-appeals-grid-company-refuses-restore-supercharger-union-strike/</span></span></p>
+<p class="blog-list-cont">Source: <span class="cite"><a class="cite-pill" href="https://www.teslarati.com/tesla-sweden-appeals-grid-company-refuses-restore-supercharger-union-strike/" target="_blank" rel="noopener" aria-describedby="cite-card-10">teslarati.com</a><span class="cite-card" id="cite-card-10" role="tooltip">https://www.teslarati.com/tesla-sweden-appeals-grid-company-refuses-restore-supercharger-union-strike/</span></span></p>
 </li>
 <li id="story-boring-companys-nashville-project-eyes-cost-disruption"><strong>Boring Company's Nashville Project Eyes Cost Disruption</strong> - The Boring Company's Music City Loop aims for a $25 million per mile construction cost, showcasing tunneling efficiency.
 <p class="blog-list-cont">This development is generating buzz for its potential to revolutionize urban transport, indirectly benefiting Tesla by enabling cheaper underground networks for EVs. It's different because it focuses on affordability in infrastructure, a key barrier for widespread adoption.</p>
-<p class="blog-list-cont">Source: <span class="cite"><a class="cite-pill" href="https://www.teslarati.com/music-city-loop-boring-company-real-disruption/" target="_blank" rel="noopener" aria-describedby="cite-card">teslarati.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.teslarati.com/music-city-loop-boring-company-real-disruption/</span></span></p>
+<p class="blog-list-cont">Source: <span class="cite"><a class="cite-pill" href="https://www.teslarati.com/music-city-loop-boring-company-real-disruption/" target="_blank" rel="noopener" aria-describedby="cite-card-11">teslarati.com</a><span class="cite-card" id="cite-card-11" role="tooltip">https://www.teslarati.com/music-city-loop-boring-company-real-disruption/</span></span></p>
 </li>
 <li id="story-spacex-ipo-could-make-elon-a-trillionaire"><strong>SpaceX IPO Could Make Elon a Trillionaire</strong> - Polymarket estimates suggest a SpaceX IPO might push Elon Musk's net worth over $1 trillion.
 <p class="blog-list-cont">Traders are excited about this as it reflects massive valuations for Musk's ventures, with spillover effects on Tesla investor sentiment. The trend highlights how interconnected Musk's companies are, boosting hype around his overall empire.</p>
-<p class="blog-list-cont">Source: <span class="cite"><a class="cite-pill" href="https://www.teslarati.com/spacex-ipo-1-75t-elon-musk-trillion/" target="_blank" rel="noopener" aria-describedby="cite-card">teslarati.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.teslarati.com/spacex-ipo-1-75t-elon-musk-trillion/</span></span></p>
+<p class="blog-list-cont">Source: <span class="cite"><a class="cite-pill" href="https://www.teslarati.com/spacex-ipo-1-75t-elon-musk-trillion/" target="_blank" rel="noopener" aria-describedby="cite-card-12">teslarati.com</a><span class="cite-card" id="cite-card-12" role="tooltip">https://www.teslarati.com/spacex-ipo-1-75t-elon-musk-trillion/</span></span></p>
 </li>
 <li id="story-byd-unveils-ultra-fast-1500kw-charger"><strong>BYD Unveils Ultra-Fast 1,500kW Charger</strong> - BYD is set to release a 1,500kW charger promising 400 km range in 5 minutes, alongside a new Blade battery.
 <p class="blog-list-cont">This is noteworthy as it ramps up competition in EV charging tech, pushing Tesla to innovate further on Supercharger speeds. Community reactions are mixed, with some seeing it as a wake-up call for faster advancements in battery and charging ecosystems.</p>
-<p class="blog-list-cont">Source: <span class="cite"><a class="cite-pill" href="https://driveteslacanada.ca/news/byds-1500kw-charger-promises-400-km-in-5-minutes-new-blade-battery-debuts-march-5/" target="_blank" rel="noopener" aria-describedby="cite-card">driveteslacanada.ca</a><span class="cite-card" id="cite-card" role="tooltip">https://driveteslacanada.ca/news/byds-1500kw-charger-promises-400-km-in-5-minutes-new-blade-battery-debuts-march-5/</span></span></p>
+<p class="blog-list-cont">Source: <span class="cite"><a class="cite-pill" href="https://driveteslacanada.ca/news/byds-1500kw-charger-promises-400-km-in-5-minutes-new-blade-battery-debuts-march-5/" target="_blank" rel="noopener" aria-describedby="cite-card-13">driveteslacanada.ca</a><span class="cite-card" id="cite-card-13" role="tooltip">https://driveteslacanada.ca/news/byds-1500kw-charger-promises-400-km-in-5-minutes-new-blade-battery-debuts-march-5/</span></span></p>
 </li>
 </ol>
 <h2 id="short-spot">Short Spot</h2>
 <p>One critical or challenging item from pre-fetched news that Tesla needs to address.</p>
 <p id="story-union-strikes-hamper-teslas-supercharger-network-in-sweden-2"><strong>Union Strikes Hamper Tesla's Supercharger Network in Sweden: 28 February, 2026, 11:20 PM PST, Teslarati</strong></p>
-<p>Tesla Sweden is appealing a grid company's decision not to reconnect a Supercharger site amid an ongoing union strike, which disconnected it for safety reasons last year. This challenge matters as it disrupts charging infrastructure expansion in key markets, potentially frustrating customers and slowing EV adoption. Tesla is positioned to address it through legal appeals and by diversifying grid partnerships, leveraging its global network to mitigate local labor disputes. Source/Post: <span class="cite"><a class="cite-pill" href="https://www.teslarati.com/tesla-sweden-appeals-grid-company-refuses-restore-supercharger-union-strike/" target="_blank" rel="noopener" aria-describedby="cite-card">teslarati.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.teslarati.com/tesla-sweden-appeals-grid-company-refuses-restore-supercharger-union-strike/</span></span></p>
+<p>Tesla Sweden is appealing a grid company's decision not to reconnect a Supercharger site amid an ongoing union strike, which disconnected it for safety reasons last year. This challenge matters as it disrupts charging infrastructure expansion in key markets, potentially frustrating customers and slowing EV adoption. Tesla is positioned to address it through legal appeals and by diversifying grid partnerships, leveraging its global network to mitigate local labor disputes. Source/Post: <span class="cite"><a class="cite-pill" href="https://www.teslarati.com/tesla-sweden-appeals-grid-company-refuses-restore-supercharger-union-strike/" target="_blank" rel="noopener" aria-describedby="cite-card-14">teslarati.com</a><span class="cite-card" id="cite-card-14" role="tooltip">https://www.teslarati.com/tesla-sweden-appeals-grid-company-refuses-restore-supercharger-union-strike/</span></span></p>
 <h3 id="tesla-first-principles">Tesla First Principles</h3>
 <p>🧠 Tesla First Principles - Cutting Through the Noise</p>
 <p>Taking a step back from today's headlines, let's apply first principles thinking to Tesla's direct-to-consumer sales model in an industry dominated by traditional dealerships...</p>
@@ -1607,7 +1608,7 @@ That's your Tesla news for today. T S L A closed at four hundred two dollars and
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/tesla/ep395.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-tesla-en-post-ep395-share%26utm_content%3Dbody&text=Tesla%27s%20FSD%20%28Supervised%29%20fleet%20hits%208.4%20billion%E2%80%A6%20%C2%B7%20Tesla%20Shorts%20Time" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/tesla/ep395.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-tesla-en-post-ep395-share%26utm_content%3Dbody&text=Tesla%27s%20FSD%20%28Supervised%29%20fleet%20hits%208.4%20billion%E2%80%A6%20%C2%B7%20Tesla%20Shorts%20Time" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/tesla/ep395.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-tesla-en-post-ep395-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/tesla/ep395.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-tesla-en-post-ep395-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=Tesla%27s%20FSD%20%28Supervised%29%20fleet%20hits%208.4%20billion%E2%80%A6%20%C2%B7%20Tesla%20Shorts%20Time%20%E2%80%94%20https%3A//nerranetwork.com/blog/tesla/ep395.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-tesla-en-post-ep395-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1705,7 +1706,7 @@ That's your Tesla news for today. T S L A closed at four hundred two dollars and
                     
                     <a href="ep396.html" class="blog-related-card" style="--card-show-color: #E31937">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #E31937, white 35%)">Ep 396</span>
-                        <h3>Tesla raised the Cybertruck AWD price by $10K to $69,990…</h3>
+                        <h3>Tesla raised the Cybertruck AWD price by $10K to $69,990 · Tesla Shorts Time</h3>
                     </a>
                     
                     <a href="ep394.html" class="blog-related-card" style="--card-show-color: #E31937">
@@ -1715,7 +1716,7 @@ That's your Tesla news for today. T S L A closed at four hundred two dollars and
                     
                     <a href="ep397.html" class="blog-related-card" style="--card-show-color: #E31937">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #E31937, white 35%)">Ep 397</span>
-                        <h3>Tesla raised the Cybertruck's entry price to $69,990 just 10…</h3>
+                        <h3>Tesla raised the Cybertruck's entry price · Tesla Shorts Time</h3>
                     </a>
                     
                     <a href="ep393.html" class="blog-related-card" style="--card-show-color: #E31937">
@@ -1725,7 +1726,7 @@ That's your Tesla news for today. T S L A closed at four hundred two dollars and
                     
                     <a href="ep398.html" class="blog-related-card" style="--card-show-color: #E31937">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #E31937, white 35%)">Ep 398</span>
-                        <h3>Automakers are exiting Tesla's EU carbon credit pool, which…</h3>
+                        <h3>Automakers are exiting Tesla's EU carbon credit pool · Tesla Shorts Time</h3>
                     </a>
                     
                 </div>
@@ -1780,7 +1781,7 @@ That's your Tesla news for today. T S L A closed at four hundred two dollars and
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1877,20 +1878,20 @@ That's your Tesla news for today. T S L A closed at four hundred two dollars and
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -1910,7 +1911,7 @@ That's your Tesla news for today. T S L A closed at four hundred two dollars and
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1934,7 +1935,7 @@ That's your Tesla news for today. T S L A closed at four hundred two dollars and
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2101,19 +2102,40 @@ That's your Tesla news for today. T S L A closed at four hundred two dollars and
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2213,8 +2235,8 @@ That's your Tesla news for today. T S L A closed at four hundred two dollars and
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

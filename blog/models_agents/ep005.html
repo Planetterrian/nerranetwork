@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Models & Agents Blog RSS" href="https://nerranetwork.com/blog_models_agents.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1222,40 +1223,40 @@
 <p><strong>What You Need to Know:</strong> The standout development today is FireRed-OCR-2B, a new open-source model from FireRedTeam that uses GRPO optimization to eliminate common errors in large vision-language models when handling complex document structures like tables and LaTeX. Meanwhile, a wave of arXiv papers introduces innovative multi-agent systems, from payment workflows and urban planning to suicide ideation detection, showcasing how LLMs are being integrated into agentic frameworks for real-world tasks. Pay attention this week to how these agent hierarchies could streamline your workflows in domains like healthcare and simulation, and test them against benchmarks for practical gains.</p>
 <h2 id="top-story">Top Story</h2>
 <p>FireRedTeam has released FireRed-OCR-2B, a 2B-parameter model designed to solve structural hallucinations in document parsing, particularly for tables and LaTeX, using Gradient-Response Prompt Optimization (GRPO). This model treats document parsing as a unified task, avoiding the multi-stage pitfalls of traditional LVLMs that lead to disordered outputs or invented elements. Compared to prior approaches, it offers better accuracy on structured data without needing separate layout detection and text extraction steps, making it a step up from models like those in the Florence or PaliGemma families for software developers dealing with code or scientific docs. Practically, this enables more reliable OCR for automating code reviews or extracting formulas from papers, so developers in data-heavy fields should care if they've struggled with hallucinated outputs. Keep an eye on community fine-tunes for domain-specific adaptations, and try integrating it into your pipelines via Hugging Face. What to watch: Potential expansions to multimodal agents that combine this with tools like LangChain for end-to-end document intelligence.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marktechpost.com/2026/03/01/fireredteam-releases-firered-ocr-2b-utilizing-grpo-to-solve-structural-hallucinations-in-tables-and-latex-for-software-developers/" target="_blank" rel="noopener" aria-describedby="cite-card">marktechpost.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.marktechpost.com/2026/03/01/fireredteam-releases-firered-ocr-2b-utilizing-grpo-to-solve-structural-hallucinations-in-tables-and-latex-for-software-developers/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marktechpost.com/2026/03/01/fireredteam-releases-firered-ocr-2b-utilizing-grpo-to-solve-structural-hallucinations-in-tables-and-latex-for-software-developers/" target="_blank" rel="noopener" aria-describedby="cite-card-1">marktechpost.com</a><span class="cite-card" id="cite-card-1" role="tooltip">https://www.marktechpost.com/2026/03/01/fireredteam-releases-firered-ocr-2b-utilizing-grpo-to-solve-structural-hallucinations-in-tables-and-latex-for-software-developers/</span></span></p>
 <h2 id="model-updates">Model Updates</h2>
 <p id="story-firered-ocr-2b-marktechpost"><strong>FireRed-OCR-2B: MarkTechPost</strong></p>
 <p>FireRed-OCR-2B is a new 2B-parameter flagship model from FireRedTeam that uses GRPO to unify document digitization, fixing structural hallucinations in LVLMs for tables and LaTeX without multi-stage processing. It outperforms traditional methods on benchmarks by preserving order and syntax, comparing favorably to smaller models like MiniCPM-V but with specialized focus on developer tools. This matters for your work if you're building apps that parse code or scientific docs, as it reduces errors in automated extraction at low inference cost.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marktechpost.com/2026/03/01/fireredteam-releases-firered-ocr-2b-utilizing-grpo-to-solve-structural-hallucinations-in-tables-and-latex-for-software-developers/" target="_blank" rel="noopener" aria-describedby="cite-card">marktechpost.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.marktechpost.com/2026/03/01/fireredteam-releases-firered-ocr-2b-utilizing-grpo-to-solve-structural-hallucinations-in-tables-and-latex-for-software-developers/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marktechpost.com/2026/03/01/fireredteam-releases-firered-ocr-2b-utilizing-grpo-to-solve-structural-hallucinations-in-tables-and-latex-for-software-developers/" target="_blank" rel="noopener" aria-describedby="cite-card-2">marktechpost.com</a><span class="cite-card" id="cite-card-2" role="tooltip">https://www.marktechpost.com/2026/03/01/fireredteam-releases-firered-ocr-2b-utilizing-grpo-to-solve-structural-hallucinations-in-tables-and-latex-for-software-developers/</span></span></p>
 <p id="story-enhancing-clip-robustness"><strong>Enhancing CLIP Robustness: cs.MA updates on arXiv.org</strong></p>
 <p>This paper introduces COLA, a training-free framework using optimal transport to improve CLIP's adversarial robustness via cross-modality alignment, boosting zero-shot classification by 6.7% on ImageNet variants under PGD attacks. It filters non-semantic noise and aligns image-text features better than fine-tuned baselines, addressing gaps in models like CLIP or Flamingo. For practitioners, this means more reliable VLMs in security-sensitive apps, though it requires augmented views for full effect.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2510.24038" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2510.24038</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2510.24038" target="_blank" rel="noopener" aria-describedby="cite-card-3">arxiv.org</a><span class="cite-card" id="cite-card-3" role="tooltip">https://arxiv.org/abs/2510.24038</span></span></p>
 <p id="story-toward-general-semantic-chunking"><strong>Toward General Semantic Chunking: cs.CL updates on arXiv.org</strong></p>
 <p>A new discriminative model based on Qwen3-0.6B handles ultra-long documents for topic segmentation, supporting 13k-token inputs and compressing representations via vector fusion, outperforming Jina's Qwen2-0.5B models with faster inference. It beats generative LLMs by two orders of magnitude in speed while improving F1 on WIKI-727K, making it a practical upgrade over tools like Llama for long-context tasks. This is key for your RAG pipelines if you deal with massive texts, but it's optimized for English Wikipedia-style data.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2602.23370" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2602.23370</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2602.23370" target="_blank" rel="noopener" aria-describedby="cite-card-4">arxiv.org</a><span class="cite-card" id="cite-card-4" role="tooltip">https://arxiv.org/abs/2602.23370</span></span></p>
 <h2 id="agent-tool-developments">Agent & Tool Developments</h2>
 <p><strong>Hierarchical Multi-Agent System for Payments: cs.MA updates on arXiv.org</strong></p>
 <p>This introduces HMASP, a hierarchical LLM-based system with agents like CPA and Supervisor for end-to-end payment workflows, using MCP for secure data access and modular execution. It's a first for agentic payments, improving over static LLMs by handling multi-level coordination, and works with open or proprietary models like those from OpenAI or Claude. Try it today via the open-source code for prototyping financial agents, though it requires LLM API access for full functionality.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2602.24068" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2602.24068</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2602.24068" target="_blank" rel="noopener" aria-describedby="cite-card-5">arxiv.org</a><span class="cite-card" id="cite-card-5" role="tooltip">https://arxiv.org/abs/2602.24068</span></span></p>
 <p><strong>Rudder for Prefetching in GNN Training: cs.MA updates on arXiv.org</strong></p>
 <p>Rudder embeds LLM agents in AWS DistDGL for adaptive prefetching in distributed GNN training, using in-context learning to cut communication by 50% and boost performance up to 91% over baselines. It adapts to dynamic graphs better than static methods, integrating with frameworks like AutoGen for agentic control. Developers can test the GitHub repo on Perlmutter-like setups for graph ML tasks, but it's tailored to large-scale infra.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2602.23556" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2602.23556</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2602.23556" target="_blank" rel="noopener" aria-describedby="cite-card-6">arxiv.org</a><span class="cite-card" id="cite-card-6" role="tooltip">https://arxiv.org/abs/2602.23556</span></span></p>
 <p><strong>City Editing with Hierarchical Agents: cs.MA updates on arXiv.org</strong></p>
 <p>This presents a hierarchical agent framework for urban geospatial editing, using LLMs to handle dependency-aware modifications in GeoJSON, outperforming baselines in efficiency and validity on renewal tasks. It enables iterative planning with error mitigation, extending tools like LangGraph for spatial agents. Explore the code for urban simulation projects, noting it excels in multi-step edits but assumes clean input data.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2602.19326" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2602.19326</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2602.19326" target="_blank" rel="noopener" aria-describedby="cite-card-7">arxiv.org</a><span class="cite-card" id="cite-card-7" role="tooltip">https://arxiv.org/abs/2602.19326</span></span></p>
 <p><strong>Resp-Agent for Respiratory Diagnosis: cs.MA updates on arXiv.org</strong></p>
 <p>Resp-Agent is an agentic system with Thinker-A²CA for multimodal respiratory sound generation and diagnosis, using LLMs to bridge data gaps and reduce biases on the new Resp-229k dataset. It outperforms baselines in scarcity scenarios, complementing agent frameworks like CrewAI for health AI. Test it on GitHub for audio-text tasks, but it's compute-intensive for fine-tuning.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2602.15909" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2602.15909</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2602.15909" target="_blank" rel="noopener" aria-describedby="cite-card-8">arxiv.org</a><span class="cite-card" id="cite-card-8" role="tooltip">https://arxiv.org/abs/2602.15909</span></span></p>
 <h2 id="practical-community">Practical & Community</h2>
 <p id="story-integrating-llms-in-social-simulation"><strong>Integrating LLMs in Social Simulation: cs.MA updates on arXiv.org</strong></p>
 <p>This position paper proposes Hybrid Constitutional Architectures for agent-based simulations, combining ABMs like GAMA/NetLogo with SLMs and LLMs to balance flexibility and transparency. It solves issues in benchmarks like Smallville by addressing biases and scalability, ideal for researchers in multi-agent systems. Get started by experimenting with the outlined integrations in NetLogo; limitations include undertraining risks in LLMs.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2507.19364" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2507.19364</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2507.19364" target="_blank" rel="noopener" aria-describedby="cite-card-9">arxiv.org</a><span class="cite-card" id="cite-card-9" role="tooltip">https://arxiv.org/abs/2507.19364</span></span></p>
 <p id="story-mixed-initiative-dialog-for-collaboration"><strong>Mixed-Initiative Dialog for Collaboration: cs.MA updates on arXiv.org</strong></p>
 <p>MICoBot is a mixed-initiative system for human-robot dialog, using planners and affordance models to minimize human effort in tasks, outperforming LLM baselines in physical trials. It tackles collaborative manipulation with natural language, useful for robotics devs integrating Semantic Kernel. Try the UT Austin demo for task planning; it requires robot hardware for full tests.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2508.05535" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2508.05535</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2508.05535" target="_blank" rel="noopener" aria-describedby="cite-card-10">arxiv.org</a><span class="cite-card" id="cite-card-10" role="tooltip">https://arxiv.org/abs/2508.05535</span></span></p>
 <p id="story-citeaudit-benchmark-for-citation-verification"><strong>CiteAudit Benchmark for Citation Verification: cs.CL updates on arXiv.org</strong></p>
 <p>CiteAudit is a 1.3M-sample benchmark with a multi-agent pipeline for detecting hallucinated citations in scientific writing, outperforming LLMs in accuracy via claim extraction and reasoning. It addresses LLM risks in research, complementing RAG tools for verification. Start with the dataset for fine-tuning evaluators; it's domain-agnostic but focused on academic texts.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2602.23452" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2602.23452</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2602.23452" target="_blank" rel="noopener" aria-describedby="cite-card-11">arxiv.org</a><span class="cite-card" id="cite-card-11" role="tooltip">https://arxiv.org/abs/2602.23452</span></span></p>
 <h2 id="things-to-try-this-week">Things to Try This Week</h2>
 <ul>
 <li>Try FireRed-OCR-2B via Hugging Face for parsing LaTeX docs in your code pipeline — it's a low-cost way to cut hallucinations compared to standard LVLMs.
@@ -1434,7 +1435,7 @@ That's Models and Agents for March second, twenty twenty-six. If you found this 
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep005.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep005-share%26utm_content%3Dbody&text=FireRedTeam%20releases%20FireRed-OCR-2B%2C%20a%202B-parameter%E2%80%A6%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep005.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep005-share%26utm_content%3Dbody&text=FireRedTeam%20releases%20FireRed-OCR-2B%2C%20a%202B-parameter%E2%80%A6%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/models_agents/ep005.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep005-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/models_agents/ep005.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep005-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=FireRedTeam%20releases%20FireRed-OCR-2B%2C%20a%202B-parameter%E2%80%A6%20%C2%B7%20Models%20%26%20Agents%20%E2%80%94%20https%3A//nerranetwork.com/blog/models_agents/ep005.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep005-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1528,7 +1529,7 @@ That's Models and Agents for March second, twenty twenty-six. If you found this 
                     
                     <a href="ep006.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 6</span>
-                        <h3>YuanLab AI launches Yuan 3.0 Ultra, a 1T-parameter…</h3>
+                        <h3>YuanLab AI launches Yuan 3.0 Ultra · Models & Agents</h3>
                     </a>
                     
                     <a href="ep004.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1538,7 +1539,7 @@ That's Models and Agents for March second, twenty twenty-six. If you found this 
                     
                     <a href="ep007.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 7</span>
-                        <h3>Liquid AI launches LFM2-24B-A2B model and LocalCowork app…</h3>
+                        <h3>Liquid AI launches LFM2-24B-A2B model and LocalCowork app · Models & Agents</h3>
                     </a>
                     
                     <a href="ep003.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1548,7 +1549,7 @@ That's Models and Agents for March second, twenty twenty-six. If you found this 
                     
                     <a href="ep008.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 8</span>
-                        <h3>Anthropic's Claude AI discovered over 100 Firefox…</h3>
+                        <h3>Anthropic's Claude AI discovered over 100 Firefox… · Models & Agents</h3>
                     </a>
                     
                 </div>
@@ -1603,7 +1604,7 @@ That's Models and Agents for March second, twenty twenty-six. If you found this 
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1700,20 +1701,20 @@ That's Models and Agents for March second, twenty twenty-six. If you found this 
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -1733,7 +1734,7 @@ That's Models and Agents for March second, twenty twenty-six. If you found this 
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1757,7 +1758,7 @@ That's Models and Agents for March second, twenty twenty-six. If you found this 
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -1924,19 +1925,40 @@ That's Models and Agents for March second, twenty twenty-six. If you found this 
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2036,8 +2058,8 @@ That's Models and Agents for March second, twenty twenty-six. If you found this 
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

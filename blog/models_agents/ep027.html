@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Models & Agents Blog RSS" href="https://nerranetwork.com/blog_models_agents.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1221,31 +1222,31 @@
             <p><strong>What You Need to Know:</strong> Google’s Gemma 4 (especially the 31B variant) has climbed to top-3 or better on nearly every major European language leaderboard according to EuroEval, often beating much larger models on Danish, Dutch, French, Italian and Finnish. Simultaneously, an independent researcher released a byte-level hybrid-attention model that replaces standard attention with linear–quadratic–linear stages plus a learned gate, delivering 286 tokens/sec on a 4060 Ti versus 5.6 t/s before with almost no quality regression. The community is also actively exploring “coding agents as general-purpose agents,” collapsing traditional pipelines into tool-using loops that read, write, and execute code on the fly. Pay attention to the tension between pure scaling, clever architecture, and agentic workflow design—this week’s papers and posts show all three are delivering measurable gains.</p>
 <h2 id="top-story">Top Story</h2>
 <p>A new 25.6M-parameter Rust-focused language model trained from scratch demonstrates that data scale still dominates architectural innovation even at tiny sizes. The author forked PyTorch and Triton to implement hybrid attention (local windowed attention + GRU-like recurrent state mixed by a learned gate) and replaced standard attention with a linear-first, quadratic-middle, linear-last pattern. While the architectural change produced a dramatic 50× inference speedup (5.6 → 286 tokens/sec on an RTX 4060 Ti with KV-cache keeping only a recent window in VRAM), expanding the training corpus from 31 MB to 173 MB of Rust crates delivered far larger reductions in validation loss (final perplexity 2.15). The model generates plausible syntax but still shows weak semantic consistency and repetition. The work reinforces a pragmatic lesson: at small scales, more high-quality data usually beats clever architecture, yet the hybrid mechanism remains a compelling inference optimization worth testing on your own edge workloads.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/MachineLearning/comments/1senzrn/r_hybrid_attention_for_small_code_models_50x/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/MachineLearning/comments/1senzrn/r_hybrid_attention_for_small_code_models_50x/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/MachineLearning/comments/1senzrn/r_hybrid_attention_for_small_code_models_50x/" target="_blank" rel="noopener" aria-describedby="cite-card-1">reddit.com</a><span class="cite-card" id="cite-card-1" role="tooltip">https://www.reddit.com/r/MachineLearning/comments/1senzrn/r_hybrid_attention_for_small_code_models_50x/</span></span></p>
 <h2 id="model-updates">Model Updates</h2>
 <p id="story-gemma-4-shines-on-european-languages-euroeval-leaderboard"><strong>Gemma 4 shines on European languages: EuroEval leaderboard</strong></p>
 <p>Gemma 4 31B ranks 3rd on Dutch, 2nd on Danish, 3rd on English, 1st on Finnish, 2nd on French, 5th on German, 2nd on Italian and 3rd on Swedish, representing a huge leap for a model of its size. Community members are now asking whether real-world usage matches the impressive benchmark numbers, especially for non-English coding, legal, or creative tasks. Early feedback suggests the multilingual improvements are noticeable even in smaller variants, making Gemma 4 an attractive drop-in replacement for Claude or GPT-4o-class models when token cost or latency matters.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1seo2rq/gemma_4_is_a_huge_improvement_in_many_european/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1seo2rq/gemma_4_is_a_huge_improvement_in_many_european/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1seo2rq/gemma_4_is_a_huge_improvement_in_many_european/" target="_blank" rel="noopener" aria-describedby="cite-card-2">reddit.com</a><span class="cite-card" id="cite-card-2" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1seo2rq/gemma_4_is_a_huge_improvement_in_many_european/</span></span></p>
 <p id="story-thinking-of-using-gemma-4-e2b-as-a-local-preprocessor-for-cl"><strong>Thinking of using Gemma 4 E2B as a local preprocessor for Claude Code</strong></p>
 <p>A developer is prototyping a Bun-based proxy that sits in front of the Claude API: Gemma-4-E2B (via llama.cpp) translates Korean→English, prunes irrelevant context, and optionally performs initial reasoning before the expensive call. The setup caches results in SQLite WAL mode. The open question is whether pre-supplying reasoning actually reduces the paid model’s token usage or whether Claude simply re-does the work internally. Intel Mac users are particularly interested in real tokens/sec numbers for llama.cpp on non-Apple Silicon hardware.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1semwnm/thinking_about_running_gemma4_e2b_as_a/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1semwnm/thinking_about_running_gemma4_e2b_as_a/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1semwnm/thinking_about_running_gemma4_e2b_as_a/" target="_blank" rel="noopener" aria-describedby="cite-card-3">reddit.com</a><span class="cite-card" id="cite-card-3" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1semwnm/thinking_about_running_gemma4_e2b_as_a/</span></span></p>
 <h2 id="agent-tool-developments">Agent & Tool Developments</h2>
 <p><strong>Coding agents as general-purpose AI agents</strong></p>
 <p>Reddit user Individual-Library-1 reports using a Pi / coding-agent SDK with read/write/bash tools to handle document knowledge bases, structured extraction from 100+ PDFs, and database benchmarking—without any vector database. Traditional pipelines collapse into agent loops: RAG becomes “read index, choose files, open them”; ETL becomes “write script, run, inspect, retry.” The pattern has scaled to ~600 documents; the main uncertainties are what breaks first at larger scale—cost, latency, reliability, or context management. The author open-sourced the code for others to inspect.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1seojt5/anyone_else_using_coding_agents_as_generalpurpose/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1seojt5/anyone_else_using_coding_agents_as_generalpurpose/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1seojt5/anyone_else_using_coding_agents_as_generalpurpose/" target="_blank" rel="noopener" aria-describedby="cite-card-4">reddit.com</a><span class="cite-card" id="cite-card-4" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1seojt5/anyone_else_using_coding_agents_as_generalpurpose/</span></span></p>
 <p><strong>VisionClaw: always-on AI agents through Meta Ray-Ban smart glasses</strong></p>
 <p>VisionClaw turns Ray-Ban smart glasses into an always-on egocentric agent that continuously perceives the world and lets users initiate speech-driven tasks (add objects to Amazon cart, generate notes from documents, create calendar events from posters, control IoT). A controlled lab study (N=12) and longitudinal deployment (N=5) showed faster task completion and reduced interaction overhead versus non-agentic and non-always-on baselines. Interaction patterns shifted toward opportunistic initiation and delegation rather than manual control.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2604.03486" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2604.03486</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2604.03486" target="_blank" rel="noopener" aria-describedby="cite-card-5">arxiv.org</a><span class="cite-card" id="cite-card-5" role="tooltip">https://arxiv.org/abs/2604.03486</span></span></p>
 <p><strong>I built an AI SRE agent (Vyuha) with GLM-5.1 that autonomously triages cloud outages</strong></p>
 <p>A hackathon project created a triple-cloud (AWS/Azure/GCP) recovery orchestrator using GLM-5.1 as reasoning engine, FastAPI control plane, and evolutionary SQLite memory that learns from every human-approved failover. The agent gathers context, proposes JSON-formatted fixes, and only acts after human approval. Reflection phase writes incident learnings back into memory so future diagnoses improve. The live demo lets you “hard-kill” nodes and watch the system react in real time.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/artificial/comments/1selmm8/i_got_tired_of_3_am_pagerduty_alerts_so_i_built/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/artificial/comments/1selmm8/i_got_tired_of_3_am_pagerduty_alerts_so_i_built/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/artificial/comments/1selmm8/i_got_tired_of_3_am_pagerduty_alerts_so_i_built/" target="_blank" rel="noopener" aria-describedby="cite-card-6">reddit.com</a><span class="cite-card" id="cite-card-6" role="tooltip">https://www.reddit.com/r/artificial/comments/1selmm8/i_got_tired_of_3_am_pagerduty_alerts_so_i_built/</span></span></p>
 <h2 id="practical-community">Practical & Community</h2>
 <p id="story-minimal-container-images-fortify-ai-agent-security"><strong>Minimal container images fortify AI agent security</strong></p>
 <p>New guidance highlights how drastically shrinking container images reduces attack surface for deployed AI agents. Smaller images mean fewer dependencies, smaller SBOMs, and faster cold starts—practical wins for both security and operational efficiency when running autonomous agents at scale.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMigAFBVV95cUxPdlg3SHIxZ1NTWThGcFNMNlZQS1EydTJBT0Z6dHIzYVhPbHRGQmY5MWJidE1VcXpVYVJCNUlSMDhKRV85QklsVkhIbzJOUFVhWFZKakJ5YVVNX1lwZlRIZUk3X3hnRFZZMlJNWTRPcmxDR1lYRjZ2b0U1WnNNRndmVQ?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card">news.google.com</a><span class="cite-card" id="cite-card" role="tooltip">https://news.google.com/rss/articles/CBMigAFBVV95cUxPdlg3SHIxZ1NTWThGcFNMNlZQS1EydTJBT0Z6dHIzYVhPbHRGQmY5MWJidE1VcXpVYVJCNUlSMDhKRV85QklsVkhIbzJOUFVhWFZKakJ5YVVNX1lwZlRIZUk3X3hnRFZZMlJNWTRPcmxDR1lYRjZ2b0U1WnNNRndmVQ?oc=5</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMigAFBVV95cUxPdlg3SHIxZ1NTWThGcFNMNlZQS1EydTJBT0Z6dHIzYVhPbHRGQmY5MWJidE1VcXpVYVJCNUlSMDhKRV85QklsVkhIbzJOUFVhWFZKakJ5YVVNX1lwZlRIZUk3X3hnRFZZMlJNWTRPcmxDR1lYRjZ2b0U1WnNNRndmVQ?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card-7">news.google.com</a><span class="cite-card" id="cite-card-7" role="tooltip">https://news.google.com/rss/articles/CBMigAFBVV95cUxPdlg3SHIxZ1NTWThGcFNMNlZQS1EydTJBT0Z6dHIzYVhPbHRGQmY5MWJidE1VcXpVYVJCNUlSMDhKRV85QklsVkhIbzJOUFVhWFZKakJ5YVVNX1lwZlRIZUk3X3hnRFZZMlJNWTRPcmxDR1lYRjZ2b0U1WnNNRndmVQ?oc=5</span></span></p>
 <p id="story-flowise-ai-agent-builder-under-active-cvss-100-rce-exploitat"><strong>Flowise AI Agent Builder under active CVSS 10.0 RCE exploitation; 12,000+ instances exposed</strong></p>
 <p>Security researchers identified critical remote-code-execution vulnerabilities in publicly deployed Flowise instances. The issue is under active exploitation in the wild. Teams running Flowise or similar low-code agent builders should immediately isolate internet-facing instances, apply available patches, and follow responsible disclosure practices. This incident underscores the operational security debt that comes with rapidly shipping agent tooling.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMiggFBVV95cUxOMmV2elZDZ1d0eWFXU2prMHQweUZ4b2tPbEk1cWtFY0ktWHgxcXZ0XzlGdUc4em50UVBDMmtyaC1QMF80UjNjTVpjSVpLckFvUG9xUDloVkFOLWNPcDN5OTA2YkZRVmF1YzlXVG5mdzc5dTR2LUVxRkdKNy1WeWhaV3p3?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card">news.google.com</a><span class="cite-card" id="cite-card" role="tooltip">https://news.google.com/rss/articles/CBMiggFBVV95cUxOMmV2elZDZ1d0eWFXU2prMHQweUZ4b2tPbEk1cWtFY0ktWHgxcXZ0XzlGdUc4em50UVBDMmtyaC1QMF80UjNjTVpjSVpLckFvUG9xUDloVkFOLWNPcDN5OTA2YkZRVmF1YzlXVG5mdzc5dTR2LUVxRkdKNy1WeWhaV3p3?oc=5</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMiggFBVV95cUxOMmV2elZDZ1d0eWFXU2prMHQweUZ4b2tPbEk1cWtFY0ktWHgxcXZ0XzlGdUc4em50UVBDMmtyaC1QMF80UjNjTVpjSVpLckFvUG9xUDloVkFOLWNPcDN5OTA2YkZRVmF1YzlXVG5mdzc5dTR2LUVxRkdKNy1WeWhaV3p3?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card-8">news.google.com</a><span class="cite-card" id="cite-card-8" role="tooltip">https://news.google.com/rss/articles/CBMiggFBVV95cUxOMmV2elZDZ1d0eWFXU2prMHQweUZ4b2tPbEk1cWtFY0ktWHgxcXZ0XzlGdUc4em50UVBDMmtyaC1QMF80UjNjTVpjSVpLckFvUG9xUDloVkFOLWNPcDN5OTA2YkZRVmF1YzlXVG5mdzc5dTR2LUVxRkdKNy1WeWhaV3p3?oc=5</span></span></p>
 <h2 id="under-the-hood-hybrid-attention-for-tiny-models">Under the Hood: Hybrid Attention for Tiny Models</h2>
 <p>Everyone talks about “hybrid attention” as if it’s a simple performance dial you turn on. In practice it is a carefully engineered compromise between local syntax, long-range state, and memory bandwidth. The core insight is to split attention into three stages—linear projection, a narrow quadratic window that still captures short-range dependencies, and another linear stage—while injecting a GRU-style recurrent state that compresses history. A learned gate then blends the local and recurrent paths so the model can decide, token by token, whether syntax or distant context matters more. Keeping only the recent window in the KV cache while recurrent state lives in tiny fixed-size registers delivers the 50× speedup; the quadratic middle layer never sees the full context. The quality-cost tradeoff is revealing: perplexity barely moves, yet semantic coherence still lags because the recurrent compression is lossy. Above ~30 M parameters the architectural gain shrinks rapidly—data scale reasserts dominance. The gotcha that bites most teams is assuming the hybrid mechanism will magically fix repetition; it reduces latency dramatically but does not replace the need for high-quality, diverse training data and proper temperature scheduling. Use hybrid attention when you are latency-bound on edge hardware and your context is mostly local (code, chat, control loops). For deep reasoning or long-document synthesis, classic transformer + efficient attention (FlashAttention-2, MLA, etc.) remains the safer default.</p>
 <h2 id="things-to-try-this-week">Things to Try This Week</h2>
@@ -1637,7 +1638,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep027.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep027-share%26utm_content%3Dbody&text=Gemma%204%20delivers%20massive%20gains%20across%20European%20languages%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep027.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep027-share%26utm_content%3Dbody&text=Gemma%204%20delivers%20massive%20gains%20across%20European%20languages%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/models_agents/ep027.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep027-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/models_agents/ep027.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep027-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=Gemma%204%20delivers%20massive%20gains%20across%20European%20languages%20%C2%B7%20Models%20%26%20Agents%20%E2%80%94%20https%3A//nerranetwork.com/blog/models_agents/ep027.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep027-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1731,7 +1732,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep028.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 28</span>
-                        <h3>Meta’s Muse Spark and a production-grade compiler-as-a…</h3>
+                        <h3>Meta’s Muse Spark and a production-grade compiler-as-a… · Models & Agents</h3>
                     </a>
                     
                     <a href="ep026.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1741,7 +1742,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep029.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 29</span>
-                        <h3>Knowledge distillation now compresses full ensembles into…</h3>
+                        <h3>Knowledge distillation now compresses full ensembles · Models & Agents</h3>
                     </a>
                     
                     <a href="ep025.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1751,7 +1752,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep030.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 30</span>
-                        <h3>Aaron Levie declares the enterprise AI shift from chatbots…</h3>
+                        <h3>Aaron Levie declares the enterprise AI shift from chatbots · Models & Agents</h3>
                     </a>
                     
                 </div>
@@ -1806,7 +1807,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1903,20 +1904,20 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -1936,7 +1937,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1960,7 +1961,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2127,19 +2128,40 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2239,8 +2261,8 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

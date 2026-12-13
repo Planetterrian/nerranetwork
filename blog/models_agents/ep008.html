@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Models & Agents Blog RSS" href="https://nerranetwork.com/blog_models_agents.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1222,37 +1223,37 @@
 <p><strong>What You Need to Know:</strong> Anthropic's Claude model made headlines by uncovering over 100 security bugs in Firefox, showcasing AI's potential to revolutionize vulnerability detection beyond traditional methods. Other key releases include Microsoft's Phi-4-Reasoning-Vision-15B for multimodal math and GUI tasks, Google's TensorFlow 2.21 with LiteRT for edge inference, and OpenAI's Codex Security for codebase analysis. Pay attention this week to how these tools enhance security scanning, reasoning in video models, and efficient on-device AI deployment—perfect for developers tackling real-world bugs and optimizations.</p>
 <h2 id="top-story">Top Story</h2>
 <p>Anthropic's Claude AI has identified over 100 security vulnerabilities in Firefox, including critical bugs overlooked by decades of manual and automated testing. This demonstration leverages Claude's advanced reasoning to analyze codebases at scale, spotting issues like memory leaks and authentication flaws that tools like static analyzers missed. Compared to previous AI-assisted security tools, Claude's context-aware approach generalizes better across complex projects, though it still requires human validation for false positives. Developers and security teams should care as this enables faster, more thorough audits without massive compute overhead. To try it, integrate Claude via Anthropic's API for your own codebase scans; watch for broader integrations in tools like GitHub Copilot. Expect more case studies on AI-driven security as labs like Anthropic push boundaries in safe, aligned deployments.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://the-decoder.com/anthropics-claude-ai-uncovers-over-100-security-vulnerabilities-in-firefox/" target="_blank" rel="noopener" aria-describedby="cite-card">the-decoder.com</a><span class="cite-card" id="cite-card" role="tooltip">https://the-decoder.com/anthropics-claude-ai-uncovers-over-100-security-vulnerabilities-in-firefox/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://the-decoder.com/anthropics-claude-ai-uncovers-over-100-security-vulnerabilities-in-firefox/" target="_blank" rel="noopener" aria-describedby="cite-card-1">the-decoder.com</a><span class="cite-card" id="cite-card-1" role="tooltip">https://the-decoder.com/anthropics-claude-ai-uncovers-over-100-security-vulnerabilities-in-firefox/</span></span></p>
 <h2 id="model-updates">Model Updates</h2>
 <p id="story-microsoft-releases-phi-4-reasoning-vision-15b"><strong>Microsoft Releases Phi-4-Reasoning-Vision-15B: MarkTechPost</strong></p>
 <p>Microsoft's Phi-4-Reasoning-Vision-15B is a new 15B-parameter multimodal model optimized for math, science, and GUI understanding, balancing efficiency with strong reasoning on image-text tasks. It outperforms larger models like GPT-4V in compact scenarios by using selective reasoning and lower compute needs, though it lags in general creativity compared to behemoths like Claude 3.5 or Gemini 1.5. This matters for developers building educational tools or UI automation, as it enables edge-friendly apps without sacrificing accuracy.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marktechpost.com/2026/03/06/microsoft-releases-phi-4-reasoning-vision-15b-a-compact-multimodal-model-for-math-science-and-gui-understanding/" target="_blank" rel="noopener" aria-describedby="cite-card">marktechpost.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.marktechpost.com/2026/03/06/microsoft-releases-phi-4-reasoning-vision-15b-a-compact-multimodal-model-for-math-science-and-gui-understanding/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marktechpost.com/2026/03/06/microsoft-releases-phi-4-reasoning-vision-15b-a-compact-multimodal-model-for-math-science-and-gui-understanding/" target="_blank" rel="noopener" aria-describedby="cite-card-2">marktechpost.com</a><span class="cite-card" id="cite-card-2" role="tooltip">https://www.marktechpost.com/2026/03/06/microsoft-releases-phi-4-reasoning-vision-15b-a-compact-multimodal-model-for-math-science-and-gui-understanding/</span></span></p>
 <p id="story-google-launches-tensorflow-221-and-litert"><strong>Google Launches TensorFlow 2.21 And LiteRT: MarkTechPost</strong></p>
 <p>TensorFlow 2.21 introduces LiteRT as the new production-ready on-device inference engine, replacing TensorFlow Lite with faster GPU performance, NPU acceleration, and seamless PyTorch model deployment for edge devices. It improves inference speed by up to 30% over TFLite on mobile hardware, making it a strong alternative to ONNX Runtime for cost-sensitive apps, but requires updating workflows from older TFLite setups. Practitioners in mobile AI will benefit from easier quantization and lower latency in real-time tasks like object detection.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marktechpost.com/2026/03/06/google-launches-tensorflow-2-21-and-litert-faster-gpu-performance-new-npu-acceleration-and-seamless-pytorch-edge-deployment-upgrades/" target="_blank" rel="noopener" aria-describedby="cite-card">marktechpost.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.marktechpost.com/2026/03/06/google-launches-tensorflow-2-21-and-litert-faster-gpu-performance-new-npu-acceleration-and-seamless-pytorch-edge-deployment-upgrades/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marktechpost.com/2026/03/06/google-launches-tensorflow-2-21-and-litert-faster-gpu-performance-new-npu-acceleration-and-seamless-pytorch-edge-deployment-upgrades/" target="_blank" rel="noopener" aria-describedby="cite-card-3">marktechpost.com</a><span class="cite-card" id="cite-card-3" role="tooltip">https://www.marktechpost.com/2026/03/06/google-launches-tensorflow-2-21-and-litert-faster-gpu-performance-new-npu-acceleration-and-seamless-pytorch-edge-deployment-upgrades/</span></span></p>
 <p id="story-video-ai-models-hit-a-reasoning-ceiling"><strong>Video AI models hit a reasoning ceiling: The Decoder</strong></p>
 <p>A new massive dataset for video reasoning reveals that models like Sora 2 and Veo 3.1 lag far behind humans on tasks like maze navigation and object counting, despite scaling training data 1,000x over prior benchmarks. This highlights a fundamental limitation where more data alone doesn't fix reasoning gaps, contrasting with text models like GPT-4 that scale better but still hallucinate. For video AI builders, this underscores the need for architectural innovations beyond raw scaling to enable reliable agents in dynamic environments.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://the-decoder.com/video-ai-models-hit-a-reasoning-ceiling-that-more-training-data-alone-wont-fix-researchers-say/" target="_blank" rel="noopener" aria-describedby="cite-card">the-decoder.com</a><span class="cite-card" id="cite-card" role="tooltip">https://the-decoder.com/video-ai-models-hit-a-reasoning-ceiling-that-more-training-data-alone-wont-fix-researchers-say/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://the-decoder.com/video-ai-models-hit-a-reasoning-ceiling-that-more-training-data-alone-wont-fix-researchers-say/" target="_blank" rel="noopener" aria-describedby="cite-card-4">the-decoder.com</a><span class="cite-card" id="cite-card-4" role="tooltip">https://the-decoder.com/video-ai-models-hit-a-reasoning-ceiling-that-more-training-data-alone-wont-fix-researchers-say/</span></span></p>
 <p id="story-how-our-open-source-ai-model-speciesnet-is-helping-to-promot"><strong>How our open-source AI model SpeciesNet is helping to promote wildlife conservation: AI</strong></p>
 <p>Google's open-source SpeciesNet model uses AI to identify animals in photos, aiding wildlife conservation by processing camera trap data efficiently. It builds on foundation models like Gemini for multimodal accuracy, outperforming older classifiers in species detection with lower false positives, though it requires fine-tuning for niche ecosystems. This is valuable for researchers and NGOs streamlining biodiversity monitoring without high costs.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://blog.google/company-news/outreach-and-initiatives/sustainability/speciesnet-open-source-ai-wildlife/" target="_blank" rel="noopener" aria-describedby="cite-card">blog.google</a><span class="cite-card" id="cite-card" role="tooltip">https://blog.google/company-news/outreach-and-initiatives/sustainability/speciesnet-open-source-ai-wildlife/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://blog.google/company-news/outreach-and-initiatives/sustainability/speciesnet-open-source-ai-wildlife/" target="_blank" rel="noopener" aria-describedby="cite-card-5">blog.google</a><span class="cite-card" id="cite-card-5" role="tooltip">https://blog.google/company-news/outreach-and-initiatives/sustainability/speciesnet-open-source-ai-wildlife/</span></span></p>
 <h2 id="agent-tool-developments">Agent & Tool Developments</h2>
 <p><strong>OpenAI Introduces Codex Security: MarkTechPost</strong></p>
 <p>Codex Security is OpenAI's new agent for context-aware vulnerability detection, validation, and patch generation across codebases, available in research preview for ChatGPT Enterprise users. It improves on tools like GitHub's CodeQL by using GPT models for semantic understanding, reducing false positives in large repos, with easy web-based integration. Try it today via the Codex web interface to scan your projects and review AI-suggested fixes.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marktechpost.com/2026/03/06/openai-introduces-codex-security-in-research-preview-for-context-aware-vulnerability-detection-validation-and-patch-generation-across-codebases/" target="_blank" rel="noopener" aria-describedby="cite-card">marktechpost.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.marktechpost.com/2026/03/06/openai-introduces-codex-security-in-research-preview-for-context-aware-vulnerability-detection-validation-and-patch-generation-across-codebases/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marktechpost.com/2026/03/06/openai-introduces-codex-security-in-research-preview-for-context-aware-vulnerability-detection-validation-and-patch-generation-across-codebases/" target="_blank" rel="noopener" aria-describedby="cite-card-6">marktechpost.com</a><span class="cite-card" id="cite-card-6" role="tooltip">https://www.marktechpost.com/2026/03/06/openai-introduces-codex-security-in-research-preview-for-context-aware-vulnerability-detection-validation-and-patch-generation-across-codebases/</span></span></p>
 <p><strong>How to scan for vulnerabilities with GitHub Security Lab’s open source AI-powered framework: The GitHub Blog</strong></p>
 <p>GitHub's Taskflow Agent is an open-source framework for AI-powered vulnerability scanning, excelling at finding auth bypasses, IDORs, and token leaks using agentic workflows. This update enhances automation over manual tools like Burp Suite, with built-in LLM integration for high-impact bug hunting. Developers can install it from GitHub and run scans on their repos today for quick security audits.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://github.blog/security/how-to-scan-for-vulnerabilities-with-github-security-labs-open-source-ai-powered-framework/" target="_blank" rel="noopener" aria-describedby="cite-card">github.blog</a><span class="cite-card" id="cite-card" role="tooltip">https://github.blog/security/how-to-scan-for-vulnerabilities-with-github-security-labs-open-source-ai-powered-framework/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://github.blog/security/how-to-scan-for-vulnerabilities-with-github-security-labs-open-source-ai-powered-framework/" target="_blank" rel="noopener" aria-describedby="cite-card-7">github.blog</a><span class="cite-card" id="cite-card-7" role="tooltip">https://github.blog/security/how-to-scan-for-vulnerabilities-with-github-security-labs-open-source-ai-powered-framework/</span></span></p>
 <p><strong>Anthropic's new marketplace: The Decoder</strong></p>
 <p>Anthropic's Marketplace lets enterprise customers buy third-party tools built on Claude models using existing AI budgets, streamlining access to specialized agents for tasks like data analysis. It expands beyond basic API calls, competing with Hugging Face's Hub by focusing on vetted, Claude-integrated apps, though limited to corporate users. Explore it via Anthropic's platform to integrate custom agents into your workflows.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://the-decoder.com/anthropics-new-marketplace-lets-enterprise-customers-spend-their-existing-ai-budget-on-third-party-tools/" target="_blank" rel="noopener" aria-describedby="cite-card">the-decoder.com</a><span class="cite-card" id="cite-card" role="tooltip">https://the-decoder.com/anthropics-new-marketplace-lets-enterprise-customers-spend-their-existing-ai-budget-on-third-party-tools/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://the-decoder.com/anthropics-new-marketplace-lets-enterprise-customers-spend-their-existing-ai-budget-on-third-party-tools/" target="_blank" rel="noopener" aria-describedby="cite-card-8">the-decoder.com</a><span class="cite-card" id="cite-card-8" role="tooltip">https://the-decoder.com/anthropics-new-marketplace-lets-enterprise-customers-spend-their-existing-ai-budget-on-third-party-tools/</span></span></p>
 <h2 id="practical-community">Practical & Community</h2>
 <p id="story-when-language-models-hallucinate-they-leave-spilled-energy"><strong>When language models hallucinate, they leave "spilled energy": The Decoder</strong></p>
 <p>Researchers developed a training-free method to detect LLM hallucinations by analyzing computational traces like "spilled energy" in math operations, generalizing better than prior entropy-based approaches. This solves reliability issues in models like Llama 3 or Grok, enabling safer RAG pipelines. Get started by implementing the open-source code from Sapienza University for your inference setups, noting it works best on math-heavy tasks but may need tweaks for creative outputs.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://the-decoder.com/when-language-models-hallucinate-they-leave-spilled-energy-in-their-own-math/" target="_blank" rel="noopener" aria-describedby="cite-card">the-decoder.com</a><span class="cite-card" id="cite-card" role="tooltip">https://the-decoder.com/when-language-models-hallucinate-they-leave-spilled-energy-in-their-own-math/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://the-decoder.com/when-language-models-hallucinate-they-leave-spilled-energy-in-their-own-math/" target="_blank" rel="noopener" aria-describedby="cite-card-9">the-decoder.com</a><span class="cite-card" id="cite-card-9" role="tooltip">https://the-decoder.com/when-language-models-hallucinate-they-leave-spilled-energy-in-their-own-math/</span></span></p>
 <p id="story-google-ai-releases-android-bench"><strong>Google AI Releases Android Bench: MarkTechPost</strong></p>
 <p>Android Bench is Google's new open-source evaluation framework and leaderboard for testing LLMs on Android development tasks, with datasets and harnesses to measure code generation accuracy. It addresses gaps in general benchmarks like HumanEval, providing Android-specific metrics for models like Code Llama. Developers can clone the GitHub repo to benchmark their fine-tuned models, though it requires Android SDK setup and focuses mainly on Java/Kotlin tasks.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marktechpost.com/2026/03/06/google-ai-releases-android-bench-an-evaluation-framework-and-leaderboard-for-llms-in-android-development/" target="_blank" rel="noopener" aria-describedby="cite-card">marktechpost.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.marktechpost.com/2026/03/06/google-ai-releases-android-bench-an-evaluation-framework-and-leaderboard-for-llms-in-android-development/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marktechpost.com/2026/03/06/google-ai-releases-android-bench-an-evaluation-framework-and-leaderboard-for-llms-in-android-development/" target="_blank" rel="noopener" aria-describedby="cite-card-10">marktechpost.com</a><span class="cite-card" id="cite-card-10" role="tooltip">https://www.marktechpost.com/2026/03/06/google-ai-releases-android-bench-an-evaluation-framework-and-leaderboard-for-llms-in-android-development/</span></span></p>
 <h2 id="things-to-try-this-week">Things to Try This Week</h2>
 <ul>
 <li>Try Claude via Anthropic's API to scan your codebase for vulnerabilities — it's a game-changer for spotting hidden bugs faster than traditional tools, especially in legacy projects.
@@ -1526,7 +1527,7 @@ That's Models and Agents for March seventh, twenty twenty-six. If you found this
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep008.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep008-share%26utm_content%3Dbody&text=Anthropic%27s%20Claude%20AI%20discovered%20over%20100%20Firefox%E2%80%A6%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep008.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep008-share%26utm_content%3Dbody&text=Anthropic%27s%20Claude%20AI%20discovered%20over%20100%20Firefox%E2%80%A6%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/models_agents/ep008.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep008-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/models_agents/ep008.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep008-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=Anthropic%27s%20Claude%20AI%20discovered%20over%20100%20Firefox%E2%80%A6%20%C2%B7%20Models%20%26%20Agents%20%E2%80%94%20https%3A//nerranetwork.com/blog/models_agents/ep008.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep008-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1620,7 +1621,7 @@ That's Models and Agents for March seventh, twenty twenty-six. If you found this
                     
                     <a href="ep009.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 9</span>
-                        <h3>Meta's new research trains multimodal AI on unlabeled video…</h3>
+                        <h3>Meta's new research trains multimodal AI · Models & Agents</h3>
                     </a>
                     
                     <a href="ep007.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1630,7 +1631,7 @@ That's Models and Agents for March seventh, twenty twenty-six. If you found this
                     
                     <a href="ep010.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 10</span>
-                        <h3>Claude Opus 4.6 independently cracked an encrypted AI…</h3>
+                        <h3>Claude Opus 4.6 independently cracked an encrypted AI… · Models & Agents</h3>
                     </a>
                     
                     <a href="ep006.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1640,7 +1641,7 @@ That's Models and Agents for March seventh, twenty twenty-six. If you found this
                     
                     <a href="ep011.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 11</span>
-                        <h3>Meta acquires Moltbook, a Reddit-like platform for AI agents…</h3>
+                        <h3>Meta acquires Moltbook, a Reddit-like platform · Models & Agents</h3>
                     </a>
                     
                 </div>
@@ -1695,7 +1696,7 @@ That's Models and Agents for March seventh, twenty twenty-six. If you found this
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1792,20 +1793,20 @@ That's Models and Agents for March seventh, twenty twenty-six. If you found this
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -1825,7 +1826,7 @@ That's Models and Agents for March seventh, twenty twenty-six. If you found this
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1849,7 +1850,7 @@ That's Models and Agents for March seventh, twenty twenty-six. If you found this
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2016,19 +2017,40 @@ That's Models and Agents for March seventh, twenty twenty-six. If you found this
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2128,8 +2150,8 @@ That's Models and Agents for March seventh, twenty twenty-six. If you found this
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

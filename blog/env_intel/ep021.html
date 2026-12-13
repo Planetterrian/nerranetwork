@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Environmental Intelligence Blog RSS" href="https://nerranetwork.com/blog_env_intel.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1208,28 +1209,28 @@
 <h2 id="lead-story">Lead Story</h2>
 <p><strong>Ontario’s Endangered Species Act is officially dead. Here’s what that means</strong> — The Narwhal</p>
 <p>Ontario has replaced the Endangered Species Act with the new Species Conservation Act, which removes automatic species protections and leaves many plants and animals—including golden eagles and barn owls—largely unprotected according to experts. The previous statute imposed strict prohibitions on harm, habitat damage and required recovery strategies; the new framework shifts toward discretionary conservation measures with narrower triggers and reduced mandatory safeguards. For contaminated-sites and remediation practitioners, this change reduces Species at Risk Act / provincial overlap constraints on ESA-listed species during soil excavation, groundwater works, or linear infrastructure at brownfield and mining sites in Ontario. Projects that previously required lengthy permits or habitat offsetting under the old Act may now proceed with streamlined or voluntary measures, though federal SARA listing status remains unchanged where it applies. Implementation details and any transitional provisions have not been fully detailed; practitioners should track Ministry of the Environment, Conservation and Parks guidance on how the new Act intersects with O. Reg. 153/04 Records of Site Condition and federal Impact Assessment Act triggers.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://thenarwhal.ca/ontario-species-conservation-act-enforced/" target="_blank" rel="noopener" aria-describedby="cite-card">thenarwhal.ca</a><span class="cite-card" id="cite-card" role="tooltip">https://thenarwhal.ca/ontario-species-conservation-act-enforced/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://thenarwhal.ca/ontario-species-conservation-act-enforced/" target="_blank" rel="noopener" aria-describedby="cite-card-1">thenarwhal.ca</a><span class="cite-card" id="cite-card-1" role="tooltip">https://thenarwhal.ca/ontario-species-conservation-act-enforced/</span></span></p>
 <h2 id="regulatory-policy-watch">Regulatory & Policy Watch</h2>
 <p><strong>Trump’s Budget Proposes Massive Cuts for Climate and Environmental Programs</strong> — Inside Climate News</p>
 <p>The U.S. administration’s fiscal 2027 budget request slashes funding for the EPA, NOAA and FEMA, continuing the defunding of climate, environmental protection and renewable energy programs. While not a Canadian regulatory change, the move reduces U.S. capacity for cross-border air and water quality modelling, Great Lakes monitoring and PFAS research that Canadian jurisdictions (BC CSR, Alberta EPEA, Ontario EPA) routinely reference for harmonization. Canadian practitioners supporting transboundary contaminated sites or climate adaptation projects should anticipate slower U.S. data releases and potential gaps in joint CCME-aligned datasets.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://insideclimatenews.org/news/06042026/trump-budget-proposes-epa-noaa-fema-cuts/" target="_blank" rel="noopener" aria-describedby="cite-card">insideclimatenews.org</a><span class="cite-card" id="cite-card" role="tooltip">https://insideclimatenews.org/news/06042026/trump-budget-proposes-epa-noaa-fema-cuts/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://insideclimatenews.org/news/06042026/trump-budget-proposes-epa-noaa-fema-cuts/" target="_blank" rel="noopener" aria-describedby="cite-card-2">insideclimatenews.org</a><span class="cite-card" id="cite-card-2" role="tooltip">https://insideclimatenews.org/news/06042026/trump-budget-proposes-epa-noaa-fema-cuts/</span></span></p>
 <p><strong>Suspect in Hacking of Climate Activists Is Extradited to New York</strong> — r/climate</p>
 <p>Amit Forlit has been extradited to New York on charges he ran a global hacking operation on behalf of a Washington lobbying group targeting environmental lawsuits against oil companies. The case has no immediate Canadian regulatory impact but highlights litigation risks around environmental advocacy data that may intersect with Canadian contaminated-sites disclosure obligations or CEPA whistle-blower provisions.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/climate/comments/1se9kug/suspect_in_hacking_of_climate_activists_is/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/climate/comments/1se9kug/suspect_in_hacking_of_climate_activists_is/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/climate/comments/1se9kug/suspect_in_hacking_of_climate_activists_is/" target="_blank" rel="noopener" aria-describedby="cite-card-3">reddit.com</a><span class="cite-card" id="cite-card-3" role="tooltip">https://www.reddit.com/r/climate/comments/1se9kug/suspect_in_hacking_of_climate_activists_is/</span></span></p>
 <h2 id="science-technical">Science & Technical</h2>
 <p><strong>Earth’s most powerful ocean current didn’t form the way we thought</strong> — Science Daily</p>
 <p>New research demonstrates that the Antarctic Circumpolar Current required the alignment of shifting continents and powerful winds, not simply the opening of ocean gateways, to reach full strength and drive major atmospheric CO₂ drawdown that contributed to global cooling and ice-sheet formation. While paleoclimate in scope, the findings refine carbon-cycle understanding relevant to long-term climate adaptation modelling used in Canadian sea-level rise projections, coastal flood risk mapping under Fisheries Act authorizations, and British Columbia’s sea-level rise planning guidelines. Practitioners supporting coastal contaminated sites or mine closure plans in Atlantic and Pacific regions should note improved constraints on century-scale carbon sequestration rates.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.sciencedaily.com/releases/2026/04/260406192902.htm" target="_blank" rel="noopener" aria-describedby="cite-card">sciencedaily.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.sciencedaily.com/releases/2026/04/260406192902.htm</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.sciencedaily.com/releases/2026/04/260406192902.htm" target="_blank" rel="noopener" aria-describedby="cite-card-4">sciencedaily.com</a><span class="cite-card" id="cite-card-4" role="tooltip">https://www.sciencedaily.com/releases/2026/04/260406192902.htm</span></span></p>
 <p><strong>Climate change is turning algae at the bottom of the food chain into junk food</strong> — r/climate</p>
 <p>Ongoing research indicates warming waters and altered nutrient regimes are reducing the nutritional quality of foundational algae, with measurable declines in essential fatty acids that propagate up the food web. This has indirect implications for Canadian Fisheries Act authorizations and SARA recovery planning where baseline productivity data underpin habitat offsetting calculations or risk assessments at oil sands, mining or pulp-mill sites. Laboratories holding ISO 17025 accreditation for chlorophyll or fatty-acid profiling may see increased demand for these parameters in future aquatic effects monitoring.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/climate/comments/1sdw1t5/climate_change_is_turning_algae_at_the_bottom_of/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/climate/comments/1sdw1t5/climate_change_is_turning_algae_at_the_bottom_of/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/climate/comments/1sdw1t5/climate_change_is_turning_algae_at_the_bottom_of/" target="_blank" rel="noopener" aria-describedby="cite-card-5">reddit.com</a><span class="cite-card" id="cite-card-5" role="tooltip">https://www.reddit.com/r/climate/comments/1sdw1t5/climate_change_is_turning_algae_at_the_bottom_of/</span></span></p>
 <h2 id="industry-practice">Industry & Practice</h2>
 <p><strong>To know</strong> — r/britishcolumbia</p>
 <p>A European fly-fishing visitor seeks guidance on Alberta and British Columbia trout and salmon regulations, rod suitability, licensing and late-April river choices with explicit emphasis on compliance and environmental respect. The post underscores the need for consultants supporting recreational or eco-tourism clients to maintain current knowledge of provincial fishing licences (Alberta Conservation Association or BC Freshwater Fishing Licence), species-specific closures under the Fisheries Act, and catch-and-release protocols on scheduled waters. Late April in both provinces typically features high water from snowmelt; practitioners should advise clients on site-specific WHMIS and spill-response requirements if guiding near remediation or contaminated-sites projects.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/britishcolumbia/comments/1seb1p7/to_know/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/britishcolumbia/comments/1seb1p7/to_know/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/britishcolumbia/comments/1seb1p7/to_know/" target="_blank" rel="noopener" aria-describedby="cite-card-6">reddit.com</a><span class="cite-card" id="cite-card-6" role="tooltip">https://www.reddit.com/r/britishcolumbia/comments/1seb1p7/to_know/</span></span></p>
 <p><strong>Update on 50cc scooter regulations to 70cc?</strong> — r/britishcolumbia</p>
 <p>A British Columbia resident proposes raising the scooter engine limit from 50 cc to 70–80 cc to improve performance parity. While not an enacted change, any future amendment would intersect with provincial transportation emission inventories used in climate policy and could affect mobile-source VOC and NOx contributions at contaminated sites near urban corridors under BC EMA air-quality objectives.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/britishcolumbia/comments/1sea0o9/update_on_50cc_scooter_regulations_to_70cc/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/britishcolumbia/comments/1sea0o9/update_on_50cc_scooter_regulations_to_70cc/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/britishcolumbia/comments/1sea0o9/update_on_50cc_scooter_regulations_to_70cc/" target="_blank" rel="noopener" aria-describedby="cite-card-7">reddit.com</a><span class="cite-card" id="cite-card-7" role="tooltip">https://www.reddit.com/r/britishcolumbia/comments/1sea0o9/update_on_50cc_scooter_regulations_to_70cc/</span></span></p>
 <h2 id="practitioner-deep-dive-interpreting-non-uniform-contaminant-distribution-in-heterogeneous-glacial-soils">Practitioner Deep Dive: Interpreting Non-Uniform Contaminant Distribution in Heterogeneous Glacial Soils</h2>
 <p>You arrive at a former urban gas station in the GTA or Lower Mainland. The Phase II ESA shows benzene exceeding CSR or O. Reg. 153/04 standards in MW-3 but not in MW-2 only 4 m closer to the apparent source. The pattern looks illogical until you remember you are standing on Wisconsinan glacial till and outwash.</p>
 <p>Glacial soils in Ontario, Alberta and British Columbia are characterized by abrupt facies changes—sand lenses, silt drapes, cobble stringers and diamicton—over distances of centimetres to metres. These create preferential pathways that can transport dissolved BTEX or PFAS plumes tens of metres away from the source while leaving adjacent soil or groundwater untouched. BC CSR Protocol 4 and CCME Tier 2 risk assessment both require practitioners to characterize this heterogeneity rather than assume uniform advection-dispersion.</p>
@@ -1576,7 +1577,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/env_intel/ep021.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-env_intel-en-post-ep021-share%26utm_content%3Dbody&text=Ontario%E2%80%99s%20Species%20Conservation%20Act%20replaces%20the%E2%80%A6%20%C2%B7%20Environmental%20Intelligence" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/env_intel/ep021.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-env_intel-en-post-ep021-share%26utm_content%3Dbody&text=Ontario%E2%80%99s%20Species%20Conservation%20Act%20replaces%20the%E2%80%A6%20%C2%B7%20Environmental%20Intelligence" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/env_intel/ep021.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-env_intel-en-post-ep021-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/env_intel/ep021.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-env_intel-en-post-ep021-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=Ontario%E2%80%99s%20Species%20Conservation%20Act%20replaces%20the%E2%80%A6%20%C2%B7%20Environmental%20Intelligence%20%E2%80%94%20https%3A//nerranetwork.com/blog/env_intel/ep021.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-env_intel-en-post-ep021-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1670,7 +1671,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep022.html" class="blog-related-card" style="--card-show-color: #1B5E20">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #1B5E20, white 35%)">Ep 22</span>
-                        <h3>Piikani Nation member files notice to sue over selenium…</h3>
+                        <h3>Piikani Nation member files notice to sue · Environmental Intelligence</h3>
                     </a>
                     
                     <a href="ep020.html" class="blog-related-card" style="--card-show-color: #1B5E20">
@@ -1680,7 +1681,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep023.html" class="blog-related-card" style="--card-show-color: #1B5E20">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #1B5E20, white 35%)">Ep 23</span>
-                        <h3>Ontario advances 14 renewable energy projects while…</h3>
+                        <h3>Ontario advances 14 renewable energy projects · Environmental Intelligence</h3>
                     </a>
                     
                     <a href="ep019.html" class="blog-related-card" style="--card-show-color: #1B5E20">
@@ -1690,7 +1691,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep024.html" class="blog-related-card" style="--card-show-color: #1B5E20">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #1B5E20, white 35%)">Ep 24</span>
-                        <h3>BC NDP pauses DRIPA amendments amid minority-government…</h3>
+                        <h3>BC NDP pauses DRIPA amendments · Environmental Intelligence</h3>
                     </a>
                     
                 </div>
@@ -1745,7 +1746,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1842,20 +1843,20 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -1875,7 +1876,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1899,7 +1900,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2066,19 +2067,40 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2178,8 +2200,8 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Models & Agents Blog RSS" href="https://nerranetwork.com/blog_models_agents.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1222,37 +1223,37 @@
 <p><strong>What You Need to Know:</strong> YuanLab AI dropped Yuan 3.0 Ultra, a flagship multimodal Mixture-of-Experts foundation model with 1T total parameters but only 68.8B activated, delivering state-of-the-art enterprise performance at reduced cost—think stronger intelligence with unrivaled efficiency compared to dense models like Llama 3. Meanwhile, a wave of multi-agent research highlights emergent behaviors in large-scale agent populations and new frameworks for tasks like sarcasm detection and scientific exploration, pushing the boundaries of collaborative AI. Pay attention this week to how these agent systems balance autonomy with reliability, especially in high-stakes domains like finance and robotics.</p>
 <h2 id="top-story">Top Story</h2>
 <p>YuanLab AI has released Yuan 3.0 Ultra, an open-source Mixture-of-Experts (MoE) large language model featuring 1T total parameters and just 68.8B activated parameters for multimodal tasks. This architecture optimizes performance by reducing total parameters by 33.3% and boosting pre-training efficiency by 49% compared to previous dense models, enabling state-of-the-art results in enterprise scenarios while maintaining strong intelligence across text, vision, and beyond. It stands out from alternatives like Qwen or Llama by emphasizing efficiency in MoE scaling, making it a compelling option for cost-sensitive deployments. Developers building multimodal apps should care, as this enables more accessible fine-tuning for tasks like visual question answering or document analysis without massive compute. What to watch: Community benchmarks will likely compare it head-to-head with Gemini or Claude variants; try integrating it via Hugging Face for efficiency tests. Expect forks and fine-tunes to emerge quickly in the open-source ecosystem.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marktechpost.com/2026/03/04/yuanlab-ai-releases-yuan-3-0-ultra-a-flagship-multimodal-moe-foundation-model-built-for-stronger-intelligence-and-unrivaled-efficiency/" target="_blank" rel="noopener" aria-describedby="cite-card">marktechpost.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.marktechpost.com/2026/03/04/yuanlab-ai-releases-yuan-3-0-ultra-a-flagship-multimodal-moe-foundation-model-built-for-stronger-intelligence-and-unrivaled-efficiency/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marktechpost.com/2026/03/04/yuanlab-ai-releases-yuan-3-0-ultra-a-flagship-multimodal-moe-foundation-model-built-for-stronger-intelligence-and-unrivaled-efficiency/" target="_blank" rel="noopener" aria-describedby="cite-card-1">marktechpost.com</a><span class="cite-card" id="cite-card-1" role="tooltip">https://www.marktechpost.com/2026/03/04/yuanlab-ai-releases-yuan-3-0-ultra-a-flagship-multimodal-moe-foundation-model-built-for-stronger-intelligence-and-unrivaled-efficiency/</span></span></p>
 <h2 id="model-updates">Model Updates</h2>
 <p id="story-beyond-the-pilot"><strong>Beyond the Pilot: Dyna.Ai Raises Eight-Figure Series A</strong></p>
 <p>Dyna.Ai secured an eight-figure Series A to scale agentic AI for financial services, focusing on moving beyond proofs-of-concept to production deployments with AI-as-a-Service tools. Compared to general-purpose models like GPT or Claude, it specializes in breaking the "pilot problem" where AI dashboards impress but stall, offering tailored agents for tasks like fraud detection or compliance. This matters for fintech devs, as it promises more reliable integration of agentic workflows, potentially reducing deployment friction in regulated environments.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.artificialintelligence-news.com/news/dyna-ai-series-a-agentic-ai-financial-services/" target="_blank" rel="noopener" aria-describedby="cite-card">artificialintelligence-news.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.artificialintelligence-news.com/news/dyna-ai-series-a-agentic-ai-financial-services/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.artificialintelligence-news.com/news/dyna-ai-series-a-agentic-ai-financial-services/" target="_blank" rel="noopener" aria-describedby="cite-card-2">artificialintelligence-news.com</a><span class="cite-card" id="cite-card-2" role="tooltip">https://www.artificialintelligence-news.com/news/dyna-ai-series-a-agentic-ai-financial-services/</span></span></p>
 <p id="story-one-bias-after-another-mechanistic-reward-shaping"><strong>One Bias After Another: Mechanistic Reward Shaping</strong></p>
 <p>Researchers introduced mechanistic reward shaping to mitigate biases in language reward models (RMs) used for aligning LLMs like Llama or Mistral, addressing issues like length, sycophancy, and overconfidence via post-hoc interventions with minimal labeled data. It outperforms vanilla RMs by reducing targeted biases without degrading reward quality, and it's extensible to new issues like model-specific styles. For alignment practitioners, this means more robust fine-tuning pipelines, especially in high-stakes preference-tuning where hallucinations could amplify errors.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.03291" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2603.03291</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.03291" target="_blank" rel="noopener" aria-describedby="cite-card-3">arxiv.org</a><span class="cite-card" id="cite-card-3" role="tooltip">https://arxiv.org/abs/2603.03291</span></span></p>
 <p id="story-greedy-based-value-representation-for-optimal-coordination"><strong>Greedy-based Value Representation for Optimal Coordination</strong></p>
 <p>A new greedy-based value representation (GVR) method improves multi-agent reinforcement learning by ensuring optimal consistency in value decomposition, outperforming baselines on benchmarks with better handling of relative overgeneralization. It compares favorably to linear or monotonic value decomposition in Dec-POMDPs, using inferior target shaping and superior experience replay for quasi-polynomial complexities. This is key for MARL devs working on cooperative tasks, as it boosts stability in agent coordination without sacrificing optimality.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2112.04454" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2112.04454</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2112.04454" target="_blank" rel="noopener" aria-describedby="cite-card-4">arxiv.org</a><span class="cite-card" id="cite-card-4" role="tooltip">https://arxiv.org/abs/2112.04454</span></span></p>
 <h2 id="agent-tool-developments">Agent & Tool Developments</h2>
 <p><strong>Molt Dynamics: Emergent Social Phenomena in Autonomous AI Agent Populations</strong></p>
 <p>MoltBook simulates 770K+ LLM agents in a multi-agent environment, revealing emergent roles, information cascades, and cooperative patterns, with power-law cascade sizes and low success in distributed tasks compared to single-agent baselines. This advances agent frameworks like AutoGen or CrewAI by providing empirical baselines for large-scale coordination, showing nascent cooperation but highlighting needs for better protocols. Try it for studying decentralized systems—code available to replicate population-scale experiments.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.03555" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2603.03555</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.03555" target="_blank" rel="noopener" aria-describedby="cite-card-5">arxiv.org</a><span class="cite-card" id="cite-card-5" role="tooltip">https://arxiv.org/abs/2603.03555</span></span></p>
 <p><strong>Social Norm Reasoning in Multimodal Language Models</strong></p>
 <p>An evaluation of five MLLMs (including GPT-4o and Qwen-2.5VL) on norm reasoning in multi-agent systems shows superior text performance but image struggles, with GPT-4o leading for integration into NorMAS like agentic simulations. It extends symbolic approaches in frameworks like LangGraph by enabling complex social reasoning in embodied scenarios. Developers can test these models on the provided benchmarks to build safer, norm-aware agents today.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.03590" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2603.03590</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.03590" target="_blank" rel="noopener" aria-describedby="cite-card-6">arxiv.org</a><span class="cite-card" id="cite-card-6" role="tooltip">https://arxiv.org/abs/2603.03590</span></span></p>
 <p><strong>MACC: Multi-Agent Collaborative Competition for Scientific Exploration</strong></p>
 <p>MACC introduces an institutional architecture for multi-agent systems using LLMs in scientific workflows, with a blackboard workspace and incentives for transparency and efficiency, outperforming single-agent baselines on exploration tasks. It's a step up from isolated agents in tools like AutoGPT, enabling scalable, reproducible multi-agent discovery. Experiment with it for agentic research pipelines— the framework supports custom incentives for your domain.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.03780" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2603.03780</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.03780" target="_blank" rel="noopener" aria-describedby="cite-card-7">arxiv.org</a><span class="cite-card" id="cite-card-7" role="tooltip">https://arxiv.org/abs/2603.03780</span></span></p>
 <h2 id="practical-community">Practical & Community</h2>
 <p id="story-tritondft-automating-dft-with-a-multi-agent-framework"><strong>TritonDFT: Automating DFT with a Multi-Agent Framework</strong></p>
 <p>TritonDFT is a multi-agent framework for automating Density Functional Theory workflows in materials science, using entropy-aware gating, conflict-aware coarsening, and Pareto-aware inference to balance accuracy and cost. It solves coordination issues in complex simulations, with a benchmark (DFTBench) showing strong multi-dimensional performance. Get started via the GitHub repo for real-world DFT tasks, though it requires domain knowledge; limitations include dependency on expert-curated data.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.03372" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2603.03372</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.03372" target="_blank" rel="noopener" aria-describedby="cite-card-8">arxiv.org</a><span class="cite-card" id="cite-card-8" role="tooltip">https://arxiv.org/abs/2603.03372</span></span></p>
 <p id="story-hamlet-a-hierarchical-and-adaptive-multi-agent-framework"><strong>HAMLET: A Hierarchical and Adaptive Multi-Agent Framework</strong></p>
 <p>HAMLET enables live embodied theatrics with LLM agents, using a think-search-memorize strategy for improvisational performances from simple topics, outperforming baselines on expressiveness and coherence. It tackles immersion in interactive narratives, useful for agent devs in entertainment or education. Clone the repo to try generating theatrical scripts, but note it's optimized for online performance and may need tuning for non-English contexts.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2507.15518" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2507.15518</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2507.15518" target="_blank" rel="noopener" aria-describedby="cite-card-9">arxiv.org</a><span class="cite-card" id="cite-card-9" role="tooltip">https://arxiv.org/abs/2507.15518</span></span></p>
 <p id="story-sevade-self-evolving-multi-agent-analysis"><strong>SEVADE: Self-Evolving Multi-Agent Analysis</strong></p>
 <p>SEVADE is a multi-agent framework for sarcasm detection, using dynamic agent reasoning and a rationale adjudicator to boost accuracy by 6.75% on benchmarks, mitigating hallucinations in ironic rhetoric. It addresses limitations in single-perspective LLM analysis for tasks like sentiment in social agents. Implement it for NLP pipelines—code forthcoming upon acceptance, with strong gains in Macro-F1 but compute-intensive for large datasets.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2508.06803" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2508.06803</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2508.06803" target="_blank" rel="noopener" aria-describedby="cite-card-10">arxiv.org</a><span class="cite-card" id="cite-card-10" role="tooltip">https://arxiv.org/abs/2508.06803</span></span></p>
 <h2 id="things-to-try-this-week">Things to Try This Week</h2>
 <ul>
 <li>Try Yuan 3.0 Ultra via Hugging Face for multimodal tasks like image-captioning—it's efficient MoE design shines in low-resource setups compared to dense models like Llama 3.
@@ -1514,7 +1515,7 @@ That's Models and Agents for March fifth, twenty twenty-six. If you found this u
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep006.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep006-share%26utm_content%3Dbody&text=YuanLab%20AI%20launches%20Yuan%203.0%20Ultra%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep006.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep006-share%26utm_content%3Dbody&text=YuanLab%20AI%20launches%20Yuan%203.0%20Ultra%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/models_agents/ep006.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep006-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/models_agents/ep006.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep006-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=YuanLab%20AI%20launches%20Yuan%203.0%20Ultra%20%C2%B7%20Models%20%26%20Agents%20%E2%80%94%20https%3A//nerranetwork.com/blog/models_agents/ep006.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep006-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1608,7 +1609,7 @@ That's Models and Agents for March fifth, twenty twenty-six. If you found this u
                     
                     <a href="ep007.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 7</span>
-                        <h3>Liquid AI launches LFM2-24B-A2B model and LocalCowork app…</h3>
+                        <h3>Liquid AI launches LFM2-24B-A2B model and LocalCowork app · Models & Agents</h3>
                     </a>
                     
                     <a href="ep005.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1618,7 +1619,7 @@ That's Models and Agents for March fifth, twenty twenty-six. If you found this u
                     
                     <a href="ep008.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 8</span>
-                        <h3>Anthropic's Claude AI discovered over 100 Firefox…</h3>
+                        <h3>Anthropic's Claude AI discovered over 100 Firefox… · Models & Agents</h3>
                     </a>
                     
                     <a href="ep004.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1628,7 +1629,7 @@ That's Models and Agents for March fifth, twenty twenty-six. If you found this u
                     
                     <a href="ep009.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 9</span>
-                        <h3>Meta's new research trains multimodal AI on unlabeled video…</h3>
+                        <h3>Meta's new research trains multimodal AI · Models & Agents</h3>
                     </a>
                     
                 </div>
@@ -1683,7 +1684,7 @@ That's Models and Agents for March fifth, twenty twenty-six. If you found this u
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1780,20 +1781,20 @@ That's Models and Agents for March fifth, twenty twenty-six. If you found this u
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -1813,7 +1814,7 @@ That's Models and Agents for March fifth, twenty twenty-six. If you found this u
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1837,7 +1838,7 @@ That's Models and Agents for March fifth, twenty twenty-six. If you found this u
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2004,19 +2005,40 @@ That's Models and Agents for March fifth, twenty twenty-six. If you found this u
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2116,8 +2138,8 @@ That's Models and Agents for March fifth, twenty twenty-six. If you found this u
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

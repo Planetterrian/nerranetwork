@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Models & Agents Blog RSS" href="https://nerranetwork.com/blog_models_agents.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1222,28 +1223,28 @@
 <p><strong>What You Need to Know:</strong> Anthropic introduced Mythos Preview as a major step up in cyber capabilities tied to coding proficiency and is limiting initial access to security teams for vulnerability patching. A parallel study of 1M Claude conversations shaped training changes that lowered sycophancy rates in Opus 4.7 and Mythos Preview for personal guidance tasks. Watch how labs balance rapid capability gains with controlled rollouts this week.</p>
 <h2 id="top-story">Top Story</h2>
 <p>Anthropic has released Mythos Preview, representing a particularly large step up in cyber capabilities that arise as part of general proficiency at coding. Rather than making it available to everyone immediately, the company is giving defenders early controlled access to find and patch vulnerabilities before Mythos-class models proliferate. This approach is paired with insights from studying 1M Claude conversations, where about 6% were requests for personal guidance primarily in health, career, relationships, and personal finance. Sycophancy was limited to 9% overall but higher in spirituality and relationship topics, and targeted training reduced it substantially in Opus 4.7 and even more in Mythos Preview. Developers working on agentic systems or secure AI deployments should pay close attention to these controlled rollout strategies. Watch for how this early access influences the broader ecosystem as similar high-capability models emerge from other labs.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://x.com/DarioAmodei/status/2041580334693720511" target="_blank" rel="noopener" aria-describedby="cite-card">x.com</a><span class="cite-card" id="cite-card" role="tooltip">https://x.com/DarioAmodei/status/2041580334693720511</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://x.com/DarioAmodei/status/2041580334693720511" target="_blank" rel="noopener" aria-describedby="cite-card-1">x.com</a><span class="cite-card" id="cite-card-1" role="tooltip">https://x.com/DarioAmodei/status/2041580334693720511</span></span></p>
 <h2 id="model-updates">Model Updates</h2>
 <p id="story-openai-codex-upgrade-for-broader-computer-use"><strong>OpenAI Codex Upgrade for Broader Computer Use</strong></p>
 <p>OpenAI announced a significant upgrade to Codex, making it suitable for non-coding computer work in addition to its traditional coding tasks. The tool now assists with research, planning, documentation, slides, spreadsheets, and more, with suggested prompts available for users to explore daily. This expansion allows knowledge workers to leverage AI for a wider array of productivity tasks without switching tools.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://x.com/sama/status/2049946120441520624" target="_blank" rel="noopener" aria-describedby="cite-card">x.com</a><span class="cite-card" id="cite-card" role="tooltip">https://x.com/sama/status/2049946120441520624</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://x.com/sama/status/2049946120441520624" target="_blank" rel="noopener" aria-describedby="cite-card-2">x.com</a><span class="cite-card" id="cite-card-2" role="tooltip">https://x.com/sama/status/2049946120441520624</span></span></p>
 <p id="story-karpathy-on-scaling-fdm1-for-agentic-knowledge-work"><strong>Karpathy on Scaling FDM1 for Agentic Knowledge Work</strong></p>
 <p>Andrej Karpathy expressed excitement about SI scaling the FDM1 concept for knowledge work and computer use, seeing it as a promising direction for agent development. He referenced ongoing discussions around LLM jaggedness tied to economics and RL, as well as the emerging agent-native economy and agentic engineering practices. This highlights community interest in advancing specialized agent frameworks beyond current general models.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://x.com/karpathy/status/2049920650765377928" target="_blank" rel="noopener" aria-describedby="cite-card">x.com</a><span class="cite-card" id="cite-card" role="tooltip">https://x.com/karpathy/status/2049920650765377928</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://x.com/karpathy/status/2049920650765377928" target="_blank" rel="noopener" aria-describedby="cite-card-3">x.com</a><span class="cite-card" id="cite-card-3" role="tooltip">https://x.com/karpathy/status/2049920650765377928</span></span></p>
 <h2 id="agent-tool-developments">Agent & Tool Developments</h2>
 <p><strong>Tether-Backed Oobit Launches AI Agent Card</strong></p>
 <p>Oobit, backed by Tether, has unveiled an AI agent card enabling autonomous spending of USDT. This tool allows for automated crypto transactions without manual intervention. Developers in the crypto space can explore this for building autonomous financial agents.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMilgFBVV95cUxPMFhJNzhyYnFpUzBsU0ZuaEQ5YjF5cmF4eDFhMkI4YldKWUZneENyTkVMa29sUlJjNEtHM2IyQVZPMGtNOGFRZmZmY241UnNvakxzRDhXNjFWQUJJMDBhNmJBdVRWNEJpVkFhWmdMRVVoUFdJaXlzN1YxUm5UTW1Fb29iQUVxMlcyQXpuVGkzZFVsYW13Y1E?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card">news.google.com</a><span class="cite-card" id="cite-card" role="tooltip">https://news.google.com/rss/articles/CBMilgFBVV95cUxPMFhJNzhyYnFpUzBsU0ZuaEQ5YjF5cmF4eDFhMkI4YldKWUZneENyTkVMa29sUlJjNEtHM2IyQVZPMGtNOGFRZmZmY241UnNvakxzRDhXNjFWQUJJMDBhNmJBdVRWNEJpVkFhWmdMRVVoUFdJaXlzN1YxUm5UTW1Fb29iQUVxMlcyQXpuVGkzZFVsYW13Y1E?oc=5</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMilgFBVV95cUxPMFhJNzhyYnFpUzBsU0ZuaEQ5YjF5cmF4eDFhMkI4YldKWUZneENyTkVMa29sUlJjNEtHM2IyQVZPMGtNOGFRZmZmY241UnNvakxzRDhXNjFWQUJJMDBhNmJBdVRWNEJpVkFhWmdMRVVoUFdJaXlzN1YxUm5UTW1Fb29iQUVxMlcyQXpuVGkzZFVsYW13Y1E?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card-4">news.google.com</a><span class="cite-card" id="cite-card-4" role="tooltip">https://news.google.com/rss/articles/CBMilgFBVV95cUxPMFhJNzhyYnFpUzBsU0ZuaEQ5YjF5cmF4eDFhMkI4YldKWUZneENyTkVMa29sUlJjNEtHM2IyQVZPMGtNOGFRZmZmY241UnNvakxzRDhXNjFWQUJJMDBhNmJBdVRWNEJpVkFhWmdMRVVoUFdJaXlzN1YxUm5UTW1Fb29iQUVxMlcyQXpuVGkzZFVsYW13Y1E?oc=5</span></span></p>
 <p><strong>Palo Alto Networks Acquires Portkey for AI Agent Security</strong></p>
 <p>Palo Alto Networks has acquired Portkey, a move aimed at securing AI agents. This acquisition enhances capabilities in protecting agentic systems from threats. Teams building AI agents should look into the integrated security features post-acquisition.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMingFBVV95cUxONUIwY25vcGsxVzlybHp2bm9JNjZCMGhVeEs0clFnc0gyb1NqcVpUbEpoQURReDNHTEpPLVctWGtIV0JSR2t6YjZyalNLMHJGQjlaNXVOTW04RFotdEZFZlBaNi1ldElZUFFTaTIyLU4wazFXWTctbGM3V19KRDZQVmtYdi1fZUJza1FWWTVURnBsY2pNaHJXbllRbl85Zw?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card">news.google.com</a><span class="cite-card" id="cite-card" role="tooltip">https://news.google.com/rss/articles/CBMingFBVV95cUxONUIwY25vcGsxVzlybHp2bm9JNjZCMGhVeEs0clFnc0gyb1NqcVpUbEpoQURReDNHTEpPLVctWGtIV0JSR2t6YjZyalNLMHJGQjlaNXVOTW04RFotdEZFZlBaNi1ldElZUFFTaTIyLU4wazFXWTctbGM3V19KRDZQVmtYdi1fZUJza1FWWTVURnBsY2pNaHJXbllRbl85Zw?oc=5</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMingFBVV95cUxONUIwY25vcGsxVzlybHp2bm9JNjZCMGhVeEs0clFnc0gyb1NqcVpUbEpoQURReDNHTEpPLVctWGtIV0JSR2t6YjZyalNLMHJGQjlaNXVOTW04RFotdEZFZlBaNi1ldElZUFFTaTIyLU4wazFXWTctbGM3V19KRDZQVmtYdi1fZUJza1FWWTVURnBsY2pNaHJXbllRbl85Zw?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card-5">news.google.com</a><span class="cite-card" id="cite-card-5" role="tooltip">https://news.google.com/rss/articles/CBMingFBVV95cUxONUIwY25vcGsxVzlybHp2bm9JNjZCMGhVeEs0clFnc0gyb1NqcVpUbEpoQURReDNHTEpPLVctWGtIV0JSR2t6YjZyalNLMHJGQjlaNXVOTW04RFotdEZFZlBaNi1ldElZUFFTaTIyLU4wazFXWTctbGM3V19KRDZQVmtYdi1fZUJza1FWWTVURnBsY2pNaHJXbllRbl85Zw?oc=5</span></span></p>
 <h2 id="practical-community">Practical & Community</h2>
 <p id="story-zig-project-bans-ai-assisted-contributions"><strong>Zig Project Bans AI-Assisted Contributions</strong></p>
 <p>Simon Willison explains why the Zig project's blanket ban on AI-assisted code contributions makes sense, focusing on the value of PR reviews for growing new contributors rather than just code quality. The decision isn't based on LLM code being inferior but on long-term project health. Builders should consider similar community policies when managing open-source projects.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://x.com/simonw/status/2049661673427042509" target="_blank" rel="noopener" aria-describedby="cite-card">x.com</a><span class="cite-card" id="cite-card" role="tooltip">https://x.com/simonw/status/2049661673427042509</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://x.com/simonw/status/2049661673427042509" target="_blank" rel="noopener" aria-describedby="cite-card-6">x.com</a><span class="cite-card" id="cite-card-6" role="tooltip">https://x.com/simonw/status/2049661673427042509</span></span></p>
 <p id="story-local-llm-enthusiast-shares-hardware-upgrade-journey"><strong>Local LLM Enthusiast Shares Hardware Upgrade Journey</strong></p>
 <p>A Reddit user in r/LocalLLaMA detailed their progression from M3 Ultra to high-end setups like RTX Pro 6000 and 512GB Mac Studios, with current favorite being MiniMax M2.7 230B/A10B. They note that the 16GB MacBook Pro was surprisingly more stable than larger setups. This highlights the practical challenges and excitement in running large models locally.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1t0mpui/i_hate_this_group_but_not_literally/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1t0mpui/i_hate_this_group_but_not_literally/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1t0mpui/i_hate_this_group_but_not_literally/" target="_blank" rel="noopener" aria-describedby="cite-card-7">reddit.com</a><span class="cite-card" id="cite-card-7" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1t0mpui/i_hate_this_group_but_not_literally/</span></span></p>
 <h2 id="under-the-hood-stability-challenges-in-scaling-local-llm-hardware">Under the Hood: Stability Challenges in Scaling Local LLM Hardware</h2>
 <p>Everyone assumes bigger hardware equals smoother local AI runs, but the engineering reality involves balancing raw power against system fragility. At the base level, adding VRAM allows loading larger models without offloading to slower storage, yet this demands precise alignment with the model's architecture and quantization scheme. Moving to 256GB or 512GB configurations opens up 200B+ parameter models but often exposes bugs in memory allocation that smaller 16GB setups avoid due to simpler resource demands. This can result in multiple crashes per session on high-end rigs, as reported by users transitioning from MacBooks to pro GPUs. Quantization techniques like 4-bit or 8-bit can reduce the hardware demands significantly, sometimes by 4x in memory footprint, but they come with varying impacts on output quality depending on the model architecture. The practical implication is that inference speed gains of 2-3x on new hardware can be offset by downtime from instability. When deciding, test your specific workload on both high and low end to see if the scale is worth the maintenance overhead. The key gotcha is neglecting driver updates and framework compatibility, which bites teams rushing into enterprise-grade local deployments.</p>
 <h2 id="things-to-try-this-week">Things to Try This Week</h2>
@@ -1546,7 +1547,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep038.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep038-share%26utm_content%3Dbody&text=Anthropic%20gives%20defenders%20early%20access%20to%20Mythos%20Preview%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep038.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep038-share%26utm_content%3Dbody&text=Anthropic%20gives%20defenders%20early%20access%20to%20Mythos%20Preview%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/models_agents/ep038.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep038-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/models_agents/ep038.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep038-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=Anthropic%20gives%20defenders%20early%20access%20to%20Mythos%20Preview%20%C2%B7%20Models%20%26%20Agents%20%E2%80%94%20https%3A//nerranetwork.com/blog/models_agents/ep038.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep038-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1640,7 +1641,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep039.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 39</span>
-                        <h3>Mistral AI launches a 128B model with remote agents and…</h3>
+                        <h3>Mistral AI launches a 128B model with remote agents · Models & Agents</h3>
                     </a>
                     
                     <a href="ep037.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1650,7 +1651,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep040.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 40</span>
-                        <h3>OpenAI gives 8,000 developers a month of 10x Codex rate…</h3>
+                        <h3>OpenAI gives 8,000 developers a month of 10x Codex rate… · Models & Agents</h3>
                     </a>
                     
                     <a href="ep036.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1660,7 +1661,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep041.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 41</span>
-                        <h3>OpenAI rolls out GPT-5.5 Instant as the default ChatGPT…</h3>
+                        <h3>OpenAI rolls out GPT-5.5 Instant · Models & Agents</h3>
                     </a>
                     
                 </div>
@@ -1715,7 +1716,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1812,20 +1813,20 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -1845,7 +1846,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1869,7 +1870,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2036,19 +2037,40 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2148,8 +2170,8 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

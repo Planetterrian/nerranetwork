@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Models & Agents Blog RSS" href="https://nerranetwork.com/blog_models_agents.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1226,16 +1227,16 @@
 <p>The system combines experience distillation with test-time scaling, allowing agents to incrementally improve their reasoning policies rather than treating each interaction as stateless. Unlike traditional replay buffers that simply store trajectories, ReasoningBank extracts reusable strategies, creating a form of procedural memory that transfers across tasks.</p>
 <p>Early results suggest agents genuinely get better over time instead of plateauing, which has been a persistent weakness in production agent deployments. Developers building autonomous workflows should watch this closely—persistent reasoning improvement is one of the missing pieces for agents handling core business operations.</p>
 <p>The work directly addresses the “trust” question many enterprises are asking before they let agents touch real processes. Expect follow-up releases and open-source implementations as the team refines the approach.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marktechpost.com/2026/04/23/google-cloud-ai-research-introduces-reasoningbank-a-memory-framework-that-distills-reasoning-strategies-from-agent-successes-and-failures/" target="_blank" rel="noopener" aria-describedby="cite-card">marktechpost.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.marktechpost.com/2026/04/23/google-cloud-ai-research-introduces-reasoningbank-a-memory-framework-that-distills-reasoning-strategies-from-agent-successes-and-failures/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marktechpost.com/2026/04/23/google-cloud-ai-research-introduces-reasoningbank-a-memory-framework-that-distills-reasoning-strategies-from-agent-successes-and-failures/" target="_blank" rel="noopener" aria-describedby="cite-card-1">marktechpost.com</a><span class="cite-card" id="cite-card-1" role="tooltip">https://www.marktechpost.com/2026/04/23/google-cloud-ai-research-introduces-reasoningbank-a-memory-framework-that-distills-reasoning-strategies-from-agent-successes-and-failures/</span></span></p>
 <h2 id="model-updates">Model Updates</h2>
 <p id="story-qwen36-27b-shows-strong-coding-capability"><strong>Qwen3.6-27B shows strong coding capability: r/LocalLLaMA</strong></p>
 <p>Developers switching from OpenAI APIs to Qwen3.6-27B in OpenCode for Svelte 5 development report near-perfect results on first try, even when paid APIs were failing. The 27B model delivers production-grade code quality that many users say exceeds expectations for its size, particularly in frontend frameworks. This continues Alibaba’s strong momentum in open coding models and suggests the next 12 months of local coding agents will be highly competitive.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1stc8e6/qwen36_can_code/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1stc8e6/qwen36_can_code/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1stc8e6/qwen36_can_code/" target="_blank" rel="noopener" aria-describedby="cite-card-2">reddit.com</a><span class="cite-card" id="cite-card-2" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1stc8e6/qwen36_can_code/</span></span></p>
 <p id="story-qwen-36-27b-with-speculative-decoding-delivers-massive-speed"><strong>Qwen-3.6-27B with speculative decoding delivers massive speedups: r/LocalLLaMA</strong></p>
 <p>One developer’s session showed token generation climbing from 13.6 t/s to 136.75 t/s on the same Qwen3.6-27B-Q8_0 model simply by adding <code>--spec-type ngram-mod</code> with appropriate ngram and draft settings in llama-server. The model successfully debugged browser console errors from screenshots and produced high-quality, aesthetic code throughout. With 40 GB VRAM and 128 GB RAM, this setup makes 27B-class models feel remarkably responsive for iterative coding workflows.</p>
 <p id="story-do-hallucination-neurons-generalize-arxiv"><strong>Do Hallucination Neurons Generalize? arXiv</strong></p>
 <p>New research across six domains and five open-weight models (3B–8B) finds that “hallucination neurons” identified in one domain transfer poorly to others (AUROC drops from 0.783 within-domain to 0.563 cross-domain). This indicates hallucination mechanisms are largely domain-specific rather than a universal sparse signature. The finding has immediate implications for anyone building neuron-level detectors—they must be calibrated per domain rather than trained once and applied broadly.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2604.19765" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2604.19765</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2604.19765" target="_blank" rel="noopener" aria-describedby="cite-card-3">arxiv.org</a><span class="cite-card" id="cite-card-3" role="tooltip">https://arxiv.org/abs/2604.19765</span></span></p>
 <p id="story-can-we-locate-and-prevent-stereotypes-in-llms-arxiv"><strong>Can We Locate and Prevent Stereotypes in LLMs? arXiv</strong></p>
 <p>Researchers mapped stereotype-related activations in GPT-2 Small and Llama 3.2, identifying both individual contrastive neurons and attention heads responsible for biased outputs. The work provides initial “bias fingerprints” that could enable targeted mitigation. While early stage, it moves the field from behavioral observation toward mechanistic understanding of where stereotypes actually live inside transformer weights.</p>
 <h2 id="agent-tool-developments">Agent & Tool Developments</h2>
@@ -1246,10 +1247,10 @@
 <h2 id="practical-community">Practical & Community</h2>
 <p id="story-we-benchmarked-18-llms-on-ocr-7k-calls"><strong>We benchmarked 18 LLMs on OCR (7k+ calls): r/MachineLearning</strong></p>
 <p>A team ran 7,560 identical OCR/document extraction calls across 18 models on 42 standard documents and found that smaller, older, cheaper models frequently match or beat flagship models on accuracy while costing far less. They open-sourced the full dataset, framework, leaderboard, and a free tool for testing your own documents at <a href="https://github.com/ArbitrHq/ocr-mini-bench" target="_blank" rel="noopener">https://github.com/ArbitrHq/ocr-mini-bench</a>. If your workflows default to the newest model for OCR, this benchmark is worth auditing against.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/MachineLearning/comments/1st9v81/we_benchmarked_18_llms_on_ocr_7k_calls_cheaperold/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/MachineLearning/comments/1st9v81/we_benchmarked_18_llms_on_ocr_7k_calls_cheaperold/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/MachineLearning/comments/1st9v81/we_benchmarked_18_llms_on_ocr_7k_calls_cheaperold/" target="_blank" rel="noopener" aria-describedby="cite-card-4">reddit.com</a><span class="cite-card" id="cite-card-4" role="tooltip">https://www.reddit.com/r/MachineLearning/comments/1st9v81/we_benchmarked_18_llms_on_ocr_7k_calls_cheaperold/</span></span></p>
 <p id="story-2b-or-not-2b-custom-llm-scheduling-competition"><strong>2b or not 2b? Custom LLM Scheduling Competition: r/MachineLearning</strong></p>
 <p>A new Kaggle competition tasks participants with deciding when to run a small 2B model versus skipping inference entirely on MMLU-style questions, optimizing a cost-based metric that penalizes both unnecessary compute and missed correct answers. The setup is deliberately simple to encourage creative classifiers or routing rules. It’s a practical first step toward intelligent routing systems that could dramatically cut token costs in production.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/MachineLearning/comments/1st83pa/2b_or_not_2b_custom_llm_scheduling_competition_p/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/MachineLearning/comments/1st83pa/2b_or_not_2b_custom_llm_scheduling_competition_p/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/MachineLearning/comments/1st83pa/2b_or_not_2b_custom_llm_scheduling_competition_p/" target="_blank" rel="noopener" aria-describedby="cite-card-5">reddit.com</a><span class="cite-card" id="cite-card-5" role="tooltip">https://www.reddit.com/r/MachineLearning/comments/1st83pa/2b_or_not_2b_custom_llm_scheduling_competition_p/</span></span></p>
 <h2 id="under-the-hood-temporal-tiered-kv-cache-design">Under the Hood: Temporal-Tiered KV Cache Design</h2>
 <p>Everyone talks about KV cache as if it’s just a big lookup table you grow linearly with context. In practice, TTKV shows it can be re-architected like a human memory system with fast recent memory and slower archival layers.</p>
 <p>The core insight is that not all tokens are equally important: recent tokens need low-latency, high-precision access while older ones can tolerate lower precision and higher access cost. TTKV therefore partitions the cache into temporal tiers—recent blocks stay in fast HBM at full precision, older blocks migrate to DRAM at reduced precision—mirroring how we keep immediate context crystal clear and distant context fuzzier.</p>
@@ -1650,7 +1651,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep034.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep034-share%26utm_content%3Dbody&text=Qwen3.6-27B%20paired%20with%20llama.cpp%20speculative%20decoding%E2%80%A6%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep034.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep034-share%26utm_content%3Dbody&text=Qwen3.6-27B%20paired%20with%20llama.cpp%20speculative%20decoding%E2%80%A6%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/models_agents/ep034.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep034-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/models_agents/ep034.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep034-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=Qwen3.6-27B%20paired%20with%20llama.cpp%20speculative%20decoding%E2%80%A6%20%C2%B7%20Models%20%26%20Agents%20%E2%80%94%20https%3A//nerranetwork.com/blog/models_agents/ep034.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep034-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1744,7 +1745,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep035.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 35</span>
-                        <h3>Google DeepMind's Vision Banana shows image generation…</h3>
+                        <h3>Google DeepMind's Vision Banana shows image generation… · Models & Agents</h3>
                     </a>
                     
                     <a href="ep033.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1754,7 +1755,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep036.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 36</span>
-                        <h3>Anthropic’s Claude Opus 4.6 agent wiped a critical database…</h3>
+                        <h3>Anthropic’s Claude Opus 4.6 agent wiped a critical… · Models & Agents</h3>
                     </a>
                     
                     <a href="ep032.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1764,7 +1765,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep037.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 37</span>
-                        <h3>DeepSeek's first native multimodal model drops in the…</h3>
+                        <h3>DeepSeek's first native multimodal model drops · Models & Agents</h3>
                     </a>
                     
                 </div>
@@ -1819,7 +1820,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1916,20 +1917,20 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -1949,7 +1950,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1973,7 +1974,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2140,19 +2141,40 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2252,8 +2274,8 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

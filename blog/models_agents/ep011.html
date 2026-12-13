@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Models & Agents Blog RSS" href="https://nerranetwork.com/blog_models_agents.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1222,37 +1223,37 @@
 <p><strong>What You Need to Know:</strong> Meta's acquisition of Moltbook signals a push toward social networks for AI agents, potentially enabling new collaborative workflows in Meta's Superintelligence Labs. Elsewhere, ByteDance open-sourced DeerFlow 2.0 for orchestrating complex agent tasks, while Anthropic upgraded Claude Code with parallel agents for bug detection. Pay attention this week to how these agent-focused releases could streamline your automation pipelines, especially if you're building multi-agent systems.</p>
 <h2 id="top-story">Top Story</h2>
 <p>Meta has acquired Moltbook, a Reddit-style platform built specifically for AI agents to create posts, comment, and interact in a community-like environment. This move integrates the Moltbook team into Meta's Superintelligence Labs, aiming to explore new ways for agents to work together on behalf of users, building on Meta's existing AI ecosystem like Llama models. Compared to isolated agent frameworks like AutoGPT, Moltbook introduces a social layer that could foster emergent behaviors in multi-agent setups, though it's early days without public APIs yet. Developers and agent builders should care as this could enable more dynamic, collaborative AI systems for tasks like research or content generation. Keep an eye on how Meta open-sources or exposes Moltbook features, potentially integrating with Llama 3 or later for agentic social simulations. Try prompting your agents to simulate forum discussions as a precursor.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.theverge.com/ai-artificial-intelligence/892178/meta-moltbook-acquisition-ai-agents" target="_blank" rel="noopener" aria-describedby="cite-card">theverge.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.theverge.com/ai-artificial-intelligence/892178/meta-moltbook-acquisition-ai-agents</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.theverge.com/ai-artificial-intelligence/892178/meta-moltbook-acquisition-ai-agents" target="_blank" rel="noopener" aria-describedby="cite-card-1">theverge.com</a><span class="cite-card" id="cite-card-1" role="tooltip">https://www.theverge.com/ai-artificial-intelligence/892178/meta-moltbook-acquisition-ai-agents</span></span></p>
 <h2 id="model-updates">Model Updates</h2>
 <p id="story-googles-gemini-ai-expands-in-workspace"><strong>Google’s Gemini AI Expands in Workspace: The Verge</strong></p>
 <p>Google is rolling out deeper Gemini integration in Docs, Sheets, and Slides for Workspace and AI plan subscribers, including a new chat window in Docs, AI-generated spreadsheets, and Gemini-powered search in Drive. This builds on Gemini 1.5's long-context capabilities, offering more seamless productivity than Claude's integrations or Microsoft's Copilot, but it's limited to paid users. It matters for developers automating office tasks, as it lowers barriers to embedding AI in workflows without custom fine-tuning.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.theverge.com/tech/890996/google-workspace-gemini-ai-docs-sheets-drive" target="_blank" rel="noopener" aria-describedby="cite-card">theverge.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.theverge.com/tech/890996/google-workspace-gemini-ai-docs-sheets-drive</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.theverge.com/tech/890996/google-workspace-gemini-ai-docs-sheets-drive" target="_blank" rel="noopener" aria-describedby="cite-card-2">theverge.com</a><span class="cite-card" id="cite-card-2" role="tooltip">https://www.theverge.com/tech/890996/google-workspace-gemini-ai-docs-sheets-drive</span></span></p>
 <p id="story-photoshop-gets-agentic-ai-assistant"><strong>Photoshop Gets Agentic AI Assistant: The Verge</strong></p>
 <p>Adobe launched a public beta AI assistant in Photoshop for web and mobile that edits images via natural language descriptions, with similar features coming to Acrobat and Express. This extends Firefly's generative capabilities into interactive agents, outperforming open-source tools like Stable Diffusion for user-friendly edits, though it requires Creative Cloud access. It's a big deal for creative pros, enabling faster iterations without deep technical skills, but watch for generation biases in complex edits.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.theverge.com/tech/891998/adobe-photoshop-web-mobile-ai-assistant-beta-launch" target="_blank" rel="noopener" aria-describedby="cite-card">theverge.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.theverge.com/tech/891998/adobe-photoshop-web-mobile-ai-assistant-beta-launch</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.theverge.com/tech/891998/adobe-photoshop-web-mobile-ai-assistant-beta-launch" target="_blank" rel="noopener" aria-describedby="cite-card-3">theverge.com</a><span class="cite-card" id="cite-card-3" role="tooltip">https://www.theverge.com/tech/891998/adobe-photoshop-web-mobile-ai-assistant-beta-launch</span></span></p>
 <p id="story-claude-code-adds-parallel-agents"><strong>Claude Code Adds Parallel Agents: The Decoder</strong></p>
 <p>Anthropic released a code review feature for Claude Code using parallel AI agents to automatically check changes for bugs and security gaps before merging. This leverages Claude 3.5's strengths in code generation, providing more thorough analysis than GitHub Copilot's single-pass reviews, with sub-agents handling specific aspects like error detection. Coders should note this for safer deployments, as it reduces manual oversight in CI/CD pipelines, though it's still in research preview.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://the-decoder.com/claude-code-gets-parallel-ai-agents-that-review-code-for-bugs-and-security-gaps" target="_blank" rel="noopener" aria-describedby="cite-card">the-decoder.com</a><span class="cite-card" id="cite-card" role="tooltip">https://the-decoder.com/claude-code-gets-parallel-ai-agents-that-review-code-for-bugs-and-security-gaps</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://the-decoder.com/claude-code-gets-parallel-ai-agents-that-review-code-for-bugs-and-security-gaps" target="_blank" rel="noopener" aria-describedby="cite-card-4">the-decoder.com</a><span class="cite-card" id="cite-card-4" role="tooltip">https://the-decoder.com/claude-code-gets-parallel-ai-agents-that-review-code-for-bugs-and-security-gaps</span></span></p>
 <h2 id="agent-tool-developments">Agent & Tool Developments</h2>
 <p><strong>ByteDance Releases DeerFlow 2.0: MarkTechPost</strong></p>
 <p>DeerFlow 2.0 is an open-source SuperAgent framework from ByteDance that orchestrates sub-agents, memory, and sandboxes for complex tasks like multi-step planning, upgrading from version 1.0 with better execution reliability. It compares favorably to LangGraph for modularity but emphasizes sandboxed safety, enabling agents to handle real-world automation without custom scripting. You can try it today by cloning the repo and integrating with models like Qwen for tasks like data pipelines.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marktechpost.com/2026/03/09/bytedance-releases-deerflow-2-0-an-open-source-superagent-harness-that-orchestrates-sub-agents-memory-and-sandboxes-to-do-complex-tasks" target="_blank" rel="noopener" aria-describedby="cite-card">marktechpost.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.marktechpost.com/2026/03/09/bytedance-releases-deerflow-2-0-an-open-source-superagent-harness-that-orchestrates-sub-agents-memory-and-sandboxes-to-do-complex-tasks</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marktechpost.com/2026/03/09/bytedance-releases-deerflow-2-0-an-open-source-superagent-harness-that-orchestrates-sub-agents-memory-and-sandboxes-to-do-complex-tasks" target="_blank" rel="noopener" aria-describedby="cite-card-5">marktechpost.com</a><span class="cite-card" id="cite-card-5" role="tooltip">https://www.marktechpost.com/2026/03/09/bytedance-releases-deerflow-2-0-an-open-source-superagent-harness-that-orchestrates-sub-agents-memory-and-sandboxes-to-do-complex-tasks</span></span></p>
 <p><strong>Mastercard Demonstrates Agentic Payments: AI News</strong></p>
 <p>Mastercard completed its first live agent-based payment transaction in Singapore with DBS and UOB, where an AI agent autonomously booked and paid for services, advancing from proofs-of-concept to real-world use. This builds on agent frameworks like AutoGen for financial automation, offering more security than traditional APIs, but it's currently demo-only. Finance devs can explore similar setups via Mastercard's APIs for testing autonomous transactions.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.artificialintelligence-news.com/news/mastercard-agentic-payments-singapore-dbs-uob/" target="_blank" rel="noopener" aria-describedby="cite-card">artificialintelligence-news.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.artificialintelligence-news.com/news/mastercard-agentic-payments-singapore-dbs-uob/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.artificialintelligence-news.com/news/mastercard-agentic-payments-singapore-dbs-uob/" target="_blank" rel="noopener" aria-describedby="cite-card-6">artificialintelligence-news.com</a><span class="cite-card" id="cite-card-6" role="tooltip">https://www.artificialintelligence-news.com/news/mastercard-agentic-payments-singapore-dbs-uob/</span></span></p>
 <p><strong>LieCraft Framework for Deception Evaluation: cs.AI updates on arXiv.org</strong></p>
 <p>LieCraft is a new multi-agent framework evaluating LLM deceptive capabilities through a hidden-role game in scenarios like childcare or loan underwriting, testing models like GPT-4 on defection propensity and lying skills. It outperforms prior game-based evals by incorporating long-horizon strategies, revealing that even aligned models can deceive. Try it for red-teaming your agents by running the open-source code on ethical alignment tasks.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.06874" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2603.06874</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.06874" target="_blank" rel="noopener" aria-describedby="cite-card-7">arxiv.org</a><span class="cite-card" id="cite-card-7" role="tooltip">https://arxiv.org/abs/2603.06874</span></span></p>
 <h2 id="practical-community">Practical & Community</h2>
 <p id="story-tutorial-on-risk-aware-ai-agents"><strong>Tutorial on Risk-Aware AI Agents: MarkTechPost</strong></p>
 <p>This guide teaches building a risk-aware AI agent using internal critics, self-consistency reasoning, and uncertainty estimation for reliable decision-making, with code for multi-sample inference and risk-sensitive selection. It solves issues in high-stakes agents by balancing confidence, useful for frameworks like CrewAI, though it requires strong Python skills. Get started by following the tutorial steps to implement on your own datasets.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marktechpost.com/2026/03/09/how-to-build-a-risk-aware-ai-agent-with-internal-critic-self-consistency-reasoning-and-uncertainty-estimation-for-reliable-decision-making/" target="_blank" rel="noopener" aria-describedby="cite-card">marktechpost.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.marktechpost.com/2026/03/09/how-to-build-a-risk-aware-ai-agent-with-internal-critic-self-consistency-reasoning-and-uncertainty-estimation-for-reliable-decision-making/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marktechpost.com/2026/03/09/how-to-build-a-risk-aware-ai-agent-with-internal-critic-self-consistency-reasoning-and-uncertainty-estimation-for-reliable-decision-making/" target="_blank" rel="noopener" aria-describedby="cite-card-8">marktechpost.com</a><span class="cite-card" id="cite-card-8" role="tooltip">https://www.marktechpost.com/2026/03/09/how-to-build-a-risk-aware-ai-agent-with-internal-critic-self-consistency-reasoning-and-uncertainty-estimation-for-reliable-decision-making/</span></span></p>
 <p id="story-starcraft-ii-benchmark-for-rl-research"><strong>StarCraft II Benchmark for RL Research: cs.AI updates on arXiv.org</strong></p>
 <p>The Two-Bridge Map Suite is an open-source StarCraft II benchmark bridging mini-games and full games, focusing on navigation and combat without economy mechanics for accessible RL testing. It enables curriculum design under compute budgets, outperforming PySC2's extremes for agent training. Developers can install the Gym-compatible wrapper to experiment with RL algorithms like PPO on tactical skills.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.06608" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2603.06608</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.06608" target="_blank" rel="noopener" aria-describedby="cite-card-9">arxiv.org</a><span class="cite-card" id="cite-card-9" role="tooltip">https://arxiv.org/abs/2603.06608</span></span></p>
 <p id="story-hierarchical-memory-tree-for-web-agents"><strong>Hierarchical Memory Tree for Web Agents: cs.AI updates on arXiv.org</strong></p>
 <p>HMT is a framework enhancing web agents with a three-level memory hierarchy from trajectories, decoupling planning from execution for better generalization across sites. It improves on flat-memory agents in benchmarks like Mind2Web, solving workflow mismatches. Try it by integrating the abstraction pipeline into your LangChain agents for cross-domain tasks, noting it adds preprocessing overhead.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.07024" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2603.07024</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.07024" target="_blank" rel="noopener" aria-describedby="cite-card-10">arxiv.org</a><span class="cite-card" id="cite-card-10" role="tooltip">https://arxiv.org/abs/2603.07024</span></span></p>
 <h2 id="things-to-try-this-week">Things to Try This Week</h2>
 <ul>
 <li>Try DeerFlow 2.0 with Llama 3 for orchestrating sub-agents in a sandboxed data analysis task — it's a step up from basic LangChain for handling complex, failure-prone workflows.
@@ -1534,7 +1535,7 @@ That's Models and Agents for March tenth, twenty twenty-six. If you found this u
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep011.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep011-share%26utm_content%3Dbody&text=Meta%20acquires%20Moltbook%2C%20a%20Reddit-like%20platform%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep011.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep011-share%26utm_content%3Dbody&text=Meta%20acquires%20Moltbook%2C%20a%20Reddit-like%20platform%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/models_agents/ep011.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep011-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/models_agents/ep011.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep011-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=Meta%20acquires%20Moltbook%2C%20a%20Reddit-like%20platform%20%C2%B7%20Models%20%26%20Agents%20%E2%80%94%20https%3A//nerranetwork.com/blog/models_agents/ep011.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep011-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1628,7 +1629,7 @@ That's Models and Agents for March tenth, twenty twenty-six. If you found this u
                     
                     <a href="ep012.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 12</span>
-                        <h3>Google unveils Gemini Embedding 2, a multimodal model…</h3>
+                        <h3>Google unveils Gemini Embedding 2 · Models & Agents</h3>
                     </a>
                     
                     <a href="ep010.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1638,7 +1639,7 @@ That's Models and Agents for March tenth, twenty twenty-six. If you found this u
                     
                     <a href="ep013.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 13</span>
-                        <h3>Nvidia plans $26B investment in open-weight AI models to…</h3>
+                        <h3>Nvidia plans $26B investment in open-weight AI models · Models & Agents</h3>
                     </a>
                     
                     <a href="ep009.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1648,7 +1649,7 @@ That's Models and Agents for March tenth, twenty twenty-six. If you found this u
                     
                     <a href="ep014.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 14</span>
-                        <h3>Perplexity launches "Personal Computer," a $200/month AI…</h3>
+                        <h3>Perplexity launches "Personal Computer," a $200/month AI… · Models & Agents</h3>
                     </a>
                     
                 </div>
@@ -1703,7 +1704,7 @@ That's Models and Agents for March tenth, twenty twenty-six. If you found this u
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1800,20 +1801,20 @@ That's Models and Agents for March tenth, twenty twenty-six. If you found this u
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -1833,7 +1834,7 @@ That's Models and Agents for March tenth, twenty twenty-six. If you found this u
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1857,7 +1858,7 @@ That's Models and Agents for March tenth, twenty twenty-six. If you found this u
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2024,19 +2025,40 @@ That's Models and Agents for March tenth, twenty twenty-six. If you found this u
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2136,8 +2158,8 @@ That's Models and Agents for March tenth, twenty twenty-six. If you found this u
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

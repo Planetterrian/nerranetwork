@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Models & Agents Blog RSS" href="https://nerranetwork.com/blog_models_agents.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1225,11 +1226,11 @@
 <h2 id="top-story">Top Story</h2>
 <p>DeepSeek Vision/Multimodal has surfaced in the open-source community, marking the first time the popular DeepSeek series includes native vision capabilities. The model, teased with a simple "Finally... 🐋 with eyes" post, arrives as practitioners have been combining earlier DeepSeek text models with separate vision encoders; a unified multimodal version removes that integration friction. Early community reaction suggests it maintains the strong reasoning DNA of the DeepSeek family while adding image understanding, which should immediately benefit multimodal RAG, document agents, and visual tool-use pipelines.</p>
 <p>For developers, this means you can now experiment with a single high-performing open model for tasks that previously required stitching together separate LLMs and vision models, potentially cutting latency and context overhead. The release is still early—expect GGUF quants and integration guides to follow quickly in the LocalLLaMA ecosystem. Watch for benchmark numbers on visual reasoning and tool-calling with images; if it matches the text-side performance, it becomes an instant must-try alternative to Llama-4-Maverick or Qwen2.5-VL.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1sys6ab/deepseek_visionmultimodal/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1sys6ab/deepseek_visionmultimodal/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1sys6ab/deepseek_visionmultimodal/" target="_blank" rel="noopener" aria-describedby="cite-card-1">reddit.com</a><span class="cite-card" id="cite-card-1" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1sys6ab/deepseek_visionmultimodal/</span></span></p>
 <h2 id="model-updates">Model Updates</h2>
 <p id="story-elderly-contextual-data-augmentation-via-speech-synthesis-fo"><strong>Elderly-Contextual Data Augmentation via Speech Synthesis for Elderly ASR: arXiv</strong></p>
 <p>Researchers introduced an LLM-powered paraphrasing + elderly-voice TTS pipeline that generates synthetic elderly speech data, then merges it with real recordings to fine-tune Whisper. On English and Korean datasets from speakers 70+, the method delivered up to 58.2% relative WER reduction versus the baseline and beat standard augmentation techniques. The approach requires no architecture changes and includes analysis of optimal augmentation ratio and reference speaker mix. Practical takeaway: teams building voice interfaces for senior users can now bootstrap far more effective models with limited real data.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2604.24770" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2604.24770</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2604.24770" target="_blank" rel="noopener" aria-describedby="cite-card-2">arxiv.org</a><span class="cite-card" id="cite-card-2" role="tooltip">https://arxiv.org/abs/2604.24770</span></span></p>
 <p id="story-ade-adaptive-dictionary-embeddings-scaling-multi-anchor-repr"><strong>ADE: Adaptive Dictionary Embeddings — Scaling Multi-Anchor Representations to Large Language Models: arXiv</strong></p>
 <p>A new embedding framework represents words as dynamic combinations of multiple anchor vectors instead of single vectors, scaling successfully to transformer-scale models via Vocabulary Projection, Grouped Positional Encoding, and context-aware reweighting. Integrated into a Segment-Aware Transformer, it beats DeBERTa-v3-base on DBpedia-14 (98.06% vs 97.80%) while using 98.7% fewer trainable parameters and compressing the embedding layer over 40×. The technique directly tackles polysemy limitations that have persisted since Word2Vec; worth testing if your classification or retrieval tasks suffer from ambiguous terminology.</p>
 <p id="story-gaia-v2-lilt-multilingual-adaptation-of-agent-benchmark-beyo"><strong>GAIA-v2-LILT: Multilingual Adaptation of Agent Benchmark beyond Translation: arXiv</strong></p>
@@ -1239,23 +1240,23 @@
 <h2 id="agent-tool-developments">Agent & Tool Developments</h2>
 <p><strong>Travel brands pivot to autonomous AI agents as guest expectations for personalisation surge: Travel Daily Media</strong></p>
 <p>Hospitality companies are shifting from rule-based chatbots to fully autonomous AI agents that handle end-to-end guest journeys with deep personalization. The move is driven by rising consumer demand for truly tailored experiences that static systems cannot deliver. Early adopters are already deploying these agents for itinerary planning, real-time adjustments, and proactive service—watch for rapid commoditization of travel-specific agent frameworks in the next 12 months.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMiwwFBVV95cUxObjJkWjM3NWJSZk5HQVY0QlFEZ3NJcW9ZMEdlbm9mRG1PQ3NwNVowOURFZFF2dmkwMk01MjQ0Rm4wRFBvZXZjd0YxRG1OWU40dXlOU3N4NkUxMVAtclVhMzRkbTFHSk0wRHFrTU5odFlYRDFsVWN0RHNKRTA2WkZDdFlWanYwVmMySi04U29XNUhYTzBTZzRnOFBzZjhBUWZLR2xqVmtHblNGWTRDZG8yVDBlNVZQd2pFZ1JLcGhlaXB3QnM?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card">news.google.com</a><span class="cite-card" id="cite-card" role="tooltip">https://news.google.com/rss/articles/CBMiwwFBVV95cUxObjJkWjM3NWJSZk5HQVY0QlFEZ3NJcW9ZMEdlbm9mRG1PQ3NwNVowOURFZFF2dmkwMk01MjQ0Rm4wRFBvZXZjd0YxRG1OWU40dXlOU3N4NkUxMVAtclVhMzRkbTFHSk0wRHFrTU5odFlYRDFsVWN0RHNKRTA2WkZDdFlWanYwVmMySi04U29XNUhYTzBTZzRnOFBzZjhBUWZLR2xqVmtHblNGWTRDZG8yVDBlNVZQd2pFZ1JLcGhlaXB3QnM?oc=5</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMiwwFBVV95cUxObjJkWjM3NWJSZk5HQVY0QlFEZ3NJcW9ZMEdlbm9mRG1PQ3NwNVowOURFZFF2dmkwMk01MjQ0Rm4wRFBvZXZjd0YxRG1OWU40dXlOU3N4NkUxMVAtclVhMzRkbTFHSk0wRHFrTU5odFlYRDFsVWN0RHNKRTA2WkZDdFlWanYwVmMySi04U29XNUhYTzBTZzRnOFBzZjhBUWZLR2xqVmtHblNGWTRDZG8yVDBlNVZQd2pFZ1JLcGhlaXB3QnM?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card-3">news.google.com</a><span class="cite-card" id="cite-card-3" role="tooltip">https://news.google.com/rss/articles/CBMiwwFBVV95cUxObjJkWjM3NWJSZk5HQVY0QlFEZ3NJcW9ZMEdlbm9mRG1PQ3NwNVowOURFZFF2dmkwMk01MjQ0Rm4wRFBvZXZjd0YxRG1OWU40dXlOU3N4NkUxMVAtclVhMzRkbTFHSk0wRHFrTU5odFlYRDFsVWN0RHNKRTA2WkZDdFlWanYwVmMySi04U29XNUhYTzBTZzRnOFBzZjhBUWZLR2xqVmtHblNGWTRDZG8yVDBlNVZQd2pFZ1JLcGhlaXB3QnM?oc=5</span></span></p>
 <p><strong>Amazon Unveils AI Hiring And Supply Chain Tools Amid Push For Autonomous ‘Agent’ Systems: Arise News</strong></p>
 <p>Amazon released new autonomous-agent-powered tools for talent acquisition and end-to-end supply chain orchestration as part of its broader bet on agentic systems. The tools emphasize reliable multi-step planning and tool use in high-stakes enterprise environments. Practitioners building internal agents should study Amazon’s patterns; they often become de-facto standards for production reliability at scale.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMirAFBVV95cUxNaU1QY0N0RVlLWGJ1dElhejlUemx6QzZpR01MMTY2LWpUUjltdlVuSTFLNllpcnRCX2F6SS04WjRsRm9LY0VsRVQyMFFmY2V0eFFmazFPMVJtdUR2c1ZDcnBzSUZYWUVaWEh1YVlodU5oY1lnUGlEbC04VFhTdWJTS3dxeGU1S1lqUDlWcC1YRGRSek1nWklUMW85MkE0M1Q1XzIzT3JaY05oSTA1?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card">news.google.com</a><span class="cite-card" id="cite-card" role="tooltip">https://news.google.com/rss/articles/CBMirAFBVV95cUxNaU1QY0N0RVlLWGJ1dElhejlUemx6QzZpR01MMTY2LWpUUjltdlVuSTFLNllpcnRCX2F6SS04WjRsRm9LY0VsRVQyMFFmY2V0eFFmazFPMVJtdUR2c1ZDcnBzSUZYWUVaWEh1YVlodU5oY1lnUGlEbC04VFhTdWJTS3dxeGU1S1lqUDlWcC1YRGRSek1nWklUMW85MkE0M1Q1XzIzT3JaY05oSTA1?oc=5</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMirAFBVV95cUxNaU1QY0N0RVlLWGJ1dElhejlUemx6QzZpR01MMTY2LWpUUjltdlVuSTFLNllpcnRCX2F6SS04WjRsRm9LY0VsRVQyMFFmY2V0eFFmazFPMVJtdUR2c1ZDcnBzSUZYWUVaWEh1YVlodU5oY1lnUGlEbC04VFhTdWJTS3dxeGU1S1lqUDlWcC1YRGRSek1nWklUMW85MkE0M1Q1XzIzT3JaY05oSTA1?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card-4">news.google.com</a><span class="cite-card" id="cite-card-4" role="tooltip">https://news.google.com/rss/articles/CBMirAFBVV95cUxNaU1QY0N0RVlLWGJ1dElhejlUemx6QzZpR01MMTY2LWpUUjltdlVuSTFLNllpcnRCX2F6SS04WjRsRm9LY0VsRVQyMFFmY2V0eFFmazFPMVJtdUR2c1ZDcnBzSUZYWUVaWEh1YVlodU5oY1lnUGlEbC04VFhTdWJTS3dxeGU1S1lqUDlWcC1YRGRSek1nWklUMW85MkE0M1Q1XzIzT3JaY05oSTA1?oc=5</span></span></p>
 <p><strong>Ndovesha AI Launches Unified AI Agent Platform for Marketing, Content Creation and Digital Growth: Yahoo Finance Singapore</strong></p>
 <p>Ndovesha AI debuted a single platform that orchestrates multiple specialized agents for end-to-end marketing, content pipelines, and growth campaigns. The unified design reduces hand-off friction common in multi-agent setups built with LangGraph or CrewAI. Marketing teams can deploy it today for coordinated campaigns that previously required stitching separate tools.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMihwFBVV95cUxQeHFZSUhrSmFQT2x0UWJ2bG81TFJvQXBxTkdzRzVRS1FvR0JfNUNMNTVWcVpkSG54Qks5aGt6OW5XUmY2X3c3dGdCejNDYS10eFB6cURzRjhfbG44RWsxUVV0UF9VSVZUX1VIRmV3SWZOSFdGRFpKcWpLNEdxX0ZMaTVjV0xwaVU?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card">news.google.com</a><span class="cite-card" id="cite-card" role="tooltip">https://news.google.com/rss/articles/CBMihwFBVV95cUxQeHFZSUhrSmFQT2x0UWJ2bG81TFJvQXBxTkdzRzVRS1FvR0JfNUNMNTVWcVpkSG54Qks5aGt6OW5XUmY2X3c3dGdCejNDYS10eFB6cURzRjhfbG44RWsxUVV0UF9VSVZUX1VIRmV3SWZOSFdGRFpKcWpLNEdxX0ZMaTVjV0xwaVU?oc=5</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMihwFBVV95cUxQeHFZSUhrSmFQT2x0UWJ2bG81TFJvQXBxTkdzRzVRS1FvR0JfNUNMNTVWcVpkSG54Qks5aGt6OW5XUmY2X3c3dGdCejNDYS10eFB6cURzRjhfbG44RWsxUVV0UF9VSVZUX1VIRmV3SWZOSFdGRFpKcWpLNEdxX0ZMaTVjV0xwaVU?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card-5">news.google.com</a><span class="cite-card" id="cite-card-5" role="tooltip">https://news.google.com/rss/articles/CBMihwFBVV95cUxQeHFZSUhrSmFQT2x0UWJ2bG81TFJvQXBxTkdzRzVRS1FvR0JfNUNMNTVWcVpkSG54Qks5aGt6OW5XUmY2X3c3dGdCejNDYS10eFB6cURzRjhfbG44RWsxUVV0UF9VSVZUX1VIRmV3SWZOSFdGRFpKcWpLNEdxX0ZMaTVjV0xwaVU?oc=5</span></span></p>
 <h2 id="practical-community">Practical & Community</h2>
 <p id="story-i-stumbled-on-a-gemma-4-chat-template-bug-for-tools-and-fixe"><strong>I stumbled on a Gemma 4 chat template bug for tools and fixed it: r/LocalLLaMA</strong></p>
 <p>A developer diagnosed and resolved a Gemma-4 chat-template bug that silently dropped critical JSON Schema information (anyOf, $ref, $defs, nullable types) when rendering tool definitions, breaking function calling on multiple inference engines. The updated Jinja template now correctly preserves complex schemas; a PR is open on the official Gemma-4-31B-it repo and a pastebin version is available. If you run Gemma 4 as an agent or tool-calling model, apply this fix immediately—it restores performance to match Qwen2.5 and GPT-derived models.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1syps6i/i_stumbled_on_a_gemma_4_chat_template_bug_for/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1syps6i/i_stumbled_on_a_gemma_4_chat_template_bug_for/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1syps6i/i_stumbled_on_a_gemma_4_chat_template_bug_for/" target="_blank" rel="noopener" aria-describedby="cite-card-6">reddit.com</a><span class="cite-card" id="cite-card-6" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1syps6i/i_stumbled_on_a_gemma_4_chat_template_bug_for/</span></span></p>
 <p id="story-mimo-v25-gguf-preview-available"><strong>MiMo-V2.5-GGUF (preview available): r/LocalLLaMA</strong></p>
 <p>AesSedai released preliminary GGUF quants and a llama.cpp PR for the new MiMo-V2.5 text model, including MoE-optimized variants (Q8_0/Q6_K on most layers, heavier quantization on FFNs). The Q4_K_M NAN bug on layer 47 has been fixed. Community quantizers are expected to follow. This is the fastest way for local inference users to test the latest MiMo release before official merges.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1syphr9/mimov25gguf_preview_available/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1syphr9/mimov25gguf_preview_available/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1syphr9/mimov25gguf_preview_available/" target="_blank" rel="noopener" aria-describedby="cite-card-7">reddit.com</a><span class="cite-card" id="cite-card-7" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1syphr9/mimov25gguf_preview_available/</span></span></p>
 <p id="story-no-nothing-special-just-a-tiny-local-language-model-playing"><strong>No, nothing special, just a tiny local language model playing a game it itself wrote: r/LocalLLaMA</strong></p>
 <p>A small open-source model autonomously wrote, then played, a simple grid-based game, reaching a perfect score of 10 on a dynamically changing board after the score-5 pivot. The demo serves as a vivid counter to “stochastic parrot” critiques, showing genuine creative loops in quantized local models. Easy to replicate on consumer hardware and worth running yourself to see emergent behavior in under 3B-class models.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1syqgdh/no_nothing_special_just_a_tiny_local_language/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1syqgdh/no_nothing_special_just_a_tiny_local_language/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1syqgdh/no_nothing_special_just_a_tiny_local_language/" target="_blank" rel="noopener" aria-describedby="cite-card-8">reddit.com</a><span class="cite-card" id="cite-card-8" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1syqgdh/no_nothing_special_just_a_tiny_local_language/</span></span></p>
 <h2 id="under-the-hood-test-time-distillation-for-semantic-exploration">Under the Hood: Test-Time Distillation for Semantic Exploration</h2>
 <p>Everyone talks about “exploratory decoding” or “test-time scaling” as if you just sample more tokens and magically get diversity. In practice, it’s a carefully engineered dance between a frozen LLM and a lightweight online Distiller that watches the model’s own hidden states.</p>
 <p>The core insight is simple: neural networks are more confident (lower error) on patterns they’ve seen before. By training a tiny auxiliary network at inference time to predict deep-layer representations from shallow ones, you get a live “novelty detector.” High prediction error flags that the current generation path is semantically new; you then up-weight those token candidates in the next decoding step. The asynchronous train–inference pipeline keeps overhead under 5% (down to 1.2% in optimized builds) because the Distiller is deliberately shallow and updates continuously on the current context only.</p>
@@ -1712,7 +1713,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep037.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep037-share%26utm_content%3Dbody&text=DeepSeek%27s%20first%20native%20multimodal%20model%20drops%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep037.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep037-share%26utm_content%3Dbody&text=DeepSeek%27s%20first%20native%20multimodal%20model%20drops%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/models_agents/ep037.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep037-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/models_agents/ep037.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep037-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=DeepSeek%27s%20first%20native%20multimodal%20model%20drops%20%C2%B7%20Models%20%26%20Agents%20%E2%80%94%20https%3A//nerranetwork.com/blog/models_agents/ep037.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep037-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1806,7 +1807,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep038.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 38</span>
-                        <h3>Anthropic gives defenders early access to Mythos Preview to…</h3>
+                        <h3>Anthropic gives defenders early access to Mythos Preview · Models & Agents</h3>
                     </a>
                     
                     <a href="ep036.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1816,7 +1817,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep039.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 39</span>
-                        <h3>Mistral AI launches a 128B model with remote agents and…</h3>
+                        <h3>Mistral AI launches a 128B model with remote agents · Models & Agents</h3>
                     </a>
                     
                     <a href="ep035.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1826,7 +1827,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep040.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 40</span>
-                        <h3>OpenAI gives 8,000 developers a month of 10x Codex rate…</h3>
+                        <h3>OpenAI gives 8,000 developers a month of 10x Codex rate… · Models & Agents</h3>
                     </a>
                     
                 </div>
@@ -1881,7 +1882,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1978,20 +1979,20 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -2011,7 +2012,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -2035,7 +2036,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2202,19 +2203,40 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2314,8 +2336,8 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

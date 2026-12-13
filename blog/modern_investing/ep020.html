@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Modern Investing Techniques Blog RSS" href="https://nerranetwork.com/blog_modern_investing.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1223,7 +1224,7 @@
 <p id="story-ai-agent-transaction-infrastructure-rotation"><strong>AI-Agent Transaction Infrastructure Rotation</strong></p>
 <p>This strategy involves identifying and allocating capital to companies building the underlying rails, APIs, and guardrails that enable autonomous AI agents to execute financial transactions without human intervention. In today's environment of accelerating AI adoption, where OpenAI is actively acquiring personal-finance AI startups and new platforms are emerging to productionize agentic systems for regulated institutions, this rotation becomes highly relevant because early infrastructure providers can capture recurring revenue as agent volumes scale.</p>
 <p>To implement, screen for fintechs that have raised pre-seed or seed capital specifically for AI-agent payment rails or operating systems, then use platforms like Questrade or Interactive Brokers to build small 2-5% portfolio sleeves in either the public equities of their backers or related thematic ETFs. Track metrics such as total addressable agent transaction volume and API adoption rates rather than traditional P/E. Historically this approach has worked best during periods of rapid LLM capability expansion, similar to the 2023-2024 GPU infrastructure boom, delivering outsized returns to early infrastructure names before broader adoption priced in the upside.</p>
-<p>The primary risk is regulatory uncertainty around autonomous financial agents and the possibility that big tech incumbents replicate the infrastructure internally. Source: <span class="cite"><a class="cite-pill" href="https://techfundingnews.com/solvapay-2-4m-redstone-ai-agent-payments/" target="_blank" rel="noopener" aria-describedby="cite-card">techfundingnews.com</a><span class="cite-card" id="cite-card" role="tooltip">https://techfundingnews.com/solvapay-2-4m-redstone-ai-agent-payments/</span></span></p>
+<p>The primary risk is regulatory uncertainty around autonomous financial agents and the possibility that big tech incumbents replicate the infrastructure internally. Source: <span class="cite"><a class="cite-pill" href="https://techfundingnews.com/solvapay-2-4m-redstone-ai-agent-payments/" target="_blank" rel="noopener" aria-describedby="cite-card-1">techfundingnews.com</a><span class="cite-card" id="cite-card-1" role="tooltip">https://techfundingnews.com/solvapay-2-4m-redstone-ai-agent-payments/</span></span></p>
 <h2 id="investor-education-bid-ask-spread-capture-in-low-volume-catalyst-events">Investor Education: Bid-Ask Spread Capture in Low-Volume Catalyst Events</h2>
 <p>Imagine you placed a market order to buy 500 shares of a mid-cap Canadian fintech name right after a major AI acquisition headline hit the wires this morning. Your order filled at $42.15, but when you checked the tape two minutes later the stock was already quoted at $41.90 bid / $42.40 ask. What actually happened is that your market order swept through thin liquidity layers, paying an effective spread of 50 cents per share, or roughly 1.2% on a $42 name.</p>
 <p>On days when geopolitical optimism drives broad index gains but individual names see only modest volume spikes, average bid-ask spreads on TSX-listed technology and financial stocks can widen from their normal 5-8 cent range to 25-40 cents in the first 30-45 minutes after the open. That seemingly small friction compounds: on a $10,000 position it equals $60-$100 in immediate slippage you never recover.</p>
@@ -1248,7 +1249,7 @@
 </li>
 </ul>
 <p><strong>Why This Teaches:</strong> This update demonstrates how to track a weekly theme without forcing a new position mid-week, reinforcing the discipline that not every strong index day requires immediate capital deployment. Listeners should practice scanning for clear sector leadership rotation and only act when both technical confirmation and a specific catalyst on an individual name align. Patience in waiting for your exact criteria prevents over-trading inside tax-advantaged accounts like TFSAs where frequent trading can trigger unnecessary CRA scrutiny.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reuters.com/business/tsx-futures-up-middle-east-de-escalation-hopes-2026-04-14/" target="_blank" rel="noopener" aria-describedby="cite-card">reuters.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reuters.com/business/tsx-futures-up-middle-east-de-escalation-hopes-2026-04-14/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reuters.com/business/tsx-futures-up-middle-east-de-escalation-hopes-2026-04-14/" target="_blank" rel="noopener" aria-describedby="cite-card-2">reuters.com</a><span class="cite-card" id="cite-card-2" role="tooltip">https://www.reuters.com/business/tsx-futures-up-middle-east-de-escalation-hopes-2026-04-14/</span></span></p>
 <h2 id="yesterdays-trade-review">Yesterday's Trade Review</h2>
 <p><strong>Last Weekly Hold:</strong> SSNLF — Earnings-surprise momentum play on AI memory chip demand</p>
 <p><strong>Entry:</strong> $65.21 (Monday open) → <strong>Exit:</strong> $65.21 (Friday close)</p>
@@ -1277,20 +1278,20 @@
 <h2 id="tools-techniques">Tools & Techniques</h2>
 <p><strong>Primitive AI Agent Operating System:</strong> Finextra</p>
 <p>This end-to-end platform lets banks and fintech institutions create, deploy, and govern production-ready autonomous AI agents instead of remaining stuck in fragmented pilot projects. Individual investors and quant-minded Canadians can study its architecture via public announcements to better understand which infrastructure providers may benefit as regulated institutions scale AI transaction volume. Access is currently through enterprise licensing but the conceptual framework is valuable for anyone screening AI-enabling fintech names in their TFSA or RRSP.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.finextra.com/newsarticle/47576/fintech-vet-launches-primitive-ai-agent-operating-system" target="_blank" rel="noopener" aria-describedby="cite-card">finextra.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.finextra.com/newsarticle/47576/fintech-vet-launches-primitive-ai-agent-operating-system</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.finextra.com/newsarticle/47576/fintech-vet-launches-primitive-ai-agent-operating-system" target="_blank" rel="noopener" aria-describedby="cite-card-3">finextra.com</a><span class="cite-card" id="cite-card-3" role="tooltip">https://www.finextra.com/newsarticle/47576/fintech-vet-launches-primitive-ai-agent-operating-system</span></span></p>
 <p><strong>Hiro Acquisition Data Export Workflow:</strong> FinTech Futures</p>
 <p>Following OpenAI’s purchase of the AI personal finance assistant Hiro, users have a limited window to export their historical transaction and budgeting data before the product is shut down. This event highlights the importance of maintaining local backups of AI-tool outputs; savvy investors can use this as a reminder to pipe AI-generated research or portfolio notes into personal knowledge bases like Obsidian or Notion rather than depending solely on third-party platforms. The workflow itself is a simple CSV export that can then feed into custom Python scripts for sentiment or spending pattern analysis.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.fintechfutures.com/m-a/openai-snaps-up-ai-personal-finance-start-up-hiro" target="_blank" rel="noopener" aria-describedby="cite-card">fintechfutures.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.fintechfutures.com/m-a/openai-snaps-up-ai-personal-finance-start-up-hiro</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.fintechfutures.com/m-a/openai-snaps-up-ai-personal-finance-start-up-hiro" target="_blank" rel="noopener" aria-describedby="cite-card-4">fintechfutures.com</a><span class="cite-card" id="cite-card-4" role="tooltip">https://www.fintechfutures.com/m-a/openai-snaps-up-ai-personal-finance-start-up-hiro</span></span></p>
 <h2 id="quick-hits">Quick Hits</h2>
 <p id="story-solvapay-secures-24m-pre-seed-for-ai-agent-payment-rails"><strong>SolvaPay Secures €2.4M Pre-Seed for AI Agent Payment Rails</strong></p>
 <p>The Paris-based startup is building machine-designed infrastructure that lets autonomous AI agents purchase services directly on platforms like Claude and ChatGPT. Canadian investors focused on early-stage AI themes should monitor similar ventures for potential indirect exposure through public market backers or thematic ETFs, as successful agent transaction volume could create a new recurring-revenue layer within fintech.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://techfundingnews.com/solvapay-2-4m-redstone-ai-agent-payments/" target="_blank" rel="noopener" aria-describedby="cite-card">techfundingnews.com</a><span class="cite-card" id="cite-card" role="tooltip">https://techfundingnews.com/solvapay-2-4m-redstone-ai-agent-payments/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://techfundingnews.com/solvapay-2-4m-redstone-ai-agent-payments/" target="_blank" rel="noopener" aria-describedby="cite-card-5">techfundingnews.com</a><span class="cite-card" id="cite-card-5" role="tooltip">https://techfundingnews.com/solvapay-2-4m-redstone-ai-agent-payments/</span></span></p>
 <p id="story-tsx-energy-sector-lags-despite-index-record-close"><strong>TSX Energy Sector Lags Despite Index Record Close</strong></p>
 <p>While the composite index reached 34,102.36 on Middle East optimism, energy names were notably weaker due to easing oil prices. This divergence creates a potential pair-trade setup for TFSA accounts: maintain core energy holdings for long-term commodity exposure but overlay tactical underweights or covered-call writing when diplomatic headlines compress risk premiums.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.tradingview.com/news/te_news:541854:0-tsx-extends-gains-to-six-week-high/" target="_blank" rel="noopener" aria-describedby="cite-card">tradingview.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.tradingview.com/news/te_news:541854:0-tsx-extends-gains-to-six-week-high/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.tradingview.com/news/te_news:541854:0-tsx-extends-gains-to-six-week-high/" target="_blank" rel="noopener" aria-describedby="cite-card-6">tradingview.com</a><span class="cite-card" id="cite-card-6" role="tooltip">https://www.tradingview.com/news/te_news:541854:0-tsx-extends-gains-to-six-week-high/</span></span></p>
 <p id="story-openais-15th-acquisition-in-past-year-targets-personal-finan"><strong>OpenAI’s 15th Acquisition in Past Year Targets Personal Finance AI</strong></p>
 <p>The undisclosed purchase of Hiro, which had raised $6.3 million seed funding, signals big-tech’s accelerating appetite for applied AI use cases in money management. For individual investors this reinforces the need to maintain exposure to foundational AI infrastructure names rather than betting solely on consumer-facing applications that may be acquired and discontinued.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.fintechfutures.com/m-a/openai-snaps-up-ai-personal-finance-start-up-hiro" target="_blank" rel="noopener" aria-describedby="cite-card">fintechfutures.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.fintechfutures.com/m-a/openai-snaps-up-ai-personal-finance-start-up-hiro</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.fintechfutures.com/m-a/openai-snaps-up-ai-personal-finance-start-up-hiro" target="_blank" rel="noopener" aria-describedby="cite-card-7">fintechfutures.com</a><span class="cite-card" id="cite-card-7" role="tooltip">https://www.fintechfutures.com/m-a/openai-snaps-up-ai-personal-finance-start-up-hiro</span></span></p>
 <p><strong>Financial Disclaimer:</strong> This briefing is for educational and entertainment purposes only. It does not constitute financial advice. The Practice Investment of the Day uses SIMULATED trades — no real money is involved. Always do your own research and consult a licensed financial advisor before making investment decisions.</p>
             </div>
             
@@ -1577,7 +1578,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/modern_investing/ep020.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep020-share%26utm_content%3Dbody&text=TSX%20hits%20six-week%20high%20at%2034%2C102.36%20%C2%B7%20Modern%20Investing%20Techniques" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/modern_investing/ep020.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep020-share%26utm_content%3Dbody&text=TSX%20hits%20six-week%20high%20at%2034%2C102.36%20%C2%B7%20Modern%20Investing%20Techniques" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/modern_investing/ep020.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep020-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/modern_investing/ep020.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep020-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=TSX%20hits%20six-week%20high%20at%2034%2C102.36%20%C2%B7%20Modern%20Investing%20Techniques%20%E2%80%94%20https%3A//nerranetwork.com/blog/modern_investing/ep020.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep020-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1671,7 +1672,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep021.html" class="blog-related-card" style="--card-show-color: #047857">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #047857, white 35%)">Ep 21</span>
-                        <h3>S&P 500 hits fresh record highs while TSMC raises full-year…</h3>
+                        <h3>S&P 500 hits fresh record highs · Modern Investing Techniques</h3>
                     </a>
                     
                     <a href="ep019.html" class="blog-related-card" style="--card-show-color: #047857">
@@ -1681,7 +1682,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep022.html" class="blog-related-card" style="--card-show-color: #047857">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #047857, white 35%)">Ep 22</span>
-                        <h3>Hopes of an Israel-Lebanon ceasefire are supporting stocks…</h3>
+                        <h3>Hopes of an Israel-Lebanon ceasefire are supporting… · Modern Investing Techniques</h3>
                     </a>
                     
                     <a href="ep018.html" class="blog-related-card" style="--card-show-color: #047857">
@@ -1691,7 +1692,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep023.html" class="blog-related-card" style="--card-show-color: #047857">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #047857, white 35%)">Ep 23</span>
-                        <h3>Narrow earnings revisions are powering S&P records while…</h3>
+                        <h3>Narrow earnings revisions are powering S&P records · Modern Investing Techniques</h3>
                     </a>
                     
                 </div>
@@ -1746,7 +1747,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1843,20 +1844,20 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -1876,7 +1877,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1900,7 +1901,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2067,19 +2068,40 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2179,8 +2201,8 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

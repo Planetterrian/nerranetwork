@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Modern Investing Techniques Blog RSS" href="https://nerranetwork.com/blog_modern_investing.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1225,7 +1226,7 @@
 <h2 id="strategy-spotlight">Strategy Spotlight</h2>
 <p id="story-beyond-the-headline-geopolitical-filtering"><strong>Beyond-the-Headline Geopolitical Filtering</strong></p>
 <p>This strategy involves deliberately separating short-term noise (oil spikes, war headlines) from long-term fundamental value when making allocation decisions. Today’s news shows investors are being told to look past immediate Iran-war oil moves and evaluate underlying company or sector strength instead. Implementation is straightforward: when a geopolitical event drives a sector move of 3%+ in a day, pull up free-cash-flow yield, revenue growth trends, and competitive moat metrics on platforms like Seeking Alpha or your broker’s research tab rather than reacting to the price action. Historically this approach has worked best during prolonged conflicts (Gulf War, early Ukraine invasion) where initial oil spikes faded within 4-8 weeks while strong operators continued to compound. Risks include missing genuine structural supply shifts if you filter too aggressively.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bloomberg.com/news/videos/2026-03-27/m-g-s-fedeli-says-investors-need-to-look-beyond-iran-war-video" target="_blank" rel="noopener" aria-describedby="cite-card">bloomberg.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.bloomberg.com/news/videos/2026-03-27/m-g-s-fedeli-says-investors-need-to-look-beyond-iran-war-video</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bloomberg.com/news/videos/2026-03-27/m-g-s-fedeli-says-investors-need-to-look-beyond-iran-war-video" target="_blank" rel="noopener" aria-describedby="cite-card-1">bloomberg.com</a><span class="cite-card" id="cite-card-1" role="tooltip">https://www.bloomberg.com/news/videos/2026-03-27/m-g-s-fedeli-says-investors-need-to-look-beyond-iran-war-video</span></span></p>
 <h2 id="investor-education-bid-ask-spreads-in-geopolitical-stress">Investor Education: Bid-Ask Spreads in Geopolitical Stress</h2>
 <p>Imagine you placed a market order to buy an energy ETF last week when the first Iran headlines hit. Your order filled at $42.15, but the ETF’s closing price that day was $41.98. Here’s what actually happened: the bid-ask spread on that ETF widened from a normal 3 cents to 22 cents in the first 45 minutes of trading as market makers pulled liquidity amid uncertainty. That invisible 0.5% slippage on a $10,000 position cost you $50 before the position even moved.</p>
 <p>The mechanism is simple but expensive — during geopolitical stress, liquidity providers increase spreads to protect themselves against sudden gaps, especially in sector ETFs and smaller-cap names. On the TSX, energy names can see average spreads jump 4-7× normal levels.</p>
@@ -1252,7 +1253,7 @@
 </li>
 </ul>
 <p><strong>Why This Teaches:</strong> This simulated position demonstrates how to anchor a weekly hold in a specific fundamental driver (cloud exposure) rather than pure price momentum, teaching listeners to separate company-specific positives from macro noise. Regardless of outcome, it shows the value of defining an exit range and maximum loss before entry — skills that protect TFSA and RRSP capital over time.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://seekingalpha.com/article/4886491-western-digital-cloud-key-driver-to-growth-and-margins?source=feed_all_articles" target="_blank" rel="noopener" aria-describedby="cite-card">seekingalpha.com</a><span class="cite-card" id="cite-card" role="tooltip">https://seekingalpha.com/article/4886491-western-digital-cloud-key-driver-to-growth-and-margins?source=feed_all_articles</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://seekingalpha.com/article/4886491-western-digital-cloud-key-driver-to-growth-and-margins?source=feed_all_articles" target="_blank" rel="noopener" aria-describedby="cite-card-2">seekingalpha.com</a><span class="cite-card" id="cite-card-2" role="tooltip">https://seekingalpha.com/article/4886491-western-digital-cloud-key-driver-to-growth-and-margins?source=feed_all_articles</span></span></p>
 <h2 id="yesterdays-trade-review">Yesterday's Trade Review</h2>
 <p><strong>Last Weekly Hold:</strong> SOFI — Contrarian mean-reversion play on elevated short interest against a fundamentally improving digital banking franchise.</p>
 <p><strong>Entry:</strong> $17.16 (Monday open) → <strong>Exit:</strong> $15.87 (Friday close)</p>
@@ -1281,23 +1282,23 @@
 <h2 id="tools-techniques">Tools & Techniques</h2>
 <p><strong>Seeking Alpha Premium Research Filters:</strong></p>
 <p>This platform’s article and transcript library lets you filter by specific themes such as “cloud growth” or “memory stocks” while accessing full earnings-call presentations and analyst deep-dives. It gives Canadian and US investors an edge by surfacing fundamental drivers before they become consensus, especially useful when geopolitical noise dominates headlines. Free tier offers limited access; Premium ($239/year) unlocks unlimited articles, transcripts, and quant ratings. Ideal for anyone managing their own TFSA or RRSP who wants to go beyond index funds.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://seekingalpha.com/article/4886491-western-digital-cloud-key-driver-to-growth-and-margins?source=feed_all_articles" target="_blank" rel="noopener" aria-describedby="cite-card">seekingalpha.com</a><span class="cite-card" id="cite-card" role="tooltip">https://seekingalpha.com/article/4886491-western-digital-cloud-key-driver-to-growth-and-margins?source=feed_all_articles</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://seekingalpha.com/article/4886491-western-digital-cloud-key-driver-to-growth-and-margins?source=feed_all_articles" target="_blank" rel="noopener" aria-describedby="cite-card-3">seekingalpha.com</a><span class="cite-card" id="cite-card-3" role="tooltip">https://seekingalpha.com/article/4886491-western-digital-cloud-key-driver-to-growth-and-margins?source=feed_all_articles</span></span></p>
 <p><strong>Interactive Brokers PortfolioAnalyst Geopolitical Overlay:</strong></p>
 <p>IBKR’s free PortfolioAnalyst tool now allows users to stress-test portfolios against oil-price scenarios and regional conflict variables. Upload your TFSA/RRSP holdings and instantly see correlation and drawdown estimates under different Iran-war outcomes. This helps quantify exactly how much energy or tech exposure you can comfortably carry. Available at no extra cost to IBKR clients; web and mobile access.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bloomberg.com/news/videos/2026-03-27/m-g-s-fedeli-says-investors-need-to-look-beyond-iran-war-video" target="_blank" rel="noopener" aria-describedby="cite-card">bloomberg.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.bloomberg.com/news/videos/2026-03-27/m-g-s-fedeli-says-investors-need-to-look-beyond-iran-war-video</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bloomberg.com/news/videos/2026-03-27/m-g-s-fedeli-says-investors-need-to-look-beyond-iran-war-video" target="_blank" rel="noopener" aria-describedby="cite-card-4">bloomberg.com</a><span class="cite-card" id="cite-card-4" role="tooltip">https://www.bloomberg.com/news/videos/2026-03-27/m-g-s-fedeli-says-investors-need-to-look-beyond-iran-war-video</span></span></p>
 <h2 id="quick-hits">Quick Hits</h2>
 <p id="story-jpm-sees-significant-upside-in-european-defense-stocks-flags"><strong>JPM sees ‘significant upside’ in European defense stocks, flags its top pick</strong></p>
 <p>JPMorgan’s positive stance creates a potential sector rotation opportunity for globally diversified investors looking beyond North American markets. Consider reviewing European defense names with strong balance sheets as a hedge against prolonged geopolitical tension.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.investing.com/news/stock-market-news/jpm-sees-significant-upside-in-european-defense-stocks-flags-its-top-pick-4584218" target="_blank" rel="noopener" aria-describedby="cite-card">investing.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.investing.com/news/stock-market-news/jpm-sees-significant-upside-in-european-defense-stocks-flags-its-top-pick-4584218</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.investing.com/news/stock-market-news/jpm-sees-significant-upside-in-european-defense-stocks-flags-its-top-pick-4584218" target="_blank" rel="noopener" aria-describedby="cite-card-5">investing.com</a><span class="cite-card" id="cite-card-5" role="tooltip">https://www.investing.com/news/stock-market-news/jpm-sees-significant-upside-in-european-defense-stocks-flags-its-top-pick-4584218</span></span></p>
 <p id="story-citizens-reiterates-shopify-stock-rating-on-enterprise-momen"><strong>Citizens reiterates Shopify stock rating on enterprise momentum</strong></p>
 <p>Continued analyst support for Shopify’s enterprise segment suggests the Canadian e-commerce leader remains a core holding candidate for growth-oriented TFSA portfolios despite broader market weakness.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.investing.com/news/analyst-ratings/citizens-reiterates-shopify-stock-rating-on-enterprise-momentum-93CH-4584322" target="_blank" rel="noopener" aria-describedby="cite-card">investing.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.investing.com/news/analyst-ratings/citizens-reiterates-shopify-stock-rating-on-enterprise-momentum-93CH-4584322</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.investing.com/news/analyst-ratings/citizens-reiterates-shopify-stock-rating-on-enterprise-momentum-93CH-4584322" target="_blank" rel="noopener" aria-describedby="cite-card-6">investing.com</a><span class="cite-card" id="cite-card-6" role="tooltip">https://www.investing.com/news/analyst-ratings/citizens-reiterates-shopify-stock-rating-on-enterprise-momentum-93CH-4584322</span></span></p>
 <p id="story-taiwan-keeps-power-prices-unchanged-despite-war"><strong>Taiwan keeps power prices unchanged despite war</strong></p>
 <p>Taiwan’s decision to hold electricity rates steady removes a key cost risk for global semiconductor supply chains. This supports a more measured approach to memory and chip stocks rather than panic selling on Middle East headlines.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://financialpost.com/pmn/business-pmn/chip-hub-taiwan-keeps-power-prices-unchanged-despite-war" target="_blank" rel="noopener" aria-describedby="cite-card">financialpost.com</a><span class="cite-card" id="cite-card" role="tooltip">https://financialpost.com/pmn/business-pmn/chip-hub-taiwan-keeps-power-prices-unchanged-despite-war</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://financialpost.com/pmn/business-pmn/chip-hub-taiwan-keeps-power-prices-unchanged-despite-war" target="_blank" rel="noopener" aria-describedby="cite-card-7">financialpost.com</a><span class="cite-card" id="cite-card-7" role="tooltip">https://financialpost.com/pmn/business-pmn/chip-hub-taiwan-keeps-power-prices-unchanged-despite-war</span></span></p>
 <p id="story-bofa-sees-more-strength-for-us-dollar-in-q2"><strong>BofA sees more strength for U.S. dollar in Q2</strong></p>
 <p>Bank of America’s outlook implies Canadian investors may benefit from keeping some USD cash or USD-denominated assets in RRSP/FHSA accounts to hedge loonie weakness if the trend materializes.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.investing.com/news/forex-news/bofa-sees-more-strength-for-us-dollar-in-q2-4582391" target="_blank" rel="noopener" aria-describedby="cite-card">investing.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.investing.com/news/forex-news/bofa-sees-more-strength-for-us-dollar-in-q2-4582391</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.investing.com/news/forex-news/bofa-sees-more-strength-for-us-dollar-in-q2-4582391" target="_blank" rel="noopener" aria-describedby="cite-card-8">investing.com</a><span class="cite-card" id="cite-card-8" role="tooltip">https://www.investing.com/news/forex-news/bofa-sees-more-strength-for-us-dollar-in-q2-4582391</span></span></p>
 <p><strong>This briefing is for educational and entertainment purposes only. It does not constitute financial advice. The Practice Investment of the Day uses SIMULATED trades — no real money is involved. Always do your own research and consult a licensed financial advisor.</strong></p>
             </div>
             
@@ -1547,7 +1548,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/modern_investing/ep007.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep007-share%26utm_content%3Dbody&text=Oil%20prices%20climb%20as%20Trump%20notes%20Iran%20allowed%2010%20tankers%20%C2%B7%20Modern%20Investing%20Techniques" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/modern_investing/ep007.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep007-share%26utm_content%3Dbody&text=Oil%20prices%20climb%20as%20Trump%20notes%20Iran%20allowed%2010%20tankers%20%C2%B7%20Modern%20Investing%20Techniques" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/modern_investing/ep007.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep007-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/modern_investing/ep007.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep007-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=Oil%20prices%20climb%20as%20Trump%20notes%20Iran%20allowed%2010%20tankers%20%C2%B7%20Modern%20Investing%20Techniques%20%E2%80%94%20https%3A//nerranetwork.com/blog/modern_investing/ep007.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep007-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1641,7 +1642,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep008.html" class="blog-related-card" style="--card-show-color: #047857">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #047857, white 35%)">Ep 8</span>
-                        <h3>Modern Investing Techniques – Special Educational Episode</h3>
+                        <h3>Modern Investing Techniques – Special Educational Episode · Modern Investing Techniques</h3>
                     </a>
                     
                     <a href="ep006.html" class="blog-related-card" style="--card-show-color: #047857">
@@ -1651,7 +1652,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep009.html" class="blog-related-card" style="--card-show-color: #047857">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #047857, white 35%)">Ep 9</span>
-                        <h3>Geopolitical energy shock sends S&P 500 toward its worst…</h3>
+                        <h3>Geopolitical energy shock sends S&P 500 · Modern Investing Techniques</h3>
                     </a>
                     
                     <a href="ep005.html" class="blog-related-card" style="--card-show-color: #047857">
@@ -1661,7 +1662,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep010.html" class="blog-related-card" style="--card-show-color: #047857">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #047857, white 35%)">Ep 10</span>
-                        <h3>World stocks rocket higher on optimism the Iran war could…</h3>
+                        <h3>World stocks rocket higher on optimism the Iran war… · Modern Investing Techniques</h3>
                     </a>
                     
                 </div>
@@ -1716,7 +1717,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1813,20 +1814,20 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -1846,7 +1847,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1870,7 +1871,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2037,19 +2038,40 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2149,8 +2171,8 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Fascinating Frontiers Blog RSS" href="https://nerranetwork.com/blog_fascinating_frontiers.rss">
@@ -366,7 +366,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -378,21 +378,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -432,10 +434,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1123,6 +1124,42 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow Fascinating Frontiers</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="fascinating_frontiers"
+                   href="https://podcasts.apple.com/us/podcast/fascinating-frontiers/id1864803923?utm_source=nerranetwork&utm_medium=blog&utm_campaign=fascinating_frontiers"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="spotify" data-show="fascinating_frontiers"
+                   href="https://open.spotify.com/show/61S2fHlitcYUZZ0PmCkJYE?utm_source=nerranetwork&utm_medium=blog&utm_campaign=fascinating_frontiers"
+                   target="_blank" rel="noopener">Spotify</a>
+                
+                <a class="blog-follow-chip" data-follow="youtube" data-show="fascinating_frontiers"
+                   href="https://www.youtube.com/playlist?list=PLRHMnzNNXPYDC7-f8Dary-bTZyvwxR-dR"
+                   target="_blank" rel="noopener">YouTube</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="fascinating_frontiers"
+                   href="../../fascinating_frontiers_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/fascinating_frontiers/ep244.html"
+                        data-share-title="European orbiter detects hydrogen chloride above Martian fissures, hinting at lingering volcanic heat beneath the surface.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1171,46 +1208,103 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get Fascinating Frontiers in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="fascinating_frontiers"
+                      data-form-id="blog-fascinating_frontiers-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="Fascinating Frontiers">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>The 1,450-kilogram Neil Gehrels Swift Observatory reentered at 7:39 a.m. EST over northern Sumatra. <a href="https://qazinform.com/news/nasas-swift-observatory-falls-back-to-earth-after-2-decades-in-space-234715" target="_blank" rel="noopener" class="blog-key-facts-src">qazinform.com</a></li>
+                    <li>The X-70 Fractal cruises at Mach 0.75, reaches 45,000 feet, and offers more than 1,500 nautical miles range. <a href="https://theaviationist.com/2026/11/05/nasa-announces-x-70-fractal/" target="_blank" rel="noopener" class="blog-key-facts-src">theaviationist.com</a></li>
+                    <li>Three firms received contracts worth up to $1.065 billion for Ka-band relay services, with Astranis up to $264.3 million, Global Enterprises Solutions up to $340.4 million, and Viasat up to $460.9 million. <a href="https://aviationweek.com/space/satellites/nasa-develop-commercial-ka-band-space-comm-assets" target="_blank" rel="noopener" class="blog-key-facts-src">aviationweek.com</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">12 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-exomars-spots-hydrogen-chloride-over-martian-fissures">ExoMars spots hydrogen chloride over Martian fissures</a></li>
+                    <li><a href="#story-nasas-swift-observatory-reenters-over-indonesia">NASA’s Swift observatory reenters over Indonesia</a></li>
+                    <li><a href="#story-nasa-unveils-x-70-fractal-experimental-aircraft">NASA unveils X-70 Fractal experimental aircraft</a></li>
+                    <li><a href="#story-nasa-awards-ka-band-communications-contracts">NASA awards Ka-band communications contracts</a></li>
+                    <li><a href="#story-kutryk-and-menon-complete-final-iss-solar-array-spacewalk">Kutryk and Menon complete final ISS solar array spacewalk</a></li>
+                </ol>
+                <details class="blog-stories-more">
+                    <summary>All 12 stories</summary>
+                    <ol start="6">
+                        <li><a href="#story-starfish-otter-spacecraft-loses-contact">Starfish Otter spacecraft loses contact</a></li>
+                        <li><a href="#story-alex-macdonald-named-canadian-space-agency-president">Alex MacDonald named Canadian Space Agency president</a></li>
+                        <li><a href="#story-china-details-crewed-lunar-landing-plan">China details crewed lunar landing plan</a></li>
+                        <li><a href="#story-toi-561-b-shows-persistent-atmosphere-despite-molten-surface">TOI-561 b shows persistent atmosphere despite molten surface</a></li>
+                        <li><a href="#story-enceladus-appears-in-silhouette-with-active-plumes">Enceladus appears in silhouette with active plumes</a></li>
+                        <li><a href="#story-ut-san-antonio-receives-nasa-grant-for-lunar-soil-study">UT San Antonio receives NASA grant for lunar soil study</a></li>
+                        <li><a href="#story-cramer-discusses-commercial-space-future-at-und-summit">Cramer discusses commercial space future at UND summit</a></li>
+                    </ol>
+                </details>
+            </nav>
+            
             <p>🚀 <strong>Fascinating Frontiers</strong> - Space & Astronomy News</p>
 <hr>
 <h2 id="top-12-space-astronomy-stories">Top 12 Space & Astronomy Stories</h2>
 <ol>
-<li><strong>ExoMars spots hydrogen chloride over Martian fissures — European Space Agency</strong>
+<li id="story-exomars-spots-hydrogen-chloride-over-martian-fissures"><strong>ExoMars spots hydrogen chloride over Martian fissures — European Space Agency</strong>
 <p class="blog-list-cont">The ExoMars Trace Gas Orbiter detected hydrogen chloride above volcanic fissures in the Alba Mons region. The gas appeared in early northern summer, outside the usual seasonal pattern tied to dust and water cycles. Fresh narrow fissures hundreds of meters long showed color changes consistent with deposits from escaping gases. Researchers link the release to hot magma beneath the surface. The finding suggests Mars retains enough internal heat for volcanic activity until recently or still today. An international team led by Alexander Trokhimovskiy and co-lead author Daniel Mège analyzed data from the Atmospheric Chemistry Suite infrared spectrometers and the CaSSIS camera. The team ruled out atmospheric chemistry cycles after examining all possible chemical processes. They concluded the seepage connects to a dormant magma chamber beneath the surface. The discoloration around the fissures matches deposits seen around fumaroles on Earth. The Trace Gas Orbiter spotted the handful of molecules while continuously monitoring the whole Martian atmosphere from orbit. Source: <a href="https://x.com/esa/status/2118263144996905025" target="_blank" rel="noopener">x.com</a> Source: <a href="https://phys.org/news/2026-11-european-orbiter-fresh-hints-volcanic.html" target="_blank" rel="noopener">phys.org</a></p>
 </li>
-<li><strong>NASA’s Swift observatory reenters over Indonesia — Qazinform</strong>
+<li id="story-nasas-swift-observatory-reenters-over-indonesia"><strong>NASA’s Swift observatory reenters over Indonesia — Qazinform</strong>
 <p class="blog-list-cont">The 1,450-kilogram Neil Gehrels Swift Observatory reentered at 7:39 a.m. EST over northern Sumatra. The spacecraft ended 22 years of gamma-ray burst and supernova observations after an attempted orbit boost failed. Most of the craft was expected to burn up, with debris injury risk estimated at one in 2,100. Its final observation occurred October 20. The observatory was launched in November 2004 for an initial two-year mission but operated nearly two decades beyond that. It was renamed in 2018 to honor principal investigator Neil Gehrels. Shawn Domagal-Goldman, director of NASA’s Astrophysics Division, noted that Swift delivered an incredible return on investment. The reentry followed a private spacecraft attempt in July that lost control and could not raise the orbit. Source: <a href="https://qazinform.com/news/nasas-swift-observatory-falls-back-to-earth-after-2-decades-in-space-234715" target="_blank" rel="noopener">qazinform.com</a></p>
 </li>
-<li><strong>NASA unveils X-70 Fractal experimental aircraft — The Aviationist</strong>
+<li id="story-nasa-unveils-x-70-fractal-experimental-aircraft"><strong>NASA unveils X-70 Fractal experimental aircraft — The Aviationist</strong>
 <p class="blog-list-cont">The crewed X-70 Fractal will test rapidly reconfigurable flight-control technology. It cruises at Mach 0.75, reaches 45,000 feet, and offers more than 1,500 nautical miles range. Takeoff weight is 10,000 pounds, with up to 2,000 pounds for internal or external payloads. First flight is expected within two years. NASA Administrator Jared Isaacman announced the aircraft at the UP.Summit at Kennedy Space Center. The modular design allows rapid swaps of internal and external payloads. Laurie Grindle, director of the Aeronautics Division, said the X-70 joins a storied legacy of X-planes that advanced American aviation. The aircraft will explore maneuverability in ways never before demonstrated in crewed flight. Isaacman noted the science fiction future imagined as children is ours to build. Source: <a href="https://theaviationist.com/2026/11/05/nasa-announces-x-70-fractal/" target="_blank" rel="noopener">theaviationist.com</a> Source: <a href="https://www.nasa.gov/news-release/nasa-announces-x-70-experimental-aircraft-to-advance-flight-research/" target="_blank" rel="noopener">nasa.gov</a></p>
 </li>
-<li><strong>NASA awards Ka-band communications contracts — Aviation Week</strong>
+<li id="story-nasa-awards-ka-band-communications-contracts"><strong>NASA awards Ka-band communications contracts — Aviation Week</strong>
 <p class="blog-list-cont">Three firms received contracts worth up to $1.065 billion to develop commercial Ka-band relay services. Astranis was awarded up to $264.3 million, Global Enterprises Solutions up to $340.4 million, and Viasat up to $460.9 million. The work will replace the aging Tracking and Data Relay Satellite fleet. Each firm-fixed price contract gives NASA options to advance from concept development to orbital flight demonstration. The initial performance period extends through May 2027, with further options through 2029. The selections support NASA’s decision to retire the TDRS network and adopt commercial services. Seven TDRS satellites remain active supporting the International Space Station and Hubble until decommissioning. Source: <a href="https://aviationweek.com/space/satellites/nasa-develop-commercial-ka-band-space-comm-assets" target="_blank" rel="noopener">aviationweek.com</a></p>
 </li>
-<li><strong>Kutryk and Menon complete final ISS solar array spacewalk — Space.com RSS</strong>
+<li id="story-kutryk-and-menon-complete-final-iss-solar-array-spacewalk"><strong>Kutryk and Menon complete final ISS solar array spacewalk — Space.com RSS</strong>
 <p class="blog-list-cont">Canadian astronaut Joshua Kutryk and NASA’s Anil Menon installed the eighth and last roll-out solar array. The pair finished the upgrade that raises station power from 160 to about 215 kilowatts. The roughly seven-hour spacewalk began at 8:30 a.m. EST. Kutryk became the fifth Canadian to perform a spacewalk on October 29 when the duo installed seven of the eight arrays. Today’s extravehicular activity was the 100th U.S. spacewalk from the ISS and the first for a Canadian since 2019. The five-year effort to augment the station’s power generating capacity is now complete. Kutryk and Menon are sharing the station with five other crew members from NASA, CSA, and Roscosmos. Source: <a href="https://www.space.com/space-exploration/international-space-station/2-astronauts-will-finish-upgrading-iss-solar-arrays-during-spacewalk-today-watch-it-live" target="_blank" rel="noopener">space.com</a> Source: <a href="https://www.kelownadailycourier.ca/news/national_news/article_583818b7-07c7-5eb2-9c30-85922c4b8159.html" target="_blank" rel="noopener">kelownadailycourier.ca</a></p>
 </li>
-<li><strong>Starfish Otter spacecraft loses contact — Aviation Week</strong>
+<li id="story-starfish-otter-spacecraft-loses-contact"><strong>Starfish Otter spacecraft loses contact — Aviation Week</strong>
 <p class="blog-list-cont">The Otter spacecraft lost its communications link during commissioning. The loss was traced to an issue in the fault protection system. The mission was testing propulsion, navigation, and inspection technologies for orbital debris under a $15 million NASA SBIR Phase III agreement. The spacecraft launched October 1 from Vandenberg Space Force Base. Technologies integrated included the Manta robot arm, Nautilus docking mechanism, Cetacean navigation software, and Cephalopod guidance software. NASA and Starfish determined the two-way link could not be re-established. Future Otter missions will continue gathering data on in-space servicing technologies. Source: <a href="https://aviationweek.com/space/satellites/nasa-backed-starfish-space-mission-loses-contact-otter-spacecraft" target="_blank" rel="noopener">aviationweek.com</a></p>
 </li>
-<li><strong>Alex MacDonald named Canadian Space Agency president — SpaceQ</strong>
+<li id="story-alex-macdonald-named-canadian-space-agency-president"><strong>Alex MacDonald named Canadian Space Agency president — SpaceQ</strong>
 <p class="blog-list-cont">Alex MacDonald, NASA’s former chief economist, was appointed CSA president. He succeeds Lisa Campbell and acting president Jean-Claude Piedboeuf. MacDonald has urged faster procurement and a shift toward lunar surface robotics after NASA paused the Lunar Gateway. He spent 17 years at NASA, starting at Ames Research Center and later serving as founding program executive of the Emerging Space Office. MacDonald authored the 2017 book The Long Space Age and has advocated for Canada to buy rides on NASA Commercial Lunar Payload Services landers in 2027 and 2028. He also highlighted opportunities in space nuclear power, medical systems, and food production for Canadian firms. Source: <a href="https://spaceq.ca/canadian-space-agency-president-alex-macdonald/" target="_blank" rel="noopener">spaceq.ca</a> Source: <a href="https://www.kelownadailycourier.ca/news/national_news/article_af803245-28df-5960-b46a-45eb0ff87afe.html" target="_blank" rel="noopener">kelownadailycourier.ca</a></p>
 </li>
-<li><strong>China details crewed lunar landing plan — Universe Today</strong>
+<li id="story-china-details-crewed-lunar-landing-plan"><strong>China details crewed lunar landing plan — Universe Today</strong>
 <p class="blog-list-cont">Deputy chief designer Wang Xiang outlined China’s crewed Moon landing architecture. The plan includes new launch vehicles and a lunar lander to place astronauts on the surface. The announcement came on November 3 from the China Aerospace Science and Technology Corporation. Source: <a href="https://www.universetoday.com/articles/china-unveils-their-plan-for-a-crewed-moon-landing" target="_blank" rel="noopener">universetoday.com</a></p>
 </li>
-<li><strong>TOI-561 b shows persistent atmosphere despite molten surface — Inkorr</strong>
+<li id="story-toi-561-b-shows-persistent-atmosphere-despite-molten-surface"><strong>TOI-561 b shows persistent atmosphere despite molten surface — Inkorr</strong>
 <p class="blog-list-cont">The ultra-short-period planet TOI-561 b maintains an atmosphere despite a global magma ocean. The finding challenges models that predict rapid atmospheric loss on such worlds. The planet orbits its star so closely that its surface is a molten rock ocean. Source: <a href="https://inkorr.com/en/amp/astronomi-viavili-planetu-toi-561-b-iz-okeanom-rozplavlenoi-porodi-atmosfera-akoi-zberigaetsa-vsuperec-ocikuvannam-353551" target="_blank" rel="noopener">inkorr.com</a></p>
 </li>
-<li><strong>Enceladus appears in silhouette with active plumes — NASA Breaking</strong>
+<li id="story-enceladus-appears-in-silhouette-with-active-plumes"><strong>Enceladus appears in silhouette with active plumes — NASA Breaking</strong>
 <p class="blog-list-cont">Cassini captured the 500-kilometer moon backlit by the Sun, revealing south-polar plumes that feed Saturn’s E ring. Pandora, 80 kilometers across, appears faintly lit by Saturnlight beyond the rings. The image from November 1, 2009 shows the icy surface reflecting light like fresh snow. The plumes were first discovered by Cassini in 2005 and are likely connected to an ocean beneath the ice shell. Source: <a href="https://science.nasa.gov/image-article/apod-2026-november-5-enceladus-in-silhouette/" target="_blank" rel="noopener">science.nasa.gov</a></p>
 </li>
-<li><strong>UT San Antonio receives NASA grant for lunar soil study — UT San Antonio Today</strong>
+<li id="story-ut-san-antonio-receives-nasa-grant-for-lunar-soil-study"><strong>UT San Antonio receives NASA grant for lunar soil study — UT San Antonio Today</strong>
 <p class="blog-list-cont">NASA awarded the University of Texas at San Antonio $1 million to study icy lunar regolith properties. The research will examine how ice behaves in lunar soil samples. Source: <a href="https://news.utsa.edu/2026/11/nasa-awards-ut-san-antonio-1-million-to-study-icy-lunar-soil/" target="_blank" rel="noopener">news.utsa.edu</a></p>
 </li>
-<li><strong>Cramer discusses commercial space future at UND summit — Senator Kevin Cramer</strong>
+<li id="story-cramer-discusses-commercial-space-future-at-und-summit"><strong>Cramer discusses commercial space future at UND summit — Senator Kevin Cramer</strong>
 <p class="blog-list-cont">Senator Kevin Cramer of North Dakota hosted Rocket Lab leadership to discuss the future of the commercial space industry. The summit focused on industry growth and policy support. Source: <a href="https://www.cramer.senate.gov/news/press-releases/cramer-rocket-lab-president-discuss-future-of-commercial-space-industry-at-und-summit" target="_blank" rel="noopener">cramer.senate.gov</a></p>
 </li>
 </ol>
@@ -1343,92 +1437,92 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://x.com/esa/status/2118263144996905025" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">x.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">ExoMars spots hydrogen chloride over Martian fissures</span><span class="source-domain source-domain--sub">x.com</span></span>
                     </a>
                     
                     <a href="https://phys.org/news/2026-11-european-orbiter-fresh-hints-volcanic.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">phys.org</span>
+                        <img src="https://www.google.com/s2/favicons?domain=phys.org&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">ExoMars spots hydrogen chloride over Martian fissures</span><span class="source-domain source-domain--sub">phys.org</span></span>
                     </a>
                     
                     <a href="https://qazinform.com/news/nasas-swift-observatory-falls-back-to-earth-after-2-decades-in-space-234715" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=qazinform.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">qazinform.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=qazinform.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">NASA’s Swift observatory reenters over Indonesia</span><span class="source-domain source-domain--sub">qazinform.com</span></span>
                     </a>
                     
                     <a href="https://theaviationist.com/2026/11/05/nasa-announces-x-70-fractal/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=theaviationist.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">theaviationist.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=theaviationist.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">NASA unveils X-70 Fractal experimental aircraft</span><span class="source-domain source-domain--sub">theaviationist.com</span></span>
                     </a>
                     
                     <a href="https://www.nasa.gov/news-release/nasa-announces-x-70-experimental-aircraft-to-advance-flight-research/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=nasa.gov&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">nasa.gov</span>
+                        <img src="https://www.google.com/s2/favicons?domain=nasa.gov&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">NASA unveils X-70 Fractal experimental aircraft</span><span class="source-domain source-domain--sub">nasa.gov</span></span>
                     </a>
                     
                     <a href="https://aviationweek.com/space/satellites/nasa-develop-commercial-ka-band-space-comm-assets" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=aviationweek.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">aviationweek.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=aviationweek.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">NASA awards Ka-band communications contracts</span><span class="source-domain source-domain--sub">aviationweek.com</span></span>
                     </a>
                     
                     <a href="https://www.space.com/space-exploration/international-space-station/2-astronauts-will-finish-upgrading-iss-solar-arrays-during-spacewalk-today-watch-it-live" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=space.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">space.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=space.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Kutryk and Menon complete final ISS solar array spacewalk</span><span class="source-domain source-domain--sub">space.com</span></span>
                     </a>
                     
                     <a href="https://www.kelownadailycourier.ca/news/national_news/article_583818b7-07c7-5eb2-9c30-85922c4b8159.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=kelownadailycourier.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">kelownadailycourier.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=kelownadailycourier.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Kutryk and Menon complete final ISS solar array spacewalk</span><span class="source-domain source-domain--sub">kelownadailycourier.ca</span></span>
                     </a>
                     
                     <a href="https://aviationweek.com/space/satellites/nasa-backed-starfish-space-mission-loses-contact-otter-spacecraft" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=aviationweek.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">aviationweek.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=aviationweek.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Starfish Otter spacecraft loses contact</span><span class="source-domain source-domain--sub">aviationweek.com</span></span>
                     </a>
                     
                     <a href="https://spaceq.ca/canadian-space-agency-president-alex-macdonald/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=spaceq.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">spaceq.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=spaceq.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Alex MacDonald named Canadian Space Agency president</span><span class="source-domain source-domain--sub">spaceq.ca</span></span>
                     </a>
                     
                     <a href="https://www.kelownadailycourier.ca/news/national_news/article_af803245-28df-5960-b46a-45eb0ff87afe.html" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=kelownadailycourier.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">kelownadailycourier.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=kelownadailycourier.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Alex MacDonald named Canadian Space Agency president</span><span class="source-domain source-domain--sub">kelownadailycourier.ca</span></span>
                     </a>
                     
                     <a href="https://www.universetoday.com/articles/china-unveils-their-plan-for-a-crewed-moon-landing" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=universetoday.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">universetoday.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=universetoday.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">China details crewed lunar landing plan</span><span class="source-domain source-domain--sub">universetoday.com</span></span>
                     </a>
                     
                     <a href="https://inkorr.com/en/amp/astronomi-viavili-planetu-toi-561-b-iz-okeanom-rozplavlenoi-porodi-atmosfera-akoi-zberigaetsa-vsuperec-ocikuvannam-353551" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=inkorr.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">inkorr.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=inkorr.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">TOI-561 b shows persistent atmosphere despite molten surface</span><span class="source-domain source-domain--sub">inkorr.com</span></span>
                     </a>
                     
                     <a href="https://science.nasa.gov/image-article/apod-2026-november-5-enceladus-in-silhouette/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=science.nasa.gov&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">science.nasa.gov</span>
+                        <img src="https://www.google.com/s2/favicons?domain=science.nasa.gov&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Enceladus appears in silhouette with active plumes</span><span class="source-domain source-domain--sub">science.nasa.gov</span></span>
                     </a>
                     
                     <a href="https://news.utsa.edu/2026/11/nasa-awards-ut-san-antonio-1-million-to-study-icy-lunar-soil/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=news.utsa.edu&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">news.utsa.edu</span>
+                        <img src="https://www.google.com/s2/favicons?domain=news.utsa.edu&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">UT San Antonio receives NASA grant for lunar soil study</span><span class="source-domain source-domain--sub">news.utsa.edu</span></span>
                     </a>
                     
                     <a href="https://www.cramer.senate.gov/news/press-releases/cramer-rocket-lab-president-discuss-future-of-commercial-space-industry-at-und-summit" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=cramer.senate.gov&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">cramer.senate.gov</span>
+                        <img src="https://www.google.com/s2/favicons?domain=cramer.senate.gov&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Cramer discusses commercial space future at UND summit</span><span class="source-domain source-domain--sub">cramer.senate.gov</span></span>
                     </a>
                     
                     <a href="https://www.youtube.com/watch?v=IhpBgLB8JUQ&feature=youtu.be" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=youtube.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">youtube.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=youtube.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Astronaut speaks with students via Mark Rober</span><span class="source-domain source-domain--sub">youtube.com</span></span>
                     </a>
                     
                     <a href="https://x.com/NASA/status/2118034216503955710" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" loading="lazy">
+                        <img src="https://www.google.com/s2/favicons?domain=x.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
                         <span class="source-domain">x.com</span>
                     </a>
                     
@@ -1725,7 +1819,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/fascinating_frontiers/ep244.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-fascinating_frontiers-en-post-ep244-share%26utm_content%3Dbody&text=European%20orbiter%20detects%20hydrogen%20chloride%20above%20Martian%E2%80%A6%20%C2%B7%20Fascinating%20Frontiers" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/fascinating_frontiers/ep244.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-fascinating_frontiers-en-post-ep244-share%26utm_content%3Dbody&text=European%20orbiter%20detects%20hydrogen%20chloride%20above%20Martian%E2%80%A6%20%C2%B7%20Fascinating%20Frontiers" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/fascinating_frontiers/ep244.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-fascinating_frontiers-en-post-ep244-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/fascinating_frontiers/ep244.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-fascinating_frontiers-en-post-ep244-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=European%20orbiter%20detects%20hydrogen%20chloride%20above%20Martian%E2%80%A6%20%C2%B7%20Fascinating%20Frontiers%20%E2%80%94%20https%3A//nerranetwork.com/blog/fascinating_frontiers/ep244.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-fascinating_frontiers-en-post-ep244-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1746,46 +1840,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 18 sources</span> <span aria-hidden="true">·</span> <span>7 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20Fascinating%20Frontiers%20Ep244&body=Re%3A%20https%3A//nerranetwork.com/blog/fascinating_frontiers/ep244.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get a quiet nudge with occasional Personal tips. No charge, no card. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-          data-source="src-nerranetwork"
-          data-show="fascinating_frontiers"
-          data-form-id="blog-fascinating_frontiers-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Shows stay free either way."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Save my email"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-fascinating_frontiers"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-fascinating_frontiers" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-fascinating_frontiers">Company</label>
-            <input type="text" id="spi-post-company-fascinating_frontiers" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Save my email
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        We’ll only email you about Nerra Personal. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20Fascinating%20Frontiers%20Ep244&body=Re: https://nerranetwork.com/blog/fascinating_frontiers/ep244.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1818,6 +1872,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1871,7 +1926,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep243.html" class="blog-related-card" style="--card-show-color: #6B47FF">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #6B47FF, white 35%)">Ep 243</span>
-                        <h3>A 3,200-pound NASA spacecraft is expected to reenter… · Fascinating Frontiers</h3>
+                        <h3>A 3,200-pound NASA spacecraft is expected · Fascinating Frontiers</h3>
                     </a>
                     
                     <a href="ep246.html" class="blog-related-card" style="--card-show-color: #6B47FF">
@@ -1881,7 +1936,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep242.html" class="blog-related-card" style="--card-show-color: #6B47FF">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #6B47FF, white 35%)">Ep 242</span>
-                        <h3>Six planets around HD110067 orbit in exact resonance… · Fascinating Frontiers</h3>
+                        <h3>Six planets around HD110067 orbit in exact resonance · Fascinating Frontiers</h3>
                     </a>
                     
                     <a href="ep247.html" class="blog-related-card" style="--card-show-color: #6B47FF">
@@ -1941,7 +1996,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -2038,20 +2093,20 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -2071,7 +2126,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -2095,7 +2150,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2164,7 +2219,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                     <p style="margin-top:0.5rem;font-size:0.85rem;">
-                        <a href="../../personal-interest.html">Personal tips by email — no charge →</a>
+                        <a href="../../personal-interest.html">Hear a Nerra Personal sample →</a>
                         <span style="opacity:0.5;margin:0 0.35rem;">·</span>
                         <a href="../../join.html">Or start Nerra Personal →</a>
                         <a class="nn-account-link" href="../../account.html" style="display:none;margin-left:0.75rem;">Your account →</a>
@@ -2262,19 +2317,40 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2374,8 +2450,8 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=708996ab" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"
@@ -2404,7 +2480,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <button type="button" class="nn-consent-close" aria-label="Close">&times;</button>
             <div class="nn-consent-copy">
                 <h2 class="nn-consent-heading" id="nn-consent-heading">Cookies on Nerra</h2>
-                <div class="nn-consent-text">Some cookies keep the site working. Before you choose, Google gets only basic, cookie-free signals (for example, that a page loaded), with no cookies or IDs that identify you. With your OK you can also turn on: Analytics, which uses Google Analytics cookies to show us which pages and episodes are useful, and Ad measurement, which uses Google Ads to measure sign-ups from our ads. When you sign up for Personal tips, Ad measurement also sends Google a coded (hashed) version of your email. Change your mind any time from Cookie settings at the bottom of every page. <a class="nn-consent-privacy" href="../../privacy-policy.html">Privacy policy</a>.</div>
+                <div class="nn-consent-text">Some cookies keep the site working. Before you choose, Google gets only basic, cookie-free signals (for example, that a page loaded), with no cookies or IDs that identify you. With your OK you can also turn on: Analytics, which uses Google Analytics cookies to show us which pages and episodes are useful, and Ad measurement, which uses Google Ads to measure sign-ups from our ads. When you sign up from a Nerra Personal page, Ad measurement also sends Google a coded (hashed) version of your email. Change your mind any time from Cookie settings at the bottom of every page. <a class="nn-consent-privacy" href="../../privacy-policy.html">Privacy policy</a>.</div>
             </div>
             <div class="nn-consent-actions">
                 <button type="button" class="nn-consent-btn" data-nn-consent="accept-all">Accept all</button>

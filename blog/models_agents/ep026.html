@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Models & Agents Blog RSS" href="https://nerranetwork.com/blog_models_agents.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1223,34 +1224,34 @@
 <h2 id="top-story">Top Story</h2>
 <p>Kevin Gu open-sourced <strong>AutoAgent</strong>, an AI system that builds a Meta agent capable of autonomously upgrading its own harness (tools, system prompts, and evaluation logic) until it ranks #1 on its target task. The same base model (Claude) is used both for execution and evaluation, which the author credits with providing superior failure analysis and iteration quality compared to human oversight. It was demonstrated topping rankings on Terminal-Bench (coding) and spreadsheet-based financial modeling within 24 hours.</p>
 <p>This directly addresses the widespread complaint that "agents suck" not because of model intelligence but because of brittle harnesses. Practitioners can now point this system at almost any domain-specific task and let it self-optimize. The full implementation is available on GitHub for immediate experimentation.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://github.com/kevinrgu/autoagent" target="_blank" rel="noopener" aria-describedby="cite-card">github.com</a><span class="cite-card" id="cite-card" role="tooltip">https://github.com/kevinrgu/autoagent</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://github.com/kevinrgu/autoagent" target="_blank" rel="noopener" aria-describedby="cite-card-1">github.com</a><span class="cite-card" id="cite-card-1" role="tooltip">https://github.com/kevinrgu/autoagent</span></span></p>
 <h2 id="model-updates">Model Updates</h2>
 <p><strong>Gemma 4 31B vs Gemma 4 26B-A4B vs Qwen 3.5 27B blind eval</strong> — r/LocalLLaMA</p>
 <p>A 30-question blind test (code, reasoning, analysis, communication, meta-alignment) judged by Claude Opus 4.6 showed Qwen 3.5 27B winning 46.7% of matchups but suffering format/refusal failures on 10% of questions. Both Gemma 4 31B and the 26B-A4B MoE variant achieved identical 8.82 average scores, with Gemma 4 31B dominating communication and the MoE variant showing strong efficiency when it didn't error out. Gemma 4 31B also placed 3rd on the FoodTruck Bench, beating GLM 5, Qwen 3.5 397B, and several Claude Sonnet variants.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1scwos6/gemma_4_31b_vs_gemma_4_26ba4b_vs_qwen_35_27b/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1scwos6/gemma_4_31b_vs_gemma_4_26ba4b_vs_qwen_35_27b/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1scwos6/gemma_4_31b_vs_gemma_4_26ba4b_vs_qwen_35_27b/" target="_blank" rel="noopener" aria-describedby="cite-card-2">reddit.com</a><span class="cite-card" id="cite-card-2" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1scwos6/gemma_4_31b_vs_gemma_4_26ba4b_vs_qwen_35_27b/</span></span></p>
 <p><strong>Gemma 4 shines as local Windows and Mac agent</strong> — r/LocalLLaMA</p>
 <p>Community reports highlight Gemma 4 (especially the 26B-A4B MoE) as an exceptionally strong local agent for Windows and 16GB hardware. Users report it outperforms Qwen 3.5 27B in real-world coding speed, multilingual support, Systems & DevOps tasks, and creative work such as SVG generation and building a Doom-style raycaster in HTML/JS with far fewer prompts and less looping behavior.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1scx7la/gemma4_is_the_beast_as_windows_agent/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1scx7la/gemma4_is_the_beast_as_windows_agent/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1scx7la/gemma4_is_the_beast_as_windows_agent/" target="_blank" rel="noopener" aria-describedby="cite-card-3">reddit.com</a><span class="cite-card" id="cite-card-3" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1scx7la/gemma4_is_the_beast_as_windows_agent/</span></span></p>
 <p><strong>Alibaba's Qwen team releases new reasoning algorithm</strong> — The Decoder</p>
 <p>The Qwen team introduced a reinforcement learning variant that weights each reasoning step by its influence on future tokens rather than applying uniform rewards. This change reportedly doubles the length of coherent thought processes in reasoning models.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://the-decoder.com/alibabas-qwen-team-makes-ai-models-think-deeper-with-new-algorithm/" target="_blank" rel="noopener" aria-describedby="cite-card">the-decoder.com</a><span class="cite-card" id="cite-card" role="tooltip">https://the-decoder.com/alibabas-qwen-team-makes-ai-models-think-deeper-with-new-algorithm/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://the-decoder.com/alibabas-qwen-team-makes-ai-models-think-deeper-with-new-algorithm/" target="_blank" rel="noopener" aria-describedby="cite-card-4">the-decoder.com</a><span class="cite-card" id="cite-card-4" role="tooltip">https://the-decoder.com/alibabas-qwen-team-makes-ai-models-think-deeper-with-new-algorithm/</span></span></p>
 <h2 id="agent-tool-developments">Agent & Tool Developments</h2>
 <p><strong>AutoAgent self-improving harness</strong> — r/artificial</p>
 <p>The core contribution is treating the agent harness itself as the optimizable artifact. A meta-agent iteratively modifies prompts, tool definitions, and evaluation criteria, using the same model to critique its own performance. This removes humans as the bottleneck for domain-specific agent training.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/artificial/comments/1scx9kw/auto_agent_self_improving_domain_expertise_agent/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/artificial/comments/1scx9kw/auto_agent_self_improving_domain_expertise_agent/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/artificial/comments/1scx9kw/auto_agent_self_improving_domain_expertise_agent/" target="_blank" rel="noopener" aria-describedby="cite-card-5">reddit.com</a><span class="cite-card" id="cite-card-5" role="tooltip">https://www.reddit.com/r/artificial/comments/1scx9kw/auto_agent_self_improving_domain_expertise_agent/</span></span></p>
 <p><strong>OpenClaw with local models on mid-range hardware</strong> — r/LocalLLaMA</p>
 <p>A one-click OpenClaw setup with Gemma 4 and Qwen 3.5 using TurboQuant caching and context warming now runs viable local agents on 16GB MacBook Air / Mac Mini at 10-15 tokens per second. Tool calling reliability was improved through patches to the llama.cpp TurboQuant implementation.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1sciyfg/running_openclaw_with_gemma_4_turboquant_on/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1sciyfg/running_openclaw_with_gemma_4_turboquant_on/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1sciyfg/running_openclaw_with_gemma_4_turboquant_on/" target="_blank" rel="noopener" aria-describedby="cite-card-6">reddit.com</a><span class="cite-card" id="cite-card-6" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1sciyfg/running_openclaw_with_gemma_4_turboquant_on/</span></span></p>
 <h2 id="practical-community">Practical & Community</h2>
 <p><strong>Kreuzberg v4.7.0 document intelligence library</strong> — r/LocalLLaMA</p>
 <p>The Rust-core extraction library now supports 248 languages via tree-sitter, performs AST-level code intelligence (functions, classes, imports, symbols), and dramatically improved Structural F1 scores across 23 formats (LaTeX 0%→100%, XLSX 30%→100%, PDF tables 15.5%→53.7%). It ships as an OpenWebUI backend and includes TOON format for 30-50% lower token usage in agent prompts.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1scv46p/improved_markdown_quality_code_intelligence_for/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1scv46p/improved_markdown_quality_code_intelligence_for/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1scv46p/improved_markdown_quality_code_intelligence_for/" target="_blank" rel="noopener" aria-describedby="cite-card-7">reddit.com</a><span class="cite-card" id="cite-card-7" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1scv46p/improved_markdown_quality_code_intelligence_for/</span></span></p>
 <p><strong>scan-for-secrets 0.1</strong> — Simon Willison's Weblog</p>
 <p>Simon Willison released a simple Python tool that scans directories for API keys and secrets, including common encodings and escaping variants. Built with Claude Code via README-driven development and red/green TDD, it helps safely publish transcripts of local agent sessions.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://simonwillison.net/2026/Apr/5/scan-for-secrets-3/" target="_blank" rel="noopener" aria-describedby="cite-card">simonwillison.net</a><span class="cite-card" id="cite-card" role="tooltip">https://simonwillison.net/2026/Apr/5/scan-for-secrets-3/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://simonwillison.net/2026/Apr/5/scan-for-secrets-3/" target="_blank" rel="noopener" aria-describedby="cite-card-8">simonwillison.net</a><span class="cite-card" id="cite-card-8" role="tooltip">https://simonwillison.net/2026/Apr/5/scan-for-secrets-3/</span></span></p>
 <p><strong>Cadenza: Wandb integration for agents</strong> — r/artificial</p>
 <p>New CLI and Python SDK that imports Wandb projects, indexes runs by config and metrics, and returns only high-performing experiments to agents. Designed to reduce context rot and enable better exploration/exploitation tradeoffs in autonomous research loops.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/artificial/comments/1scmaxt/p_cadenza_connect_wandb_logs_to_agents_easily_for/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/artificial/comments/1scmaxt/p_cadenza_connect_wandb_logs_to_agents_easily_for/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/artificial/comments/1scmaxt/p_cadenza_connect_wandb_logs_to_agents_easily_for/" target="_blank" rel="noopener" aria-describedby="cite-card-9">reddit.com</a><span class="cite-card" id="cite-card-9" role="tooltip">https://www.reddit.com/r/artificial/comments/1scmaxt/p_cadenza_connect_wandb_logs_to_agents_easily_for/</span></span></p>
 <h2 id="under-the-hood-self-improving-agent-harnesses">Under the Hood: Self-Improving Agent Harnesses</h2>
 <p>Everyone talks about "self-improving agents" as if the model simply gets smarter through some magical feedback loop. In practice, the breakthrough in AutoAgent is that it treats the harness — the system prompt, tool schemas, error recovery logic, and evaluation criteria — as the primary optimization target rather than the weights.</p>
 <p>The core insight is that most agent failures are systematic and reproducible once you have a reliable critic. By using the same model family for both acting and judging, the critic shares the exact tokenization, instruction-following quirks, and failure modes of the executor. This creates tighter feedback than a human or different-model judge can provide. The meta-agent then performs a form of program synthesis over the configuration space: mutating prompts, adjusting JSON schemas, changing tool descriptions, and measuring success on a validation set.</p>
@@ -1550,7 +1551,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep026.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep026-share%26utm_content%3Dbody&text=AutoAgent%20autonomously%20optimizes%20its%20own%20harness%20using%E2%80%A6%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep026.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep026-share%26utm_content%3Dbody&text=AutoAgent%20autonomously%20optimizes%20its%20own%20harness%20using%E2%80%A6%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/models_agents/ep026.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep026-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/models_agents/ep026.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep026-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=AutoAgent%20autonomously%20optimizes%20its%20own%20harness%20using%E2%80%A6%20%C2%B7%20Models%20%26%20Agents%20%E2%80%94%20https%3A//nerranetwork.com/blog/models_agents/ep026.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep026-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1644,7 +1645,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep027.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 27</span>
-                        <h3>Gemma 4 delivers massive gains across European languages…</h3>
+                        <h3>Gemma 4 delivers massive gains across European languages · Models & Agents</h3>
                     </a>
                     
                     <a href="ep025.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1654,7 +1655,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep028.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 28</span>
-                        <h3>Meta’s Muse Spark and a production-grade compiler-as-a…</h3>
+                        <h3>Meta’s Muse Spark and a production-grade compiler-as-a… · Models & Agents</h3>
                     </a>
                     
                     <a href="ep024.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1664,7 +1665,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep029.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 29</span>
-                        <h3>Knowledge distillation now compresses full ensembles into…</h3>
+                        <h3>Knowledge distillation now compresses full ensembles · Models & Agents</h3>
                     </a>
                     
                 </div>
@@ -1719,7 +1720,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1816,20 +1817,20 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -1849,7 +1850,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1873,7 +1874,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2040,19 +2041,40 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2152,8 +2174,8 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

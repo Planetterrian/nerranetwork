@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Modern Investing Techniques Blog RSS" href="https://nerranetwork.com/blog_modern_investing.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1224,7 +1225,7 @@
 <p id="story-how-to-evaluate-ma-rumors-when-the-market-refuses-to-believe"><strong>How to evaluate M&A rumors when the market refuses to believe them</strong></p>
 <p>This strategy involves separating corporate announcements from actual shareholder value creation by focusing on three filters: (1) strategic fit and premium offered, (2) historical completion rates for similar deals, and (3) whether the buyer’s own balance sheet and currency strength support the transaction. Today’s news that Estée Lauder has identified luxury goods firm Puig Brands of Spain as a potential merger partner yet the stock failed to rally demonstrates classic “show me” market behavior — investors are pricing in execution risk, regulatory hurdles in the beauty sector, and possibly an insufficient premium.</p>
 <p>To implement this yourself, pull the target’s last four quarters of revenue growth, gross margin trends, and free-cash-flow yield on any major brokerage screener (Questrade, Wealthsimple, or Interactive Brokers). Compare the implied deal multiple against the buyer’s own valuation. Historically this approach has worked best in consumer staples and discretionary sectors during periods of margin compression, delivering outperformance when you only act on confirmed deals rather than rumors. The main risk is time decay — deals can drag on for months, tying up capital.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marketwatch.com/story/estee-lauder-says-it-has-a-suitor-thats-still-not-helping-its-stock-98a063dc?mod=mw_rss_topstories" target="_blank" rel="noopener" aria-describedby="cite-card">marketwatch.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.marketwatch.com/story/estee-lauder-says-it-has-a-suitor-thats-still-not-helping-its-stock-98a063dc?mod=mw_rss_topstories</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marketwatch.com/story/estee-lauder-says-it-has-a-suitor-thats-still-not-helping-its-stock-98a063dc?mod=mw_rss_topstories" target="_blank" rel="noopener" aria-describedby="cite-card-1">marketwatch.com</a><span class="cite-card" id="cite-card-1" role="tooltip">https://www.marketwatch.com/story/estee-lauder-says-it-has-a-suitor-thats-still-not-helping-its-stock-98a063dc?mod=mw_rss_topstories</span></span></p>
 <h2 id="investor-education-hidden-conflicts-in-friendly-financial-advice">Investor Education: Hidden Conflicts in “Friendly” Financial Advice</h2>
 <p>Imagine your friend offers to manage your TFSA and you transfer $75,000 into the products he recommends. The order fills, but what actually happened is that his undisclosed revenue-sharing agreement paid him 0.85% annually on certain mutual funds while similar low-cost ETFs paid him nothing. That 0.85% compounds to roughly $6,375 over five years on your $75k — money that came directly out of your compounded return.</p>
 <p>The mechanism is called revenue sharing or trailer fees. The manufacturer of the financial product pays the adviser an ongoing percentage, creating a clear incentive to recommend higher-fee products even when lower-cost equivalents exist with identical or better benchmarks. What most retail investors don’t realize is that these payments are often not clearly itemized on statements and can continue for decades after the initial sale.</p>
@@ -1249,27 +1250,27 @@
 </li>
 </ul>
 <p><strong>Why This Teaches:</strong> Learning when NOT to trade is one of the highest-ROI skills for individual investors. By requiring at least two aligned factors (catalyst + technical confirmation) plus positive volume, you avoid the emotional “FOMO” entries that destroy long-term returns. This week we are watching the battery-metals and luxury-goods sectors for follow-through; a clean setup with RSI below 35 plus positive news flow would trigger next Monday’s pick. Patience compounds.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://financialpost.com/pmn/business-pmn/battery-metal-curbs-sting-chinese-miners-who-spent-big-in-africa" target="_blank" rel="noopener" aria-describedby="cite-card">financialpost.com</a><span class="cite-card" id="cite-card" role="tooltip">https://financialpost.com/pmn/business-pmn/battery-metal-curbs-sting-chinese-miners-who-spent-big-in-africa</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://financialpost.com/pmn/business-pmn/battery-metal-curbs-sting-chinese-miners-who-spent-big-in-africa" target="_blank" rel="noopener" aria-describedby="cite-card-2">financialpost.com</a><span class="cite-card" id="cite-card-2" role="tooltip">https://financialpost.com/pmn/business-pmn/battery-metal-curbs-sting-chinese-miners-who-spent-big-in-africa</span></span></p>
 <h2 id="tools-techniques">Tools & Techniques</h2>
 <p><strong>Market Participants Survey (Bank of Canada quarterly release):</strong></p>
 <p>This survey polls a diverse set of actual market participants on their expectations for GDP, inflation, and monetary policy. Canadian investors can use the released medians and dispersion data to adjust rate-cut probabilities in their own models before the Bank of Canada’s December 9 interest-rate announcement. Edge comes from seeing where professional forecasts diverge from consensus — often creating short-term positioning opportunities in rate-sensitive TSX sectors such as financials and real estate. Access the report free on the Bank of Canada website the morning of November 9.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bankofcanada.ca/2026/11/release-market-participants-survey-november-9-2026/" target="_blank" rel="noopener" aria-describedby="cite-card">bankofcanada.ca</a><span class="cite-card" id="cite-card" role="tooltip">https://www.bankofcanada.ca/2026/11/release-market-participants-survey-november-9-2026/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bankofcanada.ca/2026/11/release-market-participants-survey-november-9-2026/" target="_blank" rel="noopener" aria-describedby="cite-card-3">bankofcanada.ca</a><span class="cite-card" id="cite-card-3" role="tooltip">https://www.bankofcanada.ca/2026/11/release-market-participants-survey-november-9-2026/</span></span></p>
 <p><strong>Summary of Deliberations release:</strong></p>
 <p>Two weeks after each rate decision, the Bank publishes a detailed summary of what the Governing Council discussed. Reading the exact language on inflation risks versus growth concerns lets you anticipate the tone of the next Monetary Policy Report. Practical use: compare the December 23 summary against current bond yields and adjust duration in your fixed-income ETF holdings inside your RRSP or TFSA.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bankofcanada.ca/2026/12/publication-summary-of-deliberations-december-23-2026/" target="_blank" rel="noopener" aria-describedby="cite-card">bankofcanada.ca</a><span class="cite-card" id="cite-card" role="tooltip">https://www.bankofcanada.ca/2026/12/publication-summary-of-deliberations-december-23-2026/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bankofcanada.ca/2026/12/publication-summary-of-deliberations-december-23-2026/" target="_blank" rel="noopener" aria-describedby="cite-card-4">bankofcanada.ca</a><span class="cite-card" id="cite-card-4" role="tooltip">https://www.bankofcanada.ca/2026/12/publication-summary-of-deliberations-december-23-2026/</span></span></p>
 <h2 id="quick-hits">Quick Hits</h2>
 <p id="story-battery-metal-curbs-sting-chinese-miners-who-spent-big-in-af"><strong>Battery Metal Curbs Sting Chinese Miners Who Spent Big in Africa</strong></p>
 <p>African nations’ new export restrictions on key battery metals are hurting Chinese companies that invested billions to secure supply chains. Canadian investors with exposure to lithium, nickel, or cobalt names on the TSX should monitor how this shifts global pricing power and consider diversified critical-minerals ETFs rather than single-mine bets.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://financialpost.com/pmn/business-pmn/battery-metal-curbs-sting-chinese-miners-who-spent-big-in-africa" target="_blank" rel="noopener" aria-describedby="cite-card">financialpost.com</a><span class="cite-card" id="cite-card" role="tooltip">https://financialpost.com/pmn/business-pmn/battery-metal-curbs-sting-chinese-miners-who-spent-big-in-africa</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://financialpost.com/pmn/business-pmn/battery-metal-curbs-sting-chinese-miners-who-spent-big-in-africa" target="_blank" rel="noopener" aria-describedby="cite-card-5">financialpost.com</a><span class="cite-card" id="cite-card-5" role="tooltip">https://financialpost.com/pmn/business-pmn/battery-metal-curbs-sting-chinese-miners-who-spent-big-in-africa</span></span></p>
 <p id="story-greece-eyes-return-to-developed-markets"><strong>Greece Eyes Return to Developed Markets</strong></p>
 <p>After years in emerging-market status following its debt crisis, Greece is positioning for reclassification to developed-market index status. This creates a potential passive-inflow catalyst for European ETFs with Greek exposure; watch for increased weighting in MSCI and FTSE indices later this year.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bloomberg.com/news/articles/2026-03-24/from-crisis-to-comeback-greece-eyes-return-to-developed-markets" target="_blank" rel="noopener" aria-describedby="cite-card">bloomberg.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.bloomberg.com/news/articles/2026-03-24/from-crisis-to-comeback-greece-eyes-return-to-developed-markets</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bloomberg.com/news/articles/2026-03-24/from-crisis-to-comeback-greece-eyes-return-to-developed-markets" target="_blank" rel="noopener" aria-describedby="cite-card-6">bloomberg.com</a><span class="cite-card" id="cite-card-6" role="tooltip">https://www.bloomberg.com/news/articles/2026-03-24/from-crisis-to-comeback-greece-eyes-return-to-developed-markets</span></span></p>
 <p id="story-fed-holds-steady-as-inflation-fears-grow"><strong>Fed Holds Steady As Inflation Fears Grow</strong></p>
 <p>The Federal Reserve kept policy unchanged while inflation concerns intensified. For Canadian investors this reinforces the divergent policy path between the Fed and Bank of Canada, potentially supporting the CAD in the near term but increasing volatility in cross-border portfolios.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://seekingalpha.com/article/4885198-cio-notebook-fed-holds-steady-inflation-fears-grow?source=feed_all_articles" target="_blank" rel="noopener" aria-describedby="cite-card">seekingalpha.com</a><span class="cite-card" id="cite-card" role="tooltip">https://seekingalpha.com/article/4885198-cio-notebook-fed-holds-steady-inflation-fears-grow?source=feed_all_articles</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://seekingalpha.com/article/4885198-cio-notebook-fed-holds-steady-inflation-fears-grow?source=feed_all_articles" target="_blank" rel="noopener" aria-describedby="cite-card-7">seekingalpha.com</a><span class="cite-card" id="cite-card-7" role="tooltip">https://seekingalpha.com/article/4885198-cio-notebook-fed-holds-steady-inflation-fears-grow?source=feed_all_articles</span></span></p>
 <p id="story-how-the-fed-has-and-hasnt"><strong>How the Fed has — and hasn’t — responded to previous oil price shocks</strong></p>
 <p>Reviewing past Fed reactions to oil-driven inflation spikes provides a useful historical template. With current Middle East tensions, investors should stress-test energy allocations and consider options-based hedges rather than outright directional bets.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://finance.yahoo.com/news/how-the-fed-has--and-hasnt--responded-to-previous-oil-price-shocks-090035039.html" target="_blank" rel="noopener" aria-describedby="cite-card">finance.yahoo.com</a><span class="cite-card" id="cite-card" role="tooltip">https://finance.yahoo.com/news/how-the-fed-has--and-hasnt--responded-to-previous-oil-price-shocks-090035039.html</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://finance.yahoo.com/news/how-the-fed-has--and-hasnt--responded-to-previous-oil-price-shocks-090035039.html" target="_blank" rel="noopener" aria-describedby="cite-card-8">finance.yahoo.com</a><span class="cite-card" id="cite-card-8" role="tooltip">https://finance.yahoo.com/news/how-the-fed-has--and-hasnt--responded-to-previous-oil-price-shocks-090035039.html</span></span></p>
 <p><strong>Financial Disclaimer:</strong> This podcast is for EDUCATIONAL and ENTERTAINMENT purposes only. Nothing discussed constitutes financial advice, investment recommendations, or solicitations to buy or sell securities. The "Practice Investment of the Day" uses SIMULATED trades with NO real money — it is a learning exercise to demonstrate analytical techniques. Past performance does not predict future results. Markets involve risk of loss. Always do your own research and consult a licensed financial advisor before making investment decisions. The host and Nerra Network have no fiduciary relationship with listeners.</p>
             </div>
             
@@ -1526,7 +1527,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/modern_investing/ep003.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep003-share%26utm_content%3Dbody&text=Est%C3%A9e%20Lauder%20confirms%20a%20potential%20merger%20suitor%20%C2%B7%20Modern%20Investing%20Techniques" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/modern_investing/ep003.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep003-share%26utm_content%3Dbody&text=Est%C3%A9e%20Lauder%20confirms%20a%20potential%20merger%20suitor%20%C2%B7%20Modern%20Investing%20Techniques" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/modern_investing/ep003.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep003-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/modern_investing/ep003.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep003-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=Est%C3%A9e%20Lauder%20confirms%20a%20potential%20merger%20suitor%20%C2%B7%20Modern%20Investing%20Techniques%20%E2%80%94%20https%3A//nerranetwork.com/blog/modern_investing/ep003.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep003-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1620,7 +1621,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep004.html" class="blog-related-card" style="--card-show-color: #047857">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #047857, white 35%)">Ep 4</span>
-                        <h3>Brookfield and La Caisse’s $37.25/share takeover of Boralex…</h3>
+                        <h3>Brookfield and La Caisse’s $37.25/share takeover of… · Modern Investing Techniques</h3>
                     </a>
                     
                     <a href="ep002.html" class="blog-related-card" style="--card-show-color: #047857">
@@ -1630,7 +1631,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep005.html" class="blog-related-card" style="--card-show-color: #047857">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #047857, white 35%)">Ep 5</span>
-                        <h3>Short sellers piling into SoFi while XRP gets positive SEC…</h3>
+                        <h3>Short sellers piling into SoFi · Modern Investing Techniques</h3>
                     </a>
                     
                     <a href="ep001.html" class="blog-related-card" style="--card-show-color: #047857">
@@ -1640,7 +1641,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep006.html" class="blog-related-card" style="--card-show-color: #047857">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #047857, white 35%)">Ep 6</span>
-                        <h3>Canada hits the NATO 2% GDP defence target, opening fresh…</h3>
+                        <h3>Canada hits the NATO 2% GDP defence target · Modern Investing Techniques</h3>
                     </a>
                     
                 </div>
@@ -1695,7 +1696,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1792,20 +1793,20 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -1825,7 +1826,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1849,7 +1850,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2016,19 +2017,40 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2128,8 +2150,8 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

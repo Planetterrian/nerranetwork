@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Modern Investing Techniques Blog RSS" href="https://nerranetwork.com/blog_modern_investing.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1224,7 +1225,7 @@
 <p id="story-catalyst-driven-sector-rotation-on-geopolitical-relief"><strong>Catalyst-Driven Sector Rotation on Geopolitical Relief</strong></p>
 <p>This strategy involves rapidly reallocating portfolio weightings toward sectors that benefit from reduced geopolitical risk once a major catalyst materializes. In today’s environment, Trump’s announcement of talks with Iran and the five-day hold on strikes against power plants triggered immediate relief in equities and a pullback in oil prices. The approach requires monitoring headline risk, then shifting exposure from defensive commodity plays into broader market or consumer-facing sectors that thrive when uncertainty drops.</p>
 <p>Implementation example: Use a brokerage screener on Questrade or Wealthsimple to flag energy-heavy holdings, then rotate a 10-15% sleeve into broad-market or technology ETFs when oil prices ease more than 2% on de-escalation news. Historically this works best in the 24-72 hours following major geopolitical pauses, but carries the risk of rapid reversal if talks collapse. Always size positions to no more than 5% portfolio risk per rotation and use tight trailing stops.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bnnbloomberg.ca/business/2026/03/23/oil-prices-ease-and-stocks-jump-after-trump-says-iran-is-talking-with-the-us-despite-irans-denials/" target="_blank" rel="noopener" aria-describedby="cite-card">bnnbloomberg.ca</a><span class="cite-card" id="cite-card" role="tooltip">https://www.bnnbloomberg.ca/business/2026/03/23/oil-prices-ease-and-stocks-jump-after-trump-says-iran-is-talking-with-the-us-despite-irans-denials/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bnnbloomberg.ca/business/2026/03/23/oil-prices-ease-and-stocks-jump-after-trump-says-iran-is-talking-with-the-us-despite-irans-denials/" target="_blank" rel="noopener" aria-describedby="cite-card-1">bnnbloomberg.ca</a><span class="cite-card" id="cite-card-1" role="tooltip">https://www.bnnbloomberg.ca/business/2026/03/23/oil-prices-ease-and-stocks-jump-after-trump-says-iran-is-talking-with-the-us-despite-irans-denials/</span></span></p>
 <h2 id="investor-education-order-flow-and-temporary-liquidity-shocks">Investor Education: Order Flow and Temporary Liquidity Shocks</h2>
 <p>Imagine you placed a market order for an energy ETF last week when Middle East tensions spiked and the bid-ask spread widened from 3 cents to 18 cents in the opening 30 minutes of trading. Your fill came 0.4% worse than the last quoted price because buy-side liquidity evaporated as market makers pulled quotes amid headline risk.</p>
 <p>What actually happens is that during geopolitical shocks, automated market makers and high-frequency participants temporarily reduce size or widen spreads to protect themselves, creating adverse selection for retail market orders. In the provided data, the U.S. dollar also lurched lower on the pause news, showing how macro flows can compound intraday liquidity effects.</p>
@@ -1250,27 +1251,27 @@
 </li>
 </ul>
 <p><strong>Why This Teaches:</strong> This simulated trade demonstrates how to evaluate corporate capital-recycling events rather than chasing raw commodity price moves. Listeners should learn to read press releases for “use of proceeds” language and compare the size of the cash infusion against the company’s market capitalization. Whether the position wins or loses, the discipline of waiting for a concrete balance-sheet catalyst instead of vague sector momentum is a repeatable edge.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bnnbloomberg.ca/press-releases/2026/03/23/liberty-gold-announces-the-sale-of-the-goldstrike-project-for-proceeds-of-us725-million/" target="_blank" rel="noopener" aria-describedby="cite-card">bnnbloomberg.ca</a><span class="cite-card" id="cite-card" role="tooltip">https://www.bnnbloomberg.ca/press-releases/2026/03/23/liberty-gold-announces-the-sale-of-the-goldstrike-project-for-proceeds-of-us725-million/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bnnbloomberg.ca/press-releases/2026/03/23/liberty-gold-announces-the-sale-of-the-goldstrike-project-for-proceeds-of-us725-million/" target="_blank" rel="noopener" aria-describedby="cite-card-2">bnnbloomberg.ca</a><span class="cite-card" id="cite-card-2" role="tooltip">https://www.bnnbloomberg.ca/press-releases/2026/03/23/liberty-gold-announces-the-sale-of-the-goldstrike-project-for-proceeds-of-us725-million/</span></span></p>
 <h2 id="tools-techniques">Tools & Techniques</h2>
 <p><strong>Glass Lewis Proxy Voting Research:</strong></p>
 <p>Leading independent proxy advisory firm Glass Lewis has endorsed Aptose’s plan of arrangement. Canadian investors holding shares in companies undergoing mergers or acquisitions can access Glass Lewis reports (often summarized in company filings or through certain brokerage research portals) to inform their vote. This gives retail shareholders the same analytical framework institutional investors use when deciding whether to approve takeovers. Check your brokerage’s corporate actions section or SEDAR+ for the full circular when similar situations arise.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bnnbloomberg.ca/press-releases/2026/03/23/leading-independent-proxy-advisory-firm-glass-lewis-endorses-aptose-plan-of-arrangement/" target="_blank" rel="noopener" aria-describedby="cite-card">bnnbloomberg.ca</a><span class="cite-card" id="cite-card" role="tooltip">https://www.bnnbloomberg.ca/press-releases/2026/03/23/leading-independent-proxy-advisory-firm-glass-lewis-endorses-aptose-plan-of-arrangement/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bnnbloomberg.ca/press-releases/2026/03/23/leading-independent-proxy-advisory-firm-glass-lewis-endorses-aptose-plan-of-arrangement/" target="_blank" rel="noopener" aria-describedby="cite-card-3">bnnbloomberg.ca</a><span class="cite-card" id="cite-card-3" role="tooltip">https://www.bnnbloomberg.ca/press-releases/2026/03/23/leading-independent-proxy-advisory-firm-glass-lewis-endorses-aptose-plan-of-arrangement/</span></span></p>
 <p><strong>NowVertical AI-Powered Delivery Acceleration Tracking:</strong></p>
 <p>NowVertical announced expansion of a cloud data migration engagement after using AI to accelerate delivery. While the specific platform is enterprise-focused, retail investors can track similar small-cap AI services companies by monitoring contract expansion announcements and using free tools like TradingView to set alerts on TSXV:NOW. This illustrates how AI is moving from hype to measurable productivity gains that can drive revenue for smaller technology names.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bnnbloomberg.ca/press-releases/2026/03/23/nowvertical-expands-cloud-migration-engagement-following-ai-powered-delivery-acceleration/" target="_blank" rel="noopener" aria-describedby="cite-card">bnnbloomberg.ca</a><span class="cite-card" id="cite-card" role="tooltip">https://www.bnnbloomberg.ca/press-releases/2026/03/23/nowvertical-expands-cloud-migration-engagement-following-ai-powered-delivery-acceleration/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bnnbloomberg.ca/press-releases/2026/03/23/nowvertical-expands-cloud-migration-engagement-following-ai-powered-delivery-acceleration/" target="_blank" rel="noopener" aria-describedby="cite-card-4">bnnbloomberg.ca</a><span class="cite-card" id="cite-card-4" role="tooltip">https://www.bnnbloomberg.ca/press-releases/2026/03/23/nowvertical-expands-cloud-migration-engagement-following-ai-powered-delivery-acceleration/</span></span></p>
 <h2 id="quick-hits">Quick Hits</h2>
 <p id="story-bombardier-completes-consent-solicitation"><strong>Bombardier Completes Consent Solicitation</strong></p>
 <p>Bombardier received the requisite written consents to amend the indenture governing its 7.450% Notes due 2034. Fixed-income investors in Canadian corporates should note that successful consent solicitations often reduce near-term refinancing risk and can support the issuer’s credit spreads.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bnnbloomberg.ca/press-releases/2026/03/23/bombardier-announces-successful-completion-of-consent-solicitation-with-respect-to-its-7450-notes-due-2034/" target="_blank" rel="noopener" aria-describedby="cite-card">bnnbloomberg.ca</a><span class="cite-card" id="cite-card" role="tooltip">https://www.bnnbloomberg.ca/press-releases/2026/03/23/bombardier-announces-successful-completion-of-consent-solicitation-with-respect-to-its-7450-notes-due-2034/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bnnbloomberg.ca/press-releases/2026/03/23/bombardier-announces-successful-completion-of-consent-solicitation-with-respect-to-its-7450-notes-due-2034/" target="_blank" rel="noopener" aria-describedby="cite-card-5">bnnbloomberg.ca</a><span class="cite-card" id="cite-card-5" role="tooltip">https://www.bnnbloomberg.ca/press-releases/2026/03/23/bombardier-announces-successful-completion-of-consent-solicitation-with-respect-to-its-7450-notes-due-2034/</span></span></p>
 <p id="story-arbutus-strong-cash-position"><strong>Arbutus Strong Cash Position</strong></p>
 <p>Arbutus reported cash, cash equivalents and marketable securities of $91.5M as of December 2025. Biotech investors can use this as a benchmark when screening for names with multi-year runways; a strong balance sheet reduces dilution risk in the current higher-interest-rate environment.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bnnbloomberg.ca/press-releases/2026/03/23/arbutus-reports-fourth-quarter-and-year-end-2025-financial-results-and-provides-corporate-update/" target="_blank" rel="noopener" aria-describedby="cite-card">bnnbloomberg.ca</a><span class="cite-card" id="cite-card" role="tooltip">https://www.bnnbloomberg.ca/press-releases/2026/03/23/arbutus-reports-fourth-quarter-and-year-end-2025-financial-results-and-provides-corporate-update/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bnnbloomberg.ca/press-releases/2026/03/23/arbutus-reports-fourth-quarter-and-year-end-2025-financial-results-and-provides-corporate-update/" target="_blank" rel="noopener" aria-describedby="cite-card-6">bnnbloomberg.ca</a><span class="cite-card" id="cite-card-6" role="tooltip">https://www.bnnbloomberg.ca/press-releases/2026/03/23/arbutus-reports-fourth-quarter-and-year-end-2025-financial-results-and-provides-corporate-update/</span></span></p>
 <p id="story-blackrock-ceo-on-staying-invested"><strong>BlackRock CEO on Staying Invested</strong></p>
 <p>BlackRock CEO Larry Fink urged clients to stay invested amid volatility while flagging AI as a major reshaping force. This reinforces a core rule for TFSA and RRSP portfolios: avoid reactive de-risking during geopolitical noise and instead maintain core equity exposure while selectively adding to secular themes like AI.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bnnbloomberg.ca/business/2026/03/23/blackrock-ceo-fink-backs-staying-invested-amid-volatility-flags-ai-shift/" target="_blank" rel="noopener" aria-describedby="cite-card">bnnbloomberg.ca</a><span class="cite-card" id="cite-card" role="tooltip">https://www.bnnbloomberg.ca/business/2026/03/23/blackrock-ceo-fink-backs-staying-invested-amid-volatility-flags-ai-shift/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bnnbloomberg.ca/business/2026/03/23/blackrock-ceo-fink-backs-staying-invested-amid-volatility-flags-ai-shift/" target="_blank" rel="noopener" aria-describedby="cite-card-7">bnnbloomberg.ca</a><span class="cite-card" id="cite-card-7" role="tooltip">https://www.bnnbloomberg.ca/business/2026/03/23/blackrock-ceo-fink-backs-staying-invested-amid-volatility-flags-ai-shift/</span></span></p>
 <p id="story-doordash-emergency-relief-program"><strong>DoorDash Emergency Relief Program</strong></p>
 <p>DoorDash is launching an emergency relief program to help U.S. gig workers offset surging fuel costs. Investors in gig-economy or consumer-discretionary names should watch how input-cost volatility flows through to margins and whether similar programs become a competitive moat or just a temporary expense.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bnnbloomberg.ca/business/2026/03/23/doordash-rolls-out-emergency-relief-program-as-surging-pump-prices-hit-gig-workers/" target="_blank" rel="noopener" aria-describedby="cite-card">bnnbloomberg.ca</a><span class="cite-card" id="cite-card" role="tooltip">https://www.bnnbloomberg.ca/business/2026/03/23/doordash-rolls-out-emergency-relief-program-as-surging-pump-prices-hit-gig-workers/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bnnbloomberg.ca/business/2026/03/23/doordash-rolls-out-emergency-relief-program-as-surging-pump-prices-hit-gig-workers/" target="_blank" rel="noopener" aria-describedby="cite-card-8">bnnbloomberg.ca</a><span class="cite-card" id="cite-card-8" role="tooltip">https://www.bnnbloomberg.ca/business/2026/03/23/doordash-rolls-out-emergency-relief-program-as-surging-pump-prices-hit-gig-workers/</span></span></p>
 <p><strong>Financial Disclaimer:</strong> This podcast is for EDUCATIONAL and ENTERTAINMENT purposes only. Nothing discussed constitutes financial advice, investment recommendations, or solicitations to buy or sell securities. The "Practice Investment of the Day" uses SIMULATED trades with NO real money — it is a learning exercise to demonstrate analytical techniques. Past performance does not predict future results. Markets involve risk of loss. Always do your own research and consult a licensed financial advisor before making investment decisions. The host and Nerra Network have no fiduciary relationship with listeners.</p>
             </div>
             
@@ -1545,7 +1546,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/modern_investing/ep002.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep002-share%26utm_content%3Dbody&text=Stocks%20jump%20and%20oil%20eases%20after%20Trump%20says%20Iran%20is%20talking%20%C2%B7%20Modern%20Investing%20Techniques" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/modern_investing/ep002.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep002-share%26utm_content%3Dbody&text=Stocks%20jump%20and%20oil%20eases%20after%20Trump%20says%20Iran%20is%20talking%20%C2%B7%20Modern%20Investing%20Techniques" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/modern_investing/ep002.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep002-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/modern_investing/ep002.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep002-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=Stocks%20jump%20and%20oil%20eases%20after%20Trump%20says%20Iran%20is%20talking%20%C2%B7%20Modern%20Investing%20Techniques%20%E2%80%94%20https%3A//nerranetwork.com/blog/modern_investing/ep002.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep002-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1639,7 +1640,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep003.html" class="blog-related-card" style="--card-show-color: #047857">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #047857, white 35%)">Ep 3</span>
-                        <h3>Estée Lauder confirms a potential merger suitor yet its…</h3>
+                        <h3>Estée Lauder confirms a potential merger suitor · Modern Investing Techniques</h3>
                     </a>
                     
                     <a href="ep001.html" class="blog-related-card" style="--card-show-color: #047857">
@@ -1649,17 +1650,17 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep004.html" class="blog-related-card" style="--card-show-color: #047857">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #047857, white 35%)">Ep 4</span>
-                        <h3>Brookfield and La Caisse’s $37.25/share takeover of Boralex…</h3>
+                        <h3>Brookfield and La Caisse’s $37.25/share takeover of… · Modern Investing Techniques</h3>
                     </a>
                     
                     <a href="ep005.html" class="blog-related-card" style="--card-show-color: #047857">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #047857, white 35%)">Ep 5</span>
-                        <h3>Short sellers piling into SoFi while XRP gets positive SEC…</h3>
+                        <h3>Short sellers piling into SoFi · Modern Investing Techniques</h3>
                     </a>
                     
                     <a href="ep006.html" class="blog-related-card" style="--card-show-color: #047857">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #047857, white 35%)">Ep 6</span>
-                        <h3>Canada hits the NATO 2% GDP defence target, opening fresh…</h3>
+                        <h3>Canada hits the NATO 2% GDP defence target · Modern Investing Techniques</h3>
                     </a>
                     
                 </div>
@@ -1714,7 +1715,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1811,20 +1812,20 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -1844,7 +1845,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1868,7 +1869,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2035,19 +2036,40 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2147,8 +2169,8 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

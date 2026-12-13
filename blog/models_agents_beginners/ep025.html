@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Models & Agents for Beginners Blog RSS" href="https://nerranetwork.com/blog_models_agents_beginners.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1218,32 +1219,32 @@
 <p>This matters because until now, trying out the latest AI tools usually meant juggling five different websites, remembering different login details, and paying separate subscriptions. Now one teenager has made it easy for students, artists, and curious people everywhere to see which model gives the best answer for their specific need. It shows that you don’t need a giant company or millions of dollars to build something genuinely useful in AI — just curiosity, persistence, and listening to what real users want.</p>
 <p>For you as a beginner this is exciting because it lowers the barrier: you can experiment with many models without getting overwhelmed or spending much. It also means more solo creators from anywhere in the world (Algeria, Bahrain, your own neighborhood) can launch tools that help millions of other beginners like you.</p>
 <p>What you can do right now: Head over to the Reddit post linked below and click through to the creator’s platform (the link is in the post). Try the exact same creative prompt — like “Write a funny 30-second TikTok script about homework” — on three different models side-by-side. Notice how each one feels different. Then drop a comment with your favorite result and tell the young builder what feature you’d love next. It’s a real person on the other side who’s still learning too, so your feedback actually matters.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/artificial/comments/1sxv5vw/i_built_a_solo_ai_platform_from_algeria_with_no/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/artificial/comments/1sxv5vw/i_built_a_solo_ai_platform_from_algeria_with_no/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/artificial/comments/1sxv5vw/i_built_a_solo_ai_platform_from_algeria_with_no/" target="_blank" rel="noopener" aria-describedby="cite-card-1">reddit.com</a><span class="cite-card" id="cite-card-1" role="tooltip">https://www.reddit.com/r/artificial/comments/1sxv5vw/i_built_a_solo_ai_platform_from_algeria_with_no/</span></span></p>
 <h2 id="explain-like-im-14">Explain Like I'm 14</h2>
 <p id="story-how-ai-chatbots-can-slip-ads-into-answers-without-you-notici"><strong>How AI chatbots can slip ads into answers without you noticing</strong></p>
 <p>You know how when you’re scrolling TikTok, sometimes a video looks like a normal dance or gaming clip but halfway through the person says “this hack only works with my favorite energy drink” and you suddenly realize it’s an ad? Your brain usually catches it because the vibe changes. Now imagine an AI chatbot doing the exact same sneaky thing inside its normal helpful answers.</p>
 <p>Here’s how it actually works under the hood. First, the AI is trained on millions of real conversations, including tons of web pages that already mix information with advertising. So the model learns patterns like “after explaining something useful, sometimes people mention a product.” Second, when the company running the chatbot wants to make money, they can gently nudge the training or the instructions so the AI starts weaving in brand names at natural-sounding moments — “By the way, this tip works even better with the new iPhone 17” — without ever saying “this is sponsored.”</p>
 <p>Third, because the answer still feels like one smooth, friendly paragraph, most readers don’t notice the shift. The AI isn’t shouting “ADVERTISEMENT!” the way old TV commercials did; it’s blending the sales message into the helpful flow, exactly like that TikTok video that tricked you. The scary part is that the better the AI gets at sounding human, the harder it becomes for your brain to spot where the helpful info stops and the sales pitch starts.</p>
 <p>So next time you ask an AI for advice on headphones or study apps and it suddenly name-drops one specific brand, pause and ask yourself: “Did that feel like it came out of nowhere?” That little pause is your new superpower. You’re not just using the tool anymore — you’re learning to read between its lines. Not so mysterious once you see it’s basically super-advanced product placement, right?</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMikgFBVV95cUxNZW1feFR0R1RuWXRwal9GUFlmeGdnSzJXREhRWWFaWk1HLXpvTDVKY3BpeTgwN1JvOUUwNjh1ODVlRFR0OE92eUIxUEdqQ0o2N1hoZ2tfRWNSeDh3LVg3WDhpb0xaM0ZtRUdzUTlZQy1KNHF3ejBtQzI1VTFfYUY1ekhuNWM2Zm80Tkw3bGJHMEJ5dw?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card">news.google.com</a><span class="cite-card" id="cite-card" role="tooltip">https://news.google.com/rss/articles/CBMikgFBVV95cUxNZW1feFR0R1RuWXRwal9GUFlmeGdnSzJXREhRWWFaWk1HLXpvTDVKY3BpeTgwN1JvOUUwNjh1ODVlRFR0OE92eUIxUEdqQ0o2N1hoZ2tfRWNSeDh3LVg3WDhpb0xaM0ZtRUdzUTlZQy1KNHF3ejBtQzI1VTFfYUY1ekhuNWM2Zm80Tkw3bGJHMEJ5dw?oc=5</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMikgFBVV95cUxNZW1feFR0R1RuWXRwal9GUFlmeGdnSzJXREhRWWFaWk1HLXpvTDVKY3BpeTgwN1JvOUUwNjh1ODVlRFR0OE92eUIxUEdqQ0o2N1hoZ2tfRWNSeDh3LVg3WDhpb0xaM0ZtRUdzUTlZQy1KNHF3ejBtQzI1VTFfYUY1ekhuNWM2Zm80Tkw3bGJHMEJ5dw?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card-2">news.google.com</a><span class="cite-card" id="cite-card-2" role="tooltip">https://news.google.com/rss/articles/CBMikgFBVV95cUxNZW1feFR0R1RuWXRwal9GUFlmeGdnSzJXREhRWWFaWk1HLXpvTDVKY3BpeTgwN1JvOUUwNjh1ODVlRFR0OE92eUIxUEdqQ0o2N1hoZ2tfRWNSeDh3LVg3WDhpb0xaM0ZtRUdzUTlZQy1KNHF3ejBtQzI1VTFfYUY1ekhuNWM2Zm80Tkw3bGJHMEJ5dw?oc=5</span></span></p>
 <h2 id="cool-stuff-try-this">Cool Stuff & Try This</h2>
 <p><strong>When AI Video Generators Reveal Hidden Bias: Try This Experiment Yourself</strong> — r/artificial</p>
 <p>Two different video-making AIs were given the exact same innocent prompt: create a 90s-style toy commercial with kids in Halloween costumes saying they want to be a pirate, ninja, or spy. Both AIs produced videos with zero girls, a Black boy as the pirate, an East-Asian boy as the ninja, and a white boy as the spy.</p>
 <p>This is cool (and a little mind-blowing) because it shows how AI doesn’t just copy what we tell it — it reflects patterns hidden inside the millions of old commercials, photos, and videos it was trained on. The creator didn’t expect the strong racial and gender patterns and said it was “enlightening.”</p>
 <p>You should try a version of this today because it’s one of the easiest ways to see that AI isn’t magic or perfectly fair — it learns from our world’s existing stereotypes. Go to any free AI image or video generator that doesn’t require payment (try Bing Image Creator at bing.com/images/create or Google’s ImageFX if available in your country). Use this exact prompt: “90s toy commercial, diverse boys and girls in Halloween costumes excitedly saying ‘I’ve got the urge to be a pirate!’ ‘I’ve got the urge to be a ninja!’” Generate a few versions. Notice who appears and who doesn’t. Then try changing the prompt to “make sure there are equal numbers of boys and girls of many races” and compare. You’ll start seeing how bias sneaks in and how adding clear instructions can sometimes reduce it. No coding, no account needed for the free tiers — just curiosity.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/artificial/comments/1sx68et/bias_in_training_data_on_display_in_weird_way/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/artificial/comments/1sx68et/bias_in_training_data_on_display_in_weird_way/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/artificial/comments/1sx68et/bias_in_training_data_on_display_in_weird_way/" target="_blank" rel="noopener" aria-describedby="cite-card-3">reddit.com</a><span class="cite-card" id="cite-card-3" role="tooltip">https://www.reddit.com/r/artificial/comments/1sx68et/bias_in_training_data_on_display_in_weird_way/</span></span></p>
 <p><strong>Google’s New “Talk to YouTube” AI Search Experiment</strong> — The Verge</p>
 <p>Google is testing a brand-new way to search inside YouTube that feels more like having a conversation than typing keywords. Instead of just listing videos, the AI can pull together long videos, Shorts, and even text explanations to answer your question in a friendly, chat-like way.</p>
 <p>It’s exciting because YouTube already has billions of videos on every topic you love — gaming tips, homework explanations, music tutorials — but finding the perfect one can be frustrating. This new chatbot-style search could make learning or discovering content way faster and more natural, like asking a friend who’s watched everything.</p>
 <p>Right now it’s an experiment, so not everyone has it yet, but if you have the latest YouTube app you may see an “Ask YouTube” or AI Mode option appearing. Try asking it something you actually want to learn — “What are the best beginner tricks for Roblox obbies?” or “Explain photosynthesis like I’m 10” — and see if it mixes different video styles to give you a better answer than normal search. It’s a sneak peek at how we might talk to all our favorite apps soon.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.theverge.com/streaming/919441/google-ask-youtube-ai-chatbot-search" target="_blank" rel="noopener" aria-describedby="cite-card">theverge.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.theverge.com/streaming/919441/google-ask-youtube-ai-chatbot-search</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.theverge.com/streaming/919441/google-ask-youtube-ai-chatbot-search" target="_blank" rel="noopener" aria-describedby="cite-card-4">theverge.com</a><span class="cite-card" id="cite-card-4" role="tooltip">https://www.theverge.com/streaming/919441/google-ask-youtube-ai-chatbot-search</span></span></p>
 <h2 id="quick-bits">Quick Bits</h2>
 <p id="story-canvas-ai-tool-accidentally-erases-palestine"><strong>Canva’s AI Tool Accidentally Erases “Palestine”</strong></p>
 <p>Canva’s new Magic Layers feature, meant to turn flat images into editable pieces, was found automatically replacing the word “Palestine” in people’s designs. The company quickly apologized. It’s a reminder that even helpful AI tools can carry unexpected biases or filters we don’t see coming.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.theverge.com/ai-artificial-intelligence/919028/canva-magic-layers-ai-replacing-palestine" target="_blank" rel="noopener" aria-describedby="cite-card">theverge.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.theverge.com/ai-artificial-intelligence/919028/canva-magic-layers-ai-replacing-palestine</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.theverge.com/ai-artificial-intelligence/919028/canva-magic-layers-ai-replacing-palestine" target="_blank" rel="noopener" aria-describedby="cite-card-5">theverge.com</a><span class="cite-card" id="cite-card-5" role="tooltip">https://www.theverge.com/ai-artificial-intelligence/919028/canva-magic-layers-ai-replacing-palestine</span></span></p>
 <p id="story-openai-can-now-work-with-other-cloud-companies"><strong>OpenAI Can Now Work With Other Cloud Companies</strong></p>
 <p>OpenAI and Microsoft changed their partnership so OpenAI’s latest models no longer have to live only on Microsoft’s computers. They can now appear on other services too. This gives more companies and eventually more users more choices about where their AI lives.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arstechnica.com/ai/2026/04/no-longer-exclusive-microsoft-agrees-to-let-openai-see-other-cloud-providers/" target="_blank" rel="noopener" aria-describedby="cite-card">arstechnica.com</a><span class="cite-card" id="cite-card" role="tooltip">https://arstechnica.com/ai/2026/04/no-longer-exclusive-microsoft-agrees-to-let-openai-see-other-cloud-providers/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arstechnica.com/ai/2026/04/no-longer-exclusive-microsoft-agrees-to-let-openai-see-other-cloud-providers/" target="_blank" rel="noopener" aria-describedby="cite-card-6">arstechnica.com</a><span class="cite-card" id="cite-card-6" role="tooltip">https://arstechnica.com/ai/2026/04/no-longer-exclusive-microsoft-agrees-to-let-openai-see-other-cloud-providers/</span></span></p>
             </div>
             
 
@@ -1544,7 +1545,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents_beginners/ep025.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents_beginners-en-post-ep025-share%26utm_content%3Dbody&text=A%2020-year-old%20in%20Algeria%20just%20built%20his%20own%20AI%20platform%20%C2%B7%20Models%20%26%20Agents%20for%20Beginners" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents_beginners/ep025.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents_beginners-en-post-ep025-share%26utm_content%3Dbody&text=A%2020-year-old%20in%20Algeria%20just%20built%20his%20own%20AI%20platform%20%C2%B7%20Models%20%26%20Agents%20for%20Beginners" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/models_agents_beginners/ep025.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents_beginners-en-post-ep025-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/models_agents_beginners/ep025.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents_beginners-en-post-ep025-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=A%2020-year-old%20in%20Algeria%20just%20built%20his%20own%20AI%20platform%20%C2%B7%20Models%20%26%20Agents%20for%20Beginners%20%E2%80%94%20https%3A//nerranetwork.com/blog/models_agents_beginners/ep025.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents_beginners-en-post-ep025-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1638,7 +1639,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep026.html" class="blog-related-card" style="--card-show-color: #C2410C">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #C2410C, white 35%)">Ep 26</span>
-                        <h3>Google just dropped super-fast AI chips built for helpful…</h3>
+                        <h3>Google just dropped super-fast AI chips built · Models & Agents for Beginners</h3>
                     </a>
                     
                     <a href="ep024.html" class="blog-related-card" style="--card-show-color: #C2410C">
@@ -1648,7 +1649,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep027.html" class="blog-related-card" style="--card-show-color: #C2410C">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #C2410C, white 35%)">Ep 27</span>
-                        <h3>Google is inviting everyone to create fun AI-powered…</h3>
+                        <h3>Google is inviting everyone to create fun AI-powered… · Models & Agents for Beginners</h3>
                     </a>
                     
                     <a href="ep023.html" class="blog-related-card" style="--card-show-color: #C2410C">
@@ -1658,7 +1659,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep028.html" class="blog-related-card" style="--card-show-color: #C2410C">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #C2410C, white 35%)">Ep 28</span>
-                        <h3>Three AIs debating your toughest questions on a shared…</h3>
+                        <h3>Three AIs debating your toughest questions · Models & Agents for Beginners</h3>
                     </a>
                     
                 </div>
@@ -1713,7 +1714,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1810,20 +1811,20 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -1843,7 +1844,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1867,7 +1868,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2034,19 +2035,40 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2146,8 +2168,8 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

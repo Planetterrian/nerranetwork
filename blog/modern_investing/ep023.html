@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Modern Investing Techniques Blog RSS" href="https://nerranetwork.com/blog_modern_investing.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1222,7 +1223,7 @@
 <h2 id="strategy-spotlight">Strategy Spotlight</h2>
 <p>Narrow earnings revision participation focuses on the specific stocks and sectors where analysts are aggressively lifting forward estimates rather than owning the broad market. Goldman Sachs notes these narrow pockets of strength in revisions have driven the S&P 500 to its record high even as market breadth remains constrained. Today's conditions make it relevant because upcoming inflation and retail data could widen or narrow those revision pockets further, particularly in areas seeing positive analyst adjustments.</p>
 <p>To implement, screen for companies with the largest upward 12-month EPS revisions using broker platforms or free tools on sites like Investing.com, then layer in volume trends and Canadian tax implications for TFSA holdings. This strategy has worked best historically during late-cycle or low-breadth periods when a handful of names carry indices, delivering outperformance versus equal-weighted benchmarks. Risks include sudden revision reversals if data disappoints, leading to concentrated drawdowns.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bloomberg.com/news/articles/2026-04-20/goldman-s-snider-says-narrow-earnings-strength-fuels-stock-rally" target="_blank" rel="noopener" aria-describedby="cite-card">bloomberg.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.bloomberg.com/news/articles/2026-04-20/goldman-s-snider-says-narrow-earnings-strength-fuels-stock-rally</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bloomberg.com/news/articles/2026-04-20/goldman-s-snider-says-narrow-earnings-strength-fuels-stock-rally" target="_blank" rel="noopener" aria-describedby="cite-card-1">bloomberg.com</a><span class="cite-card" id="cite-card-1" role="tooltip">https://www.bloomberg.com/news/articles/2026-04-20/goldman-s-snider-says-narrow-earnings-strength-fuels-stock-rally</span></span></p>
 <h2 id="investor-education-technical-analysis-fundamentals-for-modern-investors">Investor Education: Technical Analysis Fundamentals for Modern Investors</h2>
 <p>Imagine you bought an energy stock this morning on what looked like a breakout above its 200-day moving average after oil futures climbed, only for it to stall at resistance and give back 3% by afternoon. What actually happened is that the 200-day moving average (the average closing price over the past 200 trading days) often acts as dynamic resistance in choppy macro environments, while the 50-day moving average provides shorter-term trend context—crossovers between them (golden or death crosses) have statistical backing in trending markets but fail more than 40% of the time in range-bound ones.</p>
 <p>Support is a price zone where buyers historically step in (visible via multiple bounces), resistance is the opposite where sellers dominate, and both gain reliability when aligned with the 50-day or 200-day averages. RSI (14-period) above 70 signals overbought conditions that often precede mean reversion, while below 30 flags oversold bounces; MACD tracks momentum shifts via its signal line crossovers. Volume analysis confirms validity—if a breakout occurs on 1.5x or greater 20-day average volume, it succeeds roughly 65% more often per academic studies on chart patterns.</p>
@@ -1250,7 +1251,7 @@
 </li>
 </ul>
 <p><strong>Why This Teaches:</strong> This trade demonstrates filtering analyst revisions for those backed by concrete trial acceleration and probability shifts rather than generic commentary. Listeners learn to act opportunistically on high-conviction updates while respecting flash-trade discipline and position sizing to avoid overexposure in volatile healthcare names.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/investing/comments/1sqkf1a/cldx_at_35_just_got_raised_to_45_by_barclays_for/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/investing/comments/1sqkf1a/cldx_at_35_just_got_raised_to_45_by_barclays_for/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/investing/comments/1sqkf1a/cldx_at_35_just_got_raised_to_45_by_barclays_for/" target="_blank" rel="noopener" aria-describedby="cite-card-2">reddit.com</a><span class="cite-card" id="cite-card-2" role="tooltip">https://www.reddit.com/r/investing/comments/1sqkf1a/cldx_at_35_just_got_raised_to_45_by_barclays_for/</span></span></p>
 <h2 id="yesterdays-trade-review">Yesterday's Trade Review</h2>
 <p><strong>Last Weekly Hold:</strong> LUCID</p>
 <p><strong>Result:</strong> Market data was unavailable for evaluation.</p>
@@ -1279,27 +1280,27 @@
 <h2 id="tools-techniques">Tools & Techniques</h2>
 <p><strong>Investing.com Analyst Ratings Aggregator: Source</strong></p>
 <p>This free web tool aggregates real-time analyst actions including Evercore ISI reiterating IBM after its Q1 beat, letting individual investors scan for fresh conviction shifts across hundreds of names daily. It delivers edge by surfacing specific rationales (beats, outlook changes) faster than waiting for full reports, especially useful in narrow revision environments. Active Canadian investors should use the free tier via browser or app to cross-check with TSX-listed peers before TFSA entries; premium unlocks alerts.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.investing.com/news/analyst-ratings/evercore-isi-reiterates-ibm-stock-rating-on-q1-beat-expectations-93CH-4622609" target="_blank" rel="noopener" aria-describedby="cite-card">investing.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.investing.com/news/analyst-ratings/evercore-isi-reiterates-ibm-stock-rating-on-q1-beat-expectations-93CH-4622609</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.investing.com/news/analyst-ratings/evercore-isi-reiterates-ibm-stock-rating-on-q1-beat-expectations-93CH-4622609" target="_blank" rel="noopener" aria-describedby="cite-card-3">investing.com</a><span class="cite-card" id="cite-card-3" role="tooltip">https://www.investing.com/news/analyst-ratings/evercore-isi-reiterates-ibm-stock-rating-on-q1-beat-expectations-93CH-4622609</span></span></p>
 <p><strong>Raymond James Research Portal Technique: Source</strong></p>
 <p>This broker research feed highlights sector-specific calls such as reiterating Strong Buy on Expand Energy with a $145 target and Antero Resources based on production outlooks, enabling targeted energy rotation without broad index exposure. It provides concrete price targets and variables for modeling expected returns versus benchmarks like the TSX energy sub-index. Retail users with Questrade or Interactive Brokers can access similar research tabs at no added cost on approved accounts; combine with your own free-cash-flow checks for best results.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.investing.com/news/analyst-ratings/raymond-james-reiterates-strong-buy-on-expand-energy-stock-145-target-93CH-4622607" target="_blank" rel="noopener" aria-describedby="cite-card">investing.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.investing.com/news/analyst-ratings/raymond-james-reiterates-strong-buy-on-expand-energy-stock-145-target-93CH-4622607</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.investing.com/news/analyst-ratings/raymond-james-reiterates-strong-buy-on-expand-energy-stock-145-target-93CH-4622607" target="_blank" rel="noopener" aria-describedby="cite-card-4">investing.com</a><span class="cite-card" id="cite-card-4" role="tooltip">https://www.investing.com/news/analyst-ratings/raymond-james-reiterates-strong-buy-on-expand-energy-stock-145-target-93CH-4622607</span></span></p>
 <h2 id="quick-hits">Quick Hits</h2>
 <p id="story-commercial-real-estate-market-at-turning-point-as-vacancies"><strong>Commercial real estate market at turning point as vacancies drop: report</strong></p>
 <p>Canada’s office and industrial vacancy rates declined simultaneously for the first time since 2020, suggesting the sector may have reached a recovery inflection per new analysis.</p>
 <p><strong>Action:</strong> Add Canadian commercial REIT exposure via TSX-listed vehicles in your RRSP if national vacancy data shows further improvement next quarter.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bnnbloomberg.ca/business/real-estate/2026/04/20/commercial-real-estate-market-at-turning-point-as-vacancies-drop-report/" target="_blank" rel="noopener" aria-describedby="cite-card">bnnbloomberg.ca</a><span class="cite-card" id="cite-card" role="tooltip">https://www.bnnbloomberg.ca/business/real-estate/2026/04/20/commercial-real-estate-market-at-turning-point-as-vacancies-drop-report/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bnnbloomberg.ca/business/real-estate/2026/04/20/commercial-real-estate-market-at-turning-point-as-vacancies-drop-report/" target="_blank" rel="noopener" aria-describedby="cite-card-5">bnnbloomberg.ca</a><span class="cite-card" id="cite-card-5" role="tooltip">https://www.bnnbloomberg.ca/business/real-estate/2026/04/20/commercial-real-estate-market-at-turning-point-as-vacancies-drop-report/</span></span></p>
 <p id="story-federal-pause-on-gasoline-diesel-tax-takes-effect-today-afte"><strong>Federal pause on gasoline, diesel tax takes effect today, after Iran fuel price spike</strong></p>
 <p>Ottawa’s temporary fuel tax suspension begins today, delivering approximately 10 cents per litre savings on gasoline and four cents on diesel for consumers.</p>
 <p><strong>Action:</strong> Trim energy producer holdings in taxable accounts if sustained lower pump prices reduce upstream demand signals over the next month.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bnnbloomberg.ca/business/politics/2026/04/20/federal-pause-on-gasoline-diesel-tax-takes-effect-today-after-iran-fuel-price-spike/" target="_blank" rel="noopener" aria-describedby="cite-card">bnnbloomberg.ca</a><span class="cite-card" id="cite-card" role="tooltip">https://www.bnnbloomberg.ca/business/politics/2026/04/20/federal-pause-on-gasoline-diesel-tax-takes-effect-today-after-iran-fuel-price-spike/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bnnbloomberg.ca/business/politics/2026/04/20/federal-pause-on-gasoline-diesel-tax-takes-effect-today-after-iran-fuel-price-spike/" target="_blank" rel="noopener" aria-describedby="cite-card-6">bnnbloomberg.ca</a><span class="cite-card" id="cite-card-6" role="tooltip">https://www.bnnbloomberg.ca/business/politics/2026/04/20/federal-pause-on-gasoline-diesel-tax-takes-effect-today-after-iran-fuel-price-spike/</span></span></p>
 <p id="story-stocks-are-pushing-higher-like-uncertainty-is-fading-but-bon"><strong>Stocks are pushing higher like uncertainty is fading, but bonds aren’t really buying it.</strong></p>
 <p>Equities continue advancing on surface-level optimism while elevated yields and shifting rate-cut expectations show divergence, with this week’s retail sales, PMI, and inflation data likely to resolve the disconnect.</p>
 <p><strong>Action:</strong> Rotate 10% of equity portfolio into utilities or floating-rate notes if bond yields stay elevated through Friday’s close.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/investing/comments/1sqk9xr/stocks_are_pushing_higher_like_uncertainty_is/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/investing/comments/1sqk9xr/stocks_are_pushing_higher_like_uncertainty_is/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/investing/comments/1sqk9xr/stocks_are_pushing_higher_like_uncertainty_is/" target="_blank" rel="noopener" aria-describedby="cite-card-7">reddit.com</a><span class="cite-card" id="cite-card-7" role="tooltip">https://www.reddit.com/r/investing/comments/1sqk9xr/stocks_are_pushing_higher_like_uncertainty_is/</span></span></p>
 <p id="story-i-will-retire-in-my-early-50s-i-have-32-million-only-200000"><strong>I will retire in my early 50s. I have $3.2 million — only $200,000 is in a traditional IRA. Have I beaten the IRS?</strong></p>
 <p>An investor holding roughly $506,000 in Roth IRA alongside mostly non-IRA assets plans early retirement, illustrating effective tax diversification across account types.</p>
 <p><strong>Action:</strong> Conduct a Roth conversion ladder analysis in your FHSA or RRSP before age 59½ to replicate similar tax minimization in your own retirement drawdown plan.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marketwatch.com/story/i-will-retire-in-my-early-50s-i-have-3-2-million-only-200-000-is-in-a-traditional-ira-have-i-beaten-the-irs-3ab5df98?mod=mw_rss_topstories" target="_blank" rel="noopener" aria-describedby="cite-card">marketwatch.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.marketwatch.com/story/i-will-retire-in-my-early-50s-i-have-3-2-million-only-200-000-is-in-a-traditional-ira-have-i-beaten-the-irs-3ab5df98?mod=mw_rss_topstories</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marketwatch.com/story/i-will-retire-in-my-early-50s-i-have-3-2-million-only-200-000-is-in-a-traditional-ira-have-i-beaten-the-irs-3ab5df98?mod=mw_rss_topstories" target="_blank" rel="noopener" aria-describedby="cite-card-8">marketwatch.com</a><span class="cite-card" id="cite-card-8" role="tooltip">https://www.marketwatch.com/story/i-will-retire-in-my-early-50s-i-have-3-2-million-only-200-000-is-in-a-traditional-ira-have-i-beaten-the-irs-3ab5df98?mod=mw_rss_topstories</span></span></p>
 <p><strong>This podcast is for EDUCATIONAL and ENTERTAINMENT purposes only. Nothing discussed constitutes financial advice, investment recommendations, or solicitations to buy or sell securities. The "Practice Investment of the Day" uses SIMULATED trades with NO real money — it is a learning exercise to demonstrate analytical techniques. Past performance does not predict future results. Markets involve risk of loss. Always do your own research and consult a licensed financial advisor before making investment decisions. The host and Nerra Network have no fiduciary relationship with listeners.</strong></p>
             </div>
             
@@ -1723,7 +1724,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/modern_investing/ep023.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep023-share%26utm_content%3Dbody&text=Narrow%20earnings%20revisions%20are%20powering%20S%26P%20records%20%C2%B7%20Modern%20Investing%20Techniques" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/modern_investing/ep023.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep023-share%26utm_content%3Dbody&text=Narrow%20earnings%20revisions%20are%20powering%20S%26P%20records%20%C2%B7%20Modern%20Investing%20Techniques" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/modern_investing/ep023.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep023-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/modern_investing/ep023.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep023-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=Narrow%20earnings%20revisions%20are%20powering%20S%26P%20records%20%C2%B7%20Modern%20Investing%20Techniques%20%E2%80%94%20https%3A//nerranetwork.com/blog/modern_investing/ep023.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep023-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1817,7 +1818,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep024.html" class="blog-related-card" style="--card-show-color: #047857">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #047857, white 35%)">Ep 24</span>
-                        <h3>J.P. Morgan lifts S&P 500 target to 7,600 on AI earnings…</h3>
+                        <h3>J.P. Morgan lifts S&P 500 target to 7,600 · Modern Investing Techniques</h3>
                     </a>
                     
                     <a href="ep022.html" class="blog-related-card" style="--card-show-color: #047857">
@@ -1827,7 +1828,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep025.html" class="blog-related-card" style="--card-show-color: #047857">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #047857, white 35%)">Ep 25</span>
-                        <h3>Adobe is staking roughly 25% of its market value on AI…</h3>
+                        <h3>Adobe is staking roughly 25% of its market value · Modern Investing Techniques</h3>
                     </a>
                     
                     <a href="ep021.html" class="blog-related-card" style="--card-show-color: #047857">
@@ -1837,7 +1838,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep026.html" class="blog-related-card" style="--card-show-color: #047857">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #047857, white 35%)">Ep 26</span>
-                        <h3>Canada Growth Fund acquires 22% of Nouveau Monde Graphite…</h3>
+                        <h3>Canada Growth Fund acquires 22% of Nouveau Monde Graphite · Modern Investing Techniques</h3>
                     </a>
                     
                 </div>
@@ -1892,7 +1893,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1989,20 +1990,20 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -2022,7 +2023,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -2046,7 +2047,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2213,19 +2214,40 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2325,8 +2347,8 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

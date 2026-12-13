@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Models & Agents Blog RSS" href="https://nerranetwork.com/blog_models_agents.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1212,34 +1213,34 @@
 <h2 id="top-story">Top Story</h2>
 <p><strong>How Knowledge Distillation Compresses Ensemble Intelligence into a Single Deployable AI Model</strong> — MarkTechPost</p>
 <p>Knowledge distillation lets practitioners keep a high-accuracy but slow ensemble as the “teacher” and train a smaller, faster “student” model to mimic its softened probability outputs. Instead of deploying multiple models with their combined latency and memory costs, the student inherits the ensemble’s reduced variance and diverse pattern recognition in a single forward pass. This approach has become especially relevant as ensembles are increasingly used for complex prediction tasks where individual models miss edge cases. The distilled model is now practical for production inference budgets that would never tolerate the original ensemble. Practitioners should experiment with temperature scaling and feature-map distillation techniques on their own ensembles to see how much of the collective boost survives compression. Watch for further refinements in distillation objectives that better preserve calibration on out-of-distribution data.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marktechpost.com/2026/04/11/how-knowledge-distillation-compresses-ensemble-intelligence-into-a-single-deployable-ai-model/" target="_blank" rel="noopener" aria-describedby="cite-card">marktechpost.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.marktechpost.com/2026/04/11/how-knowledge-distillation-compresses-ensemble-intelligence-into-a-single-deployable-ai-model/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marktechpost.com/2026/04/11/how-knowledge-distillation-compresses-ensemble-intelligence-into-a-single-deployable-ai-model/" target="_blank" rel="noopener" aria-describedby="cite-card-1">marktechpost.com</a><span class="cite-card" id="cite-card-1" role="tooltip">https://www.marktechpost.com/2026/04/11/how-knowledge-distillation-compresses-ensemble-intelligence-into-a-single-deployable-ai-model/</span></span></p>
 <h2 id="model-updates">Model Updates</h2>
 <p><strong>Gemma 4 31B vs Qwen 3.5 27B: Which is best for long context workflows?</strong> — r/LocalLLaMA</p>
 <p>A detailed community comparison on 24 GB-class hardware shows both models finally deliver usable long-context reasoning at 50-90k tokens, a noticeable step up from prior local models. Qwen 3.5 27B (Q5/Q6) is faster, more thorough with references, writes longer coherent outputs, and excels at nuanced instructions, while Gemma 4 31B (Q4) hallucinates less, has a more pleasant writing voice, sometimes digs deeper on ideas, and improved 2× in speed after a recent Unsloth update. For lore analysis, story reasoning, or any task needing deep context understanding, both outperform everything else at this size; many users will want both rather than choosing one.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1si8mn1/gemma_4_31b_vs_qwen_35_27b_which_is_best_for_long/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1si8mn1/gemma_4_31b_vs_qwen_35_27b_which_is_best_for_long/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1si8mn1/gemma_4_31b_vs_qwen_35_27b_which_is_best_for_long/" target="_blank" rel="noopener" aria-describedby="cite-card-2">reddit.com</a><span class="cite-card" id="cite-card-2" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1si8mn1/gemma_4_31b_vs_qwen_35_27b_which_is_best_for_long/</span></span></p>
 <p><strong>Intel Arc Pro B70 32GB performance on Qwen3.5-27B@Q4</strong> — r/LocalLLaMA</p>
 <p>The Intel Arc Pro B70 delivers ~12 tokens/s single-query generation with vLLM on Qwen3.5-27B int4, scaling to 135 t/s at 32 concurrent queries using pipeline parallelism. Tensor parallelism hurt performance on the tested PCIe topology; power draw is roughly 50 % higher than an RTX PRO 4500 32 GB at peak concurrency. The latest beta Intel LLM-Scaler vLLM fork plus Ubuntu 26.04 makes setup straightforward; the provided Docker command works out of the box for anyone with the hardware.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1siar7y/intel_arc_pro_b70_32gb_performance_on_qwen3527bq4/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1siar7y/intel_arc_pro_b70_32gb_performance_on_qwen3527bq4/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1siar7y/intel_arc_pro_b70_32gb_performance_on_qwen3527bq4/" target="_blank" rel="noopener" aria-describedby="cite-card-3">reddit.com</a><span class="cite-card" id="cite-card-3" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1siar7y/intel_arc_pro_b70_32gb_performance_on_qwen3527bq4/</span></span></p>
 <p><strong>Cross-Tokenizer LLM Distillation through a Byte-Level Interface</strong> — arXiv</p>
 <p>The new Byte-Level Distillation (BLD) method sidesteps complex vocabulary alignment by converting teacher outputs to byte-level probabilities and attaching a lightweight byte decoder to the student. It performs competitively with or better than far more sophisticated cross-tokenizer distillation techniques across 1B–8B models on several benchmarks. The work underscores that the byte level is a natural shared interface, yet also shows consistent gains across all tasks remain elusive, confirming CTD is still an open research problem.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2604.07466" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2604.07466</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2604.07466" target="_blank" rel="noopener" aria-describedby="cite-card-4">arxiv.org</a><span class="cite-card" id="cite-card-4" role="tooltip">https://arxiv.org/abs/2604.07466</span></span></p>
 <h2 id="agent-tool-developments">Agent & Tool Developments</h2>
 <p><strong>EMSDialog: Synthetic Multi-person Emergency Medical Service Dialogue Generation from Electronic Patient Care Reports via Multi-LLM Agents</strong> — arXiv</p>
 <p>A multi-LLM agent pipeline iteratively plans, generates, and self-refines multi-speaker EMS dialogues grounded in real ePCR data, producing the 4,414-conversation EMSDialog dataset with speaker roles, turn-level topics, and 43 diagnosis labels. Rule-based factual and topic-flow checks keep quality high; both human and LLM evaluations rate the synthetic dialogues as realistic. Training on EMSDialog improves accuracy, timeliness, and stability of conversational diagnosis prediction models.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2604.07549" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2604.07549</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2604.07549" target="_blank" rel="noopener" aria-describedby="cite-card-5">arxiv.org</a><span class="cite-card" id="cite-card-5" role="tooltip">https://arxiv.org/abs/2604.07549</span></span></p>
 <p><strong>Decompose, Look, and Reason: Reinforced Latent Reasoning for VLMs</strong> — arXiv</p>
 <p>DLR dynamically decomposes queries into textual premises, extracts premise-conditioned continuous visual latents, and produces grounded rationales using a three-stage training pipeline and Spherical Gaussian Latent Policy. It outperforms text-only, interleaved multimodal CoT, and existing latent reasoning methods on vision-centric benchmarks while offering better stepwise interpretability than patch-based approaches. The framework avoids expensive tool calls yet still grounds every reasoning step in visual features.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2604.07518" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2604.07518</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2604.07518" target="_blank" rel="noopener" aria-describedby="cite-card-6">arxiv.org</a><span class="cite-card" id="cite-card-6" role="tooltip">https://arxiv.org/abs/2604.07518</span></span></p>
 <h2 id="practical-community">Practical & Community</h2>
 <p><strong>Enabling Intrinsic Reasoning over Dense Geospatial Embeddings with DFR-Gemma</strong> — arXiv</p>
 <p>DFR-Gemma injects high-dimensional geospatial embeddings directly into an LLM’s latent space via a lightweight projector, letting the model reason over dense Population Dynamics Foundation Model embeddings without converting them to text. This eliminates token inefficiency and numerical approximation errors of retrieval or description baselines. A new multi-task geospatial benchmark shows strong zero-shot performance and major efficiency gains.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2604.07490" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2604.07490</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2604.07490" target="_blank" rel="noopener" aria-describedby="cite-card-7">arxiv.org</a><span class="cite-card" id="cite-card-7" role="tooltip">https://arxiv.org/abs/2604.07490</span></span></p>
 <p><strong>SepSeq: A Training-Free Framework for Long Numerical Sequence Processing in LLMs</strong> — arXiv</p>
 <p>SepSeq inserts separator tokens to combat attention dispersion in long numerical sequences, acting as an “attention sink” that lets the model focus on local segments while retaining global context. The plug-and-play method delivers an average 35.6 % relative accuracy improvement and 16.4 % fewer inference tokens across nine popular LLMs. No training or fine-tuning required; just add the separators at inference time.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2604.07737" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2604.07737</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2604.07737" target="_blank" rel="noopener" aria-describedby="cite-card-8">arxiv.org</a><span class="cite-card" id="cite-card-8" role="tooltip">https://arxiv.org/abs/2604.07737</span></span></p>
 <p><strong>GRASS: Gradient-based Adaptive Layer-wise Importance Sampling for Memory-efficient Large Language Model Fine-tuning</strong> — arXiv</p>
 <p>GRASS uses mean gradient norms to dynamically estimate per-layer importance during fine-tuning, then adaptively samples layers while offloading optimizer states. It improves average accuracy by up to 4.38 points over prior layer-wise methods and cuts memory usage by nearly 20 % with minimal throughput impact. The approach works across multiple model families and tasks.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2604.07808" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2604.07808</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2604.07808" target="_blank" rel="noopener" aria-describedby="cite-card-9">arxiv.org</a><span class="cite-card" id="cite-card-9" role="tooltip">https://arxiv.org/abs/2604.07808</span></span></p>
 <h2 id="under-the-hood-knowledge-distillation-engineering-tradeoffs">Under the Hood: Knowledge Distillation Engineering Tradeoffs</h2>
 <p>Everyone talks about knowledge distillation as if you simply pour the teacher’s logits into a smaller student and magic happens. In practice it is a series of careful engineering tradeoffs around temperature, loss weighting, and what exactly you distill.</p>
 <p>Start with the core insight: an ensemble’s strength is its averaged softened probability distribution, which encodes dark knowledge about relative confidence between classes. The student learns to match this distribution rather than hard labels, but the gain only appears when the temperature is tuned high enough for the teacher to reveal uncertainty structure yet low enough that the student can actually imitate it.</p>
@@ -1671,7 +1672,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep029.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep029-share%26utm_content%3Dbody&text=Knowledge%20distillation%20now%20compresses%20full%20ensembles%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep029.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep029-share%26utm_content%3Dbody&text=Knowledge%20distillation%20now%20compresses%20full%20ensembles%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/models_agents/ep029.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep029-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/models_agents/ep029.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep029-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=Knowledge%20distillation%20now%20compresses%20full%20ensembles%20%C2%B7%20Models%20%26%20Agents%20%E2%80%94%20https%3A//nerranetwork.com/blog/models_agents/ep029.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep029-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1765,7 +1766,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep030.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 30</span>
-                        <h3>Aaron Levie declares the enterprise AI shift from chatbots…</h3>
+                        <h3>Aaron Levie declares the enterprise AI shift from chatbots · Models & Agents</h3>
                     </a>
                     
                     <a href="ep028.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1775,7 +1776,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep031.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 31</span>
-                        <h3>Google DeepMind's Gemini Robotics-ER 1.6 upgrade delivers…</h3>
+                        <h3>Google DeepMind's Gemini Robotics-ER 1.6 upgrade… · Models & Agents</h3>
                     </a>
                     
                     <a href="ep027.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1785,7 +1786,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep032.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 32</span>
-                        <h3>Qwen3.6-35B-A3B brings sparse MoE vision-language…</h3>
+                        <h3>Qwen3.6-35B-A3B brings sparse MoE vision-language… · Models & Agents</h3>
                     </a>
                     
                 </div>
@@ -1840,7 +1841,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1937,20 +1938,20 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -1970,7 +1971,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1994,7 +1995,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2161,19 +2162,40 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2273,8 +2295,8 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

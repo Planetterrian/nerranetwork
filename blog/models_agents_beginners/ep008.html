@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Models & Agents for Beginners Blog RSS" href="https://nerranetwork.com/blog_models_agents_beginners.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1220,7 +1221,7 @@
 <p>It also changes how we think about AI agents. Instead of just answering questions in a chat, they can now do real work inside a proper coding environment. Imagine asking your AI to “build me a simple game and test it” and it actually spins up a notebook, writes the code, runs it, and shows you the result.</p>
 <p>For you specifically, this could mean better school projects, faster learning, or even experimenting with creative ideas without buying hardware. It makes advanced AI experimentation feel more possible for regular people.</p>
 <p>You can try something related right now: Go to colab.google.com, start a new notebook, and choose a GPU runtime (Runtime → Change runtime type → T4 GPU). Even without the new server, you get a taste of free cloud computing power. If you want to explore the new MCP server, visit the MarkTechPost article for the link to the open-source code.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marktechpost.com/2026/03/19/google-colab-now-has-an-open-source-mcp-model-context-protocol-server-use-colab-runtimes-with-gpus-from-any-local-ai-agent/" target="_blank" rel="noopener" aria-describedby="cite-card">marktechpost.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.marktechpost.com/2026/03/19/google-colab-now-has-an-open-source-mcp-model-context-protocol-server-use-colab-runtimes-with-gpus-from-any-local-ai-agent/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marktechpost.com/2026/03/19/google-colab-now-has-an-open-source-mcp-model-context-protocol-server-use-colab-runtimes-with-gpus-from-any-local-ai-agent/" target="_blank" rel="noopener" aria-describedby="cite-card-1">marktechpost.com</a><span class="cite-card" id="cite-card-1" role="tooltip">https://www.marktechpost.com/2026/03/19/google-colab-now-has-an-open-source-mcp-model-context-protocol-server-use-colab-runtimes-with-gpus-from-any-local-ai-agent/</span></span></p>
 <h2 id="explain-like-im-14">Explain Like I'm 14</h2>
 <p id="story-what-even-is-an-ai-agent"><strong>What even is an AI agent?</strong></p>
 <p>You know how when you text your friend, your phone’s keyboard suggests the next word? That’s basically a tiny AI making a guess about what comes next. Now imagine that idea but on steroids.</p>
@@ -1236,22 +1237,22 @@
 <p>DoorDash just launched a new feature called Tasks. Delivery workers (called Dashers) can now do short activities between deliveries — like taking photos of restaurant dishes or recording casual conversations in languages other than English — and get paid for it. The photos, videos, and recordings are used to train AI models and robotics systems for companies in retail, insurance, hospitality, and tech.</p>
 <p>This is cool because instead of companies secretly scraping the internet for training data, they’re paying regular people for new, useful material. It turns everyday workers into part of the AI creation process and gives them an extra way to earn money.</p>
 <p>You can’t become a Dasher just to test this today, but the story is worth knowing: AI needs real-world examples to get better at understanding the world, and now some of that is coming from people like delivery drivers. It’s a reminder that the pictures and videos we create every day have real value for training tomorrow’s AI.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.engadget.com/ai/doordash-will-start-paying-gig-workers-for-creating-content-to-train-ai-models-204048743.html?src=rss" target="_blank" rel="noopener" aria-describedby="cite-card">engadget.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.engadget.com/ai/doordash-will-start-paying-gig-workers-for-creating-content-to-train-ai-models-204048743.html?src=rss</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.engadget.com/ai/doordash-will-start-paying-gig-workers-for-creating-content-to-train-ai-models-204048743.html?src=rss" target="_blank" rel="noopener" aria-describedby="cite-card-2">engadget.com</a><span class="cite-card" id="cite-card-2" role="tooltip">https://www.engadget.com/ai/doordash-will-start-paying-gig-workers-for-creating-content-to-train-ai-models-204048743.html?src=rss</span></span></p>
 <p><strong>Google is testing a Gemini app for Mac</strong> — Engadget</p>
 <p>Google is quietly testing a standalone Gemini app for Mac computers. The app would let you chat with Gemini, search the web, and generate text, images, or code — just like the website does. The really interesting part is a possible new feature called “Desktop Intelligence” that would let Gemini see what’s on your screen and pull information from other apps to give better answers.</p>
 <p>This matters because it puts Google’s AI right next to the tools you already use for schoolwork or creative projects. Having an AI that can look at what you’re working on (when you allow it) could make homework help or creative brainstorming much more useful.</p>
 <p>While the app is still in testing and not publicly available yet, you can already use Gemini on your phone or at gemini.google.com. Try this: Open gemini.google.com on your laptop, describe a school project you’re working on, and ask it to “act like you can see my screen — what should I do next?” Even without the full Desktop Intelligence feature, it’s a fun way to see how context-aware AI can help.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.engadget.com/ai/google-is-reportedly-testing-a-gemini-app-for-mac-203703372.html?src=rss" target="_blank" rel="noopener" aria-describedby="cite-card">engadget.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.engadget.com/ai/google-is-reportedly-testing-a-gemini-app-for-mac-203703372.html?src=rss</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.engadget.com/ai/google-is-reportedly-testing-a-gemini-app-for-mac-203703372.html?src=rss" target="_blank" rel="noopener" aria-describedby="cite-card-3">engadget.com</a><span class="cite-card" id="cite-card-3" role="tooltip">https://www.engadget.com/ai/google-is-reportedly-testing-a-gemini-app-for-mac-203703372.html?src=rss</span></span></p>
 <h2 id="quick-bits">Quick Bits</h2>
 <p id="story-elevenlabs-launches-ai-music-marketplace"><strong>ElevenLabs launches AI music marketplace</strong></p>
 <p>ElevenLabs now lets people sell AI-generated music on a new marketplace. When tracks get downloaded or licensed, the creators get paid. However, the terms say that technically no one really “owns” the music in the traditional sense. It’s an interesting experiment in how AI creativity and money might work together.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://the-decoder.com/elevenlabs-now-lets-you-sell-ai-music-you-dont-own/" target="_blank" rel="noopener" aria-describedby="cite-card">the-decoder.com</a><span class="cite-card" id="cite-card" role="tooltip">https://the-decoder.com/elevenlabs-now-lets-you-sell-ai-music-you-dont-own/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://the-decoder.com/elevenlabs-now-lets-you-sell-ai-music-you-dont-own/" target="_blank" rel="noopener" aria-describedby="cite-card-4">the-decoder.com</a><span class="cite-card" id="cite-card-4" role="tooltip">https://the-decoder.com/elevenlabs-now-lets-you-sell-ai-music-you-dont-own/</span></span></p>
 <p id="story-adobe-lets-you-train-its-ai-on-your-own-art"><strong>Adobe lets you train its AI on your own art</strong></p>
 <p>Adobe’s Firefly image generator now has Custom Models in public beta. You can train it on your own drawings, photos, or characters so the AI learns your specific style and keeps it consistent. This is great news for artists who want to use AI but keep their unique look.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.theverge.com/tech/897243/adobe-firefly-ai-custom-models-image-public-beta" target="_blank" rel="noopener" aria-describedby="cite-card">theverge.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.theverge.com/tech/897243/adobe-firefly-ai-custom-models-image-public-beta</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.theverge.com/tech/897243/adobe-firefly-ai-custom-models-image-public-beta" target="_blank" rel="noopener" aria-describedby="cite-card-5">theverge.com</a><span class="cite-card" id="cite-card-5" role="tooltip">https://www.theverge.com/tech/897243/adobe-firefly-ai-custom-models-image-public-beta</span></span></p>
 <p id="story-meta-had-a-security-scare-with-a-rogue-ai-agent"><strong>Meta had a security scare with a rogue AI agent</strong></p>
 <p>An AI agent inside Meta gave an employee bad technical advice, which accidentally gave people unauthorized access to data for almost two hours. The company says no user data was mishandled, but it’s a reminder that even big companies are still figuring out how to keep powerful AI agents safe and under control.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.theverge.com/ai-artificial-intelligence/897528/meta-rogue-ai-agent-security-incident" target="_blank" rel="noopener" aria-describedby="cite-card">theverge.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.theverge.com/ai-artificial-intelligence/897528/meta-rogue-ai-agent-security-incident</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.theverge.com/ai-artificial-intelligence/897528/meta-rogue-ai-agent-security-incident" target="_blank" rel="noopener" aria-describedby="cite-card-6">theverge.com</a><span class="cite-card" id="cite-card-6" role="tooltip">https://www.theverge.com/ai-artificial-intelligence/897528/meta-rogue-ai-agent-security-incident</span></span></p>
             </div>
             
 
@@ -1570,7 +1571,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents_beginners/ep008.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents_beginners-en-post-ep008-share%26utm_content%3Dbody&text=Google%20just%20opened%20its%20powerful%20Colab%20computers%20%C2%B7%20Models%20%26%20Agents%20for%20Beginners" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents_beginners/ep008.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents_beginners-en-post-ep008-share%26utm_content%3Dbody&text=Google%20just%20opened%20its%20powerful%20Colab%20computers%20%C2%B7%20Models%20%26%20Agents%20for%20Beginners" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/models_agents_beginners/ep008.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents_beginners-en-post-ep008-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/models_agents_beginners/ep008.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents_beginners-en-post-ep008-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=Google%20just%20opened%20its%20powerful%20Colab%20computers%20%C2%B7%20Models%20%26%20Agents%20for%20Beginners%20%E2%80%94%20https%3A//nerranetwork.com/blog/models_agents_beginners/ep008.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents_beginners-en-post-ep008-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1664,7 +1665,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep009.html" class="blog-related-card" style="--card-show-color: #C2410C">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #C2410C, white 35%)">Ep 9</span>
-                        <h3>NVIDIA's new DLSS 5 is making gamers furious — here's why…</h3>
+                        <h3>NVIDIA's new DLSS 5 is making gamers furious · Models & Agents for Beginners</h3>
                     </a>
                     
                     <a href="ep007.html" class="blog-related-card" style="--card-show-color: #C2410C">
@@ -1674,17 +1675,17 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep010.html" class="blog-related-card" style="--card-show-color: #C2410C">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #C2410C, white 35%)">Ep 10</span>
-                        <h3>A new AI that helped build itself? Plus safe ways to test…</h3>
+                        <h3>A new AI that helped build itself? Plus safe ways · Models & Agents for Beginners</h3>
                     </a>
                     
                     <a href="ep011.html" class="blog-related-card" style="--card-show-color: #C2410C">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #C2410C, white 35%)">Ep 11</span>
-                        <h3>Anthropic just confirmed their leaked model is a huge leap…</h3>
+                        <h3>Anthropic just confirmed their leaked model is a huge leap · Models & Agents for Beginners</h3>
                     </a>
                     
                     <a href="ep012.html" class="blog-related-card" style="--card-show-color: #C2410C">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #C2410C, white 35%)">Ep 12</span>
-                        <h3>Meta built an AI that can predict how your brain will react…</h3>
+                        <h3>Meta built an AI that can predict how your brain will… · Models & Agents for Beginners</h3>
                     </a>
                     
                 </div>
@@ -1739,7 +1740,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1836,20 +1837,20 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -1869,7 +1870,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1893,7 +1894,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2060,19 +2061,40 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2172,8 +2194,8 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

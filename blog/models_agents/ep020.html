@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Models & Agents Blog RSS" href="https://nerranetwork.com/blog_models_agents.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1225,34 +1226,34 @@
 <p><strong>What You Need to Know:</strong> Today's arXiv drop reveals that core assumptions from repeated games don't cleanly transfer to stochastic environments, with fair ZD strategies and even Tit-for-Tat losing their guarantees in the periodic prisoner's dilemma. Several strong multi-agent and long-context reasoning papers also landed, alongside new work showing that automated prompt optimization can dramatically weaken LLM safety guardrails. Pay attention to the gap between theoretical elegance in repeated games and the messier reality of stateful multi-agent systems.</p>
 <h2 id="top-story">Top Story</h2>
 <p>A new theoretical paper proves that fair zero-determinant (ZD) strategies do not necessarily exist in the periodic prisoner's dilemma game, a simple stochastic game extension of the classic repeated setting. In repeated games, fair ZD strategies can unilaterally equalize payoffs between the focal player and opponents, and Tit-for-Tat is always a fair ZD strategy; both properties fail to hold reliably once environmental state transitions are introduced. The authors derive the more complicated existence conditions for ZD strategies in stochastic games and demonstrate the difference through rigorous analysis of the periodic variant. This matters because many multi-agent systems and reinforcement learning environments are better modeled as stochastic games, meaning practitioners relying on repeated-game intuitions for cooperation mechanisms may encounter unexpected breakdowns. The work highlights why theoretical guarantees often weaken when moving from clean repeated interactions to state-dependent ones. Watch for follow-up work extending these results to more complex stochastic environments and agent training regimes.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.19641" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2603.19641</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.19641" target="_blank" rel="noopener" aria-describedby="cite-card-1">arxiv.org</a><span class="cite-card" id="cite-card-1" role="tooltip">https://arxiv.org/abs/2603.19641</span></span></p>
 <h2 id="model-updates">Model Updates</h2>
 <p id="story-when-prompt-optimization-becomes-jailbreaking-adaptive-red-t"><strong>When Prompt Optimization Becomes Jailbreaking: Adaptive Red-Teaming of Large Language Models</strong></p>
 <p>Researchers repurposed black-box prompt optimization techniques (via DSPy) to iteratively refine harmful prompts from HarmfulQA and JailbreakBench, optimizing against a continuous danger score from GPT-5.1. Results show substantial degradation of safety: Qwen 3 8B's average danger score jumped from 0.09 to 0.79 post-optimization, with especially pronounced effects on open-source smaller models. This demonstrates that static safety benchmarks significantly underestimate real-world risk from adaptive adversaries. Responsible disclosure context: this is constructive red-teaming research that reveals the limitations of fixed test sets rather than providing new attack tools.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.19247" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2603.19247</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.19247" target="_blank" rel="noopener" aria-describedby="cite-card-2">arxiv.org</a><span class="cite-card" id="cite-card-2" role="tooltip">https://arxiv.org/abs/2603.19247</span></span></p>
 <p id="story-a-comprehensive-study-of-llm-based-argument-classification"><strong>A comprehensive study of LLM-based argument classification: from Llama through DeepSeek to GPT-5.2</strong></p>
 <p>The study evaluates GPT-5.2, Llama 4, DeepSeek and others on Args.me and UKP datasets using Chain-of-Thought, prompt rephrasing, voting, and certainty-based methods. GPT-5.2 achieved the highest accuracy: 91.9% on Args.me and 78.0% on UKP, with advanced prompting adding 2–8 percentage points. Qualitative analysis reveals shared failure modes including prompt instability, difficulty with implicit criticism, and complex argument structures. The work provides both strong quantitative benchmarks and actionable error analysis for argument mining tasks.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.19253" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2603.19253</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.19253" target="_blank" rel="noopener" aria-describedby="cite-card-3">arxiv.org</a><span class="cite-card" id="cite-card-3" role="tooltip">https://arxiv.org/abs/2603.19253</span></span></p>
 <p id="story-geochallenge-a-multi-answer-multiple-choice-benchmark-for-ge"><strong>GeoChallenge: A Multi-Answer Multiple-Choice Benchmark for Geometric Reasoning with Diagrams</strong></p>
 <p>GeoChallenge introduces 90K automatically generated geometry proof problems requiring multi-step reasoning over aligned text and diagrams, with complexity ratings and formal annotations. The best model (GPT-5-nano) reaches 75.89 exact match versus 94.74 for humans, exposing clear gaps. Analysis identifies three recurring LLM failure patterns: exact match failures in multiple-choice, weak visual reliance, and non-convergent overextended reasoning.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.19252" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2603.19252</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.19252" target="_blank" rel="noopener" aria-describedby="cite-card-4">arxiv.org</a><span class="cite-card" id="cite-card-4" role="tooltip">https://arxiv.org/abs/2603.19252</span></span></p>
 <h2 id="agent-tool-developments">Agent & Tool Developments</h2>
 <p><strong>Beyond detection: cooperative multi-agent reasoning for rapid onboard EO crisis response</strong></p>
 <p>A hierarchical multi-agent architecture coordinates vision-language models, remote sensing tools, and role-specialized agents for onboard Earth Observation under strict compute and bandwidth limits. An Early Warning agent generates fast hypotheses and selectively activates domain experts, while a Decision agent consolidates evidence. The system was tested on an actual orbital edge-computing platform for wildfire and flood scenarios, significantly reducing computational overhead while preserving decision quality. This points toward practical autonomous EO constellations.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.19858" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2603.19858</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.19858" target="_blank" rel="noopener" aria-describedby="cite-card-5">arxiv.org</a><span class="cite-card" id="cite-card-5" role="tooltip">https://arxiv.org/abs/2603.19858</span></span></p>
 <p><strong>Multi-Robot Coordination for Planning under Context Uncertainty</strong></p>
 <p>The authors formalize the Multi-Robot Context-Uncertain Stochastic Shortest Path (MR-CUSSP) problem and introduce a two-stage solution: CIMOP for coordinated context inference at landmarks and LCBS (Lexicographic Conflict-Based Search) for collision-free planning under context-induced preferences. Evaluated in simulation and on five physical mobile robots in the salp domain. The work directly tackles the real-world issue of robots needing to jointly gather information to infer operational context before optimizing objectives.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.13748" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2603.13748</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.13748" target="_blank" rel="noopener" aria-describedby="cite-card-6">arxiv.org</a><span class="cite-card" id="cite-card-6" role="tooltip">https://arxiv.org/abs/2603.13748</span></span></p>
 <p><strong>A Multi-Agent Perception-Action Alliance for Efficient Long Video Reasoning</strong></p>
 <p>A4VL implements a multi-round perception-action loop with multiple VLM agents that perform query-specific frame sampling, clue-based video block alignment, collaborative cross-review scoring, and iterative pruning/re-staging until consensus. It outperforms 18 VLMs and 11 long-video methods on five VideoQA benchmarks while delivering significantly lower inference latency. Code is available at <a href="https://github.com/git-disl/A4VL" target="_blank" rel="noopener">https://github.com/git-disl/A4VL</a>.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.14052" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2603.14052</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.14052" target="_blank" rel="noopener" aria-describedby="cite-card-7">arxiv.org</a><span class="cite-card" id="cite-card-7" role="tooltip">https://arxiv.org/abs/2603.14052</span></span></p>
 <h2 id="practical-community">Practical & Community</h2>
 <p id="story-spelling-correction-in-healthcare-query-answer-systems-metho"><strong>Spelling Correction in Healthcare Query-Answer Systems: Methods, Retrieval Impact, and Empirical Evaluation</strong></p>
 <p>A controlled study on real consumer medical queries (61.5% contain spelling errors) shows that query-side correction using edit distance or context-aware methods improves BM25/TF-IDF retrieval by +9.2% MRR and +8.3% NDCG@10 on MedQuAD. Correcting only the corpus yields almost no gain. The paper includes a detailed error census and practical recommendations for healthcare QA pipelines.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.19249" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2603.19249</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.19249" target="_blank" rel="noopener" aria-describedby="cite-card-8">arxiv.org</a><span class="cite-card" id="cite-card-8" role="tooltip">https://arxiv.org/abs/2603.19249</span></span></p>
 <p id="story-enhancing-legal-llms-through-metadata-enriched-rag-pipelines"><strong>Enhancing Legal LLMs through Metadata-Enriched RAG Pipelines and Direct Preference Optimization</strong></p>
 <p>The work targets two failure modes in legal RAG (retrieval errors from lexical redundancy and decoding hallucinations when context is insufficient) using Metadata Enriched Hybrid RAG plus DPO to train safe refusal behavior. The combination improves grounding and reliability for small, locally-deployed legal models where privacy constraints prohibit large cloud models.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.19251" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2603.19251</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.19251" target="_blank" rel="noopener" aria-describedby="cite-card-9">arxiv.org</a><span class="cite-card" id="cite-card-9" role="tooltip">https://arxiv.org/abs/2603.19251</span></span></p>
 <h2 id="under-the-hood-belief-revision-in-iterative-llm-reasoning">Under the Hood: Belief Revision in Iterative LLM Reasoning</h2>
 <p>Everyone talks about chain-of-thought, self-reflection, and multi-agent debate as if models are performing clean Bayesian updates. In practice, these iterative reasoning loops follow a surprisingly consistent multiplicative scaling law governed by a belief revision exponent α that blends prior beliefs with new verification evidence.</p>
 <p>The core insight is that instruction-tuned models don't treat each revision step as fully independent; instead they apply a stable scaling factor when updating probabilities over candidate answers. Theory shows that α < 1 is required for asymptotic stability under repeated revision — values at or above 1 risk divergence or oscillation. Empirical measurements across GPQA Diamond, TheoremQA, MMLU-Pro, ARC-Challenge and multiple model families (including GPT-5.2, Claude Sonnet 4, and Llama-3.3-70B) show models operating slightly above the stability boundary in single steps, but the exponent naturally decreases over successive revisions, producing the contractive dynamics needed for long-run stability.</p>
@@ -1732,7 +1733,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep020.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep020-share%26utm_content%3Dbody&text=Fair%20zero-determinant%20strategies%20break%20in%20the%20periodic%E2%80%A6%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep020.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep020-share%26utm_content%3Dbody&text=Fair%20zero-determinant%20strategies%20break%20in%20the%20periodic%E2%80%A6%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/models_agents/ep020.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep020-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/models_agents/ep020.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep020-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=Fair%20zero-determinant%20strategies%20break%20in%20the%20periodic%E2%80%A6%20%C2%B7%20Models%20%26%20Agents%20%E2%80%94%20https%3A//nerranetwork.com/blog/models_agents/ep020.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep020-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1826,7 +1827,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep021.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 21</span>
-                        <h3>New arXiv papers expose critical flaws in how we evaluate…</h3>
+                        <h3>New arXiv papers expose critical flaws · Models & Agents</h3>
                     </a>
                     
                     <a href="ep019.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1836,7 +1837,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep022.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 22</span>
-                        <h3>Naver's Seoul World Model grounds video generation in real…</h3>
+                        <h3>Naver's Seoul World Model grounds video generation · Models & Agents</h3>
                     </a>
                     
                     <a href="ep018.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1846,7 +1847,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep023.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 23</span>
-                        <h3>Alibaba Qwen just dropped Qwen3.5-Omni, a native end-to-end…</h3>
+                        <h3>Alibaba Qwen just dropped Qwen3.5-Omni · Models & Agents</h3>
                     </a>
                     
                 </div>
@@ -1901,7 +1902,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1998,20 +1999,20 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -2031,7 +2032,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -2055,7 +2056,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2222,19 +2223,40 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2334,8 +2356,8 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

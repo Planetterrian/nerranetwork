@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Models & Agents for Beginners Blog RSS" href="https://nerranetwork.com/blog_models_agents_beginners.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1222,7 +1223,7 @@
 <p>This matters for school, homework, and creative projects. The researchers saw the drop in both math problems and reading comprehension. People didn’t just get more answers wrong — many literally stopped trying as hard. The UCLA co-author warned this could create “a generation of learners who will not know what they’re capable of.”</p>
 <p>For you specifically, this raises a big question: when you use ChatGPT or similar tools to help with essays, math, or even brainstorming TikTok ideas, are you building skills or quietly losing them? The study is the first big causal evidence (meaning it shows cause-and-effect, not just a correlation) that even short-term AI use can affect performance. It hasn’t been peer-reviewed yet, but the sample size across three experiments is impressive.</p>
 <p>The good news? Awareness is the first step. You can still use AI as a helpful teammate instead of a crutch. Try this right now: pick a simple math or reading problem you’d normally ask an AI to solve. Set a timer for 5 minutes and try it completely on your own first. Write down your thinking step by step. Then ask an AI to check your work and explain where you got stuck. Notice how it feels different when you lead instead of follow. This “try first, AI second” habit might help keep your cognitive muscles strong.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/artificial/comments/1sqcz1m/researchers_gave_1222_people_ai_assistants_then/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/artificial/comments/1sqcz1m/researchers_gave_1222_people_ai_assistants_then/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/artificial/comments/1sqcz1m/researchers_gave_1222_people_ai_assistants_then/" target="_blank" rel="noopener" aria-describedby="cite-card-1">reddit.com</a><span class="cite-card" id="cite-card-1" role="tooltip">https://www.reddit.com/r/artificial/comments/1sqcz1m/researchers_gave_1222_people_ai_assistants_then/</span></span></p>
 <h2 id="explain-like-im-14">Explain Like I'm 14</h2>
 <p id="story-why-its-so-hard-to-stop-ai-chatbots-from-using-quotation-mar"><strong>Why it’s so hard to stop AI chatbots from using quotation marks</strong></p>
 <p>You know how when you’re texting your friends, your phone’s keyboard keeps suggesting emojis or autocorrecting words even when you don’t want it to? That’s because the keyboard learned patterns from millions of other messages. Now imagine that same idea but inside an AI chatbot’s brain.</p>
@@ -1238,17 +1239,17 @@
 <p>Beijing held its second annual half-marathon for humanoid robots. This year more than 100 robots competed over 13 miles. The winner — a red robot named Lightning from the smartphone company Honor — finished in just 50 minutes and 26 seconds, beating the recent human world record. About 40% ran completely on their own without remote control.</p>
 <p>It’s exciting because last year the robots were slow, clumsy, and needed lots of human help. This year showed real progress in balance, speed, and autonomy even though some still fell. It makes you imagine a future where robots could help with delivery, exploration, or even sports.</p>
 <p>Try this: Open YouTube on your phone and search for “Beijing robot half marathon 2026” or “Honor Lightning robot race.” Watch the highlights (especially the winner crossing the finish line) and then the funny crash moments. Ask yourself: which parts look autonomous versus remote-controlled? It’s a great way to see how fast robot bodies are improving and sparks ideas about what robots might do in your lifetime.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.engadget.com/ai/beijings-robot-half-marathon-is-back-for-its-second-year-with-far-less-embarassing-results-191308396.html?src=rss" target="_blank" rel="noopener" aria-describedby="cite-card">engadget.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.engadget.com/ai/beijings-robot-half-marathon-is-back-for-its-second-year-with-far-less-embarassing-results-191308396.html?src=rss</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.engadget.com/ai/beijings-robot-half-marathon-is-back-for-its-second-year-with-far-less-embarassing-results-191308396.html?src=rss" target="_blank" rel="noopener" aria-describedby="cite-card-2">engadget.com</a><span class="cite-card" id="cite-card-2" role="tooltip">https://www.engadget.com/ai/beijings-robot-half-marathon-is-back-for-its-second-year-with-far-less-embarassing-results-191308396.html?src=rss</span></span></p>
 <h2 id="quick-bits">Quick Bits</h2>
 <p id="story-chatgpt-losing-its-lead"><strong>ChatGPT Losing Its Lead?</strong></p>
 <p>New reports suggest ChatGPT is no longer dominating the AI chatbot space as strongly as it once did. Other models are catching up fast in areas that matter to everyday users. It’s a reminder that the AI world changes quickly — what’s hottest today might have strong competition tomorrow.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMijgFBVV95cUxPLU9xXzhQcFdJLVZHTmdrT2EtZnRwNHFtbTd3ejJaalVPSVMxRUc5ZGwxRmEtSm1yUXQxSU9feERfdFAwTERfbHZxOE5iTlkzdHZDQ1BCWl9GV1RrbkEzTUMwbzR4Z3Q1aV8xdG1SREw0TV96TnBqdzdKT1pKMXMtVmpsSmRoaHdaWlQ5Vmt3?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card">news.google.com</a><span class="cite-card" id="cite-card" role="tooltip">https://news.google.com/rss/articles/CBMijgFBVV95cUxPLU9xXzhQcFdJLVZHTmdrT2EtZnRwNHFtbTd3ejJaalVPSVMxRUc5ZGwxRmEtSm1yUXQxSU9feERfdFAwTERfbHZxOE5iTlkzdHZDQ1BCWl9GV1RrbkEzTUMwbzR4Z3Q1aV8xdG1SREw0TV96TnBqdzdKT1pKMXMtVmpsSmRoaHdaWlQ5Vmt3?oc=5</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMijgFBVV95cUxPLU9xXzhQcFdJLVZHTmdrT2EtZnRwNHFtbTd3ejJaalVPSVMxRUc5ZGwxRmEtSm1yUXQxSU9feERfdFAwTERfbHZxOE5iTlkzdHZDQ1BCWl9GV1RrbkEzTUMwbzR4Z3Q1aV8xdG1SREw0TV96TnBqdzdKT1pKMXMtVmpsSmRoaHdaWlQ5Vmt3?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card-3">news.google.com</a><span class="cite-card" id="cite-card-3" role="tooltip">https://news.google.com/rss/articles/CBMijgFBVV95cUxPLU9xXzhQcFdJLVZHTmdrT2EtZnRwNHFtbTd3ejJaalVPSVMxRUc5ZGwxRmEtSm1yUXQxSU9feERfdFAwTERfbHZxOE5iTlkzdHZDQ1BCWl9GV1RrbkEzTUMwbzR4Z3Q1aV8xdG1SREw0TV96TnBqdzdKT1pKMXMtVmpsSmRoaHdaWlQ5Vmt3?oc=5</span></span></p>
 <p id="story-should-you-trust-ai-for-health-advice"><strong>Should You Trust AI for Health Advice?</strong></p>
 <p>A BBC piece asks an important question: how much should we rely on chatbots when we feel sick or need medical information? While AI can be helpful for general explanations, it’s not a doctor and can sometimes get details wrong. Always double-check important health stuff with a real professional.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMiWkFVX3lxTE1HdE1oUEpael9KeVVRUnZfeGhKbmgzdEVSS0hZU0VRZmZmWElhcXU1aWU5dWF4NHlIT3ZpeE90Z3RvS2RZYmRUT01rendNWWpkMkZHNC05TlpSZw?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card">news.google.com</a><span class="cite-card" id="cite-card" role="tooltip">https://news.google.com/rss/articles/CBMiWkFVX3lxTE1HdE1oUEpael9KeVVRUnZfeGhKbmgzdEVSS0hZU0VRZmZmWElhcXU1aWU5dWF4NHlIT3ZpeE90Z3RvS2RZYmRUT01rendNWWpkMkZHNC05TlpSZw?oc=5</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMiWkFVX3lxTE1HdE1oUEpael9KeVVRUnZfeGhKbmgzdEVSS0hZU0VRZmZmWElhcXU1aWU5dWF4NHlIT3ZpeE90Z3RvS2RZYmRUT01rendNWWpkMkZHNC05TlpSZw?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card-4">news.google.com</a><span class="cite-card" id="cite-card-4" role="tooltip">https://news.google.com/rss/articles/CBMiWkFVX3lxTE1HdE1oUEpael9KeVVRUnZfeGhKbmgzdEVSS0hZU0VRZmZmWElhcXU1aWU5dWF4NHlIT3ZpeE90Z3RvS2RZYmRUT01rendNWWpkMkZHNC05TlpSZw?oc=5</span></span></p>
 <p id="story-hiding-your-private-info-from-chatbots"><strong>Hiding Your Private Info from Chatbots</strong></p>
 <p>Fast Company has tips on how to keep sensitive personal details safe when using tools like ChatGPT. Simple habits like removing names, addresses, or private data before pasting can protect you. It’s a quick, practical read that helps you use AI more safely every day.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMixgFBVV95cUxNOHdIRGNRSUNUWXJpQnNReFNCdnpaNmxyS0ZYN2d1U1Ayem9SLVZNbS1sU29Ka1JSbGh6UlBFNkZCcWdEa1I0UzJEcXJBSXJWVmV6dmdVQl9sMlE2NEE1eG5rdllMMVE1TFdRUTlBWHlackNvNjFLazNhTm03ZW43OGJONGdUa1ZLUXdzYnVIaVlLVDlqZ0thVnJYaVNlcnF1UmpDMnJrc190bWUyM1RONXlqTzV1MGNjMXE4MXlndUZMYjI1QUE?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card">news.google.com</a><span class="cite-card" id="cite-card" role="tooltip">https://news.google.com/rss/articles/CBMixgFBVV95cUxNOHdIRGNRSUNUWXJpQnNReFNCdnpaNmxyS0ZYN2d1U1Ayem9SLVZNbS1sU29Ka1JSbGh6UlBFNkZCcWdEa1I0UzJEcXJBSXJWVmV6dmdVQl9sMlE2NEE1eG5rdllMMVE1TFdRUTlBWHlackNvNjFLazNhTm03ZW43OGJONGdUa1ZLUXdzYnVIaVlLVDlqZ0thVnJYaVNlcnF1UmpDMnJrc190bWUyM1RONXlqTzV1MGNjMXE4MXlndUZMYjI1QUE?oc=5</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMixgFBVV95cUxNOHdIRGNRSUNUWXJpQnNReFNCdnpaNmxyS0ZYN2d1U1Ayem9SLVZNbS1sU29Ka1JSbGh6UlBFNkZCcWdEa1I0UzJEcXJBSXJWVmV6dmdVQl9sMlE2NEE1eG5rdllMMVE1TFdRUTlBWHlackNvNjFLazNhTm03ZW43OGJONGdUa1ZLUXdzYnVIaVlLVDlqZ0thVnJYaVNlcnF1UmpDMnJrc190bWUyM1RONXlqTzV1MGNjMXE4MXlndUZMYjI1QUE?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card-5">news.google.com</a><span class="cite-card" id="cite-card-5" role="tooltip">https://news.google.com/rss/articles/CBMixgFBVV95cUxNOHdIRGNRSUNUWXJpQnNReFNCdnpaNmxyS0ZYN2d1U1Ayem9SLVZNbS1sU29Ka1JSbGh6UlBFNkZCcWdEa1I0UzJEcXJBSXJWVmV6dmdVQl9sMlE2NEE1eG5rdllMMVE1TFdRUTlBWHlackNvNjFLazNhTm03ZW43OGJONGdUa1ZLUXdzYnVIaVlLVDlqZ0thVnJYaVNlcnF1UmpDMnJrc190bWUyM1RONXlqTzV1MGNjMXE4MXlndUZMYjI1QUE?oc=5</span></span></p>
             </div>
             
 
@@ -1570,7 +1571,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents_beginners/ep022.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents_beginners-en-post-ep022-share%26utm_content%3Dbody&text=What%20happens%20when%20you%20borrow%20an%20AI%20brain%20for%2010%20minutes%E2%80%A6%20%C2%B7%20Models%20%26%20Agents%20for%20Beginners" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents_beginners/ep022.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents_beginners-en-post-ep022-share%26utm_content%3Dbody&text=What%20happens%20when%20you%20borrow%20an%20AI%20brain%20for%2010%20minutes%E2%80%A6%20%C2%B7%20Models%20%26%20Agents%20for%20Beginners" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/models_agents_beginners/ep022.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents_beginners-en-post-ep022-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/models_agents_beginners/ep022.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents_beginners-en-post-ep022-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=What%20happens%20when%20you%20borrow%20an%20AI%20brain%20for%2010%20minutes%E2%80%A6%20%C2%B7%20Models%20%26%20Agents%20for%20Beginners%20%E2%80%94%20https%3A//nerranetwork.com/blog/models_agents_beginners/ep022.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents_beginners-en-post-ep022-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1664,7 +1665,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep023.html" class="blog-related-card" style="--card-show-color: #C2410C">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #C2410C, white 35%)">Ep 23</span>
-                        <h3>An AI that remembers you feels like a real friend — but is…</h3>
+                        <h3>An AI that remembers you feels like a real friend · Models & Agents for Beginners</h3>
                     </a>
                     
                     <a href="ep021.html" class="blog-related-card" style="--card-show-color: #C2410C">
@@ -1674,7 +1675,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep024.html" class="blog-related-card" style="--card-show-color: #C2410C">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #C2410C, white 35%)">Ep 24</span>
-                        <h3>One AI video tool stood out for making real ads instead of…</h3>
+                        <h3>One AI video tool stood out for making real ads · Models & Agents for Beginners</h3>
                     </a>
                     
                     <a href="ep020.html" class="blog-related-card" style="--card-show-color: #C2410C">
@@ -1684,7 +1685,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep025.html" class="blog-related-card" style="--card-show-color: #C2410C">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #C2410C, white 35%)">Ep 25</span>
-                        <h3>A 20-year-old in Algeria just built his own AI platform with…</h3>
+                        <h3>A 20-year-old in Algeria just built his own AI platform · Models & Agents for Beginners</h3>
                     </a>
                     
                 </div>
@@ -1739,7 +1740,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1836,20 +1837,20 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -1869,7 +1870,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1893,7 +1894,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2060,19 +2061,40 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2172,8 +2194,8 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

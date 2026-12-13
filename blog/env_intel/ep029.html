@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Environmental Intelligence Blog RSS" href="https://nerranetwork.com/blog_env_intel.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1220,31 +1221,31 @@
             <p><strong>Executive Summary:</strong> B.C. courts issued two significant rulings this week on Indigenous rights challenges to major projects, directly affecting regulatory approvals under provincial environmental assessment processes and forestry legislation. A B.C. gold mining company received a $162K penalty for environmental non-compliance, reinforcing EMA enforcement expectations on mine sites. Federal proposals to expand law enforcement powers over small mail packages appear in the 2026 spring economic update with potential implications for cross-border contaminated sites documentation. Practitioners should review project-specific consultation records and Indigenous engagement files this week for litigation exposure.</p>
 <h2 id="lead-story">Lead Story</h2>
 <p>B.C. Supreme Court ruled that Wet'suwet'en hereditary Chief Dsta’hyl cannot rely on Indigenous law to overturn his criminal conviction stemming from opposition to the Coastal GasLink pipeline. The decision closes one avenue for challenging provincial approvals issued under the Environmental Management Act and associated permitting regimes. Previously, courts had accepted some Indigenous legal arguments in title cases; this ruling narrows that scope for future injunction or contempt proceedings tied to linear projects. For consultants and counsel supporting pipeline, mining, or transmission projects, the decision increases regulatory certainty on existing approvals but elevates the importance of early, documented Crown consultation records that can withstand judicial review. Watch for appeals or parallel civil claims that could still delay construction timelines. Next steps include updating risk registers for any active projects in Wet'suwet'en territory to reflect narrowed defence options in enforcement actions.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.cbc.ca/news/canada/british-columbia/wet-suwet-en-chief-coastal-gaslink-conviction-9.7180386" target="_blank" rel="noopener" aria-describedby="cite-card">cbc.ca</a><span class="cite-card" id="cite-card" role="tooltip">https://www.cbc.ca/news/canada/british-columbia/wet-suwet-en-chief-coastal-gaslink-conviction-9.7180386</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.cbc.ca/news/canada/british-columbia/wet-suwet-en-chief-coastal-gaslink-conviction-9.7180386" target="_blank" rel="noopener" aria-describedby="cite-card-1">cbc.ca</a><span class="cite-card" id="cite-card-1" role="tooltip">https://www.cbc.ca/news/canada/british-columbia/wet-suwet-en-chief-coastal-gaslink-conviction-9.7180386</span></span></p>
 <h2 id="regulatory-policy-watch">Regulatory & Policy Watch</h2>
 <p id="story-bc-gold-company-penalty"><strong>B.C. Gold Company Penalty: Reddit /r/britishcolumbia</strong></p>
 <p>A B.C. gold mining operation was fined $162,000 for multiple environmental compliance failures under the Environmental Management Act. The penalty underscores Ministry of Environment and Climate Change Strategy expectations for timely spill response, effluent monitoring, and permit adherence at hard-rock mine sites. Operators and their consultants should immediately audit current EMA permits against recent inspection trends to avoid similar administrative penalties that now routinely exceed six figures.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/britishcolumbia/comments/1syh0gi/bc_gold_company_fined_162k_for_environmental/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/britishcolumbia/comments/1syh0gi/bc_gold_company_fined_162k_for_environmental/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/britishcolumbia/comments/1syh0gi/bc_gold_company_fined_162k_for_environmental/" target="_blank" rel="noopener" aria-describedby="cite-card-2">reddit.com</a><span class="cite-card" id="cite-card-2" role="tooltip">https://www.reddit.com/r/britishcolumbia/comments/1syh0gi/bc_gold_company_fined_162k_for_environmental/</span></span></p>
 <p id="story-federal-mail-search-powers"><strong>Federal Mail Search Powers: CBC News</strong></p>
 <p>The Carney government included legislative changes in the 2026 spring economic update that would expand law enforcement authority to search and seize small mail packages without prior judicial authorization in certain circumstances. While framed as a public safety measure, the amendment has downstream implications for environmental consultants shipping soil, water, or waste samples across provincial or international borders. Laboratories and remediation firms should review chain-of-custody and manifest procedures to ensure compliance with any new search-and-seizure protocols that could compromise sample integrity or trigger reporting obligations.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.cbc.ca/news/politics/mail-searches-seu-9.7180828" target="_blank" rel="noopener" aria-describedby="cite-card">cbc.ca</a><span class="cite-card" id="cite-card" role="tooltip">https://www.cbc.ca/news/politics/mail-searches-seu-9.7180828</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.cbc.ca/news/politics/mail-searches-seu-9.7180828" target="_blank" rel="noopener" aria-describedby="cite-card-3">cbc.ca</a><span class="cite-card" id="cite-card-3" role="tooltip">https://www.cbc.ca/news/politics/mail-searches-seu-9.7180828</span></span></p>
 <p id="story-first-nation-logging-lawsuit"><strong>First Nation Logging Lawsuit: Reddit /r/britishcolumbia</strong></p>
 <p>A B.C. First Nation has filed suit against the provincial government for approving logging within a designated conservation area, alleging failures in consultation and environmental assessment processes. The claim engages provincial forestry legislation and conservation area designations with potential to set precedent on cumulative effects analysis. Proponents and consultants supporting forestry or land-use applications should examine current tenure applications for similar procedural vulnerabilities before submission.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/britishcolumbia/comments/1sy2vo1/first_nation_sues_bc_government_for_approving/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/britishcolumbia/comments/1sy2vo1/first_nation_sues_bc_government_for_approving/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/britishcolumbia/comments/1sy2vo1/first_nation_sues_bc_government_for_approving/" target="_blank" rel="noopener" aria-describedby="cite-card-4">reddit.com</a><span class="cite-card" id="cite-card-4" role="tooltip">https://www.reddit.com/r/britishcolumbia/comments/1sy2vo1/first_nation_sues_bc_government_for_approving/</span></span></p>
 <h2 id="science-technical">Science & Technical</h2>
 <p id="story-sunscreen-chemical-loading-to-reef-environments-environmenta"><strong>Sunscreen Chemical Loading to Reef Environments: Environmental Health Perspectives (via Reddit /r/environment)</strong></p>
 <p>Approximately 25 % of applied sunscreen washes off during recreational water activities, contributing an estimated 5,000 tons of chemical load annually to reef areas alone. Many constituent UV filters exhibit toxicity to corals at low μg/L concentrations, relevant to Canadian practitioners assessing coastal or freshwater recreational sites under Fisheries Act or provincial water quality guidelines. The data support tighter source control considerations and expanded analyte lists during risk assessments near high-use swimming or diving locations.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/environment/comments/1sygys5/estimated_25_of_applied_sunscreen_washes_off/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/environment/comments/1sygys5/estimated_25_of_applied_sunscreen_washes_off/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/environment/comments/1sygys5/estimated_25_of_applied_sunscreen_washes_off/" target="_blank" rel="noopener" aria-describedby="cite-card-5">reddit.com</a><span class="cite-card" id="cite-card-5" role="tooltip">https://www.reddit.com/r/environment/comments/1sygys5/estimated_25_of_applied_sunscreen_washes_off/</span></span></p>
 <p id="story-boundary-waters-mining-pollution-risk"><strong>Boundary Waters Mining Pollution Risk: Reddit /r/environment</strong></p>
 <p>Concerns are escalating over potential transboundary water pollution in the Minnesota-Ontario border region as the Biden-era mining ban faces reversal. The area overlaps with sensitive watersheds regulated under both Canadian and U.S. frameworks, including Ontario's Lakes and Rivers Improvement Act and federal Fisheries Act prohibitions on deleterious substances. Practitioners supporting cross-border baseline studies or cumulative effects assessments should accelerate collection of pre-disturbance water chemistry and sediment data to establish defensible benchmarks.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/environment/comments/1sxzsyt/worries_grow_over_boundary_water_pollution_in/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/environment/comments/1sxzsyt/worries_grow_over_boundary_water_pollution_in/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/environment/comments/1sxzsyt/worries_grow_over_boundary_water_pollution_in/" target="_blank" rel="noopener" aria-describedby="cite-card-6">reddit.com</a><span class="cite-card" id="cite-card-6" role="tooltip">https://www.reddit.com/r/environment/comments/1sxzsyt/worries_grow_over_boundary_water_pollution_in/</span></span></p>
 <h2 id="industry-practice">Industry & Practice</h2>
 <p id="story-bc-court-challenge-to-12-billion-natural-gas-pipeline-approv"><strong>BC Court Challenge to $12-Billion Natural Gas Pipeline Approval: Reddit /r/britishcolumbia</strong></p>
 <p>Petitioners are asking the B.C. court to set aside approval of a $12-billion natural gas pipeline, citing deficiencies in the environmental assessment and consultation record. The case will test the robustness of current regulatory filings under the provincial Environmental Assessment Act. Consultants preparing similar applications should prioritize contemporaneous documentation of mitigation commitments and adaptive management plans to withstand judicial scrutiny.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/britishcolumbia/comments/1sy3yb1/bc_court_being_asked_to_throw_out_approval_of/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/britishcolumbia/comments/1sy3yb1/bc_court_being_asked_to_throw_out_approval_of/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/britishcolumbia/comments/1sy3yb1/bc_court_being_asked_to_throw_out_approval_of/" target="_blank" rel="noopener" aria-describedby="cite-card-7">reddit.com</a><span class="cite-card" id="cite-card-7" role="tooltip">https://www.reddit.com/r/britishcolumbia/comments/1sy3yb1/bc_court_being_asked_to_throw_out_approval_of/</span></span></p>
 <p id="story-satellite-and-machine-learning-for-illegal-mining-detection"><strong>Satellite and Machine Learning for Illegal Mining Detection: Reddit /r/environment</strong></p>
 <p>Environmental journalists are combining satellite imagery with machine learning algorithms to map illegal mining operations across the Amazon, achieving improved detection of small-scale artisanal sites. The approach has direct transferability to Canadian monitoring of unauthorized placer or aggregate operations under provincial mining legislation and federal Impact Assessment Act trigger thresholds. Labs and consultants should evaluate integration of high-resolution multispectral data into compliance monitoring programs where ground access is limited.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/environment/comments/1sxzdjh/environmental_journalists_are_pairing_satellite/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/environment/comments/1sxzdjh/environmental_journalists_are_pairing_satellite/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/environment/comments/1sxzdjh/environmental_journalists_are_pairing_satellite/" target="_blank" rel="noopener" aria-describedby="cite-card-8">reddit.com</a><span class="cite-card" id="cite-card-8" role="tooltip">https://www.reddit.com/r/environment/comments/1sxzdjh/environmental_journalists_are_pairing_satellite/</span></span></p>
 <h2 id="practitioner-deep-dive-groundwater-surface-water-interaction-in-linear-infrastructure-corridors">Practitioner Deep Dive: Groundwater – Surface Water Interaction in Linear Infrastructure Corridors</h2>
 <p>You arrive at a proposed pipeline right-of-way where groundwater monitoring wells show benzene detections above BC CSR Schedule 4 standards only during spring freshet, while adjacent surface water remains below CCME guidelines. The discrepancy is not sampling error but classic gaining/losing stream dynamics amplified by seasonal hydraulic gradients. Under BC CSR Protocol 8 and federal Fisheries Act s. 36, practitioners must characterize these interfaces with nested piezometers, continuous level loggers, and seepage meters rather than relying on static water quality snapshots. Experienced teams install drive-point samplers directly in the hyporheic zone and apply radon-222 or temperature profiling to quantify flux rates before submitting risk assessments. The nuance regulators rarely state explicitly is that a “non-detect” in the creek does not negate a requirement to demonstrate no measurable deleterious effect when groundwater discharge occurs. The most common mistake is treating surface water and groundwater as separate silos in the conceptual site model, leading to approval delays or unexpected adaptive management orders. The fix is to build a coupled groundwater-surface water model calibrated to seasonal data at the earliest Phase II stage and present flux-weighted loading calculations in every regulatory submission.</p>
 <h2 id="action-items">Action Items</h2>
@@ -1567,7 +1568,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/env_intel/ep029.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-env_intel-en-post-ep029-share%26utm_content%3Dbody&text=BC%20court%20rejects%20Wet%27suwet%27en%20chief%27s%20Indigenous%20law%E2%80%A6%20%C2%B7%20Environmental%20Intelligence" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/env_intel/ep029.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-env_intel-en-post-ep029-share%26utm_content%3Dbody&text=BC%20court%20rejects%20Wet%27suwet%27en%20chief%27s%20Indigenous%20law%E2%80%A6%20%C2%B7%20Environmental%20Intelligence" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/env_intel/ep029.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-env_intel-en-post-ep029-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/env_intel/ep029.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-env_intel-en-post-ep029-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=BC%20court%20rejects%20Wet%27suwet%27en%20chief%27s%20Indigenous%20law%E2%80%A6%20%C2%B7%20Environmental%20Intelligence%20%E2%80%94%20https%3A//nerranetwork.com/blog/env_intel/ep029.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-env_intel-en-post-ep029-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1661,7 +1662,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep030.html" class="blog-related-card" style="--card-show-color: #1B5E20">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #1B5E20, white 35%)">Ep 30</span>
-                        <h3>Ontario's ban on green rules for developers may raise…</h3>
+                        <h3>Ontario's ban on green rules · Environmental Intelligence</h3>
                     </a>
                     
                     <a href="ep028.html" class="blog-related-card" style="--card-show-color: #1B5E20">
@@ -1671,7 +1672,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep031.html" class="blog-related-card" style="--card-show-color: #1B5E20">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #1B5E20, white 35%)">Ep 31</span>
-                        <h3>Ontario relocates decades-old mine tailings in Nipissing…</h3>
+                        <h3>Ontario relocates decades-old mine tailings · Environmental Intelligence</h3>
                     </a>
                     
                     <a href="ep027.html" class="blog-related-card" style="--card-show-color: #1B5E20">
@@ -1681,7 +1682,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep032.html" class="blog-related-card" style="--card-show-color: #1B5E20">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #1B5E20, white 35%)">Ep 32</span>
-                        <h3>Canadian farmers in Alberta and Saskatchewan face sharp…</h3>
+                        <h3>Canadian farmers in Alberta and Saskatchewan face sharp… · Environmental Intelligence</h3>
                     </a>
                     
                 </div>
@@ -1736,7 +1737,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1833,20 +1834,20 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -1866,7 +1867,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1890,7 +1891,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2057,19 +2058,40 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2169,8 +2191,8 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

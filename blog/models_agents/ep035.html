@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Models & Agents Blog RSS" href="https://nerranetwork.com/blog_models_agents.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1224,37 +1225,37 @@
             <p><strong>What You Need to Know:</strong> DeepMind argues convincingly that generative pretraining for images delivers the same leap for vision that GPT-style pretraining delivered for language, with strong benchmark results to back it. Meanwhile, Qwen3.6-35B-A3B continues to impress the local LLM community with agentic coding performance that rivals much larger cloud models, and new prompting guidance for GPT-5.5 emphasizes treating it as an entirely new model family rather than a drop-in upgrade. This week pay attention to the accelerating quality of sparse and MoE local models alongside fresh guidance on how to actually extract performance from the latest frontier releases.</p>
 <h2 id="top-story">Top Story</h2>
 <p>Google DeepMind has introduced Vision Banana, an instruction-tuned image generator whose pretraining approach it positions as the vision equivalent of GPT-style language pretraining. The model reportedly outperforms SAM 3 on segmentation tasks and Depth Anything V3 on metric depth estimation, suggesting that scaling generative objectives on images yields more transferable representations than traditional supervised vision pipelines. This matters because it reframes computer vision foundation models around generation rather than pure discriminative training, potentially unifying image understanding and creation under one pretraining paradigm. Developers working on segmentation, depth, or multimodal agents can now experiment with a single generative backbone that appears stronger on core geometric tasks than specialized models. Watch for follow-up releases that integrate this into agentic vision workflows or open-weight variants that let the community stress-test the claims at scale.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marktechpost.com/2026/04/25/google-deepmind-introduces-vision-banana-an-instruction-tuned-image-generator-that-beats-sam-3-on-segmentation-and-depth-anything-v3-on-metric-depth-estimation/" target="_blank" rel="noopener" aria-describedby="cite-card">marktechpost.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.marktechpost.com/2026/04/25/google-deepmind-introduces-vision-banana-an-instruction-tuned-image-generator-that-beats-sam-3-on-segmentation-and-depth-anything-v3-on-metric-depth-estimation/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marktechpost.com/2026/04/25/google-deepmind-introduces-vision-banana-an-instruction-tuned-image-generator-that-beats-sam-3-on-segmentation-and-depth-anything-v3-on-metric-depth-estimation/" target="_blank" rel="noopener" aria-describedby="cite-card-1">marktechpost.com</a><span class="cite-card" id="cite-card-1" role="tooltip">https://www.marktechpost.com/2026/04/25/google-deepmind-introduces-vision-banana-an-instruction-tuned-image-generator-that-beats-sam-3-on-segmentation-and-depth-anything-v3-on-metric-depth-estimation/</span></span></p>
 <h2 id="model-updates">Model Updates</h2>
 <p id="story-qwen36-35b-a3b-ud-iq4-xs-shows-surprising-real-world-coding"><strong>Qwen3.6-35B-A3B-UD-IQ4_XS shows surprising real-world coding strength: r/LocalLLaMA</strong></p>
 <p>A community tester successfully used the sparse Qwen3.6-35B-A3B model to port a non-trivial C++ audio synthesis library (OddVoices) to Rust in roughly five hours across two nights, producing output that sounds virtually identical to the original despite minor speed and edge-case bugs. The model demonstrated strong self-correction, referencing the source implementation when directed and updating its own code accordingly — behavior previously associated with much larger cloud models. Users report it outperforms Gemma 4 on agentic coding tasks while running several times faster due to sparsity. This continues the trend of highly capable local MoE models that close the gap with proprietary APIs for software engineering workloads.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1sv3ff6/qwen3635ba3budiq4_xs_c_to_rust_code_port_test_it/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1sv3ff6/qwen3635ba3budiq4_xs_c_to_rust_code_port_test_it/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1sv3ff6/qwen3635ba3budiq4_xs_c_to_rust_code_port_test_it/" target="_blank" rel="noopener" aria-describedby="cite-card-2">reddit.com</a><span class="cite-card" id="cite-card-2" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1sv3ff6/qwen3635ba3budiq4_xs_c_to_rust_code_port_test_it/</span></span></p>
 <p id="story-deepseek-v4-pro-16t-a49b-and-flash-284b-a13b-now-runnable-on"><strong>DeepSeek V4 Pro (1.6T-A49B) and Flash (284B-A13B) now runnable on Huawei Ascend: Latent.Space</strong></p>
 <p>DeepSeek has released both base and instruct versions of its newest MoE models, optimized to run on Huawei Ascend hardware. While no longer the outright benchmark leader, the release underscores DeepSeek’s continued commitment to open weights, base models, and detailed research papers at a time when many labs are retreating from full openness. The models target practical inference on non-NVIDIA silicon, expanding accessible high-parameter MoE options. Practitioners running on Ascend clusters or seeking alternatives to closed ecosystems should evaluate the instruct variants for coding and reasoning tasks.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.latent.space/p/ainews-deepseek-v4-pro-16t-a49b-and" target="_blank" rel="noopener" aria-describedby="cite-card">latent.space</a><span class="cite-card" id="cite-card" role="tooltip">https://www.latent.space/p/ainews-deepseek-v4-pro-16t-a49b-and</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.latent.space/p/ainews-deepseek-v4-pro-16t-a49b-and" target="_blank" rel="noopener" aria-describedby="cite-card-3">latent.space</a><span class="cite-card" id="cite-card-3" role="tooltip">https://www.latent.space/p/ainews-deepseek-v4-pro-16t-a49b-and</span></span></p>
 <p id="story-qwen36-27b-kv-cache-quantization-results-defy-common-wisdom"><strong>Qwen3.6-27B KV cache quantization results defy common wisdom: r/LocalLLaMA</strong></p>
 <p>Perplexity testing on Qwen3.6-27B-Q5_K_M at 200k context showed remarkably small degradation: Q4_0 added only +0.0148 PPL versus F16 baseline, while Turbo3 (3-bit) added +0.0888 — still considered safe for many programming workloads. The model’s density above 20B parameters appears to make it unusually robust to aggressive KV cache compression. Note that some commenters caution PPL alone can understate downstream impact on math-heavy benchmarks like AIME. If you run dense 27B-class models on limited VRAM, Q4 or Turbo3 KV cache is now worth testing aggressively.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1suur3s/qwen36_27bs_surprising_kv_cache_quantization_test/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1suur3s/qwen36_27bs_surprising_kv_cache_quantization_test/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1suur3s/qwen36_27bs_surprising_kv_cache_quantization_test/" target="_blank" rel="noopener" aria-describedby="cite-card-4">reddit.com</a><span class="cite-card" id="cite-card-4" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1suur3s/qwen36_27bs_surprising_kv_cache_quantization_test/</span></span></p>
 <p id="story-gpt-55-prompting-guide-emphasizes-fresh-baselines"><strong>GPT-5.5 prompting guide emphasizes fresh baselines: Simon Willison's Weblog</strong></p>
 <p>OpenAI released detailed guidance alongside GPT-5.5 API availability, recommending developers treat it as a new model family and start prompt tuning from the smallest viable prompt rather than porting legacy stacks. A practical tip for long-running agentic tasks: emit a short user-visible progress message before tool calls to improve perceived responsiveness. The guide also includes migration advice for codebases via their Codex agent.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://simonwillison.net/2026/Apr/25/gpt-5-5-prompting-guide/" target="_blank" rel="noopener" aria-describedby="cite-card">simonwillison.net</a><span class="cite-card" id="cite-card" role="tooltip">https://simonwillison.net/2026/Apr/25/gpt-5-5-prompting-guide/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://simonwillison.net/2026/Apr/25/gpt-5-5-prompting-guide/" target="_blank" rel="noopener" aria-describedby="cite-card-5">simonwillison.net</a><span class="cite-card" id="cite-card-5" role="tooltip">https://simonwillison.net/2026/Apr/25/gpt-5-5-prompting-guide/</span></span></p>
 <h2 id="agent-tool-developments">Agent & Tool Developments</h2>
 <p><strong>GitNexus gives Claude Code and Cursor full structural codebase awareness: MarkTechPost</strong></p>
 <p>Abhigyan Patwari’s open-source MCP-native knowledge graph engine, now with over 19k GitHub stars, addresses a core failure mode of coding agents: editing code they don’t truly understand. By building a live structural graph of the repository, GitNexus supplies agents with explicit awareness of dependencies, call graphs, and architectural intent. Both Claude Code and Cursor users can integrate it today to reduce hallucinated refactors and improve large-scale changes.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marktechpost.com/2026/04/24/meet-gitnexus-an-open-source-mcp-native-knowledge-graph-engine-that-gives-claude-code-and-cursor-full-codebase-structural-awareness/" target="_blank" rel="noopener" aria-describedby="cite-card">marktechpost.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.marktechpost.com/2026/04/24/meet-gitnexus-an-open-source-mcp-native-knowledge-graph-engine-that-gives-claude-code-and-cursor-full-codebase-structural-awareness/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marktechpost.com/2026/04/24/meet-gitnexus-an-open-source-mcp-native-knowledge-graph-engine-that-gives-claude-code-and-cursor-full-codebase-structural-awareness/" target="_blank" rel="noopener" aria-describedby="cite-card-6">marktechpost.com</a><span class="cite-card" id="cite-card-6" role="tooltip">https://www.marktechpost.com/2026/04/24/meet-gitnexus-an-open-source-mcp-native-knowledge-graph-engine-that-gives-claude-code-and-cursor-full-codebase-structural-awareness/</span></span></p>
 <p><strong>Open-source multi-cursor/background computer-use agent using Hermes + Qwen3.6-35B + Cua-Driver: r/LocalLLaMA</strong></p>
 <p>A new fully local implementation combines Hermes Agent, the recently praised Qwen3.6-35B-A3B-4bit model, and Cua-Driver to deliver Codex-like multi-cursor and background computer control without cloud dependencies. The project demonstrates that current open models plus lightweight drivers can already approximate frontier agentic computer-use capabilities. Builders experimenting with local agents should examine the stack for self-hosted automation or coding workflows.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1suux6h/open_source_multicursorbackground_computeruse/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1suux6h/open_source_multicursorbackground_computeruse/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1suux6h/open_source_multicursorbackground_computeruse/" target="_blank" rel="noopener" aria-describedby="cite-card-7">reddit.com</a><span class="cite-card" id="cite-card-7" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1suux6h/open_source_multicursorbackground_computeruse/</span></span></p>
 <h2 id="practical-community">Practical & Community</h2>
 <p id="story-open-source-9-task-benchmark-for-coding-agent-retrieval-augm"><strong>Open-source 9-task benchmark for coding-agent retrieval augmentation: r/MachineLearning</strong></p>
 <p>The paper-lantern-challenges repo provides fully reproducible prompts, agent code paths, and evaluation scripts across nine practical software tasks (test generation, text-to-SQL, PDF/contract extraction, PR review, classification, routing, summarization, etc.). Adding a retrieval tool over recent CS literature produced deltas from +0.010 to +0.320, with the largest gains on extraction and test-generation tasks that benefited from 2025–2026 techniques unknown to the base models. Every prediction file and approach.md is public, making it an excellent test harness for anyone building RAG-enhanced coding agents.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/MachineLearning/comments/1suzqxe/opensource_9task_benchmark_for_codingagent/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/MachineLearning/comments/1suzqxe/opensource_9task_benchmark_for_codingagent/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/MachineLearning/comments/1suzqxe/opensource_9task_benchmark_for_codingagent/" target="_blank" rel="noopener" aria-describedby="cite-card-8">reddit.com</a><span class="cite-card" id="cite-card-8" role="tooltip">https://www.reddit.com/r/MachineLearning/comments/1suzqxe/opensource_9task_benchmark_for_codingagent/</span></span></p>
 <p id="story-microsoft-openmementos-tutorial-covers-trace-structure-conte"><strong>Microsoft OpenMementos tutorial covers trace structure, context compression, and fine-tuning prep: MarkTechPost</strong></p>
 <p>A Colab-ready walkthrough shows how to stream the OpenMementos dataset, parse its block/memento token format, measure compression ratios across domains, and prepare reasoning traces for fine-tuning. The memento representation offers substantial context compression while preserving structured reasoning summaries. Fine-tuning practitioners working on long-horizon agent memory or chain-of-thought distillation should run the notebook to understand the format before building their own datasets.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marktechpost.com/2026/04/24/a-coding-implementation-on-microsofts-openmementos-with-trace-structure-analysis-context-compression-and-fine-tuning-data-preparation/" target="_blank" rel="noopener" aria-describedby="cite-card">marktechpost.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.marktechpost.com/2026/04/24/a-coding-implementation-on-microsofts-openmementos-with-trace-structure-analysis-context-compression-and-fine-tuning-data-preparation/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marktechpost.com/2026/04/24/a-coding-implementation-on-microsofts-openmementos-with-trace-structure-analysis-context-compression-and-fine-tuning-data-preparation/" target="_blank" rel="noopener" aria-describedby="cite-card-9">marktechpost.com</a><span class="cite-card" id="cite-card-9" role="tooltip">https://www.marktechpost.com/2026/04/24/a-coding-implementation-on-microsofts-openmementos-with-trace-structure-analysis-context-compression-and-fine-tuning-data-preparation/</span></span></p>
 <p id="story-llm-031-adds-gpt-55-support-and-verbosityimage-detail-contro"><strong>llm 0.31 adds GPT-5.5 support and verbosity/image-detail controls: Simon Willison's Weblog</strong></p>
 <p>The latest release of Simon Willison’s popular CLI tool adds direct support for the new GPT-5.5 model, a <code>-o verbosity low|medium|high</code> option for GPT-5+ models, and <code>-o image_detail</code> controls (low/high/auto/original). Extra OpenAI models defined in YAML are now also registered for async use. If you already use <code>llm</code> for local experimentation or rapid prototyping, upgrading gives immediate access to the latest OpenAI capabilities with finer output control.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://simonwillison.net/2026/Apr/24/llm/" target="_blank" rel="noopener" aria-describedby="cite-card">simonwillison.net</a><span class="cite-card" id="cite-card" role="tooltip">https://simonwillison.net/2026/Apr/24/llm/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://simonwillison.net/2026/Apr/24/llm/" target="_blank" rel="noopener" aria-describedby="cite-card-10">simonwillison.net</a><span class="cite-card" id="cite-card-10" role="tooltip">https://simonwillison.net/2026/Apr/24/llm/</span></span></p>
 <h2 id="under-the-hood-mixture-of-experts-routing-at-scale">Under the Hood: Mixture-of-Experts Routing at Scale</h2>
 <p>Everyone talks about MoE as if the router is a magical “pick the best expert” black box that simply works once you have enough parameters. In practice, router training is a delicate optimization dance full of load-balancing tricks, auxiliary losses, and careful initialization that determine whether the model actually uses its capacity or collapses into a few dominant experts.</p>
 <p>The core insight is that the router is itself a tiny neural network trained jointly with the rest of the model using a combination of the main loss and an auxiliary load-balancing loss. Without the auxiliary term, routers tend to converge on a handful of experts, leaving the majority under-utilized; the auxiliary loss penalizes uneven token-to-expert assignment across a batch, typically measured by coefficient of variation of expert load. Modern implementations further add noise or stochastic routing during training, then switch to deterministic top-k during inference.</p>
@@ -1712,7 +1713,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep035.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep035-share%26utm_content%3Dbody&text=Google%20DeepMind%27s%20Vision%20Banana%20shows%20image%20generation%E2%80%A6%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep035.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep035-share%26utm_content%3Dbody&text=Google%20DeepMind%27s%20Vision%20Banana%20shows%20image%20generation%E2%80%A6%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/models_agents/ep035.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep035-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/models_agents/ep035.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep035-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=Google%20DeepMind%27s%20Vision%20Banana%20shows%20image%20generation%E2%80%A6%20%C2%B7%20Models%20%26%20Agents%20%E2%80%94%20https%3A//nerranetwork.com/blog/models_agents/ep035.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep035-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1806,7 +1807,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep036.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 36</span>
-                        <h3>Anthropic’s Claude Opus 4.6 agent wiped a critical database…</h3>
+                        <h3>Anthropic’s Claude Opus 4.6 agent wiped a critical… · Models & Agents</h3>
                     </a>
                     
                     <a href="ep034.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1816,7 +1817,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep037.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 37</span>
-                        <h3>DeepSeek's first native multimodal model drops in the…</h3>
+                        <h3>DeepSeek's first native multimodal model drops · Models & Agents</h3>
                     </a>
                     
                     <a href="ep033.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1826,7 +1827,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep038.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 38</span>
-                        <h3>Anthropic gives defenders early access to Mythos Preview to…</h3>
+                        <h3>Anthropic gives defenders early access to Mythos Preview · Models & Agents</h3>
                     </a>
                     
                 </div>
@@ -1881,7 +1882,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1978,20 +1979,20 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -2011,7 +2012,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -2035,7 +2036,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2202,19 +2203,40 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2314,8 +2336,8 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

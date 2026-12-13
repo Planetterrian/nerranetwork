@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Modern Investing Techniques Blog RSS" href="https://nerranetwork.com/blog_modern_investing.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1225,7 +1226,7 @@
 <p>Short interest spikes, like the one currently targeting SoFi, can create both risk and opportunity for disciplined investors. The strategy involves treating elevated short interest not as automatic validation of weakness but as a potential setup for a short squeeze or mean-reversion bounce when fundamentals contradict the bearish narrative. In today’s environment of elevated geopolitical uncertainty and selective sector rotation, high short interest in fintech names deserves extra scrutiny because macro shocks can trigger rapid covering.</p>
 <p>To implement this, pull short-interest data from your brokerage platform or free tools like Yahoo Finance or TradingView, then cross-reference it against revenue growth, cash position, and valuation multiples. Set alerts when short interest exceeds 15-20% of float and look for divergence between short thesis and actual business metrics. Historically this approach has worked best in high-growth but misunderstood sectors after sharp selloffs (down 40-50% from highs), but it carries clear risks: shorts can be right, and forced liquidations can push prices lower before any rebound.</p>
 <p>The key is to size positions small (1-2% of portfolio) and use defined stop-losses below recent swing lows. Canadian investors can run this screen in both TFSA and RRSP accounts, but must track ACB carefully if trading frequently.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.fool.com/investing/2026/03/26/short-sellers-are-targeting-sofi-should-you-panic/" target="_blank" rel="noopener" aria-describedby="cite-card">fool.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.fool.com/investing/2026/03/26/short-sellers-are-targeting-sofi-should-you-panic/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.fool.com/investing/2026/03/26/short-sellers-are-targeting-sofi-should-you-panic/" target="_blank" rel="noopener" aria-describedby="cite-card-1">fool.com</a><span class="cite-card" id="cite-card-1" role="tooltip">https://www.fool.com/investing/2026/03/26/short-sellers-are-targeting-sofi-should-you-panic/</span></span></p>
 <h2 id="investor-education-bid-ask-spreads-and-liquidity-fragility-in-retail-order-flow">Investor Education: Bid-Ask Spreads and Liquidity Fragility in Retail Order Flow</h2>
 <p>Imagine you placed a market order for a mid-cap fintech stock last week right after negative headlines hit. Your order filled at $12.45 — but when you checked the tape, the stock never actually traded there. What actually happened is that the bid-ask spread had widened from 3 cents to 28 cents in the first 45 seconds after the news, and your market order swept through multiple levels, costing you an invisible 2.1% in slippage.</p>
 <p>Liquidity is not constant. During normal hours the average bid-ask spread on liquid Canadian and U.S. equities might sit at 4-8 basis points, but geopolitical headlines or sudden short-selling pressure can push that to 25-60 basis points within minutes. Professionals always check the Level 2 order book or the spread percentage before hitting “buy” on anything outside the top 50 most liquid names.</p>
@@ -1252,27 +1253,27 @@
 </li>
 </ul>
 <p><strong>Why This Teaches:</strong> This simulated weekly hold demonstrates how to systematically evaluate short interest as a sentiment indicator rather than a death sentence. Listeners should learn the discipline of waiting for clear divergence between narrative and business fundamentals, position sizing appropriately, and respecting stop-loss levels — skills that separate reactive traders from process-driven investors. Even if the trade loses, the framework remains valuable for future setups.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.fool.com/investing/2026/03/26/short-sellers-are-targeting-sofi-should-you-panic/" target="_blank" rel="noopener" aria-describedby="cite-card">fool.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.fool.com/investing/2026/03/26/short-sellers-are-targeting-sofi-should-you-panic/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.fool.com/investing/2026/03/26/short-sellers-are-targeting-sofi-should-you-panic/" target="_blank" rel="noopener" aria-describedby="cite-card-2">fool.com</a><span class="cite-card" id="cite-card-2" role="tooltip">https://www.fool.com/investing/2026/03/26/short-sellers-are-targeting-sofi-should-you-panic/</span></span></p>
 <h2 id="tools-techniques">Tools & Techniques</h2>
 <p><strong>Figure AI Humanoid Robotics Exposure via Thematic ETFs and Direct Research</strong></p>
 <p>Early coverage of Figure AI (the robotics company whose humanoid was hosted at the White House) highlights the accelerating real-world AI deployment trend. Investors can gain exposure through thematic robotics or automation ETFs while using AI-powered research tools like Perplexity or custom GPT screeners to track patent filings, partnership announcements, and hiring trends in the space. Canadian investors should hold these in TFSA or RRSP to defer tax on what could be volatile growth names. Access thematic ETFs through Wealthsimple, Questrade or Interactive Brokers; supplement with free AI research assistants to stay ahead of traditional analyst coverage.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.cnbc.com/2026/03/26/figure-ai-the-robotics-company-hosted-by-melania-trump.html" target="_blank" rel="noopener" aria-describedby="cite-card">cnbc.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.cnbc.com/2026/03/26/figure-ai-the-robotics-company-hosted-by-melania-trump.html</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.cnbc.com/2026/03/26/figure-ai-the-robotics-company-hosted-by-melania-trump.html" target="_blank" rel="noopener" aria-describedby="cite-card-3">cnbc.com</a><span class="cite-card" id="cite-card-3" role="tooltip">https://www.cnbc.com/2026/03/26/figure-ai-the-robotics-company-hosted-by-melania-trump.html</span></span></p>
 <p><strong>XRP Regulatory Clarity Monitoring with Blockchain Analytics Tools</strong></p>
 <p>The latest positive development from the Securities and Exchange Commission for XRP investors creates a need for better monitoring tools. Use on-chain analytics platforms like Dune Analytics or Nansen (free tiers available) to track wallet activity and exchange flows following regulatory news. Combine this with TradingView alerts on XRP/USD for technical confirmation. This approach gives retail investors an edge by letting them see real capital movement instead of relying solely on headlines.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.fool.com/investing/2026/03/26/xrp-ripple-investors-incredible-securities-exchang/" target="_blank" rel="noopener" aria-describedby="cite-card">fool.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.fool.com/investing/2026/03/26/xrp-ripple-investors-incredible-securities-exchang/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.fool.com/investing/2026/03/26/xrp-ripple-investors-incredible-securities-exchang/" target="_blank" rel="noopener" aria-describedby="cite-card-4">fool.com</a><span class="cite-card" id="cite-card-4" role="tooltip">https://www.fool.com/investing/2026/03/26/xrp-ripple-investors-incredible-securities-exchang/</span></span></p>
 <h2 id="quick-hits">Quick Hits</h2>
 <p id="story-laguardia-crash-survivors-could-sue-air-canada-for-up-to-nea"><strong>LaGuardia crash survivors could sue Air Canada for up to nearly $300K</strong></p>
 <p>Aviation law experts note that passengers injured in the fatal collision involving Air Canada have multiple legal avenues. For investors, this underscores the importance of monitoring liability exposure and insurance coverage in airline holdings within diversified portfolios. Canadian investors holding AC in TFSA/RRSP should watch for any material impact on the balance sheet.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bnnbloomberg.ca/business/company-news/2026/03/26/laguardia-crash-survivors-could-sue-air-canada-for-up-to-nearly-300k-advocate-says/" target="_blank" rel="noopener" aria-describedby="cite-card">bnnbloomberg.ca</a><span class="cite-card" id="cite-card" role="tooltip">https://www.bnnbloomberg.ca/business/company-news/2026/03/26/laguardia-crash-survivors-could-sue-air-canada-for-up-to-nearly-300k-advocate-says/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bnnbloomberg.ca/business/company-news/2026/03/26/laguardia-crash-survivors-could-sue-air-canada-for-up-to-nearly-300k-advocate-says/" target="_blank" rel="noopener" aria-describedby="cite-card-5">bnnbloomberg.ca</a><span class="cite-card" id="cite-card-5" role="tooltip">https://www.bnnbloomberg.ca/business/company-news/2026/03/26/laguardia-crash-survivors-could-sue-air-canada-for-up-to-nearly-300k-advocate-says/</span></span></p>
 <p id="story-morgan-stanley-upgrades-equity-residential-downgrades-avalon"><strong>Morgan Stanley upgrades Equity Residential, downgrades AvalonBay Communities</strong></p>
 <p>Morgan Stanley cited market resilience for an upgrade on Equity Residential while downgrading AvalonBay on earnings outlook concerns. This divergence within the multi-family REIT sector offers a chance to compare balance sheets and occupancy trends between the two names using free screeners before considering relative-value trades in taxable or registered accounts.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.investing.com/news/analyst-ratings/morgan-stanley-upgrades-equity-residential-stock-rating-on-market-resilience-93CH-4581615" target="_blank" rel="noopener" aria-describedby="cite-card">investing.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.investing.com/news/analyst-ratings/morgan-stanley-upgrades-equity-residential-stock-rating-on-market-resilience-93CH-4581615</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.investing.com/news/analyst-ratings/morgan-stanley-upgrades-equity-residential-stock-rating-on-market-resilience-93CH-4581615" target="_blank" rel="noopener" aria-describedby="cite-card-6">investing.com</a><span class="cite-card" id="cite-card-6" role="tooltip">https://www.investing.com/news/analyst-ratings/morgan-stanley-upgrades-equity-residential-stock-rating-on-market-resilience-93CH-4581615</span></span></p>
 <p id="story-petros-approval-rating-jumps-ahead-of-colombias-election"><strong>Petro’s Approval Rating Jumps Ahead of Colombia’s Election</strong></p>
 <p>Colombian President Gustavo Petro’s approval rating has risen to its highest level since 2024, potentially improving prospects for his ally in the May presidential election. Resource investors should monitor how political stability in Colombia could affect oil and mining assets with exposure to the region.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bloomberg.com/news/articles/2026-03-26/petro-s-approval-rating-jumps-ahead-of-colombia-s-election" target="_blank" rel="noopener" aria-describedby="cite-card">bloomberg.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.bloomberg.com/news/articles/2026-03-26/petro-s-approval-rating-jumps-ahead-of-colombia-s-election</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bloomberg.com/news/articles/2026-03-26/petro-s-approval-rating-jumps-ahead-of-colombia-s-election" target="_blank" rel="noopener" aria-describedby="cite-card-7">bloomberg.com</a><span class="cite-card" id="cite-card-7" role="tooltip">https://www.bloomberg.com/news/articles/2026-03-26/petro-s-approval-rating-jumps-ahead-of-colombia-s-election</span></span></p>
 <p id="story-milk-products-recalled-due-to-potential-presence-of-glass"><strong>Milk products recalled due to potential presence of glass</strong></p>
 <p>Certain milk products under Farmers, Natrel and Québon brands are being recalled. While a consumer safety story, investors in Canadian consumer staples or food processing companies should note that recall frequency can affect brand value and insurance costs over time.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bnnbloomberg.ca/business/company-news/2026/03/26/milk-products-recalled-due-to-potential-presence-of-glass/" target="_blank" rel="noopener" aria-describedby="cite-card">bnnbloomberg.ca</a><span class="cite-card" id="cite-card" role="tooltip">https://www.bnnbloomberg.ca/business/company-news/2026/03/26/milk-products-recalled-due-to-potential-presence-of-glass/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bnnbloomberg.ca/business/company-news/2026/03/26/milk-products-recalled-due-to-potential-presence-of-glass/" target="_blank" rel="noopener" aria-describedby="cite-card-8">bnnbloomberg.ca</a><span class="cite-card" id="cite-card-8" role="tooltip">https://www.bnnbloomberg.ca/business/company-news/2026/03/26/milk-products-recalled-due-to-potential-presence-of-glass/</span></span></p>
 <p><strong>Financial Disclaimer:</strong> This podcast is for EDUCATIONAL and ENTERTAINMENT purposes only. Nothing discussed constitutes financial advice, investment recommendations, or solicitations to buy or sell securities. The "Practice Investment of the Day" uses SIMULATED trades with NO real money — it is a learning exercise to demonstrate analytical techniques. Past performance does not predict future results. Markets involve risk of loss. Always do your own research and consult a licensed financial advisor before making investment decisions. The host and Nerra Network have no fiduciary relationship with listeners.</p>
             </div>
             
@@ -1557,7 +1558,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/modern_investing/ep005.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep005-share%26utm_content%3Dbody&text=Short%20sellers%20piling%20into%20SoFi%20%C2%B7%20Modern%20Investing%20Techniques" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/modern_investing/ep005.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep005-share%26utm_content%3Dbody&text=Short%20sellers%20piling%20into%20SoFi%20%C2%B7%20Modern%20Investing%20Techniques" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/modern_investing/ep005.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep005-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/modern_investing/ep005.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep005-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=Short%20sellers%20piling%20into%20SoFi%20%C2%B7%20Modern%20Investing%20Techniques%20%E2%80%94%20https%3A//nerranetwork.com/blog/modern_investing/ep005.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep005-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1651,7 +1652,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep006.html" class="blog-related-card" style="--card-show-color: #047857">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #047857, white 35%)">Ep 6</span>
-                        <h3>Canada hits the NATO 2% GDP defence target, opening fresh…</h3>
+                        <h3>Canada hits the NATO 2% GDP defence target · Modern Investing Techniques</h3>
                     </a>
                     
                     <a href="ep004.html" class="blog-related-card" style="--card-show-color: #047857">
@@ -1661,7 +1662,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep007.html" class="blog-related-card" style="--card-show-color: #047857">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #047857, white 35%)">Ep 7</span>
-                        <h3>Oil prices climb as Trump notes Iran allowed 10 tankers…</h3>
+                        <h3>Oil prices climb as Trump notes Iran allowed 10 tankers · Modern Investing Techniques</h3>
                     </a>
                     
                     <a href="ep003.html" class="blog-related-card" style="--card-show-color: #047857">
@@ -1671,7 +1672,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep008.html" class="blog-related-card" style="--card-show-color: #047857">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #047857, white 35%)">Ep 8</span>
-                        <h3>Modern Investing Techniques – Special Educational Episode</h3>
+                        <h3>Modern Investing Techniques – Special Educational Episode · Modern Investing Techniques</h3>
                     </a>
                     
                 </div>
@@ -1726,7 +1727,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1823,20 +1824,20 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -1856,7 +1857,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1880,7 +1881,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2047,19 +2048,40 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2159,8 +2181,8 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

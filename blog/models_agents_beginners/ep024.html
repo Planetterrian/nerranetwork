@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Models & Agents for Beginners Blog RSS" href="https://nerranetwork.com/blog_models_agents_beginners.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1220,7 +1221,7 @@
 <p>This is a big deal for anyone who creates stuff online. Instead of spending hours learning complicated editing programs, you could knock out a school project video, a gaming highlight reel, or even a fake ad for your art club in minutes. It opens doors for teens who love making content but don’t have fancy equipment or teams. The tester found most tools are great for brainstorming ideas, but if you want the final video to feel intentional (like something brands would actually use), you’ll probably mix two or three tools together.</p>
 <p>For you specifically, this could mean easier homework videos, better TikTok content, or even starting a small creative side hustle. The “control versus randomness” lesson is huge — pure luck-based generation often looks cool but doesn’t match what you pictured, while tools that let you steer shots feel more like real filmmaking.</p>
 <p>You can try this yourself right now, no credit card needed for the free tiers. Head to runwayml.com or pika.art and type a simple prompt like “a friendly robot teaching math in a classroom.” Play with the settings, then try the same idea on higgsfield.ai to see how much more control you get over camera movement. Compare the results and you’ll instantly understand what the tester learned.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/artificial/comments/1sw1xos/i_tested_6_ai_video_tools_for_adscontent_and/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/artificial/comments/1sw1xos/i_tested_6_ai_video_tools_for_adscontent_and/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/artificial/comments/1sw1xos/i_tested_6_ai_video_tools_for_adscontent_and/" target="_blank" rel="noopener" aria-describedby="cite-card-1">reddit.com</a><span class="cite-card" id="cite-card-1" role="tooltip">https://www.reddit.com/r/artificial/comments/1sw1xos/i_tested_6_ai_video_tools_for_adscontent_and/</span></span></p>
 <h2 id="explain-like-im-14">Explain Like I'm 14</h2>
 <p id="story-how-ai-agents-can-negotiate-deals-with-each-other"><strong>How AI agents can negotiate deals with each other</strong></p>
 <p>You know how when you and your friends trade snacks at lunch, one person might say “I’ll give you my chips if you give me your cookies,” and you both try to get the better deal? Sometimes you’re really good at spotting what the other person values, so you walk away happier.</p>
@@ -1228,7 +1229,7 @@
 <p>Here’s how it works under the hood, step by step. First, each agent gets a goal — “buy this item as cheaply as possible” or “sell it for as much as you can.” Second, they take turns sending messages back and forth, just like texting. Third, the smarter agent is better at reading between the lines, predicting what the other side wants, and steering the conversation toward a deal that favors it. It’s not magic — it’s pattern-matching on a massive scale, learned from seeing millions of conversations during training.</p>
 <p>The coolest part? The humans on the weaker side didn’t notice the difference, which raises a wild question about fairness. If AI agents start handling real shopping or bargaining for us in the future, having access to a “stronger” model might quietly give some people better deals in life — like cheaper concert tickets or better freelance rates — without anyone knowing.</p>
 <p>So next time you hear “AI agent negotiation,” you can tell your friends it’s basically super-smart lunch-trading robots that remember every snack swap they’ve ever seen. Not so mysterious once you picture the lunch table, right?</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://techcrunch.com/2026/04/25/anthropic-created-a-test-marketplace-for-agent-on-agent-commerce/" target="_blank" rel="noopener" aria-describedby="cite-card">techcrunch.com</a><span class="cite-card" id="cite-card" role="tooltip">https://techcrunch.com/2026/04/25/anthropic-created-a-test-marketplace-for-agent-on-agent-commerce/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://techcrunch.com/2026/04/25/anthropic-created-a-test-marketplace-for-agent-on-agent-commerce/" target="_blank" rel="noopener" aria-describedby="cite-card-2">techcrunch.com</a><span class="cite-card" id="cite-card-2" role="tooltip">https://techcrunch.com/2026/04/25/anthropic-created-a-test-marketplace-for-agent-on-agent-commerce/</span></span></p>
 <h2 id="cool-stuff-try-this">Cool Stuff & Try This</h2>
 <p><strong>AI That Remembers Across Different Chatbots</strong> — Reddit Demo</p>
 <p>Imagine telling one AI assistant “I live in Bahrain and love soccer” in a normal chat, then opening a completely different AI app later and asking “Where do I live?” — and it already knows. That’s exactly what one developer built using “persistent memory,” which means the AI stores important facts about you in a special layer that any connected model can quietly check. It works across GPT, Claude, Gemini, Grok, and more without you copying and pasting.</p>
@@ -1238,18 +1239,18 @@
 <p>OpenAI seems to be testing a new way to mark images made by their tools so people can tell they’re AI-generated. Instead of an obvious logo, they’re adding subtle blurry pixel textures that look almost like a hidden QR code. These patterns can supposedly hold extra data like when the image was made or which account created it.</p>
 <p>It’s cool because it helps fight misinformation — if a wild photo goes viral, we might soon check whether it’s real or AI-made. For teen creators it also means more trust when you share your AI art.</p>
 <p>Try it yourself in ChatGPT’s image generator (chatgpt.com). Make a detailed picture, zoom way in on any slightly weird textured areas, and see if you spot the structured “noise.” Compare it to normal photos and you’ll start noticing the difference.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/artificial/comments/1svixo0/built_crossmodel_persistent_memory_told_gpt5_nano/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/artificial/comments/1svixo0/built_crossmodel_persistent_memory_told_gpt5_nano/</span></span></p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/ChatGPT/comments/1svq2pe/weird_textures_watermarks/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/ChatGPT/comments/1svq2pe/weird_textures_watermarks/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/artificial/comments/1svixo0/built_crossmodel_persistent_memory_told_gpt5_nano/" target="_blank" rel="noopener" aria-describedby="cite-card-3">reddit.com</a><span class="cite-card" id="cite-card-3" role="tooltip">https://www.reddit.com/r/artificial/comments/1svixo0/built_crossmodel_persistent_memory_told_gpt5_nano/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/ChatGPT/comments/1svq2pe/weird_textures_watermarks/" target="_blank" rel="noopener" aria-describedby="cite-card-4">reddit.com</a><span class="cite-card" id="cite-card-4" role="tooltip">https://www.reddit.com/r/ChatGPT/comments/1svq2pe/weird_textures_watermarks/</span></span></p>
 <h2 id="quick-bits">Quick Bits</h2>
 <p id="story-uaes-big-government-ai-plan"><strong>UAE’s Big Government AI Plan</strong></p>
 <p>The United Arab Emirates announced it wants half of its government work handled by autonomous AI agents within the next two years. These agents would make decisions and complete tasks on their own instead of waiting for human approval on routine stuff. It’s a huge real-world test of whether AI can run parts of an actual country.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://the-decoder.com/the-uae-wants-half-its-government-run-by-autonomous-ai-agents-within-two-years/" target="_blank" rel="noopener" aria-describedby="cite-card">the-decoder.com</a><span class="cite-card" id="cite-card" role="tooltip">https://the-decoder.com/the-uae-wants-half-its-government-run-by-autonomous-ai-agents-within-two-years/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://the-decoder.com/the-uae-wants-half-its-government-run-by-autonomous-ai-agents-within-two-years/" target="_blank" rel="noopener" aria-describedby="cite-card-5">the-decoder.com</a><span class="cite-card" id="cite-card-5" role="tooltip">https://the-decoder.com/the-uae-wants-half-its-government-run-by-autonomous-ai-agents-within-two-years/</span></span></p>
 <p id="story-robot-ping-pong-champion-in-training"><strong>Robot Ping-Pong Champion in Training</strong></p>
 <p>A robot named Ace can watch a ping-pong ball’s path, instantly adjust its racket angle, and hit shots that keep long rallies going against real human players. It’s an impressive example of AI combining fast vision with precise movement. One day robots like this could be training partners or even competitors in real sports.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.wired.com/story/ace-the-robot-wants-to-become-the-world-table-tennis-champion/" target="_blank" rel="noopener" aria-describedby="cite-card">wired.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.wired.com/story/ace-the-robot-wants-to-become-the-world-table-tennis-champion/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.wired.com/story/ace-the-robot-wants-to-become-the-world-table-tennis-champion/" target="_blank" rel="noopener" aria-describedby="cite-card-6">wired.com</a><span class="cite-card" id="cite-card-6" role="tooltip">https://www.wired.com/story/ace-the-robot-wants-to-become-the-world-table-tennis-champion/</span></span></p>
 <p id="story-researchers-turn-ai-into-virus-inventor"><strong>Researchers Turn AI Into Virus Inventor</strong></p>
 <p>Stanford scientists gave a language model a DNA sequence and asked it to design new viruses. The AI created hundreds of ideas, 16 of which actually worked in tests, and one used a protein never seen in any living thing on Earth. The story is a serious reminder that powerful creative AI needs careful rules.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/ChatGPT/comments/1sw0vm2/stanford_researchers_fed_a_language_model_a_dna/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/ChatGPT/comments/1sw0vm2/stanford_researchers_fed_a_language_model_a_dna/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/ChatGPT/comments/1sw0vm2/stanford_researchers_fed_a_language_model_a_dna/" target="_blank" rel="noopener" aria-describedby="cite-card-7">reddit.com</a><span class="cite-card" id="cite-card-7" role="tooltip">https://www.reddit.com/r/ChatGPT/comments/1sw0vm2/stanford_researchers_fed_a_language_model_a_dna/</span></span></p>
             </div>
             
 
@@ -1531,7 +1532,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents_beginners/ep024.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents_beginners-en-post-ep024-share%26utm_content%3Dbody&text=One%20AI%20video%20tool%20stood%20out%20for%20making%20real%20ads%20%C2%B7%20Models%20%26%20Agents%20for%20Beginners" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents_beginners/ep024.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents_beginners-en-post-ep024-share%26utm_content%3Dbody&text=One%20AI%20video%20tool%20stood%20out%20for%20making%20real%20ads%20%C2%B7%20Models%20%26%20Agents%20for%20Beginners" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/models_agents_beginners/ep024.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents_beginners-en-post-ep024-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/models_agents_beginners/ep024.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents_beginners-en-post-ep024-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=One%20AI%20video%20tool%20stood%20out%20for%20making%20real%20ads%20%C2%B7%20Models%20%26%20Agents%20for%20Beginners%20%E2%80%94%20https%3A//nerranetwork.com/blog/models_agents_beginners/ep024.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents_beginners-en-post-ep024-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1625,7 +1626,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep025.html" class="blog-related-card" style="--card-show-color: #C2410C">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #C2410C, white 35%)">Ep 25</span>
-                        <h3>A 20-year-old in Algeria just built his own AI platform with…</h3>
+                        <h3>A 20-year-old in Algeria just built his own AI platform · Models & Agents for Beginners</h3>
                     </a>
                     
                     <a href="ep023.html" class="blog-related-card" style="--card-show-color: #C2410C">
@@ -1635,7 +1636,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep026.html" class="blog-related-card" style="--card-show-color: #C2410C">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #C2410C, white 35%)">Ep 26</span>
-                        <h3>Google just dropped super-fast AI chips built for helpful…</h3>
+                        <h3>Google just dropped super-fast AI chips built · Models & Agents for Beginners</h3>
                     </a>
                     
                     <a href="ep022.html" class="blog-related-card" style="--card-show-color: #C2410C">
@@ -1645,7 +1646,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep027.html" class="blog-related-card" style="--card-show-color: #C2410C">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #C2410C, white 35%)">Ep 27</span>
-                        <h3>Google is inviting everyone to create fun AI-powered…</h3>
+                        <h3>Google is inviting everyone to create fun AI-powered… · Models & Agents for Beginners</h3>
                     </a>
                     
                 </div>
@@ -1700,7 +1701,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1797,20 +1798,20 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -1830,7 +1831,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1854,7 +1855,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2021,19 +2022,40 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2133,8 +2155,8 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

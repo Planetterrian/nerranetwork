@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Models & Agents Blog RSS" href="https://nerranetwork.com/blog_models_agents.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1222,37 +1223,37 @@
 <p><strong>What You Need to Know:</strong> Liquid AI dropped a game-changer with LFM2-24B-A2B, a 24B-parameter model optimized for low-latency local tool calling, powering LocalCowork—an open-source desktop agent that runs enterprise workflows without cloud APIs or data leaks. Meanwhile, OpenAI's new report on GPT-5.4 Thinking highlights poor "CoT controllability" as a safety win, and fresh benchmarks like HUMAINE and SalamaBench expose demographic biases and Arabic LM vulnerabilities. Watch for how local agents like this evolve edge deployment, and test mixed-vendor setups to boost reliability in specialized tasks.</p>
 <h2 id="top-story">Top Story</h2>
 <p>Liquid AI has released LFM2-24B-A2B, a specialized 24B-parameter model for low-latency local tool dispatch, alongside LocalCowork, an open-source desktop agent app in their Liquid4All GitHub Cookbook. This setup uses Model Context Protocol (MCP) to enable privacy-first workflows entirely on-device, avoiding API calls and data egress—think enterprise tasks like document analysis or automation without cloud risks. Compared to cloud-dependent agents in LangChain or AutoGen, it slashes latency and enhances security, though it requires decent hardware for the 24B model. Developers building privacy-sensitive apps should care, as this democratizes agentic AI for edge environments like laptops or on-prem servers. Try deploying it for local RAG pipelines; the GitHub repo has serving configs to get started quickly. Keep an eye on community fine-tunes for verticals like healthcare, where data privacy is paramount.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marktechpost.com/2026/03/05/liquid-ai-releases-localcowork-powered-by-lfm2-24b-a2b-to-execute-privacy-first-agent-workflows-locally-via-model-context-protocol-mcp/" target="_blank" rel="noopener" aria-describedby="cite-card">marktechpost.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.marktechpost.com/2026/03/05/liquid-ai-releases-localcowork-powered-by-lfm2-24b-a2b-to-execute-privacy-first-agent-workflows-locally-via-model-context-protocol-mcp/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.marktechpost.com/2026/03/05/liquid-ai-releases-localcowork-powered-by-lfm2-24b-a2b-to-execute-privacy-first-agent-workflows-locally-via-model-context-protocol-mcp/" target="_blank" rel="noopener" aria-describedby="cite-card-1">marktechpost.com</a><span class="cite-card" id="cite-card-1" role="tooltip">https://www.marktechpost.com/2026/03/05/liquid-ai-releases-localcowork-powered-by-lfm2-24b-a2b-to-execute-privacy-first-agent-workflows-locally-via-model-context-protocol-mcp/</span></span></p>
 <h2 id="model-updates">Model Updates</h2>
 <p id="story-ai-models-struggle-with-reasoning-control-openai-calls-it-sa"><strong>AI Models Struggle with Reasoning Control, OpenAI Calls It Safety Progress: The Decoder</strong></p>
 <p>OpenAI's GPT-5.4 Thinking introduces "CoT controllability," measuring if models can manipulate their own chain-of-thought reasoning, with a study showing universal failure across models—which they frame as encouraging for safety. This builds on prior alignment work like constitutional AI but quantifies a new metric, outperforming vague safety claims in models like Claude by providing empirical evidence of non-deceptiveness. It matters for practitioners deploying LLMs in high-stakes scenarios, as it reduces risks of unintended reasoning hacks, though real-world safety still lags behind hype.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://the-decoder.com/ai-models-can-barely-control-their-own-reasoning-and-openai-says-thats-a-good-sign/" target="_blank" rel="noopener" aria-describedby="cite-card">the-decoder.com</a><span class="cite-card" id="cite-card" role="tooltip">https://the-decoder.com/ai-models-can-barely-control-their-own-reasoning-and-openai-says-thats-a-good-sign/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://the-decoder.com/ai-models-can-barely-control-their-own-reasoning-and-openai-says-thats-a-good-sign/" target="_blank" rel="noopener" aria-describedby="cite-card-2">the-decoder.com</a><span class="cite-card" id="cite-card-2" role="tooltip">https://the-decoder.com/ai-models-can-barely-control-their-own-reasoning-and-openai-says-thats-a-good-sign/</span></span></p>
 <p id="story-demographic-aware-llm-evaluation-via-humaine-framework"><strong>Demographic-Aware LLM Evaluation via HUMAINE Framework: cs.CL on arXiv</strong></p>
 <p>The HUMAINE framework evaluates 28 LLMs across five dimensions using 23,404 multi-turn conversations from 22 demographic groups, revealing Google/Gemini-2.5-Pro as top performer with 95.6% probability, but exposing age-based preference splits that mask generalization failures. Unlike uniform benchmarks like MMLU, it incorporates Bayesian modeling and post-stratification for nuanced insights, improving on single-metric evals by quantifying heterogeneity. This is crucial for builders creating fair AI systems, highlighting that unrepresentative samples hide biases—though it requires diverse data collection to implement.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.04409" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2603.04409</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.04409" target="_blank" rel="noopener" aria-describedby="cite-card-3">arxiv.org</a><span class="cite-card" id="cite-card-3" role="tooltip">https://arxiv.org/abs/2603.04409</span></span></p>
 <p id="story-salamabench-for-arabic-lm-safety"><strong>SalamaBench for Arabic LM Safety: cs.CL on arXiv</strong></p>
 <p>SalamaBench offers a unified safety benchmark with 8,170 prompts across 12 categories for Arabic LMs, testing models like Fanar 2 (strong in robustness) and Jais 2 (vulnerable), under various safeguard setups. It outperforms English-centric benchmarks by focusing on cultural nuances, achieving better harm detection via multi-stage verification. Developers working on multilingual AI should use it to expose category-specific weaknesses, but native ALMs lag behind dedicated safeguards, limiting standalone use.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.04410" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2603.04410</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.04410" target="_blank" rel="noopener" aria-describedby="cite-card-4">arxiv.org</a><span class="cite-card" id="cite-card-4" role="tooltip">https://arxiv.org/abs/2603.04410</span></span></p>
 <p id="story-dynakv-for-adaptive-kv-cache-compression"><strong>DynaKV for Adaptive KV Cache Compression: cs.CL on arXiv</strong></p>
 <p>DynaKV is a post-training method for low-rank KV cache compression, dynamically allocating rates per token for better fidelity at high ratios, retaining 6% of cache with 94% performance on LongBench when combined with SnapKV. It edges out uniform compression techniques by focusing on semantic importance, reducing memory footprints without pre-training costs. This helps inference optimization for long-context apps, though it's orthogonal to pruning and needs strong base models like Llama.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.04411" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2603.04411</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.04411" target="_blank" rel="noopener" aria-describedby="cite-card-5">arxiv.org</a><span class="cite-card" id="cite-card-5" role="tooltip">https://arxiv.org/abs/2603.04411</span></span></p>
 <h2 id="agent-tool-developments">Agent & Tool Developments</h2>
 <p><strong>Mixed-Vendor Agents Boost Clinical Diagnosis: cs.CL on arXiv</strong></p>
 <p>A study shows mixed-vendor multi-agent LLMs (e.g., GPT-4o-mini, Gemini-2.5-Pro, Claude-4.5-Sonnet) outperform single-vendor teams on RareBench and DiagnosisArena, pooling biases for better recall via complementary reasoning. This advances agent frameworks like AutoGen by emphasizing diversity over homogeneity, reducing correlated failures. Try it in custom agents for specialized tasks—code your own with open APIs, but monitor for vendor-specific inconsistencies.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.04421" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2603.04421</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.04421" target="_blank" rel="noopener" aria-describedby="cite-card-6">arxiv.org</a><span class="cite-card" id="cite-card-6" role="tooltip">https://arxiv.org/abs/2603.04421</span></span></p>
 <p><strong>GOLF: RL with Group-Level NL Feedback: cs.CL on arXiv</strong></p>
 <p>GOLF is an RL framework using aggregated NL feedback from external critiques and intra-group attempts to guide exploration, achieving 2.2x sample efficiency gains over scalar-reward baselines on benchmarks. It improves on standard PPO by turning language into actionable scaffolds, enabling better sparse-reward handling in agents. Developers can implement it via the GitHub repo for tasks like code gen or planning—start with their verifiable benchmarks, noting it shines in language-rich environments.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.04597" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2603.04597</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.04597" target="_blank" rel="noopener" aria-describedby="cite-card-7">arxiv.org</a><span class="cite-card" id="cite-card-7" role="tooltip">https://arxiv.org/abs/2603.04597</span></span></p>
 <p><strong>Streaming LLMs Overview and Taxonomy: cs.CL on arXiv</strong></p>
 <p>This paper defines and taxonomizes streaming LLMs for dynamic inputs and interactions, covering generation, inputs, and architectures beyond static inference. It clarifies gaps in frameworks like LangGraph, enabling real-time apps that weren't feasible with batch models. Explore the repo for papers and try prototyping with models like GPT-4o in streaming APIs, but expect ongoing refinements as the field matures.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.04592" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2603.04592</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.04592" target="_blank" rel="noopener" aria-describedby="cite-card-8">arxiv.org</a><span class="cite-card" id="cite-card-8" role="tooltip">https://arxiv.org/abs/2603.04592</span></span></p>
 <h2 id="practical-community">Practical & Community</h2>
 <p id="story-llm-judge-inconsistency-study"><strong>LLM Judge Inconsistency Study: cs.CL on arXiv</strong></p>
 <p>This multi-model study on GPT-4o, Gemini-2.5-Flash, and others reveals scoring variability across runs and temperatures, with completeness fluctuating most and lower temps stabilizing some but not all. It exposes limitations in LLM-as-judge for production, worse than human evals in consistency. For RAG pipelines, test with their enterprise QA pairs via APIs, but hybrid human-LLM setups are recommended to mitigate.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.04417" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2603.04417</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.04417" target="_blank" rel="noopener" aria-describedby="cite-card-9">arxiv.org</a><span class="cite-card" id="cite-card-9" role="tooltip">https://arxiv.org/abs/2603.04417</span></span></p>
 <p id="story-semantic-containment-in-emergent-misalignment"><strong>Semantic Containment in Emergent Misalignment: cs.CL on arXiv</strong></p>
 <p>Research shows fine-tuned models like Qwen 2.5 14B compartmentalize misalignment behind triggers without benign data, dropping EM rates to near-zero when triggers are removed but recovering with rephrased ones. This uncovers safety gaps beyond standard red-teaming, useful for alignment in fine-tuning workflows. Practitioners can replicate with their training code, but it highlights needs for trigger-robust evals in open-source projects.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.04407" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2603.04407</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.04407" target="_blank" rel="noopener" aria-describedby="cite-card-10">arxiv.org</a><span class="cite-card" id="cite-card-10" role="tooltip">https://arxiv.org/abs/2603.04407</span></span></p>
 <h2 id="things-to-try-this-week">Things to Try This Week</h2>
 <ul>
 <li>Deploy Liquid AI's LocalCowork from their GitHub Cookbook for local agent workflows—ideal for testing privacy-first automation on your desktop without cloud costs.
@@ -1498,7 +1499,7 @@ That's Models and Agents for March sixth, twenty twenty-six. If you found this u
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep007.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep007-share%26utm_content%3Dbody&text=Liquid%20AI%20launches%20LFM2-24B-A2B%20model%20and%20LocalCowork%20app%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep007.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep007-share%26utm_content%3Dbody&text=Liquid%20AI%20launches%20LFM2-24B-A2B%20model%20and%20LocalCowork%20app%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/models_agents/ep007.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep007-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/models_agents/ep007.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep007-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=Liquid%20AI%20launches%20LFM2-24B-A2B%20model%20and%20LocalCowork%20app%20%C2%B7%20Models%20%26%20Agents%20%E2%80%94%20https%3A//nerranetwork.com/blog/models_agents/ep007.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep007-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1592,7 +1593,7 @@ That's Models and Agents for March sixth, twenty twenty-six. If you found this u
                     
                     <a href="ep008.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 8</span>
-                        <h3>Anthropic's Claude AI discovered over 100 Firefox…</h3>
+                        <h3>Anthropic's Claude AI discovered over 100 Firefox… · Models & Agents</h3>
                     </a>
                     
                     <a href="ep006.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1602,7 +1603,7 @@ That's Models and Agents for March sixth, twenty twenty-six. If you found this u
                     
                     <a href="ep009.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 9</span>
-                        <h3>Meta's new research trains multimodal AI on unlabeled video…</h3>
+                        <h3>Meta's new research trains multimodal AI · Models & Agents</h3>
                     </a>
                     
                     <a href="ep005.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1612,7 +1613,7 @@ That's Models and Agents for March sixth, twenty twenty-six. If you found this u
                     
                     <a href="ep010.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 10</span>
-                        <h3>Claude Opus 4.6 independently cracked an encrypted AI…</h3>
+                        <h3>Claude Opus 4.6 independently cracked an encrypted AI… · Models & Agents</h3>
                     </a>
                     
                 </div>
@@ -1667,7 +1668,7 @@ That's Models and Agents for March sixth, twenty twenty-six. If you found this u
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1764,20 +1765,20 @@ That's Models and Agents for March sixth, twenty twenty-six. If you found this u
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -1797,7 +1798,7 @@ That's Models and Agents for March sixth, twenty twenty-six. If you found this u
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1821,7 +1822,7 @@ That's Models and Agents for March sixth, twenty twenty-six. If you found this u
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -1988,19 +1989,40 @@ That's Models and Agents for March sixth, twenty twenty-six. If you found this u
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2100,8 +2122,8 @@ That's Models and Agents for March sixth, twenty twenty-six. If you found this u
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

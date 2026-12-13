@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=8beed5df">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="SpaceX Daily Blog RSS" href="https://nerranetwork.com/blog_spacex.rss">
@@ -366,7 +366,7 @@
         }
     </style>
     
-    <link rel="stylesheet" href="../../styles/blog.css?v=c634c5e8">
+    <link rel="stylesheet" href="../../styles/blog.css?v=bc23d085">
 
 
     
@@ -378,21 +378,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -432,10 +434,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1123,6 +1124,42 @@
                 </a>
                 
             </div>
+            <div class="blog-follow-row">
+                <span class="blog-follow-label">Follow SpaceX Daily</span>
+                
+                <a class="blog-follow-chip" data-follow="apple" data-show="spacex"
+                   href="https://podcasts.apple.com/us/podcast/id1896920957?utm_source=nerranetwork&utm_medium=blog&utm_campaign=spacex"
+                   target="_blank" rel="noopener">Apple Podcasts</a>
+                
+                <a class="blog-follow-chip" data-follow="spotify" data-show="spacex"
+                   href="https://open.spotify.com/show/033xHlNZZy4OVq1T2CkDNp?utm_source=nerranetwork&utm_medium=blog&utm_campaign=spacex"
+                   target="_blank" rel="noopener">Spotify</a>
+                
+                <a class="blog-follow-chip" data-follow="youtube" data-show="spacex"
+                   href="https://www.youtube.com/playlist?list=PLRHMnzNNXPYAmq9rUDUCN2iCk4v9WdLpw"
+                   target="_blank" rel="noopener">YouTube</a>
+                
+                <a class="blog-follow-chip" data-follow="rss" data-show="spacex"
+                   href="../../spacex_podcast.rss"
+                   >RSS</a>
+                
+                <button type="button" class="blog-follow-chip blog-share-native" hidden
+                        data-share-url="https://nerranetwork.com/blog/spacex/ep152.html"
+                        data-share-title="Qualcomm Dragonwing platforms will power tens of thousands of Starlink Mobile 5G base stations starting in 2027.">Share</button>
+            </div>
+            <script>
+            (function () {
+                var b = document.querySelector('.blog-share-native');
+                if (!b || !navigator.share) return;
+                b.hidden = false;
+                b.addEventListener('click', function () {
+                    navigator.share({ title: b.getAttribute('data-share-title'), url: b.getAttribute('data-share-url') })
+                        .then(function () { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method: 'native', content_type: 'episode' }); })
+                        .catch(function () {});
+                });
+            })();
+            </script>
+            
         </div>
     </header>
     
@@ -1173,26 +1210,72 @@
         
 
         <article class="blog-article">
+            <aside class="nn-post-top-signup" id="post-top-signup" aria-label="Get Nerra Daily by email"
+                   style="margin:0 0 var(--sp-6);padding:var(--sp-3) var(--sp-4);border:1px solid var(--nn-border);border-left:3px solid var(--show-color);border-radius:12px;background:var(--nn-card);font-family:var(--font-ui);">
+                <p style="margin:0 0 var(--sp-2);font-size:0.95rem;line-height:1.5;color:var(--nn-text);">&#128236; Get SpaceX Daily in <strong>Nerra Daily</strong>, the free email every morning at 7 AM Eastern.</p>
+                <form method="post" action="#"
+                      data-nn-subscribe="blog-top"
+                      data-list="member"
+                      data-source="src-nerranetwork"
+                      data-show="spacex"
+                      data-form-id="blog-spacex-top"
+                      data-label-loading="Subscribing…"
+                      data-label-done="You’re in ✓"
+                      data-label-status-done="You’re on the list. Your first Nerra Daily arrives at 7:00 AM Eastern."
+                      data-label-idle="Send me Nerra Daily"
+                      data-label-error="Try again"
+                      data-label-status-error="Couldn’t save that just now. Try again in a moment.">
+                    <input type="hidden" name="tag" value="SpaceX Daily">
+                    <div class="nn-subscribe-row">
+                        <input type="email" name="email" placeholder="your@email.com" required autocomplete="email" inputmode="email" enterkeyhint="send" aria-label="Email address">
+                        <button type="submit">Send me Nerra Daily</button>
+                    </div>
+                </form>
+                <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.85rem;min-height:1.2em;"></p>
+            </aside>
+            
+            <aside class="blog-key-facts" aria-labelledby="key-facts-title">
+                <h2 id="key-facts-title" class="blog-key-facts-title">Key facts</h2>
+                <ul>
+                    <li>SpaceX selected Qualcomm Dragonwing QRU100 and QDU100 platforms for Starlink Mobile 5G base stations. <a href="https://news.lavx.hu/article/qualcomm-dragonwing-selected-for-spacex-starlink-mobile-nationwide-5g-network" target="_blank" rel="noopener" class="blog-key-facts-src">news.lavx.hu</a></li>
+                    <li>Norway awarded a NOK 450 million framework agreement for Starlink access through July 2033. <a href="https://driveteslacanada.ca/spacex/norway-marlink-starlink-satellite-communications-defence-deal/" target="_blank" rel="noopener" class="blog-key-facts-src">driveteslacanada.ca</a></li>
+                    <li>Musk stated orbital AI data centers could become cheaper than ground facilities in 30 to 36 months. <a href="https://www.analyticsinsight.net/news/elon-musk-proposes-space-data-centers-as-democratic-victory-raises-concerns-over-ai-infrastructure" target="_blank" rel="noopener" class="blog-key-facts-src">analyticsinsight.net</a></li>
+                </ul>
+                <p class="blog-key-facts-note">Each one was checked against its source before publication. <a href="#verified-claims" onclick="var d=document.querySelector('#verified-claims details');if(d){d.open=true;}">All checked claims &darr;</a></p>
+            </aside>
+            
             
             <div class="blog-body-lang" data-lang="en">
+            <nav class="blog-stories" aria-labelledby="stories-title">
+                <h2 id="stories-title" class="blog-stories-title">6 stories in this episode</h2>
+                <ol>
+                    <li><a href="#story-spacex-selects-qualcomm-dragonwing-for-starlink-mobile-natio">SpaceX selects Qualcomm Dragonwing for Starlink Mobile nationwide 5G network</a></li>
+                    <li><a href="#story-norway-awards-marlink-framework-for-starlink-access-to-milit">Norway awards Marlink framework for Starlink access to military and police</a></li>
+                    <li><a href="#story-elon-musk-proposes-orbital-ai-data-centers-after-democratic">Elon Musk proposes orbital AI data centers after Democratic midterm gains</a></li>
+                    <li><a href="#story-xai-announces-two-new-data-centers-near-mississippi-tennesse">xAI announces two new data centers near Mississippi-Tennessee line</a></li>
+                    <li><a href="#story-democrats-win-county-containing-spacex-starbase">Democrats win county containing SpaceX Starbase</a></li>
+                    <li><a href="#story-spacex-stock-falls-below-ipo-price-on-post-election-reaction">SpaceX stock falls below IPO price on post-election reaction</a></li>
+                </ol>
+            </nav>
+            
             <h2 id="top-news">Top News</h2>
 <ol>
-<li><strong>SpaceX selects Qualcomm Dragonwing for Starlink Mobile nationwide 5G network</strong>
+<li id="story-spacex-selects-qualcomm-dragonwing-for-starlink-mobile-natio"><strong>SpaceX selects Qualcomm Dragonwing for Starlink Mobile nationwide 5G network</strong>
 <p class="blog-list-cont">SpaceX chose Qualcomm's Dragonwing QRU100 and QDU100 platforms plus Layer 1 software to equip Massive MIMO radio units with 64 transmit and 64 receive paths. The multi-year deal covers tens of thousands of terrestrial cell sites, with deployment beginning in 2027. The hardware targets improved coverage, capacity, spectral efficiency, and performance per watt at power-constrained tower locations. Starlink Mobile will combine the new ground network with its satellite constellation to pursue fourth-carrier status in the United States. SpaceX acquired roughly 65 MHz of mid-band spectrum from EchoStar and up to 14 MHz of low-band spectrum from Grain Management to support the build. The terrestrial layer is intended to complement satellite direct-to-cell service rather than replace it, with small cells or femtocells potentially co-located alongside existing Starlink user terminals. Qualcomm described the agreement as its largest 5G deal to date. Source: <a href="https://news.lavx.hu/article/qualcomm-dragonwing-selected-for-spacex-starlink-mobile-nationwide-5g-network" target="_blank" rel="noopener">news.lavx.hu</a> Source: <a href="https://www.teslarati.com/spacex-moves-challenge-att-verizon-qualcomm-powered-5g/" target="_blank" rel="noopener">teslarati.com</a></p>
 </li>
-<li><strong>Norway awards Marlink framework for Starlink access to military and police</strong>
+<li id="story-norway-awards-marlink-framework-for-starlink-access-to-milit"><strong>Norway awards Marlink framework for Starlink access to military and police</strong>
 <p class="blog-list-cont">Norway’s Defence Materiel Agency signed a framework agreement worth up to NOK 450 million (C$68 million) that runs through July 2033 and includes Starlink service. The contract supplies commercial satellite communications to the Armed Forces, Police, Police Security Service, and National Security Authority, with options to add Starshield later. Norway’s military already operates 180 Starlink subscriptions for administrative and welfare traffic without reported delivery issues. The agreement also covers access to Iridium, Viasat, Thuraya, and OneWeb, allowing future integration of Amazon LEO and Telesat Lightspeed. The Socialist Left Party has called on the defence minister to explain the Starlink component of the deal. Source: <a href="https://driveteslacanada.ca/spacex/norway-marlink-starlink-satellite-communications-defence-deal/" target="_blank" rel="noopener">driveteslacanada.ca</a></p>
 </li>
-<li><strong>Elon Musk proposes orbital AI data centers after Democratic midterm gains</strong>
+<li id="story-elon-musk-proposes-orbital-ai-data-centers-after-democratic"><strong>Elon Musk proposes orbital AI data centers after Democratic midterm gains</strong>
 <p class="blog-list-cont">Musk posted that data centers in space now look appealing following Democratic control of both congressional chambers and growing state-level opposition to new terrestrial facilities. SpaceX has filed with the FCC to deploy up to one million solar-powered satellites for orbital computing, with Musk estimating orbital AI costs could fall below ground equivalents in 30 to 36 months. Private investment in space hardware rose from roughly USD 500 million in 2012 to USD 17 billion in 2025. CoreWeave shares fell about 3.3 percent, Applied Digital lost 3 percent, and IREN dropped 4.3 percent in early trading after the election. Texas accounts for 27 percent of planned U.S. data-center power capacity according to Wells Fargo, and incoming Governor Gina Hinojosa has voiced support for a moratorium on new AI facilities. Senator Bernie Sanders and Representative Alexandria Ocasio-Cortez introduced the Artificial Intelligence Data Center Moratorium Act in March. Source: <a href="https://www.analyticsinsight.net/news/elon-musk-proposes-space-data-centers-as-democratic-victory-raises-concerns-over-ai-infrastructure" target="_blank" rel="noopener">analyticsinsight.net</a></p>
 </li>
-<li><strong>xAI announces two new data centers near Mississippi-Tennessee line</strong>
+<li id="story-xai-announces-two-new-data-centers-near-mississippi-tennesse"><strong>xAI announces two new data centers near Mississippi-Tennessee line</strong>
 <p class="blog-list-cont">Elon Musk confirmed plans for two xAI data centers adjacent to the state border. The sites join existing Colossus installations in Memphis and a Mississippi location already under development. A separate Colossus 2 expansion filing totals USD 659 million. xAI operates two Colossus supercomputers in Memphis and has acquired another Mississippi site that could expand capacity to two gigawatts. Source: <a href="https://www.wapt.com/article/elon-musk-announces-two-xai-data-centers-near-mississippi-tennessee-state-line/74339972" target="_blank" rel="noopener">wapt.com</a></p>
 </li>
-<li><strong>Democrats win county containing SpaceX Starbase</strong>
+<li id="story-democrats-win-county-containing-spacex-starbase"><strong>Democrats win county containing SpaceX Starbase</strong>
 <p class="blog-list-cont">Democratic candidates swept the Texas county that houses the Starbase production and launch site. The result adds local political uncertainty to ongoing Starship operations and infrastructure expansion. Elon Musk relocated SpaceX’s corporate headquarters from California to Starbase in 2024 citing regulatory pressures in the prior state. Source: <a href="https://en.sedaily.com/international/2026/11/05/democrats-sweep-texas-county-housing-spacex-starbase" target="_blank" rel="noopener">en.sedaily.com</a></p>
 </li>
-<li><strong>SpaceX stock falls below IPO price on post-election reaction</strong>
+<li id="story-spacex-stock-falls-below-ipo-price-on-post-election-reaction"><strong>SpaceX stock falls below IPO price on post-election reaction</strong>
 <p class="blog-list-cont">SPCX closed at $133.22 after a 1.99 percent drop, moving below the June 2026 IPO level. The move followed the Democratic midterm sweep and investor concerns over possible increased federal scrutiny of Musk-linked companies. The decline occurred even as broader technology futures gained 0.3 percent before Wednesday’s session. Source: <a href="https://finbold.com/spacex-stock-just-plunged-below-spcx-ipo-price-heres-why/" target="_blank" rel="noopener">finbold.com</a></p>
 </li>
 </ol>
@@ -1326,48 +1409,48 @@
                 <div class="blog-sources-grid">
                     
                     <a href="https://news.lavx.hu/article/qualcomm-dragonwing-selected-for-spacex-starlink-mobile-nationwide-5g-network" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=news.lavx.hu&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">news.lavx.hu</span>
+                        <img src="https://www.google.com/s2/favicons?domain=news.lavx.hu&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">SpaceX selects Qualcomm Dragonwing for Starlink Mobile nationwide 5G network</span><span class="source-domain source-domain--sub">news.lavx.hu</span></span>
                     </a>
                     
                     <a href="https://www.teslarati.com/spacex-moves-challenge-att-verizon-qualcomm-powered-5g/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=teslarati.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">teslarati.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=teslarati.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">SpaceX selects Qualcomm Dragonwing for Starlink Mobile nationwide 5G network</span><span class="source-domain source-domain--sub">teslarati.com</span></span>
                     </a>
                     
                     <a href="https://driveteslacanada.ca/spacex/norway-marlink-starlink-satellite-communications-defence-deal/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=driveteslacanada.ca&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">driveteslacanada.ca</span>
+                        <img src="https://www.google.com/s2/favicons?domain=driveteslacanada.ca&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Norway awards Marlink framework for Starlink access to military and police</span><span class="source-domain source-domain--sub">driveteslacanada.ca</span></span>
                     </a>
                     
                     <a href="https://www.analyticsinsight.net/news/elon-musk-proposes-space-data-centers-as-democratic-victory-raises-concerns-over-ai-infrastructure" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=analyticsinsight.net&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">analyticsinsight.net</span>
+                        <img src="https://www.google.com/s2/favicons?domain=analyticsinsight.net&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Elon Musk proposes orbital AI data centers after Democratic midterm gains</span><span class="source-domain source-domain--sub">analyticsinsight.net</span></span>
                     </a>
                     
                     <a href="https://www.wapt.com/article/elon-musk-announces-two-xai-data-centers-near-mississippi-tennessee-state-line/74339972" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=wapt.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">wapt.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=wapt.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">xAI announces two new data centers near Mississippi-Tennessee line</span><span class="source-domain source-domain--sub">wapt.com</span></span>
                     </a>
                     
                     <a href="https://en.sedaily.com/international/2026/11/05/democrats-sweep-texas-county-housing-spacex-starbase" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=en.sedaily.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">en.sedaily.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=en.sedaily.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Democrats win county containing SpaceX Starbase</span><span class="source-domain source-domain--sub">en.sedaily.com</span></span>
                     </a>
                     
                     <a href="https://finbold.com/spacex-stock-just-plunged-below-spcx-ipo-price-heres-why/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=finbold.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">finbold.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=finbold.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">SpaceX stock falls below IPO price on post-election reaction</span><span class="source-domain source-domain--sub">finbold.com</span></span>
                     </a>
                     
                     <a href="https://www.basenor.com/blogs/news/starship-program-6-details-that-matter-right-now" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=basenor.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">basenor.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=basenor.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">Starship Program: 6 Details That Matter Right Now</span><span class="source-domain source-domain--sub">basenor.com</span></span>
                     </a>
                     
                     <a href="https://techcrunch.com/2026/11/04/after-the-midterms-a-bigger-clash-over-data-centers-could-be-coming/" target="_blank" rel="noopener" class="blog-source-card">
-                        <img src="https://www.google.com/s2/favicons?domain=techcrunch.com&sz=32" alt="" class="source-icon" loading="lazy">
-                        <span class="source-domain">techcrunch.com</span>
+                        <img src="https://www.google.com/s2/favicons?domain=techcrunch.com&sz=32" alt="" class="source-icon" width="20" height="20" loading="lazy" decoding="async">
+                        <span class="source-text"><span class="source-story">After the midterms, a bigger clash over data centers could be coming</span><span class="source-domain source-domain--sub">techcrunch.com</span></span>
                     </a>
                     
                 </div>
@@ -1639,7 +1722,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/spacex/ep152.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-spacex-en-post-ep152-share%26utm_content%3Dbody&text=Qualcomm%20Dragonwing%20platforms%20will%20power%20tens%20of%E2%80%A6%20%C2%B7%20SpaceX%20Daily" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/spacex/ep152.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-spacex-en-post-ep152-share%26utm_content%3Dbody&text=Qualcomm%20Dragonwing%20platforms%20will%20power%20tens%20of%E2%80%A6%20%C2%B7%20SpaceX%20Daily" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/spacex/ep152.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-spacex-en-post-ep152-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/spacex/ep152.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-spacex-en-post-ep152-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=Qualcomm%20Dragonwing%20platforms%20will%20power%20tens%20of%E2%80%A6%20%C2%B7%20SpaceX%20Daily%20%E2%80%94%20https%3A//nerranetwork.com/blog/spacex/ep152.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-spacex-en-post-ep152-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1660,46 +1743,6 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <p class="nn-iv-provenance nn-ep-provenance"><span>Written from 9 sources</span> <span aria-hidden="true">·</span> <span>4 claims checked against their sources</span> <span aria-hidden="true">·</span> <span>voiced with Grok TTS</span>
                 <span aria-hidden="true">·</span> <a href="mailto:hello@nerranetwork.com?subject=Error%20report%3A%20SpaceX%20Daily%20Ep152&body=Re%3A%20https%3A//nerranetwork.com/blog/spacex/ep152.html%0A%0AWhat%20was%20wrong%2C%20and%20where%20%28timestamp%20or%20sentence%29%3A%0A">Report an error</a>
             </p>
-            
-            
-            <aside class="nn-soft-personal-post" id="soft-personal-post"
-       style="margin:var(--sp-6) 0;padding:var(--sp-4) var(--sp-5);background:var(--nn-card);border:1px solid var(--nn-border);border-radius:14px;">
-    <p style="margin:0 0 var(--sp-3);font-family:var(--font-ui);font-size:0.95rem;line-height:1.55;color:var(--nn-text);text-align:center;">
-        Get a quiet nudge with occasional Personal tips. No charge, no card. Shows stay free either way.
-    </p>
-    <form method="post" action="#"
-          data-nn-subscribe="soft-personal"
-          data-list="personal-interest"
-          data-source="src-nerranetwork"
-          data-show="spacex"
-          data-form-id="blog-spacex-soft-personal"
-          data-label-loading="Saving…"
-          data-label-done="Saved ✓"
-          data-label-soft-done="You’re on the list. Shows stay free either way."
-          data-label-error="Couldn’t save that just now. Try again in a moment."
-          data-label-idle="Save my email"
-          style="display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;align-items:center;position:relative;">
-        <label for="spi-post-email-spacex"
-               style="font-family:var(--font-ui);font-size:0.85rem;font-weight:600;color:var(--nn-text-muted);margin:0;">Email</label>
-        <input type="email" id="spi-post-email-spacex" name="email" required autocomplete="email"
-               placeholder="your@email.com"
-               aria-label="Email address"
-               style="padding:8px 14px;border-radius:8px;border:1px solid var(--nn-border);background:var(--nn-bg);color:var(--nn-text);font-size:16px;min-width:220px;"><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
-            <label for="spi-post-company-spacex">Company</label>
-            <input type="text" id="spi-post-company-spacex" name="company" tabindex="-1" autocomplete="off">
-        </div>
-        <button type="submit"
-                style="padding:8px 16px;border-radius:8px;background:var(--nn-gradient, var(--show-color));color:#fff;border:none;font-size:0.95rem;font-weight:700;cursor:pointer;font-family:var(--font-ui);">
-            Save my email
-        </button>
-    </form>
-    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite"
-       style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.9rem;min-height:1.3em;"></p>
-    <p style="margin:var(--sp-2) 0 0;text-align:center;font-family:var(--font-ui);font-size:0.82rem;line-height:1.45;color:var(--nn-text-muted);">
-        We’ll only email you about Nerra Personal. Unsubscribe anytime.
-        <a href="../../privacy-policy.html" style="color:var(--nn-cyan,#00D4FF);text-decoration:none;font-weight:600;">Privacy policy</a>.
-    </p>
-</aside>
             <div class="episode-feedback" style="display:flex;gap:var(--sp-3);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--sp-6) 0;padding:var(--sp-4);border-top:1px solid var(--nn-border);border-bottom:1px solid var(--nn-border);font-family:var(--font-ui);font-size:0.95rem;color:var(--nn-text-muted);">
                 <span>👋 Did this episode land?</span>
                 <a href="mailto:hello@nerranetwork.com?subject=I%20liked%20SpaceX%20Daily%20Ep152&body=Re: https://nerranetwork.com/blog/spacex/ep152.html%0A%0A" style="padding:6px 14px;border:1px solid var(--show-color);border-radius:100px;color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">👍 Tell Patrick</a>
@@ -1734,6 +1777,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                 </form>
+                <p class="nn-subscribe-more" style="margin:var(--sp-2) 0 0;font-family:var(--font-ui);font-size:0.85rem;"><a href="../../personal-interest.html" style="color:var(--show-color-text, var(--show-color));text-decoration:none;font-weight:600;">Hear a five-minute sample of Nerra&nbsp;Personal&nbsp;&rarr;</a></p>
             </div>
             
 
@@ -1787,7 +1831,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep151.html" class="blog-related-card" style="--card-show-color: #1A5CFF">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #1A5CFF, white 35%)">Ep 151</span>
-                        <h3>Colossus 2 now leads global AI compute with 1.11 million… · SpaceX Daily</h3>
+                        <h3>Colossus 2 now leads global AI compute · SpaceX Daily</h3>
                     </a>
                     
                     <a href="ep154.html" class="blog-related-card" style="--card-show-color: #1A5CFF">
@@ -1797,7 +1841,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                     <a href="ep150.html" class="blog-related-card" style="--card-show-color: #1A5CFF">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #1A5CFF, white 35%)">Ep 150</span>
-                        <h3>Starlink terminals coordinated an Atlantic rescue in… · SpaceX Daily</h3>
+                        <h3>Starlink terminals coordinated an Atlantic rescue · SpaceX Daily</h3>
                     </a>
                     
                     <a href="ep155.html" class="blog-related-card" style="--card-show-color: #1A5CFF">
@@ -1857,7 +1901,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1954,20 +1998,20 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -1987,7 +2031,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -2011,7 +2055,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2080,7 +2124,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         <button type="submit">Subscribe</button>
                     </div>
                     <p style="margin-top:0.5rem;font-size:0.85rem;">
-                        <a href="../../personal-interest.html">Personal tips by email — no charge →</a>
+                        <a href="../../personal-interest.html">Hear a Nerra Personal sample →</a>
                         <span style="opacity:0.5;margin:0 0.35rem;">·</span>
                         <a href="../../join.html">Or start Nerra Personal →</a>
                         <a class="nn-account-link" href="../../account.html" style="display:none;margin-left:0.75rem;">Your account →</a>
@@ -2178,19 +2222,40 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2290,8 +2355,8 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=708996ab" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"
@@ -2320,7 +2385,7 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
             <button type="button" class="nn-consent-close" aria-label="Close">&times;</button>
             <div class="nn-consent-copy">
                 <h2 class="nn-consent-heading" id="nn-consent-heading">Cookies on Nerra</h2>
-                <div class="nn-consent-text">Some cookies keep the site working. Before you choose, Google gets only basic, cookie-free signals (for example, that a page loaded), with no cookies or IDs that identify you. With your OK you can also turn on: Analytics, which uses Google Analytics cookies to show us which pages and episodes are useful, and Ad measurement, which uses Google Ads to measure sign-ups from our ads. When you sign up for Personal tips, Ad measurement also sends Google a coded (hashed) version of your email. Change your mind any time from Cookie settings at the bottom of every page. <a class="nn-consent-privacy" href="../../privacy-policy.html">Privacy policy</a>.</div>
+                <div class="nn-consent-text">Some cookies keep the site working. Before you choose, Google gets only basic, cookie-free signals (for example, that a page loaded), with no cookies or IDs that identify you. With your OK you can also turn on: Analytics, which uses Google Analytics cookies to show us which pages and episodes are useful, and Ad measurement, which uses Google Ads to measure sign-ups from our ads. When you sign up from a Nerra Personal page, Ad measurement also sends Google a coded (hashed) version of your email. Change your mind any time from Cookie settings at the bottom of every page. <a class="nn-consent-privacy" href="../../privacy-policy.html">Privacy policy</a>.</div>
             </div>
             <div class="nn-consent-actions">
                 <button type="button" class="nn-consent-btn" data-nn-consent="accept-all">Accept all</button>

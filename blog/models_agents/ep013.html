@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Models & Agents Blog RSS" href="https://nerranetwork.com/blog_models_agents.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1222,37 +1223,37 @@
 <p><strong>What You Need to Know:</strong> Nvidia's massive $26 billion commitment to open-weight AI models over five years marks a strategic pivot to fill gaps left by closed players like OpenAI and Meta, potentially accelerating open-source innovation while tying it to Nvidia hardware. Elsewhere, Meta's JEPA architecture shines in noisy medical imaging, and agent frameworks like Replit Agent 4 and Perplexity's Personal Computer push boundaries in knowledge work and local AI agents. Pay attention this week to how these developments democratize agent building for non-experts and optimize multi-agent systems for real-world efficiency.</p>
 <h2 id="top-story">Top Story</h2>
 <p>Nvidia has announced plans to invest $26 billion over the next five years in developing open-weight AI models, as revealed in an SEC filing. This move positions Nvidia to address the growing influence of Chinese open-source models while ensuring developers remain dependent on its hardware ecosystem, building on its existing tools like TensorRT and Triton Inference Server. Compared to closed ecosystems from OpenAI, Meta, and Anthropic, Nvidia's approach could provide more accessible, hardware-optimized models similar to Llama or Mistral but with deeper integration for inference on GPUs. For developers, this means potentially lower-cost, high-performance open models tailored for edge deployment and custom fine-tuning, especially in areas like multimodal AI where Nvidia's hardware excels. Keep an eye on initial model releases expected in the coming months, which could include quantized versions for efficient inference. If you're building with open-source LLMs, this could reduce reliance on proprietary APIs and cut costs, though expect some models to favor Nvidia's ecosystem over competitors like AMD.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://the-decoder.com/nvidia-steps-into-the-open-source-ai-gap-that-openai-meta-and-anthropic-left-behind/" target="_blank" rel="noopener" aria-describedby="cite-card">the-decoder.com</a><span class="cite-card" id="cite-card" role="tooltip">https://the-decoder.com/nvidia-steps-into-the-open-source-ai-gap-that-openai-meta-and-anthropic-left-behind/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://the-decoder.com/nvidia-steps-into-the-open-source-ai-gap-that-openai-meta-and-anthropic-left-behind/" target="_blank" rel="noopener" aria-describedby="cite-card-1">the-decoder.com</a><span class="cite-card" id="cite-card-1" role="tooltip">https://the-decoder.com/nvidia-steps-into-the-open-source-ai-gap-that-openai-meta-and-anthropic-left-behind/</span></span></p>
 <h2 id="model-updates">Model Updates</h2>
 <p id="story-metas-jepa-architecture-outperforms-in-noisy-medical-imaging"><strong>Meta's JEPA Architecture Outperforms in Noisy Medical Imaging: The Decoder</strong></p>
 <p>Meta's JEPA (Joint Embedding Predictive Architecture) has been adapted for cardiac ultrasound analysis, outperforming masked autoencoders and contrastive learning in benchmarks on noisy medical imaging data. Unlike standard methods that struggle with incomplete or distorted inputs, JEPA's predictive approach handles variability better, achieving higher accuracy in tasks like echo analysis. This matters for AI practitioners in healthcare, as it enables more robust models for real-world diagnostics without extensive fine-tuning, potentially integrating with frameworks like Hugging Face for quick deployment.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://the-decoder.com/metas-jepa-architecture-outperforms-standard-ai-methods-in-cardiac-ultrasound-analysis/" target="_blank" rel="noopener" aria-describedby="cite-card">the-decoder.com</a><span class="cite-card" id="cite-card" role="tooltip">https://the-decoder.com/metas-jepa-architecture-outperforms-standard-ai-methods-in-cardiac-ultrasound-analysis/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://the-decoder.com/metas-jepa-architecture-outperforms-standard-ai-methods-in-cardiac-ultrasound-analysis/" target="_blank" rel="noopener" aria-describedby="cite-card-2">the-decoder.com</a><span class="cite-card" id="cite-card-2" role="tooltip">https://the-decoder.com/metas-jepa-architecture-outperforms-standard-ai-methods-in-cardiac-ultrasound-analysis/</span></span></p>
 <p id="story-meta-unveils-custom-ai-chips-for-inference"><strong>Meta Unveils Custom AI Chips for Inference: The Decoder</strong></p>
 <p>Meta has revealed four generations of custom AI chips optimized for inference, aimed at reducing costs for serving billions of users and decreasing reliance on Nvidia/AMD GPUs. These chips focus on efficient LLM deployment, offering lower latency and power use compared to general-purpose hardware, with benchmarks showing up to 2x cost savings in large-scale inference. For infrastructure teams, this signals a shift toward specialized silicon that could inspire similar moves in open-source projects, though it's currently tied to Meta's internal ecosystem.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://the-decoder.com/meta-unveils-four-generations-of-custom-ai-chips-to-cut-inference-costs-for-billions-of-users/" target="_blank" rel="noopener" aria-describedby="cite-card">the-decoder.com</a><span class="cite-card" id="cite-card" role="tooltip">https://the-decoder.com/meta-unveils-four-generations-of-custom-ai-chips-to-cut-inference-costs-for-billions-of-users/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://the-decoder.com/meta-unveils-four-generations-of-custom-ai-chips-to-cut-inference-costs-for-billions-of-users/" target="_blank" rel="noopener" aria-describedby="cite-card-3">the-decoder.com</a><span class="cite-card" id="cite-card-3" role="tooltip">https://the-decoder.com/meta-unveils-four-generations-of-custom-ai-chips-to-cut-inference-costs-for-billions-of-users/</span></span></p>
 <p id="story-aramodernbert-for-arabic-long-context-modeling"><strong>AraModernBERT for Arabic Long-Context Modeling: cs.CL updates on arXiv.org</strong></p>
 <p>AraModernBERT adapts the ModernBERT encoder for Arabic with transtokenized initialization and support for up to 8,192 tokens, improving masked language modeling and downstream tasks like NER and question similarity. It outperforms non-transtokenized baselines dramatically, addressing Arabic's script challenges better than models like multilingual BERT, but requires significant compute for training. This is key for developers working on non-English NLP, enabling better RAG and long-context agents in Arabic ecosystems.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.09982" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2603.09982</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.09982" target="_blank" rel="noopener" aria-describedby="cite-card-4">arxiv.org</a><span class="cite-card" id="cite-card-4" role="tooltip">https://arxiv.org/abs/2603.09982</span></span></p>
 <h2 id="agent-tool-developments">Agent & Tool Developments</h2>
 <p><strong>Gumloop's $50M Funding for Employee AI Agent Building: TechCrunch</strong></p>
 <p>Gumloop, backed by $50M from Benchmark, enables non-technical employees to build AI agents for enterprise automation, using a no-code interface that integrates with tools like LangChain for custom workflows. This expands beyond specialized frameworks like CrewAI by democratizing agent creation, potentially reducing development time for tasks like data processing. Try it via their platform for building simple automation agents—it's in beta and focuses on scalability for teams.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://techcrunch.com/2026/03/12/gumloop-lands-50m-from-benchmark-to-turn-every-employee-into-an-ai-agent-builder/" target="_blank" rel="noopener" aria-describedby="cite-card">techcrunch.com</a><span class="cite-card" id="cite-card" role="tooltip">https://techcrunch.com/2026/03/12/gumloop-lands-50m-from-benchmark-to-turn-every-employee-into-an-ai-agent-builder/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://techcrunch.com/2026/03/12/gumloop-lands-50m-from-benchmark-to-turn-every-employee-into-an-ai-agent-builder/" target="_blank" rel="noopener" aria-describedby="cite-card-5">techcrunch.com</a><span class="cite-card" id="cite-card-5" role="tooltip">https://techcrunch.com/2026/03/12/gumloop-lands-50m-from-benchmark-to-turn-every-employee-into-an-ai-agent-builder/</span></span></p>
 <p><strong>Perplexity's Personal Computer AI Agent: The Verge</strong></p>
 <p>Perplexity's Personal Computer turns a spare Mac into a 24/7 local AI agent using LLMs for tasks like research and automation, acting as a "digital proxy" with natural language interfaces. It improves on tools like AutoGPT by running locally to avoid API costs and enhance privacy, though it's limited to Mac hardware. Developers can test it by installing on a dedicated device and prompting for persistent tasks like monitoring feeds.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.theverge.com/ai-artificial-intelligence/893536/perplexitys-personal-computer-turns-your-spare-mac-into-an-ai-agent" target="_blank" rel="noopener" aria-describedby="cite-card">theverge.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.theverge.com/ai-artificial-intelligence/893536/perplexitys-personal-computer-turns-your-spare-mac-into-an-ai-agent</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.theverge.com/ai-artificial-intelligence/893536/perplexitys-personal-computer-turns-your-spare-mac-into-an-ai-agent" target="_blank" rel="noopener" aria-describedby="cite-card-6">theverge.com</a><span class="cite-card" id="cite-card-6" role="tooltip">https://www.theverge.com/ai-artificial-intelligence/893536/perplexitys-personal-computer-turns-your-spare-mac-into-an-ai-agent</span></span></p>
 <p><strong>Replit Agent 4 for Knowledge Work: Latent.Space</strong></p>
 <p>Replit Agent 4 introduces advanced multi-agent capabilities for coding and knowledge tasks, building on prior versions with better tool calling and integration for collaborative workflows. It outperforms basic agents in frameworks like Microsoft AutoGen by handling complex, iterative tasks with less oversight. Experiment with it on Replit's platform for building coding agents—ideal if you're prototyping autonomous dev tools.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.latent.space/p/ainews-replit-agent-4-the-knowledge" target="_blank" rel="noopener" aria-describedby="cite-card">latent.space</a><span class="cite-card" id="cite-card" role="tooltip">https://www.latent.space/p/ainews-replit-agent-4-the-knowledge</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.latent.space/p/ainews-replit-agent-4-the-knowledge" target="_blank" rel="noopener" aria-describedby="cite-card-7">latent.space</a><span class="cite-card" id="cite-card-7" role="tooltip">https://www.latent.space/p/ainews-replit-agent-4-the-knowledge</span></span></p>
 <h2 id="practical-community">Practical & Community</h2>
 <p id="story-kernelskill-for-gpu-kernel-optimization"><strong>KernelSkill for GPU Kernel Optimization: cs.MA updates on arXiv.org</strong></p>
 <p>KernelSkill is a multi-agent framework using LLMs to optimize GPU kernels, featuring a dual-memory architecture for reusable skills and trajectory awareness, achieving 1.92x to 5.44x speedups over baselines like Torch Eager. It solves optimization inefficiencies in AI infrastructure by replacing opaque heuristics with expert-driven agents. Get started by cloning the GitHub repo and testing on your GPU setups, though it requires LLM access and may need tuning for non-standard kernels.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.10085" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2603.10085</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.10085" target="_blank" rel="noopener" aria-describedby="cite-card-8">arxiv.org</a><span class="cite-card" id="cite-card-8" role="tooltip">https://arxiv.org/abs/2603.10085</span></span></p>
 <p id="story-llmgreenrec-for-sustainable-e-commerce"><strong>LLMGreenRec for Sustainable E-Commerce: cs.MA updates on arXiv.org</strong></p>
 <p>LLMGreenRec is an LLM-based multi-agent recommender system that promotes eco-friendly products by analyzing user intents and refining prompts iteratively, reducing energy use and unnecessary interactions. It outperforms traditional session-based systems in benchmarks by bridging green intentions with actions. Try it on e-commerce datasets via the arXiv code link, but note it's research-oriented and may require custom integration for production.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.11025" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2603.11025</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.11025" target="_blank" rel="noopener" aria-describedby="cite-card-9">arxiv.org</a><span class="cite-card" id="cite-card-9" role="tooltip">https://arxiv.org/abs/2603.11025</span></span></p>
 <p id="story-comic-for-agentic-sketch-comedy-generation"><strong>COMIC for Agentic Sketch Comedy Generation: cs.MA updates on arXiv.org</strong></p>
 <p>COMIC uses LLM agents in a production-studio-like setup to generate short comedic videos, incorporating critics aligned with YouTube data for humor evaluation and achieving near-professional quality. It advances creative AI beyond tools like Runway by automating diverse idea generation. Explore the framework on arXiv for video synthesis experiments, though it demands high compute and may hallucinate in unaligned domains.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.11048" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2603.11048</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2603.11048" target="_blank" rel="noopener" aria-describedby="cite-card-10">arxiv.org</a><span class="cite-card" id="cite-card-10" role="tooltip">https://arxiv.org/abs/2603.11048</span></span></p>
 <h2 id="things-to-try-this-week">Things to Try This Week</h2>
 <ul>
 <li>Try Gumloop's beta for building no-code AI agents in your workflow—it's a quick way to automate enterprise tasks without deep LangChain expertise, potentially saving hours on repetitive automation.
@@ -1504,7 +1505,7 @@ That's Models and Agents for March twelfth, twenty twenty-six. If you found this
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep013.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep013-share%26utm_content%3Dbody&text=Nvidia%20plans%20%2426B%20investment%20in%20open-weight%20AI%20models%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep013.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep013-share%26utm_content%3Dbody&text=Nvidia%20plans%20%2426B%20investment%20in%20open-weight%20AI%20models%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/models_agents/ep013.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep013-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/models_agents/ep013.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep013-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=Nvidia%20plans%20%2426B%20investment%20in%20open-weight%20AI%20models%20%C2%B7%20Models%20%26%20Agents%20%E2%80%94%20https%3A//nerranetwork.com/blog/models_agents/ep013.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep013-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1598,7 +1599,7 @@ That's Models and Agents for March twelfth, twenty twenty-six. If you found this
                     
                     <a href="ep014.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 14</span>
-                        <h3>Perplexity launches "Personal Computer," a $200/month AI…</h3>
+                        <h3>Perplexity launches "Personal Computer," a $200/month AI… · Models & Agents</h3>
                     </a>
                     
                     <a href="ep012.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1608,7 +1609,7 @@ That's Models and Agents for March twelfth, twenty twenty-six. If you found this
                     
                     <a href="ep015.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 15</span>
-                        <h3>Google DeepMind's Aletheia agent autonomously advances from…</h3>
+                        <h3>Google DeepMind's Aletheia agent autonomously advances · Models & Agents</h3>
                     </a>
                     
                     <a href="ep011.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1618,7 +1619,7 @@ That's Models and Agents for March twelfth, twenty twenty-six. If you found this
                     
                     <a href="ep016.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 16</span>
-                        <h3>RL agents scaled to 1,024 layers unlock emergent parkour…</h3>
+                        <h3>RL agents scaled to 1,024 layers unlock emergent parkour… · Models & Agents</h3>
                     </a>
                     
                 </div>
@@ -1673,7 +1674,7 @@ That's Models and Agents for March twelfth, twenty twenty-six. If you found this
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1770,20 +1771,20 @@ That's Models and Agents for March twelfth, twenty twenty-six. If you found this
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -1803,7 +1804,7 @@ That's Models and Agents for March twelfth, twenty twenty-six. If you found this
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1827,7 +1828,7 @@ That's Models and Agents for March twelfth, twenty twenty-six. If you found this
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -1994,19 +1995,40 @@ That's Models and Agents for March twelfth, twenty twenty-six. If you found this
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2106,8 +2128,8 @@ That's Models and Agents for March twelfth, twenty twenty-six. If you found this
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

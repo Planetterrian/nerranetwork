@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Environmental Intelligence Blog RSS" href="https://nerranetwork.com/blog_env_intel.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1208,25 +1209,25 @@
 <h2 id="lead-story">Lead Story</h2>
 <p><strong>Alberta First Nations and Farmers Want Review of Massive Carbon Capture Project</strong> — The Tyee</p>
 <p>First Nations and agricultural groups in Alberta have formally requested a full environmental assessment of a large-scale carbon capture, utilization and storage project that includes a pipeline to the West Coast. The groups are concerned that federal and provincial authorities intend to streamline approvals and avoid the comprehensive review process required under the federal Impact Assessment Act. Previous practice on similar linear infrastructure has sometimes relied on narrower provincial EPEA reviews or excluded segments from full IAA scoping. For consultants and lawyers supporting proponents or intervenors, this signals potential delays, expanded baseline requirements, and increased Indigenous consultation obligations on current or proposed CCS and pipeline projects in Alberta. The outcome will influence how regulators interpret “designated projects” and cumulative effects for oil sands-related carbon transport.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://thetyee.ca/Opinion/2026/03/26/Alberta-First-Nations-Farmers-Want-Review-Carbon-Capture-Project/" target="_blank" rel="noopener" aria-describedby="cite-card">thetyee.ca</a><span class="cite-card" id="cite-card" role="tooltip">https://thetyee.ca/Opinion/2026/03/26/Alberta-First-Nations-Farmers-Want-Review-Carbon-Capture-Project/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://thetyee.ca/Opinion/2026/03/26/Alberta-First-Nations-Farmers-Want-Review-Carbon-Capture-Project/" target="_blank" rel="noopener" aria-describedby="cite-card-1">thetyee.ca</a><span class="cite-card" id="cite-card-1" role="tooltip">https://thetyee.ca/Opinion/2026/03/26/Alberta-First-Nations-Farmers-Want-Review-Carbon-Capture-Project/</span></span></p>
 <h2 id="regulatory-policy-watch">Regulatory & Policy Watch</h2>
 <p><strong>Ontario did not contribute to Ring of Fire assessment</strong> — The Narwhal</p>
 <p>An interim report prepared by First Nations and the Impact Assessment Agency of Canada on the Ring of Fire region shows Ontario did not participate in the federal assessment process. This leaves gaps in provincial input on mining, infrastructure, and cumulative effects that would normally be addressed through coordinated federal-provincial review under the IAA and Ontario’s Environmental Assessment Act. Practitioners managing mining or contaminated sites projects in the Ring of Fire should anticipate that federal baseline data and mitigation measures may proceed without full provincial alignment, increasing the risk of later regulatory conflict or additional conditions.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://thenarwhal.ca/ontario-federal-ring-of-fire-assessment/" target="_blank" rel="noopener" aria-describedby="cite-card">thenarwhal.ca</a><span class="cite-card" id="cite-card" role="tooltip">https://thenarwhal.ca/ontario-federal-ring-of-fire-assessment/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://thenarwhal.ca/ontario-federal-ring-of-fire-assessment/" target="_blank" rel="noopener" aria-describedby="cite-card-2">thenarwhal.ca</a><span class="cite-card" id="cite-card-2" role="tooltip">https://thenarwhal.ca/ontario-federal-ring-of-fire-assessment/</span></span></p>
 <p><strong>BC Cuts Climate Agency, Sends Some Staff to Work on Pipelines</strong> — The Tyee</p>
 <p>British Columbia has disbanded its dedicated climate agency, reassigning personnel to pipeline-related files. The move affects capacity for CleanBC program delivery and related climate policy implementation that intersects with EMA permitting and contaminated sites remediation schedules. Consultants with active BC CSR Schedule 2 sites or EMA authorizations should track whether this reduces review capacity for climate adaptation components in remediation plans or risk assessments.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://thetyee.ca/News/2026/03/25/BC-Cuts-Climate-Agency/" target="_blank" rel="noopener" aria-describedby="cite-card">thetyee.ca</a><span class="cite-card" id="cite-card" role="tooltip">https://thetyee.ca/News/2026/03/25/BC-Cuts-Climate-Agency/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://thetyee.ca/News/2026/03/25/BC-Cuts-Climate-Agency/" target="_blank" rel="noopener" aria-describedby="cite-card-3">thetyee.ca</a><span class="cite-card" id="cite-card-3" role="tooltip">https://thetyee.ca/News/2026/03/25/BC-Cuts-Climate-Agency/</span></span></p>
 <h2 id="science-technical">Science & Technical</h2>
 <p><strong>Scientists uncovered the nutrients bees were missing — Colonies surged 15-fold</strong> — Science Daily</p>
 <p>Engineered yeast now produces pollen-equivalent nutrients that, in controlled trials, increased honeybee colony reproduction by up to 15 times. While not directly tied to contaminated sites, the work addresses nutritional stress from reduced pollen availability linked to agricultural intensification and climate pressures. Practitioners conducting ecological risk assessments or Species at Risk Act offsetting for pollinator habitat on remediation sites should note the potential for supplemental feeding protocols as an interim measure where natural forage is limited by residual contaminants or land use.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.sciencedaily.com/releases/2026/03/260327000518.htm" target="_blank" rel="noopener" aria-describedby="cite-card">sciencedaily.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.sciencedaily.com/releases/2026/03/260327000518.htm</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.sciencedaily.com/releases/2026/03/260327000518.htm" target="_blank" rel="noopener" aria-describedby="cite-card-4">sciencedaily.com</a><span class="cite-card" id="cite-card-4" role="tooltip">https://www.sciencedaily.com/releases/2026/03/260327000518.htm</span></span></p>
 <p><strong>The Great Lakes are wasting a massive source of clean energy</strong> — The Narwhal</p>
 <p>Waste heat from sewers, data centres, and power plants in the Great Lakes region is largely unrecovered despite its potential to reduce energy costs and lower greenhouse gas emissions in a rapidly growing area. For environmental professionals supporting site redevelopment or district energy projects, this highlights an opportunity to integrate heat recovery into remedial designs and planning approvals under Ontario EPA and federal IAA where applicable.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://thenarwhal.ca/great-lakes-waste-heat-clean-energy/" target="_blank" rel="noopener" aria-describedby="cite-card">thenarwhal.ca</a><span class="cite-card" id="cite-card" role="tooltip">https://thenarwhal.ca/great-lakes-waste-heat-clean-energy/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://thenarwhal.ca/great-lakes-waste-heat-clean-energy/" target="_blank" rel="noopener" aria-describedby="cite-card-5">thenarwhal.ca</a><span class="cite-card" id="cite-card-5" role="tooltip">https://thenarwhal.ca/great-lakes-waste-heat-clean-energy/</span></span></p>
 <h2 id="industry-practice">Industry & Practice</h2>
 <p><strong>A look behind the scenes of what could be Google’s biggest test of carbon capture</strong> — Grist</p>
 <p>Google is advancing a major carbon capture pilot at a Nebraska data centre, providing insight into large-scale deployment challenges that parallel Canadian CCS projects. Canadian practitioners working on Alberta or Saskatchewan oil sands or industrial CCS proposals under EPEA and CEPA should monitor technical performance data for implications on feasibility studies and regulatory submissions.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://grist.org/accountability/google-data-center-carbon-capture-nebraska/" target="_blank" rel="noopener" aria-describedby="cite-card">grist.org</a><span class="cite-card" id="cite-card" role="tooltip">https://grist.org/accountability/google-data-center-carbon-capture-nebraska/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://grist.org/accountability/google-data-center-carbon-capture-nebraska/" target="_blank" rel="noopener" aria-describedby="cite-card-6">grist.org</a><span class="cite-card" id="cite-card-6" role="tooltip">https://grist.org/accountability/google-data-center-carbon-capture-nebraska/</span></span></p>
 <h2 id="practitioner-deep-dive-cumulative-effects-assessment-in-linear-infrastructure-projects">Practitioner Deep Dive: Cumulative Effects Assessment in Linear Infrastructure Projects</h2>
 <p>You arrive at a proposed pipeline route crossing multiple watersheds in northern Alberta where historical oil sands activity has already altered baseline conditions. The proponent’s draft IAA application presents each water crossing and habitat patch in isolation, yet the regulator flags cumulative effects on fish and migratory birds under the Fisheries Act and Species at Risk Act. In the field you quickly see that the real issue is not individual valve sites or compressor stations but the progressive fragmentation and contaminant loading that existing monitoring data already show exceeds CCME water quality guidelines when summed across the corridor. Experienced practitioners pull historical spill records, legacy EPEA remediation files, and regional monitoring datasets before the first public meeting because the science shows additive effects on groundwater plumes and surface water quality that a simple desktop screening misses. The nuance lies in distinguishing project-specific incremental loading from the regional trend already captured in provincial State of the Environment reporting. The most common mistake is treating cumulative effects as an afterthought appendix rather than building the quantitative pathway analysis (using CCME Tier 2 risk assessment methods) into the initial study design. The fix is straightforward: commission a regional data gap analysis and pre-engagement with affected First Nations on shared monitoring indicators before submitting the initial project description.</p>
 <h2 id="action-items">Action Items</h2>
@@ -1523,7 +1524,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/env_intel/ep016.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-env_intel-en-post-ep016-share%26utm_content%3Dbody&text=Alberta%20First%20Nations%20and%20farmers%20demand%20full%20federal%E2%80%A6%20%C2%B7%20Environmental%20Intelligence" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/env_intel/ep016.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-env_intel-en-post-ep016-share%26utm_content%3Dbody&text=Alberta%20First%20Nations%20and%20farmers%20demand%20full%20federal%E2%80%A6%20%C2%B7%20Environmental%20Intelligence" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/env_intel/ep016.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-env_intel-en-post-ep016-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/env_intel/ep016.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-env_intel-en-post-ep016-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=Alberta%20First%20Nations%20and%20farmers%20demand%20full%20federal%E2%80%A6%20%C2%B7%20Environmental%20Intelligence%20%E2%80%94%20https%3A//nerranetwork.com/blog/env_intel/ep016.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-env_intel-en-post-ep016-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1617,7 +1618,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep017.html" class="blog-related-card" style="--card-show-color: #1B5E20">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #1B5E20, white 35%)">Ep 17</span>
-                        <h3>Alberta Bill 23 would eliminate government deadlines to…</h3>
+                        <h3>Alberta Bill 23 would eliminate government deadlines · Environmental Intelligence</h3>
                     </a>
                     
                     <a href="ep015.html" class="blog-related-card" style="--card-show-color: #1B5E20">
@@ -1627,7 +1628,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep018.html" class="blog-related-card" style="--card-show-color: #1B5E20">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #1B5E20, white 35%)">Ep 18</span>
-                        <h3>Permafrost thaw slump vegetation recovery is now predictable…</h3>
+                        <h3>Permafrost thaw slump vegetation recovery is now… · Environmental Intelligence</h3>
                     </a>
                     
                     <a href="ep014.html" class="blog-related-card" style="--card-show-color: #1B5E20">
@@ -1637,7 +1638,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep019.html" class="blog-related-card" style="--card-show-color: #1B5E20">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #1B5E20, white 35%)">Ep 19</span>
-                        <h3>BC Environment adds formal issues resolution protocol to the…</h3>
+                        <h3>BC Environment adds formal issues resolution protocol · Environmental Intelligence</h3>
                     </a>
                     
                 </div>
@@ -1692,7 +1693,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1789,20 +1790,20 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -1822,7 +1823,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1846,7 +1847,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2013,19 +2014,40 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2125,8 +2147,8 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

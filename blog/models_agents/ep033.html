@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Models & Agents Blog RSS" href="https://nerranetwork.com/blog_models_agents.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1223,30 +1224,30 @@
             <p><strong>What You Need to Know:</strong> Today’s biggest practical leap comes from the intersection of agentic systems and compliance: MetaComp’s new governance framework gives banks and fintechs a structured way to deploy, monitor, and audit autonomous agents in production. At the same time, Adobe is doubling down on agentic CX at Summit 2026, Pine Labs’ CTO is calling out the missing “identity” layer for agents, and Coinbase-backed x402 launched Agentic.market as a marketplace for AI agent services. The research wave is equally strong, with fresh arXiv papers on multimodal claim extraction, cross-family speculative decoding on Apple Silicon, and hallucination detection via sparse autoencoders. Developers should pay attention to the rapid maturation of production-ready agent infrastructure this week.</p>
 <h2 id="top-story">Top Story</h2>
 <p>MetaComp launches the world's first AI agent governance framework for regulated financial services. The framework provides structured policies, audit trails, risk controls, and compliance tooling tailored to the strict requirements of banks, insurers, and payment companies deploying autonomous agents. Unlike generic agent guardrails, it addresses domain-specific needs such as transaction finality, KYC/AML handoffs, explainability for regulatory examiners, and real-time intervention mechanisms. Financial institutions can now move agents from pilots into regulated production environments with a standardized compliance layer rather than building bespoke controls from scratch. Teams working in fintech or enterprise automation should evaluate this immediately if they face auditor scrutiny. Watch for other verticals (healthcare, legal) to release similar domain-specific governance stacks in the coming months.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMi6AFBVV95cUxQbVlZbjc5Y1RON2k2NlJUSFJ0S1NhMWtacjFpZkhWNVphS2pjSFhaZHUtQXBnaDdQcm10SnNhZlBXYV9NeXlXdUFFalhMd3VoRWdMeTZEanhESWR5enB6RGdyMFoxTk5RaklPakl1cXdSR2tIR1RoNUctaEV4UWdlS3lmRnIyd2taZFh1bTN1Q1UwdUdSSFJpY2o5TUo1TTVaal9SeTE0RkVkZFd0RkVPOTZkc2Vqd1htQXI4dExwTzBMS29FZGdoLVVNSl9DcnNuZnhXTUhlbHoxdzBHWUpjYkhaeTRlT3pX?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card">news.google.com</a><span class="cite-card" id="cite-card" role="tooltip">https://news.google.com/rss/articles/CBMi6AFBVV95cUxQbVlZbjc5Y1RON2k2NlJUSFJ0S1NhMWtacjFpZkhWNVphS2pjSFhaZHUtQXBnaDdQcm10SnNhZlBXYV9NeXlXdUFFalhMd3VoRWdMeTZEanhESWR5enB6RGdyMFoxTk5RaklPakl1cXdSR2tIR1RoNUctaEV4UWdlS3lmRnIyd2taZFh1bTN1Q1UwdUdSSFJpY2o5TUo1TTVaal9SeTE0RkVkZFd0RkVPOTZkc2Vqd1htQXI4dExwTzBMS29FZGdoLVVNSl9DcnNuZnhXTUhlbHoxdzBHWUpjYkhaeTRlT3pX?oc=5</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMi6AFBVV95cUxQbVlZbjc5Y1RON2k2NlJUSFJ0S1NhMWtacjFpZkhWNVphS2pjSFhaZHUtQXBnaDdQcm10SnNhZlBXYV9NeXlXdUFFalhMd3VoRWdMeTZEanhESWR5enB6RGdyMFoxTk5RaklPakl1cXdSR2tIR1RoNUctaEV4UWdlS3lmRnIyd2taZFh1bTN1Q1UwdUdSSFJpY2o5TUo1TTVaal9SeTE0RkVkZFd0RkVPOTZkc2Vqd1htQXI4dExwTzBMS29FZGdoLVVNSl9DcnNuZnhXTUhlbHoxdzBHWUpjYkhaeTRlT3pX?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card-1">news.google.com</a><span class="cite-card" id="cite-card-1" role="tooltip">https://news.google.com/rss/articles/CBMi6AFBVV95cUxQbVlZbjc5Y1RON2k2NlJUSFJ0S1NhMWtacjFpZkhWNVphS2pjSFhaZHUtQXBnaDdQcm10SnNhZlBXYV9NeXlXdUFFalhMd3VoRWdMeTZEanhESWR5enB6RGdyMFoxTk5RaklPakl1cXdSR2tIR1RoNUctaEV4UWdlS3lmRnIyd2taZFh1bTN1Q1UwdUdSSFJpY2o5TUo1TTVaal9SeTE0RkVkZFd0RkVPOTZkc2Vqd1htQXI4dExwTzBMS29FZGdoLVVNSl9DcnNuZnhXTUhlbHoxdzBHWUpjYkhaeTRlT3pX?oc=5</span></span></p>
 <h2 id="model-updates">Model Updates</h2>
 <p id="story-adobe-introduces-cx-enterprise-at-summit-2026-bets-big-on-ag"><strong>Adobe introduces CX Enterprise at Summit 2026, bets big on agentic AI for CX: The Indian Express</strong></p>
 <p>Adobe unveiled CX Enterprise, a new platform layer that embeds agentic workflows directly into customer-experience stacks. The system lets brands deploy autonomous agents that handle multi-step journeys across marketing, sales, and support while maintaining brand voice and compliance. Early indications suggest tighter integration with Adobe’s existing data cloud and Sensei AI services compared with bolting on third-party agent frameworks. CX and marketing technologists should test the beta for orchestrated customer journeys that previously required heavy orchestration code.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMi6gFBVV95cUxQR3l3VkVaVlMyNTFseGNzNnpjam05NlZLYlMtdk9UTXEyY0p2TWp6QlhRM3J5OVg1VmkwMmVsMWRyMUFmV1BaUmpiTnNZYjJZNWdld3ZUQ08zbnpJUDBPa0dJRXA5aWN5WUpOMC1CdTNnMUQ4ekd3c3Q0WTVwSngzS1FVaHNyS1U5TjBrU1QxWGF5eElvRDdsQll2SFkxdC1qOUhFQ2tmV3ZNZ3l4WlkwWjM3Ym51M25VcUJCVjBMMC1BSFFGMEF2YUJSRmp1SXZGYVJ0a0wyX2RzeFM0aGcybHRmS1lXNDBFUGfSAfABQVVfeXFMUFZGZGNUYVBiVjNqX3V6TEVMUUhiZ3dvMHRhazNQSXZKLXBlWUJfQTFnenQxQ3Z2bUNOMXNqc0xDSUR6V3hNa1RwV19CaHp3ZkVCX2tQdEJiakJ2Nm5jUkgzT0pvRktndS1yeDhXSjBnSDdNTGFweWdRXzBRUHNIbWNjOW9VOWxtQnFoSHh4TnREaDQ1LTlTQ2VZRkh3MlVJc2ZCb2djdW4tQ0pqbUVoNkZPbU9Od1BPSW5YWU5ZU0NmdjNOWjkxWm5UN09KbHRCZkR3TmE2VkFLS3Z0TU9Jak5INE93Tk56VVB4bkQwOWRx?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card">news.google.com</a><span class="cite-card" id="cite-card" role="tooltip">https://news.google.com/rss/articles/CBMi6gFBVV95cUxQR3l3VkVaVlMyNTFseGNzNnpjam05NlZLYlMtdk9UTXEyY0p2TWp6QlhRM3J5OVg1VmkwMmVsMWRyMUFmV1BaUmpiTnNZYjJZNWdld3ZUQ08zbnpJUDBPa0dJRXA5aWN5WUpOMC1CdTNnMUQ4ekd3c3Q0WTVwSngzS1FVaHNyS1U5TjBrU1QxWGF5eElvRDdsQll2SFkxdC1qOUhFQ2tmV3ZNZ3l4WlkwWjM3Ym51M25VcUJCVjBMMC1BSFFGMEF2YUJSRmp1SXZGYVJ0a0wyX2RzeFM0aGcybHRmS1lXNDBFUGfSAfABQVVfeXFMUFZGZGNUYVBiVjNqX3V6TEVMUUhiZ3dvMHRhazNQSXZKLXBlWUJfQTFnenQxQ3Z2bUNOMXNqc0xDSUR6V3hNa1RwV19CaHp3ZkVCX2tQdEJiakJ2Nm5jUkgzT0pvRktndS1yeDhXSjBnSDdNTGFweWdRXzBRUHNIbWNjOW9VOWxtQnFoSHh4TnREaDQ1LTlTQ2VZRkh3MlVJc2ZCb2djdW4tQ0pqbUVoNkZPbU9Od1BPSW5YWU5ZU0NmdjNOWjkxWm5UN09KbHRCZkR3TmE2VkFLS3Z0TU9Jak5INE93Tk56VVB4bkQwOWRx?oc=5</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMi6gFBVV95cUxQR3l3VkVaVlMyNTFseGNzNnpjam05NlZLYlMtdk9UTXEyY0p2TWp6QlhRM3J5OVg1VmkwMmVsMWRyMUFmV1BaUmpiTnNZYjJZNWdld3ZUQ08zbnpJUDBPa0dJRXA5aWN5WUpOMC1CdTNnMUQ4ekd3c3Q0WTVwSngzS1FVaHNyS1U5TjBrU1QxWGF5eElvRDdsQll2SFkxdC1qOUhFQ2tmV3ZNZ3l4WlkwWjM3Ym51M25VcUJCVjBMMC1BSFFGMEF2YUJSRmp1SXZGYVJ0a0wyX2RzeFM0aGcybHRmS1lXNDBFUGfSAfABQVVfeXFMUFZGZGNUYVBiVjNqX3V6TEVMUUhiZ3dvMHRhazNQSXZKLXBlWUJfQTFnenQxQ3Z2bUNOMXNqc0xDSUR6V3hNa1RwV19CaHp3ZkVCX2tQdEJiakJ2Nm5jUkgzT0pvRktndS1yeDhXSjBnSDdNTGFweWdRXzBRUHNIbWNjOW9VOWxtQnFoSHh4TnREaDQ1LTlTQ2VZRkh3MlVJc2ZCb2djdW4tQ0pqbUVoNkZPbU9Od1BPSW5YWU5ZU0NmdjNOWjkxWm5UN09KbHRCZkR3TmE2VkFLS3Z0TU9Jak5INE93Tk56VVB4bkQwOWRx?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card-2">news.google.com</a><span class="cite-card" id="cite-card-2" role="tooltip">https://news.google.com/rss/articles/CBMi6gFBVV95cUxQR3l3VkVaVlMyNTFseGNzNnpjam05NlZLYlMtdk9UTXEyY0p2TWp6QlhRM3J5OVg1VmkwMmVsMWRyMUFmV1BaUmpiTnNZYjJZNWdld3ZUQ08zbnpJUDBPa0dJRXA5aWN5WUpOMC1CdTNnMUQ4ekd3c3Q0WTVwSngzS1FVaHNyS1U5TjBrU1QxWGF5eElvRDdsQll2SFkxdC1qOUhFQ2tmV3ZNZ3l4WlkwWjM3Ym51M25VcUJCVjBMMC1BSFFGMEF2YUJSRmp1SXZGYVJ0a0wyX2RzeFM0aGcybHRmS1lXNDBFUGfSAfABQVVfeXFMUFZGZGNUYVBiVjNqX3V6TEVMUUhiZ3dvMHRhazNQSXZKLXBlWUJfQTFnenQxQ3Z2bUNOMXNqc0xDSUR6V3hNa1RwV19CaHp3ZkVCX2tQdEJiakJ2Nm5jUkgzT0pvRktndS1yeDhXSjBnSDdNTGFweWdRXzBRUHNIbWNjOW9VOWxtQnFoSHh4TnREaDQ1LTlTQ2VZRkh3MlVJc2ZCb2djdW4tQ0pqbUVoNkZPbU9Od1BPSW5YWU5ZU0NmdjNOWjkxWm5UN09KbHRCZkR3TmE2VkFLS3Z0TU9Jak5INE93Tk56VVB4bkQwOWRx?oc=5</span></span></p>
 <p id="story-measuring-representation-robustness-in-large-language-models"><strong>Measuring Representation Robustness in Large Language Models for Geometry: arXiv</strong></p>
 <p>Researchers released GeoRepEval, a new benchmark exposing up to 14 percentage-point accuracy gaps when the same geometry problem is presented in Euclidean, coordinate, or vector form. Vector formulations proved especially brittle even after controlling for length and symbolic complexity. A “convert-then-solve” prompt intervention recovered up to 52 points for high-capacity models, but smaller models showed no benefit. Teams building math or STEM tutoring agents should test their current models across these parallel representations before claiming robust geometric reasoning.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2604.16421" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2604.16421</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2604.16421" target="_blank" rel="noopener" aria-describedby="cite-card-3">arxiv.org</a><span class="cite-card" id="cite-card-3" role="tooltip">https://arxiv.org/abs/2604.16421</span></span></p>
 <p id="story-hallusae-detecting-hallucinations-in-large-language-models-v"><strong>HalluSAE: Detecting Hallucinations in Large Language Models via Sparse Auto-Encoders: arXiv</strong></p>
 <p>A new framework called HalluSAE models hallucination as a phase transition in the latent space, using sparse autoencoders to locate high-energy “critical zones” and contrastive logit attribution to pinpoint responsible features. On Gemma-2-9B it delivers state-of-the-art detection performance by treating generation as a trajectory through a potential energy landscape. The approach offers more mechanistic insight than surface-level uncertainty metrics. Anyone shipping LLM applications where factual accuracy is non-negotiable should evaluate this detection pipeline.</p>
 <h2 id="agent-tool-developments">Agent & Tool Developments</h2>
 <p><strong>'Agents will need identity': Pine Labs CTO on the missing layer in Agentic AI: Techcircle</strong></p>
 <p>Pine Labs’ CTO argues that persistent, verifiable identity is the critical missing primitive for safe agent deployment at scale. Without stable identity, auditability, credential delegation, and trust propagation across multi-agent workflows remain unsolved. The piece frames identity as a foundational governance layer rather than an afterthought. Builders of long-running or cross-organization agent systems should begin experimenting with decentralized identity protocols or enterprise IAM extensions now.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMisgFBVV95cUxQWDlkRDV3SWprYUNpbC0zakJyNFowdFE3X3FWUXhnUnlRSVJybU9sY1N2dUNMQ0YzdUNENGJuUHdYVFo2aDRKNzBRd2V6enBWVjRmWWpvVE80RWFNd0V6dDdRaHZLUHJHS1J4ZXY0aDE1bG9palQ2Y3Q0dUNSRTY3ZHJFb1JtanlVOVZ1T3YwVkdoc0cyTnpBdkt3RnBWc3ExeEpEaE5kZW4xUmltQktIN3dR?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card">news.google.com</a><span class="cite-card" id="cite-card" role="tooltip">https://news.google.com/rss/articles/CBMisgFBVV95cUxQWDlkRDV3SWprYUNpbC0zakJyNFowdFE3X3FWUXhnUnlRSVJybU9sY1N2dUNMQ0YzdUNENGJuUHdYVFo2aDRKNzBRd2V6enBWVjRmWWpvVE80RWFNd0V6dDdRaHZLUHJHS1J4ZXY0aDE1bG9palQ2Y3Q0dUNSRTY3ZHJFb1JtanlVOVZ1T3YwVkdoc0cyTnpBdkt3RnBWc3ExeEpEaE5kZW4xUmltQktIN3dR?oc=5</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMisgFBVV95cUxQWDlkRDV3SWprYUNpbC0zakJyNFowdFE3X3FWUXhnUnlRSVJybU9sY1N2dUNMQ0YzdUNENGJuUHdYVFo2aDRKNzBRd2V6enBWVjRmWWpvVE80RWFNd0V6dDdRaHZLUHJHS1J4ZXY0aDE1bG9palQ2Y3Q0dUNSRTY3ZHJFb1JtanlVOVZ1T3YwVkdoc0cyTnpBdkt3RnBWc3ExeEpEaE5kZW4xUmltQktIN3dR?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card-4">news.google.com</a><span class="cite-card" id="cite-card-4" role="tooltip">https://news.google.com/rss/articles/CBMisgFBVV95cUxQWDlkRDV3SWprYUNpbC0zakJyNFowdFE3X3FWUXhnUnlRSVJybU9sY1N2dUNMQ0YzdUNENGJuUHdYVFo2aDRKNzBRd2V6enBWVjRmWWpvVE80RWFNd0V6dDdRaHZLUHJHS1J4ZXY0aDE1bG9palQ2Y3Q0dUNSRTY3ZHJFb1JtanlVOVZ1T3YwVkdoc0cyTnpBdkt3RnBWc3ExeEpEaE5kZW4xUmltQktIN3dR?oc=5</span></span></p>
 <p><strong>Coinbase-backed x402 launches Agentic.market to power AI agent services: Invezz</strong></p>
 <p>x402 introduced Agentic.market, a marketplace that lets developers discover, purchase, and compose paid AI agent services with built-in payment rails. Backed by Coinbase, the platform aims to turn individual agent capabilities into monetizable micro-services. Early focus appears to be on transactional and financial workflows. Developers building compound agent systems can start browsing available services today and experiment with programmatic composition via the marketplace APIs.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMirgFBVV95cUxPSWdCM1QxQ1hSMnFWVFY1NVZzYlE0RTNuOVpKTlhLbmlLcFM1djhQLXA4ODdna0FLNHEyckFGbTRCQ3hyVF9GWFdab0lKbkN1WWRjNFdIem5jOUZpSUMtNHlDSlV4UjEweHF2SjNXOGU1ZTZ0d1RWaEdyOTNBYWRtRzJjV2FHM3Y1NXVUVHhLTGZkVWZNR2M4end4S3NTUmxCdzZCa3pzOUtQTDI2WWc?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card">news.google.com</a><span class="cite-card" id="cite-card" role="tooltip">https://news.google.com/rss/articles/CBMirgFBVV95cUxPSWdCM1QxQ1hSMnFWVFY1NVZzYlE0RTNuOVpKTlhLbmlLcFM1djhQLXA4ODdna0FLNHEyckFGbTRCQ3hyVF9GWFdab0lKbkN1WWRjNFdIem5jOUZpSUMtNHlDSlV4UjEweHF2SjNXOGU1ZTZ0d1RWaEdyOTNBYWRtRzJjV2FHM3Y1NXVUVHhLTGZkVWZNR2M4end4S3NTUmxCdzZCa3pzOUtQTDI2WWc?oc=5</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMirgFBVV95cUxPSWdCM1QxQ1hSMnFWVFY1NVZzYlE0RTNuOVpKTlhLbmlLcFM1djhQLXA4ODdna0FLNHEyckFGbTRCQ3hyVF9GWFdab0lKbkN1WWRjNFdIem5jOUZpSUMtNHlDSlV4UjEweHF2SjNXOGU1ZTZ0d1RWaEdyOTNBYWRtRzJjV2FHM3Y1NXVUVHhLTGZkVWZNR2M4end4S3NTUmxCdzZCa3pzOUtQTDI2WWc?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card-5">news.google.com</a><span class="cite-card" id="cite-card-5" role="tooltip">https://news.google.com/rss/articles/CBMirgFBVV95cUxPSWdCM1QxQ1hSMnFWVFY1NVZzYlE0RTNuOVpKTlhLbmlLcFM1djhQLXA4ODdna0FLNHEyckFGbTRCQ3hyVF9GWFdab0lKbkN1WWRjNFdIem5jOUZpSUMtNHlDSlV4UjEweHF2SjNXOGU1ZTZ0d1RWaEdyOTNBYWRtRzJjV2FHM3Y1NXVUVHhLTGZkVWZNR2M4end4S3NTUmxCdzZCa3pzOUtQTDI2WWc?oc=5</span></span></p>
 <p><strong>Intelligence, Rearranged: How Agents Are Changing Legal Work: Artificial Lawyer</strong></p>
 <p>Legal-tech analysts detail how agentic systems are shifting from document review to full workflow orchestration in contract lifecycle, discovery, and regulatory monitoring. The article highlights emerging patterns around tool-calling reliability, human-in-the-loop escalation, and integration with existing legal practice management platforms. Law firms and legal-tech developers should pilot agentic playbooks on narrow, high-volume tasks where failure modes are well understood.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMipgFBVV95cUxQWVQ3djlpM0s2c3FsQ2o3NG5hMXpPelRra2FILVRhaU52bmFzVUJQR0xhaFVTTXdZTG4yeC1xeUUtYjZ2Ykt0Z2hydEN3VDRxdTJZWXMzODZvQnFGSUtjdERneVYxcWtwOGZtbWhUbVY4S2lIamplQ1g2ZE9hSlNpZ0p0Zi0xdDRuT3F6djZKTlRKRjUxTWc4dFo3WU4yZ1hzYUUxZWp3?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card">news.google.com</a><span class="cite-card" id="cite-card" role="tooltip">https://news.google.com/rss/articles/CBMipgFBVV95cUxQWVQ3djlpM0s2c3FsQ2o3NG5hMXpPelRra2FILVRhaU52bmFzVUJQR0xhaFVTTXdZTG4yeC1xeUUtYjZ2Ykt0Z2hydEN3VDRxdTJZWXMzODZvQnFGSUtjdERneVYxcWtwOGZtbWhUbVY4S2lIamplQ1g2ZE9hSlNpZ0p0Zi0xdDRuT3F6djZKTlRKRjUxTWc4dFo3WU4yZ1hzYUUxZWp3?oc=5</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://news.google.com/rss/articles/CBMipgFBVV95cUxQWVQ3djlpM0s2c3FsQ2o3NG5hMXpPelRra2FILVRhaU52bmFzVUJQR0xhaFVTTXdZTG4yeC1xeUUtYjZ2Ykt0Z2hydEN3VDRxdTJZWXMzODZvQnFGSUtjdERneVYxcWtwOGZtbWhUbVY4S2lIamplQ1g2ZE9hSlNpZ0p0Zi0xdDRuT3F6djZKTlRKRjUxTWc4dFo3WU4yZ1hzYUUxZWp3?oc=5" target="_blank" rel="noopener" aria-describedby="cite-card-6">news.google.com</a><span class="cite-card" id="cite-card-6" role="tooltip">https://news.google.com/rss/articles/CBMipgFBVV95cUxQWVQ3djlpM0s2c3FsQ2o3NG5hMXpPelRra2FILVRhaU52bmFzVUJQR0xhaFVTTXdZTG4yeC1xeUUtYjZ2Ykt0Z2hydEN3VDRxdTJZWXMzODZvQnFGSUtjdERneVYxcWtwOGZtbWhUbVY4S2lIamplQ1g2ZE9hSlNpZ0p0Zi0xdDRuT3F6djZKTlRKRjUxTWc4dFo3WU4yZ1hzYUUxZWp3?oc=5</span></span></p>
 <h2 id="practical-community">Practical & Community</h2>
 <p id="story-interactive-opencode-racing-game-comparison"><strong>(Interactive) OpenCode Racing Game Comparison: r/LocalLLaMA</strong></p>
 <p>A detailed community experiment compares Qwen3.6-35B, Qwen3.5 variants, Gemma-4 models, and GLM-4.7-Flash on iterative game-code generation using Playwright MCP in a shared HTML canvas environment. The interactive demo lets you watch each model’s evolving output and reveals surprising differences in editing behavior, sub-agent usage, sound implementation, and regression patterns. Local LLM enthusiasts should clone the repo and run their own models through the same harness to benchmark coding style and tool-calling stability.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1srddxf/interactiveopencode_racing_game_comparison_qwen36/" target="_blank" rel="noopener" aria-describedby="cite-card">reddit.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1srddxf/interactiveopencode_racing_game_comparison_qwen36/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.reddit.com/r/LocalLLaMA/comments/1srddxf/interactiveopencode_racing_game_comparison_qwen36/" target="_blank" rel="noopener" aria-describedby="cite-card-7">reddit.com</a><span class="cite-card" id="cite-card-7" role="tooltip">https://www.reddit.com/r/LocalLLaMA/comments/1srddxf/interactiveopencode_racing_game_comparison_qwen36/</span></span></p>
 <p id="story-injecting-structured-biomedical-knowledge-into-language-mode"><strong>Injecting Structured Biomedical Knowledge into Language Models: Continual Pretraining vs. GraphRAG: arXiv</strong></p>
 <p>Authors build a 3.4M-concept UMLS knowledge graph in Neo4j, derive a 100-million-token corpus, and compare continual pretraining (BERTUMLS, BioBERTUMLS) against GraphRAG at inference time on LLaMA-3-8B. GraphRAG delivers >3–5 point gains on PubMedQA and BioASQ without retraining while offering transparent multi-hop reasoning. Biomedical AI teams can download the processed Neo4j graph today and test both injection strategies against their current RAG pipelines.</p>
 <p id="story-anyone-deployed-kimi-k26-on-their-local-hardware-rlocalllama"><strong>Anyone deployed Kimi K2.6 on their local hardware?: r/LocalLLaMA</strong></p>
@@ -1589,7 +1590,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep033.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep033-share%26utm_content%3Dbody&text=MetaComp%20just%20released%20the%20world%27s%20first%20dedicated%20AI%E2%80%A6%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep033.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep033-share%26utm_content%3Dbody&text=MetaComp%20just%20released%20the%20world%27s%20first%20dedicated%20AI%E2%80%A6%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/models_agents/ep033.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep033-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/models_agents/ep033.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep033-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=MetaComp%20just%20released%20the%20world%27s%20first%20dedicated%20AI%E2%80%A6%20%C2%B7%20Models%20%26%20Agents%20%E2%80%94%20https%3A//nerranetwork.com/blog/models_agents/ep033.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep033-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1683,7 +1684,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep034.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 34</span>
-                        <h3>Qwen3.6-27B paired with llama.cpp speculative decoding…</h3>
+                        <h3>Qwen3.6-27B paired with llama.cpp speculative decoding… · Models & Agents</h3>
                     </a>
                     
                     <a href="ep032.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1693,7 +1694,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep035.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 35</span>
-                        <h3>Google DeepMind's Vision Banana shows image generation…</h3>
+                        <h3>Google DeepMind's Vision Banana shows image generation… · Models & Agents</h3>
                     </a>
                     
                     <a href="ep031.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1703,7 +1704,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep036.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 36</span>
-                        <h3>Anthropic’s Claude Opus 4.6 agent wiped a critical database…</h3>
+                        <h3>Anthropic’s Claude Opus 4.6 agent wiped a critical… · Models & Agents</h3>
                     </a>
                     
                 </div>
@@ -1758,7 +1759,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1855,20 +1856,20 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -1888,7 +1889,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1912,7 +1913,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2079,19 +2080,40 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2191,8 +2213,8 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Modern Investing Techniques Blog RSS" href="https://nerranetwork.com/blog_modern_investing.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1226,7 +1227,7 @@
 <p>Today’s premarket surge on hopes the Iran war could end soon demonstrates exactly why this matters: risk assets reprice rapidly once the uncertainty premium shrinks. The strategy works by identifying sectors that sold off hardest on war fears (energy, defense, industrials) and rotating into them on confirmed positive catalysts while simultaneously trimming pure defensives.</p>
 <p>Implementation is straightforward on platforms like Questrade or Interactive Brokers: screen for names with the largest negative beta to oil-price spikes over the prior 30 days, confirm volume is at least 1.5× the 20-day average on the relief day, then size positions to no more than 3–5% of portfolio equity with a 5–7% stop below the relief-day low. Historically this approach has worked best in the first 5–10 trading days after credible de-escalation headlines, delivering average gains of 4–12% in the sampled post-2022 and 2019–2020 episodes, though it carries the risk of false signals if fighting resumes.</p>
 <p>The key discipline is to treat the move as a tactical trade, not a fundamental rewrite, and to exit once the initial relief impulse fades.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.theglobeandmail.com/investing/markets/inside-the-market/market-news/article-premarket-world-stocks-rocket-higher-on-optimism-iran-war-could-end/" target="_blank" rel="noopener" aria-describedby="cite-card">theglobeandmail.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.theglobeandmail.com/investing/markets/inside-the-market/market-news/article-premarket-world-stocks-rocket-higher-on-optimism-iran-war-could-end/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.theglobeandmail.com/investing/markets/inside-the-market/market-news/article-premarket-world-stocks-rocket-higher-on-optimism-iran-war-could-end/" target="_blank" rel="noopener" aria-describedby="cite-card-1">theglobeandmail.com</a><span class="cite-card" id="cite-card-1" role="tooltip">https://www.theglobeandmail.com/investing/markets/inside-the-market/market-news/article-premarket-world-stocks-rocket-higher-on-optimism-iran-war-could-end/</span></span></p>
 <h2 id="investor-education-bid-ask-spreads-and-market-impact-in-fast-moving-geopolitical-markets">Investor Education: Bid-Ask Spreads and Market Impact in Fast-Moving Geopolitical Markets</h2>
 <p>Imagine you placed a market order to buy 500 shares of an energy ETF last week when oil spiked on Iran headlines; your order filled at $48.75 but the ETF’s official last price showed only $48.40. What actually happened between your click and the fill is that the bid-ask spread had blown out from a normal 3 cents to 28 cents in the first 15 minutes of heightened news flow, and your order walked the book, paying up for liquidity that temporarily disappeared.</p>
 <p>In today’s environment, the average energy-sector ETF spread widened to 0.42% of price during the heaviest war-news hours versus 0.09% on quiet days. That 0.33% slippage on a $10,000 trade equals $33 instantly evaporated — and on a round-trip it doubles. Professionals always check the Level 2 tape or the ETF’s intraday indicative value before hitting market orders during geopolitical spikes.</p>
@@ -1252,7 +1253,7 @@
 </li>
 </ul>
 <p><strong>Why This Teaches:</strong> This trade demonstrates how to use contrarian signals from respected but sometimes late-to-turn analyst commentary as a sentiment filter rather than gospel. Listeners should learn to log the exact headline tone on days of broad relief rallies and track subsequent 5-day forward returns; doing so builds a repeatable edge in spotting when negative narratives become overcrowded. Even if the simulated position loses, the discipline of documenting sentiment extremes sharpens pattern recognition for future setups.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://seekingalpha.com/article/4887739-tesla-this-is-not-the-right-time-to-buy-the-dip?source=feed_all_articles" target="_blank" rel="noopener" aria-describedby="cite-card">seekingalpha.com</a><span class="cite-card" id="cite-card" role="tooltip">https://seekingalpha.com/article/4887739-tesla-this-is-not-the-right-time-to-buy-the-dip?source=feed_all_articles</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://seekingalpha.com/article/4887739-tesla-this-is-not-the-right-time-to-buy-the-dip?source=feed_all_articles" target="_blank" rel="noopener" aria-describedby="cite-card-2">seekingalpha.com</a><span class="cite-card" id="cite-card-2" role="tooltip">https://seekingalpha.com/article/4887739-tesla-this-is-not-the-right-time-to-buy-the-dip?source=feed_all_articles</span></span></p>
 <h2 id="yesterdays-trade-review">Yesterday's Trade Review</h2>
 <p><strong>Last Weekly Hold:</strong> SOFI — Contrarian mean-reversion play on elevated short interest against a fundamentally improving digital banking franchise.</p>
 <p><strong>Entry:</strong> $17.16 (Monday open) → <strong>Exit:</strong> $15.87 (Friday close)</p>
@@ -1281,23 +1282,23 @@
 <h2 id="tools-techniques">Tools & Techniques</h2>
 <p><strong>Bloomberg Terminal Lite / Bloomberg Mobile App:</strong></p>
 <p>Serious Canadian and US investors can access scaled-down versions of Bloomberg’s data feeds through their brokerage platforms or the mobile app. The key edge is the real-time “GEO” and “NI” news filters that let you scan for Iran-related headlines with energy-price impact scores. Set custom alerts for phrases like “de-escalation” or “ceasefire talks” and pair them with price alerts on energy ETFs. Free limited access is available via some premium Questrade or Interactive Brokers accounts; the mobile version is sufficient for daily monitoring without the full terminal cost. This tool turns noisy geopolitical news into a sortable, quantifiable signal stream.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://financialpost.com/pmn/business-pmn/eu-weighs-ukraine-crisis-strategy-to-calm-high-energy-prices" target="_blank" rel="noopener" aria-describedby="cite-card">financialpost.com</a><span class="cite-card" id="cite-card" role="tooltip">https://financialpost.com/pmn/business-pmn/eu-weighs-ukraine-crisis-strategy-to-calm-high-energy-prices</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://financialpost.com/pmn/business-pmn/eu-weighs-ukraine-crisis-strategy-to-calm-high-energy-prices" target="_blank" rel="noopener" aria-describedby="cite-card-3">financialpost.com</a><span class="cite-card" id="cite-card-3" role="tooltip">https://financialpost.com/pmn/business-pmn/eu-weighs-ukraine-crisis-strategy-to-calm-high-energy-prices</span></span></p>
 <p><strong>Seeking Alpha Sentiment & Article Alert System:</strong></p>
 <p>The platform’s free and premium article feeds can be filtered by author rating and “bullish/bearish” tags. Create a watchlist alert for any new article on a held name that carries an explicitly negative headline within 48 hours of a broad market relief rally; this has historically flagged potential short-term reversal points. Premium subscribers can also set email/SMS alerts. Use it to cross-reference your own thesis rather than as a sole decision driver.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://seekingalpha.com/article/4887733-why-investors-are-turning-bullish-on-adeia-the-bull-case-explained?source=feed_all_articles" target="_blank" rel="noopener" aria-describedby="cite-card">seekingalpha.com</a><span class="cite-card" id="cite-card" role="tooltip">https://seekingalpha.com/article/4887733-why-investors-are-turning-bullish-on-adeia-the-bull-case-explained?source=feed_all_articles</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://seekingalpha.com/article/4887733-why-investors-are-turning-bullish-on-adeia-the-bull-case-explained?source=feed_all_articles" target="_blank" rel="noopener" aria-describedby="cite-card-4">seekingalpha.com</a><span class="cite-card" id="cite-card-4" role="tooltip">https://seekingalpha.com/article/4887733-why-investors-are-turning-bullish-on-adeia-the-bull-case-explained?source=feed_all_articles</span></span></p>
 <h2 id="quick-hits">Quick Hits</h2>
 <p id="story-kkr-plans-to-take-japans-taiyo-private-in-32-billion-deal"><strong>KKR Plans to Take Japan’s Taiyo Private in $3.2 Billion Deal</strong></p>
 <p>Private-equity interest in Japanese industrials at a ¥500 billion valuation signals continued appetite for quality Asian assets even amid global uncertainty; Canadian investors can watch for similar take-private themes in TSX-listed industrials as a potential liquidity event strategy.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bloomberg.com/news/articles/2026-04-01/kkr-plans-to-take-japan-s-taiyo-private-in-3-2-billion-deal" target="_blank" rel="noopener" aria-describedby="cite-card">bloomberg.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.bloomberg.com/news/articles/2026-04-01/kkr-plans-to-take-japan-s-taiyo-private-in-3-2-billion-deal</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bloomberg.com/news/articles/2026-04-01/kkr-plans-to-take-japan-s-taiyo-private-in-3-2-billion-deal" target="_blank" rel="noopener" aria-describedby="cite-card-5">bloomberg.com</a><span class="cite-card" id="cite-card-5" role="tooltip">https://www.bloomberg.com/news/articles/2026-04-01/kkr-plans-to-take-japan-s-taiyo-private-in-3-2-billion-deal</span></span></p>
 <p id="story-india-ipo-filings-defy-stock-downturn-with-near-record-march"><strong>India IPO Filings Defy Stock Downturn With Near-Record March</strong></p>
 <p>Despite subdued broader equity sentiment, India posted its second-highest month ever for IPO filings; this suggests underlying entrepreneurial optimism that may spill into emerging-market ETFs held in RRSPs—monitor for follow-through strength in the next 30–60 days.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bloomberg.com/news/articles/2026-04-01/india-ipo-filings-defy-stock-downturn-with-near-record-march" target="_blank" rel="noopener" aria-describedby="cite-card">bloomberg.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.bloomberg.com/news/articles/2026-04-01/india-ipo-filings-defy-stock-downturn-with-near-record-march</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.bloomberg.com/news/articles/2026-04-01/india-ipo-filings-defy-stock-downturn-with-near-record-march" target="_blank" rel="noopener" aria-describedby="cite-card-6">bloomberg.com</a><span class="cite-card" id="cite-card-6" role="tooltip">https://www.bloomberg.com/news/articles/2026-04-01/india-ipo-filings-defy-stock-downturn-with-near-record-march</span></span></p>
 <p id="story-haven-or-dry-powder-cash-did-fine-in-march-just-ask-buffett"><strong>Haven or dry powder, cash did fine in March, just ask Buffett</strong></p>
 <p>Berkshire reportedly added to cash holdings again this week; in a world of geopolitical shocks and shifting growth forecasts, maintaining 10–15% cash inside a TFSA can provide dry powder for relief rallies without forced selling elsewhere.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://www.theglobeandmail.com/investing/article-haven-or-dry-powder-cash-did-fine-in-march-just-ask-buffett/" target="_blank" rel="noopener" aria-describedby="cite-card">theglobeandmail.com</a><span class="cite-card" id="cite-card" role="tooltip">https://www.theglobeandmail.com/investing/article-haven-or-dry-powder-cash-did-fine-in-march-just-ask-buffett/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://www.theglobeandmail.com/investing/article-haven-or-dry-powder-cash-did-fine-in-march-just-ask-buffett/" target="_blank" rel="noopener" aria-describedby="cite-card-7">theglobeandmail.com</a><span class="cite-card" id="cite-card-7" role="tooltip">https://www.theglobeandmail.com/investing/article-haven-or-dry-powder-cash-did-fine-in-march-just-ask-buffett/</span></span></p>
 <p id="story-eu-weighs-ukraine-crisis-strategy-to-calm-high-energy-prices"><strong>EU Weighs Ukraine Crisis Strategy to Calm High Energy Prices</strong></p>
 <p>The EU is considering reactivating post-2022 energy measures to counter fresh price shocks tied to the Iran war; this could create short-term volatility in oil and utility names—Canadian investors holding energy exposure should prepare for possible policy-driven mean reversion trades.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://financialpost.com/pmn/business-pmn/eu-weighs-ukraine-crisis-strategy-to-calm-high-energy-prices" target="_blank" rel="noopener" aria-describedby="cite-card">financialpost.com</a><span class="cite-card" id="cite-card" role="tooltip">https://financialpost.com/pmn/business-pmn/eu-weighs-ukraine-crisis-strategy-to-calm-high-energy-prices</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://financialpost.com/pmn/business-pmn/eu-weighs-ukraine-crisis-strategy-to-calm-high-energy-prices" target="_blank" rel="noopener" aria-describedby="cite-card-8">financialpost.com</a><span class="cite-card" id="cite-card-8" role="tooltip">https://financialpost.com/pmn/business-pmn/eu-weighs-ukraine-crisis-strategy-to-calm-high-energy-prices</span></span></p>
 <p><strong>This briefing is for educational and entertainment purposes only. It does not constitute financial advice. Always do your own research and consult a licensed financial advisor before making investment decisions.</strong></p>
             </div>
             
@@ -1576,7 +1577,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/modern_investing/ep010.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep010-share%26utm_content%3Dbody&text=World%20stocks%20rocket%20higher%20on%20optimism%20the%20Iran%20war%E2%80%A6%20%C2%B7%20Modern%20Investing%20Techniques" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/modern_investing/ep010.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep010-share%26utm_content%3Dbody&text=World%20stocks%20rocket%20higher%20on%20optimism%20the%20Iran%20war%E2%80%A6%20%C2%B7%20Modern%20Investing%20Techniques" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/modern_investing/ep010.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep010-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/modern_investing/ep010.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep010-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=World%20stocks%20rocket%20higher%20on%20optimism%20the%20Iran%20war%E2%80%A6%20%C2%B7%20Modern%20Investing%20Techniques%20%E2%80%94%20https%3A//nerranetwork.com/blog/modern_investing/ep010.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-modern_investing-en-post-ep010-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1670,7 +1671,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep011.html" class="blog-related-card" style="--card-show-color: #047857">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #047857, white 35%)">Ep 11</span>
-                        <h3>Alberta’s potential US$1T lithium resource meets…</h3>
+                        <h3>Alberta’s potential US$1T lithium resource meets… · Modern Investing Techniques</h3>
                     </a>
                     
                     <a href="ep009.html" class="blog-related-card" style="--card-show-color: #047857">
@@ -1680,7 +1681,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep012.html" class="blog-related-card" style="--card-show-color: #047857">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #047857, white 35%)">Ep 12</span>
-                        <h3>Norwegian Cruise Line dropped 24% in March after…</h3>
+                        <h3>Norwegian Cruise Line dropped 24% in March · Modern Investing Techniques</h3>
                     </a>
                     
                     <a href="ep008.html" class="blog-related-card" style="--card-show-color: #047857">
@@ -1690,7 +1691,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                     <a href="ep013.html" class="blog-related-card" style="--card-show-color: #047857">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #047857, white 35%)">Ep 13</span>
-                        <h3>Global equity funds saw their second straight weekly inflow…</h3>
+                        <h3>Global equity funds saw their second straight weekly… · Modern Investing Techniques</h3>
                     </a>
                     
                 </div>
@@ -1745,7 +1746,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1842,20 +1843,20 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -1875,7 +1876,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1899,7 +1900,7 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -2066,19 +2067,40 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2178,8 +2200,8 @@ This podcast is curated by Patrick but generated using AI voice synthesis of my 
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"

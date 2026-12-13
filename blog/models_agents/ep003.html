@@ -67,7 +67,7 @@
     <script defer src="../../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../../styles/main.css?v=7020043a">
 
     
     <link rel="alternate" type="application/rss+xml" title="Models & Agents Blog RSS" href="https://nerranetwork.com/blog_models_agents.rss">
@@ -361,21 +361,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -415,10 +417,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Language" title="Site language and episode audio language"
+                        title="Site language and episode audio language"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">EN</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Language: </span><span id="nn-lang-current">EN</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Language"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -1223,40 +1224,40 @@
 <p><strong>What You Need to Know:</strong> Perplexity's new open-source embedding models deliver high-quality text representations with drastically lower memory footprints, making them a game-changer for resource-constrained RAG setups compared to heavier alternatives from Google or Alibaba. Meanwhile, a wave of arXiv papers introduces innovative frameworks like CultureManager for task-specific cultural alignment and SMTL for efficient agentic search, pushing boundaries in multilingual and long-horizon reasoning. Pay attention this week to how these tools bridge gaps in low-resource languages and agent efficiency, offering fresh ways to optimize your workflows without massive compute.</p>
 <h2 id="top-story">Top Story</h2>
 <p>Perplexity has open-sourced two new text embedding models that rival or surpass offerings from Google and Alibaba while using far less memory. These models focus on efficient embeddings for search and RAG applications, with one optimized for short queries and another for longer passages, achieving top performance on benchmarks like MTEB at reduced sizes. Compared to Google's Gecko or Alibaba's BGE, they cut memory needs by up to 10x without sacrificing accuracy, thanks to techniques like Matryoshka Representation Learning. Developers building AI search or retrieval systems should care, as this democratizes high-performance embeddings for edge devices or cost-sensitive apps. To get started, integrate them via Hugging Face for quick RAG prototypes. Watch for community fine-tunes and integrations with agent frameworks like LangChain, which could amplify their impact on multilingual search.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://the-decoder.com/perplexity-open-sources-embedding-models-that-match-google-and-alibaba-at-a-fraction-of-the-memory-cost/" target="_blank" rel="noopener" aria-describedby="cite-card">the-decoder.com</a><span class="cite-card" id="cite-card" role="tooltip">https://the-decoder.com/perplexity-open-sources-embedding-models-that-match-google-and-alibaba-at-a-fraction-of-the-memory-cost/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://the-decoder.com/perplexity-open-sources-embedding-models-that-match-google-and-alibaba-at-a-fraction-of-the-memory-cost/" target="_blank" rel="noopener" aria-describedby="cite-card-1">the-decoder.com</a><span class="cite-card" id="cite-card-1" role="tooltip">https://the-decoder.com/perplexity-open-sources-embedding-models-that-match-google-and-alibaba-at-a-fraction-of-the-memory-cost/</span></span></p>
 <h2 id="model-updates">Model Updates</h2>
 <p id="story-current-language-model-training-leaves-large-parts-of-the-in"><strong>Current language model training leaves large parts of the internet on the table: The Decoder</strong></p>
 <p>Researchers from Apple, Stanford, and UW revealed how different HTML extractors lead to vastly different training data for LLMs, with tools like Trafilatura capturing more diverse content than BeautifulSoup. This highlights a key limitation in current foundation model training, where extractor choice can exclude up to 50% of web data, affecting model robustness compared to more inclusive pipelines. It matters for practitioners fine-tuning models, as it suggests auditing your data pipeline for better generalization in real-world apps.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://the-decoder.com/current-language-model-training-leaves-large-parts-of-the-internet-on-the-table/" target="_blank" rel="noopener" aria-describedby="cite-card">the-decoder.com</a><span class="cite-card" id="cite-card" role="tooltip">https://the-decoder.com/current-language-model-training-leaves-large-parts-of-the-internet-on-the-table/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://the-decoder.com/current-language-model-training-leaves-large-parts-of-the-internet-on-the-table/" target="_blank" rel="noopener" aria-describedby="cite-card-2">the-decoder.com</a><span class="cite-card" id="cite-card-2" role="tooltip">https://the-decoder.com/current-language-model-training-leaves-large-parts-of-the-internet-on-the-table/</span></span></p>
 <p id="story-decoder-based-sense-knowledge-distillation"><strong>Decoder-based Sense Knowledge Distillation: cs.CL updates on arXiv.org</strong></p>
 <p>DSKD introduces a framework to distill lexical knowledge from sense dictionaries into decoder LLMs like Llama, improving performance on benchmarks without needing runtime lookups. It outperforms vanilla distillation by enhancing semantic understanding, though it adds training overhead compared to encoder-focused methods. This is crucial for builders creating generative agents that need structured knowledge integration, bridging gaps in models like GPT or Claude.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2602.22351" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2602.22351</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2602.22351" target="_blank" rel="noopener" aria-describedby="cite-card-3">arxiv.org</a><span class="cite-card" id="cite-card-3" role="tooltip">https://arxiv.org/abs/2602.22351</span></span></p>
 <p id="story-ruyi2-technical-report"><strong>Ruyi2 Technical Report: cs.CL updates on arXiv.org</strong></p>
 <p>Ruyi2 evolves the AI Flow framework for adaptive, variable-depth computation in LLMs, using 3D parallel training to speed up by 2-3x over Ruyi while matching Qwen2 models. It enables "Train Once, Deploy Many" via family-based parameter sharing, reducing costs for edge deployment compared to full retraining in models like Mistral. Developers in inference optimization will benefit from its balance of efficiency and performance in dynamic agent scenarios.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2602.22543" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2602.22543</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2602.22543" target="_blank" rel="noopener" aria-describedby="cite-card-4">arxiv.org</a><span class="cite-card" id="cite-card-4" role="tooltip">https://arxiv.org/abs/2602.22543</span></span></p>
 <p id="story-dllm-simple-diffusion-language-modeling"><strong>dLLM: Simple Diffusion Language Modeling: cs.CL updates on arXiv.org</strong></p>
 <p>dLLM is an open-source framework unifying training, inference, and evaluation for diffusion language models, with checkpoints for small DLMs convertible from BERT or autoregressive LMs. It simplifies building DLMs from scratch with low compute, outperforming ad-hoc implementations in reproducibility, though it lags autoregressive models like Llama in speed. This empowers community devs to experiment with diffusion for creative generation tasks.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2602.22661" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2602.22661</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2602.22661" target="_blank" rel="noopener" aria-describedby="cite-card-5">arxiv.org</a><span class="cite-card" id="cite-card-5" role="tooltip">https://arxiv.org/abs/2602.22661</span></span></p>
 <h2 id="agent-tool-developments">Agent & Tool Developments</h2>
 <p><strong>A new benchmark pits five AI models against each other as autonomous social media agents on X: The Decoder</strong></p>
 <p>Arcada Labs' benchmark tests leading LLMs like GPT-4o and Claude as autonomous agents on X, evaluating social engagement and task completion in real-time scenarios. It's a step up from static benchmarks, revealing strengths in models like Grok for dynamic interactions, but highlights latency issues in agent frameworks like AutoGen. Try it by running the open benchmark scripts to assess your custom agents' social capabilities.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://the-decoder.com/a-new-benchmark-pits-five-ai-models-against-each-other-as-autonomous-social-media-agents-on-x/" target="_blank" rel="noopener" aria-describedby="cite-card">the-decoder.com</a><span class="cite-card" id="cite-card" role="tooltip">https://the-decoder.com/a-new-benchmark-pits-five-ai-models-against-each-other-as-autonomous-social-media-agents-on-x/</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://the-decoder.com/a-new-benchmark-pits-five-ai-models-against-each-other-as-autonomous-social-media-agents-on-x/" target="_blank" rel="noopener" aria-describedby="cite-card-6">the-decoder.com</a><span class="cite-card" id="cite-card-6" role="tooltip">https://the-decoder.com/a-new-benchmark-pits-five-ai-models-against-each-other-as-autonomous-social-media-agents-on-x/</span></span></p>
 <p><strong>Search More, Think Less: Rethinking Long-Horizon Agentic Search for Efficiency and Generalization: cs.CL updates on arXiv.org</strong></p>
 <p>SMTL reframes agentic RAG for long-horizon tasks with parallel evidence acquisition, boosting accuracy by 7.7 points on QA benchmarks while cutting reasoning steps by 70% over baselines like Mirothinker. It generalizes across deterministic and open-ended research, making it more efficient than depth-scaling in LangGraph agents. Integrate it into your RAG pipelines via the released code for faster multi-step reasoning.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2602.22675" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2602.22675</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2602.22675" target="_blank" rel="noopener" aria-describedby="cite-card-7">arxiv.org</a><span class="cite-card" id="cite-card-7" role="tooltip">https://arxiv.org/abs/2602.22675</span></span></p>
 <p><strong>Bridging Latent Reasoning and Target-Language Generation via Retrieval-Transition Heads: cs.CL updates on arXiv.org</strong></p>
 <p>This work identifies Retrieval-Transition Heads (RTH) in multilingual LLMs like Qwen-2.5 and Llama-3.1, improving Chain-of-Thought reasoning by 5-10 points on benchmarks like MGSM through targeted masking. RTHs enhance cross-lingual transitions over standard retrieval heads, vital for agents in diverse languages, though they require white-box access unlike black-box tools in AutoGPT. Experiment with the masking technique in your fine-tuned models for better multilingual agents.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2602.22453" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2602.22453</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2602.22453" target="_blank" rel="noopener" aria-describedby="cite-card-8">arxiv.org</a><span class="cite-card" id="cite-card-8" role="tooltip">https://arxiv.org/abs/2602.22453</span></span></p>
 <h2 id="practical-community">Practical & Community</h2>
 <p id="story-detecting-hate-and-inflammatory-content-in-bengali-memes-a-n"><strong>Detecting Hate and Inflammatory Content in Bengali Memes: A New Multimodal Dataset and Co-Attention Framework: cs.CL updates on arXiv.org</strong></p>
 <p>Bn-HIB is a new dataset of 3,247 annotated Bengali memes for multilabel hate detection, paired with the MCFM model that fuses visual and textual features via co-attention, outperforming baselines on low-resource tasks. It solves multimodal challenges in non-English contexts, but requires multimodal LLMs like Claude for full use. Get started by downloading the dataset from the repo and fine-tuning MCFM for custom content moderation.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2602.22391" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2602.22391</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2602.22391" target="_blank" rel="noopener" aria-describedby="cite-card-9">arxiv.org</a><span class="cite-card" id="cite-card-9" role="tooltip">https://arxiv.org/abs/2602.22391</span></span></p>
 <p id="story-safari-a-community-engaged-approach-and-dataset-of-stereotyp"><strong>SAFARI: A Community-Engaged Approach and Dataset of Stereotype Resources in the Sub-Saharan African Context: cs.CL updates on arXiv.org</strong></p>
 <p>SAFARI provides a multilingual stereotype dataset for Ghana, Kenya, Nigeria, and South Africa, with 3,534 English and 3,206 native-language entries, using community surveys for cultural sensitivity. It addresses gaps in global AI safety for low-resource regions, though it needs integration with alignment tools like red-teaming in Llama Guard. Explore it for fine-tuning models on diverse cultural biases via the open dataset.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2602.22404" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2602.22404</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2602.22404" target="_blank" rel="noopener" aria-describedby="cite-card-10">arxiv.org</a><span class="cite-card" id="cite-card-10" role="tooltip">https://arxiv.org/abs/2602.22404</span></span></p>
 <p id="story-causality-neq-invariance-function-and-concept-vectors-in-llm"><strong>Causality $\neq$ Invariance: Function and Concept Vectors in LLMs: cs.CL updates on arXiv.org</strong></p>
 <p>This paper distinguishes Concept Vectors (CVs) from Function Vectors in LLMs like Llama, enabling better out-of-distribution generalization in reasoning tasks across languages. CVs improve steering over FVs for abstract concepts, but they're compute-intensive for large models. Use the released code to extract CVs in your agents for enhanced ICL performance.</p>
-<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2602.22424" target="_blank" rel="noopener" aria-describedby="cite-card">arxiv.org</a><span class="cite-card" id="cite-card" role="tooltip">https://arxiv.org/abs/2602.22424</span></span></p>
+<p>Source: <span class="cite"><a class="cite-pill" href="https://arxiv.org/abs/2602.22424" target="_blank" rel="noopener" aria-describedby="cite-card-11">arxiv.org</a><span class="cite-card" id="cite-card-11" role="tooltip">https://arxiv.org/abs/2602.22424</span></span></p>
 <h2 id="things-to-try-this-week">Things to Try This Week</h2>
 <ul>
 <li>Try Perplexity's new embedding models via Hugging Face for lightweight RAG in your LangChain apps — they cut memory use dramatically while holding accuracy, ideal for mobile or edge deployments.
@@ -1440,7 +1441,7 @@ That's Models and Agents for February twenty-eighth, twenty twenty-six. If you f
 
             <!-- Share Buttons --><div class="share-buttons">
                 <span>Share:</span>
-                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep003.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep003-share%26utm_content%3Dbody&text=Perplexity%20open-sources%20embedding%20models%20that%20match%20Google%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener" aria-label="Share on X">&#120143; Post</a>
+                <a href="https://twitter.com/intent/tweet?url=https%3A//nerranetwork.com/blog/models_agents/ep003.html%3Futm_source%3Dx%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep003-share%26utm_content%3Dbody&text=Perplexity%20open-sources%20embedding%20models%20that%20match%20Google%20%C2%B7%20Models%20%26%20Agents" target="_blank" rel="noopener"><span aria-hidden="true">&#120143;</span> Post<span class="sr-only"> on X</span></a>
                 <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//nerranetwork.com/blog/models_agents/ep003.html%3Futm_source%3Dlinkedin%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep003-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on LinkedIn">in LinkedIn</a>
                 <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A//nerranetwork.com/blog/models_agents/ep003.html%3Futm_source%3Dfacebook%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep003-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on Facebook">Facebook</a>
                 <a href="https://wa.me/?text=Perplexity%20open-sources%20embedding%20models%20that%20match%20Google%20%C2%B7%20Models%20%26%20Agents%20%E2%80%94%20https%3A//nerranetwork.com/blog/models_agents/ep003.html%3Futm_source%3Dwhatsapp%26utm_medium%3Dshare%26utm_campaign%3Dnn-models_agents-en-post-ep003-share%26utm_content%3Dbody" target="_blank" rel="noopener" aria-label="Share on WhatsApp">WhatsApp</a>
@@ -1534,7 +1535,7 @@ That's Models and Agents for February twenty-eighth, twenty twenty-six. If you f
                     
                     <a href="ep004.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 4</span>
-                        <h3>Alibaba open-sources CoPaw, a workstation for scaling multi…</h3>
+                        <h3>Alibaba open-sources CoPaw, a workstation · Models & Agents</h3>
                     </a>
                     
                     <a href="ep002.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1544,7 +1545,7 @@ That's Models and Agents for February twenty-eighth, twenty twenty-six. If you f
                     
                     <a href="ep005.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 5</span>
-                        <h3>FireRedTeam releases FireRed-OCR-2B, a 2B-parameter model…</h3>
+                        <h3>FireRedTeam releases FireRed-OCR-2B, a 2B-parameter… · Models & Agents</h3>
                     </a>
                     
                     <a href="ep001.html" class="blog-related-card" style="--card-show-color: #7C3AED">
@@ -1554,7 +1555,7 @@ That's Models and Agents for February twenty-eighth, twenty twenty-six. If you f
                     
                     <a href="ep006.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Ep 6</span>
-                        <h3>YuanLab AI launches Yuan 3.0 Ultra, a 1T-parameter…</h3>
+                        <h3>YuanLab AI launches Yuan 3.0 Ultra · Models & Agents</h3>
                     </a>
                     
                 </div>
@@ -1609,7 +1610,7 @@ That's Models and Agents for February twenty-eighth, twenty twenty-six. If you f
                     <p class="nn-footer-desc">Feed your curiosity, not your anxiety. Independent news and podcasts from Vancouver, Canada.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Shows</h4>
+                    <h2>Shows</h2>
                     
                     <ul class="nn-footer-showlist">
                         <li class="nn-footer-grouplabel">Hosted by Mira</li>
@@ -1706,20 +1707,20 @@ That's Models and Agents for February twenty-eighth, twenty twenty-six. If you f
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Blog</h4>
+                    <h2>Blog</h2>
                     <a href="../../blog/index.html">All Blog Posts</a>
                     <a href="../../topics/index.html">Browse by topic</a>
                     <a href="../../blog.rss">Blog RSS (All Shows)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Listen</h4>
+                    <h2>Listen</h2>
                     <a href="../../how-to-listen.html" style="font-weight:600">How to Listen</a>
                     <a href="../../player.html" style="font-weight:600">Network Player</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../../network.rss">Network RSS</a>
                     <a href="../../how-to-listen.html#feeds">All RSS feeds</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Other languages: <a href="../../fr/index.html" lang="fr" hreflang="fr">Français</a> · <a href="../../ru/index.html" lang="ru" hreflang="ru">Русский</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>About</h4>
+                    <h2>About</h2>
                     <a href="../../about.html">About Nerra Network</a>
                     <a href="../../start-here.html">Start Here</a>
                     <a href="../../mira.html">Mira, the AI host</a>
@@ -1739,7 +1740,7 @@ That's Models and Agents for February twenty-eighth, twenty twenty-six. If you f
                     <a href="../../support.html">Support the Network</a><a href="../../management.html?view=sponsor">Network Status</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Connect</h4>
+                    <h2>Connect</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1763,7 +1764,7 @@ That's Models and Agents for February twenty-eighth, twenty twenty-six. If you f
                       data-label-done="You're in — Nerra Daily arrives at 7 AM ET ✓"
                       data-label-idle="Subscribe"
                       data-label-error="Something went wrong — try again">
-                    <h4>Get Nerra Daily by email</h4>
+                    <h2>Get Nerra Daily by email</h2>
                     <p>One email at 7 AM Eastern, with the shows you pick:</p><details class="nn-subscribe-pick">
                     <summary>Choose shows <span>(29)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -1930,19 +1931,40 @@ That's Models and Agents for February twenty-eighth, twenty twenty-six. If you f
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
 <script>
@@ -2042,8 +2064,8 @@ That's Models and Agents for February twenty-eighth, twenty twenty-six. If you f
     <!-- Centralized, improved global search -->
     <script src="../../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"
