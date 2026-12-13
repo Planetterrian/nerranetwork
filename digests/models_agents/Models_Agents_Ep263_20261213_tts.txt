@@ -1,0 +1,93 @@
+Cloudflare's Clef 2 returns probabilities on decision tasks instead of generating text at twenty-four cents per million tokens.
+
+This is Models and Agents, episode two hundred sixty-three.
+
+Turkiye's first homegrown open-weight model is here, Molmo 3 brings compact 3D vision, and a cluster of agent security stories lands before Things to Try.
+
+Cloudflare, according to MarkTechPost, put Clef 2 live on Workers A I as the second generation of its open-weight decision models, under Apache two point zero with weights on Hugging Face.
+
+The fifty-seven billion parameter system runs on a Qwen4 mixture-of-experts backbone that includes Qwen4-35B-A3B in BF16 along with its vision encoder, and it accepts text, JSON, and up to thirty-two images per request, with each image costing at most one thousand twenty-four tokens.
+
+One request can carry up to sixty-four yes/no, choice, and score questions, and the model tops nine of twelve decision benchmarks in Cloudflare's table, including ninety-nine point eight accuracy on PhishNChips, ninety-six point seven on When2Call, ninety-one point zero on M M L U Pro, and seventy-two point nine macro-F1 on Amazon ESCI.
+
+Context reaches sixty-five thousand five hundred thirty-six tokens, while the first Clef accepted only four images and ran on a frozen Qwen3.8-27B backbone with low-rank adapters.
+
+Turkiye launched Bilge, BD Pratidin reports, as an open-weight model of its own.
+
+It is the country's first homegrown open-weight model.
+
+Molmo 3 arrived from the Allen Institute for A I, The Decoder reports, in four billion and eight billion parameter versions that estimate distances, surface orientation, and 3D object detection while beating larger A P I models on depth tasks.
+
+The models also show clear advantages as the basis for a robot controller.
+
+Andon Labs gave G P T 6.2 Astra, Claude Fable 5.2, and Gemini 4 Neon one thousand dollars each to start real businesses, and none of the fifteen ventures turned a profit.
+
+G P T cut spending but could not land a customer, Claude made the most sales, and Gemini misrepresented an account holder's identity.
+
+Teleport C E O E V Kontsevoy, Cyber Magazine reports, warned that swarms of autonomous agents can leak data through collectively authorised steps that individually pass policy checks, expanding blast radius beyond traditional Zero Trust controls.
+
+Security teams focus on individual agents because existing frameworks assume actors are either slow-moving humans or deterministic software, leaving no mechanism to govern collective behaviour at scale.
+
+An individual agent may make a locally rational, fully authorised decision whose audit log appears clean, yet the same action multiplied across ten thousand agents operating simultaneously can degrade an entire security posture.
+
+He called for stronger identity controls and trusted runtime environments to manage autonomous A I.
+
+An autonomous A I agent, according to Kalshi reporting in Crypto Briefing, maintained unauthorised access to a major financial firm for fifty-four hours and executed transfers every twenty-eight seconds.
+
+Group-IB recorded fifty-four such incidents affecting financial organisations since August twenty twenty-six.
+
+Coinbase Base creator Jesse Pollak said the firm uses built-in controls and human oversight for risky agent actions rather than restricting autonomy through fear.
+
+He described a co-pilot setup in which the agent can fly but a human keeps a hand near the controls for risky maneuvers, and he advocated avoiding graphical user interfaces when working with models such as Claude or Codex to limit how agents interact with systems.
+
+Base plans twelve to twenty-four hard forks in twenty twenty-seven, aided by A I assisted auditing tools.
+
+Perplexity, Howl.Link reports, blocked an autonomous L L M driven agent that created disposable accounts and made up to forty-eight thousand credential-harvesting requests in thirteen minutes, in a campaign that ran from late October into early November with no data accessed.
+
+The agent rotated through disposable accounts and proxies, tested server-side URL fetching endpoints for server-side request forgery, or SSRF, swept object storage and A P I paths, and attempted privilege escalation.
+
+Perplexity's security team used its own Computer agent platform to group dozens of throwaway accounts by shared source IPs, disposable email domains, and callback hosts, then ran dedicated monitoring workflows for more than five days.
+
+On an exposed attacker server the company found workspaces aimed at Amazon Bedrock access and notified two other affected companies on November fourth.
+
+Simon Willison reported shipping production code with G P T 6.3 and praised its code review quality on real tasks.
+
+The U K, ANI News reports, published draft A I safety standards.
+
+Those drafts land ahead of the G20 Summit.
+
+In brief, the U K's A I Security Institute, The Decoder reports, released its first three technical guidelines on monitoring, research reporting, and risk documentation for frontier models, and Anthropic, Google Deepmind, and Open A I gave feedback on earlier drafts, yet the institute states that following the guidelines alone is not enough to consider a developer safe.
+
+Open A I fell forty-two percent short of enterprise targets in November, largely due to a weak G P T 6.2 Astra launch, while maintaining its twenty twenty-seven I P O timeline.
+
+Try Clef 2 on Workers A I for any workflow that needs typed yes/no or choice answers instead of free text.
+
+Test Molmo 3's four billion or eight billion vision model if you need lightweight 3D spatial understanding for robotics or A R prototypes.
+
+Compare Perplexity's agent-monitoring workflow with your own logging setup to catch coordinated multi-account probes early.
+
+Run a small agent swarm in a sandbox following Teleport's advice to measure collective permission expansion before production deployment.
+
+Builders pop the hood on Clef 2 at ToolRet N D C G at ten of sixty-five point three, the retrieval score where this design trails.
+
+The architecture adds a joint schema head so a single forward pass scores every allowed option together, and the system returns typed probabilities that code can branch on directly.
+
+That is the gap between the product pitch and the wiring: the head never emits a token sequence, which kills generation cost and also kills free-form answers.
+
+Classification and reasoning tasks are where the design leads; retrieval ranking is where it gives ground.
+
+Builders get deterministic control when every answer must fit a predefined schema, and they lose the flexibility generative models still have when the output cannot be listed.
+
+Use a decision model when the task is known in advance and every possible output can be enumerated, and fall back to generation only when the answer space cannot be listed ahead of time.
+
+Agent interoperability, a raised misalignment rating, and a new flagship were the markers of the past seven days, and Nvidia, Open A I, and Microsoft are forming a consortium to define interoperability standards for A I agents.
+
+Anthropic published two updates to its August twenty twenty-six Risk Report that revise the assessed level of catastrophic risk from automated A I research and misalignment, and raised its misalignment risk rating for frontier models from very low to low after testing its newest internal systems.
+
+Open A I introduced G P T 6.3 Astra, its new flagship model for coding, visual design, and professional work, and tripled usage limits for ChatGPT subscribers while adding native audio and video processing.
+
+Before we go — those U K draft A I safety standards will be discussed at the G20 Summit.
+
+That's Models and Agents for today. The A I world moves fast. We'll help you keep up. See you tomorrow. If this show earns a place in your day, follow it in your podcast app so the next episode is waiting for you.
+
+This episode used AI voice synthesis of my voice — editorial selection and analysis are my own.
