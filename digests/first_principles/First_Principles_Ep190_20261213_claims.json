@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 3,
+    "claims_anchored": 3,
+    "claims_verified": 1,
+    "shape_errors": [],
+    "dropped_claims": [],
+    "failed_verifications": [
+      {
+        "id": "1",
+        "url": "https://www.history.com/this-day-in-history/fulton-steamboat-makes-trip",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": false,
+        "reason": "HTTP 404",
+        "via": "http"
+      },
+      {
+        "id": "2",
+        "url": "http://www.hrmm.org/diglib/oldsteam/chapter6.html",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": false,
+        "reason": "HTTP 404",
+        "via": "http"
+      }
+    ],
+    "uncovered_shapes": [],
+    "reviewer_notes": [],
+    "verified_from_fetched": 1,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 0,
+    "repair_recovered": 0,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "Robert Fulton and Robert R. Livingston Jr. launched the North River Steamboat, later called Clermont, from New York on August 17, 1807. The vessel reached Albany after 32 hours at roughly five miles per hour using only its steam engine and paddle wheels.",
+      "The Hudson River Maritime Museum account gives the Clermont’s copper boiler at 4,399 pounds, purchased at 2 shillings 2 pence per pound for a total of £476 11s. 2d."
+    ],
+    "flagged_count": 2,
+    "verified_count": 1
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "Robert Fulton’s Clermont completed its 150-mile Hudson run in 32 hours at roughly five miles per hour on August 17, 1807.",
+      "episode_span": "Robert Fulton and Robert R. Livingston Jr. launched the North River Steamboat, later called Clermont, from New York on August 17, 1807. The vessel reached Albany after 32 hours at roughly five miles per hour using only its steam engine and paddle wheels.",
+      "source_url": "https://www.history.com/this-day-in-history/fulton-steamboat-makes-trip",
+      "supporting_quote": "the boat made the 150-mile trip in 32 hours",
+      "status": "unverified_not_found",
+      "status_reason": "HTTP 404"
+    },
+    {
+      "id": "2",
+      "claim": "The Clermont’s copper boiler weighed 4,399 pounds and cost £476 11s. 2d. at 2s. 2d. per pound.",
+      "episode_span": "The Hudson River Maritime Museum account gives the Clermont’s copper boiler at 4,399 pounds, purchased at 2 shillings 2 pence per pound for a total of £476 11s. 2d.",
+      "source_url": "https://web.archive.org/web/20100826072908/http://www.hrmm.org/diglib/oldsteam/chapter6.html",
+      "supporting_quote": "copper boiler weighing 4,399 pounds at 2s. 2d. per pound",
+      "status": "unverified_not_found",
+      "status_reason": "HTTP 404"
+    },
+    {
+      "id": "3",
+      "claim": "The New Orleans steamboat was built in Pittsburgh for roughly $38,000 under Fulton’s design.",
+      "episode_span": "The New Orleans, built in Pittsburgh for roughly $38,000.",
+      "source_url": "https://history.hanover.edu/texts/1811/Web/Articles/1871-11first-construction.html",
+      "source_title": "Latrobe, The First Steamboat Voyage, 1871",
+      "supporting_quote": "It cost in the neighborhood of $38,000.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    }
+  ]
+}
