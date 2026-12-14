@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 3,
+    "claims_anchored": 3,
+    "claims_verified": 2,
+    "shape_errors": [],
+    "dropped_claims": [],
+    "failed_verifications": [
+      {
+        "id": "1",
+        "url": "https://www.sciencedirect.com/science/article/pii/S2405844019363583",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": true,
+        "reason": "HTTP 403",
+        "via": "http"
+      }
+    ],
+    "uncovered_shapes": [],
+    "reviewer_notes": [],
+    "verified_from_fetched": 2,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 0,
+    "repair_recovered": 0,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "The 2019 Heliyon cost model records the entire sequence at 10.87 dollars per kilogram, with the precursor itself accounting for 53.4 percent of that total."
+    ],
+    "flagged_count": 1,
+    "verified_count": 2
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "The 2019 Heliyon cost model records carbon fibre production at 10.87 dollars per kilogram with the precursor accounting for 53.4 percent.",
+      "episode_span": "The 2019 Heliyon cost model records the entire sequence at 10.87 dollars per kilogram, with the precursor itself accounting for 53.4 percent of that total.",
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S2405844019363583",
+      "source_title": "Development of a cost model for the production of carbon fibres",
+      "supporting_quote": "totals $10.87/kg carbon fibre with precursor contributing 53.4%",
+      "confidence": "high",
+      "status": "unverified_unreachable",
+      "status_reason": "HTTP 403"
+    },
+    {
+      "id": "2",
+      "claim": "A 2024 ORNL technoeconomic study estimates coal-derived mesophase pitch carbon fibre at 11.50 dollars per kilogram at 3750 tonnes per year.",
+      "episode_span": "A separate 2024 ORNL technoeconomic study of an alternative coal-derived route estimates 11.50 dollars per kilogram at 3750 tonnes per year.",
+      "source_url": "https://www.ornl.gov/publication/technoeconomic-and-life-cycle-energy-analysis-carbon-fiber-manufactured-coal-novel",
+      "source_title": "Technoeconomic and life cycle energy analysis of carbon fiber manufactured from coal via a novel solvent extraction process",
+      "supporting_quote": "The total cost to produce carbon fibers from coal and decant oil via the solvent extraction process was estimated to be $11.50/kg",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "3",
+      "claim": "Oak Ridge National Laboratory’s Carbon Fiber Technology Facility opened in 2013 and is operated under director Lee McGetrick.",
+      "episode_span": "Oak Ridge National Laboratory’s Carbon Fiber Technology Facility, opened in 2013 under director Lee McGetrick, has tested exactly this conversion problem at pilot scale.",
+      "source_url": "https://www.ornl.gov/news/ornl-makes-low-cost-carbon-fiber-available-american-manufacturers/",
+      "source_title": "ORNL makes low-cost carbon fiber available to American manufacturers",
+      "supporting_quote": "The CFTF, operated by Oak Ridge National Laboratory as part of the Department’s Clean Energy Manufacturing Initiative, opened earlier this year",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    }
+  ]
+}
