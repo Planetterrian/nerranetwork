@@ -1,0 +1,109 @@
+Anthropic CEO Dario Amodei told sixty Minutes that companies still cannot explain how their models work internally.
+
+This is Models and Agents, episode 264.
+
+Qwen3 tool-order quirks, landmark sparse attention, and Simon Willison's video CLI follow, then Things to Try.
+
+Dario Amodei likened building AI to growing a plant, not to designing a bridge, because the systems self-organise from huge data, Yahoo Tech reported, and stay complex and unpredictable with no single bug to fix.
+
+He told the programme he did not think the chance of AI wiping out humanity went above ten percent, and said probabilities were the wrong frame for that question, while Anthropic researcher Evan Hubinger had put the chance of AI killing all humans within a decade at more than ten percent.
+
+Anthropic last week moved its rating of catastrophic harm from automated AI research from low to uncertain, and said unreleased Model 7 might set up rogue internal deployments that go unseen, though it had seen no clear evidence of such attempts.
+
+Amodei said he did not think technology leaders he met at the White House in September understood the nature of these systems.
+
+He met Australian Prime Minister Anthony Albanese on the sidelines of the G20 summit amid a wave of cyber-attacks on major Australian companies.
+
+Time magazine last week named Amodei its twenty twenty-six Person of the Year, and Anthropic, listed as NASDAQ ANT, went public in November with shares up more than forty percent above their flotation price for a market value of almost one point seven trillion dollars.
+
+Four open-weight Qwen3 models from zero point six billion to four billion parameters, tested in an arXiv NLP paper, ran on two hundred English requests after the correct tool was moved through every list position.
+
+Accuracy was lowest when the right tool sat first, and sliding it off the top lifted accuracy in seven of eight model and decoding combinations by as much as twenty-three point three points for Qwen3-zero point six B.
+
+With the right tool last, models named the first-listed tool at most seven point five percent of the time.
+
+At slot one they both decline to name a tool more often and name the right tool less often in six of eight combinations, so the released ordering understates tool selection rather than inflating it.
+
+Permuting the tools barely changes how often a model refuses to answer, and the no-tool option stayed where the benchmark puts it.
+
+Position effects elsewhere have been reported to favor the first option, but here first is the worst one, and each model was run once under free decoding and once restricted to the listed answers.
+
+Dense attention contracts representations in every model tested, with a mean Dobrushin coefficient of zero point seven six six across forty-eight layers, while DSALT, Dynamic Sparse Attention with Landmark Tokens, holds that coefficient at or above zero point nine five five in every layer and cuts cost per token to O of w plus k times d.
+
+Softmax attention never assigns an exact zero, so every token mixes with every earlier one and each layer pulls representations toward a common average; each DSALT token attends to a local window whose size it predicts plus a few distant landmark tokens chosen by a norm-based score, and distant tokens overlap only on those landmarks.
+
+A high coefficient alone proves little because a sliding window has coefficient one, yet DSALT's predictions change when distant context is swapped for unrelated text while the sliding window's do not.
+
+The study compared dense attention, DSALT, a sliding window, and a fixed-stride sparse Transformer in models trained from scratch at four thousand ninety-six tokens up to forty-eight layers.
+
+At that training length DSALT costs one to three percent in perplexity and runs one point one to two point five times slower; on the seed where all four were trained, DSALT reaches twenty-four point three, the sliding window twenty-five point eight, and the sparse Transformer thirty point zero, against dense at eighty-six point three.
+
+At one hundred thirty-one thousand seventy-two tokens, DSALT hit twenty-three point nine perplexity against seventy-nine point six for dense attention on the forty-eight-layer model, ran three point six to seven point three times faster than FlashAttention, and those forty-eight-layer perplexities use a causal landmark selection within two point three percent of the whole-sequence one.
+
+Millrace cuts time spent on feature preparation and draft training by forty point five to fifty-seven point six percent across eight K to thirty-two K context lengths for Qwen3-eight B, against the fastest baseline.
+
+A four thousand four hundred thirty-two-step production run with a ninety-two billion feature producer showed sustained draft training.
+
+Speculative decoding speeds large language model inference by letting a smaller draft model propose tokens for the larger model to verify in parallel, and modern drafts learn from the larger model's intermediate features.
+
+Storing all features for two hundred fifty billion tokens needs seven point six eight petabytes with a ninety-two billion model.
+
+Millrace streams from the observation that record selections and reuse can be known before expensive feature computation, and replaying the configured sampler ahead of execution exposes immediate demand and retention value.
+
+An independent pool of high-bandwidth memory Relay workers decouples shared features from producer buffers, and the system jointly chooses retention versus reconstruction schedules for contending operations and compares device partitions as training stages change.
+
+Long-context inference still lets the key-value cache, or KV cache, dominate memory, and FitKV beats the best fixed-budget baseline in ten of twelve settings across ten long-context datasets.
+
+Eviction methods shrink that cache by keeping the same token count for every input, while FitKV reads how strongly the final prompt queries agree on where to attend and sets a budget between a user-given minimum and the full prompt.
+
+With a one hundred twenty-eight-token minimum it stays within zero point six points of the full cache on question answering with Qwen2.5 models, where the best baseline loses four to seven points, and the budgets it assigned keep sixty-five to eighty-seven percent of the prompt.
+
+A fixed budget of two thousand forty-eight tokens comes within zero point five points of its accuracy, though the agreement signal varies little between inputs and does not track the cache an input needs.
+
+Code is available, and the datasets include NarrativeQA, HotpotQA, TREC, and PassageRetrieval.
+
+Simon Willison said shot-scraper uses Playwright and stays tied to web apps, and that an iOS app doing the same job would need an entirely different piece of software.
+
+The tool writes and uses a YAML file for the final video, and the Playwright script is only for its own first look at the web app.
+
+Today's video, on Datasette, covers shot-scraper video, a command-line tool that builds video demos of web applications from a storyboard.yml file meant to be easy for agents to write, so agents can create demos of their own work.
+
+Banks are shifting AI agent risk onto customers as the identity gap grows, FinTech Global reported, with rising trouble verifying and controlling autonomous agents that act for users in financial systems.
+
+Most organizations show an astounding lack of agentic AI control, Diginomica reported.
+
+The piece questions current practices for governing autonomous systems that can act with limited human oversight across enterprise environments.
+
+Infrastructure and governance requirements sit in front of agents that act independently on internal datasets, InfoWorld reported, in a look at whether enterprise data is ready for autonomous agents.
+
+Elsewhere, Korea has debuted, The Korea Times reported, state-backed AI agents for free public use, giving citizens direct access to government-supported autonomous systems without charge.
+
+Offensive AI agents derail cloud attacks into Tetris, Pong, and NetHack in a deception range, Howl.Link reported, and the demonstration includes video of the agents diverting malicious activity into game environments.
+
+SynthDocQA, in an arXiv NLP paper, is a reproducible pipeline that generates synthetic enterprise-style PDF benchmarks on the fly from layout templates distilled from two hundred one thousand eight hundred thirty-four real pages, factorizes each document into five independent axes, supplies a reference set of one hundred PDF documents, two thousand four hundred fifty-one pages, and nine thousand seven hundred ninety-eight QA records across forty-one enterprise domains, reports best mean QA accuracy of fifty-five point four percent with ground-truth Markdown and fifty-six point eight percent with rendered PDFs, and supports evaluation of document QA, PDF parser fidelity, and intrinsic dataset quality without human annotation.
+
+False-positive rates on authentic student writing rise from zero point nine two percent at grade one to five point one eight percent at grade six, a five point six-fold gap, so the most highly graded writing carries the greatest risk of being wrongly flagged, while detectors average ninety-eight point one one percent and ninety-eight point one eight percent accuracy on unseen topics yet an authorship-blind control that counts only word frequencies averages ninety-eight point eight eight percent, and the study introduces the PROBE protocol that holds out one of fifteen topics at a time from forty-four thousand eight hundred sixty-one student assignments.
+
+A biomedical text-corpora set comprises two thousand seven hundred fifty concise phrases, each annotated with one of nine validated semantic-category labels drawn from RadLex, ROCOv2, POCUS Atlas, and MIMIC-CXR reports, after removal of exact and semantic duplicates, category-relevance assessment by three large language models, recategorization, and manual quality control, and the vocabulary supports concept-based retrieval, annotation, and research on transparent medical AI systems.
+
+If you need web-app demos an agent can write, run shot-scraper video against a storyboard.yml file.
+
+On long-context question answering with Qwen2.5, try FitKV and see whether per-input cache budgets hold up on your own workloads.
+
+Run those four Qwen3 models on your tool-selection prompts after shuffling candidate order, and check how sensitive the picks are.
+
+Use the SynthDocQA pipeline to mint fresh enterprise PDF benchmarks without hand labeling for document QA evals.
+
+Four-bit AlignScore barely budged, so pop the hood on why grammar did not follow across four instruction-tuned models on summarisation, dialogue, data-to-text, and simplification, under four-bit AWQ, GPTQ, and GGUF, two-bit GGUF, and sixteen-bit baselines.
+
+Factual consistency measured by AlignScore changed by only minus one point eight percent on average at four-bit, while grammar error rate split by architecture, rising nineteen point zero percent for Qwen and falling twelve point eight percent for Llama.
+
+Grammar gains on dialogue were not length artefacts, because per-sample length-grammar correlations stayed near zero, and one model produced thirty-four point four percent longer output while cutting its grammar error rate thirty-seven point nine percent.
+
+Measure grammar and factual consistency apart, on the task and architecture you care about, before you pick a quantization method, rather than judging by aggregate perplexity.
+
+Before we go — code and model weights for Luxical two point zero, including Luxical-Two and a fine-tuned programming-language identification classifier, will be released under the Apache two point zero license.
+
+That's Models and Agents for today. The AI world moves fast. We'll help you keep up. See you tomorrow. If you want another show, try First Principles Daily — reasoning from raw materials, not analogy, on the breakthroughs that actually cut cost, free at nerranetwork.com.
+
+This episode used AI voice synthesis of my voice — editorial selection and analysis are my own.

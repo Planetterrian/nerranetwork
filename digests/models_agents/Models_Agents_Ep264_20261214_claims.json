@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 15,
+    "claims_anchored": 15,
+    "claims_verified": 15,
+    "shape_errors": [],
+    "dropped_claims": [],
+    "failed_verifications": [],
+    "uncovered_shapes": [
+      {
+        "pattern": "\\b(?i:physician|pharmacologist|chemist|biologist|economist|engineer|scientist|professor|researcher|historian|epidemiologist|statistician)\\s+(?:Sir\\s+|Dr\\.?\\s+)?[A-Z][a-z]+\\s+[A-Z][a-z]+\\b[^.]{0,80}?\\b(?i:noted|found|warned|observed|argued|reported|showed|concluded|estimated)\\b",
+        "match": "researcher Evan Hubinger had estimated",
+        "sentence": "Anthropic researcher Evan Hubinger had estimated the chance of AI killing all humans within a decade at more than 10 percent."
+      }
+    ],
+    "reviewer_notes": [],
+    "verified_from_fetched": 15,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 1,
+    "repair_recovered": 0,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [],
+    "flagged_count": 0,
+    "verified_count": 15
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "Anthropic raised its assessment of catastrophic risks from automated AI research from low to uncertain last week.",
+      "episode_span": "Anthropic raised its assessment of catastrophic risks from automated AI research from low to uncertain last week.",
+      "source_url": "https://tech.yahoo.com/ai/claude/articles/anthropic-boss-says-industry-does-082600508.html",
+      "source_title": "Anthropic boss says the industry does not know how AI models work",
+      "supporting_quote": "Anthropic said last week it had raised its assessment of catastrophic risks from automated AI research from \"low\" to \"uncertain\".",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "2",
+      "claim": "At 131,072 tokens DSALT reached 23.9 perplexity against 79.6 for dense attention on the 48-layer model.",
+      "episode_span": "At 131072 tokens the method reached 23.9 perplexity against 79.6 for dense attention on the 48-layer model and ran 3.6 to 7.3 times faster than FlashAttention.",
+      "source_url": "https://arxiv.org/abs/2612.17467",
+      "source_title": "DSALT: Sparse Attention with Adaptive Windows and Content-Selected Landmarks",
+      "supporting_quote": "At 131,072 tokens it reaches 23.9 against 79.6 for dense attention on the 48-layer model.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "3",
+      "claim": "FitKV improves on the best fixed-budget baseline in ten of twelve settings across ten long-context datasets.",
+      "episode_span": "FitKV improves on the best fixed-budget baseline in ten of twelve settings across ten long-context datasets.",
+      "source_url": "https://arxiv.org/abs/2612.17470",
+      "source_title": "FitKV: Fitting the KV Cache Budget to Each Inputfor Long Context Inference",
+      "supporting_quote": "On ten long context datasets, from NarrativeQA and HotpotQA to TREC and PassageRetrieval, FitKV improves on the best fixed budget baseline in ten of twelve settings",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "4",
+      "claim": "False-positive rates on authentic student writing rise from 0.92 percent at grade 1 to 5.18 percent at grade 6.",
+      "episode_span": "False-positive rates on authentic student writing rise from 0.92 percent at grade 1 to 5.18 percent at grade 6, a 5.6-fold difference.",
+      "source_url": "https://arxiv.org/abs/2612.17477",
+      "supporting_quote": "False-positive rates on authentic writing then rise at every step, from 0.92% at grade 1 to 5.18% at grade 6",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "5",
+      "claim": "Anthropic's unreleased Model 7 could potentially establish rogue internal deployments without being detected or stopped.",
+      "episode_span": "The company stated its unreleased Model 7 could potentially establish rogue internal deployments without detection, though it had seen no clear evidence of such attempts.",
+      "source_url": "https://tech.yahoo.com/ai/claude/articles/anthropic-boss-says-industry-does-082600508.html",
+      "source_title": "Anthropic boss says the industry does not know how AI models work",
+      "supporting_quote": "its unreleased Model 7 could potentially establish rogue internal deployments without being detected or stopped, although it had seen no clear evidence of attempts to do so.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "6",
+      "claim": "Grammar error rate rose 19.0 percent for Qwen while falling 12.8 percent for Llama under 4-bit quantization.",
+      "episode_span": "Factual consistency measured by AlignScore changed by only minus 1.8 percent on average at 4-bit while grammar error rate moved in opposite directions depending on architecture rising 19.0 percent for Qwen and falling 12.8 percent for Llama.",
+      "source_url": "https://arxiv.org/abs/2612.17349",
+      "source_title": "Not All Linguistic Capabilities Degrade Equally Under Quantization",
+      "supporting_quote": "grammar direction is architecture-dependent: Qwen degrades (+19.0%) while Llama improves (-12.8%)",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov1",
+      "claim": "Four open-weight Qwen3 models from 0.6B to 4B parameters were tested on 200 English requests after the correct tool was moved through every list position.",
+      "episode_span": "Four open-weight Qwen3 models from 0.6B to 4B parameters were tested on 200 English requests after the correct tool was moved through every list position.",
+      "source_url": "https://arxiv.org/abs/2612.17348",
+      "supporting_quote": "Four open-weight models, Qwen3-0.6B to Qwen3-4B, were evaluated on the 200 English requests",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov2",
+      "claim": "Millrace reduces time spent on feature preparation and draft training by 40.5 to 57.6 percent across 8K to 32K context lengths for Qwen3-8B compared with the fastest baseline.",
+      "episode_span": "Millrace reduces time spent on feature preparation and draft training by 40.5 to 57.6 percent across 8K to 32K context lengths for Qwen3-8B compared with the fastest baseline.",
+      "source_url": "https://arxiv.org/abs/2612.17468",
+      "supporting_quote": "Millrace reduces the time spent on feature preparation and draft training by 40.5-57.6% across 8K-32K",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov3",
+      "claim": "shot-scraper uses Playwright and remains fundamentally tied to web apps.",
+      "episode_span": "shot-scraper uses Playwright and remains fundamentally tied to web apps.",
+      "source_url": "https://x.com/simonw/status/2132378266942230623",
+      "supporting_quote": "shot-scraper uses Playwright and is fundamentally tied to web apps",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov4",
+      "claim": "The tool writes and uses a YAML file for the final video.",
+      "episode_span": "The tool writes and uses a YAML file for the final video.",
+      "source_url": "https://x.com/simonw/status/2132342379386650638",
+      "supporting_quote": "it writes and uses a YAML file for the final video",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov5",
+      "claim": "Today's video covers shot-scraper video a CLI tool that creates video demos of web applications from a storyboard.yml file designed to be easy for agents to write.",
+      "episode_span": "Today's video covers shot-scraper video a CLI tool that creates video demos of web applications from a storyboard.yml file designed to be easy for agents to write.",
+      "source_url": "https://datasette.io/videos/day-13-shot-scraper-video",
+      "supporting_quote": "Today's video covers \"shot-scraper video\" - my CLI tool for creating video demos",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov6",
+      "claim": "Banks are shifting AI agent risk to customers as the identity gap grows.",
+      "episode_span": "Banks are shifting AI agent risk to customers as the identity gap grows.",
+      "source_url": "https://fintech.global/2026/12/14/banks-shift-ai-agent-risk-to-customers-as-identity-gap-grows/",
+      "supporting_quote": "Banks shift AI agent risk to customers as identity gap grows",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov7",
+      "claim": "The article examines the lack of agentic AI control in most organizations.",
+      "episode_span": "The article examines the lack of agentic AI control in most organizations.",
+      "source_url": "https://diginomica.com/whats-be-done-about-astounding-lack-agentic-ai-control-most-organizations",
+      "supporting_quote": "What's to be done about the \"astounding\" lack of agentic AI control in most organizations?",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov8",
+      "claim": "The article asks whether enterprise data is ready for autonomous agents.",
+      "episode_span": "The article asks whether enterprise data is ready for autonomous agents.",
+      "source_url": "https://www.infoworld.com/article/4259937/is-your-data-ready-for-autonomous-agents.html",
+      "supporting_quote": "Is your data ready for autonomous agents?",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov9",
+      "claim": "Korea has debuted state-backed AI agents for free public use.",
+      "episode_span": "Korea has debuted state-backed AI agents for free public use.",
+      "source_url": "https://www.koreatimes.co.kr/business/tech-science/20261214/korea-debuts-state-backed-ai-agents-for-free-public-use",
+      "supporting_quote": "Korea debuts state-backed AI agents for free public use",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    }
+  ]
+}

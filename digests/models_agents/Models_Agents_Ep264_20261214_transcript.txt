@@ -1,0 +1,130 @@
+Anthropic CEO Dario Amode told 60 minutes that companies still cannot explain how their models work internally. This is Models & Agents, Episode 264. Quinn III tool-order quirks, landmark sparse attention, and Simon Willison's video CLI follow. Then things to try. Dario Amode like in building AI to growing a plant, not to designing a bridge, because the system self-organized from huge data. Yahoo Tech reported, and stay complex and unpredictable.
+with no single bug to fix. He told the program he did not think the chance of AI wiping out humanity
+went above 10% and said probabilities were the wrong frame for that question, while anthropic
+researcher Evan Hoobinger had put the chance of AI killing all humans within a decade at more
+than 10%. Anthropic last week moved its rating of catastrophic harm from automated AI research
+from low to uncertain and said unreleased Model 7 might set up rogue internal deployments that go
+unseen, though it had seen no clear evidence of such attempts.
+Amode said he did not think technology leaders he met at the White House in September understood
+the nature of these systems.
+He met Australian Prime Minister Anthony Albanese on the sidelines of the G20 summit, amid
+a wave of cyber attacks on major Australian companies.
+Time magazine last week named Amode, its 2026 person of the year, and anthropic listed as
+Nasdaq ANT went public in November with shares up more than 40 percent above their
+flotation price for a market value of almost $1.7 trillion.
+Four open-weight Quen 3 models from $0.6 billion to $4 billion parameters tested in an
+archive NLP paper ran on 200 English requests after the correct tool was moved through every
+list position.
+Accuracy was lowest when the right tool sat first, and sliding it off the top lifted accuracy
+in 7 of 8 model and decoding combinations by as much as 23.3 points for Quen 3, 0.6b.
+With the right tool last, models name the first listed tool at most 7.5% of the time.
+At slot 1, they both decline to name a tool more often, and name the right tool less often
+in 6 of 8 combinations.
+So the released ordering understates tool selection rather than inflating it.
+Promuting the tools barely changes how often a model refuses to answer, and the no-tool
+option stayed where the benchmark puts it.
+Position effects elsewhere have been reported to favor the first option, but here first
+is the worst one, and each model was run once under free decoding and once restricted to
+the listed answers.
+Dense attention contracts representations in every model tested, with a mean-dobrushin
+coefficient of 0.766 across 48 layers.
+While D salt, dynamic sparse attention with landmark tokens, holds that coefficient at or
+above 0.955 in every layer, and cuts costs per token to O of W plus K times D. Softmax
+attention never assigns an exact zero, so every token mixes with every earlier one, and each
+layer pulls representations toward a common average.
+Each D salt token attends to a local window whose size it predicts plus a few distant
+landmark tokens chosen by a norm-based score, and distant tokens overlap only on those landmarks.
+A high coefficient alone proves little because a sliding window has coefficient one,
+yet desalts predictions change when distant context is swapped for unrelated text,
+while the sliding windows do not. The study compared dense attention, desalt,
+a sliding window, and a fixed-stride sparse transformer in models trained from scratch at 4,096 tokens,
+up to 48 layers. At that training length, D-Salt costs 1-3% in perplexity and runs 1.1-2.5 times slower.
+On the seed where all four were trained, D-Salt reaches 24.3, the sliding window 25.8,
+and the sparse transformer 30.0 against Dense at 86.3. At 131,072 tokens, D-Salt hit 23.9 perplexity
+against 79.6 for dense attention on the 48-layer model, ran 3.6 to 7.3 times faster than
+flash attention, and those 48-layer perplexities use a causal landmark selection within 2.3 percent
+of the whole sequence one. Mill Race cuts time spent on feature preparation and draft training by
+by 40.5 to 57.6% across 8K to 32K context lengths for QN-38B against the fastest baseline.
+A 4,432-step production run with a 92 billion feature producer showed sustained draft training.
+Speculative decoding speeds large language model inference by letting a smaller draft model
+propose tokens for the larger model to verify in parallel, and modern drafts learned from
+the larger model's intermediate features.
+Storing all features for 250 billion tokens needs 7.68 petabytes, with a 92 billion
+model.
+Mill-Race streams from the observation that record selections and reuse can be known
+before expensive feature computation, and replaying the configured sampler ahead of execution
+exposes immediate demand and retention value.
+An independent pool of high bandwidth memory relay workers decouples shared features from
+producer buffers, and the system jointly chooses retention versus reconstruction schedules
+for contending operations, and compares device partitions as training stages change.
+Long context inference still lets the key value cache, or KV cache, dominate memory,
+and fit KV beats the best fixed budget baseline in 10 of 12 settings across 10 long context
+data sets.
+Eviction methods shrink that cache by keeping the same token count for every input, while
+While FitKV reads how strongly the final prompt queries agree on where to attend, and sets
+a budget between a user-given minimum and the full prompt.
+With a 128 token minimum, it stays within 0.6 points of the full cache on question answering
+with Quen 2.5 models, where the best baseline loses 4 to 7 points, and the budgets it assigned
+keep 65 to 87% of the prompt.
+A fixed budget of 2048 tokens comes within 0.5 points of its accuracy, though the agreement
+signal varies little between inputs and does not track the cache and input needs.
+Code is available, and the data sets include narrative QA, hotpot QA, TREC, and passage
+retrieval.
+Simon Willison said, shotscraper uses playwright and stays tied to web apps, and that an iOS
+app doing the same job would need an entirely different piece of software.
+The tool writes and uses a YAML file for the final video, and the playwrights script is only for its own first look at the web app.
+Today's video on data set covers shot scraper video, a command line tool that builds video demos of web applications from a storyboard.YAML file, meant to be easy for agents to write, so agents can create demos of their own work.
+Banks are shifting AI agent risk onto customers as the identity gap grows, FinTech Global reported,
+with rising trouble verifying and controlling autonomous agents that act for users in financial
+systems.
+Most organizations show an astounding lack of agentic AI control, Digenomica reported.
+The piece questions current practices for governing autonomous systems that can act with
+limited human oversight across enterprise environments.
+Infrastructure and governance requirements sit in front of agents that act independently
+on internal data sets.
+Infelworld reported in a look at whether enterprise data is ready for autonomous agents.
+Elsewhere, Korea has debuted.
+The Korea Times reported, state-backed AI agents for free public use, giving citizens direct
+access to government-supported autonomous systems without charge.
+Offensive AI agents derail cloud attacks into Tetris, Pong, and Nethack in a deception
+range.
+Howell.Link reported, and the demonstration includes video of the agent's diverting
+malicious activity into game environments.
+Synth.QA, in an archive NLP paper, is a reproducible pipeline that generates synthetic enterprise-style
+PDF benchmarks on the fly from layout templates distilled from 200-1,834 real pages.
+packages. Factorizes each document into five independent axes, supplies a reference set
+of 100 PDF documents, 2,451 pages, and 9,798 QA records across 41 enterprise domains. Reports
+best mean QA accuracy of 55.4% with ground truth markdown and 56.8% with rendered PDFs,
+and supports evaluation of document QA, PDF parser fidelity, and intrinsic data set quality
+without human annotation. False positive rates on authentic student writing rise from 0.92%
+at grade 1 to 5.18% at grade 6, a 5.6-fold gap, so the most highly graded writing carries
+the greatest risk of being wrongly flagged, while detectors average 98.11% and 98.18% accuracy
+on unseen topics, yet an authorship blind control that counts only word frequencies average is 98.88 percent.
+And the study introduces the probe protocol that holds out one of 15 topics at a time from 44,861 student assignments.
+A biomedical text corpora set comprises 2,750 concise phrases, each annotated with one of nine validated semantic category labels drawn from Radlex,
+R-O-C-V, Pocus Atlas, and MIMIC-C-X-R reports.
+After removal of exact and semantic duplicates, category relevance assessment by three large
+language models, recategorization and manual quality control, and the vocabulary supports
+concept-based retrieval, annotation, and research on transparent medical AI systems.
+If you need web ab demos, an agent can write, run shot scraper video against a storyboard.yml
+file. On long-context question answering with Quen 2.5, try fit KV and see whether per
+input cache budgets hold up on your own workloads. Run those four Quen 3 models on your tool selection
+prompts after shuffling candidate order, and check how sensitive the picks are. Use the
+synth.qa pipeline to mint fresh enterprise PDF benchmarks without hand labeling for document
+QA evals. Forbid a line score barely budged, so pop the hood on why grammar did not
+follow across four instruction tune models on summarization, dialogue, data-to-text, and simplification,
+under 4-bit AWQ, GPTQ, and GGUF, 2-bit GGUF, and 16-bit baselines. Factual consistency measured
+by a line score changed by only minus 1.8% on average at 4-bit, while grammar error rates split by
+architecture, rising 19.0% for Quinn and falling 12.8% for Lama.
+Grammar gains on dialogue were not length artifacts, because per sample length grammar
+correlations stayed near zero, and one model produced 34.4% longer output while cutting
+its grammar error rate 37.9%.
+Measure grammar and factual consistency apart on the task and architecture you care about before
+you pick a quantization method, rather than judging by aggregate perplexity. Before we go,
+code and model weights for Luxicle 2.0, including Luxicle 2 and a fine-tuned programming language
+identification classifier, will be released under the Apache 2.0 license. That's models and agents
+for today. The AI world moves fast. We'll help you keep up. See you tomorrow. If you want another show,
+So try first principles daily, reasoning from raw materials, not analogy, on the breakthroughs
+that actually cut cost, free at narennetwork.com.
+This episode used AI voice synthesis of my voice, editorial selection and analysis are
+my own.
