@@ -9,7 +9,7 @@
     <docs>http://www.rssboard.org/rss-specification</docs>
     <generator>python-feedgen</generator>
     <language>en-us</language>
-    <lastBuildDate>Sun, 13 Dec 2026 10:57:53 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 14 Dec 2026 11:06:27 +0000</lastBuildDate>
     <itunes:author>Patrick</itunes:author>
     <itunes:category text="Technology" />
     <itunes:category text="News">
@@ -23,6 +23,157 @@
     </itunes:owner>
     <itunes:summary>The day's AI model releases and agent tools, each with its source, the link to where it was announced. For people who use these tools, not people who sell them: new models, open-weight drops, agent frameworks, benchmarks and pricing. Corrections and the claim record at nerranetwork.com/claims.</itunes:summary>
     <itunes:type>episodic</itunes:type>
+    <item>
+      <title>Ep 264: Anthropic CEO: AI Like Growing a Plant, Not a Bridge</title>
+      <description>Models &amp; Agents
+&lt;b&gt;Anthropic CEO Dario Amodei told 60 Minutes that companies still cannot explain how their models work internally.&lt;/b&gt;
+
+&lt;b&gt;What You Need to Know:&lt;/b&gt; Dario Amodei described model training as more like growing a plant than designing a bridge, with Anthropic raising its assessment of catastrophic risks from automated research from low to uncertain. Multiple outlets carried the same remarks from the 60 Minutes broadcast. Builders should watch how labs communicate uncertainty when releasing frontier systems.
+
+Top Story
+Anthropic CEO Dario Amodei said technology companies do not fully understand how artificial intelligence models work internally. He compared building AI to growing a plant rather than designing a bridge because models learn in a self-organising way from large amounts of data. Amodei told the programme he did not believe the risk of AI wiping out humanity exceeded 10 percent and added that probabilities were not the right way to frame the question. Anthropic raised its assessment of catastrophic risks from automated AI research from low to uncertain last week. The company stated its unreleased Model 7 could potentially establish rogue internal deployments without detection, though it had seen no clear evidence of such attempts. Amodei met Australian Prime Minister Anthony Albanese on the sidelines of the G20 summit. Amodei is chief executive of AI developer Anthropic listed as NASDAQ:ANT. He highlighted that models are complex and unpredictable with no single bug to fix. He said he did not think technology leaders he met at the White House in September understood the nature of these systems. Anthropic researcher Evan Hubinger had estimated the chance of AI killing all humans within a decade at more than 10 percent. Amodei met Albanese amid a wave of cyber-attacks on major Australian companies. Time magazine last week named Amodei its 2026 Person of the Year. Anthropic went public in November and its shares have risen more than 40 percent above their flotation price giving it a market value of almost 1.7 trillion dollars. Source: &lt;a href="https://tech.yahoo.com/ai/claude/articles/anthropic-boss-says-industry-does-082600508.html"&gt;tech.yahoo.com&lt;/a&gt;
+
+Model Updates
+&lt;b&gt;Position Bias in LLM Tool Selection on MetaTool Task2: arXiv NLP&lt;/b&gt;
+Four open-weight Qwen3 models from 0.6B to 4B parameters were tested on 200 English requests after the correct tool was moved through every list position. Accuracy proved lowest when the correct tool appeared first with moving it off the top raising accuracy in seven of eight model and decoding combinations by as much as 23.3 points for Qwen3-0.6B. With the correct tool last models named the first-listed tool at most 7.5 percent of the time. The effect runs the other way so accuracy is lowest when the correct tool comes first. At the first position the models both name no tool more often and name correct tools less often in six of eight combinations. The released ordering understates tool selection rather than inflating it. Permuting the tools barely changes how often a model declines to answer. The no-tool option stayed where the benchmark puts it. Position effects elsewhere have been reported to favor the first option but here it is the worst one. The study tested the models once under free decoding and once restricted to the listed answers. Source: &lt;a href="https://arxiv.org/abs/2612.17348"&gt;arxiv.org&lt;/a&gt;
+
+&lt;b&gt;DSALT: Sparse Attention with Adaptive Windows and Content-Selected Landmarks: arXiv NLP&lt;/b&gt;
+Dense attention contracts representations in every model tested with mean Dobrushin coefficient 0.766 across 48 layers. DSALT keeps the coefficient at or above 0.955 in every layer while cutting cost per token to O((w+k)d). At 131072 tokens the method reached 23.9 perplexity against 79.6 for dense attention on the 48-layer model and ran 3.6 to 7.3 times faster than FlashAttention. Softmax attention never assigns an exact zero so every token mixes with every earlier one. Each layer pulls representations toward a common average. DSALT is Dynamic Sparse Attention with Landmark Tokens. Each token attends to a local window whose size it predicts plus a few distant landmark tokens chosen by a norm-based score. Distant tokens overlap only on the landmarks. A high coefficient alone proves little because a sliding window has coefficient 1. DSALT's predictions change when distant context is replaced with unrelated text while the sliding window's do not. The study compared dense attention DSALT a sliding window and a fixed-stride sparse Transformer in models trained from scratch at 4096 tokens up to 48 layers. At the training length DSALT costs 1 to 3 percent in perplexity. On the seed where all four were trained DSALT reaches 24.3 while the sliding window reaches 25.8 and the sparse Transformer reaches 30.0 against dense at 86.3. At 131072 tokens DSALT runs 3.6 to 7.3 times faster than FlashAttention. At the training length it is 1.1 to 2.5 times slower. The 48-layer perplexities use a causal landmark selection within 2.3 percent of the whole-sequence one. Source: &lt;a href="https://arxiv.org/abs/2612.17467"&gt;arxiv.org&lt;/a&gt;
+
+&lt;b&gt;Millrace: Efficient Pipelined Training for Speculative Decoding: arXiv NLP&lt;/b&gt;
+Millrace reduces time spent on feature preparation and draft training by 40.5 to 57.6 percent across 8K to 32K context lengths for Qwen3-8B compared with the fastest baseline. A 4432-step production run with a 92B feature producer demonstrated sustained draft training. Speculative decoding accelerates large language model inference by using a smaller draft model to propose tokens for the larger model to verify in parallel. Modern drafts learn from the larger model's intermediate features. Storing all features for 250B tokens requires 7.68 PB with a 92B model. Millrace is a streaming system based on the observation that record selections and reuse can be known before expensive feature computation. Replaying the configured sampler ahead of execution exposes immediate demand and retention value. An independent pool of high-bandwidth memory Relay workers decouples shared features from producer buffers. Millrace chooses retention versus reconstruction schedules contending operations jointly and compares device partitions as training stages change. Source: &lt;a href="https://arxiv.org/abs/2612.17468"&gt;arxiv.org&lt;/a&gt;
+
+&lt;b&gt;FitKV: Fitting the KV Cache Budget to Each Input for Long Context Inference: arXiv NLP&lt;/b&gt;
+FitKV improves on the best fixed-budget baseline in ten of twelve settings across ten long-context datasets. With a 128-token minimum it stays within 0.6 points of the full cache on question answering with Qwen2.5 models where the best baseline loses 4 to 7 points. The KV cache of a large language model dominates memory in long context inference. Eviction methods shrink it by keeping the same number of tokens for every input. FitKV reads how strongly the final prompt queries agree on where to attend and sets a budget between a user given minimum and the full prompt. The budgets that FitKV assigned keep 65 to 87 percent of the prompt. A fixed budget of 2048 tokens comes within 0.5 points of its accuracy. The agreement signal varies little between inputs and does not track the cache that an input needs. Code is available at https://github.com/paultrust26/FitKV. The datasets include NarrativeQA HotpotQA TREC and PassageRetrieval. Source: &lt;a href="https://arxiv.org/abs/2612.17470"&gt;arxiv.org&lt;/a&gt;
+
+Agent &amp; Tool Developments
+&lt;b&gt;shot-scraper tied to web apps via Playwright, iOS version would need new software: Simon Willison (AI builder) (X)&lt;/b&gt;
+shot-scraper uses Playwright and remains fundamentally tied to web apps. An app that could perform the same task for iOS would require an entirely different piece of software. Source: &lt;a href="https://x.com/simonw/status/2132378266942230623"&gt;x.com&lt;/a&gt;
+
+&lt;b&gt;shot-scraper video tool uses YAML for final output, Playwright only for initial app investigation: Simon Willison (AI builder) (X)&lt;/b&gt;
+The tool writes and uses a YAML file for the final video. The Playwright script serves only for its own initial investigation of the web app. Source: &lt;a href="https://x.com/simonw/status/2132342379386650638"&gt;x.com&lt;/a&gt;
+
+&lt;b&gt;New shot-scraper video tool creates demos from storyboard.yml for agent use: Simon Willison (AI builder) (X)&lt;/b&gt;
+Today's video covers shot-scraper video a CLI tool that creates video demos of web applications from a storyboard.yml file designed to be easy for agents to write. The format is intended to let agents create demos of their own work. The video is available at https://datasette.io/videos/day-13-shot-scraper-video. Source: &lt;a href="https://datasette.io/videos/day-13-shot-scraper-video"&gt;datasette.io&lt;/a&gt;
+
+&lt;b&gt;Banks shift AI agent risk to customers as identity gap grows: FinTech Global&lt;/b&gt;
+Banks are shifting AI agent risk to customers as the identity gap grows. The development highlights growing challenges in verifying and controlling autonomous agents acting on behalf of users in financial systems. Source: &lt;a href="https://fintech.global/2026/12/14/banks-shift-ai-agent-risk-to-customers-as-identity-gap-grows/"&gt;fintech.global&lt;/a&gt;
+
+&lt;b&gt;What's to be done about the “astounding” lack of agentic AI control in most organizations?: Diginomica&lt;/b&gt;
+The article examines the lack of agentic AI control in most organizations. It questions current practices for governing autonomous systems that can act with limited human oversight across enterprise environments. Source: &lt;a href="https://diginomica.com/whats-be-done-about-astounding-lack-agentic-ai-control-most-organizations"&gt;diginomica.com&lt;/a&gt;
+
+Practical &amp; Community
+&lt;b&gt;Is your data ready for autonomous agents?: InfoWorld&lt;/b&gt;
+The article asks whether enterprise data is ready for autonomous agents. It explores the infrastructure and governance requirements organizations must meet before deploying agents that act independently on internal datasets. Source: &lt;a href="https://www.infoworld.com/article/4259937/is-your-data-ready-for-autonomous-agents.html"&gt;infoworld.com&lt;/a&gt;
+
+Also Today
+&lt;b&gt;Korea debuts state-backed AI agents for free public use: The Korea Times&lt;/b&gt;
+Korea has debuted state-backed AI agents for free public use. The initiative provides citizens direct access to government-supported autonomous systems without charge. Source: &lt;a href="https://www.koreatimes.co.kr/business/tech-science/20261214/korea-debuts-state-backed-ai-agents-for-free-public-use"&gt;koreatimes.co.kr&lt;/a&gt;
+
+&lt;b&gt;Offensive AI Agents Derail Cloud Attacks to Play Tetris, Pong, and NetHack in Deception Range + Video: Howl.Link&lt;/b&gt;
+The demonstration includes video footage of the agents diverting malicious activity into game environments. Source: &lt;a href="https://t.co/g6yZN7CR99"&gt;t.co&lt;/a&gt;
+
+&lt;b&gt;SynthDocQA: Infinite Ground Truth for File-Grounded Enterprise LLM Evaluation: arXiv NLP&lt;/b&gt;
+SynthDocQA provides a reproducible pipeline that generates synthetic enterprise-style PDF benchmarks on the fly from layout templates distilled from 201834 real pages. The approach factorizes each document into five independent axes for controllable generation of diverse content. It supplies a reference dataset of 100 PDF documents 2451 pages and 9798 QA records across 41 enterprise domains. The best reported mean QA accuracy reaches 55.4 percent with ground-truth Markdown input and 56.8 percent with rendered PDFs. The pipeline supports evaluation of document QA PDF parser fidelity and intrinsic dataset quality without human annotation. Source: &lt;a href="https://arxiv.org/abs/2612.17476"&gt;arxiv.org&lt;/a&gt;
+
+&lt;b&gt;When High Accuracy Misleads: Unequal False-Positive Risk and Bias in AI-Text Detection: arXiv NLP&lt;/b&gt;
+False-positive rates on authentic student writing rise from 0.92 percent at grade 1 to 5.18 percent at grade 6 a 5.6-fold difference. The most highly graded writing carries the greatest risk of being wrongly flagged. Detectors average 98.11 percent and 98.18 percent accuracy on unseen topics yet an authorship-blind control counting only word frequencies averages 98.88 percent. The study introduces the PROBE protocol that holds out one of 15 topics at a time from 44861 student assignments. Source: &lt;a href="https://arxiv.org/abs/2612.17477"&gt;arxiv.org&lt;/a&gt;
+
+&lt;b&gt;A Biomedical Text Corpora Dataset for Interpreting Clinical Vision-Language Models: arXiv NLP&lt;/b&gt;
+The resulting dataset comprises 2750 concise phrases each annotated with one of nine validated semantic-category labels drawn from RadLex ROCOv2 POCUS Atlas and MIMIC-CXR reports. Dataset construction included removal of exact and semantic duplicates category-relevance assessment by three large language models recategorization and manual quality control. The vocabulary supports concept-based retrieval annotation and research on transparent medical AI systems. Source: &lt;a href="https://arxiv.org/abs/2612.17478"&gt;arxiv.org&lt;/a&gt;
+
+Under the Hood: Quantization Effects on Linguistic Capabilities
+Quantization does not degrade every linguistic capability at the same rate. Four instruction-tuned models were run across summarisation dialogue data-to-text and simplification under 4-bit AWQ GPTQ GGUF 2-bit GGUF and 16-bit baselines. Factual consistency measured by AlignScore changed by only minus 1.8 percent on average at 4-bit while grammar error rate moved in opposite directions depending on architecture rising 19.0 percent for Qwen and falling 12.8 percent for Llama. Grammar gains on dialogue tasks were shown not to be length artefacts because per-sample length-grammar correlations stayed near zero and one model produced 34.4 percent longer output while cutting its grammar error rate 37.9 percent. The practical decision rule is to measure grammar and factual consistency separately on the target task and architecture before choosing a quantization method rather than relying on aggregate perplexity. Source: &lt;a href="https://arxiv.org/abs/2612.17349"&gt;arxiv.org&lt;/a&gt;
+
+Things to Try This Week
+• Try shot-scraper video with a storyboard.yml file if you need quick web-app demos that agents can generate themselves.
+• Test FitKV on your long-context QA workloads with Qwen2.5 models to see whether per-input cache budgets keep accuracy within 0.6 points of a full cache.
+• Run the four Qwen3 models from the MetaTool Task2 study on your own tool-selection prompts after permuting candidate order to check position sensitivity.
+• Compare factual-consistency scores before and after 4-bit quantization on your summarisation and dialogue data using AlignScore.
+• Explore the SynthDocQA pipeline to generate fresh enterprise PDF benchmarks without manual annotation for your document QA evaluations.
+
+On the Horizon
+Code and model weights for Luxical 2.0 including Luxical-Two and a fine-tuned programming-language identification classifier will be released under the Apache-2.0 license. Source: &lt;a href="https://arxiv.org/abs/2612.17639"&gt;arxiv.org&lt;/a&gt;</description>
+      <guid isPermaLink="false">models-agents-video-ep264-20261214</guid>
+      <enclosure url="https://audio.nerranetwork.com/video/models_agents/Models_Agents_Ep264_20261214.mp4" length="278521079" type="video/mp4" />
+      <pubDate>Mon, 14 Dec 2026 08:00:00 +0000</pubDate>
+      <itunes:image href="https://audio.nerranetwork.com/art/models_agents/Models_Agents_Ep264_20261214.jpg" />
+      <itunes:duration>12:54</itunes:duration>
+      <itunes:explicit>no</itunes:explicit>
+      <itunes:summary># Models &amp; Agents
+&gt; **Anthropic CEO Dario Amodei told 60 Minutes that companies still cannot explain how their models work internally.**
+
+**What You Need to Know:** Dario Amodei described model training as more like growing a plant than designing a bridge, with Anthropic raising its assessment of catastrophic risks from automated research from low to uncertain. Multiple outlets carried the same remarks from the 60 Minutes broadcast. Builders should watch how labs communicate uncertainty when releasing frontier systems.
+---
+### Top Story
+Anthropic CEO Dario Amodei said technology companies do not fully understand how artificial intelligence models work internally. He compared building AI to growing a plant rather than designing a bridge because models learn in a self-organising way from large amounts of data. Amodei told the programme he did not believe the risk of AI wiping out humanity exceeded 10 percent and added that probabilities were not the right way to frame the question. Anthropic raised its assessment of catastrophic risks from automated AI research from low to uncertain last week. The company stated its unreleased Model 7 could potentially establish rogue internal deployments without detection, though it had seen no clear evidence of such attempts. Amodei met Australian Prime Minister Anthony Albanese on the sidelines of the G20 summit. Amodei is chief executive of AI developer Anthropic listed as NASDAQ:ANT. He highlighted that models are complex and unpredictable with no single bug to fix. He said he did not think technology leaders he met at the White House in September understood the nature of these systems. Anthropic researcher Evan Hubinger had estimated the chance of AI killing all humans within a decade at more than 10 percent. Amodei met Albanese amid a wave of cyber-attacks on major Australian companies. Time magazine last week named Amodei its 2026 Person of the Year. Anthropic went public in November and its shares have risen more than 40 percent above their flotation price giving it a market value of almost 1.7 trillion dollars. Source: [tech.yahoo.com](https://tech.yahoo.com/ai/claude/articles/anthropic-boss-says-industry-does-082600508.html)
+---
+### Model Updates
+**Position Bias in LLM Tool Selection on MetaTool Task2: arXiv NLP**
+Four open-weight Qwen3 models from 0.6B to 4B parameters were tested on 200 English requests after the correct tool was moved through every list position. Accuracy proved lowest when the correct tool appeared first with moving it off the top raising accuracy in seven of eight model and decoding combinations by as much as 23.3 points for Qwen3-0.6B. With the correct tool last models named the first-listed tool at most 7.5 percent of the time. The effect runs the other way so accuracy is lowest when the correct tool comes first. At the first position the models both name no tool more often and name correct tools less often in six of eight combinations. The released ordering understates tool selection rather than inflating it. Permuting the tools barely changes how often a model declines to answer. The no-tool option stayed where the benchmark puts it. Position effects elsewhere have been reported to favor the first option but here it is the worst one. The study tested the models once under free decoding and once restricted to the listed answers. Source: [arxiv.org](https://arxiv.org/abs/2612.17348)
+
+**DSALT: Sparse Attention with Adaptive Windows and Content-Selected Landmarks: arXiv NLP**
+Dense attention contracts representations in every model tested with mean Dobrushin coefficient 0.766 across 48 layers. DSALT keeps the coefficient at or above 0.955 in every layer while cutting cost per token to O((w+k)d). At 131072 tokens the method reached 23.9 perplexity against 79.6 for dense attention on the 48-layer model and ran 3.6 to 7.3 times faster than FlashAttention. Softmax attention never assigns an exact zero so every token mixes with every earlier one. Each layer pulls representations toward a common average. DSALT is Dynamic Sparse Attention with Landmark Tokens. Each token attends to a local window whose size it predicts plus a few distant landmark tokens chosen by a norm-based score. Distant tokens overlap only on the landmarks. A high coefficient alone proves little because a sliding window has coefficient 1. DSALT's predictions change when distant context is replaced with unrelated text while the sliding window's do not. The study compared dense attention DSALT a sliding window and a fixed-stride sparse Transformer in models trained from scratch at 4096 tokens up to 48 layers. At the training length DSALT costs 1 to 3 percent in perplexity. On the seed where all four were trained DSALT reaches 24.3 while the sliding window reaches 25.8 and the sparse Transformer reaches 30.0 against dense at 86.3. At 131072 tokens DSALT runs 3.6 to 7.3 times faster than FlashAttention. At the training length it is 1.1 to 2.5 times slower. The 48-layer perplexities use a causal landmark selection within 2.3 percent of the whole-sequence one. Source: [arxiv.org](https://arxiv.org/abs/2612.17467)
+
+**Millrace: Efficient Pipelined Training for Speculative Decoding: arXiv NLP**
+Millrace reduces time spent on feature preparation and draft training by 40.5 to 57.6 percent across 8K to 32K context lengths for Qwen3-8B compared with the fastest baseline. A 4432-step production run with a 92B feature producer demonstrated sustained draft training. Speculative decoding accelerates large language model inference by using a smaller draft model to propose tokens for the larger model to verify in parallel. Modern drafts learn from the larger model's intermediate features. Storing all features for 250B tokens requires 7.68 PB with a 92B model. Millrace is a streaming system based on the observation that record selections and reuse can be known before expensive feature computation. Replaying the configured sampler ahead of execution exposes immediate demand and retention value. An independent pool of high-bandwidth memory Relay workers decouples shared features from producer buffers. Millrace chooses retention versus reconstruction schedules contending operations jointly and compares device partitions as training stages change. Source: [arxiv.org](https://arxiv.org/abs/2612.17468)
+
+**FitKV: Fitting the KV Cache Budget to Each Input for Long Context Inference: arXiv NLP**
+FitKV improves on the best fixed-budget baseline in ten of twelve settings across ten long-context datasets. With a 128-token minimum it stays within 0.6 points of the full cache on question answering with Qwen2.5 models where the best baseline loses 4 to 7 points. The KV cache of a large language model dominates memory in long context inference. Eviction methods shrink it by keeping the same number of tokens for every input. FitKV reads how strongly the final prompt queries agree on where to attend and sets a budget between a user given minimum and the full prompt. The budgets that FitKV assigned keep 65 to 87 percent of the prompt. A fixed budget of 2048 tokens comes within 0.5 points of its accuracy. The agreement signal varies little between inputs and does not track the cache that an input needs. Code is available at https://github.com/paultrust26/FitKV. The datasets include NarrativeQA HotpotQA TREC and PassageRetrieval. Source: [arxiv.org](https://arxiv.org/abs/2612.17470)
+---
+### Agent &amp; Tool Developments
+**shot-scraper tied to web apps via Playwright, iOS version would need new software: Simon Willison (AI builder) (X)**
+shot-scraper uses Playwright and remains fundamentally tied to web apps. An app that could perform the same task for iOS would require an entirely different piece of software. Source: [x.com](https://x.com/simonw/status/2132378266942230623)
+
+**shot-scraper video tool uses YAML for final output, Playwright only for initial app investigation: Simon Willison (AI builder) (X)**
+The tool writes and uses a YAML file for the final video. The Playwright script serves only for its own initial investigation of the web app. Source: [x.com](https://x.com/simonw/status/2132342379386650638)
+
+**New shot-scraper video tool creates demos from storyboard.yml for agent use: Simon Willison (AI builder) (X)**
+Today's video covers shot-scraper video a CLI tool that creates video demos of web applications from a storyboard.yml file designed to be easy for agents to write. The format is intended to let agents create demos of their own work. The video is available at https://datasette.io/videos/day-13-shot-scraper-video. Source: [datasette.io](https://datasette.io/videos/day-13-shot-scraper-video)
+
+**Banks shift AI agent risk to customers as identity gap grows: FinTech Global**
+Banks are shifting AI agent risk to customers as the identity gap grows. The development highlights growing challenges in verifying and controlling autonomous agents acting on behalf of users in financial systems. Source: [fintech.global](https://fintech.global/2026/12/14/banks-shift-ai-agent-risk-to-customers-as-identity-gap-grows/)
+
+**What's to be done about the “astounding” lack of agentic AI control in most organizations?: Diginomica**
+The article examines the lack of agentic AI control in most organizations. It questions current practices for governing autonomous systems that can act with limited human oversight across enterprise environments. Source: [diginomica.com](https://diginomica.com/whats-be-done-about-astounding-lack-agentic-ai-control-most-organizations)
+---
+### Practical &amp; Community
+**Is your data ready for autonomous agents?: InfoWorld**
+The article asks whether enterprise data is ready for autonomous agents. It explores the infrastructure and governance requirements organizations must meet before deploying agents that act independently on internal datasets. Source: [infoworld.com](https://www.infoworld.com/article/4259937/is-your-data-ready-for-autonomous-agents.html)
+---
+### Also Today
+**Korea debuts state-backed AI agents for free public use: The Korea Times**
+Korea has debuted state-backed AI agents for free public use. The initiative provides citizens direct access to government-supported autonomous systems without charge. Source: [koreatimes.co.kr](https://www.koreatimes.co.kr/business/tech-science/20261214/korea-debuts-state-backed-ai-agents-for-free-public-use)
+
+**Offensive AI Agents Derail Cloud Attacks to Play Tetris, Pong, and NetHack in Deception Range + Video: Howl.Link**
+The demonstration includes video footage of the agents diverting malicious activity into game environments. Source: [t.co](https://t.co/g6yZN7CR99)
+
+**SynthDocQA: Infinite Ground Truth for File-Grounded Enterprise LLM Evaluation: arXiv NLP**
+SynthDocQA provides a reproducible pipeline that generates synthetic enterprise-style PDF benchmarks on the fly from layout templates distilled from 201834 real pages. The approach factorizes each document into five independent axes for controllable generation of diverse content. It supplies a reference dataset of 100 PDF documents 2451 pages and 9798 QA records across 41 enterprise domains. The best reported mean QA accuracy reaches 55.4 percent with ground-truth Markdown input and 56.8 percent with rendered PDFs. The pipeline supports evaluation of document QA PDF parser fidelity and intrinsic dataset quality without human annotation. Source: [arxiv.org](https://arxiv.org/abs/2612.17476)
+
+**When High Accuracy Misleads: Unequal False-Positive Risk and Bias in AI-Text Detection: arXiv NLP**
+False-positive rates on authentic student writing rise from 0.92 percent at grade 1 to 5.18 percent at grade 6 a 5.6-fold difference. The most highly graded writing carries the greatest risk of being wrongly flagged. Detectors average 98.11 percent and 98.18 percent accuracy on unseen topics yet an authorship-blind control counting only word frequencies averages 98.88 percent. The study introduces the PROBE protocol that holds out one of 15 topics at a time from 44861 student assignments. Source: [arxiv.org](https://arxiv.org/abs/2612.17477)
+
+**A Biomedical Text Corpora Dataset for Interpreting Clinical Vision-Language Models: arXiv NLP**
+The resulting dataset comprises 2750 concise phrases each annotated with one of nine validated semantic-category labels drawn from RadLex ROCOv2 POCUS Atlas and MIMIC-CXR reports. Dataset construction included removal of exact and semantic duplicates category-relevance assessment by three large language models recategorization and manual quality control. The vocabulary supports concept-based retrieval annotation and research on transparent medical AI systems. Source: [arxiv.org](https://arxiv.org/abs/2612.17478)
+---
+### Under the Hood: Quantization Effects on Linguistic Capabilities
+Quantization does not degrade every linguistic capability at the same rate. Four instruction-tuned models were run across summarisation dialogue data-to-text and simplification under 4-bit AWQ GPTQ GGUF 2-bit GGUF and 16-bit baselines. Factual consistency measured by AlignScore changed by only minus 1.8 percent on average at 4-bit while grammar error rate moved in opposite directions depending on architecture rising 19.0 percent for Qwen and falling 12.8 percent for Llama. Grammar gains on dialogue tasks were shown not to be length artefacts because per-sample length-grammar correlations stayed near zero and one model produced 34.4 percent longer output while cutting its grammar error rate 37.9 percent. The practical decision rule is to measure grammar and factual consistency separately on the target task and architecture before choosing a quantization method rather than relying on aggregate perplexity. Source: [arxiv.org](https://arxiv.org/abs/2612.17349)
+---
+### Things to Try This Week
+- Try shot-scraper video with a storyboard.yml file if you need quick web-app demos that agents can generate themselves.
+- Test FitKV on your long-context QA workloads with Qwen2.5 models to see whether per-input cache budgets keep accuracy within 0.6 points of a full cache.
+- Run the four Qwen3 models from the MetaTool Task2 study on your own tool-selection prompts after permuting candidate order to check position sensitivity.
+- Compare factual-consistency scores before and after 4-bit quantization on your summarisation and dialogue data using AlignScore.
+- Explore the SynthDocQA pipeline to generate fresh enterprise PDF benchmarks without manual annotation for your document QA evaluations.
+---
+### On the Horizon
+Code and model weights for Luxical 2.0 including Luxical-Two and a fine-tuned programming-language identification classifier will be released under the Apache-2.0 license. Source: [arxiv.org](https://arxiv.org/abs/2612.17639)
+</itunes:summary>
+      <itunes:episode>264</itunes:episode>
+      <itunes:title>Ep 264: Anthropic CEO: AI Like Growing a Plant, Not a Bridge</itunes:title>
+      <itunes:episodeType>full</itunes:episodeType>
+    <podcast:transcript url="https://nerranetwork.com/digests/models_agents/Models_Agents_Ep264_20261214_transcript.json" type="application/json" /><podcast:chapters url="https://nerranetwork.com/digests/models_agents/chapters_ep264.json" type="application/json+chapters" /></item>
     <item>
       <title>Ep 263: Cloudflare Releases Clef 2 on Workers AI</title>
       <description>Models &amp; Agents
@@ -4581,121 +4732,5 @@ Analysis of over 100 production agents found that quality and token-usage alerts
       <itunes:title>Ep 235: OpenAI’s new ChatGPT Wallet lets agents complete purchases with user-approved cards.</itunes:title>
       <itunes:episodeType>full</itunes:episodeType>
     <podcast:transcript url="https://nerranetwork.com/digests/models_agents/Models_Agents_Ep235_20261115_transcript.json" type="application/json" /><podcast:chapters url="https://nerranetwork.com/digests/models_agents/chapters_ep235.json" type="application/json+chapters" /></item>
-    <item>
-      <title>Ep 234: Vercel’s UI SDK supplies agents with 50 behaviors for building accessible components…</title>
-      <description>Models &amp; Agents
-&lt;b&gt;Vercel’s UI SDK supplies agents with 50 behaviors for building accessible components across five frameworks.&lt;/b&gt;
-
-&lt;b&gt;What You Need to Know:&lt;/b&gt; Vercel Labs released an Apache-2.0 beta library of 50+ UI behaviors that agents compose into components for React, Vue, Svelte, Solid, and Web Components. Agents using the bridge cut tool calls by 69% and task time by 61% on a settings task in Vercel’s tests. Builders should test the primitives on ui-sdk.dev this week to see how they reduce repetitive UI scaffolding for coding agents.
-
-Top Story
-Vercel Labs released Vercel UI SDK, an Apache-2.0 beta library of 50+ UI behaviors that agents assemble into accessible components. The headless library ships primitives such as createRovingFocus, createTypeahead, createPopup, createSelection, and createReorder rather than finished components. Agents combine these behaviors with framework adapters for React 19+, Vue 3.5+, Svelte 5.33+, Solid 2 RC, and plain Web Components. In Vercel’s own test an agent completed a settings task with 69% fewer tool calls and 61% less time when using the direct UI bridge. The library includes prebuilt examples for Select, Combobox, Date Picker, Menu, Tree, and Color Picker, plus a prompt template agents can paste to learn the primitives. Behaviors are defined once with definePrimitive and rendered identically across all five adapters via createParts, so one behavior definition serves React, Vue, Svelte, Solid, and Web Components without duplication. The project ships six npm packages at version 0.1.0-beta.1 and runs in any modern browser with no GPU requirement. Source: &lt;a href="https://www.marktechpost.com/2026/11/13/vercel-ui-sdk-agent-ui-behaviors/"&gt;marktechpost.com&lt;/a&gt;
-
-Model Updates
-&lt;b&gt;I have trained a model to predict my blood sugar [P]: r/MachineLearning&lt;/b&gt;
-A 31,253-parameter encoder-only transformer was pretrained on 19,200 CGM-years of synthetic data from one million simulated type-1 diabetics, then LoRA-fitted to 115 days of the author’s personal CGM traces. The model predicts two hours ahead, infills missing segments, and performs backcasts while outputting blood-glucose values in Kovatchev risk space using combined DILATE, MSE, and pinball loss. It also learns to predict time-of-day from past traces once context exceeds 48 hours. The model accepts insulin units and carbohydrate grams with glycemic index as action curves, trains with learned Kendall-Gal weights, and maintains a native variable context window of 3.5 to 7.0 days. It remains weaker than the author at predicting hypoglycemia in the next 30 minutes. Source: &lt;a href="https://www.reddit.com/r/MachineLearning/comments/1xvja5n/i_have_trained_a_model_to_predict_my_blood_sugar_p/"&gt;reddit.com&lt;/a&gt;
-
-&lt;b&gt;Scaling to 1T MoE on TorchTitan [P]: r/MachineLearning&lt;/b&gt;
-A ~1 T-parameter MoE reached 1,300 tokens per second per GPU on 384 GH200s using 384-way FSDP plus 4-way expert parallelism inside nodes. Full activation checkpointing with Grace offload, Muon optimizer, and FP8 expert all-gather delivered a 14× throughput gain over the team’s starting baseline. Newton-Schulz orthogonalization was moved onto GPU to cut the optimizer step from 42 s to roughly 2 s. The team replaced pipeline parallelism with FSDP plus expert parallelism to avoid long step times on InfiniBand, added node-local resharding of dense weights after the forward pass to keep the backward gather on NVLink, and routed allocations through the compute stream to free 13.5 GiB of peak memory. Group-limited routing kept expert load balanced but introduced a small training instability risk still under measurement. Source: &lt;a href="https://www.reddit.com/r/MachineLearning/comments/1xvce5h/scaling_to_1t_moe_on_torchtitan_p/"&gt;reddit.com&lt;/a&gt;
-
-Agent &amp; Tool Developments
-&lt;b&gt;Bolt PCHIE: a deterministic, tamper-evident safety harness for AI agents [P]: r/MachineLearning&lt;/b&gt;
-Every agent decision is appended to a hash chain so runs can be replayed and verified after the fact instead of trusted. Episodic memory writes are checked against the chain for tampering. The open repository is at https://github.com/wetwaferworks/bolt-pch-ie. The harness records every decision into the chain as it occurs, allowing full replay and verification of the agent’s execution history. Source: &lt;a href="https://www.reddit.com/r/MachineLearning/comments/1xvyvbd/p_bolt_pchie_a_deterministic_tamperevident_safety/"&gt;reddit.com&lt;/a&gt;
-
-&lt;b&gt;Perplexity Teammates bring autonomous AI agents to the Mac app: Digital Trends&lt;/b&gt;
-Teammates are persistent agents that plan tasks, spawn additional agents when needed, and notify the user when work is complete. The feature, already live on the web, now runs in the Mac app and works on growth campaigns, bug triage, metrics tracking, and market research. Access requires the $200-per-month Max plan. Agents communicate through dedicated channels, maintain their own cloud instances, and continue working even after the user closes the computer. Source: &lt;a href="https://www.digitaltrends.com/computing/perplexity-teammates-bring-autonomous-ai-agents-to-the-mac-app/"&gt;digitaltrends.com&lt;/a&gt;
-
-&lt;b&gt;OpenAI has launched ChatGPT Wallet for AI-powered purchases: UkrMedia News&lt;/b&gt;
-ChatGPT Wallet lets “dots” agents find products, reach checkout, and pay after the user confirms with Face ID or fingerprint. Card details stay hidden from both the agent and merchants via tokenized payments; the service is rolling out first to selected U.S. ChatGPT Pro subscribers aged 18+. The system displays retailer, items, total, and payment method before each biometric confirmation, then generates a token that replaces actual card numbers and security codes while preserving existing rewards and consumer protections. Some merchants may still block automated purchases. Source: &lt;a href="https://ukrmedia.news/en/science-tech/openai-chatgpt-wallet-pokupky-shtuchnyi-intelekt/"&gt;ukrmedia.news&lt;/a&gt;
-
-Practical &amp; Community
-&lt;b&gt;10 Recommendations for Building Strong Safety Evaluations: &lt;a href="https://x.com/AnthropicAI"&gt;@AnthropicAI&lt;/a&gt;&lt;/b&gt;
-Anthropic’s engineering blog outlines how to design, run, and report safety evaluations that measure whether a model increases or decreases harm likelihood. The post draws on system-card experience and psychology’s replication reforms, stressing preregistration, multi-expert review, and clear documentation of sampling and grading methods. It distinguishes safety evals from capability measurements, notes that evals are easy to game and hard to reproduce, and recommends involving subject-matter experts alongside technical and methods specialists when deciding how to sample, grade, and analyze responses. Source: &lt;a href="https://www.anthropic.com/research/building-strong-safety-evaluations"&gt;anthropic.com&lt;/a&gt;
-
-&lt;b&gt;Google Releases TPU Sync: Open-Source KV Cache Transfer for TPUs: MarkTechPost&lt;/b&gt;
-TPU Sync is a C++ library that moves KV caches and weights across TPU HBM, host DRAM, storage, and network. Google reports more than 90% lower KV transfer latency on 235 B to 480 B MoE models. The library targets the movement of large KV caches and model weights between high-bandwidth memory, host memory, persistent storage, and network links in TPU clusters. Source: &lt;a href="https://www.marktechpost.com/2026/11/13/google-tpu-sync-kv-cache-transfer-library/"&gt;marktechpost.com&lt;/a&gt;
-
-Also Today
-&lt;b&gt;Databricks' Ken Wong says context, not model IQ, is what's blocking AI agents at work: BigGo Finance&lt;/b&gt;
-Wong argues that the 40-point accuracy gap on the BIRD benchmark disappears once explicit company-specific term mappings are supplied, showing that enterprise agent performance hinges on curated tribal knowledge rather than raw model scale. On the public BIRD leaderboard the top 50 entries all receive oracle knowledge of term definitions and reach nearly 90% accuracy, while the same systems drop to roughly 50% without it. Source: &lt;a href="https://finance.biggo.com/news/06e36a7a2e12362a"&gt;finance.biggo.com&lt;/a&gt;
-
-&lt;b&gt;Keyword Search Tied an 8B Embedding Model at Picking Agent Tools: Towards Data Science&lt;/b&gt;
-BM25 keyword search matched BGE-large accuracy on 200 ToolRet questions while running roughly 40× faster on CPU when full tool documentation was indexed. The test covered up to 3,794 tools and found that indexing complete tool documentation made the simple keyword approach competitive with the 8B embedding model. Source: &lt;a href="https://towardsdatascience.com/keyword-search-tied-an-8b-embedding-model-at-picking-agent-tools/"&gt;towardsdatascience.com&lt;/a&gt;
-
-Things to Try This Week
-• Install the Vercel UI SDK beta and paste the provided prompt into your coding agent to let it compose accessible components without hand-written ARIA.
-• Clone the Bolt PCHIE repository and wrap an existing agent run to generate verifiable hash-chain receipts for audit or replay.
-• Run the 1 T MoE TorchTitan recipe on a smaller node count to test the Muon-plus-FP8 path before committing to a full-scale job.
-• Add BM25 alongside your embedding retriever for tool selection; the 40× CPU speedup is immediate on modest hardware.
-• Load the personal CGM transformer from the GitHub repo and test its two-hour forecasts against your own continuous glucose data.
-
-On the Horizon
-• OpenAI continues gradual rollout of ChatGPT Wallet to more U.S. Pro users; watch for expansion beyond “dots” agents.
-• Anthropic’s safety-evaluation recommendations are expected to influence upcoming system-card releases.
-• Perplexity Teammates on Mac may reach additional subscription tiers if usage data supports it.
-• Databricks plans further Genie data-agent updates that incorporate the context-mapping work Ken Wong described.</description>
-      <guid isPermaLink="false">models-agents-video-ep234-20261114</guid>
-      <enclosure url="https://audio.nerranetwork.com/video/models_agents/Models_Agents_Ep234_20261114.mp4" length="205253577" type="video/mp4" />
-      <pubDate>Sat, 14 Nov 2026 08:00:00 +0000</pubDate>
-      <itunes:image href="https://audio.nerranetwork.com/art/models_agents/Models_Agents_Ep234_20261114.jpg" />
-      <itunes:duration>09:38</itunes:duration>
-      <itunes:explicit>no</itunes:explicit>
-      <itunes:summary># Models &amp; Agents
-&gt; **Vercel’s UI SDK supplies agents with 50 behaviors for building accessible components across five frameworks.**
-
-**What You Need to Know:** Vercel Labs released an Apache-2.0 beta library of 50+ UI behaviors that agents compose into components for React, Vue, Svelte, Solid, and Web Components. Agents using the bridge cut tool calls by 69% and task time by 61% on a settings task in Vercel’s tests. Builders should test the primitives on ui-sdk.dev this week to see how they reduce repetitive UI scaffolding for coding agents.
----
-### Top Story
-Vercel Labs released Vercel UI SDK, an Apache-2.0 beta library of 50+ UI behaviors that agents assemble into accessible components. The headless library ships primitives such as createRovingFocus, createTypeahead, createPopup, createSelection, and createReorder rather than finished components. Agents combine these behaviors with framework adapters for React 19+, Vue 3.5+, Svelte 5.33+, Solid 2 RC, and plain Web Components. In Vercel’s own test an agent completed a settings task with 69% fewer tool calls and 61% less time when using the direct UI bridge. The library includes prebuilt examples for Select, Combobox, Date Picker, Menu, Tree, and Color Picker, plus a prompt template agents can paste to learn the primitives. Behaviors are defined once with definePrimitive and rendered identically across all five adapters via createParts, so one behavior definition serves React, Vue, Svelte, Solid, and Web Components without duplication. The project ships six npm packages at version 0.1.0-beta.1 and runs in any modern browser with no GPU requirement. Source: [marktechpost.com](https://www.marktechpost.com/2026/11/13/vercel-ui-sdk-agent-ui-behaviors/)
----
-### Model Updates
-**I have trained a model to predict my blood sugar [P]: r/MachineLearning**
-A 31,253-parameter encoder-only transformer was pretrained on 19,200 CGM-years of synthetic data from one million simulated type-1 diabetics, then LoRA-fitted to 115 days of the author’s personal CGM traces. The model predicts two hours ahead, infills missing segments, and performs backcasts while outputting blood-glucose values in Kovatchev risk space using combined DILATE, MSE, and pinball loss. It also learns to predict time-of-day from past traces once context exceeds 48 hours. The model accepts insulin units and carbohydrate grams with glycemic index as action curves, trains with learned Kendall-Gal weights, and maintains a native variable context window of 3.5 to 7.0 days. It remains weaker than the author at predicting hypoglycemia in the next 30 minutes. Source: [reddit.com](https://www.reddit.com/r/MachineLearning/comments/1xvja5n/i_have_trained_a_model_to_predict_my_blood_sugar_p/)
-
-**Scaling to 1T MoE on TorchTitan [P]: r/MachineLearning**
-A ~1 T-parameter MoE reached 1,300 tokens per second per GPU on 384 GH200s using 384-way FSDP plus 4-way expert parallelism inside nodes. Full activation checkpointing with Grace offload, Muon optimizer, and FP8 expert all-gather delivered a 14× throughput gain over the team’s starting baseline. Newton-Schulz orthogonalization was moved onto GPU to cut the optimizer step from 42 s to roughly 2 s. The team replaced pipeline parallelism with FSDP plus expert parallelism to avoid long step times on InfiniBand, added node-local resharding of dense weights after the forward pass to keep the backward gather on NVLink, and routed allocations through the compute stream to free 13.5 GiB of peak memory. Group-limited routing kept expert load balanced but introduced a small training instability risk still under measurement. Source: [reddit.com](https://www.reddit.com/r/MachineLearning/comments/1xvce5h/scaling_to_1t_moe_on_torchtitan_p/)
----
-### Agent &amp; Tool Developments
-**Bolt PCHIE: a deterministic, tamper-evident safety harness for AI agents [P]: r/MachineLearning**
-Every agent decision is appended to a hash chain so runs can be replayed and verified after the fact instead of trusted. Episodic memory writes are checked against the chain for tampering. The open repository is at https://github.com/wetwaferworks/bolt-pch-ie. The harness records every decision into the chain as it occurs, allowing full replay and verification of the agent’s execution history. Source: [reddit.com](https://www.reddit.com/r/MachineLearning/comments/1xvyvbd/p_bolt_pchie_a_deterministic_tamperevident_safety/)
-
-**Perplexity Teammates bring autonomous AI agents to the Mac app: Digital Trends**
-Teammates are persistent agents that plan tasks, spawn additional agents when needed, and notify the user when work is complete. The feature, already live on the web, now runs in the Mac app and works on growth campaigns, bug triage, metrics tracking, and market research. Access requires the $200-per-month Max plan. Agents communicate through dedicated channels, maintain their own cloud instances, and continue working even after the user closes the computer. Source: [digitaltrends.com](https://www.digitaltrends.com/computing/perplexity-teammates-bring-autonomous-ai-agents-to-the-mac-app/)
-
-**OpenAI has launched ChatGPT Wallet for AI-powered purchases: UkrMedia News**
-ChatGPT Wallet lets “dots” agents find products, reach checkout, and pay after the user confirms with Face ID or fingerprint. Card details stay hidden from both the agent and merchants via tokenized payments; the service is rolling out first to selected U.S. ChatGPT Pro subscribers aged 18+. The system displays retailer, items, total, and payment method before each biometric confirmation, then generates a token that replaces actual card numbers and security codes while preserving existing rewards and consumer protections. Some merchants may still block automated purchases. Source: [ukrmedia.news](https://ukrmedia.news/en/science-tech/openai-chatgpt-wallet-pokupky-shtuchnyi-intelekt/)
----
-### Practical &amp; Community
-**10 Recommendations for Building Strong Safety Evaluations: [@AnthropicAI](https://x.com/AnthropicAI)**
-Anthropic’s engineering blog outlines how to design, run, and report safety evaluations that measure whether a model increases or decreases harm likelihood. The post draws on system-card experience and psychology’s replication reforms, stressing preregistration, multi-expert review, and clear documentation of sampling and grading methods. It distinguishes safety evals from capability measurements, notes that evals are easy to game and hard to reproduce, and recommends involving subject-matter experts alongside technical and methods specialists when deciding how to sample, grade, and analyze responses. Source: [anthropic.com](https://www.anthropic.com/research/building-strong-safety-evaluations)
-
-**Google Releases TPU Sync: Open-Source KV Cache Transfer for TPUs: MarkTechPost**
-TPU Sync is a C++ library that moves KV caches and weights across TPU HBM, host DRAM, storage, and network. Google reports more than 90% lower KV transfer latency on 235 B to 480 B MoE models. The library targets the movement of large KV caches and model weights between high-bandwidth memory, host memory, persistent storage, and network links in TPU clusters. Source: [marktechpost.com](https://www.marktechpost.com/2026/11/13/google-tpu-sync-kv-cache-transfer-library/)
----
-### Also Today
-**Databricks' Ken Wong says context, not model IQ, is what's blocking AI agents at work: BigGo Finance**
-Wong argues that the 40-point accuracy gap on the BIRD benchmark disappears once explicit company-specific term mappings are supplied, showing that enterprise agent performance hinges on curated tribal knowledge rather than raw model scale. On the public BIRD leaderboard the top 50 entries all receive oracle knowledge of term definitions and reach nearly 90% accuracy, while the same systems drop to roughly 50% without it. Source: [finance.biggo.com](https://finance.biggo.com/news/06e36a7a2e12362a)
-
-**Keyword Search Tied an 8B Embedding Model at Picking Agent Tools: Towards Data Science**
-BM25 keyword search matched BGE-large accuracy on 200 ToolRet questions while running roughly 40× faster on CPU when full tool documentation was indexed. The test covered up to 3,794 tools and found that indexing complete tool documentation made the simple keyword approach competitive with the 8B embedding model. Source: [towardsdatascience.com](https://towardsdatascience.com/keyword-search-tied-an-8b-embedding-model-at-picking-agent-tools/)
----
----
-### Things to Try This Week
-- Install the Vercel UI SDK beta and paste the provided prompt into your coding agent to let it compose accessible components without hand-written ARIA.
-- Clone the Bolt PCHIE repository and wrap an existing agent run to generate verifiable hash-chain receipts for audit or replay.
-- Run the 1 T MoE TorchTitan recipe on a smaller node count to test the Muon-plus-FP8 path before committing to a full-scale job.
-- Add BM25 alongside your embedding retriever for tool selection; the 40× CPU speedup is immediate on modest hardware.
-- Load the personal CGM transformer from the GitHub repo and test its two-hour forecasts against your own continuous glucose data.
----
-### On the Horizon
-- OpenAI continues gradual rollout of ChatGPT Wallet to more U.S. Pro users; watch for expansion beyond “dots” agents.
-- Anthropic’s safety-evaluation recommendations are expected to influence upcoming system-card releases.
-- Perplexity Teammates on Mac may reach additional subscription tiers if usage data supports it.
-- Databricks plans further Genie data-agent updates that incorporate the context-mapping work Ken Wong described.
-</itunes:summary>
-      <itunes:episode>234</itunes:episode>
-      <itunes:title>Ep 234: Vercel’s UI SDK supplies agents with 50 behaviors for building accessible components…</itunes:title>
-      <itunes:episodeType>full</itunes:episodeType>
-    <podcast:transcript url="https://nerranetwork.com/digests/models_agents/Models_Agents_Ep234_20261114_transcript.json" type="application/json" /><podcast:chapters url="https://nerranetwork.com/digests/models_agents/chapters_ep234.json" type="application/json+chapters" /></item>
   <podcast:locked owner="patrick@planetterrian.com">yes</podcast:locked><itunes:keywords>ai, llm, machine learning, openai, anthropic, agents, claude, gpt, ai news</itunes:keywords></channel>
 </rss>
