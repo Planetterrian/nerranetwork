@@ -6,7 +6,7 @@
     "position_size": 1000,
     "currency": "USD",
     "created": "2026-03-16",
-    "last_updated": "2026-12-12",
+    "last_updated": "2026-12-14",
     "inception_date": "2026-03-16",
     "benchmark_symbol": "^IXIC",
     "nasdaq_inception_close": 22374.18,
@@ -5163,7 +5163,8 @@
       "entry_volume_ratio_20d": 1.4,
       "entry_vs_50dma_pct": -3.74,
       "factors_version": 1,
-      "reviewed_in_episode": 259
+      "reviewed_in_episode": 259,
+      "callback_in_episode": 261
     },
     {
       "episode_num": 238,
@@ -6070,13 +6071,47 @@
       "resolved_symbol": "GWO.TO",
       "pick_reference_price": 88.16,
       "current_price": 88.16
+    },
+    {
+      "episode_num": 261,
+      "date": "2026-12-14",
+      "symbol": "AZN",
+      "market": "NASDAQ",
+      "strategy": "Catalyst play on announced acquisition of Rhythm Pharmaceuticals",
+      "confidence": "Medium",
+      "target_range": "+3% to +7%",
+      "invalidation": "The Bloomberg-sourced report of a $10.5 billion-plus transaction is withdrawn or the deal value is revised below $9 billion within the five-session window.",
+      "structure": "long_equity",
+      "sector": "healthcare",
+      "strategy_family": "catalyst_event",
+      "trade_type": "weekly",
+      "policy_version": 2,
+      "horizon_sessions": 5,
+      "status": "open",
+      "entry_price": null,
+      "exit_price": null,
+      "pnl_pct": null,
+      "pnl_dollars": null,
+      "lesson": "",
+      "stop_loss": {
+        "pct": 8.0
+      },
+      "rules_in_effect": [
+        "LL-068",
+        "LL-067",
+        "LL-066",
+        "LL-002",
+        "LL-069"
+      ],
+      "resolved_symbol": "AZN",
+      "pick_reference_price": 184.69
     }
   ],
   "benchmark": {
     "current_close": 23587.96,
     "inception_to_date_pct": 5.42,
     "ytd_pct": 1.52,
-    "last_updated": "2026-12-13"
+    "last_updated": "2026-12-14"
   },
   "alpha": {
     "inception_to_date_pct": -5.08,
@@ -6084,15 +6119,15 @@
     "monthly": {}
   },
   "sectors": {
-    "financials": {
-      "trade_count": 3,
-      "exposure_pct": 30.0,
-      "cumulative_pnl": 11.69
-    },
     "utilities": {
       "trade_count": 2,
       "exposure_pct": 20.0,
       "cumulative_pnl": 5.44
+    },
+    "financials": {
+      "trade_count": 2,
+      "exposure_pct": 20.0,
+      "cumulative_pnl": -48.78
     },
     "energy": {
       "trade_count": 1,
@@ -6107,6 +6142,11 @@
     "tech": {
       "trade_count": 3,
       "exposure_pct": 30.0,
+      "cumulative_pnl": 0.0
+    },
+    "healthcare": {
+      "trade_count": 1,
+      "exposure_pct": 10.0,
       "cumulative_pnl": 0.0
     }
   },
@@ -6211,7 +6251,6 @@
     }
   ],
   "used_segment_ids": [
-    "mit_utility_brokerage",
     "mit_utility_portfolio_review",
     "mit_method_invalidation",
     "mit_guide_first_10k",
@@ -6270,6 +6309,7 @@
     "mit_profile_buffett_v2",
     "mit_profile_cathie_wood_v2",
     "mit_history_dotcom",
-    "mit_history_index_fund"
+    "mit_history_index_fund",
+    "mit_contrarian_passive"
   ]
 }
