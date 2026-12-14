@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><meta name="description" content="Привет, Русский! — Learn Russian with fun bilingual podcast episodes. Vocabulary, phrases, grammar, and culture for beginners.">
     
-    <meta name="keywords" content="learn Russian, Russian podcast, Russian for beginners, Russian language, bilingual podcast"><title>Привет, Русский! — Today we step into a Russian shop to learn the everyday… | Nerra Network</title>
+    <meta name="keywords" content="learn Russian, Russian podcast, Russian for beginners, Russian language, bilingual podcast"><title>Привет, Русский! — Let's hit the road and learn the Russian words that will… | Nerra Network</title>
     <meta name="theme-color" content="#4F46E5"><!-- Open Graph -->
-    <meta property="og:title" content="Привет, Русский! — Today we step into a Russian shop to learn the everyday… | Nerra Network">
+    <meta property="og:title" content="Привет, Русский! — Let's hit the road and learn the Russian words that will… | Nerra Network">
     <meta property="og:description" content="Привет, Русский! — Learn Russian with fun bilingual podcast episodes. Vocabulary, phrases, grammar, and culture for beginners.">
     <meta property="og:type" content="website">
     <meta property="og:image" content="https://nerranetwork.com/assets/share/shows/privet_russian.jpg">
@@ -19,7 +19,7 @@
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Привет, Русский! — Today we step into a Russian shop to learn the everyday… | Nerra Network">
+    <meta name="twitter:title" content="Привет, Русский! — Let's hit the road and learn the Russian words that will… | Nerra Network">
     <meta name="twitter:description" content="Привет, Русский! — Learn Russian with fun bilingual podcast episodes. Vocabulary, phrases, grammar, and culture for beginners.">
     <meta name="twitter:image" content="https://nerranetwork.com/assets/share/shows/privet_russian.jpg">
     <meta name="twitter:image:alt" content="Привет, Русский!, a Nerra Network podcast: Learn Russian — Привет means hello!"><meta name="twitter:site" content="@nerranetwork">
@@ -69,7 +69,7 @@
     <script defer src="../assets/js/tracking.js?v=6cfe7511"></script>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="../styles/main.css?v=a40c16ac">
+    <link rel="stylesheet" href="../styles/main.css?v=7020043a">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"https://nerranetwork.com/ru/index.html"},{"@type":"ListItem","position":2,"name":"Привет, Русский!","item":"https://nerranetwork.com/ru/privet-russian.html"}],"@id":"https://nerranetwork.com/ru/privet-russian.html#breadcrumb"}]}
 </script>
@@ -123,21 +123,23 @@
     }</style>
     
     <style>
+        .nn-footer-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; width: 100%; cursor: default; }
         @media (max-width: 768px) {
+            .nn-footer-toggle { cursor: pointer; }
             .nn-footer-grid { grid-template-columns: 1fr; }
-            .nn-footer-col h4 {
+            .nn-footer-col h2 {
                 cursor: pointer;
                 position: relative;
                 padding-right: 1.5rem;
             }
-            .nn-footer-col h4::after {
+            .nn-footer-col h2::after {
                 content: '+';
                 position: absolute;
                 right: 0;
                 font-size: 1.2rem;
                 color: var(--nn-text-muted);
             }
-            .nn-footer-col.expanded h4::after { content: '\2212'; }
+            .nn-footer-col.expanded h2::after { content: '\2212'; }
             .nn-footer-col > a,
             .nn-footer-col > ul { display: none; }
             .nn-footer-col.expanded > a,
@@ -177,10 +179,9 @@
             </style>
             <div class="nn-lang-control" style="position:relative;margin-right:0.5rem;flex:0 0 auto;">
                 <button type="button" id="nn-lang-toggle" aria-haspopup="true" aria-expanded="false"
-                        aria-label="Язык" title="Язык сайта и язык аудио выпусков"
+                        title="Язык сайта и язык аудио выпусков"
                         style="display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid var(--nn-border);background:var(--nn-surface);color:inherit;font-size:0.8rem;cursor:pointer;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    <span id="nn-lang-current">RU</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="sr-only">Язык: </span><span id="nn-lang-current">RU</span>
                 </button>
                 <div id="nn-lang-menu" role="menu" aria-label="Язык"
                      style="display:none;position:absolute;top:100%;right:0;margin-top:4px;min-width:180px;background:var(--nn-surface);border:1px solid var(--nn-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:1000;overflow:hidden;padding-bottom:4px;">
@@ -473,24 +474,24 @@
     <!-- Latest Episode -->
     <section class="nn-section" style="padding-top: var(--sp-8);">
         <div class="container">
-            <div class="latest-episode glass-card" id="latest-player" data-episode="81">
+            <div class="latest-episode glass-card" id="latest-player" data-episode="82">
                 <div class="latest-episode-label">Последний выпуск</div>
                 <div class="nn-latest-grid">
                     <div class="nn-latest-listen">
-                        <div class="latest-episode-title" id="latest-title" data-rendered="1">Ep 81: Today we step into a Russian shop to learn the everyday words that help you ask for what…</div>
-                        <div class="latest-episode-date" id="latest-date">December 7, 2026</div>
+                        <div class="latest-episode-title" id="latest-title" data-rendered="1">Ep 82: Let's hit the road and learn the Russian words that will help you talk about trips…</div>
+                        <div class="latest-episode-date" id="latest-date">December 14, 2026</div>
                         
-                        <audio id="latest-audio" controls preload="metadata" data-nn-card data-nn-title-from="#latest-title" data-show="Привет, Русский!" data-cover="../assets/covers/privet-russian.jpg" src="https://op3.dev/e/audio.nerranetwork.com/privet_russian/PR_Ep081_20261207.mp3" aria-label="Плеер последнего выпуска" style="width:100%;height:42px;border-radius:8px;"></audio>
+                        <audio id="latest-audio" controls preload="metadata" data-nn-card data-nn-title-from="#latest-title" data-show="Привет, Русский!" data-cover="../assets/covers/privet-russian.jpg" src="https://op3.dev/e/audio.nerranetwork.com/privet_russian/PR_Ep082_20261214.mp3" aria-label="Плеер последнего выпуска" style="width:100%;height:42px;border-radius:8px;"></audio>
                         
                         <div id="latest-langs" style="display:none;margin-top:10px;align-items:center;flex-wrap:wrap;gap:6px;" aria-label="Слушать на другом языке"></div>
                     </div>
 
                     <div class="nn-latest-read">
                         <div class="nn-latest-read-label">Читать этот выпуск</div>
-                        <div class="nn-latest-summary" id="latest-summary">Today we step into a Russian shop to learn the everyday words that help you ask for what you need and pay like a local!</div>
+                        <div class="nn-latest-summary" id="latest-summary">Let's hit the road and learn the Russian words that will help you talk about trips, journeys, and getting from place to place like a local.</div>
                         <div class="nn-latest-actions">
                             
-                            <a id="latest-article" href="../blog/privet_russian/ep081.html" class="nn-btn nn-btn-primary" style="font-size:0.9rem;padding:var(--sp-3) var(--sp-6);">Статья и расшифровка &rarr;</a>
+                            <a id="latest-article" href="../blog/privet_russian/ep082.html" class="nn-btn nn-btn-primary" style="font-size:0.9rem;padding:var(--sp-3) var(--sp-6);">Статья и расшифровка &rarr;</a>
                             
                             
                             <a class="nn-latest-archive" href="../blog/privet_russian/index.html">Все статьи</a>
@@ -524,6 +525,14 @@
             
             <div id="episodes-grid" class="episodes-grid">
                 
+                
+                <div class="episode-card glass-card">
+                    <div class="episode-card-title">Выпуск 82: Let's hit the road and learn the Russian words that will help you talk about trips…</div>
+                    <div class="episode-card-date">Mon, Dec 14, 2026</div>
+                    
+                    <audio controls preload="none" src="https://op3.dev/e/audio.nerranetwork.com/privet_russian/PR_Ep082_20261214.mp3" style="width:100%;height:36px;border-radius:8px;margin-top:var(--sp-2);"></audio>
+                    
+                </div>
                 
                 <div class="episode-card glass-card">
                     <div class="episode-card-title">Выпуск 81: Today we step into a Russian shop to learn the everyday words that help you ask for…</div>
@@ -610,14 +619,6 @@
                     <div class="episode-card-date">Mon, Sep 28, 2026</div>
                     
                     <audio controls preload="none" src="https://op3.dev/e/audio.nerranetwork.com/privet_russian/PR_Ep071_20260928.mp3" style="width:100%;height:36px;border-radius:8px;margin-top:var(--sp-2);"></audio>
-                    
-                </div>
-                
-                <div class="episode-card glass-card">
-                    <div class="episode-card-title">Выпуск 70: Today we step into a cozy Russian kitchen to master everyday food words that will make…</div>
-                    <div class="episode-card-date">Mon, Sep 21, 2026</div>
-                    
-                    <audio controls preload="none" src="https://op3.dev/e/audio.nerranetwork.com/privet_russian/PR_Ep070_20260921.mp3" style="width:100%;height:36px;border-radius:8px;margin-top:var(--sp-2);"></audio>
                     
                 </div>
                 
@@ -948,6 +949,19 @@
             </div>
             <div class="blog-idx-grid" style="max-width:900px;padding-bottom:var(--sp-8)">
                 
+                <a href="../blog/privet_russian/ep082.html" class="blog-idx-card">
+                    <div class="blog-idx-card-top">
+                        <span class="blog-idx-date">December 14, 2026</span>
+                        <span class="blog-idx-ep">Ep 82</span>
+                        <span class="blog-idx-reading">3 min</span>
+                    </div>
+                    <h2>Let's hit the road and learn the Russian words that will help you talk about trips, journeys, and getting from place to place like a local.</h2>
+                    
+                    <p>Let's hit the road and learn the Russian words that will help you talk about trips, journeys, and getting from place to place like a local.</p>
+                    
+                    <span class="blog-idx-read-more">Read article &rarr;</span>
+                </a>
+                
                 <a href="../blog/privet_russian/ep081.html" class="blog-idx-card">
                     <div class="blog-idx-card-top">
                         <span class="blog-idx-date">December 07, 2026</span>
@@ -970,19 +984,6 @@
                     <h2>Discover the warm, everyday Russian words for talking about your family that make conversations feel instantly personal and connected.</h2>
                     
                     <p>Discover the warm, everyday Russian words for talking about your family that make conversations feel instantly personal and connected.</p>
-                    
-                    <span class="blog-idx-read-more">Read article &rarr;</span>
-                </a>
-                
-                <a href="../blog/privet_russian/ep079.html" class="blog-idx-card">
-                    <div class="blog-idx-card-top">
-                        <span class="blog-idx-date">November 23, 2026</span>
-                        <span class="blog-idx-ep">Ep 79</span>
-                        <span class="blog-idx-reading">3 min</span>
-                    </div>
-                    <h2>Let's unlock mouthwatering Russian food words that will have you describing every meal like a native speaker.</h2>
-                    
-                    <p>Let's unlock mouthwatering Russian food words that will have you describing every meal like a native speaker.</p>
                     
                     <span class="blog-idx-read-more">Read article &rarr;</span>
                 </a>
@@ -1060,7 +1061,7 @@
                     <p class="nn-footer-desc">Питайте любопытство, а не тревогу. Независимая сеть из Ванкувера, Канада.</p>
                 </div>
                 <div class="nn-footer-col nn-footer-col--shows">
-                    <h4>Подкасты</h4>
+                    <h2>Подкасты</h2>
                     
                     <ul class="nn-footer-showlist">
                         
@@ -1072,20 +1073,20 @@
                     
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Блог</h4>
+                    <h2>Блог</h2>
                     <a href="../blog/index.html">Все статьи блога</a>
                     <a href="../topics/index.html">Темы</a>
                     <a href="../blog.rss">RSS блога (все подкасты)</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Слушать</h4>
+                    <h2>Слушать</h2>
                     <a href="../how-to-listen.html" style="font-weight:600">Где слушать</a>
                     <a href="../player.html" style="font-weight:600">Плеер сети</a>
                     <a href="https://podcasts.apple.com/us/podcast/tesla-shorts-time/id1855142939?utm_source=nerranetwork&utm_medium=footer&utm_campaign=tesla" target="_blank" rel="noopener" data-show="tesla">Tesla Shorts Time on Apple Podcasts</a>
                     <a href="../network.rss">RSS сети</a>
                     <a href="../how-to-listen.html#feeds">Все RSS-ленты</a><span class="nn-footer-langs" style="display:block;margin-top:0.4rem;font-size:0.8rem;color:var(--nn-text-muted);">Другие языки: <a href="/" lang="en" hreflang="en">English</a> · <a href="../fr/index.html" lang="fr" hreflang="fr">Français</a></span>
                 </div><div class="nn-footer-col">
-                    <h4>О сети</h4>
+                    <h2>О сети</h2>
                     <a href="../about.html">О Nerra Network</a>
                     <a href="../start-here.html">Начало</a>
                     <a href="../mira.html">Мира — ИИ-ведущая</a>
@@ -1105,7 +1106,7 @@
                     <a href="../support.html">Поддержать сеть</a><a href="../management.html?view=sponsor">Статус сети</a>
                 </div>
                 <div class="nn-footer-col">
-                    <h4>Контакты</h4>
+                    <h2>Контакты</h2>
                     <a href="https://x.com/nerranetwork" target="_blank" rel="noopener">@nerranetwork <span style="opacity:.6;">(X)</span></a>
                     <a href="https://www.youtube.com/@NerraNetwork" target="_blank" rel="noopener">@NerraNetwork <span style="opacity:.6;">(YouTube (English))</span></a>
                     <a href="https://www.youtube.com/@NerraFR" target="_blank" rel="noopener">@NerraFR <span style="opacity:.6;">(YouTube (French))</span></a>
@@ -1129,7 +1130,7 @@
                       data-label-done="Проверьте почту ✓"
                       data-label-idle="Подписаться"
                       data-label-error="Не удалось — попробуйте ещё раз">
-                    <h4>Подписка на обновления</h4>
+                    <h2>Подписка на обновления</h2>
                     <p>Выберите подкасты, которые хотите получать на почту:</p><details class="nn-subscribe-pick">
                     <summary>Выбрать подкасты <span>(2)</span></summary>
                     <div class="nn-subscribe-tags">
@@ -1242,22 +1243,44 @@
     // decides whether the toggle has any visible effect) so a rotate or
     // resize after load can never strand the links hidden; headers are
     // keyboard-operable.
-    document.querySelectorAll('.nn-footer-col h4').forEach(function (h4) {
-        h4.setAttribute('role', 'button');
-        h4.setAttribute('tabindex', '0');
-        h4.setAttribute('aria-expanded', 'false');
-        function toggle() {
-            var on = h4.parentElement.classList.toggle('expanded');
-            h4.setAttribute('aria-expanded', on ? 'true' : 'false');
-        }
-        h4.addEventListener('click', toggle);
-        h4.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    // Dec 8 2026: the footer headings are h2 (they were h4 straight after
+    // a page's h2, a skipped level on every page); styled as before.
+    // The heading itself was given role="button", which strips
+    // its heading meaning (axe: aria-allowed-role on every page), and it said
+    // "collapsed" on a desktop where the links are always shown. A real
+    // button now sits inside the heading, and it is a toggle only at the
+    // phone width where the CSS collapses the column.
+    (function () {
+        var mq = window.matchMedia('(max-width: 768px)');
+        document.querySelectorAll('.nn-footer-col h2').forEach(function (h4) {
+            var col = h4.parentElement;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nn-footer-toggle';
+            while (h4.firstChild) { btn.appendChild(h4.firstChild); }
+            h4.appendChild(btn);
+            function sync() {
+                if (mq.matches) {
+                    btn.setAttribute('aria-expanded', col.classList.contains('expanded') ? 'true' : 'false');
+                    btn.tabIndex = 0;
+                } else {
+                    btn.removeAttribute('aria-expanded');
+                    btn.tabIndex = -1;
+                }
+            }
+            btn.addEventListener('click', function () {
+                if (!mq.matches) { return; }
+                col.classList.toggle('expanded');
+                sync();
+            });
+            if (mq.addEventListener) { mq.addEventListener('change', sync); } else if (mq.addListener) { mq.addListener(sync); }
+            sync();
         });
-    });
+    })();
     </script>
     
     
+    <script type="application/json" id="nn-episode-data">[{"audio_url": "https://audio.nerranetwork.com/privet_russian/PR_Ep082_20261214.mp3", "content": "\u003e **Let\u0027s hit the road and learn the Russian words that will help you talk about trips, journeys, and getting from place to place like a local.**\n\n# Привет, Русский!\n\n### Word of the Day\n**поездка**\n**Transliteration:** pa-YEZ-ka\n**English meaning:** trip or journey\n**Example sentence:** Я люблю эту поездку.\n**Example translation:** I love this trip.\nIt sounds a bit like “pay-yes-ka” — imagine saying yes to paying for an exciting trip!\nRepeat after me: pa-YEZ-ka… pa-YEZ-ka.\n- Russian (Cyrillic): поездка\n  Transliteration: pa-YEZ-ka\n  English: trip\n  Example sentence: Моя поездка длинная.\n  Example translation: My trip is long.\n  Memory hook: Think of “pay-yes” to the adventure of a trip.\n\n- Russian (Cyrillic): билет\n  Transliteration: bi-LYET\n  English: ticket\n  Example sentence: Я покупаю билет.\n  Example translation: I am buying a ticket.\n  Memory hook: Sounds like “bee-let” — a bee lets you on the plane with your ticket.\n\n- Russian (Cyrillic): чемодан\n  Transliteration: che-ma-DAN\n  English: suitcase\n  Example sentence: Чемодан большой.\n  Example translation: The suitcase is big.\n  Memory hook: “Chema” like “chema” in chemistry, but it’s your travel case.\n\n- Russian (Cyrillic): ", "date": "2026-12-14", "episode_num": 82, "episode_title": "Ep 82: Let\u0027s hit the road and learn the Russian words that will help you talk about trips…"}, {"audio_url": "https://audio.nerranetwork.com/privet_russian/PR_Ep081_20261207.mp3", "content": "\u003e **Today we step into a Russian shop to learn the everyday words that help you ask for what you need and pay like a local!**\n\n### Word of the Day\n**Цена**\n**Transliteration:** TSEH-nah\n**English meaning:** price\n**Example sentence:** Какая цена у этой рубашки?\n**Example translation:** What is the price of this shirt?\n**Memorable hook:** Imagine a shopkeeper pointing at a tag and saying “tsena!” like a friendly bell that tells you how much to pay.\nRepeat after me: TSEH-nah… TSEH-nah.\n- Russian (Cyrillic): магазин\n  Transliteration: ma-ga-ZEEN\n  English: store / shop\n  Example sentence: Я иду в магазин.\n  Example translation: I am going to the store.\n  Memory hook: Sounds like “magazine” but means the place you buy things.\n- Russian (Cyrillic): купить\n  Transliteration: koo-PEET’\n  English: to buy\n  Example sentence: Я хочу купить хлеб.\n  Example translation: I want to buy bread.\n  Memory hook: “Koo-PEET’” feels like “coo-pit” — you pit your money against the item you want.\n- Russian (Cyrillic): рубль\n  Transliteration: ROOBL’\n  English: ruble (Russian currency)\n  Example sentence: Это стоит десять рублей.\n  Example translation: This costs ten rubles.\n  Memory hook: “ROOBL’” rhymes ", "date": "2026-12-07", "episode_num": 81, "episode_title": "Ep 81: Today we step into a Russian shop to learn the everyday words that help you ask for what…"}, {"audio_url": "https://audio.nerranetwork.com/privet_russian/PR_Ep080_20261130.mp3", "content": "\u003e **Discover the warm, everyday Russian words for talking about your family that make conversations feel instantly personal and connected.**\n\n# Привет, Русский! — Episode Plan\n\n### Word of the Day\nпапа\nTransliteration: PA-pa\nEnglish meaning: dad\nExample sentence: Мой папа любит читать.\nEnglish translation: My dad loves to read.\nMemory hook: It sounds exactly like “papa” in English — an easy win for beginners!\nRepeat after me: па-па… па-па… now faster: папа!\n- Russian (Cyrillic): папа\n  Transliteration: PA-pa\n  English: dad\n  Example sentence: Папа играет с собакой.\n  Example translation: Dad is playing with the dog.\n  Memory hook: Same sound as English “papa” — instant connection.\n\n- Russian (Cyrillic): брат\n  Transliteration: brat\n  English: brother\n  Example sentence: У меня есть брат.\n  Example translation: I have a brother.\n  Memory hook: Sounds like the English word “brat” but means something loving!\n\n- Russian (Cyrillic): сестра\n  Transliteration: ses-TRA\n  English: sister\n  Example sentence: Моя сестра любит музыку.\n  Example translation: My sister loves music.\n  Memory hook: Think “sister” — the middle sounds are almost the same.\n\n- Russian (Cyrillic): бабушка\n  Translitera", "date": "2026-11-30", "episode_num": 80, "episode_title": "Ep 80: Discover the warm, everyday Russian words for talking about your family that make…"}, {"audio_url": "https://audio.nerranetwork.com/privet_russian/PR_Ep079_20261123.mp3", "content": "\u003e **Let\u0027s unlock mouthwatering Russian food words that will have you describing every meal like a native speaker.**\n\n# Привет, Русский! — Episode Plan\n\n### Word of the Day\n**Вкусный** (vkusnyy) — delicious\nExample sentence: Это яблоко очень вкусное. (This apple is very delicious.)\nMemory hook: It sounds like “vkus” which feels like “yummy” rolling off your tongue.\nRepeat after me: Vkusnyy… vkusnyy.\n- Russian (Cyrillic): хлеб\n  Transliteration: khleb\n  English: bread\n  Example sentence: Я ем хлеб.\n  Example translation: I eat bread.\n  Memory hook: Sounds like “club” but means the staff of life on every Russian table.\n- Russian (Cyrillic): молоко\n  Transliteration: moloko\n  English: milk\n  Example sentence: Дети пьют молоко.\n  Example translation: Children drink milk.\n  Memory hook: “Mo-lo-ko” — imagine a cow saying “moo” then “loco” for loco-motion to the glass.\n- Russian (Cyrillic): сыр\n  Transliteration: syr\n  English: cheese\n  Example sentence: Сыр вкусный.\n  Example translation: The cheese is delicious.\n  Memory hook: Short and sharp like the English “sir,” but it’s the star of Russian breakfast.\n- Russian (Cyrillic): суп\n  Transliteration: sup\n  English: soup\n  Example sentence", "date": "2026-11-23", "episode_num": 79, "episode_title": "Ep 79: Let\u0027s unlock mouthwatering Russian food words that will have you describing every meal like…"}, {"audio_url": "https://audio.nerranetwork.com/privet_russian/PR_Ep078_20261116.mp3", "content": "\u003e **Let\u0027s warm up with Russian words for snow, ice, and winter weather that will help you chat about chilly days!**\n\n# Привет, Русский! — Episode Plan\n\n### Word of the Day\n**снег** (snyek) — snow\nExample sentence: Снег падает на землю. (Snyeg padayet na zemlyu.) — The snow is falling on the ground.\nMemory hook: It sounds a bit like “sneeze” but means the white fluffy stuff that makes everything quiet and magical outside.\nRepeat after me: снег… снег.\n- Russian (Cyrillic): снег\n  Transliteration: snyek\n  English: snow\n  Example sentence: Снег белый.\n  Example translation: The snow is white.\n  Memory hook: Think of “snyeg” as the soft sound snow makes when it lands.\n\n- Russian (Cyrillic): лёд\n  Transliteration: lyot\n  English: ice\n  Example sentence: Лёд холодный.\n  Example translation: The ice is cold.\n  Memory hook: “Lyod” rhymes with “load” — imagine a heavy load of slippery ice.\n\n- Russian (Cyrillic): дождь\n  Transliteration: dosht\u0027\n  English: rain\n  Example sentence: Дождь идёт.\n  Example translation: It is raining.\n  Memory hook: Sounds like “dosed” but brings water instead of medicine.\n\n- Russian (Cyrillic): ветер\n  Transliteration: vye-ter\n  English: wind\n  Example sentence: В", "date": "2026-11-16", "episode_num": 78, "episode_title": "Ep 78: Let\u0027s warm up with Russian words for snow, ice, and winter weather that will help you chat…"}, {"audio_url": "https://audio.nerranetwork.com/privet_russian/PR_Ep077_20261109.mp3", "content": "\u003e **Let\u0027s unlock the everyday Russian words for school life so you can describe your classroom, lessons, and friends just like a Russian student!**\n\n# Привет, Русский! — Episode Plan\n\n### Word of the Day\n**школа**\nTransliteration: SHKO-la\nEnglish meaning: school\nExample sentence: Я хожу в школу каждый день.\nExample translation: I go to school every day.\nMemory hook: It sounds almost exactly like the English word “school” — a perfect first word to remember!\nRepeat after me: школа… школа.\n- Russian (Cyrillic): учитель\n  Transliteration: oo-CHEE-tyel\n  English: teacher\n  Example sentence: Учитель говорит по-русски.\n  Example translation: The teacher speaks Russian.\n  Memory hook: Think “oo-CHEE-tyel” like “oo, the teacher!” — the one who cheers you on.\n\n- Russian (Cyrillic): ученик\n  Transliteration: oo-chee-NEEK\n  English: pupil / student\n  Example sentence: Ученик читает книгу.\n  Example translation: The student reads a book.\n  Memory hook: “oo-chee-NEEK” — the “neek” at the end sounds like “nick” of time to learn!\n\n- Russian (Cyrillic): урок\n  Transliteration: oo-ROK\n  English: lesson\n  Example sentence: Урок начинается в девять.\n  Example translation: The lesson starts at nine.\n  ", "date": "2026-11-09", "episode_num": 77, "episode_title": "Ep 77: Let\u0027s unlock the everyday Russian words for school life so you can describe your classroom…"}, {"audio_url": "https://audio.nerranetwork.com/privet_russian/PR_Ep076_20261102.mp3", "content": "\u003e **Today we unlock the Russian words that help you talk about feeling well, staying healthy, and describing simple body parts so you can say how you are in any situation.**\n\n# Привет, Русский! — Episode Plan\n\n### Word of the Day\n**Здоровье**\n**Transliteration:** Zda-ROV-ye\n**English meaning:** health\n**Example sentence:** У меня хорошее здоровье.\n**Example translation:** I have good health.\nImagine a strong, happy bear saying “Zda-ROV-ye!” every time he feels super healthy and full of energy.\n**Repeat after me:** Zda-ROV-ye… Zda-ROV-ye.\n- Russian (Cyrillic): голова\n  Transliteration: ga-la-VA\n  English: head\n  Example sentence: У меня болит голова.\n  Example translation: My head hurts.\n  Memory hook: Think of a “gala” party happening right on top of your head.\n\n- Russian (Cyrillic): рука\n  Transliteration: ru-KA\n  English: hand / arm\n  Example sentence: Я поднимаю руку.\n  Example translation: I raise my hand.\n  Memory hook: Your “ru-ka” reaches out like a friendly raccoon paw.\n\n- Russian (Cyrillic): нога\n  Transliteration: na-GA\n  English: leg / foot\n  Example sentence: Моя нога устала.\n  Example translation: My leg is tired.\n  Memory hook: Picture a “naga” snake wrapped around yo", "date": "2026-11-02", "episode_num": 76, "episode_title": "Ep 76: Today we unlock the Russian words that help you talk about feeling well, staying healthy…"}, {"audio_url": "https://audio.nerranetwork.com/privet_russian/PR_Ep075_20261026.mp3", "content": "\u003e **Today we step inside a cozy Russian home to unlock the everyday words that let you name the rooms and objects around you.**\n\n### Word of the Day\nокно\nok-NO\nwindow\nExample: Я смотрю в окно. (Ya smot-RYU v ok-NO.) — I am looking out the window.\nMemory hook: Imagine your window as the “eye” of the house — it lets light and views in just like an eye.\nRepeat after me: ok-NO… ok-NO.\n- Russian (Cyrillic): дверь\n  Transliteration: dvyerr’\n  English: door\n  Example sentence: Закрой дверь, пожалуйста.\n  Example translation: Close the door, please.\n  Memory hook: It sounds a bit like “dver” — think of a heavy wooden door that “dver” you push to enter.\n\n- Russian (Cyrillic): стол\n  Transliteration: stol\n  English: table\n  Example sentence: Книга лежит на столе.\n  Example translation: The book is lying on the table.\n  Memory hook: “Stol” sounds like “stool” but means the flat surface you eat or work on.\n\n- Russian (Cyrillic): стул\n  Transliteration: stool\n  English: chair\n  Example sentence: Сиди на стуле.\n  Example translation: Sit on the chair.\n  Memory hook: It rhymes with “stool” — perfect for the thing you sit on!\n\n- Russian (Cyrillic): кровать\n  Transliteration: kro-VAT’\n  English: be", "date": "2026-10-26", "episode_num": 75, "episode_title": "Ep 75: Today we step inside a cozy Russian home to unlock the everyday words that let you name the…"}, {"audio_url": "https://audio.nerranetwork.com/privet_russian/PR_Ep074_20261019.mp3", "content": "\u003e **Today we step into the Russian woods to unlock animal names that will have your vocabulary growling with confidence!**\n# Привет, Русский! — Episode Plan\n\n### Word of the Day\n**Лиса** (lee-SAH) — fox\nExample sentence: Лиса бегает в лесу. (The fox runs in the forest.)\nMemory hook: Imagine a “lee-sah” fox leaping like a sly little acrobat — the sound even feels quick and clever!\nRepeat after me: Лиса… (pause) Лиса.\n- Russian (Cyrillic): лиса\n  Transliteration: lee-SAH\n  English: fox\n  Example sentence: Лиса маленькая.\n  Example translation: The fox is small.\n  Memory hook: Sounds like “lee-sah” — picture a fox leaping lightly through leaves.\n\n- Russian (Cyrillic): тигр\n  Transliteration: teegr\n  English: tiger\n  Example sentence: Тигр большой.\n  Example translation: The tiger is big.\n  Memory hook: “Teegr” roars just like the English “tiger” — easy to remember!\n\n- Russian (Cyrillic): слон\n  Transliteration: slon\n  English: elephant\n  Example sentence: Слон ест.\n  Example translation: The elephant eats.\n  Memory hook: “Slon” sounds like “slon” — think of a slow, strong elephant strolling.\n\n- Russian (Cyrillic): лев\n  Transliteration: lyef\n  English: lion\n  Example sentence: Лев спи", "date": "2026-10-19", "episode_num": 74, "episode_title": "Ep 74: Today we step into the Russian woods to unlock animal names that will have your vocabulary…"}, {"audio_url": "https://audio.nerranetwork.com/privet_russian/PR_Ep073_20261012.mp3", "content": "\u003e **Today we pack our bags and unlock the Russian words that let you talk about journeys, tickets, and getting from place to place.**\n\n# Привет, Русский! — Episode Plan\n\n### Word of the Day\n**Russian:** билет\n**Transliteration:** bee-LYET\n**English meaning:** ticket\n**Example sentence:** Я покупаю билет на поезд.\n**English translation:** I am buying a ticket for the train.\n**Memorable hook:** It sounds a little like “bill yet” — imagine the bill you pay yet for your ticket!\n**Repeat after me:** bee-LYET… bee-LYET.\n- Russian (Cyrillic): вокзал\n  Transliteration: vok-ZAL\n  English: train station\n  Example sentence: Мы идём на вокзал.\n  Example translation: We are going to the train station.\n  Memory hook: It comes from the English place name Vauxhall — Russians borrowed the sound!\n\n- Russian (Cyrillic): аэропорт\n  Transliteration: ah-eh-ro-PORT\n  English: airport\n  Example sentence: Самолёт летит в аэропорт.\n  Example translation: The plane is flying to the airport.\n  Memory hook: “Aero” like air + “port” like a harbour for planes.\n\n- Russian (Cyrillic): паспорт\n  Transliteration: PAS-port\n  English: passport\n  Example sentence: У меня есть паспорт.\n  Example translation: I have a pa", "date": "2026-10-12", "episode_num": 73, "episode_title": "Ep 73: Today we pack our bags and unlock the Russian words that let you talk about journeys…"}, {"audio_url": "https://audio.nerranetwork.com/privet_russian/PR_Ep072_20261005.mp3", "content": "\u003e **Today we head to the shops to master everyday Russian words for buying, browsing and finding great deals!**\n\n# Привет, Русский! — Episode Plan\n\n### Word of the Day\n**купить**\n**Transliteration:** ku-PIT\u0027\n**English meaning:** to buy\n**Example sentence:** Я хочу купить книгу.\n**Example translation:** I want to buy a book.\nThink of “cup it” — you cup the money in your hand to buy something!\nRepeat after me: ku-PIT\u0027... ku-PIT\u0027 (slow, then natural speed).\n- Russian (Cyrillic): магазин\n  Transliteration: ma-ga-ZEEN  \n  English: store / shop  \n  Example sentence: Мы идём в магазин.  \n  Example translation: We are going to the store.  \n  Memory hook: Sounds like “magazine” but it’s where you buy things, not read them!\n- Russian (Cyrillic): цена\n  Transliteration: tse-NA  \n  English: price  \n  Example sentence: Какая цена?  \n  Example translation: What is the price?  \n  Memory hook: “Say nah” to the high price if it’s too much.\n- Russian (Cyrillic): деньги\n  Transliteration: DYEN-gi  \n  English: money  \n  Example sentence: У меня есть деньги.  \n  Example translation: I have money.  \n  Memory hook: “Deng” like “dough” — slang for money in English too.\n- Russian (Cyrillic): платить\n  Tran", "date": "2026-10-05", "episode_num": 72, "episode_title": "Ep 72: Today we head to the shops to master everyday Russian words for buying, browsing and…"}, {"audio_url": "https://audio.nerranetwork.com/privet_russian/PR_Ep071_20260928.mp3", "content": "\u003e **Today we explore the warm and expressive world of Russian feelings so you can share exactly how you feel in any moment.**\n\n### Word of the Day\n**рад**\nTransliteration: rad  \nEnglish meaning: glad / happy (short form, used like “I am glad”)  \nExample sentence: Я рад видеть тебя.  \nEnglish translation: I am glad to see you.  \nMemory hook: It sounds like the start of “radiant” — when you’re рад, your face lights up!  \nRepeat after me: рад… рад.\n\n**Grammar Spotlight:**\nShort-form adjectives in Russian let you say how someone feels right now without extra words. They change slightly for gender (рад for he, рада for she) but stay simple.  \nExamples:  \n- Он рад. (He is glad.)\n- Она грустная. (She is sad.)\n- Я устал. (I am tired — said by a male speaker.)\nUnlike English, you often drop the verb “to be” entirely — Russians just say the feeling word and it’s understood.\n\n**Word Origins — Deep Dive: рад**\nThis little word carries a surprising ancient link: it comes from the Proto-Slavic *radъ, which traces back to the same Indo-European root that gave English “ready” and even “ride.” Long ago the idea was “prepared and eager,” so when you say “я рад” you are literally saying you are ready", "date": "2026-09-28", "episode_num": 71, "episode_title": "Ep 71: Today we explore the warm and expressive world of Russian feelings so you can share exactly…"}, {"audio_url": "https://audio.nerranetwork.com/privet_russian/PR_Ep070_20260921.mp3", "content": "\u003e **Today we step into a cozy Russian kitchen to master everyday food words that will make your taste buds and your Russian skills happy!**\n\n### Word of the Day\n**молоко** (molokó) — milk\nExample sentence: Я пью молоко. (Ya pyu molokó.) — I drink milk.  \nMemory hook: Imagine a “moo-loco” cow doing a silly dance while giving you milk!  \nRepeat after me: molokó… molokó.\n- Russian (Cyrillic): сыр\n  Transliteration: syr  \n  English: cheese  \n  Example sentence: Я ем сыр. (Ya em syr.)  \n  Example translation: I eat cheese.  \n  Memory hook: “Sir” cheese sounds fancy, just like a knight’s title!\n- Russian (Cyrillic): хлеб\n  Transliteration: khlyeb  \n  English: bread  \n  Example sentence: Хлеб вкусный. (Khlyeb vkusnyy.)  \n  Example translation: The bread is delicious.  \n  Memory hook: Think of “hleb” as the hearty base of every Russian meal.\n- Russian (Cyrillic): яблоко\n  Transliteration: yábloko  \n  English: apple  \n  Example sentence: Я люблю яблоко. (Ya lyublyu yábloko.)  \n  Example translation: I love an apple.  \n  Memory hook: “Yabloko” sounds like “yummy block” — a tasty round fruit!\n- Russian (Cyrillic): суп\n  Transliteration: sup  \n  English: soup  \n  Example sentence: Суп горячий.", "date": "2026-09-21", "episode_num": 70, "episode_title": "Ep 70: Today we step into a cozy Russian kitchen to master everyday food words that will make your…"}]</script>
     <script>
         const JSON_URL = '../digests/privet_russian/summaries_privet_russian.json';
         const JSON_FORMAT = 'wrapped';
@@ -1267,7 +1290,7 @@
            only the server can tell an article from a redirect stub. An
            episode missing from this map renders without a link, never with a
            broken one. */
-        const EPISODE_POST_URLS = {"52": "blog/privet_russian/ep052.html", "53": "blog/privet_russian/ep053.html", "54": "blog/privet_russian/ep054.html", "55": "blog/privet_russian/ep055.html", "56": "blog/privet_russian/ep056.html", "57": "blog/privet_russian/ep057.html", "58": "blog/privet_russian/ep058.html", "59": "blog/privet_russian/ep059.html", "60": "blog/privet_russian/ep060.html", "61": "blog/privet_russian/ep061.html", "62": "blog/privet_russian/ep062.html", "63": "blog/privet_russian/ep063.html", "64": "blog/privet_russian/ep064.html", "65": "blog/privet_russian/ep065.html", "66": "blog/privet_russian/ep066.html", "67": "blog/privet_russian/ep067.html", "68": "blog/privet_russian/ep068.html", "69": "blog/privet_russian/ep069.html", "70": "blog/privet_russian/ep070.html", "71": "blog/privet_russian/ep071.html", "72": "blog/privet_russian/ep072.html", "73": "blog/privet_russian/ep073.html", "74": "blog/privet_russian/ep074.html", "75": "blog/privet_russian/ep075.html", "76": "blog/privet_russian/ep076.html", "77": "blog/privet_russian/ep077.html", "78": "blog/privet_russian/ep078.html", "79": "blog/privet_russian/ep079.html", "80": "blog/privet_russian/ep080.html", "81": "blog/privet_russian/ep081.html"};
+        const EPISODE_POST_URLS = {"53": "blog/privet_russian/ep053.html", "54": "blog/privet_russian/ep054.html", "55": "blog/privet_russian/ep055.html", "56": "blog/privet_russian/ep056.html", "57": "blog/privet_russian/ep057.html", "58": "blog/privet_russian/ep058.html", "59": "blog/privet_russian/ep059.html", "60": "blog/privet_russian/ep060.html", "61": "blog/privet_russian/ep061.html", "62": "blog/privet_russian/ep062.html", "63": "blog/privet_russian/ep063.html", "64": "blog/privet_russian/ep064.html", "65": "blog/privet_russian/ep065.html", "66": "blog/privet_russian/ep066.html", "67": "blog/privet_russian/ep067.html", "68": "blog/privet_russian/ep068.html", "69": "blog/privet_russian/ep069.html", "70": "blog/privet_russian/ep070.html", "71": "blog/privet_russian/ep071.html", "72": "blog/privet_russian/ep072.html", "73": "blog/privet_russian/ep073.html", "74": "blog/privet_russian/ep074.html", "75": "blog/privet_russian/ep075.html", "76": "blog/privet_russian/ep076.html", "77": "blog/privet_russian/ep077.html", "78": "blog/privet_russian/ep078.html", "79": "blog/privet_russian/ep079.html", "80": "blog/privet_russian/ep080.html", "81": "blog/privet_russian/ep081.html", "82": "blog/privet_russian/ep082.html"};
         const PATH_PREFIX = "../";
         const SHOW_NAME = "Привет, Русский!";
 
@@ -1464,7 +1487,18 @@
                not evidence about the data, and falling back on it means a DOM
                bug gets announced to the reader as an empty show. */
             let episodes;
-            try {
+            /* Dec 8 2026: the records this page draws are inlined at build
+               (generate_html._show_page_episode_payload) — the full summaries
+               file was 423 KB on Tesla for 13 cards. The fetch stays as the
+               fallback for a page built without them. */
+            const inlined = document.getElementById('nn-episode-data');
+            if (inlined) {
+                try {
+                    const rows = JSON.parse(inlined.textContent);
+                    if (Array.isArray(rows) && rows.length) { episodes = rows; }
+                } catch (e) { episodes = undefined; }
+            }
+            if (!episodes) try {
                 const resp = await fetch(JSON_URL);
                 if (!resp.ok) throw new Error('JSON not found');
                 const data = await resp.json();
@@ -1729,8 +1763,8 @@
     <!-- Centralized, improved global search -->
     <script src="../assets/js/search.js?v=eca36a37" defer></script>
     <script src="../assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="../assets/js/footer-subscribe.js?v=15204e84" defer></script><script src="../assets/js/nn-markets.js?v=11b80b46" defer></script>
-    <script src="../assets/js/nn-player.js?v=3226834b" defer></script>
+    <script src="../assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="../assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="../assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="../assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>
     // Member-aware nav (Aug 30 2026): the "Join" pill becomes "My Nerra"
