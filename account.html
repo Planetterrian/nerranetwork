@@ -1230,6 +1230,22 @@ body.lt-player-open { overflow: hidden; }
         .me-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; padding: 10px; border: 1px solid var(--lt-rule-strong); border-radius: 10px; }
         .me-row[hidden] { display: none; }
         .me-row .me-sub { font-family: var(--font-ui); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--lt-muted); grid-column: 1 / -1; }
+        /* Dec 15 2026: other podcasts. */
+        .me-pods { margin-top: var(--sp-5); }
+        .me-pod-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+        .me-pod-list:empty { display: none; }
+        .me-pod-list li, .me-pod-results li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center;
+            padding: 8px 10px; border: 1px solid var(--lt-rule-strong); border-radius: 10px; background: rgba(255,255,255,0.02); }
+        .me-pod-list img, .me-pod-results img, .me-pod-art { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; display: block; background: rgba(255,255,255,0.06); }
+        .me-pod-list .nm, .me-pod-results .nm { display: block; font-family: var(--font-ui); font-weight: 600; color: var(--nn-white); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .me-pod-list .by, .me-pod-results .by { display: block; font-family: var(--font-ui); font-size: 0.78rem; color: var(--lt-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .me-pod-ctl { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+        .me-pod-ctl select { width: auto; padding: 0.4rem 0.5rem; font-size: 0.85rem; }
+        .me-pod-ctl button { min-width: 34px; min-height: 34px; }
+        .me-pod-find { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; }
+        @media (max-width: 560px) { .me-pod-find { grid-template-columns: 1fr 1fr; } .me-pod-find .me-input { grid-column: 1 / -1; } }
+        .me-pod-results { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 6px; max-height: 420px; overflow-y: auto; }
+        .me-pod-results:empty { display: none; }
         .me-row label.me-date { display: grid; gap: 3px; font-family: var(--font-ui); font-size: 0.72rem; color: var(--lt-muted); }
 
         /* Shows: the order, then everything else */
@@ -2334,7 +2350,24 @@ body.lt-player-open { overflow: hidden; }
                             <input type="search" id="nn-show-search" class="me-input" placeholder="Find a show" autocomplete="off">
                         </div>
                         <div class="me-tiles" id="nn-show-grid"></div>
-                        <p style="margin:var(--sp-3) 0 0;"><button type="button" class="me-link" id="nn-show-all" hidden onclick="NN.showAllShows()">Show every show</button></p>
+                        <p style="margin:var(--sp-3) 0 0;"><button type="button" class="me-link" id="nn-show-all" hidden onclick="NN.showAllShows()">Show every show</button></p><div class="me-field me-pods" id="nn-pods-edit">
+                            <span class="me-label">Other podcasts you follow <small id="nn-pods-count">(up to 12)</small></span>
+                            <ol class="me-pod-list" id="nn-pods" aria-label="Other podcasts, in order"></ol>
+                            <p class="sr-only" id="nn-pods-live" aria-live="polite"></p>
+                            <form class="me-pod-find" id="nn-pod-form" onsubmit="NN.findPodcast(event)">
+                                <label class="sr-only" for="nn-pod-input">Search podcasts, or paste an RSS or Apple Podcasts link</label>
+                                <input type="text" id="nn-pod-input" class="me-input" maxlength="500" autocomplete="off" spellcheck="false"
+                                       placeholder="Search podcasts, or paste an RSS or Apple Podcasts link">
+                                <button type="submit" class="lt-btn">Find</button>
+                                <button type="button" class="lt-btn" id="nn-pod-top" onclick="NN.topPodcasts()">Top podcasts</button>
+                            </form>
+                            <p class="me-help" id="nn-pod-msg" role="status"></p>
+                            <ul class="me-pod-results" id="nn-pod-results" aria-label="Podcasts found"></ul>
+                            <p class="me-help">Each new episode joins your private feed by the next morning, just before
+                               or just after Mira's edition, in the order above. It plays from the podcast's own
+                               publisher, ads and all, exactly as it would in any podcast app; Nerra never copies it.
+                               Mira may point you to it in your edition, by name only.</p>
+                        </div>
                     </div>
 
                     <div class="me-panel" id="nn-about-card">
@@ -2703,7 +2736,9 @@ var NN = (function () {
   var FRONT_URL = 'api/personal_front.json';
   var SAMPLE_URL = "https://audio.nerranetwork.com/personal/sample/vancouver.mp3";
   var state = { shows: [], all: [], addons: null, addonsTouched: false, tier: 'none', active: false,
-                status: 'none', front: null, editions: [], feedUrl: '', tickers: null, quotes: {} };
+                status: 'none', front: null, editions: [], feedUrl: '', tickers: null, quotes: {},
+                podcasts: [], podHits: [] };
+  var PODCASTS_MAX = 12;
   var SHOW_META = [{"access_note": "", "brand_color": "#1A5CFF", "cover": "assets/covers/spacex.jpg", "cover_webp": "assets/covers/spacex-400.webp", "name": "SpaceX Daily", "page": "spacex.html", "schedule": "Daily", "slug": "spacex", "tagline": "Follow SpaceX as a public company — launches, Starlink, Starship, and the SPCX market picture, every day."}, {"access_note": "", "brand_color": "#E31937", "cover": "assets/covers/tesla-shorts-time.jpg", "cover_webp": "assets/covers/tesla-shorts-time-400.webp", "name": "Tesla Shorts Time", "page": "tesla.html", "schedule": "Daily", "slug": "tesla", "tagline": "Every Tesla story that matters, every day."}, {"access_note": "", "brand_color": "#017A99", "cover": "assets/covers/planetterrian-daily.jpg", "cover_webp": "assets/covers/planetterrian-daily-400.webp", "name": "Planetterrian Daily", "page": "planetterrian.html", "schedule": "Daily", "slug": "planetterrian", "tagline": "Science, longevity, and the frontier of human health."}, {"access_note": "", "brand_color": "#7C3AED", "cover": "assets/covers/models-agents.jpg", "cover_webp": "assets/covers/models-agents-400.webp", "name": "Models \u0026 Agents", "page": "models-agents.html", "schedule": "Daily", "slug": "models_agents", "tagline": "Daily AI models, agents, and practical developments."}, {"access_note": "", "brand_color": "#6B47FF", "cover": "assets/covers/fascinating-frontiers.jpg", "cover_webp": "assets/covers/fascinating-frontiers-400.webp", "name": "Fascinating Frontiers", "page": "fascinating-frontiers.html", "schedule": "Daily", "slug": "fascinating_frontiers", "tagline": "Journey to the stars with today\u0027s discoveries."}, {"access_note": "", "brand_color": "#0B6FD6", "cover": "assets/covers/omni-view-world.jpg", "cover_webp": "assets/covers/omni-view-world-400.webp", "name": "Omni View Top World News", "page": "omni-view-world.html", "schedule": "Daily", "slug": "omni_view_world", "tagline": "The ten stories that matter most today, anywhere."}, {"access_note": "", "brand_color": "#334155", "cover": "assets/covers/mag7.jpg", "cover_webp": "assets/covers/mag7-400.webp", "name": "MAG 7 Daily", "page": "mag7.html", "schedule": "Daily", "slug": "mag7", "tagline": "Seven companies, one daily desk."}, {"access_note": "", "brand_color": "#047857", "cover": "assets/covers/modern-investing.jpg", "cover_webp": "assets/covers/modern-investing-400.webp", "name": "Modern Investing Techniques", "page": "modern-investing.html", "schedule": "Daily", "slug": "modern_investing", "tagline": "AI-Powered Market Intelligence"}, {"access_note": "", "brand_color": "#3F6212", "cover": "assets/covers/longevity.jpg", "cover_webp": "assets/covers/longevity-400.webp", "name": "Longevity Weekly", "page": "longevity.html", "schedule": "Weekly (Wednesday)", "slug": "longevity", "tagline": "The science of aging, read carefully."}, {"access_note": "", "brand_color": "#9D174D", "cover": "assets/covers/peptides.jpg", "cover_webp": "assets/covers/peptides-400.webp", "name": "Peptides Weekly", "page": "peptides.html", "schedule": "Weekly (Thursday)", "slug": "peptides", "tagline": "Peptides, with the evidence read carefully."}, {"access_note": "", "brand_color": "#0B3C5D", "cover": "assets/covers/offshore-north.jpg", "cover_webp": "assets/covers/offshore-north-400.webp", "name": "Offshore North", "page": "offshore-north.html", "schedule": "Weekly — Mondays", "slug": "offshore_north", "tagline": "One man. One boat. Around the world, alone."}, {"access_note": "", "brand_color": "#4338CA", "cover": "assets/covers/ai-chips.jpg", "cover_webp": "assets/covers/ai-chips-400.webp", "name": "AI Chips \u0026 Data Centres Daily", "page": "ai-chips.html", "schedule": "Daily", "slug": "ai_chips", "tagline": "The silicon, the buildings and the power behind AI."}, {"access_note": "", "brand_color": "#0F766E", "cover": "assets/covers/first-principles-daily.jpg", "cover_webp": "assets/covers/first-principles-daily-400.webp", "name": "First Principles Daily", "page": "first-principles.html", "schedule": "Daily", "slug": "first_principles", "tagline": "Reason from raw materials, not analogy."}, {"access_note": "", "brand_color": "#B45309", "cover": "assets/covers/unintended-consequences.jpg", "cover_webp": "assets/covers/unintended-consequences-400.webp", "name": "Unintended Consequences", "page": "unintended-consequences.html", "schedule": "Daily", "slug": "unintended_consequences", "tagline": "Good intentions. Surprising results. Real lessons."}, {"access_note": "", "brand_color": "#A21CAF", "cover": "assets/covers/prediction-markets.jpg", "cover_webp": "assets/covers/prediction-markets-400.webp", "name": "Prediction Markets Daily", "page": "prediction-markets.html", "schedule": "Daily", "slug": "prediction_markets", "tagline": "Where forecasting meets the market."}, {"access_note": "", "brand_color": "#C2410C", "cover": "assets/covers/models-agents-beginners.jpg", "cover_webp": "assets/covers/models-agents-beginners-400.webp", "name": "Models \u0026 Agents for Beginners", "page": "models-agents-beginners.html", "schedule": "Daily", "slug": "models_agents_beginners", "tagline": "AI explained simply — for beginners and teens."}, {"access_note": "", "brand_color": "#0D6E8C", "cover": "assets/covers/collingwood.jpg", "cover_webp": "assets/covers/collingwood-400.webp", "name": "Collingwood Weekly", "page": "collingwood.html", "schedule": "Weekly (Friday)", "slug": "collingwood", "tagline": "The week around the south Georgian Bay."}, {"access_note": "", "brand_color": "#1B5E20", "cover": "assets/covers/environmental-intelligence.jpg", "cover_webp": "assets/covers/environmental-intelligence-400.webp", "name": "Environmental Intelligence", "page": "env-intel.html", "schedule": "Weekly — Mondays", "slug": "env_intel", "tagline": "Environmental regulatory and compliance briefing."}, {"access_note": "", "brand_color": "#0B7A45", "cover": "assets/covers/dp-pod.jpg", "cover_webp": "assets/covers/dp-pod-400.webp", "name": "The DP Pod: The Do Positive Podcast", "page": "thedppod.html", "schedule": "Weekly — Mondays", "slug": "dp_pod", "tagline": "The club for people who do something about it — good news, honest numbers, one action a week."}, {"access_note": "", "brand_color": "#0B6FD6", "cover": "assets/covers/omni-view.jpg", "cover_webp": "assets/covers/omni-view-400.webp", "name": "Omni View", "page": "omni-view.html", "schedule": "Daily", "slug": "omni_view", "tagline": "See every side. Decide for yourself."}, {"access_note": "Members only", "brand_color": "#0B6FD6", "cover": "assets/covers/omni-view-north-america.jpg", "cover_webp": "assets/covers/omni-view-north-america-400.webp", "name": "Omni View North America", "page": "omni-view-north-america.html", "schedule": "Daily", "slug": "omni_view_north_america", "tagline": "North America, one region deep, every day."}, {"access_note": "Members only", "brand_color": "#0B6FD6", "cover": "assets/covers/omni-view-europe.jpg", "cover_webp": "assets/covers/omni-view-europe-400.webp", "name": "Omni View Europe", "page": "omni-view-europe.html", "schedule": "Daily", "slug": "omni_view_europe", "tagline": "Europe, one region deep, every day."}, {"access_note": "Members only", "brand_color": "#0B6FD6", "cover": "assets/covers/omni-view-asia-pacific.jpg", "cover_webp": "assets/covers/omni-view-asia-pacific-400.webp", "name": "Omni View Asia Pacific", "page": "omni-view-asia-pacific.html", "schedule": "Daily", "slug": "omni_view_asia_pacific", "tagline": "Asia Pacific, one region deep, every day."}, {"access_note": "Members only", "brand_color": "#0B6FD6", "cover": "assets/covers/omni-view-africa-mideast.jpg", "cover_webp": "assets/covers/omni-view-africa-mideast-400.webp", "name": "Omni View Africa \u0026 Middle East", "page": "omni-view-africa-mideast.html", "schedule": "Daily", "slug": "omni_view_africa_mideast", "tagline": "Africa and the Middle East, one region deep, every day."}, {"access_note": "Members only", "brand_color": "#0B6FD6", "cover": "assets/covers/omni-view-latam.jpg", "cover_webp": "assets/covers/omni-view-latam-400.webp", "name": "Omni View Central \u0026 South America", "page": "omni-view-latam.html", "schedule": "Daily", "slug": "omni_view_latam", "tagline": "Central and South America, one region deep, every day."}, {"access_note": "", "brand_color": "#0D6E8C", "cover": "assets/covers/vancouver.jpg", "cover_webp": "assets/covers/vancouver-400.webp", "name": "Vancouver Daily News", "page": "vancouver.html", "schedule": "Daily", "slug": "vancouver", "tagline": "The morning brief for Metro Vancouver."}];
   var META = {}; SHOW_META.forEach(function (s) { META[s.slug] = s; });
   var STARTER = ['spacex', 'tesla', 'models_agents', 'planetterrian', 'dp_pod'];
@@ -3283,6 +3318,88 @@ var NN = (function () {
       ? '(up to three cities or towns; each gets its own brief)'
       : '(any city or town; the add-ons below follow it)';
   }
+  // ------------------------------------------------------------- other podcasts (Dec 15 2026)
+  function podArt(url) {
+    return url ? '<img src="' + esc(url) + '" alt="" width="44" height="44" loading="lazy" referrerpolicy="no-referrer">'
+               : '<span class="me-pod-art" aria-hidden="true"></span>';
+  }
+  function podSay(msg) { el('nn-pod-msg').textContent = msg || ''; }
+  function renderPodcasts() {
+    var list = el('nn-pods'); if (!list) { return; }
+    var n = state.podcasts.length;
+    list.innerHTML = state.podcasts.map(function (p, i) {
+      return '<li>' + podArt(p.image)
+        + '<span><span class="nm">' + esc(p.title || p.url) + '</span><span class="by">' + esc(p.url.replace(/^https:\/\//, '')) + '</span></span>'
+        + '<span class="me-pod-ctl">'
+        + '<select class="me-input" data-pod-pos="' + i + '" aria-label="Where new episodes of ' + esc(p.title) + ' go">'
+        + '<option value="before"' + (p.position === 'before' ? ' selected' : '') + '>Before my edition</option>'
+        + '<option value="after"' + (p.position !== 'before' ? ' selected' : '') + '>After my edition</option></select>'
+        + '<button type="button" class="lt-btn" data-pod-move="' + i + ':-1"' + (i === 0 ? ' disabled' : '') + ' aria-label="Move ' + esc(p.title) + ' up">↑</button>'
+        + '<button type="button" class="lt-btn" data-pod-move="' + i + ':1"' + (i === n - 1 ? ' disabled' : '') + ' aria-label="Move ' + esc(p.title) + ' down">↓</button>'
+        + '<button type="button" class="lt-btn" data-pod-rm="' + i + '" aria-label="Stop following ' + esc(p.title) + '">✕</button>'
+        + '</span></li>';
+    }).join('');
+    el('nn-pods-count').textContent = '(' + n + ' of ' + PODCASTS_MAX + ')';
+    nodes('#nn-pods [data-pod-pos]').forEach(function (s) {
+      s.onchange = function () { state.podcasts[Number(s.getAttribute('data-pod-pos'))].position = s.value; checkDirty(); };
+    });
+    nodes('#nn-pods [data-pod-move]').forEach(function (b) {
+      b.onclick = function () {
+        var parts = b.getAttribute('data-pod-move').split(':'), i = Number(parts[0]), j = i + Number(parts[1]);
+        if (j < 0 || j >= state.podcasts.length) { return; }
+        var t = state.podcasts[i]; state.podcasts[i] = state.podcasts[j]; state.podcasts[j] = t;
+        renderPodcasts(); checkDirty();
+        el('nn-pods-live').textContent = t.title + ' moved to position ' + (j + 1) + '.';
+        var again = document.querySelector('#nn-pods [data-pod-move="' + j + ':' + parts[1] + '"]');
+        if (again && !again.disabled) { again.focus(); }
+      };
+    });
+    nodes('#nn-pods [data-pod-rm]').forEach(function (b) {
+      b.onclick = function () {
+        var gone = state.podcasts.splice(Number(b.getAttribute('data-pod-rm')), 1)[0];
+        renderPodcasts(); renderPodHits(); checkDirty();
+        el('nn-pods-live').textContent = 'Stopped following ' + (gone ? gone.title : 'that podcast') + '. Save to keep the change.';
+      };
+    });
+  }
+  function following(url) {
+    var u = String(url || '').toLowerCase();
+    return state.podcasts.some(function (p) { return p.url.toLowerCase() === u; });
+  }
+  function renderPodHits() {
+    var box = el('nn-pod-results'); if (!box) { return; }
+    box.innerHTML = state.podHits.map(function (h, i) {
+      var have = following(h.url);
+      return '<li>' + podArt(h.image)
+        + '<span><span class="nm">' + esc(h.title) + '</span><span class="by">' + esc([h.author, h.genre].filter(Boolean).join(' · ')) + '</span></span>'
+        + '<span class="me-pod-ctl"><button type="button" class="lt-btn" data-pod-add="' + i + '"' + (have ? ' disabled' : '') + '>'
+        + (have ? 'Following' : 'Add') + '</button></span></li>';
+    }).join('');
+    nodes('#nn-pod-results [data-pod-add]').forEach(function (b) {
+      b.onclick = function () { addPodcast(state.podHits[Number(b.getAttribute('data-pod-add'))]); };
+    });
+  }
+  function addPodcast(h) {
+    if (!h || !h.url) { return; }
+    if (following(h.url)) { podSay('You already follow ' + h.title + '.'); return; }
+    if (state.podcasts.length >= PODCASTS_MAX) { podSay('You follow ' + PODCASTS_MAX + ' podcasts, the most there is room for. Remove one first.'); return; }
+    var p = { url: h.url, title: h.title || h.url, position: 'after' };
+    if (h.image) { p.image = h.image; }
+    state.podcasts.push(p);
+    renderPodcasts(); renderPodHits();
+    podSay('Added ' + p.title + '. Saving…');
+    NN.save(function () { podSay('Following ' + p.title + '. New episodes join your feed by the next morning.'); });
+  }
+  function podFetch(path, opts) {
+    return fetch(API + path, Object.assign({ credentials: 'include' }, opts || {}))
+      .then(function (r) { return r.json().then(function (d) { return { status: r.status, data: d }; }); });
+  }
+  var POD_ERRORS = {
+    bad_url: 'That does not look like a podcast link. Paste the RSS feed address (it starts with https://), or search by name.',
+    not_found: 'Apple Podcasts did not give a feed for that link. Try searching by name.',
+    not_a_podcast: 'That page is not a podcast feed. Look for the RSS link on the podcast’s website, or search by name.',
+    unreachable: 'That feed did not answer. Check the address, or try again in a minute.',
+  };
   function renderAddons() {
     var box = el('nn-addons');
     if (!box) { return; }
@@ -3329,6 +3446,7 @@ var NN = (function () {
       cities: listValues(cityInputs()), topics: listValues(topicInputs()),
       addons: state.addons, profile: el('nn-profile').value.trim(), length: getLength(),
       tickers: state.tickers, routes: routeValues(), trips: tripValues(),
+      podcasts: state.podcasts,
       sports: listValues(sportInputs()), sportsDetail: getSportsDetail(),
     });
   }
@@ -3372,6 +3490,11 @@ var NN = (function () {
     var local = addons.filter(function (a) { return a !== 'markets' && a !== 'skip_repeats'; });
     var label = function (id) { var m = ADDONS.filter(function (x) { return x.id === id; })[0]; return m ? m.label.toLowerCase() : id; };
     var items = [], total = 120;
+    var podsBefore = state.podcasts.filter(function (p) { return p.position === 'before'; });
+    var podsAfter = state.podcasts.filter(function (p) { return p.position !== 'before'; });
+    if (podsBefore.length) {
+      items.push('<li class="is-off">Above your edition in the feed, when new: ' + esc(podsBefore.map(function (p) { return p.title; }).join(', ')) + '</li>');
+    }
     items.push('<li>Mira opens, greeting ' + (name ? esc(name) : 'you') + ' by name</li>');
     if (cities.length && local.length) {
       items.push('<li>' + (cities.length === 1 ? 'Your ' + esc(cities[0]) + ' brief' : 'Briefs for ' + esc(cities.join(', ')))
@@ -3416,6 +3539,9 @@ var NN = (function () {
       items.push('<li>A story told twice is trimmed from the later show, and Mira says so</li>');
     }
     items.push('<li>Mira signs off</li>');
+    if (podsAfter.length) {
+      items.push('<li class="is-off">After your edition in the feed, when new: ' + esc(podsAfter.map(function (p) { return p.title; }).join(', ')) + '</li>');
+    }
     list.innerHTML = items.join('');
     var len = getLength();
     el('nn-est').innerHTML = 'About <strong>' + mins(total) + '</strong> minutes' + (len ? ' · your setting is ' + esc(len) : '');
@@ -3869,6 +3995,7 @@ var NN = (function () {
         state.shows = (prefs.shows || []).slice();
         state.addons = (prefs.addons === undefined) ? null : prefs.addons;
         state.tickers = Array.isArray(prefs.tickers) ? NNMarkets.clean(prefs.tickers) : null;
+        state.podcasts = Array.isArray(prefs.podcasts) ? prefs.podcasts.slice(0, PODCASTS_MAX) : [];
         // Stocks a visitor added on the front page before signing in.
         if (!state.tickers) {
           var local = NNMarkets.stored();
@@ -3887,6 +4014,7 @@ var NN = (function () {
         state.today = (data.member && data.member.today) || null;
         el('nn-email').textContent = data.email || '';
         renderLists(prefs);
+        renderPodcasts();
         renderAddons();
         renderLineup();
         wireInputs();
@@ -4061,6 +4189,42 @@ var NN = (function () {
       NN.save(function () { el('nn-mkt-msg').textContent = 'Stopped following ' + sym + '.'; loadMarkets(); });
       var first = document.querySelector('#nn-mkt-grid .rm'); if (first) { first.focus(); } else { el('nn-mkt-input').focus(); }
     },
+    findPodcast: function (ev) {
+      if (ev) { ev.preventDefault(); }
+      var text = el('nn-pod-input').value.trim();
+      if (!text) { return; }
+      if (/^(https?:|feed:)/i.test(text) || /^[\w-]+(\.[\w-]+)+\/\S*$/.test(text)) {
+        podSay('Checking that feed…');
+        podFetch('/api/podcasts/resolve', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                           body: JSON.stringify({ url: /^[a-z]+:/i.test(text) ? text : 'https://' + text }) })
+          .then(function (res) {
+            if (res.status === 401) { podSay('Sign in to add podcasts.'); return; }
+            if (!res.data.ok) { podSay(POD_ERRORS[res.data.error] || POD_ERRORS.unreachable); return; }
+            var p = res.data.podcast;
+            state.podHits = [{ url: p.url, title: p.title, author: p.latest ? 'Latest: ' + p.latest : p.author, image: p.image || '' }];
+            renderPodHits(); podSay('Found ' + p.title + '.');
+            el('nn-pod-input').value = '';
+          }).catch(function () { podSay(POD_ERRORS.unreachable); });
+        return;
+      }
+      podSay('Searching…');
+      podFetch('/api/podcasts/search?q=' + encodeURIComponent(text)).then(function (res) {
+        if (res.status === 401) { podSay('Sign in to search podcasts.'); return; }
+        if (!res.data.ok) { podSay('Search is not answering right now. Paste the podcast’s RSS link instead.'); return; }
+        state.podHits = res.data.results || [];
+        renderPodHits();
+        podSay(state.podHits.length ? state.podHits.length + ' found. Add the ones you want.' : 'Nothing found for “' + text + '”. Try another name, or paste its RSS link.');
+      }).catch(function () { podSay('Search is not answering right now. Paste the podcast’s RSS link instead.'); });
+    },
+    topPodcasts: function () {
+      podSay('Loading the Apple Podcasts top chart…');
+      podFetch('/api/podcasts/top').then(function (res) {
+        if (!res.data.ok) { podSay('The chart is not answering right now. Search by name instead.'); return; }
+        state.podHits = res.data.results || [];
+        renderPodHits();
+        podSay('Apple Podcasts’ top ' + state.podHits.length + ' in the US today.');
+      }).catch(function () { podSay('The chart is not answering right now. Search by name instead.'); });
+    },
     save: function (done) {
       el('nn-save-status').textContent = 'Saving…';
       var len = getLength();
@@ -4077,6 +4241,8 @@ var NN = (function () {
         // both and drops a trip that has ended).
         routes: routeValues(),
         trips: tripValues(),
+        // Dec 15 2026: other podcasts, in order, each before or after.
+        podcasts: state.podcasts,
         // Dec 15 2026: sent every save, like the topics.
         sports: listValues(sportInputs()),
         sports_detail: getSportsDetail(),
