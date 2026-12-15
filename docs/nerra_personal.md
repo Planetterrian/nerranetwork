@@ -741,3 +741,62 @@ guards `tests/test_personal_review_2026_12_15.py`, `workers/gallery/test/feed_he
   download on their own. Null until `wrangler deploy` in `workers/gallery`.
 - **My Nerra's preview names the NEXT edition**: between midnight Eastern and
   the morning build it is today's, not the day after.
+
+## Proposals A-I (15 Dec 2026, operator's go)
+
+The review's ranked list (`docs/reviews/nerra_personal_review_2026_12_15.md`
+§3), all approved the same night. Guards
+`tests/test_personal_proposals_2026_12_15.py`,
+`workers/gallery/test/personal_proposals.test.ts`.
+
+- **A. The show format is the default.** `engine.personal_show.edition_format`
+  returns `show` unless `classic` is asked for (`--format classic` or
+  `NERRA_PERSONAL_FORMAT=classic` on the batch host). ⚠️ AUDIO: every
+  member's edition from the first batch after merge.
+- **B. A free Sunday edition for free accounts.** On the Eastern Sunday the
+  batch (`--fetch`) also reads the Worker's bearer-only
+  `/api/admin/weekly-specs`: every record with no active plan, made by a
+  VERIFIED session (an unverified form can name any address), and not turned
+  off. The Worker gives such a record a `weekly_token` once
+  (`weeklytok:<token>` in KV); its edition is stored and served exactly like
+  a member's (`personal/<token>/`, `/api/feed/<token>/feed.rss`) for as long
+  as the record holds that token and `weekly_off` is unset. The builder
+  narrows the spec (`weekly_free_specs`): Personal tier, no add-ons, no
+  topics, stocks, sports, routes, trips or podcasts, 20 minutes, and Mira's
+  sign-off says "until next Sunday" plus one plain sentence that Nerra
+  Personal makes one every morning. My Nerra shows a "Your Sunday edition"
+  card with the feed and an off switch (`weekly_edition` in preferences). No
+  email is sent; the card and the feed are the delivery. Cost ~$0.06 an
+  account a week. A verified preference save drops `created_iat`.
+- **C. Trial without a card** is a Stripe dashboard setting (operator).
+- **D. One My Nerra line a week in Nerra Daily**: on Saturdays
+  (`engine.brand.NERRA_DAILY_PERSONAL_ASK_WEEKDAY`) the links prompt's
+  `{personal_ask}` carries the facts Mira may state in her sign-off
+  (`NERRA_DAILY_PERSONAL_ASK`, facts, never a sentence to read); empty on
+  the other six days. ⚠️ AUDIO, Saturdays.
+- **E. The public sample is rebuilt every Monday**
+  (`.github/workflows/personal-sample.yml`, same R2 key; a day a flagship is
+  missing exits 1 and the old sample stays). It keeps its five-minute taste
+  shape; the sign-off now says Mira names where the listener's stories are.
+- **F. The length budget trims the least-theirs story first**:
+  `plan_length_cuts(scores=)` with `engine.personal_show.story_scores` (the
+  rundown weights; "less like this" negative; no reason = 0). Ties fall back
+  to the old order (last chapter of the longest show), so `scores={}` is the
+  old plan. Topic stories stay protected.
+- **G. More like this / less like this** on My Nerra's story cards
+  (`POST /api/account/story-vote`, `{title, vote: 1|-1|0}`; ≤ 30 votes,
+  newest first; `story_votes` in the specs). A story sharing two salient
+  words with a voted title gets `W_MORE` (a rundown reason) or `W_LESS`
+  (never in the rundown, trimmed first). Free accounts vote too (B reads
+  them).
+- **H. A silent feed is a warning**: the Worker writes `heard:__since` with
+  its first fetch note, feed health returns it, and
+  `scripts/check_personal_feeds.py` warns ("NERRA PERSONAL SILENT FEED")
+  when a paying member's app has not fetched an edition in 7 days, only once
+  the counter is a full window old. Who it is comes only from
+  `GET /api/admin/personal-silent` (ADMIN bearer; first name, address, last
+  fetch), never from the repo or a log.
+- **I. The `/personal-interest.html` ad spend** is a Google Ads setting
+  (operator).
+
+Needs `npx wrangler deploy` in `workers/gallery` for B, G and H.

@@ -1161,6 +1161,13 @@ body.lt-player-open { overflow: hidden; }
         .me-play.is-round { width: 36px; height: 36px; padding: 0; justify-content: center; }
         .me-play.is-round .ic { margin-left: 2px; }
         .me-play.is-round.is-playing .ic { margin-left: 0; }
+        .me-weekly { margin-bottom: var(--sp-5); padding-bottom: var(--sp-4); border-bottom: 1px solid var(--lt-rule); }
+        .me-weekly-toggle { display: inline-flex; gap: 8px; align-items: center; margin-top: var(--sp-2); }
+        /* Dec 15 2026: more / less like this (review proposal G) */
+        .me-vote { font-family: var(--font-ui); font-size: 0.74rem; font-weight: 600; color: var(--lt-muted, #B8B8C8); background: transparent;
+            border: 1px solid var(--lt-rule); border-radius: 999px; padding: 4px 10px; cursor: pointer; line-height: 1.2; }
+        .me-vote:hover { color: var(--nn-white); }
+        .me-vote[aria-pressed="true"] { color: var(--nn-white); border-color: var(--nn-purple-text, #A78BFA); background: rgba(167,139,250,0.14); }
         .me-played { font-family: var(--font-ui); font-size: 0.72rem; font-weight: 700; color: #34D399; letter-spacing: 0.02em; }
         .me-len { font-variant-numeric: tabular-nums; }
 
@@ -2238,6 +2245,18 @@ body.lt-player-open { overflow: hidden; }
                             
                         </div>
                         
+                    </div><div id="nn-weekly" class="me-weekly" hidden>
+                        <p class="lt-edition-label">Free with your account</p>
+                        <h2 class="lt-hl">Your Sunday edition</h2>
+                        <p class="lt-edition-note">Every Sunday morning Mira makes you a short edition, about
+                           twenty minutes, from the shows in your lineup below. Free, in your podcast app or
+                           right here.</p>
+                        <p class="me-fine" id="nn-weekly-status"></p>
+                        <div class="me-ed-actions" id="nn-weekly-add" hidden>
+                            <a class="lt-btn" id="nn-weekly-apple" href="#">Add to Apple Podcasts</a>
+                            <a class="lt-btn" id="nn-weekly-page" href="#">Other podcast apps</a>
+                        </div>
+                        <label class="me-fine me-weekly-toggle"><input type="checkbox" id="nn-weekly-on" checked> Make my free Sunday edition</label>
                     </div>
 
                     <div id="nn-feed-upsell" hidden>
@@ -2737,7 +2756,7 @@ var NN = (function () {
   var SAMPLE_URL = "https://audio.nerranetwork.com/personal/sample/vancouver.mp3";
   var state = { shows: [], all: [], addons: null, addonsTouched: false, tier: 'none', active: false,
                 status: 'none', front: null, editions: [], feedUrl: '', tickers: null, quotes: {},
-                podcasts: [], podHits: [] };
+                podcasts: [], podHits: [], votes: null };
   var PODCASTS_MAX = 12;
   var SHOW_META = [{"access_note": "", "brand_color": "#1A5CFF", "cover": "assets/covers/spacex.jpg", "cover_webp": "assets/covers/spacex-400.webp", "name": "SpaceX Daily", "page": "spacex.html", "schedule": "Daily", "slug": "spacex", "tagline": "Follow SpaceX as a public company — launches, Starlink, Starship, and the SPCX market picture, every day."}, {"access_note": "", "brand_color": "#E31937", "cover": "assets/covers/tesla-shorts-time.jpg", "cover_webp": "assets/covers/tesla-shorts-time-400.webp", "name": "Tesla Shorts Time", "page": "tesla.html", "schedule": "Daily", "slug": "tesla", "tagline": "Every Tesla story that matters, every day."}, {"access_note": "", "brand_color": "#017A99", "cover": "assets/covers/planetterrian-daily.jpg", "cover_webp": "assets/covers/planetterrian-daily-400.webp", "name": "Planetterrian Daily", "page": "planetterrian.html", "schedule": "Daily", "slug": "planetterrian", "tagline": "Science, longevity, and the frontier of human health."}, {"access_note": "", "brand_color": "#7C3AED", "cover": "assets/covers/models-agents.jpg", "cover_webp": "assets/covers/models-agents-400.webp", "name": "Models \u0026 Agents", "page": "models-agents.html", "schedule": "Daily", "slug": "models_agents", "tagline": "Daily AI models, agents, and practical developments."}, {"access_note": "", "brand_color": "#6B47FF", "cover": "assets/covers/fascinating-frontiers.jpg", "cover_webp": "assets/covers/fascinating-frontiers-400.webp", "name": "Fascinating Frontiers", "page": "fascinating-frontiers.html", "schedule": "Daily", "slug": "fascinating_frontiers", "tagline": "Journey to the stars with today\u0027s discoveries."}, {"access_note": "", "brand_color": "#0B6FD6", "cover": "assets/covers/omni-view-world.jpg", "cover_webp": "assets/covers/omni-view-world-400.webp", "name": "Omni View Top World News", "page": "omni-view-world.html", "schedule": "Daily", "slug": "omni_view_world", "tagline": "The ten stories that matter most today, anywhere."}, {"access_note": "", "brand_color": "#334155", "cover": "assets/covers/mag7.jpg", "cover_webp": "assets/covers/mag7-400.webp", "name": "MAG 7 Daily", "page": "mag7.html", "schedule": "Daily", "slug": "mag7", "tagline": "Seven companies, one daily desk."}, {"access_note": "", "brand_color": "#047857", "cover": "assets/covers/modern-investing.jpg", "cover_webp": "assets/covers/modern-investing-400.webp", "name": "Modern Investing Techniques", "page": "modern-investing.html", "schedule": "Daily", "slug": "modern_investing", "tagline": "AI-Powered Market Intelligence"}, {"access_note": "", "brand_color": "#3F6212", "cover": "assets/covers/longevity.jpg", "cover_webp": "assets/covers/longevity-400.webp", "name": "Longevity Weekly", "page": "longevity.html", "schedule": "Weekly (Wednesday)", "slug": "longevity", "tagline": "The science of aging, read carefully."}, {"access_note": "", "brand_color": "#9D174D", "cover": "assets/covers/peptides.jpg", "cover_webp": "assets/covers/peptides-400.webp", "name": "Peptides Weekly", "page": "peptides.html", "schedule": "Weekly (Thursday)", "slug": "peptides", "tagline": "Peptides, with the evidence read carefully."}, {"access_note": "", "brand_color": "#0B3C5D", "cover": "assets/covers/offshore-north.jpg", "cover_webp": "assets/covers/offshore-north-400.webp", "name": "Offshore North", "page": "offshore-north.html", "schedule": "Weekly — Mondays", "slug": "offshore_north", "tagline": "One man. One boat. Around the world, alone."}, {"access_note": "", "brand_color": "#4338CA", "cover": "assets/covers/ai-chips.jpg", "cover_webp": "assets/covers/ai-chips-400.webp", "name": "AI Chips \u0026 Data Centres Daily", "page": "ai-chips.html", "schedule": "Daily", "slug": "ai_chips", "tagline": "The silicon, the buildings and the power behind AI."}, {"access_note": "", "brand_color": "#0F766E", "cover": "assets/covers/first-principles-daily.jpg", "cover_webp": "assets/covers/first-principles-daily-400.webp", "name": "First Principles Daily", "page": "first-principles.html", "schedule": "Daily", "slug": "first_principles", "tagline": "Reason from raw materials, not analogy."}, {"access_note": "", "brand_color": "#B45309", "cover": "assets/covers/unintended-consequences.jpg", "cover_webp": "assets/covers/unintended-consequences-400.webp", "name": "Unintended Consequences", "page": "unintended-consequences.html", "schedule": "Daily", "slug": "unintended_consequences", "tagline": "Good intentions. Surprising results. Real lessons."}, {"access_note": "", "brand_color": "#A21CAF", "cover": "assets/covers/prediction-markets.jpg", "cover_webp": "assets/covers/prediction-markets-400.webp", "name": "Prediction Markets Daily", "page": "prediction-markets.html", "schedule": "Daily", "slug": "prediction_markets", "tagline": "Where forecasting meets the market."}, {"access_note": "", "brand_color": "#C2410C", "cover": "assets/covers/models-agents-beginners.jpg", "cover_webp": "assets/covers/models-agents-beginners-400.webp", "name": "Models \u0026 Agents for Beginners", "page": "models-agents-beginners.html", "schedule": "Daily", "slug": "models_agents_beginners", "tagline": "AI explained simply — for beginners and teens."}, {"access_note": "", "brand_color": "#0D6E8C", "cover": "assets/covers/collingwood.jpg", "cover_webp": "assets/covers/collingwood-400.webp", "name": "Collingwood Weekly", "page": "collingwood.html", "schedule": "Weekly (Friday)", "slug": "collingwood", "tagline": "The week around the south Georgian Bay."}, {"access_note": "", "brand_color": "#1B5E20", "cover": "assets/covers/environmental-intelligence.jpg", "cover_webp": "assets/covers/environmental-intelligence-400.webp", "name": "Environmental Intelligence", "page": "env-intel.html", "schedule": "Weekly — Mondays", "slug": "env_intel", "tagline": "Environmental regulatory and compliance briefing."}, {"access_note": "", "brand_color": "#0B7A45", "cover": "assets/covers/dp-pod.jpg", "cover_webp": "assets/covers/dp-pod-400.webp", "name": "The DP Pod: The Do Positive Podcast", "page": "thedppod.html", "schedule": "Weekly — Mondays", "slug": "dp_pod", "tagline": "The club for people who do something about it — good news, honest numbers, one action a week."}, {"access_note": "", "brand_color": "#0B6FD6", "cover": "assets/covers/omni-view.jpg", "cover_webp": "assets/covers/omni-view-400.webp", "name": "Omni View", "page": "omni-view.html", "schedule": "Daily", "slug": "omni_view", "tagline": "See every side. Decide for yourself."}, {"access_note": "Members only", "brand_color": "#0B6FD6", "cover": "assets/covers/omni-view-north-america.jpg", "cover_webp": "assets/covers/omni-view-north-america-400.webp", "name": "Omni View North America", "page": "omni-view-north-america.html", "schedule": "Daily", "slug": "omni_view_north_america", "tagline": "North America, one region deep, every day."}, {"access_note": "Members only", "brand_color": "#0B6FD6", "cover": "assets/covers/omni-view-europe.jpg", "cover_webp": "assets/covers/omni-view-europe-400.webp", "name": "Omni View Europe", "page": "omni-view-europe.html", "schedule": "Daily", "slug": "omni_view_europe", "tagline": "Europe, one region deep, every day."}, {"access_note": "Members only", "brand_color": "#0B6FD6", "cover": "assets/covers/omni-view-asia-pacific.jpg", "cover_webp": "assets/covers/omni-view-asia-pacific-400.webp", "name": "Omni View Asia Pacific", "page": "omni-view-asia-pacific.html", "schedule": "Daily", "slug": "omni_view_asia_pacific", "tagline": "Asia Pacific, one region deep, every day."}, {"access_note": "Members only", "brand_color": "#0B6FD6", "cover": "assets/covers/omni-view-africa-mideast.jpg", "cover_webp": "assets/covers/omni-view-africa-mideast-400.webp", "name": "Omni View Africa \u0026 Middle East", "page": "omni-view-africa-mideast.html", "schedule": "Daily", "slug": "omni_view_africa_mideast", "tagline": "Africa and the Middle East, one region deep, every day."}, {"access_note": "Members only", "brand_color": "#0B6FD6", "cover": "assets/covers/omni-view-latam.jpg", "cover_webp": "assets/covers/omni-view-latam-400.webp", "name": "Omni View Central \u0026 South America", "page": "omni-view-latam.html", "schedule": "Daily", "slug": "omni_view_latam", "tagline": "Central and South America, one region deep, every day."}, {"access_note": "", "brand_color": "#0D6E8C", "cover": "assets/covers/vancouver.jpg", "cover_webp": "assets/covers/vancouver-400.webp", "name": "Vancouver Daily News", "page": "vancouver.html", "schedule": "Daily", "slug": "vancouver", "tagline": "The morning brief for Metro Vancouver."}];
   var META = {}; SHOW_META.forEach(function (s) { META[s.slug] = s; });
@@ -2851,6 +2870,61 @@ var NN = (function () {
     return '<a class="nn-read' + (round ? ' is-round' : '') + '" href="' + esc(href) + '" aria-label="Read ' + esc(showName(s.slug))
       + ' episode ' + esc(s.episode_num) + '"><span class="ic" aria-hidden="true"></span>' + (round ? '' : 'Read') + '</a>';
   }
+  // More / less like this (Dec 15 2026, review proposal G): a signed-in
+  // listener tells Mira which stories they want more or less of; the
+  // edition's rundown and its length budget read the votes.
+  function voteOf(s) {
+    var t = String(s.hook || '').toLowerCase();
+    var hit = (state.votes || []).filter(function (x) { return String(x.t).toLowerCase() === t; })[0];
+    return hit ? hit.v : 0;
+  }
+  function voteBtns(s) {
+    if (!state.votes || !s.hook) { return ''; }
+    var v = voteOf(s), key = esc(s.slug) + '|' + esc(s.episode_num);
+    return '<button type="button" class="me-vote" data-vote="1" data-vote-key="' + key + '" aria-pressed="' + (v === 1) + '">More like this</button>'
+      + '<button type="button" class="me-vote" data-vote="-1" data-vote-key="' + key + '" aria-pressed="' + (v === -1) + '">Less like this</button>';
+  }
+  function sendVote(b) {
+    var s = findStory(b.getAttribute('data-vote-key')); if (!s) { return; }
+    var want = Number(b.getAttribute('data-vote'));
+    var vote = voteOf(s) === want ? 0 : want;
+    fetch(API + '/api/account/story-vote', { method: 'POST', credentials: 'include',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: s.hook, vote: vote }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.ok) { state.votes = d.story_votes || []; renderFront(); }
+      }).catch(function () {});
+  }
+  // The free Sunday edition (Dec 15 2026, review proposal B).
+  function renderWeekly(w) {
+    var box = el('nn-weekly'); if (!box) { return; }
+    box.hidden = !w;
+    if (!w) { return; }
+    el('nn-weekly-on').checked = w.on !== false;
+    var on = w.on !== false;
+    el('nn-weekly-add').hidden = !(on && w.feed_url);
+    el('nn-weekly-status').textContent = !on ? 'Off. Tick the box to get it again from next Sunday.'
+      : (w.latest ? 'Latest: ' + w.latest + '. The next one arrives Sunday morning.'
+                  : 'Your first one arrives Sunday morning, after you have picked at least two shows.');
+    if (on && w.feed_url) {
+      var bare = w.feed_url.replace(/^https?:\/\//, '');
+      el('nn-weekly-apple').href = 'podcast://' + bare;
+      var tok = /\/api\/feed\/([0-9a-f]{32})\/feed\.rss$/.exec(w.feed_url);
+      el('nn-weekly-page').href = tok ? 'add.html#' + tok[1] : w.feed_url;
+    }
+    if (!el('nn-weekly-on')._nnWired) {
+      el('nn-weekly-on')._nnWired = true;
+      el('nn-weekly-on').addEventListener('change', function () {
+        var want = el('nn-weekly-on').checked;
+        fetch(API + '/api/account/preferences', { method: 'POST', credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ shows: state.shows, first_name: el('nn-name').value,
+                                 cities: listValues(cityInputs()), topics: listValues(topicInputs()),
+                                 weekly_edition: want }) })
+          .then(function (r) { if (r.ok) { w.on = want; renderWeekly(w); } }).catch(function () {});
+      });
+    }
+  }
   function kicker(s, hub) {
     return '<p class="lt-kicker">' + (hub && s.hub_heading ? '<span class="lt-hub">' + esc(s.hub_heading) + '</span>' : '')
       + '<a href="' + esc(safeUrl(s.show_page) || '#') + '">' + esc(showName(s.slug)) + '</a></p>';
@@ -2963,14 +3037,14 @@ var NN = (function () {
         + '<div class="lt-lead-body">'
         + (more.length ? '<p class="lt-more-label">Also in this episode</p><ul class="lt-more">'
             + more.map(function (h) { return '<li>' + esc(h) + '</li>'; }).join('') + '</ul>' : '')
-        + meta(lead) + '</div></article>';
+        + meta(lead) + (state.votes ? '<div class="me-acts" style="margin-top:8px;">' + voteBtns(lead) + '</div>' : '') + '</div></article>';
       var rail = latest.filter(function (s) { return s !== lead; })
         .sort(function (a, b) { return String((b.stamp || {}).iso || b.date_raw).localeCompare(String((a.stamp || {}).iso || a.date_raw)); });
       html += '<aside class="lt-latest" aria-labelledby="nn-latest-h"><h3 class="lt-rail-h" id="nn-latest-h">Latest from your shows</h3><ol>'
         + (rail.length ? rail.slice(0, 8).map(function (s) {
             return '<li style="--show-color:' + esc(showColor(s.slug)) + ';"><p class="lt-kicker"><a href="' + esc(safeUrl(s.show_page) || '#') + '">'
               + esc(showName(s.slug)) + '</a> <span class="lt-rail-when">' + whenHtml(s) + '</span></p>' + hl(s, 'h4')
-              + '<div class="me-acts" style="margin-top:6px;">' + playBtn(s, false) + readBtn(s, false) + '</div></li>';
+              + '<div class="me-acts" style="margin-top:6px;">' + playBtn(s, false) + readBtn(s, false) + voteBtns(s) + '</div></li>';
           }).join('') : '<li><p class="me-p me-muted" style="margin:0;">Add more shows to fill this column.</p></li>')
         + '</ol></aside></div>';
       // Oct 31 2026: the rail already lists every other show's latest, so
@@ -3300,6 +3374,7 @@ var NN = (function () {
       // they subscribe. Beyond the tier's count is greyed.
       inp.disabled = i > 0 && i >= lim.cities;
     });
+    state.votes = prefs.story_votes || [];
     var topics = prefs.topics || [];
     topicInputs().forEach(function (inp, i) { inp.value = topics[i] || ''; inp.disabled = false; });
     fillTravel(prefs);
@@ -3745,8 +3820,9 @@ var NN = (function () {
     return stories(slug).filter(function (s) { return String(s.episode_num) === num; })[0] || null;
   }
   document.addEventListener('click', function (ev) {
-    var b = ev.target.closest ? ev.target.closest('[data-play],[data-edition],[data-add-show],[data-ed-notes]') : null;
+    var b = ev.target.closest ? ev.target.closest('[data-play],[data-edition],[data-add-show],[data-ed-notes],[data-vote]') : null;
     if (!b) { return; }
+    if (b.hasAttribute('data-vote')) { sendVote(b); return; }
     if (b.hasAttribute('data-ed-notes')) { editionNotes(Number(b.getAttribute('data-ed-notes'))); return; }
     if (b.hasAttribute('data-add-show')) { addShow(b.getAttribute('data-add-show')); return; }
     if (b.hasAttribute('data-edition')) { NN.playEdition(Number(b.getAttribute('data-edition'))); return; }
@@ -4041,6 +4117,7 @@ var NN = (function () {
         loadFront(function () { renderLineup(); renderFront(); renderTopics(); renderTomorrow(); renderMarkets(); });
         renderMarkets(); loadMarkets();
         if (state.tickersFromBrowser) { setTimeout(function () { NN.save(); }, 0); }
+        renderWeekly(feedUrl ? null : (data.member && data.member.weekly));
         el('nn-feed-active').hidden = !feedUrl;
         el('nn-feed-upsell').hidden = !!feedUrl || cancelled;
         el('nn-feed-cancelled').hidden = !cancelled || !!feedUrl;
@@ -4753,7 +4830,7 @@ if (document.readyState === 'loading') { document.addEventListener('DOMContentLo
     <!-- Centralized, improved global search -->
     <script src="assets/js/search.js?v=eca36a37" defer></script>
     <script src="assets/js/language-control.js?v=38af1572" defer></script>
-    <script src="assets/js/footer-subscribe.js?v=e4361304" defer></script><script src="assets/js/nn-markets.js?v=11b80b46" defer></script>
+    <script src="assets/js/footer-subscribe.js?v=780f23c8" defer></script><script src="assets/js/nn-markets.js?v=11b80b46" defer></script>
     <script src="assets/js/nn-player.js?v=262d6002" defer></script>
     <script src="assets/js/nn-app.js?v=cff26f8f" defer></script>
     <script>

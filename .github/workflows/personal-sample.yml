@@ -1,0 +1,70 @@
+name: Refresh Nerra Personal sample
+
+# Dec 15 2026 (Nerra Personal review, proposal E): the public sample edition
+# on join.html and My Nerra (audio.nerranetwork.com/personal/sample/vancouver.mp3)
+# was built by hand and went months without a refresh. This rebuilds it every
+# Monday from that day's SpaceX Daily and Tesla Shorts Time, for the made-up
+# listener in scripts/build_personal_sample.py, and uploads it to the SAME R2
+# key (the pages never change). A day either show is missing exits 1 and the
+# previous sample stays up. Cost: one links call, two briefs and Mira's TTS,
+# about $0.10 a week.
+
+on:
+  schedule:
+    # Monday 17:37 UTC (12:37 ET): both flagships have published.
+    - cron: '37 17 * * 1'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Build without uploading'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: personal-sample
+  cancel-in-progress: false
+
+jobs:
+  sample:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - uses: ./.github/actions/setup-python
+        timeout-minutes: 20
+        with:
+          python-version: '3.14'
+          requirements-file: 'requirements.txt'
+          system-packages: 'ffmpeg'
+          skip-checkout: 'true'
+
+      - name: Build and upload the sample
+        env:
+          GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
+          R2_ENDPOINT_URL: ${{ secrets.R2_ENDPOINT_URL }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          DATE="$(TZ=America/New_York date +%F)"
+          if [ "${DRY_RUN:-false}" = "true" ]; then
+            python scripts/build_personal_sample.py --date "$DATE" --dry-run --keep sample
+          else
+            python scripts/build_personal_sample.py --date "$DATE" --keep sample
+          fi
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: nerra-personal-sample
+          path: sample/
+          retention-days: 7
+          if-no-files-found: ignore

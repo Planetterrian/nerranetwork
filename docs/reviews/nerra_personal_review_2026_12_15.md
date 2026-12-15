@@ -51,7 +51,7 @@ outside podcasts) should be the last before the funnel items below.
 4. **The markets add-on said "TSLA + SPCX closes"** although members choose
    up to eight stocks; the copy now says so.
 
-## 3. Ranked improvements (not built; each needs the operator's go)
+## 3. Ranked improvements (all approved Dec 15; A, B, D-H built, C and I are dashboard steps; see docs/nerra_personal.md "Proposals A-I")
 
 | # | Change | Why | Cost |
 |---|---|---|---|

@@ -777,7 +777,9 @@ def plan_length_cuts(today: Sequence[SegmentStories], target_seconds: float,
                      overhead_seconds: float,
                      silences: Dict[str, List[Tuple[float, float]]],
                      already: Sequence[Cut] = (),
-                     protect: Sequence[Tuple[str, str]] = ()) -> List[Cut]:
+                     protect: Sequence[Tuple[str, str]] = (),
+                     scores: Optional[Dict[Tuple[str, str], float]] = None,
+                     ) -> List[Cut]:
     """Trim from the END of segments until the edition fits: the last
     cuttable body chapter of the currently longest segment first, every
     rule of :func:`check_chapter_cut` applying. Never a whole show (the
@@ -787,8 +789,18 @@ def plan_length_cuts(today: Sequence[SegmentStories], target_seconds: float,
     ``protect`` (Dec 15 2026) is ``(slug, chapter title)`` pairs never cut
     for length: the stories on the listener's own topics. A member who asked
     for 20 minutes and named "Nvidia" used to lose the Nvidia story whenever
-    it sat late in a long show. Empty is the old behaviour, byte for byte."""
+    it sat late in a long show. Empty is the old behaviour, byte for byte.
+
+    ``scores`` (Dec 15 2026, review proposal F) ranks the trims by interest:
+    when given, the next trim is the cuttable chapter with the LOWEST score
+    anywhere in the edition (a story they asked for less of first, then
+    stories with no reason to be theirs, the last of the longest show
+    breaking ties), so a long lineup becomes the briefing they would
+    choose. ``None`` is the old end-of-the-longest-show order."""
     keep = set(protect)
+    if scores is not None:
+        return _ranked_length_cuts(today, target_seconds, overhead_seconds,
+                                   silences, already, keep, scores)
     cuts: List[Cut] = []
     remaining = {s.slug: s.duration - sum(c.seconds for c in already if c.slug == s.slug)
                  for s in today}
@@ -828,6 +840,42 @@ def plan_length_cuts(today: Sequence[SegmentStories], target_seconds: float,
             break
         if not progressed:
             break
+    return cuts
+
+
+def _ranked_length_cuts(today: Sequence[SegmentStories], target_seconds: float,
+                        overhead_seconds: float,
+                        silences: Dict[str, List[Tuple[float, float]]],
+                        already: Sequence[Cut], keep: set,
+                        scores: Dict[Tuple[str, str], float]) -> List[Cut]:
+    """plan_length_cuts' interest-ranked order (proposal F). Same rules per
+    chapter (check_chapter_cut, no overlap, never a lead or a sign-off)."""
+    cuts: List[Cut] = []
+    remaining = {s.slug: s.duration - sum(c.seconds for c in already if c.slug == s.slug)
+                 for s in today}
+    taken = {(c.slug, c.title) for c in already}
+    candidates = []
+    for s in today:
+        body = s.body_chapters()
+        for i, ch in enumerate(body):
+            if (s.slug, ch.title) in taken or (s.slug, ch.title) in keep:
+                continue
+            span, _why = check_chapter_cut(s, ch, silences.get(s.slug) or [],
+                                           single_story=False)
+            if span is None:
+                continue
+            candidates.append((s, ch, span, i))
+    while overhead_seconds + sum(remaining.values()) > target_seconds and candidates:
+        candidates.sort(key=lambda c: (scores.get((c[0].slug, c[1].title), 0),
+                                       -remaining[c[0].slug], -c[3]))
+        s, ch, span, _i = candidates.pop(0)
+        if any(c.slug == s.slug and not (span[1] <= c.start or span[0] >= c.end)
+               for c in list(already) + cuts):
+            continue
+        cut = Cut(s.slug, span[0], span[1], ch.title, "length")
+        cuts.append(cut)
+        taken.add((s.slug, ch.title))
+        remaining[s.slug] -= cut.seconds
     return cuts
 
 

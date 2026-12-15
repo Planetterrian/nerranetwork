@@ -235,6 +235,16 @@ class PersonalSpec:
     #: each Mira reads (``full`` | ``scores`` | ``no_scores``).
     sports: List[str] = field(default_factory=list)
     sports_detail: str = "full"
+    #: Dec 15 2026 (review proposal G): "More like this" (+1) and "Less
+    #: like this" (-1) on My Nerra's story cards, newest first, each a
+    #: story title and the vote. Feeds the rundown weights and the length
+    #: budget's order (engine.personal_show.listener_hits); never logged.
+    story_votes: List[Tuple[str, int]] = field(default_factory=list)
+    #: Dec 15 2026 (review proposal B): the free weekly edition for an
+    #: account with no paid plan. Set by the builder, never by the Worker's
+    #: paid export; it changes where the edition is stored and how Mira
+    #: closes it.
+    weekly_free: bool = False
     #: Resolved lazily by the builder (Open-Meteo geocoding, cached per
     #: city name within one run).
     latitude: Optional[float] = None
@@ -274,8 +284,9 @@ class PersonalSpec:
     @property
     def is_taster(self) -> bool:
         """True when this member gets the Personal-tier taste of the
-        local brief — the thing Mira's weekly nudge is about."""
-        return self.tier == "personal"
+        local brief — the thing Mira's weekly nudge is about. Never on the
+        free weekly edition, which has its own close (proposal B)."""
+        return self.tier == "personal" and not self.weekly_free
 
 
 def validate_spec(raw: dict) -> Optional[PersonalSpec]:
@@ -367,7 +378,39 @@ def validate_spec(raw: dict) -> Optional[PersonalSpec]:
                         podcasts=clean_podcasts(raw.get("podcasts")),
                         sports=clean_sports(raw.get("sports"),
                                             sports_tier_max(tier)),
-                        sports_detail=clean_detail(raw.get("sports_detail")))
+                        sports_detail=clean_detail(raw.get("sports_detail")),
+                        story_votes=clean_story_votes(raw.get("story_votes")))
+
+
+#: The votes a member keeps (the Worker stores the same number, newest
+#: first; mirrors STORY_VOTES_MAX in workers/gallery/src/personal.ts).
+STORY_VOTES_MAX = 30
+STORY_VOTE_TITLE_MAX = 200
+
+
+def clean_story_votes(raw: object) -> List[Tuple[str, int]]:
+    """A member's story votes as the Worker stores them (``[{"t": title,
+    "v": 1|-1}, ...]``): scrubbed titles, a vote of exactly +1 or -1, one
+    vote per title (the newest wins), at most STORY_VOTES_MAX."""
+    if not isinstance(raw, list):
+        return []
+    out: List[Tuple[str, int]] = []
+    seen: set = set()
+    for item in raw:
+        if not isinstance(item, dict):
+            continue
+        title = _clean_free_text(item.get("t"), STORY_VOTE_TITLE_MAX)
+        try:
+            vote = int(item.get("v"))
+        except (TypeError, ValueError):
+            continue
+        if not title or vote not in (1, -1) or title.lower() in seen:
+            continue
+        seen.add(title.lower())
+        out.append((title, vote))
+        if len(out) >= STORY_VOTES_MAX:
+            break
+    return out
 
 
 def clean_tickers(raw: object) -> Optional[List[str]]:
@@ -718,6 +761,15 @@ def personal_context_blocks(spec: PersonalSpec,
                if ctx.estimated_minutes else "")
         edition.append(f"They asked for editions of about {ctx.target_minutes} minutes{est}. "
                        "Keep your own pieces at the short end of each range.")
+    if spec.weekly_free:
+        # Dec 15 2026 (review proposal B): the free account's Sunday edition.
+        edition.append(
+            "THIS IS THEIR FREE WEEKLY EDITION: they have a free Nerra account, "
+            "and this short Sunday edition of their own lineup is what it "
+            "includes. In the sign-off, say goodbye until next Sunday (never "
+            "\"until tomorrow\"), and say once, in one plain sentence, that "
+            "Nerra Personal makes an edition like this for them every morning, "
+            "at nerranetwork.com. No price, no urgency, no other pitch.")
     if ctx.absent:
         edition.append(
             "SHOWS IN THEIR LINEUP WITH NO EPISODE TODAY:\n" + _bullets(ctx.absent)

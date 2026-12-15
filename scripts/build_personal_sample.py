@@ -9,8 +9,9 @@ faded — and uploads it to the public audio bucket:
 
     https://audio.nerranetwork.com/personal/sample/<slug>.mp3
 
-Run it whenever the sample should sound current (a month old is fine; the
-point is the shape, not the news)::
+Since Dec 15 2026 ``.github/workflows/personal-sample.yml`` rebuilds it
+every Monday (Nerra Personal review, proposal E), so the news in it is never
+more than a week old. By hand::
 
     python scripts/build_personal_sample.py                 # build + upload
     python scripts/build_personal_sample.py --dry-run --keep ./sample
@@ -116,7 +117,8 @@ def main() -> int:
             pieces.append(taste)
         signoff = bpf._mira_piece(
             "That's the shape of it. In your own edition every show plays in "
-            "full, in your order, with your city and your topics. "
+            "full, in your order, with your city and your topics, and I tell "
+            "you up front where your own stories are. "
             + MIRA_PERSONAL_DISCLOSURE, "signoff", workdir, lead_in=sting)
         pieces.append(signoff)
 

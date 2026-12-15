@@ -52,7 +52,35 @@ FEED_KEYS = ("today", "members", "built_today", "behind", "never_built",
              "newest_edition", "oldest_latest_edition", "max_days_behind",
              # Dec 15 2026: is each member's app still fetching the edition?
              # None until the Worker with the counter is deployed.
-             "audio_fetched_7d", "audio_not_fetched_7d")
+             "audio_fetched_7d", "audio_not_fetched_7d",
+             # Dec 15 2026 (proposal H): the day the counter started.
+             "audio_counter_since")
+
+#: A full window of the counter before any member is called silent.
+SILENT_WINDOW_DAYS = 7
+
+
+def silent_warning(feeds: Dict[str, Any], today: dt.date) -> Optional[str]:
+    """Dec 15 2026 (review proposal H): a line when a paying member's app
+    has not fetched an edition in SILENT_WINDOW_DAYS days — an early churn
+    sign, answered by a personal note. None while the counter is younger
+    than a full window (a new counter reads every member as silent), when
+    unread, or when nobody is silent. Counts only; who it is comes from the
+    Worker's bearer-only /api/admin/personal-silent, never from this repo."""
+    n = feeds.get("audio_not_fetched_7d")
+    since = feeds.get("audio_counter_since")
+    if not isinstance(n, int) or n <= 0 or not since:
+        return None
+    try:
+        started = dt.date.fromisoformat(str(since))
+    except ValueError:
+        return None
+    if (today - started).days < SILENT_WINDOW_DAYS:
+        return None
+    return (f"{n} paying member(s) have not played an edition in "
+            f"{SILENT_WINDOW_DAYS} days. A personal note is the response: "
+            "GET /api/admin/personal-silent on the gallery Worker (Bearer "
+            "PERSONAL_ADMIN_TOKEN) lists who.")
 
 
 def _token(*names: str) -> str:
@@ -174,6 +202,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         "batch": None if batch.get("error") else batch,
         "batch_error": batch.get("error"),
         "stale": None if feeds.get("error") else bool(problem),
+        "silent": None if feeds.get("error") else bool(
+            silent_warning(feeds, now.astimezone(EASTERN).date())),
     }
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -191,6 +221,11 @@ def main(argv: Optional[List[str]] = None) -> int:
               f"in a row; last success {batch['last_success_at'] or 'not in the last 20 runs'}")
     elif batch.get("error") != "no PERSONAL_BATCH_DISPATCH_TOKEN":
         print(f"::warning::batch workflow runs unreadable — {batch['error']}")
+
+    silent = None if feeds.get("error") else silent_warning(
+        feeds, now.astimezone(EASTERN).date())
+    if silent:
+        print(f"::warning::NERRA PERSONAL SILENT FEED: {silent}")
 
     if not problem:
         # A failing batch with fresh feeds (e.g. one member's on-demand

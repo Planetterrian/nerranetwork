@@ -56,8 +56,9 @@ from engine import personal_stories as ps
 
 logger = logging.getLogger(__name__)
 
-#: The switch. "show" turns the format on for a run; anything else (and
-#: unset) is the classic edition, byte for byte.
+#: The switch. Since Dec 15 2026 the show format is the default (operator's
+#: go on the review's proposal A); "classic" (argument or env var) is the
+#: opt-out and builds the classic edition byte for byte.
 FORMAT_ENV = "NERRA_PERSONAL_FORMAT"
 CLASSIC = "classic"
 SHOW = "show"
@@ -84,12 +85,17 @@ QUESTION_MIN_SHARED = 2
 #: Reason weights: the listener's own subjects outrank memory and repeats;
 #: a show's lead story is the floor (it is in the rundown only to fill it).
 W_TOPIC, W_TICKER, W_PROFILE, W_MEMORY, W_REPEAT, W_LEAD = 5, 5, 4, 3, 2, 1
+#: Dec 15 2026 (proposal G): a story like one they asked for more of, or
+#: less of. "Like" is shared salient words with the voted title
+#: (VOTE_MIN_SHARED), never the same story only.
+W_MORE, W_LESS = 4, -4
+VOTE_MIN_SHARED = 2
 
 
 def edition_format(value: Optional[str] = None) -> str:
-    """``SHOW`` only when asked for (argument first, then the env var)."""
+    """``SHOW`` unless ``classic`` is asked for (argument first, then env)."""
     raw = value if value is not None else os.environ.get(FORMAT_ENV, "")
-    return SHOW if str(raw or "").strip().lower() == SHOW else CLASSIC
+    return CLASSIC if str(raw or "").strip().lower() == CLASSIC else SHOW
 
 
 # ---------------------------------------------------------------------------
@@ -108,6 +114,8 @@ class StoryHit:
     weight: int = 0
     lead: bool = False
     snippet: str = ""
+    #: Dec 15 2026: the member asked for less like this (proposal G).
+    less: bool = False
 
 
 def _title_tokens(title: str) -> frozenset:
@@ -214,6 +222,33 @@ def _score_interests(hit: "StoryHit", title: str, spec, tickers: Sequence[str],
             hit.weight += W_PROFILE
 
 
+def vote_matches(title: str, votes: Sequence[Tuple[str, int]]) -> List[Tuple[str, int]]:
+    """The member's votes whose story shares VOTE_MIN_SHARED salient words
+    with ``title`` (a one-word overlap is a coincidence, not a likeness)."""
+    toks = _title_tokens(title)
+    out = []
+    for voted, v in votes or []:
+        if len(ps.story_tokens(voted) & toks) >= VOTE_MIN_SHARED:
+            out.append((voted, v))
+    return out
+
+
+def _score_votes(hit: "StoryHit", title: str, spec) -> None:
+    """One vote decides (the newest that matches): more like it adds
+    W_MORE, less like it W_LESS. A story they asked for less of is never
+    in the rundown; the length budget trims it first."""
+    matched = vote_matches(title, getattr(spec, "story_votes", None) or [])
+    if not matched:
+        return
+    voted, v = matched[0]
+    if v > 0:
+        hit.reasons.append(f'they asked for more stories like "{voted}"')
+        hit.weight += W_MORE
+    else:
+        hit.weight += W_LESS
+        hit.less = True
+
+
 def _past_texts(past_rows: Sequence[dict], target_date) -> List[Tuple[str, str, str]]:
     rows = ps._past_rows(past_rows, target_date)
     return [(str(r["date"]), show, t) for r in rows for show, t in ps._row_texts(r)]
@@ -226,6 +261,7 @@ def listener_hits(stories: Sequence[ps.SegmentStories], spec, *,
                   repeats: Sequence[ps.Repeat] = (),
                   contents: Optional[Dict[str, str]] = None,
                   spans: Optional[Dict[str, Sequence[Tuple[float, float]]]] = None,
+                  include_less: bool = False,
                   ) -> List[StoryHit]:
     """Every body chapter of today's segments with the reasons it is this
     listener's, plus each segment's lead story (weight W_LEAD when nothing
@@ -263,12 +299,32 @@ def listener_hits(stories: Sequence[ps.SegmentStories], spec, *,
                                        "in their edition — this show adds to it")
                     hit.weight += W_REPEAT
                     break
+            _score_votes(hit, title, spec)
+            if hit.less:
+                # Proposal G: never their story, whatever else matched. Only
+                # the length budget asks for these (story_scores).
+                if include_less:
+                    out.append(hit)
+                continue
             if c.lead and not hit.reasons:
                 hit.reasons.append(f"it leads {s.show_name} today")
                 hit.weight = W_LEAD
             if hit.weight:
                 hit.snippet = story_snippet(contents.get(s.slug, ""), title)
                 out.append(hit)
+    return out
+
+
+def story_scores(stories: Sequence[ps.SegmentStories], spec, **kw
+                 ) -> Dict[Tuple[str, str], int]:
+    """Dec 15 2026 (proposal F): how much each body chapter is this
+    listener's, keyed ``(slug, chapter title)`` — the rundown's weights,
+    with "less like this" stories negative and stories with no reason
+    absent (0). The length budget trims the lowest first."""
+    out: Dict[Tuple[str, str], int] = {}
+    for h in listener_hits(stories, spec, include_less=True, **kw):
+        if h.chapter is not None:
+            out[(h.slug, h.chapter.title)] = h.weight
     return out
 
 
