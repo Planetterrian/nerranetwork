@@ -49,7 +49,10 @@ EASTERN = ZoneInfo("America/New_York")
 ON_TIME_HOUR_EASTERN = 10
 
 FEED_KEYS = ("today", "members", "built_today", "behind", "never_built",
-             "newest_edition", "oldest_latest_edition", "max_days_behind")
+             "newest_edition", "oldest_latest_edition", "max_days_behind",
+             # Dec 15 2026: is each member's app still fetching the edition?
+             # None until the Worker with the counter is deployed.
+             "audio_fetched_7d", "audio_not_fetched_7d")
 
 
 def _token(*names: str) -> str:

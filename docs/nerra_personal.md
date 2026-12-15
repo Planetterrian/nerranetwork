@@ -648,3 +648,20 @@ host, or `--format show`. The classic prompt is byte-identical
 (`scripts/personal_rehearsal_specs.json`) in both formats from yesterday's
 slate, uploads nothing, and leaves the MP3s, chapters and transcripts as a
 3-day artifact. Guards `tests/test_personal_show_2026_12_02.py`.
+
+## The Dec 15 2026 review
+
+Review: [`docs/reviews/nerra_personal_review_2026_12_15.md`](reviews/nerra_personal_review_2026_12_15.md);
+guards `tests/test_personal_review_2026_12_15.py`, `workers/gallery/test/feed_health.test.ts`.
+
+- **A length budget never trims a story on the member's own topics**
+  (`plan_length_cuts(protect=)`, filled by the builder's `topic_chapters`
+  with the rundown's `topic_matches` rule). No topics, the old plan.
+- **The feed-health counts say whether members' apps still fetch the
+  edition**: the Worker writes `heard:<token>` (the Eastern date, at most one
+  KV write a member a day, 90-day TTL) when an edition MP3 is served from its
+  first byte, and `/api/admin/personal-feed-health` adds `audio_fetched_7d` /
+  `audio_not_fetched_7d` (counts only). A fetch is not a listen: apps
+  download on their own. Null until `wrangler deploy` in `workers/gallery`.
+- **My Nerra's preview names the NEXT edition**: between midnight Eastern and
+  the morning build it is today's, not the day after.

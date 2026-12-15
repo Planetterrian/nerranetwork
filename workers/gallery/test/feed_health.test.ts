@@ -5,7 +5,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { summariseFeedFreshness, todayIso } from "../src/build";
+import { summariseAudioFetches, summariseFeedFreshness, todayIso } from "../src/build";
 import { handleFeedHealth } from "../src/personal";
 import type { Env } from "../src/types";
 
@@ -104,5 +104,23 @@ describe("GET /api/admin/personal-feed-health", () => {
     for (const leak of ["Ann", "Vancouver", "example.com", "a".repeat(32), "aaaaaaaa"]) {
       expect(text).not.toContain(leak);
     }
+  });
+});
+
+describe("audio fetches (Dec 15 2026)", () => {
+  it("counts members whose app fetched an edition in the last seven days", () => {
+    expect(summariseAudioFetches(["2026-11-06", "2026-10-31", "2026-10-30", null], "2026-11-06"))
+      .toEqual({ audio_fetched_7d: 2, audio_not_fetched_7d: 2 });
+  });
+
+  it("the health route carries the counts and nothing else about a member", async () => {
+    const env = seeded();
+    const kv = (env as unknown as { RATE_LIMIT_KV: FakeKV }).RATE_LIMIT_KV;
+    kv.store.set(`heard:${"a".repeat(32)}`, "2026-11-05");
+    kv.store.set(`heard:${"d".repeat(32)}`, "2026-11-06");  // cancelled: not counted
+    const body = await (await handleFeedHealth(req("Bearer demand-token"), env, NOW)).json() as Record<string, unknown>;
+    expect(body.audio_fetched_7d).toBe(1);
+    expect(body.audio_not_fetched_7d).toBe(2);
+    expect(JSON.stringify(body)).not.toContain("a".repeat(32));
   });
 });

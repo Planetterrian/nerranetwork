@@ -673,7 +673,8 @@ def plan_personalization(
         if overhead + content - sum(c.seconds for c in cuts) > target:
             silences = {s.slug: _silences_for(s.slug, cache[s.slug]) for s in stories}
             cuts += pstories.plan_length_cuts(stories, target, overhead, silences,
-                                              already=cuts)
+                                              already=cuts,
+                                              protect=topic_chapters(stories, spec))
     context = EditionContext(
         edition_number=episode_num, memory=memory, week_threads=threads,
         target_minutes=spec.target_minutes,
@@ -685,6 +686,18 @@ def plan_personalization(
         (" refused " + ", ".join(f"{k}: {v}" for k, v in sorted(refused.items())))
         if refused else "")
     return context, cuts, stories
+
+
+def topic_chapters(stories: List["pstories.SegmentStories"],
+                   spec: PersonalSpec) -> List[Tuple[str, str]]:
+    """Dec 15 2026: the story chapters on the member's own topics, which a
+    length budget never trims (``plan_length_cuts(protect=)``). The match is
+    the rundown's topic rule (``engine.personal_show.topic_matches``); no
+    topics, nothing protected."""
+    if not spec.topics:
+        return []
+    return [(s.slug, c.title) for s in stories for c in s.body_chapters()
+            if pshow.topic_matches(pshow._story_title(s, c), spec.topics)]
 
 
 def finish_context(context: EditionContext, stories: List["pstories.SegmentStories"],
