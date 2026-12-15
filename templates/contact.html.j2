@@ -67,6 +67,30 @@
         .contact-card a:hover {
             border-color: var(--nn-purple);
         }
+        .contact-ask {
+            max-width: 640px;
+            margin: 0 auto var(--sp-8);
+            padding: 0 var(--sp-6);
+        }
+        .contact-ask h2 {
+            font-family: var(--font-heading);
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--nn-white);
+            margin: 0 0 var(--sp-2);
+        }
+        .contact-ask p {
+            font-family: var(--font-body);
+            color: var(--nn-text-muted);
+            line-height: 1.6;
+            margin: 0 0 var(--sp-4);
+            font-size: 0.93rem;
+        }
+        #nn-support-chat {
+            font-family: var(--font-body);
+            color: var(--nn-text-muted);
+        }
+        #nn-support-chat a { color: var(--nn-cyan); text-decoration: underline; }
         .contact-note {
             max-width: 640px;
             margin: var(--sp-8) auto 0;
@@ -97,6 +121,21 @@
             <h1>Get in touch</h1>
             <p>Pick the channel that fits your request. We read everything — and reply
             within 2 business days when a reply is needed.</p>
+        </section>
+
+        {#- Ask now (Dec 15 2026): the support chat. The panel is
+            assets/js/support-widget.js, a copy of planetterrian.com's
+            support/widget.js; it posts to the support desk in Mission Control,
+            which answers from Nerra's answer sheet and hands the rest to a
+            person. The sentence inside the box shows until the script draws
+            the panel, and stays if scripts are off. -#}
+        <section class="contact-ask" aria-labelledby="contact-ask-title">
+            <h2 id="contact-ask-title">Ask a question now</h2>
+            <p>The chat answers common questions right away (how to listen,
+            corrections, Nerra Personal, billing) and passes anything else to a
+            person. It is automatic, sets no cookies, and keeps what you type so
+            we can answer it.</p>
+            <div id="nn-support-chat">Write to <a href="mailto:{{ contact_email | default('hello@nerranetwork.com') }}">{{ contact_email | default('hello@nerranetwork.com') }}</a> and a person will reply.</div>
         </section>
 
         <div class="contact-grid">
@@ -153,4 +192,8 @@
             for marketing unless you've explicitly opted in to our emails (Nerra Daily, or a <a href="{{ path_prefix }}personal-interest.html" style="color:var(--nn-cyan);">Nerra Personal</a> signup).
         </p>
     </div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ path_prefix }}assets/js/support-widget.js" defer data-brand="nerra" data-email="{{ contact_email | default('hello@nerranetwork.com') }}" data-mode="inline" data-mount="#nn-support-chat" data-accent="#6B47FF"></script>
 {% endblock %}
