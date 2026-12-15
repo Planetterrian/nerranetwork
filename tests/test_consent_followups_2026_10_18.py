@@ -109,7 +109,7 @@ class TestPrivacyCopyMatchesBehaviour:
         html = _read("privacy-policy.html")
         # Dec 1 2026: the privacy page moved on again (first-touch details,
         # LEGAL_PAGE_UPDATED_OVERRIDES); its date is never older than this.
-        assert "Last updated December 1, 2026" in html
+        assert "Last updated December 15, 2026" in html
 
 
 # ---------------------------------------------------------------------------
