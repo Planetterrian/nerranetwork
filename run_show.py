@@ -2763,7 +2763,7 @@ def run(args: argparse.Namespace) -> None:
             today,
             is_deep_dive,
         )
-        from engine.generator import generate_digest, LLMRefusalError
+        from engine.generator import generate_digest, LLMRefusalError, _MODEL_UNAVAILABLE_ERRORS
 
         # Combined generation (Sep 12 2026 simplification): render the
         # podcast prompt NOW, with the digest and hook as PART-1
@@ -2851,6 +2851,21 @@ def run(args: argparse.Namespace) -> None:
             )
             save_usage(tracker, digests_dir)
             sys.exit(1)
+        except _MODEL_UNAVAILABLE_ERRORS as e:
+            # Dec 15 2026: Fascinating Frontiers Ep284 died here on xAI's
+            # "Service temporarily unavailable" after its retries, as a
+            # FAILED run. A failure gets no same-morning retry, so the
+            # episode waited six hours for the Daily Audit's recovery
+            # dispatch and missed Nerra Daily. An upstream outage is chance,
+            # not content: it skips with a retryable reason and
+            # engine.skip_retry dispatches one more run at once.
+            logger.error("Digest generation failed upstream (%s: %s)",
+                         type(e).__name__, e)
+            save_usage(tracker, digests_dir)
+            _skip_episode(
+                "llm_unavailable",
+                f"Digest generation failed upstream: {type(e).__name__}: {e}",
+            )
 
         # Story-recurrence outcome metric (Aug 2026): how many of the
         # SHIPPED digest's stories match the recent-coverage window. THE

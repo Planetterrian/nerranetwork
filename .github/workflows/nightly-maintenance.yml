@@ -43,8 +43,14 @@ concurrency:
 jobs:
   # Dec 7 2026: the scheduler Worker dispatches this at 11:45 Eastern
   # (TIMED_DISPATCHES). GitHub's cron stays as the fallback, so a cron run
-  # is skipped when a run already succeeded in the last 20 h. A dispatch
+  # is skipped when a run already succeeded in the last 28 h. A dispatch
   # always runs.
+  # Dec 15 2026: the window was 20 h, and GitHub delivered the 16:45 cron
+  # at 13:01 UTC the NEXT day, 20 h 15 min after the Worker's run. The
+  # stale cron ran mid-slate, rewrote every blog_<show>.rss at 13:25, and
+  # Vancouver's push stopped on blog_vancouver.rss (recovery PR #1961).
+  # 28 h covers a cron delivered up to a day late while yesterday's
+  # dispatch still counts; with no dispatch in that time it still runs.
   once:
     if: github.event_name == 'schedule'
     runs-on: ubuntu-26.04
@@ -59,7 +65,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          since=$(date -u -d '20 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          since=$(date -u -d '28 hours ago' +%Y-%m-%dT%H:%M:%SZ)
           n=$(gh api "repos/${{ github.repository }}/actions/workflows/nightly-maintenance.yml/runs?status=success&created=>=${since}&per_page=5" \
                 --jq '.total_count' 2>/dev/null || echo 0)
           if [ "${n:-0}" -gt 0 ]; then
