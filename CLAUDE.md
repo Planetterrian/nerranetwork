@@ -49,7 +49,7 @@ drift is SILENT (the report just goes to zero).
 `tests/test_funnel.py` round-trips every generated shape and asserts
 each real surface emits a parseable campaign.
 
-**Dec 1: the email ask is `funnel.nerra_daily_signup_link`; first touch is `pv_first_touch`** (`tests/test_nerra_daily_ask_2026_12_01.py`).
+**Dec 1: the email ask is `funnel.nerra_daily_signup_link`; first touch is `pv_first_touch`** (`tests/test_nerra_daily_ask_2026_12_01.py`). Dec 15: the video feeds ask too (`PLACEMENT_VIDEO_NOTES`).
 
 Full context: [`docs/funnel.md`](docs/funnel.md).
 
