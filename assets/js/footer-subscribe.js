@@ -40,6 +40,10 @@
     email_share: 'src-email-share',
     // Nov 3 2026 — a paid click, tagged by engine.funnel.ad_link.
     google_ads: 'src-google-ads',
+    // Dec 15 2026 — the social pack's networks (engine.social_pack).
+    bluesky: 'src-bluesky',
+    threads: 'src-threads',
+    mastodon: 'src-mastodon',
   };
 
   // ---------------------------------------------------------------------
