@@ -317,7 +317,8 @@ def test_config_is_not_read_as_a_show():
 
 
 class TestNovelkyWaitlistWave:
-    """Dec 3 2026: the narrative shows carry Novelky's waitlist line."""
+    """Dec 3 2026: the narrative shows carry Novelky's line (waitlist wave,
+    then from Dec 15 the App Store, same campaign)."""
 
     def test_narrative_shows_link_novelky_from_dec_3(self):
         for slug in ("first_principles", "unintended_consequences"):
@@ -332,7 +333,11 @@ class TestNovelkyWaitlistWave:
                          "utm_content": slug}
             assert urlparse(_url_in(line)).netloc == "novelky.com"
 
-    def test_copy_promises_only_what_exists_before_launch(self):
-        # No App Store yet: the waitlist and the free preview, nothing else.
-        for text in CFG.brands["novelky"].copy["en"].values():
-            assert not re.search(r"audiobook|narrat|download|app store now", text, re.I), text
+    def test_copy_promises_only_what_exists(self):
+        # Dec 15 2026: the app is live (Dec 13). The line says so and promises
+        # the free first preview the site promises; never audiobooks or
+        # narration, and never the waitlist that no longer exists.
+        copy = CFG.brands["novelky"].copy["en"]
+        for text in copy.values():
+            assert not re.search(r"audiobook|narrat|waitlist", text, re.I), text
+        assert "App Store" in copy["blurb"] and copy["button"] == "Get the app"
