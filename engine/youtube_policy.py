@@ -303,6 +303,29 @@ def _is_weekly_show(slug: str) -> bool:
         return False
 
 
+def long_form_hold_active(hold_until: str,
+                          today: Optional["datetime.date"] = None) -> bool:
+    """True while an operator long-form hold is running (Dec 15 2026).
+
+    ``youtube.long_form_hold_until`` is an ISO date; the hold covers every
+    run dated BEFORE it and ends by itself, so a test can never outlive its
+    readout by being forgotten. An empty or unreadable value is no hold: a
+    typo must never take a show's long-form away.
+    """
+    import datetime as _dt
+
+    text = str(hold_until or "").strip()
+    if not text:
+        return False
+    try:
+        until = _dt.date.fromisoformat(text[:10])
+    except ValueError:
+        logger.warning("yt policy: long_form_hold_until %r is not a date; no hold", text)
+        return False
+    today = today or _dt.datetime.now(_dt.timezone.utc).date()
+    return today < until
+
+
 def _is_probe_day(today: Optional["datetime.date"],
                   slug: str = "", channel: str = "en") -> bool:
     """True on this show's weekly long-form probe day.

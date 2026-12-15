@@ -8611,6 +8611,22 @@ def _publish_youtube(
     except Exception as exc:  # noqa: BLE001 — policy must never block publish
         logger.warning("yt policy resolution failed (%s) — YAML behavior", exc)
 
+    # Dec 15 2026: an operator test hold on this show's YouTube long-form
+    # (youtube.long_form_hold_until). It is applied AFTER the policy so the
+    # weekly probe cannot publish through it, and it ends by date.
+    try:
+        from engine.youtube_policy import long_form_hold_active
+        if _policy_publish_long and long_form_hold_active(
+                getattr(config.youtube, "long_form_hold_until", "")):
+            _policy_publish_long = False
+            result["yt_long_form_hold"] = True
+            logger.warning(
+                "yt: %s long-form held until %s (operator test); Shorts still publish.",
+                config.slug, config.youtube.long_form_hold_until,
+            )
+    except Exception as exc:  # noqa: BLE001 — a hold must never block publish
+        logger.warning("yt long-form hold check failed (%s); no hold", exc)
+
     # Resolve cover image. Prefer the slug-derived name; then fall back to the
     # basename the show references in its RSS <itunes:image> (some shows name
     # the file after the title, e.g. first-principles-daily.jpg) so a YouTube-
