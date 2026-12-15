@@ -603,6 +603,51 @@ def _stream_error_as_status(exc, req, httpx, rate_limit_cls, server_cls):
     return cls(message, response=response, body=getattr(exc, "body", None))
 
 
+def _chunks_until(stream, deadline: float, timeout_cls, req):
+    """Yield ``stream``'s chunks; raise ``timeout_cls`` once ``deadline`` passes.
+
+    The iterator runs on a daemon thread so a connection that stays open
+    without sending a chunk cannot hold this thread past the deadline (a
+    blocked socket read is not reliably woken by closing it from another
+    thread). On the deadline the stream is closed best-effort and the
+    reader thread is abandoned; it ends with the process at the latest.
+    An exception raised by the iterator is re-raised here unchanged, so the
+    caller's mapping of error events and transport errors still applies.
+    """
+    import queue
+    import threading
+
+    q: "queue.Queue[tuple[str, Any]]" = queue.Queue()
+
+    def _read() -> None:
+        try:
+            for item in stream:
+                q.put(("chunk", item))
+        except BaseException as exc:  # noqa: BLE001 — handed to the caller
+            q.put(("error", exc))
+        else:
+            q.put(("done", None))
+
+    threading.Thread(target=_read, name="llm-stream-reader", daemon=True).start()
+    while True:
+        remaining = deadline - time.monotonic()
+        try:
+            kind, value = q.get(timeout=max(0.0, remaining))
+        except queue.Empty:
+            logger.warning("LLM stream passed its wall deadline with the connection "
+                           "still open; abandoning it")
+            close = getattr(stream, "close", None)
+            if callable(close):
+                threading.Thread(target=close, daemon=True).start()
+            raise timeout_cls(request=req) from None
+        if kind == "chunk":
+            yield value
+        elif kind == "error":
+            raise value
+        else:
+            return
+
+
 def _stream_completion(client, create_kwargs: Dict[str, Any], *, wall_timeout: float,
                        model: str):
     """Read one streamed chat completion.
@@ -613,6 +658,15 @@ def _stream_completion(client, create_kwargs: Dict[str, Any], *, wall_timeout: f
     ``APITimeoutError`` and a broken stream as ``APIConnectionError``, so
     every caller's exception contract (tenacity, the pinned retry, the
     fallback) is exactly the non-streaming one.
+
+    The wall timeout is a DEADLINE on this thread, never a check made when a
+    chunk arrives (Dec 15 2026). Fascinating Frontiers Ep284's digest stream
+    sat for 1,700 s against a 900 s wall: the endpoint kept the connection
+    alive without sending a chunk, so the httpx read timeout never fired and
+    the between-chunks check never ran, until xAI closed it with "Service
+    temporarily unavailable" and the run had no time left to try again. The
+    SDK iterator now runs on a daemon reader thread and this thread waits on
+    its queue only until the deadline.
     """
     httpx = sdk_httpx()
     from openai import (
@@ -635,7 +689,8 @@ def _stream_completion(client, create_kwargs: Dict[str, Any], *, wall_timeout: f
     stream = client.chat.completions.create(**kwargs)
     try:
         try:
-            for chunk in stream:
+            for chunk in _chunks_until(stream, started + wall_timeout,
+                                       APITimeoutError, req):
                 now = time.monotonic()
                 if now - started > wall_timeout:
                     raise APITimeoutError(request=req)
@@ -670,12 +725,22 @@ def _stream_completion(client, create_kwargs: Dict[str, Any], *, wall_timeout: f
             raise _stream_error_as_status(exc, req, httpx,
                                           RateLimitError, InternalServerError) from exc
     finally:
+        # Closed on a helper thread with a short wait: after a deadline the
+        # reader thread may still hold the connection, and a close that
+        # blocks on it must not undo the deadline.
         close = getattr(stream, "close", None)
         if callable(close):
-            try:
-                close()
-            except Exception:  # noqa: BLE001
-                pass
+            import threading
+
+            def _close() -> None:
+                try:
+                    close()
+                except Exception:  # noqa: BLE001
+                    pass
+
+            closer = threading.Thread(target=_close, daemon=True)
+            closer.start()
+            closer.join(5.0)
     if ttft is not None:
         logger.info("Streamed %s: first token after %.1fs, %d chars in %.0fs",
                     model, ttft, sum(len(p) for p in parts), time.monotonic() - started)

@@ -37,6 +37,9 @@ RETRYABLE_SKIP_REASONS = frozenset({
     "audio_too_short",
     "llm_refusal",
     "rss_fetch_failed",
+    # The digest call failed upstream after its own retries (xAI 5xx, a
+    # timeout, a dropped connection): FF Dec 15 2026.
+    "llm_unavailable",
 })
 
 #: Automatic retries per show per date. One: a second skip is a real day,
