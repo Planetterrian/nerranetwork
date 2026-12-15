@@ -1938,6 +1938,10 @@ Register `review-loop-automation-2026-11-24`; guards `tests/test_review_loop_aut
 
 `engine/sister_brands.py`; links: `funnel.cross_brand_link`; date-gated; spoken off. Guards `tests/test_sister_brands_2026_12_01.py`.
 
+### Social pack (Dec 15)
+
+`engine/social_pack.py` drafts posts from `api/personal_front.json` (no model call); links via `engine.funnel`. **Posting ships off** (`shows/contracts/social.yaml`). Doc [`docs/social_pack.md`](docs/social_pack.md); guards `tests/test_social_pack_2026_12_15.py`.
+
 ### A feature keeps its story; a running-story note says what was said (Dec 1 2026)
 
 [review](docs/reviews/lake_memory_review_2026_12_01.md); register `lake-memory-2026-12-01`; guards `tests/test_lake_memory_2026_12_01.py`.

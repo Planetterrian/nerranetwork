@@ -16,7 +16,8 @@ that fits it, while every product keeps its own marketing channels:
 Surfaces: the RSS show notes (``podcast``), the English YouTube long-form
 description (``youtube``), the Russian dub's description (``youtube_ru``,
 a CHANNEL pairing that covers every dubbed show) and the episode's blog page
-(``blog``). A spoken read exists but ships off (``spoken_every: 0``): it
+(``blog``), and the drafted social posts (``social``, engine/social_pack.py,
+Dec 15 2026). A spoken read exists but ships off (``spoken_every: 0``): it
 changes the audio, so it waits for a listen (landmine #17).
 
 Nothing here can change an episode already published: notes and video
@@ -46,7 +47,7 @@ CONFIG_PATH = Path(__file__).resolve().parents[1] / "shows" / "contracts" / "sis
 #: assembled from the other shows and inherits nothing from run_show.
 EXCLUDED_SHOWS = frozenset({"age_of_ai", "nerra_daily"})
 
-SURFACES = frozenset({"podcast", "youtube", "youtube_ru", "blog"})
+SURFACES = frozenset({"podcast", "youtube", "youtube_ru", "blog", "social"})
 
 #: Each surface's ``utm_medium`` under convention v1.
 SURFACE_MEDIUM = {
@@ -54,6 +55,7 @@ SURFACE_MEDIUM = {
     "youtube": "video",
     "youtube_ru": "video",
     "blog": "referral",
+    "social": "social",
 }
 
 DateLike = Union[_dt.date, str, None]
