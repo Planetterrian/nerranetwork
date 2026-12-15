@@ -745,6 +745,32 @@
                                 <input type="text" class="me-input nn-topic" maxlength="60" placeholder="Fifth topic" aria-label="Topic 5">
                             </div>
                         </div>
+                        {#- Dec 15 2026: the sports a member follows (engine/personal_sports.py).
+                            The Worker stores six whatever the plan; the builder reads three on
+                            Personal and six on Personal News Network. -#}
+                        <div class="me-field" id="nn-sports-edit">
+                            <span class="me-label">Your sports <small id="nn-sports-help">(teams, leagues, athletes or events you follow)</small></span>
+                            <div class="me-inputs" id="nn-sports">
+                                {%- for i in range(1, sports_max + 1) %}
+                                <input type="text" class="me-input nn-sport" maxlength="{{ sport_name_max }}" list="nn-sport-ideas" placeholder="{{ sports_placeholders[i - 1] }}" aria-label="Sport {{ i }}">
+                                {%- endfor %}
+                            </div>
+                            <datalist id="nn-sport-ideas">
+                                {%- for idea in sports_ideas %}<option value="{{ idea }}">{% endfor %}
+                            </datalist>
+                            <div class="me-seg" role="radiogroup" aria-labelledby="nn-sports-detail-label" id="nn-sports-detail" style="margin-top:var(--sp-3);">
+                                <span class="sr-only" id="nn-sports-detail-label">How much Mira reads</span>
+                                {%- for value, label in sports_detail_options %}
+                                <input type="radio" name="nn-sports-detail" id="nn-sports-detail-{{ value }}" value="{{ value }}"{% if loop.first %} checked{% endif %}><label for="nn-sports-detail-{{ value }}">{{ label }}</label>
+                                {%- endfor %}
+                            </div>
+                            <p class="me-help">With <strong>Your sports</strong> on, Mira tells you each morning how
+                               your teams did, when they play next and one piece of news (an injury, a trade, a
+                               signing), each with its source named. A team with nothing new that day is left out
+                               rather than padded. <strong>No scores</strong> is for when you watch later: she gives
+                               the next game and the news, never a result. Add the league or city when a name could
+                               mean two teams.</p>
+                        </div>
                         <p class="me-help" id="nn-addon-upsell" hidden>
                            On Personal your brief is the <strong>taster</strong>: one city, one item per
                            section. <strong>Personal News Network</strong> ($8.99/mo) goes to three items per
@@ -927,6 +953,8 @@ var NN = (function () {
   var STARTER = ['spacex', 'tesla', 'models_agents', 'planetterrian', 'dp_pod'];
   var ADDONS = {{ personal_addons | tojson }};
   var DEFAULT_ADDONS = {{ default_addons | tojson }};
+  // Mirrors engine.personal_sports.SPORTS_TIER_MAX.
+  var SPORTS_TIER_MAX = {{ sports_tier_max | tojson }};
   var LENGTHS = {{ target_minutes_options | tojson }};
   var WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
@@ -1404,6 +1432,7 @@ var NN = (function () {
     if (state.addons !== null) { return state.addons; }
     var d = DEFAULT_ADDONS.slice();
     if (state.tickers && state.tickers.length && d.indexOf('markets') === -1) { d.push('markets'); }
+    if (listValues(sportInputs()).length && d.indexOf('sports') === -1) { d.push('sports'); }
     return d;
   }
   function addonOn(id) { return chosenAddons().indexOf(id) !== -1; }
@@ -1413,6 +1442,14 @@ var NN = (function () {
   function limits() { return LIMITS[state.tier] || { cities: 0, topics: 0 }; }
   function cityInputs() { return Array.prototype.slice.call(document.querySelectorAll('#nn-cities .nn-city')); }
   function topicInputs() { return Array.prototype.slice.call(document.querySelectorAll('#nn-topics .nn-topic')); }
+  // Dec 15 2026: the sports they follow (engine/personal_sports.py).
+  function sportInputs() { return Array.prototype.slice.call(document.querySelectorAll('#nn-sports .nn-sport')); }
+  function getSportsDetail() { var r = document.querySelector('input[name="nn-sports-detail"]:checked'); return r ? r.value : 'full'; }
+  function setSportsDetail(v) {
+    var r = document.querySelector('input[name="nn-sports-detail"][value="' + String(v || 'full').replace(/[^a-z_]/g, '') + '"]')
+      || document.querySelector('input[name="nn-sports-detail"][value="full"]');
+    if (r) { r.checked = true; }
+  }
   function listValues(inputs) { return inputs.map(function (i) { return i.value.trim(); }).filter(Boolean); }
   // Nov 13 2026: routes and trips (engine/personal_travel.py; the Worker
   // re-cleans both). A row counts only with its required fields.
@@ -1475,6 +1512,14 @@ var NN = (function () {
     var topics = prefs.topics || [];
     topicInputs().forEach(function (inp, i) { inp.value = topics[i] || ''; inp.disabled = false; });
     fillTravel(prefs);
+    var sports = prefs.sports || [];
+    state.sportsWasEmpty = !sports.length;
+    var smax = SPORTS_TIER_MAX[state.tier] || SPORTS_TIER_MAX.personal;
+    sportInputs().forEach(function (inp, i) { inp.value = sports[i] || ''; inp.disabled = state.active && i >= smax && !inp.value; });
+    setSportsDetail(prefs.sports_detail);
+    el('nn-sports-help').textContent = state.tier === 'personal_local'
+      ? '(up to six teams, leagues, athletes or events)'
+      : '(up to three on Personal, six on Personal News Network)';
     el('nn-topics-help').textContent = lim.topics
       ? '(up to five; Mira researches each one daily, sources named)'
       : '(up to five; this page follows them, and Mira researches them on Personal News Network)';
@@ -1528,6 +1573,7 @@ var NN = (function () {
       cities: listValues(cityInputs()), topics: listValues(topicInputs()),
       addons: state.addons, profile: el('nn-profile').value.trim(), length: getLength(),
       tickers: state.tickers, routes: routeValues(), trips: tripValues(),
+      sports: listValues(sportInputs()), sportsDetail: getSportsDetail(),
     });
   }
   function markClean() { state.clean = snapshot(); checkDirty(); }
@@ -1585,6 +1631,11 @@ var NN = (function () {
       total += 30 + 25 * commute.length;
     }
     if (topics.length) { items.push('<li>Your topics: ' + esc(topics.join(', ')) + '</li>'); total += 60 * topics.length; }
+    var sportsOn = listValues(sportInputs()).slice(0, SPORTS_TIER_MAX[tier] || SPORTS_TIER_MAX.personal);
+    if (sportsOn.length && addons.indexOf('sports') !== -1) {
+      items.push('<li>Your sports: ' + esc(sportsOn.join(', ')) + (getSportsDetail() === 'no_scores' ? ', no scores' : '') + '</li>');
+      total += 25 * sportsOn.length;
+    }
     if (addons.indexOf('markets') !== -1) { items.push('<li>Markets minute: ' + esc(myTickers().join(', ')) + '</li>'); total += 20 + 8 * myTickers().length; }
     var off = [];
     shows.forEach(function (slug) {
@@ -1976,8 +2027,8 @@ var NN = (function () {
   }
 
   function wireInputs() {
-    ['nn-name', 'nn-profile'].map(el).concat(cityInputs(), topicInputs(), travelInputs(),
-      Array.prototype.slice.call(document.querySelectorAll('input[name="nn-length"]')))
+    ['nn-name', 'nn-profile'].map(el).concat(cityInputs(), topicInputs(), travelInputs(), sportInputs(),
+      Array.prototype.slice.call(document.querySelectorAll('input[name="nn-length"], input[name="nn-sports-detail"]')))
       .forEach(function (node) {
         if (node && !node._nnWired) {
           node._nnWired = true;
@@ -1986,6 +2037,20 @@ var NN = (function () {
       });
     travelInputs().forEach(function (node) {
       if (!node._nnRows) { node._nnRows = true; node.addEventListener('input', revealRows); }
+    });
+    // Dec 15 2026: naming a first team turns the Your sports add-on on
+    // (once), the way saving a first stock turns on the markets minute.
+    sportInputs().forEach(function (node) {
+      if (node._nnSports) { return; }
+      node._nnSports = true;
+      node.addEventListener('input', function () {
+        if (state.sportsWasEmpty && state.addons !== null && listValues(sportInputs()).length
+            && state.addons.indexOf('sports') === -1) {
+          state.addons = state.addons.concat(['sports']); state.addonsTouched = true;
+          state.sportsWasEmpty = false;
+        }
+        renderAddons(); renderTomorrow();
+      });
     });
     cityInputs().concat(topicInputs()).forEach(function (node) {
       if (!node._nnTopics) { node._nnTopics = true; node.addEventListener('change', function () { renderTopics(); renderFront(); }); }
@@ -2256,6 +2321,9 @@ var NN = (function () {
         // both and drops a trip that has ended).
         routes: routeValues(),
         trips: tripValues(),
+        // Dec 15 2026: sent every save, like the topics.
+        sports: listValues(sportInputs()),
+        sports_detail: getSportsDetail(),
       };
       // Oct 29 2026: the stocks they follow (absent = never touched).
       if (state.tickers !== null) { body.tickers = state.tickers; }

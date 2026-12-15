@@ -2478,6 +2478,30 @@ body.lt-player-open { overflow: hidden; }
                                 <input type="text" class="me-input nn-topic" maxlength="60" placeholder="Fourth topic" aria-label="Topic 4">
                                 <input type="text" class="me-input nn-topic" maxlength="60" placeholder="Fifth topic" aria-label="Topic 5">
                             </div>
+                        </div><div class="me-field" id="nn-sports-edit">
+                            <span class="me-label">Your sports <small id="nn-sports-help">(teams, leagues, athletes or events you follow)</small></span>
+                            <div class="me-inputs" id="nn-sports">
+                                <input type="text" class="me-input nn-sport" maxlength="60" list="nn-sport-ideas" placeholder="e.g. Vancouver Canucks" aria-label="Sport 1">
+                                <input type="text" class="me-input nn-sport" maxlength="60" list="nn-sport-ideas" placeholder="e.g. Premier League" aria-label="Sport 2">
+                                <input type="text" class="me-input nn-sport" maxlength="60" list="nn-sport-ideas" placeholder="e.g. Formula 1" aria-label="Sport 3">
+                                <input type="text" class="me-input nn-sport" maxlength="60" list="nn-sport-ideas" placeholder="Another team or league" aria-label="Sport 4">
+                                <input type="text" class="me-input nn-sport" maxlength="60" list="nn-sport-ideas" placeholder="Another team or league" aria-label="Sport 5">
+                                <input type="text" class="me-input nn-sport" maxlength="60" list="nn-sport-ideas" placeholder="Another team or league" aria-label="Sport 6">
+                            </div>
+                            <datalist id="nn-sport-ideas"><option value="NHL"><option value="NBA"><option value="NFL"><option value="MLB"><option value="MLS"><option value="WNBA"><option value="CFL"><option value="PWHL"><option value="Premier League"><option value="La Liga"><option value="Serie A"><option value="Bundesliga"><option value="Ligue 1"><option value="UEFA Champions League"><option value="Canadian Premier League"><option value="FIFA World Cup"><option value="Formula 1"><option value="NASCAR Cup Series"><option value="IndyCar"><option value="MotoGP"><option value="ATP Tour"><option value="WTA Tour"><option value="PGA Tour"><option value="LPGA Tour"><option value="UFC"><option value="Six Nations Rugby"><option value="Cricket World Cup"><option value="Tour de France"><option value="Olympics"><option value="NCAA men's basketball"><option value="NCAA football"><option value="Toronto Maple Leafs"><option value="Montreal Canadiens"><option value="Vancouver Canucks"><option value="Edmonton Oilers"><option value="Calgary Flames"><option value="Ottawa Senators"><option value="Winnipeg Jets"><option value="Toronto Raptors"><option value="Toronto Blue Jays"><option value="Toronto FC"><option value="CF Montréal"><option value="Vancouver Whitecaps"><option value="BC Lions"><option value="Toronto Argonauts"><option value="Saskatchewan Roughriders"><option value="Winnipeg Blue Bombers"><option value="Hamilton Tiger-Cats">
+                            </datalist>
+                            <div class="me-seg" role="radiogroup" aria-labelledby="nn-sports-detail-label" id="nn-sports-detail" style="margin-top:var(--sp-3);">
+                                <span class="sr-only" id="nn-sports-detail-label">How much Mira reads</span>
+                                <input type="radio" name="nn-sports-detail" id="nn-sports-detail-full" value="full" checked><label for="nn-sports-detail-full">Results, next game and news</label>
+                                <input type="radio" name="nn-sports-detail" id="nn-sports-detail-scores" value="scores"><label for="nn-sports-detail-scores">Just results and next game</label>
+                                <input type="radio" name="nn-sports-detail" id="nn-sports-detail-no_scores" value="no_scores"><label for="nn-sports-detail-no_scores">No scores (I watch later)</label>
+                            </div>
+                            <p class="me-help">With <strong>Your sports</strong> on, Mira tells you each morning how
+                               your teams did, when they play next and one piece of news (an injury, a trade, a
+                               signing), each with its source named. A team with nothing new that day is left out
+                               rather than padded. <strong>No scores</strong> is for when you watch later: she gives
+                               the next game and the news, never a result. Add the league or city when a name could
+                               mean two teams.</p>
                         </div>
                         <p class="me-help" id="nn-addon-upsell" hidden>
                            On Personal your brief is the <strong>taster</strong>: one city, one item per
@@ -2683,8 +2707,10 @@ var NN = (function () {
   var SHOW_META = [{"access_note": "", "brand_color": "#1A5CFF", "cover": "assets/covers/spacex.jpg", "cover_webp": "assets/covers/spacex-400.webp", "name": "SpaceX Daily", "page": "spacex.html", "schedule": "Daily", "slug": "spacex", "tagline": "Follow SpaceX as a public company — launches, Starlink, Starship, and the SPCX market picture, every day."}, {"access_note": "", "brand_color": "#E31937", "cover": "assets/covers/tesla-shorts-time.jpg", "cover_webp": "assets/covers/tesla-shorts-time-400.webp", "name": "Tesla Shorts Time", "page": "tesla.html", "schedule": "Daily", "slug": "tesla", "tagline": "Every Tesla story that matters, every day."}, {"access_note": "", "brand_color": "#017A99", "cover": "assets/covers/planetterrian-daily.jpg", "cover_webp": "assets/covers/planetterrian-daily-400.webp", "name": "Planetterrian Daily", "page": "planetterrian.html", "schedule": "Daily", "slug": "planetterrian", "tagline": "Science, longevity, and the frontier of human health."}, {"access_note": "", "brand_color": "#7C3AED", "cover": "assets/covers/models-agents.jpg", "cover_webp": "assets/covers/models-agents-400.webp", "name": "Models \u0026 Agents", "page": "models-agents.html", "schedule": "Daily", "slug": "models_agents", "tagline": "Daily AI models, agents, and practical developments."}, {"access_note": "", "brand_color": "#6B47FF", "cover": "assets/covers/fascinating-frontiers.jpg", "cover_webp": "assets/covers/fascinating-frontiers-400.webp", "name": "Fascinating Frontiers", "page": "fascinating-frontiers.html", "schedule": "Daily", "slug": "fascinating_frontiers", "tagline": "Journey to the stars with today\u0027s discoveries."}, {"access_note": "", "brand_color": "#0B6FD6", "cover": "assets/covers/omni-view-world.jpg", "cover_webp": "assets/covers/omni-view-world-400.webp", "name": "Omni View Top World News", "page": "omni-view-world.html", "schedule": "Daily", "slug": "omni_view_world", "tagline": "The ten stories that matter most today, anywhere."}, {"access_note": "", "brand_color": "#334155", "cover": "assets/covers/mag7.jpg", "cover_webp": "assets/covers/mag7-400.webp", "name": "MAG 7 Daily", "page": "mag7.html", "schedule": "Daily", "slug": "mag7", "tagline": "Seven companies, one daily desk."}, {"access_note": "", "brand_color": "#047857", "cover": "assets/covers/modern-investing.jpg", "cover_webp": "assets/covers/modern-investing-400.webp", "name": "Modern Investing Techniques", "page": "modern-investing.html", "schedule": "Daily", "slug": "modern_investing", "tagline": "AI-Powered Market Intelligence"}, {"access_note": "", "brand_color": "#3F6212", "cover": "assets/covers/longevity.jpg", "cover_webp": "assets/covers/longevity-400.webp", "name": "Longevity Weekly", "page": "longevity.html", "schedule": "Weekly (Wednesday)", "slug": "longevity", "tagline": "The science of aging, read carefully."}, {"access_note": "", "brand_color": "#9D174D", "cover": "assets/covers/peptides.jpg", "cover_webp": "assets/covers/peptides-400.webp", "name": "Peptides Weekly", "page": "peptides.html", "schedule": "Weekly (Thursday)", "slug": "peptides", "tagline": "Peptides, with the evidence read carefully."}, {"access_note": "", "brand_color": "#0B3C5D", "cover": "assets/covers/offshore-north.jpg", "cover_webp": "assets/covers/offshore-north-400.webp", "name": "Offshore North", "page": "offshore-north.html", "schedule": "Weekly — Mondays", "slug": "offshore_north", "tagline": "One man. One boat. Around the world, alone."}, {"access_note": "", "brand_color": "#4338CA", "cover": "assets/covers/ai-chips.jpg", "cover_webp": "assets/covers/ai-chips-400.webp", "name": "AI Chips \u0026 Data Centres Daily", "page": "ai-chips.html", "schedule": "Daily", "slug": "ai_chips", "tagline": "The silicon, the buildings and the power behind AI."}, {"access_note": "", "brand_color": "#0F766E", "cover": "assets/covers/first-principles-daily.jpg", "cover_webp": "assets/covers/first-principles-daily-400.webp", "name": "First Principles Daily", "page": "first-principles.html", "schedule": "Daily", "slug": "first_principles", "tagline": "Reason from raw materials, not analogy."}, {"access_note": "", "brand_color": "#B45309", "cover": "assets/covers/unintended-consequences.jpg", "cover_webp": "assets/covers/unintended-consequences-400.webp", "name": "Unintended Consequences", "page": "unintended-consequences.html", "schedule": "Daily", "slug": "unintended_consequences", "tagline": "Good intentions. Surprising results. Real lessons."}, {"access_note": "", "brand_color": "#A21CAF", "cover": "assets/covers/prediction-markets.jpg", "cover_webp": "assets/covers/prediction-markets-400.webp", "name": "Prediction Markets Daily", "page": "prediction-markets.html", "schedule": "Daily", "slug": "prediction_markets", "tagline": "Where forecasting meets the market."}, {"access_note": "", "brand_color": "#C2410C", "cover": "assets/covers/models-agents-beginners.jpg", "cover_webp": "assets/covers/models-agents-beginners-400.webp", "name": "Models \u0026 Agents for Beginners", "page": "models-agents-beginners.html", "schedule": "Daily", "slug": "models_agents_beginners", "tagline": "AI explained simply — for beginners and teens."}, {"access_note": "", "brand_color": "#0D6E8C", "cover": "assets/covers/collingwood.jpg", "cover_webp": "assets/covers/collingwood-400.webp", "name": "Collingwood Weekly", "page": "collingwood.html", "schedule": "Weekly (Friday)", "slug": "collingwood", "tagline": "The week around the south Georgian Bay."}, {"access_note": "", "brand_color": "#1B5E20", "cover": "assets/covers/environmental-intelligence.jpg", "cover_webp": "assets/covers/environmental-intelligence-400.webp", "name": "Environmental Intelligence", "page": "env-intel.html", "schedule": "Weekly — Mondays", "slug": "env_intel", "tagline": "Environmental regulatory and compliance briefing."}, {"access_note": "", "brand_color": "#0B7A45", "cover": "assets/covers/dp-pod.jpg", "cover_webp": "assets/covers/dp-pod-400.webp", "name": "The DP Pod: The Do Positive Podcast", "page": "thedppod.html", "schedule": "Weekly — Mondays", "slug": "dp_pod", "tagline": "The club for people who do something about it — good news, honest numbers, one action a week."}, {"access_note": "", "brand_color": "#0B6FD6", "cover": "assets/covers/omni-view.jpg", "cover_webp": "assets/covers/omni-view-400.webp", "name": "Omni View", "page": "omni-view.html", "schedule": "Daily", "slug": "omni_view", "tagline": "See every side. Decide for yourself."}, {"access_note": "Members only", "brand_color": "#0B6FD6", "cover": "assets/covers/omni-view-north-america.jpg", "cover_webp": "assets/covers/omni-view-north-america-400.webp", "name": "Omni View North America", "page": "omni-view-north-america.html", "schedule": "Daily", "slug": "omni_view_north_america", "tagline": "North America, one region deep, every day."}, {"access_note": "Members only", "brand_color": "#0B6FD6", "cover": "assets/covers/omni-view-europe.jpg", "cover_webp": "assets/covers/omni-view-europe-400.webp", "name": "Omni View Europe", "page": "omni-view-europe.html", "schedule": "Daily", "slug": "omni_view_europe", "tagline": "Europe, one region deep, every day."}, {"access_note": "Members only", "brand_color": "#0B6FD6", "cover": "assets/covers/omni-view-asia-pacific.jpg", "cover_webp": "assets/covers/omni-view-asia-pacific-400.webp", "name": "Omni View Asia Pacific", "page": "omni-view-asia-pacific.html", "schedule": "Daily", "slug": "omni_view_asia_pacific", "tagline": "Asia Pacific, one region deep, every day."}, {"access_note": "Members only", "brand_color": "#0B6FD6", "cover": "assets/covers/omni-view-africa-mideast.jpg", "cover_webp": "assets/covers/omni-view-africa-mideast-400.webp", "name": "Omni View Africa \u0026 Middle East", "page": "omni-view-africa-mideast.html", "schedule": "Daily", "slug": "omni_view_africa_mideast", "tagline": "Africa and the Middle East, one region deep, every day."}, {"access_note": "Members only", "brand_color": "#0B6FD6", "cover": "assets/covers/omni-view-latam.jpg", "cover_webp": "assets/covers/omni-view-latam-400.webp", "name": "Omni View Central \u0026 South America", "page": "omni-view-latam.html", "schedule": "Daily", "slug": "omni_view_latam", "tagline": "Central and South America, one region deep, every day."}, {"access_note": "", "brand_color": "#0D6E8C", "cover": "assets/covers/vancouver.jpg", "cover_webp": "assets/covers/vancouver-400.webp", "name": "Vancouver Daily News", "page": "vancouver.html", "schedule": "Daily", "slug": "vancouver", "tagline": "The morning brief for Metro Vancouver."}];
   var META = {}; SHOW_META.forEach(function (s) { META[s.slug] = s; });
   var STARTER = ['spacex', 'tesla', 'models_agents', 'planetterrian', 'dp_pod'];
-  var ADDONS = [{"desc": "Measured Open-Meteo forecast for your location, read by Mira", "emoji": "🌤️", "id": "weather", "label": "Local weather", "tier": "personal"}, {"desc": "A local story a resident would care about, researched and sourced aloud — up to three on Personal News Network", "emoji": "📰", "id": "local_news", "label": "Local news", "tier": "personal"}, {"desc": "A notable local event coming up — up to three on Personal News Network", "emoji": "🎟️", "id": "events", "label": "Local events", "tier": "personal"}, {"desc": "A real closure, strike or disruption changing how you get around — on your own routes once you add them below", "emoji": "🚗", "id": "traffic", "label": "Traffic \u0026 transit", "tier": "personal"}, {"desc": "The stocks you add under Your markets (Tesla and SpaceX until you add one), read by Mira — on any paid tier", "emoji": "📈", "id": "markets", "label": "Markets minute", "tier": "personal"}, {"desc": "When a later show retells a story an earlier one told, Mira trims it — only at a clean story break, and she says so", "emoji": "✂️", "id": "skip_repeats", "label": "Skip repeated stories", "tier": "personal"}];
+  var ADDONS = [{"desc": "Measured Open-Meteo forecast for your location, read by Mira", "emoji": "🌤️", "id": "weather", "label": "Local weather", "tier": "personal"}, {"desc": "A local story a resident would care about, researched and sourced aloud — up to three on Personal News Network", "emoji": "📰", "id": "local_news", "label": "Local news", "tier": "personal"}, {"desc": "A notable local event coming up — up to three on Personal News Network", "emoji": "🎟️", "id": "events", "label": "Local events", "tier": "personal"}, {"desc": "A real closure, strike or disruption changing how you get around — on your own routes once you add them below", "emoji": "🚗", "id": "traffic", "label": "Traffic \u0026 transit", "tier": "personal"}, {"desc": "The stocks you add under Your markets (Tesla and SpaceX until you add one), read by Mira — on any paid tier", "emoji": "📈", "id": "markets", "label": "Markets minute", "tier": "personal"}, {"desc": "When a later show retells a story an earlier one told, Mira trims it — only at a clean story break, and she says so", "emoji": "✂️", "id": "skip_repeats", "label": "Skip repeated stories", "tier": "personal"}, {"desc": "How the teams, leagues and athletes you follow did, when they play next and one piece of news, sourced aloud — add them below", "emoji": "🏒", "id": "sports", "label": "Your sports", "tier": "personal"}];
   var DEFAULT_ADDONS = ["weather", "local_news", "events", "traffic"];
+  // Mirrors engine.personal_sports.SPORTS_TIER_MAX.
+  var SPORTS_TIER_MAX = {"personal": 3, "personal_local": 6};
   var LENGTHS = [20, 30, 45, 60];
   var WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
@@ -3162,6 +3188,7 @@ var NN = (function () {
     if (state.addons !== null) { return state.addons; }
     var d = DEFAULT_ADDONS.slice();
     if (state.tickers && state.tickers.length && d.indexOf('markets') === -1) { d.push('markets'); }
+    if (listValues(sportInputs()).length && d.indexOf('sports') === -1) { d.push('sports'); }
     return d;
   }
   function addonOn(id) { return chosenAddons().indexOf(id) !== -1; }
@@ -3171,6 +3198,14 @@ var NN = (function () {
   function limits() { return LIMITS[state.tier] || { cities: 0, topics: 0 }; }
   function cityInputs() { return Array.prototype.slice.call(document.querySelectorAll('#nn-cities .nn-city')); }
   function topicInputs() { return Array.prototype.slice.call(document.querySelectorAll('#nn-topics .nn-topic')); }
+  // Dec 15 2026: the sports they follow (engine/personal_sports.py).
+  function sportInputs() { return Array.prototype.slice.call(document.querySelectorAll('#nn-sports .nn-sport')); }
+  function getSportsDetail() { var r = document.querySelector('input[name="nn-sports-detail"]:checked'); return r ? r.value : 'full'; }
+  function setSportsDetail(v) {
+    var r = document.querySelector('input[name="nn-sports-detail"][value="' + String(v || 'full').replace(/[^a-z_]/g, '') + '"]')
+      || document.querySelector('input[name="nn-sports-detail"][value="full"]');
+    if (r) { r.checked = true; }
+  }
   function listValues(inputs) { return inputs.map(function (i) { return i.value.trim(); }).filter(Boolean); }
   // Nov 13 2026: routes and trips (engine/personal_travel.py; the Worker
   // re-cleans both). A row counts only with its required fields.
@@ -3233,6 +3268,14 @@ var NN = (function () {
     var topics = prefs.topics || [];
     topicInputs().forEach(function (inp, i) { inp.value = topics[i] || ''; inp.disabled = false; });
     fillTravel(prefs);
+    var sports = prefs.sports || [];
+    state.sportsWasEmpty = !sports.length;
+    var smax = SPORTS_TIER_MAX[state.tier] || SPORTS_TIER_MAX.personal;
+    sportInputs().forEach(function (inp, i) { inp.value = sports[i] || ''; inp.disabled = state.active && i >= smax && !inp.value; });
+    setSportsDetail(prefs.sports_detail);
+    el('nn-sports-help').textContent = state.tier === 'personal_local'
+      ? '(up to six teams, leagues, athletes or events)'
+      : '(up to three on Personal, six on Personal News Network)';
     el('nn-topics-help').textContent = lim.topics
       ? '(up to five; Mira researches each one daily, sources named)'
       : '(up to five; this page follows them, and Mira researches them on Personal News Network)';
@@ -3286,6 +3329,7 @@ var NN = (function () {
       cities: listValues(cityInputs()), topics: listValues(topicInputs()),
       addons: state.addons, profile: el('nn-profile').value.trim(), length: getLength(),
       tickers: state.tickers, routes: routeValues(), trips: tripValues(),
+      sports: listValues(sportInputs()), sportsDetail: getSportsDetail(),
     });
   }
   function markClean() { state.clean = snapshot(); checkDirty(); }
@@ -3343,6 +3387,11 @@ var NN = (function () {
       total += 30 + 25 * commute.length;
     }
     if (topics.length) { items.push('<li>Your topics: ' + esc(topics.join(', ')) + '</li>'); total += 60 * topics.length; }
+    var sportsOn = listValues(sportInputs()).slice(0, SPORTS_TIER_MAX[tier] || SPORTS_TIER_MAX.personal);
+    if (sportsOn.length && addons.indexOf('sports') !== -1) {
+      items.push('<li>Your sports: ' + esc(sportsOn.join(', ')) + (getSportsDetail() === 'no_scores' ? ', no scores' : '') + '</li>');
+      total += 25 * sportsOn.length;
+    }
     if (addons.indexOf('markets') !== -1) { items.push('<li>Markets minute: ' + esc(myTickers().join(', ')) + '</li>'); total += 20 + 8 * myTickers().length; }
     var off = [];
     shows.forEach(function (slug) {
@@ -3734,8 +3783,8 @@ var NN = (function () {
   }
 
   function wireInputs() {
-    ['nn-name', 'nn-profile'].map(el).concat(cityInputs(), topicInputs(), travelInputs(),
-      Array.prototype.slice.call(document.querySelectorAll('input[name="nn-length"]')))
+    ['nn-name', 'nn-profile'].map(el).concat(cityInputs(), topicInputs(), travelInputs(), sportInputs(),
+      Array.prototype.slice.call(document.querySelectorAll('input[name="nn-length"], input[name="nn-sports-detail"]')))
       .forEach(function (node) {
         if (node && !node._nnWired) {
           node._nnWired = true;
@@ -3744,6 +3793,20 @@ var NN = (function () {
       });
     travelInputs().forEach(function (node) {
       if (!node._nnRows) { node._nnRows = true; node.addEventListener('input', revealRows); }
+    });
+    // Dec 15 2026: naming a first team turns the Your sports add-on on
+    // (once), the way saving a first stock turns on the markets minute.
+    sportInputs().forEach(function (node) {
+      if (node._nnSports) { return; }
+      node._nnSports = true;
+      node.addEventListener('input', function () {
+        if (state.sportsWasEmpty && state.addons !== null && listValues(sportInputs()).length
+            && state.addons.indexOf('sports') === -1) {
+          state.addons = state.addons.concat(['sports']); state.addonsTouched = true;
+          state.sportsWasEmpty = false;
+        }
+        renderAddons(); renderTomorrow();
+      });
     });
     cityInputs().concat(topicInputs()).forEach(function (node) {
       if (!node._nnTopics) { node._nnTopics = true; node.addEventListener('change', function () { renderTopics(); renderFront(); }); }
@@ -4014,6 +4077,9 @@ var NN = (function () {
         // both and drops a trip that has ended).
         routes: routeValues(),
         trips: tripValues(),
+        // Dec 15 2026: sent every save, like the topics.
+        sports: listValues(sportInputs()),
+        sports_detail: getSportsDetail(),
       };
       // Oct 29 2026: the stocks they follow (absent = never touched).
       if (state.tickers !== null) { body.tickers = state.tickers; }

@@ -15,7 +15,10 @@ import {
   ROUTE_MODES,
   TICKERS_MAX,
   TRIPS_MAX,
+  SPORTS_MAX,
   cleanRoutes,
+  cleanSports,
+  cleanSportsDetail,
   cleanTickers,
   cleanTrips,
   handleAccount,
@@ -1305,5 +1308,66 @@ describe("routes and trips (Nov 13 2026)", () => {
     expect("routes" in plain).toBe(false);
     expect("trips" in plain).toBe(false);
     expect(JSON.stringify(body)).not.toContain("example.com");
+  });
+});
+
+
+// ---------------------------------------------------------------------------
+// Dec 15 2026: the sports a member follows.
+// ---------------------------------------------------------------------------
+
+describe("sports (Dec 15 2026)", () => {
+  async function save(env: Env, email: string, body: object) {
+    return handlePreferences(new Request("https://api.example.com/api/account/preferences", {
+      method: "POST",
+      headers: { Cookie: await memberCookie(env, email), "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }), env);
+  }
+  async function account(env: Env, email: string) {
+    return (await (await handleAccount(
+      new Request("https://api.example.com/api/account",
+        { headers: { Cookie: await memberCookie(env, email) } }), env)).json()) as any;
+  }
+
+  it("cleans names and the detail level", () => {
+    const out = cleanSports(["Vancouver <b>Canucks</b>", "vancouver canucks", "", "F1 {x}",
+      "A", "B", "C", "D", "E", "F"]);
+    expect(out[0]).toBe("Vancouver Canucks");
+    expect(out[1]).toBe("F1 x");
+    expect(out).toHaveLength(SPORTS_MAX);
+    expect(cleanSports("Canucks")).toEqual([]);
+    expect(cleanSportsDetail("no_scores")).toBe("no_scores");
+    expect(cleanSportsDetail("everything")).toBe("full");
+    expect(PERSONAL_ADDONS).toContain("sports");
+  });
+
+  it("saves them, leaves them alone when an older page omits them, exports them", async () => {
+    const env = envWith();
+    await save(env, "fan@example.com", {
+      shows: ["spacex", "tesla"], sports: ["Toronto Raptors", "Premier League"],
+      sports_detail: "no_scores",
+    });
+    let prefs = (await account(env, "fan@example.com")).member.preferences;
+    expect(prefs.sports).toEqual(["Toronto Raptors", "Premier League"]);
+    expect(prefs.sports_detail).toBe("no_scores");
+    await save(env, "fan@example.com", { shows: ["spacex", "tesla"] });
+    prefs = (await account(env, "fan@example.com")).member.preferences;
+    expect(prefs.sports).toHaveLength(2);
+
+    const kv = env.RATE_LIMIT_KV as unknown as FakeKV;
+    const rec = JSON.parse(kv.store.get("member:fan@example.com")!);
+    kv.store.set("member:fan@example.com", JSON.stringify({
+      ...rec, tier: "personal", status: "active", feed_token: "e".repeat(32),
+    }));
+    const res = await handleAdminSpecs(new Request("https://api.example.com/api/admin/personal-specs",
+      { headers: { Authorization: "Bearer admin-token" } }), env);
+    const sp = (await res.json() as { specs: any[] }).specs[0];
+    expect(sp.sports).toEqual(["Toronto Raptors", "Premier League"]);
+    expect(sp.sports_detail).toBe("no_scores");
+
+    await save(env, "fan@example.com", { shows: ["spacex", "tesla"], sports: [] });
+    prefs = (await account(env, "fan@example.com")).member.preferences;
+    expect(prefs.sports).toEqual([]);
   });
 });

@@ -291,6 +291,18 @@ def _episode_description(rec: dict) -> str:
     return str(rec.get("episode_title") or "")
 
 
+def _with_email_ask(desc: str, ask: str) -> str:
+    """*desc* with the Nerra Daily email line placed directly under its first
+    paragraph (the episode's summary), the part of the notes a viewer reads.
+    A one-paragraph description gets the line after it. Never twice."""
+    if not ask or "nerra-daily" in desc:
+        return desc
+    head, sep, rest = desc.strip().partition("\n\n")
+    if not sep:
+        return f"{head}\n\n{ask}" if head else ask
+    return f"{head}\n\n{ask}\n\n{rest}"
+
+
 def build_video_feed(
     *,
     slug: str,
@@ -314,6 +326,7 @@ def build_video_feed(
     index_path: Optional[Path] = None,
     audio_subdir: str = "digests",
     assets_root: Optional[Path] = None,
+    email_ask: bool = False,
 ) -> Optional[Tuple[Path, int]]:
     """Write ``out_path`` as a video-podcast RSS feed for *slug*.
 
@@ -324,6 +337,11 @@ def build_video_feed(
     Unlike the audio feed, enclosures are **not** OP3-prefixed: OP3 is an
     audio-download analytics service and its redirector is not a video CDN.
     Video play counts come from Apple Podcasts Connect instead.
+
+    *email_ask* (Dec 15 2026) puts the Nerra Daily signup line under each
+    episode's summary, as the audio feed has had since Dec 1. The video
+    editions were the English feeds that still asked for nothing. Text only:
+    no enclosure, GUID or date changes.
     """
     from feedgen.feed import FeedGenerator
 
@@ -391,6 +409,14 @@ def build_video_feed(
             PODCAST_EPISODE_TITLE_MAX,
         )
         desc = _episode_description(rec)
+        if email_ask:
+            try:
+                from engine.funnel import PLACEMENT_VIDEO_NOTES
+                from engine.publisher import nerra_daily_signup_markdown
+                desc = _with_email_ask(desc, nerra_daily_signup_markdown(
+                    base_url, slug, num, placement=PLACEMENT_VIDEO_NOTES))
+            except Exception as exc:  # noqa: BLE001 — the ask never blocks a feed
+                logger.warning("[%s] video feed email ask skipped (%s)", slug, exc)
         fe.title(title)
         fe.description(_markdown_to_rss_html(desc))
         fe.enclosure(track["url"], _enclosure_length(track),
@@ -454,6 +480,24 @@ def build_video_feed(
     return out_path, len(targets)
 
 
+def _email_ask_ok(config) -> bool:
+    """True for an English show whose newsletter is a section of Nerra Daily
+    (``newsletter.delivery: nerra_daily``), the same test run_show applies to
+    the audio notes. Never raises."""
+    try:
+        from engine.show_lang import page_lang
+        if page_lang(config.slug) != "en":
+            return False
+    except Exception:  # noqa: BLE001 — fall through to the delivery test
+        pass
+    try:
+        delivery = str(getattr(getattr(config, "newsletter", None),
+                               "delivery", "") or "").lower()
+        return delivery == "nerra_daily"
+    except Exception:  # noqa: BLE001 — an unreadable setting asks nothing
+        return False
+
+
 def build_video_feed_for_show(config, project_root: Path) -> Optional[Tuple[Path, int]]:
     """Resolve everything from a show's config and build its video feed.
 
@@ -496,6 +540,7 @@ def build_video_feed_for_show(config, project_root: Path) -> Optional[Tuple[Path
         index_path=video_index.index_path(config, project_root),
         audio_subdir=getattr(pub, "audio_subdir", "digests") or "digests",
         assets_root=project_root,
+        email_ask=_email_ask_ok(config),
     )
 
 
