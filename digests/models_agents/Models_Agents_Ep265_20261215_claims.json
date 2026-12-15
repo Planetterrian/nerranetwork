@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": true,
+    "ledger_present": true,
+    "claims_total": 12,
+    "claims_anchored": 10,
+    "claims_verified": 10,
+    "shape_errors": [],
+    "dropped_claims": [
+      {
+        "id": "3",
+        "claim": "Nex N3-266B-Base scores 80.63 on 17 screened benchmarks and leads 18 general benchmarks plus five of six agentic benchmarks after the same lightweight SFT.",
+        "reason": "episode_span not found in final episode text"
+      },
+      {
+        "id": "4",
+        "claim": "Copula modeling on 4,497 models from the Open LLM Leaderboard v2 shows that benchmark pairs with Spearman rho above 0.73 often exhibit near-zero or reversed ranking agreement among frontier models, with conditional Spearman reductions up to 97%.",
+        "reason": "episode_span not found in final episode text"
+      }
+    ],
+    "failed_verifications": [],
+    "uncovered_shapes": [],
+    "reviewer_notes": [],
+    "verified_from_fetched": 9,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 0,
+    "repair_recovered": 0,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [],
+    "flagged_count": 0,
+    "verified_count": 10
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "OpenAI began rolling out Skydive in the ChatGPT desktop app for macOS to Pro users outside the EEA, UK, and Switzerland.",
+      "episode_span": "OpenAI began rolling out Skydive in the ChatGPT desktop app for macOS to Pro users outside the EEA, UK, and Switzerland, and to Business Premium users everywhere.",
+      "source_url": "https://x.com/OpenAI/status/2132557299093017008",
+      "source_title": "Skydive rolling out in ChatGPT desktop app",
+      "supporting_quote": "Skydive is rolling out today in the ChatGPT desktop app for macOS to Pro users outside the EEA, UK, and Switzerland, and Business Premium users everywhere.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "2",
+      "claim": "Hojo-ASR-V1 and Hojo-ASR-Multi-V1 cut average English word-error rate from 4.89 to 4.46 after GRPO reinforcement learning.",
+      "episode_span": "The models cover English-centric and 20-language/dialect scenarios respectively, cut average English word-error rate from 4.89 to 4.46 after GRPO reinforcement learning, and outperform Whisper and Qwen3-ASR-1.7B on the Open-ASR-Leaderboard while remaining lightweight.",
+      "source_url": "https://arxiv.org/abs/2612.19049",
+      "source_title": "HOJO-ASR Technical Report",
+      "supporting_quote": "which substantially improves robustness under noisy and conversational conditions and reduces average English word-error rate from 4.89 to 4.46.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov1",
+      "claim": "Martelo-1 is a 4.2B-parameter open decision model fine-tuned on 214,778 examples for Brazilian Portuguese that scores options directly from next-token probabilities.",
+      "episode_span": "Martelo-1 is a 4.2B-parameter open decision model fine-tuned on 214,778 examples for Brazilian Portuguese that scores options directly from next-token probabilities.",
+      "source_url": "https://arxiv.org/abs/2612.19516",
+      "supporting_quote": "an open 4.2B-parameter decision model for Brazilian Portuguese that scores options directly from next-token probabilities",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov2",
+      "claim": "Five Arabic Transformer models trained from scratch across a 40x parameter range on a fixed 76.8M-token budget show that surface-form and lexical-diversity metrics remain flat while entity-tracking improves steadily with scale.",
+      "episode_span": "Five Arabic Transformer models trained from scratch across a 40x parameter range on a fixed 76.8M-token budget show that surface-form and lexical-diversity metrics remain flat while entity-tracking improves steadily with scale.",
+      "source_url": "https://arxiv.org/abs/2612.19103",
+      "supporting_quote": "five Arabic Transformer language models from scratch across a 40x parameter range ... on a fixed 76.8M-token budget",
+      "confidence": "medium",
+      "status": "verified"
+    },
+    {
+      "id": "cov3",
+      "claim": "Five LLMs evaluated on 745 closed-book questions from five UGC-NET Punjabi examinations show Claude achieving the highest accuracy in every exam and unit.",
+      "episode_span": "Five LLMs evaluated on 745 closed-book questions from five UGC-NET Punjabi examinations show Claude achieving the highest accuracy in every exam and unit.",
+      "source_url": "https://arxiv.org/abs/2612.19185",
+      "supporting_quote": "evaluated five large language models (LLMs) under closed-book conditions on 745 questions from five UGC-NET Punjabi examinations",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov4",
+      "claim": "Datasette added an “extract columns” tool that pulls one or more columns from a denormalized table into a separate foreign-key table.",
+      "episode_span": "Datasette added an “extract columns” tool that pulls one or more columns from a denormalized table into a separate foreign-key table.",
+      "source_url": "https://datasette.io/videos/day-14-extract-columns",
+      "supporting_quote": "extract columns\" - a tool for refactoring denormalized tables by extracting one or more columns out into a separate foreign key table",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov5",
+      "claim": "Demis Hassabis highlighted an experiment showing Neon’s responses and stated that model personality will have a big impact on safety in multi-lineage multi-agentic systems.",
+      "episode_span": "Demis Hassabis highlighted an experiment showing Neon’s responses and stated that model personality will have a big impact on safety in multi-lineage multi-agentic systems.",
+      "source_url": "https://x.com/demishassabis/status/2132667128998174833",
+      "supporting_quote": "model personality is going to have a big impact on safety, especially in the multi-lineage multi-agentic world",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov7",
+      "claim": "Averaged transformer-block outputs from OLMo-2 7B recover the correct source document among the top 10 candidates for 88.70% of query passages in a 1M-document benchmark and achieve 97.3% recovery of correct protein families in a million-gene GenSLM collection.",
+      "episode_span": "Averaged transformer-block outputs from OLMo-2 7B recover the correct source document among the top 10 candidates for 88.70% of query passages in a 1M-document benchmark and achieve 97.3% recovery of correct protein families in a million-gene GenSLM collection.",
+      "source_url": "https://arxiv.org/abs/2612.19088",
+      "supporting_quote": "OLMo-2 7B places correct source documents among the first 10 candidates for 88.70% of query passages",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov8",
+      "claim": "Popular jailbreak datasets suffer from poor lexical diversity, distorted semantics, and coarse success metrics that invalidate claims of human-aligned risk; the authors propose concrete fixes for each documented limitation.",
+      "episode_span": "Popular jailbreak datasets suffer from poor lexical diversity, distorted semantics, and coarse success metrics that invalidate claims of human-aligned risk; the authors propose concrete fixes for each documented limitation.",
+      "source_url": "https://arxiv.org/abs/2612.19281",
+      "supporting_quote": "popular datasets used in most of the studies suffer from serious limitations such as poor lexical and stylistic diversity, distorted semantic structure",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov10",
+      "claim": "Standard benchmark redundancy checks assume uniform dependence across the performance spectrum, yet copula modeling reveals that 47% of pairs follow families with zero asymptotic tail dependence even when bulk correlation exceeds 0.73.",
+      "episode_span": "Standard benchmark redundancy checks assume uniform dependence across the performance spectrum, yet copula modeling reveals that 47% of pairs follow families with zero asymptotic tail dependence even when bulk correlation exceeds 0.73.",
+      "source_url": "https://arxiv.org/abs/2612.19047",
+      "supporting_quote": "47% of benchmark pairs follow copula families with zero asymptotic tail dependence despite strong bulk association",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    }
+  ]
+}
