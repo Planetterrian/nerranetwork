@@ -1586,8 +1586,9 @@ var NN = (function () {
   function easternParts(d) {
     try {
       var f = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d).split('-');
-      return { y: Number(f[0]), m: Number(f[1]), d: Number(f[2]) };
-    } catch (e) { return { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate() }; }
+      var h = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(d));
+      return { y: Number(f[0]), m: Number(f[1]), d: Number(f[2]), h: h };
+    } catch (e) { return { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate(), h: d.getHours() }; }
   }
   function renderTomorrow() {
     var list = el('nn-tomorrow-list'); if (!list) { return; }
@@ -1597,9 +1598,15 @@ var NN = (function () {
     // clock), so "tomorrow" is tomorrow in New York, whatever the browser's
     // own zone — a Pacific evening visit read the wrong day's lineup.
     var et = easternParts(new Date());
-    var tomorrow = new Date(Date.UTC(et.y, et.m - 1, et.d + 1, 12));
+    // Dec 15 2026: the NEXT edition, not always the day after. Between
+    // midnight in New York and the morning build, today's edition is still
+    // to come — a Pacific evening visit (after 9 PM there) was shown the
+    // lineup for the day after it. Today's status says whether it is built.
+    var t0 = state.today;
+    var pending = state.active ? Boolean(t0 && t0.date && !t0.built_at) : et.h < 7;
+    var tomorrow = new Date(Date.UTC(et.y, et.m - 1, et.d + (pending ? 0 : 1), 12));
     var wd = tomorrow.getUTCDay();
-    el('nn-tomorrow-when').textContent = (state.active ? 'Tomorrow, ' : 'Your edition would be, for ')
+    el('nn-tomorrow-when').textContent = (state.active ? (pending ? 'Next, ' : 'Tomorrow, ') : 'Your edition would be, for ')
       + tomorrow.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
     var name = el('nn-name').value.trim();
     var addons = chosenAddons();

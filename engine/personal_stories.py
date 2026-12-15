@@ -776,12 +776,19 @@ def estimate_mira_seconds(words: int, pieces: int) -> float:
 def plan_length_cuts(today: Sequence[SegmentStories], target_seconds: float,
                      overhead_seconds: float,
                      silences: Dict[str, List[Tuple[float, float]]],
-                     already: Sequence[Cut] = ()) -> List[Cut]:
+                     already: Sequence[Cut] = (),
+                     protect: Sequence[Tuple[str, str]] = ()) -> List[Cut]:
     """Trim from the END of segments until the edition fits: the last
     cuttable body chapter of the currently longest segment first, every
     rule of :func:`check_chapter_cut` applying. Never a whole show (the
     lead and the sign-off always stay). If nothing more may be cut, the
-    edition ships long — the caller logs the realized length."""
+    edition ships long — the caller logs the realized length.
+
+    ``protect`` (Dec 15 2026) is ``(slug, chapter title)`` pairs never cut
+    for length: the stories on the listener's own topics. A member who asked
+    for 20 minutes and named "Nvidia" used to lose the Nvidia story whenever
+    it sat late in a long show. Empty is the old behaviour, byte for byte."""
+    keep = set(protect)
     cuts: List[Cut] = []
     remaining = {s.slug: s.duration - sum(c.seconds for c in already if c.slug == s.slug)
                  for s in today}
@@ -798,7 +805,7 @@ def plan_length_cuts(today: Sequence[SegmentStories], target_seconds: float,
                 continue
             candidate = None
             for ch in reversed(s.body_chapters()):
-                if (s.slug, ch.title) in taken:
+                if (s.slug, ch.title) in taken or (s.slug, ch.title) in keep:
                     continue
                 span, _why = check_chapter_cut(s, ch, silences.get(s.slug) or [],
                                                single_story=False)
