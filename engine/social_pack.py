@@ -601,6 +601,139 @@ def pack_rows(pack: Dict[str, Any]) -> List[Dict[str, str]]:
     return rows
 
 
+# ---------------------------------------------------------------------------
+# Feeds: one RSS file per platform, for a scheduler that posts from a feed
+# ---------------------------------------------------------------------------
+
+#: How many posts a platform's feed keeps (about three days of slates), so a
+#: scheduler that polls once a day still sees every item once.
+FEED_MAX_ITEMS = 24
+
+
+def feed_entries(pack: Dict[str, Any], platform: str) -> List[Dict[str, str]]:
+    """One feed entry per drafted post of ``platform`` in ``pack``.
+
+    ``title`` is the post's first paragraph (the show and the hook): the
+    schedulers that post from a feed publish "title, then link", so the title
+    must read whole on its own and never carry a URL. ``text`` is the full
+    drafted post for a tool that publishes the description instead.
+    """
+    out = []
+    for item in pack.get("items") or ():
+        post = (item.get("posts") or {}).get(platform)
+        if not post or not post.get("link"):
+            continue
+        text = post.get("text", "")
+        paragraphs = [x for x in text.split("\n\n") if x.strip()]
+        title = _clean(paragraphs[0]) if paragraphs else ""
+        if platform == LINKEDIN and len(paragraphs) > 1:
+            # LinkedIn's draft opens on a "Show, episode N" heading; a feed
+            # title has to carry the hook.
+            title = f"{_clean(item.get('show_name') or '')}: {_clean(paragraphs[1])}"
+        out.append({
+            "guid": f"{item.get('id', '')}-{platform}",
+            "title": title,
+            "text": text,
+            "link": post["link"],
+            "published": item.get("slot_utc", ""),
+            "image_url": post.get("image_url", ""),
+        })
+    return out
+
+
+def merge_feed_entries(new: Sequence[Dict[str, str]],
+                       old: Sequence[Dict[str, str]],
+                       limit: int = FEED_MAX_ITEMS) -> List[Dict[str, str]]:
+    """``new`` over ``old`` by guid, newest first, at most ``limit``.
+
+    A day drafted twice replaces its own entries (same guid) rather than
+    listing them twice, and a scheduler never sees a guid change its link.
+    """
+    by_guid: Dict[str, Dict[str, str]] = {}
+    for entry in list(old) + list(new):
+        if entry.get("guid"):
+            by_guid[entry["guid"]] = dict(entry)
+    ordered = sorted(by_guid.values(),
+                     key=lambda e: (e.get("published", ""), e.get("guid", "")),
+                     reverse=True)
+    return ordered[:max(0, int(limit))]
+
+
+def _rfc822(stamp: str) -> str:
+    from email.utils import format_datetime
+
+    try:
+        when = dt.datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc)
+    except (TypeError, ValueError):
+        return ""
+    return format_datetime(when, usegmt=True)
+
+
+def feed_xml(platform: str, entries: Sequence[Dict[str, str]]) -> str:
+    """RSS 2.0 for one platform's drafted posts (newest first)."""
+    from xml.sax.saxutils import escape, quoteattr
+
+    self_url = f"{NETWORK_BASE_URL}/api/social/{platform}.xml"
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+        "<channel>",
+        f"<title>Nerra Network: drafted {escape(platform)} posts</title>",
+        f"<link>{NETWORK_BASE_URL}/</link>",
+        "<description>The day's drafted posts, one per show, for a scheduler "
+        "that posts from a feed. Each item's link is tagged for this platform."
+        "</description>",
+        "<language>en</language>",
+        f"<atom:link href={quoteattr(self_url)} rel=\"self\" type=\"application/rss+xml\"/>",
+    ]
+    for entry in entries:
+        lines.append("<item>")
+        lines.append(f"<title>{escape(entry.get('title', ''))}</title>")
+        lines.append(f"<link>{escape(entry.get('link', ''))}</link>")
+        lines.append(f"<guid isPermaLink=\"false\">{escape(entry.get('guid', ''))}</guid>")
+        pub = _rfc822(entry.get("published", ""))
+        if pub:
+            lines.append(f"<pubDate>{pub}</pubDate>")
+        lines.append(f"<description>{escape(entry.get('text', ''))}</description>")
+        image = entry.get("image_url", "")
+        if image:
+            kind = "image/webp" if image.endswith(".webp") else (
+                "image/png" if image.endswith(".png") else "image/jpeg")
+            lines.append(f"<enclosure url={quoteattr(image)} length=\"0\" type=\"{kind}\"/>")
+        lines.append("</item>")
+    lines += ["</channel>", "</rss>", ""]
+    return "\n".join(lines)
+
+
+def parse_feed(xml_text: str) -> List[Dict[str, str]]:
+    """The entries of a feed ``feed_xml`` wrote (empty on anything else)."""
+    import xml.etree.ElementTree as ET
+    from email.utils import parsedate_to_datetime
+
+    try:
+        root = ET.fromstring(xml_text)
+    except ET.ParseError:
+        return []
+    out = []
+    for node in root.iter("item"):
+        def _t(tag: str) -> str:
+            el = node.find(tag)
+            return (el.text or "") if el is not None else ""
+        published = ""
+        try:
+            published = parsedate_to_datetime(_t("pubDate")).astimezone(
+                dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        except (TypeError, ValueError):
+            pass
+        enc = node.find("enclosure")
+        out.append({
+            "guid": _t("guid"), "title": _t("title"), "text": _t("description"),
+            "link": _t("link"), "published": published,
+            "image_url": enc.get("url", "") if enc is not None else "",
+        })
+    return out
+
+
 def eastern_today(now: Optional[dt.datetime] = None) -> dt.date:
     now = now or dt.datetime.now(dt.timezone.utc)
     return now.astimezone(EASTERN).date()

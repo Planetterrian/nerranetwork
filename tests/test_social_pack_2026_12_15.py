@@ -296,3 +296,59 @@ class TestWiring:
         handlers = (ROOT / "workers" / "gallery" / "src" / "handlers.ts").read_text()
         for src in funnel.SOCIAL_SOURCES:
             assert f'"{funnel.source_tag(src)}"' in handlers
+
+
+class TestFeeds:
+    """One RSS feed per platform, for a scheduler that posts from a feed."""
+
+    def _pack(self):
+        import datetime as dt
+        return sp.build_pack(dt.date(2026, 12, 14))
+
+    def test_every_platform_has_entries_with_tagged_links(self):
+        pack = self._pack()
+        if not pack["items"]:
+            pytest.skip("no stories for the fixture day in api/personal_front.json")
+        for platform in sp.PLATFORMS:
+            entries = sp.feed_entries(pack, platform)
+            assert entries
+            for e in entries:
+                assert f"utm_source={platform}" in e["link"]
+                assert "utm_medium=social" in e["link"]
+                assert "http" not in e["title"], "a feed title never carries a URL"
+                assert e["guid"].endswith(f"-{platform}")
+
+    def test_linkedin_title_carries_the_hook_not_the_heading(self):
+        pack = self._pack()
+        if not pack["items"]:
+            pytest.skip("no stories for the fixture day")
+        for e in sp.feed_entries(pack, sp.LINKEDIN):
+            assert ", episode " not in e["title"].split(":")[0]
+            assert ": " in e["title"]
+
+    def test_xml_round_trips_and_escapes(self):
+        entries = [{
+            "guid": "2026-12-14-x-ep001-threads", "title": "A & B <c>",
+            "text": "A & B <c>\n\nhttps://nerranetwork.com/?a=1&b=2",
+            "link": "https://nerranetwork.com/?a=1&b=2",
+            "published": "2026-12-14T14:00:00Z",
+            "image_url": "https://gallery.nerranetwork.com/x.thumb.webp",
+        }]
+        xml = sp.feed_xml("threads", entries)
+        assert sp.parse_feed(xml) == entries
+
+    def test_merge_replaces_by_guid_and_caps(self):
+        old = [{"guid": f"g{i}", "published": f"2026-12-{i:02d}T12:00:00Z", "link": "old"}
+               for i in range(1, 31)]
+        new = [{"guid": "g30", "published": "2026-12-30T12:00:00Z", "link": "new"}]
+        merged = sp.merge_feed_entries(new, old)
+        assert len(merged) == sp.FEED_MAX_ITEMS
+        assert merged[0] == new[0]
+        assert [e["guid"] for e in merged].count("g30") == 1
+
+    def test_parse_feed_tolerates_garbage(self):
+        assert sp.parse_feed("not xml") == []
+
+    def test_workflow_commits_the_feeds(self):
+        text = (ROOT / ".github" / "workflows" / "social-pack.yml").read_text()
+        assert text.count("api/social/*.xml") == 2
