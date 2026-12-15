@@ -13,7 +13,10 @@
         word in an episode hook ("Assisted Driving") closed the attribute and
         Google read a description cut at the first quote. Only the quote is
         escaped here, so a value that already carries &amp; is not doubled. -#}
-    <meta name="description" content="{{ meta_description | default(_nn_default_desc, true) | replace('"', '&quot;') }}">
+    {#- Dec 15 2026: a page's own description is fitted to the search budget
+        in whole sentences (engine.titles.fit_description); 24 evergreen pages
+        shipped 168 to 321 characters. og:description keeps the full text. -#}
+    <meta name="description" content="{{ ((meta_description | fit_description) if meta_description else _nn_default_desc) | replace('"', '&quot;') }}">
     {% if marketing.gsc_verification %}<meta name="google-site-verification" content="{{ marketing.gsc_verification }}">{% endif %}
     {% if meta_keywords %}<meta name="keywords" content="{{ meta_keywords | replace('"', '&quot;') }}">{% endif %}
     {#- Templates may override ``block title``; the default is the

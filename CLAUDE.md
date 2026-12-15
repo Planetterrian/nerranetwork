@@ -1949,7 +1949,7 @@ Register `review-loop-automation-2026-11-24`; guards `tests/test_review_loop_aut
 
 ### SEO push (Dec 8 2026)
 
-Guards `tests/test_seo_push_2026_12_08.py`. **A template with no JSON-LD gets `engine/page_schema.py`'s** (trail from the canonical URL); one with its own overrides `block page_schema`. **Descriptions: `engine.titles.fit_description`.**
+Guards `tests/test_seo_push_2026_12_08.py`. **A template with no JSON-LD gets `engine/page_schema.py`'s** (trail from the canonical URL); one with its own overrides `block page_schema`. **Descriptions: `engine.titles.fit_description`.** Dec 15: `base.html.j2` fits every page's own description; a canonical is always absolute (`tests/test_search_fixes_2026_12_15.py`).
 
 ### Pipeline hardening (Nov 24 2026)
 

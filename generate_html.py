@@ -2561,6 +2561,9 @@ def _get_jinja_env():
     # Make marketing config available in every template without
     # threading it through every render() call.
     env.globals["marketing"] = MARKETING_CONFIG
+    # Dec 15 2026: base.html.j2 fits every page's own meta description.
+    from engine.titles import fit_description as _fit_description
+    env.filters["fit_description"] = _fit_description
     # The network's own accounts, so the footer, the share cards and the
     # Organization JSON-LD can never disagree about which handle is ours.
     env.globals["network_social"] = network_social_links()
@@ -8156,7 +8159,10 @@ def _member_page_context(title, description, canonical):
                           "Nerra Personal, support Nerra Network"),
         "theme_color": "#00D4FF",
         "og_image": "https://nerranetwork.com/assets/covers/nerra-daily.jpg",
-        "canonical_url": canonical,
+        # Dec 15 2026: a canonical is always absolute; /app.html shipped
+        # href="app.html", which search engines ignore.
+        "canonical_url": (canonical if canonical.startswith("http")
+                          else f"https://nerranetwork.com/{canonical.lstrip('/')}"),
         "show_color": "",
         "show_color_dark": "",
         "all_shows": _build_all_shows_list(),
