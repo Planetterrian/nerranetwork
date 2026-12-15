@@ -18,6 +18,15 @@ old rule). A page-severity MUST-HAVE miss today
 (``api/show_contracts.json``, scripts/check_show_contracts.py) outranks
 every critical: a missing share price is a defect the listener hears.
 
+Dec 15 2026 — a review gets a week to show in the audio. MAG 7 was
+reviewed, its prompt edited and the PR merged on four days running (Dec
+8-11): a merged review closes its PR, so the next morning's audit saw no
+review in flight and the same pre-change episodes still above the rate. A
+show whose newest ledger entry on main is under ``COOLDOWN_DAYS`` old is
+not dispatched for a critical, and once it is eligible again its recent
+rate counts only episodes dated after that review. A page-severity
+must-have miss is not held by the cooldown.
+
 Deliberately conservative:
   - Missed episodes are NOT a trigger (dispatch_audit_retries.py already
     re-runs those; a missed episode needs a retry, not a review).
@@ -44,16 +53,51 @@ RECENT_ROWS = 7
 PRIOR_ROWS = 28
 MIN_PRIOR_ROWS = 14
 RATE_MARGIN = 0.25
+COOLDOWN_DAYS = 7
+LEDGER_DIR = Path("docs/reviews/ledger")
 
 
-def critical_rate_rise(rows: list[dict], show: str) -> float | None:
+def last_review_dates(ledger_dir: Path = LEDGER_DIR) -> dict[str, str]:
+    """``{slug: newest ledger entry date}`` for every ledger on disk. A
+    review's ledger entry reaches main only when its PR merges, so this is
+    the date of the show's last merged review."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from pick_review_target import _latest_ledger_date
+    out: dict[str, str] = {}
+    for path in sorted(Path(ledger_dir).glob("*.yaml")):
+        day = _latest_ledger_date(path.parent, path.stem)
+        if day:
+            out[path.stem] = day
+    return out
+
+
+def in_cooldown(show: str, reviewed: dict[str, str] | None, today: str | None,
+                days: int = COOLDOWN_DAYS) -> bool:
+    """True when the show's last merged review is under *days* old."""
+    import datetime as _dt
+    last = (reviewed or {}).get(show)
+    if not last or not today:
+        return False
+    try:
+        age = (_dt.date.fromisoformat(today) - _dt.date.fromisoformat(last)).days
+    except ValueError:
+        return False
+    return age < days
+
+
+def critical_rate_rise(rows: list[dict], show: str,
+                       since: str | None = None) -> float | None:
     """The show's critical-episode share over its last RECENT_ROWS audit
     rows minus the share over the PRIOR_ROWS before them; None when the
-    prior window is shorter than MIN_PRIOR_ROWS."""
+    prior window is shorter than MIN_PRIOR_ROWS. With *since* (the last
+    review's date) the recent rows are only those dated after it, so an
+    episode written before the review never argues for another one."""
     mine = sorted((r for r in rows if r.get("show") == show),
                   key=lambda r: (str(r.get("date")), r.get("episode") or 0))
     recent = mine[-RECENT_ROWS:]
     prior = mine[-(RECENT_ROWS + PRIOR_ROWS):-RECENT_ROWS]
+    if since:
+        recent = [r for r in recent if str(r.get("date") or "") > since]
     if len(prior) < MIN_PRIOR_ROWS or not recent:
         return None
 
@@ -74,7 +118,9 @@ def contract_page_shows(contracts: dict | None) -> dict[str, int]:
 
 
 def pick_review_candidate(data: dict, history: list[dict] | None = None,
-                          contracts: dict | None = None) -> str | None:
+                          contracts: dict | None = None,
+                          reviewed: dict[str, str] | None = None,
+                          today: str | None = None) -> str | None:
     """The single show most deserving an out-of-rotation review, or None.
 
     A page-severity must-have miss today wins. Otherwise counts editorial
@@ -87,15 +133,18 @@ def pick_review_candidate(data: dict, history: list[dict] | None = None,
     paged = {s: n for s, n in contract_page_shows(contracts).items() if s not in retried}
     if paged:
         return min(paged.items(), key=lambda kv: (-kv[1], kv[0]))[0]
+    today = today or str(data.get("date") or "") or None
     criticals: dict[str, int] = {}
     for episode in data.get("episodes", []) or []:
         show = episode.get("show")
         count = episode.get("critical", 0) or 0
+        if show and in_cooldown(show, reviewed, today):
+            continue
         if show and count > 0 and show not in retried:
             criticals[show] = criticals.get(show, 0) + count
     if history is not None:
         for show in list(criticals):
-            rise = critical_rate_rise(history, show)
+            rise = critical_rate_rise(history, show, (reviewed or {}).get(show))
             if rise is not None and rise < RATE_MARGIN:
                 del criticals[show]
     if not criticals:
@@ -148,7 +197,14 @@ def main() -> None:
         contracts = json.loads(Path("api/show_contracts.json").read_text())
     except Exception:
         pass
-    slug = pick_review_candidate(data, history, contracts)
+    import datetime as _dt
+    try:
+        reviewed = last_review_dates()
+    except Exception as exc:  # noqa: BLE001 — no ledgers keeps the old rule
+        print(f"Could not read review ledgers ({exc}) — no cooldown applied")
+        reviewed = {}
+    slug = pick_review_candidate(data, history, contracts, reviewed,
+                                 _dt.datetime.now(_dt.timezone.utc).date().isoformat())
     if not slug:
         print("No must-have miss and no show above its own critical rate "
               "— no review dispatch needed")

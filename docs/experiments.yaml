@@ -11390,3 +11390,36 @@ experiments:
       (NATIVE READ PENDING, as are SHOW_NAMES_RU's new name). Longevity is not
       in this entry: its YouTube is held for a medical-content review and it
       has no video scenes.
+  - id: review-cooldown-pt-floor-2026-12-15
+    title: "A reviewed show gets a week before the next review; Planetterrian's fact floor 11 -> 14"
+    area: shows
+    shipped: 2026-12-15
+    readout: 2026-12-29
+    status: reading
+    metric: null
+    baseline: >
+      Week to Dec 14 (weekly quality review): the Daily Audit dispatched MAG 7
+      to the review agent on Dec 8, 9, 10 and 11 and Models & Agents on Dec 12
+      and 13; each review edited the show's podcast prompt and merged the same
+      day. Planetterrian at min_digest_facts 11 fell under the skip floor on
+      its first run on Dec 9 (814 words, day lost), Dec 12 (641) and Dec 14
+      (689); its published scripts on Dec 10, 11 and 13 ran 842-861 words.
+    criteria: >
+      HIT when no show is dispatched for review twice within 7 days of a merged
+      review over Dec 15-28 AND Planetterrian loses no day and fails its first
+      run at most twice. MISS when Planetterrian loses a day or fails its first
+      run four or more times. Else INCONCLUSIVE. The cooldown line is a
+      wiring check, not scored on its own.
+    readout_plan: >
+      Show-review workflow runs (workflow_dispatch, Dec 15-28) against each
+      target's ledger dates; digests/planetterrian/.skip_*.json and the
+      planetterrian_podcast.rss pubDates for lost days; script word counts from
+      digests/planetterrian/*_tts.txt; digest_expansion_fired from its metrics
+      files beside, read against weekly-review-fixes-2026-12-07.
+    notes: >
+      scripts/dispatch_quality_reviews.py COOLDOWN_DAYS 7 (newest ledger entry
+      on main; a page-severity must-have miss is not held) and the recent rate
+      counts only rows after the last review; shows/planetterrian.yaml
+      min_digest_facts 14 (skip floor unchanged at 750). ⚠️ AUDIO on
+      Planetterrian: thin days run the fact retry more often. Guards
+      tests/test_review_cooldown_2026_12_15.py.
