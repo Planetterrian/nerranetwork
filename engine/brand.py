@@ -56,6 +56,13 @@ NERRA_DAILY_SIGNUP_LINE = (
     "Get the free Nerra Daily email, every morning at 7 AM Eastern"
 )
 
+#: The one line the drafted social posts carry about how the shows are made
+#: (Dec 15 2026, engine/social_pack.py). True of every run_show episode: the
+#: notes list the sources (engine/show_notes.py) and the voices are AI.
+SOCIAL_AI_NOTE = "Written and voiced with AI. Sources are in the episode notes."
+#: The same note for a post whose story lists no source (Nerra Daily).
+SOCIAL_AI_NOTE_NO_SOURCES = "Written and voiced with AI."
+
 # The three shows Mira hosts, in the order they should be introduced:
 # the free daily anchor, then the two interview shows.
 # --- Sponsorship (Oct 11 2026) -------------------------------------------

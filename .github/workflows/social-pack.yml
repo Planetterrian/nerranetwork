@@ -1,0 +1,98 @@
+name: Social pack
+# Dec 15 2026 (engine/social_pack.py, docs/social_pack.md). The network posts
+# on X and nowhere else. Each morning this drafts the day's posts for
+# Bluesky, Threads, Mastodon and LinkedIn from what the shows published
+# (api/personal_front.json): up to eight stories with an Eastern time each,
+# funnel-tagged links, the Nerra Daily email ask and one sister-brand house
+# ad. It commits api/social_pack.json and api/social_pack.csv (drafts only).
+#
+# The `post` job posts the due Bluesky draft every hour, and only when the
+# repository variable SOCIAL_BLUESKY is "on": until then it is skipped and
+# costs no runner minutes. scripts/post_bluesky.py has its own rails on top
+# (bluesky.post in shows/contracts/social.yaml, the two secrets, the ledger).
+#
+# UTC cannot follow daylight saving: 12:50 UTC is 7:50 AM EST / 8:50 AM EDT,
+# after Nerra Daily (7:00 ET) and the morning slate are out. A late run
+# drafts the same day; the poster skips any slot more than three hours past.
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Draft for this day (YYYY-MM-DD, Eastern). Empty = today."
+        required: false
+        default: ""
+  schedule:
+    - cron: '50 12 * * *'
+    - cron: '35 12-23,0-2 * * *'
+
+concurrency:
+  group: social-pack
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '50 12 * * *'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write  # recovery PR if push to main exhausts
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - run: pip install pyyaml
+      - name: Draft the day's posts
+        env:
+          DATE_INPUT: ${{ inputs.date }}
+        run: |
+          if [ -n "${DATE_INPUT}" ]; then
+            python scripts/build_social_pack.py --date "${DATE_INPUT}"
+          else
+            python scripts/build_social_pack.py
+          fi
+      - uses: ./.github/actions/safe-commit-push
+        with:
+          add-paths: |
+            api/social_pack.json
+            api/social_pack.csv
+            api/social/*.xml
+          commit-message: "Auto-generated: social pack {date}"
+
+  post:
+    if: github.event_name == 'schedule' && github.event.schedule != '50 12 * * *' && vars.SOCIAL_BLUESKY == 'on'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - run: pip install pyyaml requests
+      - name: Draft today's pack if the morning run has not
+        run: |
+          today=$(TZ=America/New_York date +%F)
+          if ! grep -q "\"day\": \"${today}\"" api/social_pack.json 2>/dev/null; then
+            python scripts/build_social_pack.py
+          fi
+      - name: Post the due Bluesky draft
+        env:
+          BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
+          BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
+        run: python scripts/post_bluesky.py --post
+      - uses: ./.github/actions/safe-commit-push
+        with:
+          add-paths: |
+            api/social_pack.json
+            api/social_pack.csv
+            api/social/*.xml
+            api/social_posted.json
+          commit-message: "Auto-generated: social posts {stamp}"

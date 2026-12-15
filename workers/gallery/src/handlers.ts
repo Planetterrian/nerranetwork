@@ -145,6 +145,11 @@ const SOURCE_TAGS = new Set([
   // from an ad is distinguishable from one that typed the address. Before
   // this every paid session read as Direct under denied ad_storage.
   "src-google-ads",
+  // Dec 15 2026 — the network's own posts on the open social platforms
+  // (engine/social_pack.py): utm_source=bluesky | threads | mastodon.
+  "src-bluesky",
+  "src-threads",
+  "src-mastodon",
 ]);
 
 // Per-show newsletter tags a member may opt into from the join/footer

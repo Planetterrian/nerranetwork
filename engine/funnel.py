@@ -98,6 +98,13 @@ SOURCE_EMAIL_SHARE = "email_share"
 # one page. ``utm_*`` is read whatever the consent state, which is the whole
 # reason this module owns every campaign id.
 SOURCE_GOOGLE_ADS = "google_ads"
+# The network's OWN posts on the open social platforms (Dec 15 2026,
+# engine/social_pack.py). Medium ``social`` + kind ``post``, so a click is
+# credited to the episode the post carried and the platform that showed it.
+SOURCE_BLUESKY = "bluesky"
+SOURCE_THREADS = "threads"
+SOURCE_MASTODON = "mastodon"
+SOCIAL_SOURCES = frozenset({SOURCE_BLUESKY, SOURCE_THREADS, SOURCE_MASTODON})
 
 SHARE_SOURCES = frozenset({
     SOURCE_X, SOURCE_FACEBOOK, SOURCE_LINKEDIN,
@@ -108,7 +115,7 @@ SOURCES = frozenset({
     SOURCE_YOUTUBE, SOURCE_YOUTUBE_RU, SOURCE_YOUTUBE_FR,
     SOURCE_PODCAST, SOURCE_NEWSLETTER, SOURCE_X, SOURCE_SITE,
     SOURCE_GOOGLE_ADS,
-}) | SHARE_SOURCES
+}) | SHARE_SOURCES | SOCIAL_SOURCES
 
 # utm_medium — WHAT KIND of thing the click came from.
 MEDIUM_SHORT = "short"
