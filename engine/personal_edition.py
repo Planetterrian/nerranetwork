@@ -137,6 +137,10 @@ PERSONAL_ADDONS: Dict[str, Dict[str, str]] = {
     # in the member's lineup already told (engine.personal_stories). Not a
     # default — a member who never touched the toggles keeps whole episodes.
     "skip_repeats": {"tier": "personal", "label": "Skip repeated stories"},
+    # Dec 15 2026: the teams, leagues and athletes the member follows
+    # (engine.personal_sports): researched once per team per day and
+    # shared, so a member's segment costs no model call of its own.
+    "sports": {"tier": "personal", "label": "Your sports"},
 }
 
 #: What runs when a member has never touched the toggles: the full
@@ -221,6 +225,11 @@ class PersonalSpec:
     #: Personal data: prompt-only, never logged.
     routes: List["Route"] = field(default_factory=list)
     trips: List["Trip"] = field(default_factory=list)
+    #: Dec 15 2026 (engine.personal_sports): the teams, leagues, athletes
+    #: and events the member follows, capped to the tier, and how much of
+    #: each Mira reads (``full`` | ``scores`` | ``no_scores``).
+    sports: List[str] = field(default_factory=list)
+    sports_detail: str = "full"
     #: Resolved lazily by the builder (Open-Meteo geocoding, cached per
     #: city name within one run).
     latitude: Optional[float] = None
@@ -240,6 +249,9 @@ class PersonalSpec:
         # markets minute was off by default, so it never did.
         if self.addons is None and self.tickers:
             chosen = tuple(chosen) + ("markets",)
+        # Dec 15 2026: the same for the sports they follow.
+        if self.addons is None and self.sports:
+            chosen = tuple(chosen) + ("sports",)
         allowed = set(addons_for_tier(self.tier))
         return [a for a in chosen if a in allowed]
 
@@ -334,6 +346,8 @@ def validate_spec(raw: dict) -> Optional[PersonalSpec]:
         target_minutes = tm if tm in TARGET_MINUTES else None
     except (TypeError, ValueError):
         target_minutes = None
+    from engine.personal_sports import clean_detail, clean_sports
+    from engine.personal_sports import tier_max as sports_tier_max
     from engine.personal_travel import clean_routes, clean_trips
 
     today = _dt.datetime.now(_dt.timezone.utc).date()
@@ -343,7 +357,10 @@ def validate_spec(raw: dict) -> Optional[PersonalSpec]:
                         target_minutes=target_minutes,
                         tickers=clean_tickers(raw.get("tickers")),
                         routes=clean_routes(raw.get("routes")),
-                        trips=clean_trips(raw.get("trips"), today))
+                        trips=clean_trips(raw.get("trips"), today),
+                        sports=clean_sports(raw.get("sports"),
+                                            sports_tier_max(tier)),
+                        sports_detail=clean_detail(raw.get("sports_detail")))
 
 
 def clean_tickers(raw: object) -> Optional[List[str]]:
@@ -1603,6 +1620,9 @@ def _personal_chapter_pieces(
         pieces.append((COMMUTE_CHAPTER_TITLE, durations["commute"]))
     if durations.get("topics"):
         pieces.append(("Your topics", durations["topics"]))
+    if durations.get("sports"):
+        from engine.personal_sports import CHAPTER_TITLE as SPORTS_TITLE
+        pieces.append((SPORTS_TITLE, durations["sports"]))
     if durations.get("markets"):
         pieces.append(("Your markets minute", durations["markets"]))
     for i, seg in enumerate(segments):

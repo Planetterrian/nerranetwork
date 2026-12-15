@@ -648,3 +648,35 @@ host, or `--format show`. The classic prompt is byte-identical
 (`scripts/personal_rehearsal_specs.json`) in both formats from yesterday's
 slate, uploads nothing, and leaves the MP3s, chapters and transcripts as a
 3-day artifact. Guards `tests/test_personal_show_2026_12_02.py`.
+
+## Your sports (15 Dec 2026)
+
+Members name up to six teams, leagues, athletes or events on My Nerra (three
+are read on Personal, six on Personal News Network) and pick how much Mira
+reads: **full** (last result, next game, one piece of news), **scores** (result
+and next game) or **no scores** (next game and news, never a result, for a
+member who watches later). The `sports` add-on is the switch; naming a first
+team turns it on. The segment, "Your sports", runs after Your topics and
+before the markets minute. Code: `engine/personal_sports.py`; prompt
+`shows/prompts/nerra_personal_sports.txt`; guards
+`tests/test_personal_sports_2026_12_15.py`, `workers/gallery/test/personal.test.ts`.
+
+**Cost.** The research is about the team, never the member, so it runs once
+per distinct name per day, whoever follows it: one web-search-grounded call
+(grok-4.3, about 500 output tokens) carrying only the name and the date. The
+day's reports are cached in R2 at `personal/_sports/<date>.json`, so a rebuild
+or a second fan of the same club costs nothing; each member's segment is
+composed from those lines with no model call of its own. A name with nothing
+to report three days running (an off-season team) is re-checked weekly
+(`personal/_sports/state.json`), and a run researches at most 60 names, the
+most followed first. Expect roughly the cost of one topics brief per distinct
+team per day, shared across every member who follows it.
+
+**Honesty.** Every line names its source; a generic attribution drops the line;
+a result counts only from the previous day on, a fixture only within a week;
+a team with nothing new is left out, and a day with nothing at all is no
+segment, never filler.
+
+**Needs before it is live:** `npx wrangler deploy` of the gallery Worker (it
+stores and exports the new fields) and one dry-run listen of an edition with
+teams set (Actions "Rehearse Nerra Personal").
