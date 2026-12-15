@@ -177,6 +177,57 @@ def _r2_delete(client, key: str) -> None:
 # Specs
 # ---------------------------------------------------------------------------
 
+#: Dec 15 2026 (review proposal B): the free weekly edition. Sunday (the
+#: Eastern date the batch builds), about this many minutes, no add-ons.
+WEEKLY_FREE_WEEKDAY = 6
+WEEKLY_FREE_MINUTES = 20  # the shortest of TARGET_MINUTES
+
+
+def weekly_free_specs(raw: List[dict]) -> List[PersonalSpec]:
+    """The free accounts' weekly specs, validated like a member's and then
+    narrowed: the Personal tier's rules, no paid add-on (an empty add-on
+    choice), the length budget, and the weekly flag that closes Mira's
+    sign-off on the free edition."""
+    out: List[PersonalSpec] = []
+    for r in raw:
+        if not isinstance(r, dict):
+            continue
+        spec = validate_spec({**r, "tier": "personal", "addons": [],
+                              "target_minutes": WEEKLY_FREE_MINUTES})
+        if spec is None:
+            continue
+        spec.weekly_free = True
+        spec.topics, spec.tickers, spec.sports = [], [], []
+        spec.routes, spec.trips, spec.podcasts = [], [], []
+        out.append(spec)
+    return out
+
+
+def fetch_weekly_free_specs() -> List[PersonalSpec]:
+    """Free accounts from the Worker's bearer-only /api/admin/weekly-specs.
+    A Worker without the route (not yet deployed) is an empty list with a
+    log line, never a failed batch: the paid editions are already built."""
+    import requests
+
+    token = os.environ.get("PERSONAL_ADMIN_TOKEN", "").strip()
+    if not token:
+        return []
+    try:
+        resp = requests.get(f"{API_BASE}/api/admin/weekly-specs",
+                            headers={"Authorization": f"Bearer {token}"}, timeout=60)
+    except Exception as exc:  # noqa: BLE001 — the free edition never sinks the batch
+        logger.warning("weekly free editions skipped: %s", type(exc).__name__)
+        return []
+    if resp.status_code != 200:
+        logger.warning("weekly free editions skipped: HTTP %d from "
+                       "/api/admin/weekly-specs", resp.status_code)
+        return []
+    raw = (resp.json() or {}).get("specs", [])
+    specs = weekly_free_specs(raw if isinstance(raw, list) else [])
+    logger.info("weekly free specs: %d valid of %d", len(specs), len(raw))
+    return specs
+
+
 def load_specs(args) -> List[PersonalSpec]:
     if args.specs:
         raw = json.loads(Path(args.specs).read_text(encoding="utf-8"))
@@ -697,6 +748,7 @@ def plan_personalization(
     target_date: dt.date,
     episode_num: int,
     extra_mira_words: int = 0,
+    quotes: Optional[Dict[str, dict]] = None,
 ) -> Tuple[EditionContext, List["pstories.Cut"], List["pstories.SegmentStories"]]:
     """Everything personal about today's edition, before any audio is made:
     what this listener already heard, which stories two of their shows both
@@ -725,9 +777,16 @@ def plan_personalization(
         target = spec.target_minutes * 60.0
         if overhead + content - sum(c.seconds for c in cuts) > target:
             silences = {s.slug: _silences_for(s.slug, cache[s.slug]) for s in stories}
+            # Dec 15 2026 (proposal F): trims go least-theirs first — the
+            # rundown's weights, "less like this" lowest — never the end
+            # of whichever show is longest.
+            scores = pshow.story_scores(stories, spec, quotes=quotes or {},
+                                        past_rows=past_rows, target_date=target_date,
+                                        repeats=repeats)
             cuts += pstories.plan_length_cuts(stories, target, overhead, silences,
                                               already=cuts,
-                                              protect=topic_chapters(stories, spec))
+                                              protect=topic_chapters(stories, spec),
+                                              scores=scores)
     context = EditionContext(
         edition_number=episode_num, memory=memory, week_threads=threads,
         target_minutes=spec.target_minutes,
@@ -1090,7 +1149,8 @@ def build_for_spec(
         # trims, interests. The audio trims render before the links so a
         # failed render never leaves Mira naming a trim that did not happen.
         context, planned, stories = plan_personalization(
-            spec, segments, cache, episodes, target_date, episode_num, extra_words)
+            spec, segments, cache, episodes, target_date, episode_num, extra_words,
+            quotes=quotes)
         seg_paths, spans, kept = apply_cuts(planned, cache, stories, workdir)
         context = finish_context(context, stories, kept, spec, spans)
         # Oct 29 2026 — more of the edition is theirs, still no new model
@@ -1532,9 +1592,12 @@ def main() -> int:
                              "Worker's on-demand path")
     parser.add_argument("--replace", action="store_true",
                         help="Re-make the date even if it was already built")
+    parser.add_argument("--weekly-free", action="store_true",
+                        help="Also build the free accounts' weekly edition "
+                             "(automatic on Sundays with --fetch)")
     parser.add_argument("--format", default=None, choices=[pshow.CLASSIC, pshow.SHOW],
                         help="Edition format (default: NERRA_PERSONAL_FORMAT, "
-                             "else classic). 'show' adds the rundown, Mira's "
+                             "else show). 'show' adds the rundown, Mira's "
                              "asides, Elsewhere on Nerra and today's question")
     args = parser.parse_args()
     fmt = pshow.edition_format(args.format)
@@ -1551,6 +1614,17 @@ def main() -> int:
         if not specs:
             logger.error("--only: no active subscriber with that token")
             return 1
+    # Dec 15 2026 (proposal B): on Sundays the free accounts get a short
+    # edition of their own lineup, built after (and never instead of) the
+    # members'. Not on an --only rebuild, which is one paying member.
+    weekly: List[PersonalSpec] = []
+    if not args.only and (args.weekly_free or (
+            args.fetch and target_date.weekday() == WEEKLY_FREE_WEEKDAY)):
+        weekly = fetch_weekly_free_specs()
+        paid = {s.token for s in specs}
+        weekly = [w for w in weekly if w.token not in paid]
+    n_paid = len(specs)
+    specs = specs + weekly
     if not specs:
         logger.info("no active subscribers — nothing to do")
         return 0
@@ -1611,13 +1685,13 @@ def main() -> int:
                           outside_new=outside_new,
                           sports_desk=sports_desk):
             built += 1
-        if client is not None:
+        if client is not None and not spec.weekly_free:
             try:
                 ensure_specials(spec, client)
             except Exception as exc:  # noqa: BLE001 — one subscriber never sinks the batch
                 logger.error("%s…: specials sync failed: %s", spec.token[:8], exc)
-    logger.info("built %d/%d personal editions for %s",
-                built, len(specs), target_date)
+    logger.info("built %d/%d personal editions for %s (%d paid, %d free weekly)",
+                built, len(specs), target_date, n_paid, len(specs) - n_paid)
     if sports_desk.calls:
         logger.info("sports: %d research call(s) for %d followed name(s)",
                     sports_desk.calls, len(sports_desk.reports))

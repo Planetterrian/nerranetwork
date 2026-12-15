@@ -317,6 +317,11 @@ export function summariseAudioFetches(
   };
 }
 
+/** KV key holding the date the fetch counter first wrote (Dec 15 2026,
+ *  proposal H): the silent-feed alert waits a full window after it, so a
+ *  newly deployed counter never reads every member as silent. */
+export const AUDIO_FETCH_SINCE_KEY = "heard:__since";
+
 /** Days a fetch counts as recent in the feed-health counts. */
 export const AUDIO_FETCH_WINDOW_DAYS = 7;
 /** KV key holding the date (Eastern) a member's edition audio last left R2. */

@@ -32,6 +32,7 @@ import { MEMBER_SYMBOL_RE } from "./markets";
 import { cleanPodcasts, type MemberPodcast } from "./podcasts";
 import { applyEmailChange, EMAIL_SHOW_TAGS, readEmailState } from "./email";
 import {
+  AUDIO_FETCH_SINCE_KEY,
   audioFetchKey,
   BUILD_ETA_MINUTES,
   dispatchAvailable,
@@ -248,6 +249,60 @@ export const SPORTS_DETAIL = ["full", "scores", "no_scores"] as const;
 
 /** A member's followed teams, leagues, athletes and events: scrubbed like
  *  every free-text field, de-duplicated, at most SPORTS_MAX. */
+// ---------------------------------------------------------------------------
+// More like this / less like this (Dec 15 2026, review proposal G). Mirrors
+// engine.personal_edition.STORY_VOTES_MAX / clean_story_votes. A vote is a
+// story title from My Nerra's front page and +1 or -1; one per title, the
+// newest first. The builder reads them into the rundown and the length
+// budget; nothing else does.
+// ---------------------------------------------------------------------------
+
+export const STORY_VOTES_MAX = 30;
+export const STORY_VOTE_TITLE_MAX = 200;
+
+export interface StoryVote {
+  t: string;   // the story's title as the card showed it
+  v: 1 | -1;
+  d: string;   // ISO date of the vote
+}
+
+/** A title as the builder's _clean_free_text sees it: tags go whole,
+ *  then control characters, then whitespace, then the cap. */
+function cleanVoteTitle(raw: unknown): string {
+  return String(raw ?? "").replace(/<[^>]*>/g, " ").replace(/[\u0000-\u001f<>]/g, " ")
+    .replace(/\s+/g, " ").trim().slice(0, STORY_VOTE_TITLE_MAX);
+}
+
+/** A stored or posted vote list, cleaned: titles capped, votes exactly
+ *  +1/-1, one per title (the first, i.e. newest, wins), ≤ STORY_VOTES_MAX. */
+export function cleanStoryVotes(raw: unknown): StoryVote[] {
+  if (!Array.isArray(raw)) return [];
+  const out: StoryVote[] = [];
+  const seen = new Set<string>();
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const t = cleanVoteTitle((item as any).t);
+    const v = Number((item as any).v);
+    if (!t || (v !== 1 && v !== -1) || seen.has(t.toLowerCase())) continue;
+    seen.add(t.toLowerCase());
+    const d = String((item as any).d ?? "");
+    out.push({ t, v: v as 1 | -1, d: /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : "" });
+    if (out.length >= STORY_VOTES_MAX) break;
+  }
+  return out;
+}
+
+/** One vote applied to a list: 1/-1 puts the title first with that vote,
+ *  0 takes the title's vote away. */
+export function applyStoryVote(list: StoryVote[], title: string, vote: number,
+                               today: string): StoryVote[] {
+  const t = cleanVoteTitle(title);
+  if (!t) return cleanStoryVotes(list);
+  const rest = cleanStoryVotes(list).filter((x) => x.t.toLowerCase() !== t.toLowerCase());
+  if (vote !== 1 && vote !== -1) return rest;
+  return cleanStoryVotes([{ t, v: vote, d: today }, ...rest]);
+}
+
 export function cleanSports(raw: unknown): string[] {
   return cleanList(Array.isArray(raw) ? raw : [], SPORTS_MAX, SPORT_NAME_MAX);
 }
@@ -287,6 +342,9 @@ export interface MemberRecord {
   podcasts?: MemberPodcast[]; // Dec 15 2026: other podcasts, before/after the edition
   sports?: string[];      // Dec 15 2026: teams/leagues followed, ≤ SPORTS_MAX
   sports_detail?: (typeof SPORTS_DETAIL)[number]; // how much Mira reads
+  story_votes?: StoryVote[]; // Dec 15 2026: more/less like this, newest first
+  weekly_token?: string;     // Dec 15 2026: the free weekly edition's feed token
+  weekly_off?: boolean;      // Dec 15 2026: the free account turned the weekly edition off
   tier: string;          // "personal" | "personal_local"
   status: string;        // "none" | "active" | "cancelled"
   feed_token?: string;
@@ -543,6 +601,7 @@ export async function handleAccount(request: Request, env: Env): Promise<Respons
             podcasts: member.podcasts ?? [],
             sports: member.sports ?? [],
             sports_detail: member.sports_detail ?? "full",
+            story_votes: cleanStoryVotes(member.story_votes ?? []),
           }
         : null,
       tier: member?.tier || "none",
@@ -560,6 +619,15 @@ export async function handleAccount(request: Request, env: Env): Promise<Respons
       // left — so the page can offer "Build my edition now" after a
       // change instead of "check back tomorrow".
       today: active ? await todayStatus(env, member!.feed_token!) : null,
+      // Dec 15 2026 (proposal B): the free weekly edition — its feed once
+      // the first one is built, and whether the account turned it off.
+      weekly: active ? null : {
+        on: !member?.weekly_off,
+        feed_url: member?.weekly_token && !member.weekly_off
+          ? `https://api.nerranetwork.com/api/feed/${member.weekly_token}/feed.rss` : null,
+        latest: member?.weekly_token && !member.weekly_off
+          ? await readLatestEditionDate(env, member.weekly_token) : null,
+      },
     },
     perks: {
       // Set via `wrangler secret put MEMBER_BOOK_CODE` (or a plain var) —
@@ -869,6 +937,8 @@ export async function handlePreferences(
   const sports = body?.sports !== undefined ? cleanSports(body.sports) : undefined;
   const sportsDetail = body?.sports_detail !== undefined
     ? cleanSportsDetail(body.sports_detail) : undefined;
+  // Dec 15 2026 — the free weekly edition: absent = untouched.
+  const weeklyOff = typeof body?.weekly_edition === "boolean" ? !body.weekly_edition : undefined;
 
   const existing: MemberRecord = stored || {
     shows: [], first_name: "", city: "", tier: "none", status: "none",
@@ -893,8 +963,12 @@ export async function handlePreferences(
     ...(podcasts !== undefined ? { podcasts } : {}),
     ...(sports !== undefined ? { sports } : {}),
     ...(sportsDetail !== undefined ? { sports_detail: sportsDetail } : {}),
+    ...(weeklyOff !== undefined ? { weekly_off: weeklyOff } : {}),
     updated_at: new Date().toISOString(),
   };
+  // Dec 15 2026: a verified save proves the address — the record is no
+  // longer one an unverified form made (mayUseRecord, weeklyEligible).
+  if (sess.verified) delete rec.created_iat;
   await saveMember(env, email, rec);
   // Nov 1 2026: the Nerra Daily email follows the lineup. Shows added here
   // join the email; shows REMOVED from the lineup leave it. A show followed
@@ -919,6 +993,42 @@ export async function handlePreferences(
     sports: rec.sports ?? [],
     sports_detail: rec.sports_detail ?? "full",
   } });
+}
+
+// ---------------------------------------------------------------------------
+// POST /api/account/story-vote  (Dec 15 2026, review proposal G)
+//
+// {title, vote: 1 | -1 | 0} from a My Nerra story card. Any account may
+// vote (the free weekly edition reads them too); the same session rule as
+// every preference write (mayUseRecord).
+// ---------------------------------------------------------------------------
+
+export async function handleStoryVote(request: Request, env: Env): Promise<Response> {
+  if (!env.RATE_LIMIT_KV) return notConfigured(request);
+  const sess = await sessionFromCookie(request, env);
+  if (!sess) return jsonResponse(request, 401, { ok: false, error: "auth required" });
+  const stored = await loadMember(env, sess.email);
+  if (!mayUseRecord(sess, stored)) return verifyRequired(request);
+  const notJson = requireJsonBody(request);
+  if (notJson) return notJson;
+  let body: any;
+  try {
+    body = await request.json();
+  } catch {
+    return jsonResponse(request, 400, { ok: false, error: "invalid json" });
+  }
+  const title = String(body?.title ?? "");
+  if (!title.trim()) return jsonResponse(request, 400, { ok: false, error: "title required" });
+  const vote = Number(body?.vote);
+  const existing: MemberRecord = stored || {
+    shows: [], first_name: "", city: "", tier: "none", status: "none",
+    ...(sess.verified ? {} : { created_iat: sess.iat }),
+    updated_at: "",
+  };
+  const votes = applyStoryVote(existing.story_votes ?? [], title, vote, todayIso());
+  await saveMember(env, sess.email, { ...existing, story_votes: votes,
+                                      updated_at: new Date().toISOString() });
+  return jsonResponse(request, 200, { ok: true, story_votes: votes });
 }
 
 // ---------------------------------------------------------------------------
@@ -1455,11 +1565,18 @@ export async function handlePersonalFeed(
     return jsonResponse(request, 400, { ok: false, error: "bad request" });
   }
   const email = await env.RATE_LIMIT_KV.get(`feedtok:${token}`);
-  if (!email) {
+  // Dec 15 2026 (proposal B): a free account's weekly edition is served
+  // from its own token, for as long as the record holds that token and the
+  // weekly edition is on. It never unlocks a paid feed.
+  const weeklyEmail = email ? null : await env.RATE_LIMIT_KV.get(`weeklytok:${token}`);
+  if (!email && !weeklyEmail) {
     return jsonResponse(request, 404, { ok: false, error: "not found" });
   }
-  const member = await loadMember(env, email);
-  if (!member || member.status !== "active") {
+  const member = await loadMember(env, (email || weeklyEmail)!);
+  const servable = email
+    ? member?.status === "active"
+    : !!member && member.weekly_token === token && !member.weekly_off;
+  if (!member || !servable) {
     return jsonResponse(request, 404, { ok: false, error: "not found" });
   }
   const key = `personal/${token}/${file}`;
@@ -1511,13 +1628,16 @@ export async function handlePersonalFeed(
     if (hasSize) headers.set("Content-Length", String(size));
     return new Response(null, { status: 200, headers });
   }
-  if (file.endsWith(".mp3") && (!span || span.start === 0)) {
+  if (email && file.endsWith(".mp3") && (!span || span.start === 0)) {
     // Dec 15 2026: one date per member per day, never an error for the app.
     try {
       const key = audioFetchKey(token);
       const today = todayIso();
       if ((await env.RATE_LIMIT_KV.get(key)) !== today) {
         await env.RATE_LIMIT_KV.put(key, today, { expirationTtl: 90 * 86_400 });
+        if (!(await env.RATE_LIMIT_KV.get(AUDIO_FETCH_SINCE_KEY))) {
+          await env.RATE_LIMIT_KV.put(AUDIO_FETCH_SINCE_KEY, today);
+        }
       }
     } catch (e) {
       console.log("feed: fetch note skipped:", (e as Error).message);
@@ -1630,6 +1750,8 @@ export async function handleAdminSpecs(
           ...(rec.podcasts?.length ? { podcasts: cleanPodcasts(rec.podcasts) } : {}),
           // Dec 15 2026: the sports they follow (re-cleaned by the builder).
           ...(rec.sports?.length ? { sports: rec.sports, sports_detail: rec.sports_detail ?? "full" } : {}),
+          // Dec 15 2026: more/less like this (re-cleaned by the builder).
+          ...(rec.story_votes?.length ? { story_votes: cleanStoryVotes(rec.story_votes) } : {}),
           default_lineup: (rec.shows?.length ?? 0) < 2,
         });
       }
@@ -1832,5 +1954,106 @@ export async function handleFeedHealth(
   return jsonResponse(request, 200, {
     ok: true, ...summariseFeedFreshness(latest, todayIso(now)),
     ...summariseAudioFetches(fetched, todayIso(now)),
+    audio_counter_since: await env.RATE_LIMIT_KV.get(AUDIO_FETCH_SINCE_KEY),
   });
+}
+
+// ---------------------------------------------------------------------------
+// GET /api/admin/weekly-specs  (Dec 15 2026, review proposal B)
+//
+// The free accounts' weekly edition: every record with no active plan, made
+// by a VERIFIED session (an unverified form can create a record for any
+// address; that one never gets an edition), and the weekly edition not
+// turned off. A record gets its weekly token here, once. Same shape as
+// /personal-specs, minus every paid field; no email in the response.
+// ---------------------------------------------------------------------------
+
+export function weeklyEligible(rec: MemberRecord): boolean {
+  return rec.status !== "active" && !rec.weekly_off && rec.created_iat === undefined;
+}
+
+export async function handleWeeklySpecs(request: Request, env: Env): Promise<Response> {
+  if (!env.RATE_LIMIT_KV || !env.PERSONAL_ADMIN_TOKEN) return notConfigured(request);
+  const auth = request.headers.get("Authorization") || "";
+  if (!bearerEquals(auth, `Bearer ${env.PERSONAL_ADMIN_TOKEN}`)) {
+    return jsonResponse(request, 401, { ok: false, error: "auth required" });
+  }
+  const specs: object[] = [];
+  let cursor: string | undefined;
+  do {
+    const page = await env.RATE_LIMIT_KV.list({ prefix: "member:", cursor });
+    for (const key of page.keys) {
+      const raw = await env.RATE_LIMIT_KV.get(key.name);
+      if (!raw) continue;
+      let rec: MemberRecord;
+      try {
+        rec = JSON.parse(raw);
+      } catch {
+        continue;
+      }
+      if (!weeklyEligible(rec)) continue;
+      const email = key.name.slice("member:".length);
+      if (!rec.weekly_token) {
+        rec.weekly_token = randomToken();
+        await env.RATE_LIMIT_KV.put(`weeklytok:${rec.weekly_token}`, email);
+        await saveMember(env, email, rec);
+      }
+      const chosen = (rec.shows?.length ?? 0) >= 2 ? rec.shows : [...DEFAULT_LINEUP];
+      specs.push({
+        token: rec.weekly_token,
+        shows: chosen,
+        first_name: rec.first_name || "",
+        ...(rec.profile ? { profile: rec.profile } : {}),
+        ...(rec.story_votes?.length ? { story_votes: cleanStoryVotes(rec.story_votes) } : {}),
+      });
+    }
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  return jsonResponse(request, 200, { ok: true, specs });
+}
+
+// ---------------------------------------------------------------------------
+// GET /api/admin/personal-silent  (Dec 15 2026, review proposal H)
+//
+// The paying members whose edition audio has not left R2 in
+// AUDIO_FETCH_WINDOW_DAYS days: first name, address and the last fetch
+// date, for a personal note from the operator. Bearer-only on the ADMIN
+// token (never the demand token), never logged, never written to the repo:
+// the daily audit reads only the count from /personal-feed-health.
+// ---------------------------------------------------------------------------
+
+export async function handleSilentMembers(
+  request: Request,
+  env: Env,
+  now = new Date(),
+): Promise<Response> {
+  if (!env.RATE_LIMIT_KV || !env.PERSONAL_ADMIN_TOKEN) return notConfigured(request);
+  const auth = request.headers.get("Authorization") || "";
+  if (!bearerEquals(auth, `Bearer ${env.PERSONAL_ADMIN_TOKEN}`)) {
+    return jsonResponse(request, 401, { ok: false, error: "auth required" });
+  }
+  const today = todayIso(now);
+  const silent: { first_name: string; email: string; last_fetched: string | null }[] = [];
+  let cursor: string | undefined;
+  do {
+    const page = await env.RATE_LIMIT_KV.list({ prefix: "member:", cursor });
+    for (const key of page.keys) {
+      const raw = await env.RATE_LIMIT_KV.get(key.name);
+      if (!raw) continue;
+      let rec: MemberRecord;
+      try {
+        rec = JSON.parse(raw);
+      } catch {
+        continue;
+      }
+      if (rec.status !== "active" || !rec.feed_token) continue;
+      const last = await env.RATE_LIMIT_KV.get(audioFetchKey(rec.feed_token));
+      if (summariseAudioFetches([last], today).audio_not_fetched_7d) {
+        silent.push({ first_name: rec.first_name || "", email: key.name.slice("member:".length),
+                      last_fetched: last });
+      }
+    }
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  return jsonResponse(request, 200, { ok: true, today, silent });
 }

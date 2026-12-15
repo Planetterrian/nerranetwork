@@ -132,6 +132,13 @@
         .me-play.is-round { width: 36px; height: 36px; padding: 0; justify-content: center; }
         .me-play.is-round .ic { margin-left: 2px; }
         .me-play.is-round.is-playing .ic { margin-left: 0; }
+        .me-weekly { margin-bottom: var(--sp-5); padding-bottom: var(--sp-4); border-bottom: 1px solid var(--lt-rule); }
+        .me-weekly-toggle { display: inline-flex; gap: 8px; align-items: center; margin-top: var(--sp-2); }
+        /* Dec 15 2026: more / less like this (review proposal G) */
+        .me-vote { font-family: var(--font-ui); font-size: 0.74rem; font-weight: 600; color: var(--lt-muted, #B8B8C8); background: transparent;
+            border: 1px solid var(--lt-rule); border-radius: 999px; padding: 4px 10px; cursor: pointer; line-height: 1.2; }
+        .me-vote:hover { color: var(--nn-white); }
+        .me-vote[aria-pressed="true"] { color: var(--nn-white); border-color: var(--nn-purple-text, #A78BFA); background: rgba(167,139,250,0.14); }
         .me-played { font-family: var(--font-ui); font-size: 0.72rem; font-weight: 700; color: #34D399; letter-spacing: 0.02em; }
         .me-len { font-variant-numeric: tabular-nums; }
 
@@ -520,6 +527,21 @@
                             {% endif %}
                         </div>
                         {% endif %}
+                    </div>
+
+                    {#- Dec 15 2026 (review proposal B): the free account's Sunday edition. -#}
+                    <div id="nn-weekly" class="me-weekly" hidden>
+                        <p class="lt-edition-label">Free with your account</p>
+                        <h2 class="lt-hl">Your Sunday edition</h2>
+                        <p class="lt-edition-note">Every Sunday morning Mira makes you a short edition, about
+                           twenty minutes, from the shows in your lineup below. Free, in your podcast app or
+                           right here.</p>
+                        <p class="me-fine" id="nn-weekly-status"></p>
+                        <div class="me-ed-actions" id="nn-weekly-add" hidden>
+                            <a class="lt-btn" id="nn-weekly-apple" href="#">Add to Apple Podcasts</a>
+                            <a class="lt-btn" id="nn-weekly-page" href="#">Other podcast apps</a>
+                        </div>
+                        <label class="me-fine me-weekly-toggle"><input type="checkbox" id="nn-weekly-on" checked> Make my free Sunday edition</label>
                     </div>
 
                     <div id="nn-feed-upsell" hidden>
@@ -985,7 +1007,7 @@ var NN = (function () {
   var SAMPLE_URL = {{ sample_url | tojson }};
   var state = { shows: [], all: [], addons: null, addonsTouched: false, tier: 'none', active: false,
                 status: 'none', front: null, editions: [], feedUrl: '', tickers: null, quotes: {},
-                podcasts: [], podHits: [] };
+                podcasts: [], podHits: [], votes: null };
   var PODCASTS_MAX = {{ podcasts_max }};
   var SHOW_META = {{ personal_shows | tojson }};
   var META = {}; SHOW_META.forEach(function (s) { META[s.slug] = s; });
@@ -1099,6 +1121,61 @@ var NN = (function () {
     return '<a class="nn-read' + (round ? ' is-round' : '') + '" href="' + esc(href) + '" aria-label="Read ' + esc(showName(s.slug))
       + ' episode ' + esc(s.episode_num) + '"><span class="ic" aria-hidden="true"></span>' + (round ? '' : 'Read') + '</a>';
   }
+  // More / less like this (Dec 15 2026, review proposal G): a signed-in
+  // listener tells Mira which stories they want more or less of; the
+  // edition's rundown and its length budget read the votes.
+  function voteOf(s) {
+    var t = String(s.hook || '').toLowerCase();
+    var hit = (state.votes || []).filter(function (x) { return String(x.t).toLowerCase() === t; })[0];
+    return hit ? hit.v : 0;
+  }
+  function voteBtns(s) {
+    if (!state.votes || !s.hook) { return ''; }
+    var v = voteOf(s), key = esc(s.slug) + '|' + esc(s.episode_num);
+    return '<button type="button" class="me-vote" data-vote="1" data-vote-key="' + key + '" aria-pressed="' + (v === 1) + '">More like this</button>'
+      + '<button type="button" class="me-vote" data-vote="-1" data-vote-key="' + key + '" aria-pressed="' + (v === -1) + '">Less like this</button>';
+  }
+  function sendVote(b) {
+    var s = findStory(b.getAttribute('data-vote-key')); if (!s) { return; }
+    var want = Number(b.getAttribute('data-vote'));
+    var vote = voteOf(s) === want ? 0 : want;
+    fetch(API + '/api/account/story-vote', { method: 'POST', credentials: 'include',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: s.hook, vote: vote }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.ok) { state.votes = d.story_votes || []; renderFront(); }
+      }).catch(function () {});
+  }
+  // The free Sunday edition (Dec 15 2026, review proposal B).
+  function renderWeekly(w) {
+    var box = el('nn-weekly'); if (!box) { return; }
+    box.hidden = !w;
+    if (!w) { return; }
+    el('nn-weekly-on').checked = w.on !== false;
+    var on = w.on !== false;
+    el('nn-weekly-add').hidden = !(on && w.feed_url);
+    el('nn-weekly-status').textContent = !on ? 'Off. Tick the box to get it again from next Sunday.'
+      : (w.latest ? 'Latest: ' + w.latest + '. The next one arrives Sunday morning.'
+                  : 'Your first one arrives Sunday morning, after you have picked at least two shows.');
+    if (on && w.feed_url) {
+      var bare = w.feed_url.replace(/^https?:\/\//, '');
+      el('nn-weekly-apple').href = 'podcast://' + bare;
+      var tok = /\/api\/feed\/([0-9a-f]{32})\/feed\.rss$/.exec(w.feed_url);
+      el('nn-weekly-page').href = tok ? '{{ path_prefix }}add.html#' + tok[1] : w.feed_url;
+    }
+    if (!el('nn-weekly-on')._nnWired) {
+      el('nn-weekly-on')._nnWired = true;
+      el('nn-weekly-on').addEventListener('change', function () {
+        var want = el('nn-weekly-on').checked;
+        fetch(API + '/api/account/preferences', { method: 'POST', credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ shows: state.shows, first_name: el('nn-name').value,
+                                 cities: listValues(cityInputs()), topics: listValues(topicInputs()),
+                                 weekly_edition: want }) })
+          .then(function (r) { if (r.ok) { w.on = want; renderWeekly(w); } }).catch(function () {});
+      });
+    }
+  }
   function kicker(s, hub) {
     return '<p class="lt-kicker">' + (hub && s.hub_heading ? '<span class="lt-hub">' + esc(s.hub_heading) + '</span>' : '')
       + '<a href="' + esc(safeUrl(s.show_page) || '#') + '">' + esc(showName(s.slug)) + '</a></p>';
@@ -1211,14 +1288,14 @@ var NN = (function () {
         + '<div class="lt-lead-body">'
         + (more.length ? '<p class="lt-more-label">Also in this episode</p><ul class="lt-more">'
             + more.map(function (h) { return '<li>' + esc(h) + '</li>'; }).join('') + '</ul>' : '')
-        + meta(lead) + '</div></article>';
+        + meta(lead) + (state.votes ? '<div class="me-acts" style="margin-top:8px;">' + voteBtns(lead) + '</div>' : '') + '</div></article>';
       var rail = latest.filter(function (s) { return s !== lead; })
         .sort(function (a, b) { return String((b.stamp || {}).iso || b.date_raw).localeCompare(String((a.stamp || {}).iso || a.date_raw)); });
       html += '<aside class="lt-latest" aria-labelledby="nn-latest-h"><h3 class="lt-rail-h" id="nn-latest-h">Latest from your shows</h3><ol>'
         + (rail.length ? rail.slice(0, 8).map(function (s) {
             return '<li style="--show-color:' + esc(showColor(s.slug)) + ';"><p class="lt-kicker"><a href="' + esc(safeUrl(s.show_page) || '#') + '">'
               + esc(showName(s.slug)) + '</a> <span class="lt-rail-when">' + whenHtml(s) + '</span></p>' + hl(s, 'h4')
-              + '<div class="me-acts" style="margin-top:6px;">' + playBtn(s, false) + readBtn(s, false) + '</div></li>';
+              + '<div class="me-acts" style="margin-top:6px;">' + playBtn(s, false) + readBtn(s, false) + voteBtns(s) + '</div></li>';
           }).join('') : '<li><p class="me-p me-muted" style="margin:0;">Add more shows to fill this column.</p></li>')
         + '</ol></aside></div>';
       // Oct 31 2026: the rail already lists every other show's latest, so
@@ -1548,6 +1625,7 @@ var NN = (function () {
       // they subscribe. Beyond the tier's count is greyed.
       inp.disabled = i > 0 && i >= lim.cities;
     });
+    state.votes = prefs.story_votes || [];
     var topics = prefs.topics || [];
     topicInputs().forEach(function (inp, i) { inp.value = topics[i] || ''; inp.disabled = false; });
     fillTravel(prefs);
@@ -1993,8 +2071,9 @@ var NN = (function () {
     return stories(slug).filter(function (s) { return String(s.episode_num) === num; })[0] || null;
   }
   document.addEventListener('click', function (ev) {
-    var b = ev.target.closest ? ev.target.closest('[data-play],[data-edition],[data-add-show],[data-ed-notes]') : null;
+    var b = ev.target.closest ? ev.target.closest('[data-play],[data-edition],[data-add-show],[data-ed-notes],[data-vote]') : null;
     if (!b) { return; }
+    if (b.hasAttribute('data-vote')) { sendVote(b); return; }
     if (b.hasAttribute('data-ed-notes')) { editionNotes(Number(b.getAttribute('data-ed-notes'))); return; }
     if (b.hasAttribute('data-add-show')) { addShow(b.getAttribute('data-add-show')); return; }
     if (b.hasAttribute('data-edition')) { NN.playEdition(Number(b.getAttribute('data-edition'))); return; }
@@ -2289,6 +2368,7 @@ var NN = (function () {
         loadFront(function () { renderLineup(); renderFront(); renderTopics(); renderTomorrow(); renderMarkets(); });
         renderMarkets(); loadMarkets();
         if (state.tickersFromBrowser) { setTimeout(function () { NN.save(); }, 0); }
+        renderWeekly(feedUrl ? null : (data.member && data.member.weekly));
         el('nn-feed-active').hidden = !feedUrl;
         el('nn-feed-upsell').hidden = !!feedUrl || cancelled;
         el('nn-feed-cancelled').hidden = !cancelled || !!feedUrl;

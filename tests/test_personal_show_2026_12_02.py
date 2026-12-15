@@ -64,14 +64,15 @@ def _stories(slug="mag7", show="MAG 7 Daily", chapters=None, transcript=None,
 
 
 class TestTheSwitch:
-    def test_off_unless_asked(self, monkeypatch):
+    def test_on_unless_classic_is_asked(self, monkeypatch):
+        # Dec 15 2026: the show format is the default; classic is the opt-out.
         monkeypatch.delenv(sh.FORMAT_ENV, raising=False)
-        assert sh.edition_format() == sh.CLASSIC
-        assert sh.edition_format("") == sh.CLASSIC
-        assert sh.edition_format("SHOW") == sh.SHOW
-        monkeypatch.setenv(sh.FORMAT_ENV, "show")
         assert sh.edition_format() == sh.SHOW
-        assert sh.edition_format("classic") == sh.CLASSIC
+        assert sh.edition_format("") == sh.SHOW
+        assert sh.edition_format("CLASSIC") == sh.CLASSIC
+        monkeypatch.setenv(sh.FORMAT_ENV, "classic")
+        assert sh.edition_format() == sh.CLASSIC
+        assert sh.edition_format("show") == sh.SHOW
 
     def test_classic_prompt_has_no_show_block(self):
         blocks = personal_context_blocks(_spec(), EditionContext())

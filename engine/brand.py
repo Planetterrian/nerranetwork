@@ -1379,3 +1379,23 @@ def sponsor_label(kind: str, language: str = "en", *, table: str = "line") -> st
     by_kind = tables[table]
     entry = by_kind.get(kind) or by_kind["sponsor"]
     return entry.get((language or "en").lower()[:2]) or entry["en"]
+
+
+# ---------------------------------------------------------------------------
+# Dec 15 2026 (Nerra Personal review, proposal D): the one weekly ask for
+# Nerra Personal in Nerra Daily's audio, where the listeners are. The facts
+# Mira may state, never a sentence for her to read (de-seed by shape): she
+# words it herself in the sign-off on NERRA_DAILY_PERSONAL_ASK_WEEKDAY only.
+# ---------------------------------------------------------------------------
+
+#: Saturday (0 = Monday): the eve of the free Sunday edition.
+NERRA_DAILY_PERSONAL_ASK_WEEKDAY = 5
+NERRA_DAILY_PERSONAL_ASK = (
+    "TODAY ONLY, in the sign-off, before the goodbye, one or two plain "
+    "sentences about My Nerra: anyone can make a free account at "
+    "nerranetwork.com, pick the shows they want, and get a short edition of "
+    "just those shows, made by you, every Sunday; Nerra Personal makes one "
+    "every morning, with their city's news first. Word it your own way, as "
+    "an aside from you, never as an advertisement: no price, no urgency, no "
+    "superlative, and nothing about Nerra Personal beyond these facts."
+)

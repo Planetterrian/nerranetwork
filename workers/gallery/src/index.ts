@@ -46,6 +46,9 @@ import {
   handleFeedHealth,
   handlePersonalFeed,
   handlePreferences,
+  handleStoryVote,
+  handleSilentMembers,
+  handleWeeklySpecs,
   handleRebuild,
   handleStripeWebhook,
   sessionFromCookie,
@@ -123,6 +126,9 @@ export default {
           return await handleAccount(request, env);
         case "POST /api/account/preferences":
           return await handlePreferences(request, env);
+        case "POST /api/account/story-vote":
+          // Dec 15 2026: more/less like this on My Nerra's story cards.
+          return await handleStoryVote(request, env);
         case "POST /api/account/checkout-ref":
           return await handleCheckoutRef(request, env);
         case "POST /api/account/portal":
@@ -142,6 +148,12 @@ export default {
           return await handleShowDemand(request, env);
         case "GET /api/admin/personal-feed-health":
           return await handleFeedHealth(request, env);
+        case "GET /api/admin/weekly-specs":
+          // Dec 15 2026: the free accounts' Sunday edition.
+          return await handleWeeklySpecs(request, env);
+        case "GET /api/admin/personal-silent":
+          // Dec 15 2026: who to write to when an edition goes unplayed.
+          return await handleSilentMembers(request, env);
         case "GET /api/markets":
           // Oct 19 2026: live quotes for the front page's markets strip.
           return await handleMarkets(request, ctx);

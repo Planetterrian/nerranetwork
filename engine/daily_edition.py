@@ -1302,7 +1302,19 @@ def build_links_prompt(
         aoai_block=aoai_block,
         recent_openers=recent_openers,
         recent_signoffs=recent_signoffs,
+        personal_ask=personal_ask_line(target_date),
     )
+
+
+def personal_ask_line(target_date: _dt.date) -> str:
+    """Dec 15 2026 (Nerra Personal review, proposal D): the weekly My Nerra
+    ask in the sign-off, as a prompt line on one weekday and empty (the
+    prompt byte-identical) on the other six. ⚠️ AUDIO, Saturdays."""
+    from engine.brand import NERRA_DAILY_PERSONAL_ASK, NERRA_DAILY_PERSONAL_ASK_WEEKDAY
+
+    if target_date.weekday() != NERRA_DAILY_PERSONAL_ASK_WEEKDAY:
+        return ""
+    return f"- {NERRA_DAILY_PERSONAL_ASK}\n"
 
 
 def links_reply_problem(text: str, handoff_count: int) -> str:
