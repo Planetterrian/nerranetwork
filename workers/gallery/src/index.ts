@@ -17,6 +17,7 @@
  *   POST /api/account/rebuild      - build / rebuild today's edition now (dispatches the batch repo)
  *   GET|POST /api/account/email    - the Nerra Daily email's shows and frequency (Buttondown tags)
  *   GET  /api/download    - stream a private R2 object
+ *   GET  /api/podcasts/search|top, POST /api/podcasts/resolve - other podcasts for Nerra Personal
  *   GET  /api/health      - liveness ping (no auth)
  *
  * Everything else falls through to 404.
@@ -47,13 +48,23 @@ import {
   handlePreferences,
   handleRebuild,
   handleStripeWebhook,
+  sessionFromCookie,
 } from "./personal";
 import * as resend from "./resend";
 import { handleMarkets } from "./markets";
+import {
+  handlePodcastResolve,
+  handlePodcastSearch,
+  handlePodcastTop,
+} from "./podcasts";
 import { handleLanding, handleLandingCounts } from "./landings";
 import type { Env, HandlerDeps } from "./types";
 
 const DEPS: HandlerDeps = { buttondown, resend };
+
+async function signedIn(request: Request, env: Env): Promise<boolean> {
+  return (await sessionFromCookie(request, env)) !== null;
+}
 
 // /api/feed/<token>/<file> — the one wildcard route (private feeds).
 const FEED_PATH_RE = /^\/api\/feed\/([a-f0-9]{16,64})\/([A-Za-z0-9_.-]+)$/;
@@ -134,6 +145,13 @@ export default {
         case "GET /api/markets":
           // Oct 19 2026: live quotes for the front page's markets strip.
           return await handleMarkets(request, ctx);
+        // Dec 15 2026: other podcasts in Nerra Personal (podcasts.ts).
+        case "GET /api/podcasts/search":
+          return await handlePodcastSearch(request, env, signedIn);
+        case "GET /api/podcasts/top":
+          return await handlePodcastTop(request);
+        case "POST /api/podcasts/resolve":
+          return await handlePodcastResolve(request, env, signedIn);
         case "GET /api/health":
           return jsonResponse(request, 200, { ok: true });
         default:

@@ -8482,6 +8482,10 @@ def generate_account_page(*, dry_run=False, output_dir=None):
     ]
     ctx["sports_ideas"] = list(_psports.SPORTS_IDEAS)
     ctx["target_minutes_options"] = list(TARGET_MINUTES)
+    # Dec 15 2026: other podcasts (engine.personal_podcasts; the Worker
+    # mirrors the cap, drift-guarded).
+    from engine.personal_podcasts import PODCASTS_MAX
+    ctx["podcasts_max"] = PODCASTS_MAX
     # Books for members (Sep 14 2026): the library card lists every
     # listed volume; the download link answers only for active PNN
     # members (Worker /api/books). Public metadata only — the private
@@ -9786,7 +9790,8 @@ _LEGAL_PAGES = {
 # moves on every regeneration tells readers nothing).
 LEGAL_PAGES_UPDATED_LABEL = "October 18, 2026"
 #: A page whose copy changed after the shared label (Dec 1 2026: the privacy
-#: policy names the first-touch details a signup keeps). The others keep the
+#: policy names the first-touch details a signup keeps; Dec 15: the other
+#: podcasts a member follows). The others keep the
 #: shared label, so a page never says it was reviewed when it was not.
 LEGAL_PAGE_UPDATED_OVERRIDES = {"privacy_policy": "December 15, 2026"}
 

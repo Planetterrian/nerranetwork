@@ -47,7 +47,8 @@ class TestPrivacyEnhancedConversionsDisclosure:
     def test_last_updated_is_october_18_2026(self):
         html = _read("privacy-policy.html")
         # Dec 1 2026: bumped again for the first-touch disclosure
-        # (LEGAL_PAGE_UPDATED_OVERRIDES in generate_html.py).
+        # (LEGAL_PAGE_UPDATED_OVERRIDES in generate_html.py); Dec 15 2026
+        # for the other podcasts a Nerra Personal member follows.
         assert "Last updated December 15, 2026" in html
         assert "Last reviewed December 15, 2026" in html
         # Generator label is the source for {{ updated_label }} on regen.

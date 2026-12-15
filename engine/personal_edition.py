@@ -44,6 +44,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Dict, Iterable, List, Optional, Sequence, Tuple
 
 if TYPE_CHECKING:  # pragma: no cover
+    from engine.personal_podcasts import OutsidePodcast
     from engine.personal_travel import Route, Trip
 
 from engine.daily_edition import (
@@ -225,6 +226,10 @@ class PersonalSpec:
     #: Personal data: prompt-only, never logged.
     routes: List["Route"] = field(default_factory=list)
     trips: List["Trip"] = field(default_factory=list)
+    #: Dec 15 2026 (engine.personal_podcasts): podcasts from outside the
+    #: network the member follows, in their order, each before or after the
+    #: edition. Personal data: never logged.
+    podcasts: List["OutsidePodcast"] = field(default_factory=list)
     #: Dec 15 2026 (engine.personal_sports): the teams, leagues, athletes
     #: and events the member follows, capped to the tier, and how much of
     #: each Mira reads (``full`` | ``scores`` | ``no_scores``).
@@ -346,6 +351,7 @@ def validate_spec(raw: dict) -> Optional[PersonalSpec]:
         target_minutes = tm if tm in TARGET_MINUTES else None
     except (TypeError, ValueError):
         target_minutes = None
+    from engine.personal_podcasts import clean_podcasts
     from engine.personal_sports import clean_detail, clean_sports
     from engine.personal_sports import tier_max as sports_tier_max
     from engine.personal_travel import clean_routes, clean_trips
@@ -358,6 +364,7 @@ def validate_spec(raw: dict) -> Optional[PersonalSpec]:
                         tickers=clean_tickers(raw.get("tickers")),
                         routes=clean_routes(raw.get("routes")),
                         trips=clean_trips(raw.get("trips"), today),
+                        podcasts=clean_podcasts(raw.get("podcasts")),
                         sports=clean_sports(raw.get("sports"),
                                             sports_tier_max(tier)),
                         sports_detail=clean_detail(raw.get("sports_detail")))
@@ -433,6 +440,9 @@ class EditionContext:
     #: block — the planned rundown, asides, elsewhere pick and question.
     #: Empty in the classic edition, so its prompt is byte-identical.
     show_block: str = ""
+    #: Dec 15 2026 (engine.personal_podcasts.mira_lines): outside episodes
+    #: new in their feed today, and where they sit. Empty = byte-identical.
+    outside: List[str] = field(default_factory=list)
 
 
 def _bullets(lines: List[str]) -> str:
@@ -713,6 +723,14 @@ def personal_context_blocks(spec: PersonalSpec,
             "SHOWS IN THEIR LINEUP WITH NO EPISODE TODAY:\n" + _bullets(ctx.absent)
             + "\nSay so once, in a short clause in the intro, so they are not "
             "left wondering; never apologise for it.")
+    if ctx.outside:
+        edition.append(
+            "NEW IN THEIR FEED TODAY FROM OTHER PODCASTS THEY FOLLOW (separate "
+            "episodes in their feed, the publishers' own audio — not part of "
+            "this edition, and you have not heard them):\n" + _bullets(ctx.outside)
+            + "\nThe intro or the sign-off may point to them in one short clause, "
+            "by show name only. Never describe or summarise an episode: you "
+            "know only its title.")
 
     if ctx.markets:
         markets = (
@@ -1351,6 +1369,7 @@ def build_personal_feed_xml(
     *,
     cover: bool = False,
     specials: Optional[List[dict]] = None,
+    outside: Optional[List[dict]] = None,
 ) -> str:
     """Personal RSS from the subscriber's episode state (newest first).
 
@@ -1429,6 +1448,34 @@ def build_personal_feed_xml(
             str(int(row.get("bytes", 0) or 0)),
             "audio/mpeg",
         )
+    # Other podcasts the member follows (Dec 15 2026, engine.personal_podcasts):
+    # the publisher's own enclosure, placed before or after the edition of
+    # its day by pubDate, in the member's current order.
+    from engine.personal_podcasts import item_guid, item_pub_date, ordered_rows
+
+    for row, position, rank in ordered_rows(spec.podcasts, outside or []):
+        fe = fg.add_entry(order="append")
+        fe.id(item_guid(spec.token, row))
+        fe.title(f"{row.get('show')}: {row.get('title')}"[:240])
+        fe.description(str(row.get("description") or "") or
+                       f"A new episode of {row.get('show')}, in your feed "
+                       "because you follow it on My Nerra.")
+        fe.pubDate(item_pub_date(str(row.get("date") or ""), position, rank))
+        if row.get("link"):
+            fe.link(href=str(row["link"]))
+        if row.get("author"):
+            fe.podcast.itunes_author(str(row["author"])[:120])
+        art = str(row.get("image") or row.get("show_image") or "")
+        if art:
+            try:
+                fe.podcast.itunes_image(art)
+            except ValueError:
+                pass  # feedgen takes only .jpg/.png; the app shows the feed's art
+        if row.get("duration_seconds"):
+            fe.podcast.itunes_duration(int(row["duration_seconds"]))
+        fe.enclosure(str(row.get("audio_url")),
+                     str(int(row.get("audio_bytes") or 0)),
+                     str(row.get("audio_type") or "audio/mpeg"))
     return _with_chapter_tags(
         fg.rss_str(pretty=True).decode("utf-8"), spec.token, rows)
 

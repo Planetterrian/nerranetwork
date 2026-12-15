@@ -649,6 +649,51 @@ host, or `--format show`. The classic prompt is byte-identical
 slate, uploads nothing, and leaves the MP3s, chapters and transcripts as a
 3-day artifact. Guards `tests/test_personal_show_2026_12_02.py`.
 
+## Other podcasts in the feed (15 Dec 2026)
+
+Members follow podcasts from outside the network on My Nerra (Step 1, under
+their shows): search Apple Podcasts by name, pick from Apple's US top chart,
+or paste an RSS or Apple Podcasts link. Each podcast is placed **before** or
+**after** Mira's edition, in the member's order. Up to
+`engine.personal_podcasts.PODCASTS_MAX` (12; mirrored in
+`workers/gallery/src/podcasts.ts`).
+
+Rules that bind (`engine/personal_podcasts.py`):
+
+- **The audio is never copied.** An outside episode is a feed item whose
+  enclosure is the publisher's own URL. Nothing is downloaded, stored or
+  served by Nerra; the publisher keeps its download count and its ads, and no
+  member's edition ever splices in someone else's audio.
+- **One read per feed per run, shared by every member** through the R2 cache
+  `personal/_podcasts/<sha>.json` (skips a read inside 3 h, sends ETag /
+  Last-Modified otherwise). Cost: a few hundred KB of feed per podcast a day.
+- **New means new.** The first build after a podcast is added delivers its
+  newest episode if it is under 7 days old; after that only episodes newer
+  than the last one delivered, at most one per show per day.
+- **The place is read at render time**: rows in `episodes.json`'s `outside`
+  object carry no position; `ordered_rows` + `item_pub_date` place them a
+  minute apart above or below the edition's 08:00 UTC pubDate (apps list a
+  feed by date). A re-order moves items already in the feed; a removed
+  podcast leaves at the next write. Items stay 7 days.
+- **Mira knows only the title.** The day's outside episodes reach the links
+  prompt's edition block as information (`EditionContext.outside`); she may
+  point to them by show name and never summarises one. Empty = the prompt is
+  byte-identical (⚠️ AUDIO for members who follow podcasts).
+- `sync_outside` runs for every member every run, before the edition build,
+  so a day with no edition still gets its new episodes.
+
+Worker routes (`podcasts.ts`): `GET /api/podcasts/search?q=` (signed-in only,
+Apple's keyless Search API, cached a day), `GET /api/podcasts/top` (Apple's
+marketing-tools chart + one lookup for the feed URLs, cached 6 h),
+`POST /api/podcasts/resolve` (signed-in; reads the first 512 KB of a feed for
+its title, art and newest episode; follows an Apple Podcasts link to its feed).
+
+Operator step: **`npx wrangler deploy` of the gallery Worker** from an
+up-to-date main checkout, or the page's search and the saved list do nothing
+(the old Worker drops the `podcasts` field). The batch host needs no change.
+Guards: `tests/test_personal_podcasts_2026_12_15.py`,
+`workers/gallery/test/podcasts.test.ts`.
+
 ## Your sports (15 Dec 2026)
 
 Members name up to six teams, leagues, athletes or events on My Nerra (three
