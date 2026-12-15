@@ -122,6 +122,7 @@ from engine.personal_edition import (  # noqa: E402
 )
 from engine import personal_travel as ptravel  # noqa: E402
 from engine import personal_show as pshow  # noqa: E402
+from engine import personal_podcasts as ppods  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s",
                     stream=sys.stdout)
@@ -944,6 +945,7 @@ def build_for_spec(
     quotes: Optional[Dict[str, dict]] = None,
     fmt: str = pshow.CLASSIC,
     cache_dir: Optional[Path] = None,
+    outside_new: Optional[List[dict]] = None,
 ) -> bool:
     from engine.audio import concatenate_audio
 
@@ -1028,6 +1030,7 @@ def build_for_spec(
             context.markets = market_notes(member_tickers(spec), quotes or {}, segments)
         context.connections = cross_show_connections(segments, context.repeats)
         context.absent = absent_show_notes(spec, segments, target_date)
+        context.outside = ppods.mira_lines(spec.podcasts, outside_new or [])
         logger.info("%s…: personal — %d stock note(s), %d connection(s), %d absent",
                     spec.token[:8], len(context.markets), len(context.connections),
                     len(context.absent))
@@ -1290,12 +1293,16 @@ def build_for_spec(
                             # has heard (engine.personal_travel) — only
                             # their current trips, so a removed trip
                             # leaves no trace.
-                            "trips_heard": trips_heard}
+                            "trips_heard": trips_heard,
+                            # Dec 15 2026: other podcasts' rows and what
+                            # was delivered (engine.personal_podcasts).
+                            "outside": state.get("outside") or {}}
                            ).encode("utf-8"),
                 "application/json")
         _r2_put(client, f"{prefix}/feed.rss",
                 build_personal_feed_xml(spec, episodes, cover=has_cover,
-                                        specials=special_rows)
+                                        specials=special_rows,
+                                        outside=_outside_rows(state))
                 .encode("utf-8"),
                 "application/rss+xml")
         for old in dropped:
@@ -1355,11 +1362,65 @@ def ensure_specials(spec: PersonalSpec, client) -> bool:
     _r2_put(client, f"{prefix}/feed.rss",
             build_personal_feed_xml(spec, state.get("episodes", []),
                                     cover=bool(state.get("cover_signature")),
-                                    specials=rows).encode("utf-8"),
+                                    specials=rows,
+                                    outside=_outside_rows(state)).encode("utf-8"),
             "application/rss+xml")
     logger.info("%s…: feed now carries %d members-only special episode(s)",
                 spec.token[:8], len(rows))
     return True
+
+
+def _outside_rows(state: dict) -> List[dict]:
+    return list((state.get("outside") or {}).get("rows") or [])
+
+
+def read_outside_feeds(specs: List[PersonalSpec], client) -> Dict[str, "ppods.FeedInfo"]:
+    """Every followed outside podcast's feed, read once for the whole batch
+    through the shared R2 cache (none in a dry run)."""
+    urls = {p.url for spec in specs for p in spec.podcasts}
+    if not urls:
+        return {}
+
+    def put(key: str, body: dict) -> None:
+        _r2_put(client, key, json.dumps(body).encode("utf-8"), "application/json")
+
+    return ppods.read_feeds(
+        urls,
+        cache_get=(lambda key: _r2_get_json(client, key)) if client else None,
+        cache_put=put if client else None)
+
+
+def sync_outside(spec: PersonalSpec, target_date: dt.date,
+                 feeds: Dict[str, "ppods.FeedInfo"], client) -> List[dict]:
+    """Put a member's new outside episodes in their feed (Dec 15 2026,
+    engine.personal_podcasts) — also on a day no edition is built. Returns
+    the rows dated today (added by this run or an earlier one), for Mira's
+    lines in the edition."""
+    state_key = f"{PERSONAL_R2_PREFIX}/{spec.token}/episodes.json"
+    state = (_r2_get_json(client, state_key) or {}) if client else {}
+    before = state.get("outside") or {}
+    if not spec.podcasts and not before.get("rows"):
+        return []
+    after, added = ppods.deliver(spec.podcasts, feeds, before, target_date)
+    logger.info("%s…: other podcasts — %d followed, %d new today",
+                spec.token[:8], len(spec.podcasts), len(added))
+    today = [r for r in after.get("rows", []) if r.get("date") == target_date.isoformat()]
+    if client is None or ppods.state_json(after) == ppods.state_json(before):
+        return today
+    state["outside"] = after
+    prefix = f"{PERSONAL_R2_PREFIX}/{spec.token}"
+    _r2_put(client, state_key, json.dumps(state).encode("utf-8"), "application/json")
+    from engine.specials import member_feed_rows
+
+    have = set(state.get("special_files") or [])
+    specials = [r for r in member_feed_rows() if r["filename"] in have]
+    _r2_put(client, f"{prefix}/feed.rss",
+            build_personal_feed_xml(spec, state.get("episodes", []),
+                                    cover=bool(state.get("cover_signature")),
+                                    specials=specials,
+                                    outside=_outside_rows(state)).encode("utf-8"),
+            "application/rss+xml")
+    return today
 
 
 def _eastern_today() -> dt.date:
@@ -1450,12 +1511,20 @@ def main() -> int:
     logger.info("markets: %d of %d member stock(s) quoted", len(quotes), len(wanted))
 
     client = None if args.dry_run else _r2_client()
+    # Dec 15 2026: other podcasts members follow — one read per feed.
+    outside_feeds = read_outside_feeds(specs, client)
     built = 0
     for spec in specs:
+        outside_new: List[dict] = []
+        try:
+            outside_new = sync_outside(spec, target_date, outside_feeds, client)
+        except Exception as exc:  # noqa: BLE001 — one subscriber never sinks the batch
+            logger.error("%s…: other podcasts sync failed: %s", spec.token[:8], exc)
         if build_for_spec(spec, target_date, segments_by_slug, cache,
                           client, dry_run=args.dry_run,
                           replace=args.replace, sting=sting, quotes=quotes,
-                          fmt=fmt, cache_dir=cache_root):
+                          fmt=fmt, cache_dir=cache_root,
+                          outside_new=outside_new):
             built += 1
         if client is not None:
             try:

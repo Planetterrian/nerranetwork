@@ -201,6 +201,22 @@
         .me-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; padding: 10px; border: 1px solid var(--lt-rule-strong); border-radius: 10px; }
         .me-row[hidden] { display: none; }
         .me-row .me-sub { font-family: var(--font-ui); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--lt-muted); grid-column: 1 / -1; }
+        /* Dec 15 2026: other podcasts. */
+        .me-pods { margin-top: var(--sp-5); }
+        .me-pod-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+        .me-pod-list:empty { display: none; }
+        .me-pod-list li, .me-pod-results li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center;
+            padding: 8px 10px; border: 1px solid var(--lt-rule-strong); border-radius: 10px; background: rgba(255,255,255,0.02); }
+        .me-pod-list img, .me-pod-results img, .me-pod-art { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; display: block; background: rgba(255,255,255,0.06); }
+        .me-pod-list .nm, .me-pod-results .nm { display: block; font-family: var(--font-ui); font-weight: 600; color: var(--nn-white); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .me-pod-list .by, .me-pod-results .by { display: block; font-family: var(--font-ui); font-size: 0.78rem; color: var(--lt-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .me-pod-ctl { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+        .me-pod-ctl select { width: auto; padding: 0.4rem 0.5rem; font-size: 0.85rem; }
+        .me-pod-ctl button { min-width: 34px; min-height: 34px; }
+        .me-pod-find { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; }
+        @media (max-width: 560px) { .me-pod-find { grid-template-columns: 1fr 1fr; } .me-pod-find .me-input { grid-column: 1 / -1; } }
+        .me-pod-results { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 6px; max-height: 420px; overflow-y: auto; }
+        .me-pod-results:empty { display: none; }
         .me-row label.me-date { display: grid; gap: 3px; font-family: var(--font-ui); font-size: 0.72rem; color: var(--lt-muted); }
 
         /* Shows: the order, then everything else */
@@ -627,6 +643,27 @@
                         </div>
                         <div class="me-tiles" id="nn-show-grid"></div>
                         <p style="margin:var(--sp-3) 0 0;"><button type="button" class="me-link" id="nn-show-all" hidden onclick="NN.showAllShows()">Show every show</button></p>
+                        {#- Dec 15 2026: other podcasts (engine/personal_podcasts.py,
+                            workers/gallery/src/podcasts.ts). The feed lists the
+                            publisher's own audio; nothing is copied. -#}
+                        <div class="me-field me-pods" id="nn-pods-edit">
+                            <span class="me-label">Other podcasts you follow <small id="nn-pods-count">(up to {{ podcasts_max }})</small></span>
+                            <ol class="me-pod-list" id="nn-pods" aria-label="Other podcasts, in order"></ol>
+                            <p class="sr-only" id="nn-pods-live" aria-live="polite"></p>
+                            <form class="me-pod-find" id="nn-pod-form" onsubmit="NN.findPodcast(event)">
+                                <label class="sr-only" for="nn-pod-input">Search podcasts, or paste an RSS or Apple Podcasts link</label>
+                                <input type="text" id="nn-pod-input" class="me-input" maxlength="500" autocomplete="off" spellcheck="false"
+                                       placeholder="Search podcasts, or paste an RSS or Apple Podcasts link">
+                                <button type="submit" class="lt-btn">Find</button>
+                                <button type="button" class="lt-btn" id="nn-pod-top" onclick="NN.topPodcasts()">Top podcasts</button>
+                            </form>
+                            <p class="me-help" id="nn-pod-msg" role="status"></p>
+                            <ul class="me-pod-results" id="nn-pod-results" aria-label="Podcasts found"></ul>
+                            <p class="me-help">Each new episode joins your private feed by the next morning, just before
+                               or just after Mira's edition, in the order above. It plays from the podcast's own
+                               publisher, ads and all, exactly as it would in any podcast app; Nerra never copies it.
+                               Mira may point you to it in your edition, by name only.</p>
+                        </div>
                     </div>
 
                     <div class="me-panel" id="nn-about-card">
@@ -921,7 +958,9 @@ var NN = (function () {
   var FRONT_URL = '{{ path_prefix }}api/personal_front.json';
   var SAMPLE_URL = {{ sample_url | tojson }};
   var state = { shows: [], all: [], addons: null, addonsTouched: false, tier: 'none', active: false,
-                status: 'none', front: null, editions: [], feedUrl: '', tickers: null, quotes: {} };
+                status: 'none', front: null, editions: [], feedUrl: '', tickers: null, quotes: {},
+                podcasts: [], podHits: [] };
+  var PODCASTS_MAX = {{ podcasts_max }};
   var SHOW_META = {{ personal_shows | tojson }};
   var META = {}; SHOW_META.forEach(function (s) { META[s.slug] = s; });
   var STARTER = ['spacex', 'tesla', 'models_agents', 'planetterrian', 'dp_pod'];
@@ -1482,6 +1521,88 @@ var NN = (function () {
       ? '(up to three cities or towns; each gets its own brief)'
       : '(any city or town; the add-ons below follow it)';
   }
+  // ------------------------------------------------------------- other podcasts (Dec 15 2026)
+  function podArt(url) {
+    return url ? '<img src="' + esc(url) + '" alt="" width="44" height="44" loading="lazy" referrerpolicy="no-referrer">'
+               : '<span class="me-pod-art" aria-hidden="true"></span>';
+  }
+  function podSay(msg) { el('nn-pod-msg').textContent = msg || ''; }
+  function renderPodcasts() {
+    var list = el('nn-pods'); if (!list) { return; }
+    var n = state.podcasts.length;
+    list.innerHTML = state.podcasts.map(function (p, i) {
+      return '<li>' + podArt(p.image)
+        + '<span><span class="nm">' + esc(p.title || p.url) + '</span><span class="by">' + esc(p.url.replace(/^https:\/\//, '')) + '</span></span>'
+        + '<span class="me-pod-ctl">'
+        + '<select class="me-input" data-pod-pos="' + i + '" aria-label="Where new episodes of ' + esc(p.title) + ' go">'
+        + '<option value="before"' + (p.position === 'before' ? ' selected' : '') + '>Before my edition</option>'
+        + '<option value="after"' + (p.position !== 'before' ? ' selected' : '') + '>After my edition</option></select>'
+        + '<button type="button" class="lt-btn" data-pod-move="' + i + ':-1"' + (i === 0 ? ' disabled' : '') + ' aria-label="Move ' + esc(p.title) + ' up">↑</button>'
+        + '<button type="button" class="lt-btn" data-pod-move="' + i + ':1"' + (i === n - 1 ? ' disabled' : '') + ' aria-label="Move ' + esc(p.title) + ' down">↓</button>'
+        + '<button type="button" class="lt-btn" data-pod-rm="' + i + '" aria-label="Stop following ' + esc(p.title) + '">✕</button>'
+        + '</span></li>';
+    }).join('');
+    el('nn-pods-count').textContent = '(' + n + ' of ' + PODCASTS_MAX + ')';
+    nodes('#nn-pods [data-pod-pos]').forEach(function (s) {
+      s.onchange = function () { state.podcasts[Number(s.getAttribute('data-pod-pos'))].position = s.value; checkDirty(); };
+    });
+    nodes('#nn-pods [data-pod-move]').forEach(function (b) {
+      b.onclick = function () {
+        var parts = b.getAttribute('data-pod-move').split(':'), i = Number(parts[0]), j = i + Number(parts[1]);
+        if (j < 0 || j >= state.podcasts.length) { return; }
+        var t = state.podcasts[i]; state.podcasts[i] = state.podcasts[j]; state.podcasts[j] = t;
+        renderPodcasts(); checkDirty();
+        el('nn-pods-live').textContent = t.title + ' moved to position ' + (j + 1) + '.';
+        var again = document.querySelector('#nn-pods [data-pod-move="' + j + ':' + parts[1] + '"]');
+        if (again && !again.disabled) { again.focus(); }
+      };
+    });
+    nodes('#nn-pods [data-pod-rm]').forEach(function (b) {
+      b.onclick = function () {
+        var gone = state.podcasts.splice(Number(b.getAttribute('data-pod-rm')), 1)[0];
+        renderPodcasts(); renderPodHits(); checkDirty();
+        el('nn-pods-live').textContent = 'Stopped following ' + (gone ? gone.title : 'that podcast') + '. Save to keep the change.';
+      };
+    });
+  }
+  function following(url) {
+    var u = String(url || '').toLowerCase();
+    return state.podcasts.some(function (p) { return p.url.toLowerCase() === u; });
+  }
+  function renderPodHits() {
+    var box = el('nn-pod-results'); if (!box) { return; }
+    box.innerHTML = state.podHits.map(function (h, i) {
+      var have = following(h.url);
+      return '<li>' + podArt(h.image)
+        + '<span><span class="nm">' + esc(h.title) + '</span><span class="by">' + esc([h.author, h.genre].filter(Boolean).join(' · ')) + '</span></span>'
+        + '<span class="me-pod-ctl"><button type="button" class="lt-btn" data-pod-add="' + i + '"' + (have ? ' disabled' : '') + '>'
+        + (have ? 'Following' : 'Add') + '</button></span></li>';
+    }).join('');
+    nodes('#nn-pod-results [data-pod-add]').forEach(function (b) {
+      b.onclick = function () { addPodcast(state.podHits[Number(b.getAttribute('data-pod-add'))]); };
+    });
+  }
+  function addPodcast(h) {
+    if (!h || !h.url) { return; }
+    if (following(h.url)) { podSay('You already follow ' + h.title + '.'); return; }
+    if (state.podcasts.length >= PODCASTS_MAX) { podSay('You follow ' + PODCASTS_MAX + ' podcasts, the most there is room for. Remove one first.'); return; }
+    var p = { url: h.url, title: h.title || h.url, position: 'after' };
+    if (h.image) { p.image = h.image; }
+    state.podcasts.push(p);
+    renderPodcasts(); renderPodHits();
+    podSay('Added ' + p.title + '. Saving…');
+    NN.save(function () { podSay('Following ' + p.title + '. New episodes join your feed by the next morning.'); });
+  }
+  function podFetch(path, opts) {
+    return fetch(API + path, Object.assign({ credentials: 'include' }, opts || {}))
+      .then(function (r) { return r.json().then(function (d) { return { status: r.status, data: d }; }); });
+  }
+  var POD_ERRORS = {
+    bad_url: 'That does not look like a podcast link. Paste the RSS feed address (it starts with https://), or search by name.',
+    not_found: 'Apple Podcasts did not give a feed for that link. Try searching by name.',
+    not_a_podcast: 'That page is not a podcast feed. Look for the RSS link on the podcast’s website, or search by name.',
+    unreachable: 'That feed did not answer. Check the address, or try again in a minute.',
+  };
   function renderAddons() {
     var box = el('nn-addons');
     if (!box) { return; }
@@ -1528,6 +1649,7 @@ var NN = (function () {
       cities: listValues(cityInputs()), topics: listValues(topicInputs()),
       addons: state.addons, profile: el('nn-profile').value.trim(), length: getLength(),
       tickers: state.tickers, routes: routeValues(), trips: tripValues(),
+      podcasts: state.podcasts,
     });
   }
   function markClean() { state.clean = snapshot(); checkDirty(); }
@@ -1563,6 +1685,11 @@ var NN = (function () {
     var local = addons.filter(function (a) { return a !== 'markets' && a !== 'skip_repeats'; });
     var label = function (id) { var m = ADDONS.filter(function (x) { return x.id === id; })[0]; return m ? m.label.toLowerCase() : id; };
     var items = [], total = 120;
+    var podsBefore = state.podcasts.filter(function (p) { return p.position === 'before'; });
+    var podsAfter = state.podcasts.filter(function (p) { return p.position !== 'before'; });
+    if (podsBefore.length) {
+      items.push('<li class="is-off">Above your edition in the feed, when new: ' + esc(podsBefore.map(function (p) { return p.title; }).join(', ')) + '</li>');
+    }
     items.push('<li>Mira opens, greeting ' + (name ? esc(name) : 'you') + ' by name</li>');
     if (cities.length && local.length) {
       items.push('<li>' + (cities.length === 1 ? 'Your ' + esc(cities[0]) + ' brief' : 'Briefs for ' + esc(cities.join(', ')))
@@ -1602,6 +1729,9 @@ var NN = (function () {
       items.push('<li>A story told twice is trimmed from the later show, and Mira says so</li>');
     }
     items.push('<li>Mira signs off</li>');
+    if (podsAfter.length) {
+      items.push('<li class="is-off">After your edition in the feed, when new: ' + esc(podsAfter.map(function (p) { return p.title; }).join(', ')) + '</li>');
+    }
     list.innerHTML = items.join('');
     var len = getLength();
     el('nn-est').innerHTML = 'About <strong>' + mins(total) + '</strong> minutes' + (len ? ' · your setting is ' + esc(len) : '');
@@ -2041,6 +2171,7 @@ var NN = (function () {
         state.shows = (prefs.shows || []).slice();
         state.addons = (prefs.addons === undefined) ? null : prefs.addons;
         state.tickers = Array.isArray(prefs.tickers) ? NNMarkets.clean(prefs.tickers) : null;
+        state.podcasts = Array.isArray(prefs.podcasts) ? prefs.podcasts.slice(0, PODCASTS_MAX) : [];
         // Stocks a visitor added on the front page before signing in.
         if (!state.tickers) {
           var local = NNMarkets.stored();
@@ -2059,6 +2190,7 @@ var NN = (function () {
         state.today = (data.member && data.member.today) || null;
         el('nn-email').textContent = data.email || '';
         renderLists(prefs);
+        renderPodcasts();
         renderAddons();
         renderLineup();
         wireInputs();
@@ -2233,6 +2365,42 @@ var NN = (function () {
       NN.save(function () { el('nn-mkt-msg').textContent = 'Stopped following ' + sym + '.'; loadMarkets(); });
       var first = document.querySelector('#nn-mkt-grid .rm'); if (first) { first.focus(); } else { el('nn-mkt-input').focus(); }
     },
+    findPodcast: function (ev) {
+      if (ev) { ev.preventDefault(); }
+      var text = el('nn-pod-input').value.trim();
+      if (!text) { return; }
+      if (/^(https?:|feed:)/i.test(text) || /^[\w-]+(\.[\w-]+)+\/\S*$/.test(text)) {
+        podSay('Checking that feed…');
+        podFetch('/api/podcasts/resolve', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                           body: JSON.stringify({ url: /^[a-z]+:/i.test(text) ? text : 'https://' + text }) })
+          .then(function (res) {
+            if (res.status === 401) { podSay('Sign in to add podcasts.'); return; }
+            if (!res.data.ok) { podSay(POD_ERRORS[res.data.error] || POD_ERRORS.unreachable); return; }
+            var p = res.data.podcast;
+            state.podHits = [{ url: p.url, title: p.title, author: p.latest ? 'Latest: ' + p.latest : p.author, image: p.image || '' }];
+            renderPodHits(); podSay('Found ' + p.title + '.');
+            el('nn-pod-input').value = '';
+          }).catch(function () { podSay(POD_ERRORS.unreachable); });
+        return;
+      }
+      podSay('Searching…');
+      podFetch('/api/podcasts/search?q=' + encodeURIComponent(text)).then(function (res) {
+        if (res.status === 401) { podSay('Sign in to search podcasts.'); return; }
+        if (!res.data.ok) { podSay('Search is not answering right now. Paste the podcast’s RSS link instead.'); return; }
+        state.podHits = res.data.results || [];
+        renderPodHits();
+        podSay(state.podHits.length ? state.podHits.length + ' found. Add the ones you want.' : 'Nothing found for “' + text + '”. Try another name, or paste its RSS link.');
+      }).catch(function () { podSay('Search is not answering right now. Paste the podcast’s RSS link instead.'); });
+    },
+    topPodcasts: function () {
+      podSay('Loading the Apple Podcasts top chart…');
+      podFetch('/api/podcasts/top').then(function (res) {
+        if (!res.data.ok) { podSay('The chart is not answering right now. Search by name instead.'); return; }
+        state.podHits = res.data.results || [];
+        renderPodHits();
+        podSay('Apple Podcasts’ top ' + state.podHits.length + ' in the US today.');
+      }).catch(function () { podSay('The chart is not answering right now. Search by name instead.'); });
+    },
     save: function (done) {
       el('nn-save-status').textContent = 'Saving…';
       var len = getLength();
@@ -2249,6 +2417,8 @@ var NN = (function () {
         // both and drops a trip that has ended).
         routes: routeValues(),
         trips: tripValues(),
+        // Dec 15 2026: other podcasts, in order, each before or after.
+        podcasts: state.podcasts,
       };
       // Oct 29 2026: the stocks they follow (absent = never touched).
       if (state.tickers !== null) { body.tickers = state.tickers; }

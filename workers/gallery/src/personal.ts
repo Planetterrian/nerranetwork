@@ -29,6 +29,7 @@
  */
 
 import { MEMBER_SYMBOL_RE } from "./markets";
+import { cleanPodcasts, type MemberPodcast } from "./podcasts";
 import { applyEmailChange, EMAIL_SHOW_TAGS, readEmailState } from "./email";
 import {
   BUILD_ETA_MINUTES,
@@ -258,6 +259,7 @@ export interface MemberRecord {
   tickers?: string[];  // member-chosen symbols, ≤ TICKERS_MAX (absent = never saved)
   routes?: MemberRoute[]; // Nov 13 2026: routes the traffic add-on follows
   trips?: MemberTrip[];   // Nov 13 2026: places the member is going
+  podcasts?: MemberPodcast[]; // Dec 15 2026: other podcasts, before/after the edition
   tier: string;          // "personal" | "personal_local"
   status: string;        // "none" | "active" | "cancelled"
   feed_token?: string;
@@ -391,7 +393,7 @@ export interface Session {
   iat: number;
 }
 
-async function sessionFromCookie(
+export async function sessionFromCookie(
   request: Request,
   env: Env,
 ): Promise<Session | null> {
@@ -511,6 +513,7 @@ export async function handleAccount(request: Request, env: Env): Promise<Respons
             tickers: member.tickers ?? null,
             routes: member.routes ?? [],
             trips: cleanTrips(member.trips ?? []),
+            podcasts: member.podcasts ?? [],
           }
         : null,
       tier: member?.tier || "none",
@@ -830,6 +833,8 @@ export async function handlePreferences(
   // never sends them); an array (even empty) replaces the stored list.
   const routes = body?.routes !== undefined ? cleanRoutes(body.routes) : undefined;
   const trips = body?.trips !== undefined ? cleanTrips(body.trips) : undefined;
+  // Dec 15 2026 — other podcasts: absent = untouched; an array replaces.
+  const podcasts = body?.podcasts !== undefined ? cleanPodcasts(body.podcasts) : undefined;
 
   const existing: MemberRecord = stored || {
     shows: [], first_name: "", city: "", tier: "none", status: "none",
@@ -851,6 +856,7 @@ export async function handlePreferences(
     ...(tickers !== undefined ? { tickers } : {}),
     ...(routes !== undefined ? { routes } : {}),
     ...(trips !== undefined ? { trips } : {}),
+    ...(podcasts !== undefined ? { podcasts } : {}),
     updated_at: new Date().toISOString(),
   };
   await saveMember(env, email, rec);
@@ -873,6 +879,7 @@ export async function handlePreferences(
     tickers: rec.tickers ?? null,
     routes: rec.routes ?? [],
     trips: rec.trips ?? [],
+    podcasts: rec.podcasts ?? [],
   } });
 }
 
@@ -1568,6 +1575,9 @@ export async function handleAdminSpecs(
           // here too, so nothing past its date leaves the Worker.
           ...(rec.routes?.length ? { routes: rec.routes } : {}),
           ...(rec.trips?.length ? { trips: cleanTrips(rec.trips) } : {}),
+          // Dec 15 2026: other podcasts (feed URLs + place). The builder
+          // re-validates them (engine.personal_podcasts.clean_podcasts).
+          ...(rec.podcasts?.length ? { podcasts: cleanPodcasts(rec.podcasts) } : {}),
           default_lineup: (rec.shows?.length ?? 0) < 2,
         });
       }
