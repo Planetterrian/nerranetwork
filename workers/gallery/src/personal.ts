@@ -118,6 +118,9 @@ export const PERSONAL_ADDONS = [
   // Oct 18 2026: trim a later show's retelling of a story an earlier show
   // in the lineup already told. Off unless the member turns it on.
   "skip_repeats",
+  // Dec 15 2026: the teams, leagues and athletes the member follows
+  // (engine/personal_sports.py).
+  "sports",
 ] as const;
 const ADDONS_MAX = 8;
 
@@ -233,6 +236,26 @@ export function cleanTrips(raw: unknown, today = new Date()): MemberTrip[] {
   return out;
 }
 
+// Sports (Dec 15 2026). Mirrors engine/personal_sports.py
+// (SPORTS_STORE_MAX, SPORT_NAME_MAX, SPORTS_DETAIL) — drift-guarded in
+// tests/test_personal_sports_2026_12_15.py. Stored up to the top tier's
+// count whatever the plan; the builder caps to the tier.
+export const SPORTS_MAX = 6;
+const SPORT_NAME_MAX = 60;
+export const SPORTS_DETAIL = ["full", "scores", "no_scores"] as const;
+
+/** A member's followed teams, leagues, athletes and events: scrubbed like
+ *  every free-text field, de-duplicated, at most SPORTS_MAX. */
+export function cleanSports(raw: unknown): string[] {
+  return cleanList(Array.isArray(raw) ? raw : [], SPORTS_MAX, SPORT_NAME_MAX);
+}
+
+export function cleanSportsDetail(raw: unknown): (typeof SPORTS_DETAIL)[number] {
+  const v = String(raw ?? "");
+  return (SPORTS_DETAIL as readonly string[]).includes(v)
+    ? v as (typeof SPORTS_DETAIL)[number] : "full";
+}
+
 const COOKIE_NAME = "nn_gallery";
 const FEED_FILE_RE = /^[A-Za-z0-9_.-]+$/;
 const TOKEN_RE = /^[a-f0-9]{16,64}$/;
@@ -260,6 +283,8 @@ export interface MemberRecord {
   routes?: MemberRoute[]; // Nov 13 2026: routes the traffic add-on follows
   trips?: MemberTrip[];   // Nov 13 2026: places the member is going
   podcasts?: MemberPodcast[]; // Dec 15 2026: other podcasts, before/after the edition
+  sports?: string[];      // Dec 15 2026: teams/leagues followed, ≤ SPORTS_MAX
+  sports_detail?: (typeof SPORTS_DETAIL)[number]; // how much Mira reads
   tier: string;          // "personal" | "personal_local"
   status: string;        // "none" | "active" | "cancelled"
   feed_token?: string;
@@ -514,6 +539,8 @@ export async function handleAccount(request: Request, env: Env): Promise<Respons
             routes: member.routes ?? [],
             trips: cleanTrips(member.trips ?? []),
             podcasts: member.podcasts ?? [],
+            sports: member.sports ?? [],
+            sports_detail: member.sports_detail ?? "full",
           }
         : null,
       tier: member?.tier || "none",
@@ -835,6 +862,11 @@ export async function handlePreferences(
   const trips = body?.trips !== undefined ? cleanTrips(body.trips) : undefined;
   // Dec 15 2026 — other podcasts: absent = untouched; an array replaces.
   const podcasts = body?.podcasts !== undefined ? cleanPodcasts(body.podcasts) : undefined;
+  // Dec 15 2026 — sports: absent = untouched; an array (even empty)
+  // replaces the stored list. The detail level is a closed set.
+  const sports = body?.sports !== undefined ? cleanSports(body.sports) : undefined;
+  const sportsDetail = body?.sports_detail !== undefined
+    ? cleanSportsDetail(body.sports_detail) : undefined;
 
   const existing: MemberRecord = stored || {
     shows: [], first_name: "", city: "", tier: "none", status: "none",
@@ -857,6 +889,8 @@ export async function handlePreferences(
     ...(routes !== undefined ? { routes } : {}),
     ...(trips !== undefined ? { trips } : {}),
     ...(podcasts !== undefined ? { podcasts } : {}),
+    ...(sports !== undefined ? { sports } : {}),
+    ...(sportsDetail !== undefined ? { sports_detail: sportsDetail } : {}),
     updated_at: new Date().toISOString(),
   };
   await saveMember(env, email, rec);
@@ -880,6 +914,8 @@ export async function handlePreferences(
     routes: rec.routes ?? [],
     trips: rec.trips ?? [],
     podcasts: rec.podcasts ?? [],
+    sports: rec.sports ?? [],
+    sports_detail: rec.sports_detail ?? "full",
   } });
 }
 
@@ -1578,6 +1614,8 @@ export async function handleAdminSpecs(
           // Dec 15 2026: other podcasts (feed URLs + place). The builder
           // re-validates them (engine.personal_podcasts.clean_podcasts).
           ...(rec.podcasts?.length ? { podcasts: cleanPodcasts(rec.podcasts) } : {}),
+          // Dec 15 2026: the sports they follow (re-cleaned by the builder).
+          ...(rec.sports?.length ? { sports: rec.sports, sports_detail: rec.sports_detail ?? "full" } : {}),
           default_lineup: (rec.shows?.length ?? 0) < 2,
         });
       }

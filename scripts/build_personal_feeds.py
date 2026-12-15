@@ -121,6 +121,7 @@ from engine.personal_edition import (  # noqa: E402
     local_brief_addons,
 )
 from engine import personal_travel as ptravel  # noqa: E402
+from engine import personal_sports as psports  # noqa: E402
 from engine import personal_show as pshow  # noqa: E402
 from engine import personal_podcasts as ppods  # noqa: E402
 
@@ -473,6 +474,54 @@ def generate_topics_brief(spec: PersonalSpec,
         return None
 
 
+def _sports_fetch(prompt: str) -> str:
+    """One grounded research call for one followed name (shared by every
+    member who follows it; engine.personal_sports)."""
+    from digests.xai_grok import grok_generate_text
+
+    try:
+        text, _meta = grok_generate_text(
+            prompt=prompt, model=LINKS_MODEL, temperature=0.3,
+            max_tokens=500, timeout_seconds=300, enable_web_search=True,
+        )
+    except Exception as exc:  # noqa: BLE001 — the desk skips that one name
+        logger.info("sports: research call failed (%s)", exc)
+        return "SKIP"
+    return text
+
+
+def make_sports_desk(target_date: dt.date, client,
+                     specs: Optional[List[PersonalSpec]] = None) -> "psports.SportsDesk":
+    """The run's shared sports research. With an R2 client the day's
+    reports and the off-season back-off persist under
+    ``<personal prefix>/_sports/`` (no member data in either file)."""
+    load = save = None
+    if client is not None:
+        def load(key: str) -> Optional[dict]:
+            return _r2_get_json(client, f"{PERSONAL_R2_PREFIX}/{key}")
+
+        def save(key: str, data: dict) -> None:
+            _r2_put(client, f"{PERSONAL_R2_PREFIX}/{key}",
+                    json.dumps(data, indent=1).encode("utf-8"), "application/json")
+    desk = psports.SportsDesk(ROOT, target_date, _sports_fetch, load=load, save=save)
+    if specs:
+        desk.plan([s.sports for s in specs
+                   if psports.wants_sports(s.effective_addons(), s.sports)])
+    return desk
+
+
+def generate_sports(spec: PersonalSpec, desk: Optional["psports.SportsDesk"]) -> Optional[str]:
+    """Dec 15 2026: "Your sports" — composed from the day's shared
+    research in the member's order, no model call of its own."""
+    if desk is None or not psports.wants_sports(spec.effective_addons(), spec.sports):
+        return None
+    try:
+        return psports.segment_for(desk, spec.sports, spec.sports_detail)
+    except Exception as exc:  # noqa: BLE001 — never sinks the edition
+        logger.info("%s…: sports failed (%s) — skipped", spec.token[:8], exc)
+        return None
+
+
 def generate_commute(spec: PersonalSpec, target_date: dt.date) -> Optional[str]:
     """Nov 13 2026: "Your commute" — the traffic add-on on the member's
     own routes. One grounded Grok call; SKIP or a failure = no segment
@@ -528,7 +577,8 @@ def generate_trip(spec: PersonalSpec, target_date: dt.date,
 
 def _transcript_pieces(spec, segments, durations, links, local_texts,
                        topics_text, markets_text, signoff_text, spans=None,
-                       commute_text=None, trip_text=None, show=None):
+                       commute_text=None, trip_text=None, show=None,
+                       sports_text=None):
     """Splice order → (speaker, duration, text | None, transcript | None,
     cut) for transcript_entries. Mirrors the splice in build_for_spec.
     *spans* — per slug, the stretches trimmed out of that segment: its
@@ -546,6 +596,8 @@ def _transcript_pieces(spec, segments, durations, links, local_texts,
         pieces.append(("Mira", durations.get("commute", 0.0), commute_text, None, None))
     if topics_text:
         pieces.append(("Mira", durations.get("topics", 0.0), topics_text, None, None))
+    if sports_text:
+        pieces.append(("Mira", durations.get("sports", 0.0), sports_text, None, None))
     if markets_text:
         pieces.append(("Mira", durations.get("markets", 0.0), markets_text, None, None))
     for i, seg in enumerate(segments):
@@ -824,14 +876,16 @@ def _rundown_for(plan: ShowPlan, extras: dict, segments: List[Segment],
                  spans: Dict[str, List[Tuple[float, float]]],
                  inserts: Dict[str, List[Tuple[float, float, str]]],
                  durations: Dict[str, float], local_pieces: List[Path],
-                 commute_piece, topics_piece, markets_piece) -> str:
+                 commute_piece, topics_piece, markets_piece,
+                 sports_piece=None) -> str:
     """The rundown's spoken text with each story's real place in THIS
     splice (intro, rundown, briefs, then the segments with their hand-offs
     and asides). The rundown's own length is estimated from its words —
     a few seconds either way, and the times are spoken in minutes."""
     head = durations.get("intro", 0.0)
     head += sum(_duration(p) for p in local_pieces)
-    head += sum(_duration(p) for p in (commute_piece, topics_piece, markets_piece) if p)
+    head += sum(_duration(p) for p in (commute_piece, topics_piece, sports_piece,
+                                       markets_piece) if p)
     starts: Dict[str, float] = {}
     cursor = 0.0
     for i, seg in enumerate(segments):
@@ -946,6 +1000,7 @@ def build_for_spec(
     fmt: str = pshow.CLASSIC,
     cache_dir: Optional[Path] = None,
     outside_new: Optional[List[dict]] = None,
+    sports_desk: Optional["psports.SportsDesk"] = None,
 ) -> bool:
     from engine.audio import concatenate_audio
 
@@ -999,6 +1054,7 @@ def build_for_spec(
         local_texts = generate_local_briefs(spec, target_date,
                                             commute_ran=bool(commute_text))
         topics_text = generate_topics_brief(spec, target_date)
+        sports_text = generate_sports(spec, sports_desk)
         markets_text = ""
         if "markets" in spec.effective_addons():
             markets_text = build_markets_line(ROOT, member_tickers(spec), quotes)
@@ -1013,7 +1069,8 @@ def build_for_spec(
                                                  target_date, spec.trips)
                        if trip_out else ptravel.prune_trip_heard(heard_before, spec.trips))
         extra_words = sum(len(t.split()) for _c, t in local_texts) + len(
-            (topics_text or "").split()) + len(markets_text.split()) + len(
+            (topics_text or "").split()) + len((sports_text or "").split()) + len(
+            markets_text.split()) + len(
             (commute_text or "").split()) + len((trip_text or "").split())
 
         # Personalization — deterministic, no model call: memory, repeats,
@@ -1093,6 +1150,10 @@ def build_for_spec(
         if topics_text:
             topics_piece = _mira_piece(topics_text, "topics", workdir)
             durations["topics"] = _duration(topics_piece)
+        sports_piece = None
+        if sports_text:
+            sports_piece = _mira_piece(sports_text, "sports", workdir)
+            durations["sports"] = _duration(sports_piece)
         markets_piece = None
         if markets_text:
             markets_piece = _mira_piece(markets_text, "markets", workdir)
@@ -1126,7 +1187,8 @@ def build_for_spec(
         if show_plan is not None and extras["rundown"]:
             rundown_said = _rundown_for(show_plan, extras, segments, spans,
                                         inserts, durations, local_pieces,
-                                        commute_piece, topics_piece, markets_piece)
+                                        commute_piece, topics_piece, markets_piece,
+                                        sports_piece)
             if rundown_said:
                 rundown_piece = _mira_piece(rundown_said, "rundown", workdir)
                 durations["rundown"] = _duration(rundown_piece)
@@ -1139,6 +1201,8 @@ def build_for_spec(
             splice.append(commute_piece)
         if topics_piece:
             splice.append(topics_piece)
+        if sports_piece:
+            splice.append(sports_piece)
         if markets_piece:
             splice.append(markets_piece)
         for i, seg in enumerate(segments):
@@ -1177,6 +1241,7 @@ def build_for_spec(
                     len(segments),
                     f" + {len(local_pieces)} local brief(s)" if local_pieces else "",
                     (" + topics" if topics_piece else "")
+                    + (" + sports" if sports_piece else "")
                     + (" + commute" if commute_piece else "")
                     + (" + trip" if trip_piece else ""),
                     f", {len(kept)} trim(s) {sum(c.seconds for c in kept):.0f}s" if kept else "")
@@ -1199,7 +1264,8 @@ def build_for_spec(
                     show={"rundown": rundown_said, "inserts": inserts,
                           "elsewhere": (extras["elsewhere"], elsewhere_out[3],
                                         show_plan.elsewhere.hit.show)
-                          if elsewhere_out else None}))
+                          if elsewhere_out else None},
+                    sports_text=sports_text))
                 (dest / "transcript.vtt").write_text(transcript_vtt(cues))
                 logger.info("%s…: dry-run artifacts kept in %s", spec.token[:8], dest)
             return True
@@ -1221,6 +1287,8 @@ def build_for_spec(
             sources[ptravel.COMMUTE_CHAPTER_TITLE] = named_sources(commute_text)
         if topics_text:
             sources["Your topics"] = named_sources(topics_text)
+        if sports_text:
+            sources[psports.CHAPTER_TITLE] = named_sources(sports_text)
         if trip_text:
             sources[trip_title] = named_sources(trip_text)
         description, notes_html = episode_notes(
@@ -1232,7 +1300,8 @@ def build_for_spec(
             show={"rundown": rundown_said, "inserts": inserts,
                   "elsewhere": (extras["elsewhere"], elsewhere_out[3],
                                 show_plan.elsewhere.hit.show)
-                  if elsewhere_out else None}))
+                  if elsewhere_out else None},
+            sports_text=sports_text))
         tr_json_name, tr_vtt_name = transcript_filenames_for(date_iso)
         row = {
             "episode_num": episode_num,
@@ -1513,6 +1582,8 @@ def main() -> int:
     client = None if args.dry_run else _r2_client()
     # Dec 15 2026: other podcasts members follow — one read per feed.
     outside_feeds = read_outside_feeds(specs, client)
+    # Dec 15 2026: one shared research pass per followed team per day.
+    sports_desk = make_sports_desk(target_date, client, specs)
     built = 0
     for spec in specs:
         outside_new: List[dict] = []
@@ -1524,7 +1595,8 @@ def main() -> int:
                           client, dry_run=args.dry_run,
                           replace=args.replace, sting=sting, quotes=quotes,
                           fmt=fmt, cache_dir=cache_root,
-                          outside_new=outside_new):
+                          outside_new=outside_new,
+                          sports_desk=sports_desk):
             built += 1
         if client is not None:
             try:
@@ -1533,6 +1605,9 @@ def main() -> int:
                 logger.error("%s…: specials sync failed: %s", spec.token[:8], exc)
     logger.info("built %d/%d personal editions for %s",
                 built, len(specs), target_date)
+    if sports_desk.calls:
+        logger.info("sports: %d research call(s) for %d followed name(s)",
+                    sports_desk.calls, len(sports_desk.reports))
     return 0 if built or not specs else 1
 
 

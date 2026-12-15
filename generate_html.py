@@ -8452,6 +8452,9 @@ def generate_account_page(*, dry_run=False, output_dir=None):
         "skip_repeats": ("✂️", "When a later show retells a story an earlier "
                                "one told, Mira trims it — only at a clean "
                                "story break, and she says so"),
+        "sports": ("🏒", "How the teams, leagues and athletes you follow did, "
+                         "when they play next and one piece of news, sourced "
+                         "aloud — add them below"),
     }
     ctx["personal_addons"] = [
         {"id": aid, "label": meta["label"], "tier": meta["tier"],
@@ -8463,6 +8466,20 @@ def generate_account_page(*, dry_run=False, output_dir=None):
     # engine (the Worker mirrors them; drift-guarded).
     from engine.personal_edition import PROFILE_MAX_CHARS, TARGET_MINUTES
     ctx["profile_max_chars"] = PROFILE_MAX_CHARS
+    # Dec 15 2026: the sports a member follows (engine.personal_sports).
+    from engine import personal_sports as _psports
+    ctx["sports_max"] = _psports.SPORTS_STORE_MAX
+    ctx["sport_name_max"] = _psports.SPORT_NAME_MAX
+    ctx["sports_tier_max"] = dict(_psports.SPORTS_TIER_MAX)
+    ctx["sports_placeholders"] = (
+        ["e.g. Vancouver Canucks", "e.g. Premier League", "e.g. Formula 1"]
+        + ["Another team or league"] * (_psports.SPORTS_STORE_MAX - 3))
+    ctx["sports_detail_options"] = [
+        ("full", "Results, next game and news"),
+        ("scores", "Just results and next game"),
+        ("no_scores", "No scores (I watch later)"),
+    ]
+    ctx["sports_ideas"] = list(_psports.SPORTS_IDEAS)
     ctx["target_minutes_options"] = list(TARGET_MINUTES)
     # Dec 15 2026: other podcasts (engine.personal_podcasts; the Worker
     # mirrors the cap, drift-guarded).
