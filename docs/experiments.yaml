@@ -11390,3 +11390,32 @@ experiments:
       (NATIVE READ PENDING, as are SHOW_NAMES_RU's new name). Longevity is not
       in this entry: its YouTube is held for a medical-content review and it
       has no video scenes.
+  - id: social-pack-2026-12-15
+    title: "Daily social drafts for Bluesky, Threads, Mastodon and LinkedIn (posting off)"
+    area: distribution
+    shipped: 2026-12-15
+    readout: 2027-01-26
+    status: reading
+    metric: null
+    criteria: >
+      Clock starts the day the first platform is switched on (Bluesky:
+      SOCIAL_BLUESKY=on and bluesky.post true). HIT when the platforms that
+      post bring at least 30 sessions and 3 Nerra Daily signups in the
+      following 28 days (utm_source bluesky | threads | mastodon | linkedin
+      with utm_medium social in GA4, src-<platform> capture tags in
+      Buttondown). MISS under 10 sessions and no signup. Else INCONCLUSIVE.
+      Drafts that nobody posts are not a result: no platform on by the
+      readout date is reported as NOT STARTED.
+    readout_plan: >
+      api/funnel.json click.by_campaign rows whose campaign parses with kind
+      post and whose source is a social platform; capture.by_source for the
+      src-bluesky / src-threads / src-mastodon tags; api/social_posted.json for
+      how many posts actually went out.
+    notes: >
+      engine/social_pack.py drafts up to eight stories a day from
+      api/personal_front.json (no model call): episode link with kind post,
+      the Nerra Daily ask on every third episode and always on Nerra Daily,
+      one sister-brand house ad a day (surface social in
+      shows/contracts/sister_brands.yaml). Baseline: the site had 42 engaged
+      sessions and the list 8 subscribers in the 28 days to Dec 14 2026.
+      Guards tests/test_social_pack_2026_12_15.py.

@@ -26,7 +26,9 @@
 # - The Age of AI and Nerra Daily are never paired (``EXCLUDED_SHOWS``).
 #
 # surfaces: podcast (RSS show notes), youtube (EN long-form description),
-#           youtube_ru (RU dub long-form description), blog (episode page).
+#           youtube_ru (RU dub long-form description), blog (episode page),
+#           social (the drafted Bluesky / Threads / Mastodon / LinkedIn posts,
+#           engine/social_pack.py; utm_medium=social).
 
 brands:
   superpools:
@@ -142,17 +144,17 @@ _superpools_standing: &superpools_standing
 pairings:
   - show: prediction_markets
     <<: *superpools_nfl
-    surfaces: [podcast, youtube, blog]
+    surfaces: [podcast, youtube, blog, social]
   - show: prediction_markets
     <<: *superpools_standing
-    surfaces: [podcast, youtube, blog]
+    surfaces: [podcast, youtube, blog, social]
 
   - show: mag7
     <<: *superpools_nfl
-    surfaces: [podcast]
+    surfaces: [podcast, social]
   - show: mag7
     <<: *superpools_standing
-    surfaces: [podcast]
+    surfaces: [podcast, social]
 
   - show: privet_russian          # English speakers learning Russian
     brand: lil_words
@@ -175,14 +177,14 @@ pairings:
     brand: novelky
     push: launch
     from: "2026-12-03"
-    surfaces: [podcast, youtube, blog]
+    surfaces: [podcast, youtube, blog, social]
     spoken_every: 0
 
   - show: unintended_consequences
     brand: novelky
     push: launch
     from: "2026-12-03"
-    surfaces: [podcast, youtube, blog]
+    surfaces: [podcast, youtube, blog, social]
     spoken_every: 0
 
 # A channel pairing covers every show published on that channel: the Russian
