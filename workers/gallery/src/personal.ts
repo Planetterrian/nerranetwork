@@ -32,11 +32,13 @@ import { MEMBER_SYMBOL_RE } from "./markets";
 import { cleanPodcasts, type MemberPodcast } from "./podcasts";
 import { applyEmailChange, EMAIL_SHOW_TAGS, readEmailState } from "./email";
 import {
+  audioFetchKey,
   BUILD_ETA_MINUTES,
   dispatchAvailable,
   dispatchPersonalBuild,
   noteRebuild,
   readLatestEditionDate,
+  summariseAudioFetches,
   summariseFeedFreshness,
   todayIso,
   todayStatus,
@@ -1509,6 +1511,18 @@ export async function handlePersonalFeed(
     if (hasSize) headers.set("Content-Length", String(size));
     return new Response(null, { status: 200, headers });
   }
+  if (file.endsWith(".mp3") && (!span || span.start === 0)) {
+    // Dec 15 2026: one date per member per day, never an error for the app.
+    try {
+      const key = audioFetchKey(token);
+      const today = todayIso();
+      if ((await env.RATE_LIMIT_KV.get(key)) !== today) {
+        await env.RATE_LIMIT_KV.put(key, today, { expirationTtl: 90 * 86_400 });
+      }
+    } catch (e) {
+      console.log("feed: fetch note skipped:", (e as Error).message);
+    }
+  }
   const body = (object as R2ObjectBody).body;
   if (span) {
     headers.set("Content-Range", `bytes ${span.start}-${span.end}/${size}`);
@@ -1796,6 +1810,7 @@ export async function handleFeedHealth(
     return jsonResponse(request, 401, { ok: false, error: "auth required" });
   }
   const latest: (string | null)[] = [];
+  const fetched: (string | null)[] = [];
   let cursor: string | undefined;
   do {
     const page = await env.RATE_LIMIT_KV.list({ prefix: "member:", cursor });
@@ -1810,10 +1825,12 @@ export async function handleFeedHealth(
       }
       if (rec.status !== "active" || !rec.feed_token) continue;
       latest.push(await readLatestEditionDate(env, rec.feed_token));
+      fetched.push(await env.RATE_LIMIT_KV.get(audioFetchKey(rec.feed_token)));
     }
     cursor = page.list_complete ? undefined : page.cursor;
   } while (cursor);
   return jsonResponse(request, 200, {
     ok: true, ...summariseFeedFreshness(latest, todayIso(now)),
+    ...summariseAudioFetches(fetched, todayIso(now)),
   });
 }

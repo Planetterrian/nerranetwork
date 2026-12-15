@@ -1,0 +1,17 @@
+# The network's own posts on the open social platforms (Dec 15 2026).
+#
+# engine/social_pack.py drafts the day's posts (api/social_pack.json and
+# .csv) from what the shows already published. Drafting is always on.
+# POSTING is per platform and ships OFF: a post is public the moment it goes
+# out, so the operator turns a platform on here, in a reviewed change, after
+# reading a few days of drafts. scripts/post_bluesky.py also needs the
+# BLUESKY_HANDLE and BLUESKY_APP_PASSWORD Actions secrets and the
+# SOCIAL_BLUESKY repository variable set to "on" (the hourly job is skipped,
+# and costs no minutes, until it is). Steps: docs/social_pack.md.
+bluesky:
+  post: false
+  # Posts per run at most. A late run that finds several slots due posts the
+  # newest and lets the rest go, rather than a burst (the Nov 12 X lock).
+  max_per_run: 1
+  # A slot more than this many hours past is skipped, never posted late.
+  max_late_hours: 3

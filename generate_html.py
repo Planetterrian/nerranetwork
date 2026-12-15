@@ -8447,8 +8447,9 @@ def generate_account_page(*, dry_run=False, output_dir=None):
         "traffic": ("🚗", "A real closure, strike or disruption changing "
                           "how you get around — on your own routes once "
                           "you add them below"),
-        "markets": ("📈", "TSLA + SPCX closes from the network's own data "
-                          "pipeline — on any paid tier"),
+        "markets": ("📈", "The stocks you add under Your markets (Tesla and "
+                          "SpaceX until you add one), read by Mira — on any "
+                          "paid tier"),
         "skip_repeats": ("✂️", "When a later show retells a story an earlier "
                                "one told, Mira trims it — only at a clean "
                                "story break, and she says so"),

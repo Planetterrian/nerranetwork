@@ -295,3 +295,31 @@ export function summariseFeedFreshness(
     max_days_behind: oldest ? Math.max(0, daysBetween(oldest, today)) : null,
   };
 }
+
+/** Dec 15 2026: whether each paying member's podcast app is still fetching
+ *  the edition. The Worker serves every edition MP3, and nothing recorded
+ *  that, so two paying members could have stopped listening for weeks with
+ *  no instrument able to say so. A fetch is NOT a listen (Apple and
+ *  Overcast download new episodes on their own) — it says the feed is still
+ *  subscribed somewhere. One KV write per member per day at most.
+ *  `lastFetched` is each active member's last fetch date (null = none since
+ *  the counter shipped). Counts only, by construction. */
+export function summariseAudioFetches(
+  lastFetched: (string | null)[],
+  today: string,
+): { audio_fetched_7d: number; audio_not_fetched_7d: number } {
+  const fetched = lastFetched.filter(
+    (d): d is string => !!d && daysBetween(d, today) < AUDIO_FETCH_WINDOW_DAYS,
+  ).length;
+  return {
+    audio_fetched_7d: fetched,
+    audio_not_fetched_7d: lastFetched.length - fetched,
+  };
+}
+
+/** Days a fetch counts as recent in the feed-health counts. */
+export const AUDIO_FETCH_WINDOW_DAYS = 7;
+/** KV key holding the date (Eastern) a member's edition audio last left R2. */
+export function audioFetchKey(token: string): string {
+  return `heard:${token}`;
+}
