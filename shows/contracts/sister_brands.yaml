@@ -91,25 +91,27 @@ brands:
     copy: {}
   novelky:
     name: Novelky
-    # Waitlist wave (Dec 2026): first touch is live on novelky.com, so every
-    # visit is scored. The app is not on the App Store yet, so the copy
-    # promises only the waitlist and the free preview.
+    # App wave (Dec 15 2026): Novelky is live on the App Store (Dec 13).
+    # The link stays novelky.com, not the App Store page, so the visit is
+    # counted by campaign (site_visits) and the page hands the campaign on
+    # to App Store Connect as "ct". The site's own copy promises a free first
+    # preview, so this line promises no more than that.
     enabled: true
     url: https://novelky.com/
     copy:
       en:
         line: >-
-          Novelky, a new app that writes a book from one sentence. Join the
-          waitlist and read your first opening free.
+          Novelky, a new iPhone and iPad app that writes a book from one
+          sentence. Your first preview is free.
         blurb: >-
           Novelky turns a story idea into a book: describe it in a sentence,
-          and the opening arrives in about a minute, free. It opens on the
-          App Store soon; the waitlist hears first.
-        button: Join the waitlist
+          and the opening arrives in about a minute. It is on the App Store
+          for iPhone and iPad, and your first preview is free.
+        button: Get the app
         spoken: >-
           From the studio behind Nerra: Novelky writes a book from one
-          sentence, and the opening is free. Join the waitlist at novelky dot
-          com.
+          sentence, and your first preview is free. Find it on the App
+          Store, or at novelky dot com.
 
 # A show pairing. ``language`` picks the copy (default: the show's feed
 # language when the brand has copy in it, else English). Optional: ``url``
@@ -195,7 +197,7 @@ pairings:
     surfaces: [podcast, blog]
     spoken_every: 0
 
-  # Novelky's waitlist wave: the narrative shows' listeners like a story.
+  # Novelky on the App Store: the narrative shows' listeners like a story.
   - show: first_principles
     brand: novelky
     push: launch

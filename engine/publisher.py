@@ -162,6 +162,7 @@ def nerra_daily_signup_markdown(
     episode_num: int,
     *,
     channel: str = "en",
+    placement: str = "",
 ) -> str:
     """One markdown line asking a podcast listener for the free Nerra Daily
     email, linked to its signup through ``engine.funnel`` (source
@@ -175,6 +176,10 @@ def nerra_daily_signup_markdown(
     under the episode summary, the part of the notes a listener reads.
     English feeds only: the Russian shows send their own email
     (``newsletter.delivery: own``) and Nerra Daily is English.
+
+    *placement* names another feed that carries the line (the video
+    editions pass ``engine.funnel.PLACEMENT_VIDEO_NOTES``); empty is the
+    audio feed's ``shownotes``.
     """
     site = (base_url or "").rstrip("/")
     if not site or (channel or "en") != "en":
@@ -185,7 +190,8 @@ def nerra_daily_signup_markdown(
     )
     url = nerra_daily_signup_link(
         show_slug, episode_num, channel=channel, kind="episode",
-        source=SOURCE_PODCAST, placement=PLACEMENT_SHOWNOTES, base_url=site,
+        source=SOURCE_PODCAST, placement=placement or PLACEMENT_SHOWNOTES,
+        base_url=site,
     )
     return f"📬 {NERRA_DAILY_SIGNUP_LINE}: [sign up free]({url})"
 

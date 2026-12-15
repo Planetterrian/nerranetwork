@@ -390,7 +390,13 @@ llm:
   # 18 was unreachable and the padding it bought ran daily (script 73%
   # fact-free, Repetitive 13 of 14). 11 fires on the thin days only (4 of
   # the last 14). ⚠️ AUDIO: those days ship shorter.
-  min_digest_facts: 11
+  # Dec 15 2026 (weekly quality review, Patrick's go): at 11 the first-run
+  # script fell under the skip floor on Dec 9 (814 words, the day lost),
+  # Dec 12 (641) and Dec 14 (689); the published days ran 842-861 words
+  # against an 850 floor. 14 sits between 18 (fired every day) and 11, so
+  # the fact retry fires on more of the thin days. Read the week's first-run
+  # word counts and skips before moving it again. ⚠️ AUDIO.
+  min_digest_facts: 14
   podcast_chain: true
   # Dec 8 2026 (script repetition pass, register
   # script-repetition-2026-12-08): the chain's outline is a fact plan —

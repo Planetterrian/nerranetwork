@@ -30,7 +30,8 @@ class TestFloorsFireOnThinDaysOnly:
     def test_planetterrian_fact_floor(self):
         from engine.config import load_config
         cfg = load_config(ROOT / "shows" / "planetterrian.yaml")
-        assert cfg.llm.min_digest_facts == 11
+        # Dec 15 2026: 11 -> 14 (tests/test_review_cooldown_2026_12_15.py).
+        assert cfg.llm.min_digest_facts == 14
         # The skip floor never moves with the expansion floor (Dec 9 2026:
         # Patrick's call moved it on its own, 850 -> 750).
         assert cfg.llm.min_podcast_publish_words == 750

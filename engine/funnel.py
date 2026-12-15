@@ -167,10 +167,15 @@ PLACEMENT_MORE = "more"
 # Dec 8 2026: the link in a YouTube channel's own profile ("Links" in
 # Studio), the one tappable link a Shorts viewer has.
 PLACEMENT_CHANNEL = "channel"
+# Dec 15 2026: the notes of a VIDEO podcast feed (``*.video.rss``, the Apple
+# video editions). Kept apart from ``shownotes`` (the audio feed) so a signup
+# from the video edition is not read as one from the audio show.
+PLACEMENT_VIDEO_NOTES = "videonotes"
 PLACEMENTS = frozenset({
     PLACEMENT_DESCRIPTION, PLACEMENT_COMMENT, PLACEMENT_ENDCARD,
     PLACEMENT_SHOWNOTES, PLACEMENT_BODY, PLACEMENT_OUTRO,
     PLACEMENT_REPLY, PLACEMENT_WEEK, PLACEMENT_MORE, PLACEMENT_CHANNEL,
+    PLACEMENT_VIDEO_NOTES,
 })
 
 # The ``kind`` component of a campaign id — the asset that carried the link.
