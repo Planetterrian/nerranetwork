@@ -1,0 +1,103 @@
+OpenAI's Skydive feature rolls out today in the ChatGPT desktop app for Pro users on macOS.
+
+This is Models and Agents, episode 265.
+
+Hojo-ASR speech models, a Brazilian Portuguese decision model, and Datasette's extract-columns tool are next, then Things to Try and Under the Hood.
+
+OpenAI, in posts on X, is including Pro users outside the European Economic Area, or EEA, the UK, and Switzerland, and Business Premium users everywhere.
+
+Sam Altman called the feature very fast and said that when it performs well it can make users feel like superheroes.
+
+He also called it a small reminder that technology can get much better.
+
+Earlier posts had teased the capability and passed along a user testimonial on how it affected accessibility.
+
+Hojo-ASR-V1 and Hojo-ASR-Multi-V1, according to an arXiv technical report, sit on Qwen3-4B with a Speech-Encoder plus Conformer-Adapter plus large language model, or LLM, stack.
+
+One is English-centric and the other covers twenty languages and dialects; Group Relative Policy Optimization, or GRPO, then cut average English word-error rate — the share of words transcribed wrong — from four point eight nine to four point four six, and they beat Whisper and Qwen3-ASR-1.7B on the Open-ASR-Leaderboard while staying lightweight.
+
+Training runs in six modular stages and uses GRPO after training so the models hold up in noisy, conversational audio.
+
+On the multilingual side, multi-objective optimization is applied so cross-lingual gradient conflicts get resolved.
+
+The non-streaming weights are already out as open source.
+
+Martelo-1 is an open four point two billion-parameter decision model, fine-tuned on two hundred fourteen thousand seven hundred seventy-eight Brazilian Portuguese examples, and it scores options straight from next-token probabilities.
+
+Mean accuracy hits seventy-five point six percent across eleven Portuguese test sets, four points ahead of the strongest other decision model in its size class, and second among twenty-eight models overall.
+
+That size-class lead still holds on official acts that were published after the training-data cutoff.
+
+On four of nine tasks, a task-specific classifier needs between forty-five and two thousand four hundred labelled examples to beat it, and on the other five no classifier beats it even with every available label.
+
+The model and its inference server ship under Apache two point zero.
+
+RuqLM trains five Arabic Transformer models from scratch over a forty times parameter range on a fixed seventy-six point eight million-token budget, and surface-form and lexical-diversity metrics stay flat while entity-tracking rises steadily as scale grows.
+
+Characters that are mentioned once and then abandoned fall from thirty point nine percent at zero point seven four million parameters to six point nine percent at twenty-nine point eight nine million parameters.
+
+Scoring is deterministic and rule-based — positional orthography, gender agreement, length-invariant MATTR-50, and discourse entity persistence — instead of LLM judges, to avoid ceiling effects.
+
+Two random seeds confirm that the surface axis and the entity axis come apart, and verbatim twelve-gram overlap with the corpus stays below zero point one percent.
+
+Claude took the highest accuracy in every exam and every unit among five LLMs graded on seven hundred forty-five closed-book questions drawn from five UGC-NET Punjabi examinations.
+
+Every model clears the unreserved JRF cutoff, but accuracy splits hard: eighty-four to ninety-three percent on linguistics and reading comprehension, versus forty-eight to ninety-one percent on literature, culture, and subject knowledge.
+
+Searching the web on the toughest items flagged likely mistakes in two of the official answer keys.
+
+Agreement across models and self-assessed difficulty were useful signals of whether an answer was reliable.
+
+The authors call it the first comprehensive scoring of complete UGC-NET Punjabi examinations with syllabus-unit-wise and search-enabled analyses.
+
+An extract columns tool just landed in Simon Willison's Datasette, according to the project's site, that pulls one or more columns out of a denormalized table into a separate foreign-key table.
+
+The refactor keeps data integrity while it normalizes the schema for queries downstream.
+
+A demo video runs the workflow on a sample dataset: you pick columns, it creates the foreign key, and dependent views update automatically.
+
+It is built to be scriptable, so agents can propose and apply those table refactorings without a person in the loop.
+
+Demis Hassabis of DeepMind, in a post on X, flagged an experiment of Neon's replies and said model personality will have a big impact on safety in multi-lineage multi-agentic systems.
+
+Distinct personalities, he noted, can change alignment outcomes when multiple model lineages interact.
+
+He pointed at the experiment thread so people can inspect the response patterns.
+
+In brief, a streaming accent-conversion sweep of twenty-one lookahead budgets, on arXiv, found phone error rate falling smoothly at minus zero point zero four five PER each time the budget doubles, with saturation onset near three hundred forty milliseconds, so a forty millisecond budget still leaves substantial gains unclaimed.
+
+Averaged transformer-block outputs from OLMo-2 seven B recover the right source document inside the top ten candidates for eighty-eight point seven zero percent of query passages on a one million-document benchmark, and they recover the correct protein family ninety-seven point three percent of the time in a million-gene GenSLM collection.
+
+Popular jailbreak datasets show poor lexical diversity, distorted semantics, and coarse success metrics that knock out claims of human-aligned risk, and the authors propose a concrete fix for each documented limitation.
+
+A proposed parametric human pairs stable HEXACO and Dark Tetrad traits with evolving homeostatic drives, core affect, and memory states that update through explicit psychological equations and a gate based on item response theory.
+
+On any denormalized table you maintain, run Datasette's extract-columns tool and watch the foreign-key refactor play out.
+
+Grab the open Hojo-ASR-V1 weights and run them on noisy conversational English, or on the ten covered Chinese dialects.
+
+Point Martelo-1 at a Brazilian Portuguese classification task and compare that zero-shot option scoring with larger generative models.
+
+Open the parametric human definition and prototype agent personas whose state updates follow those psychological equations.
+
+Pro users in the EEA, the UK, and Switzerland are in line for Skydive, and Windows support is planned.
+
+Copula modeling, in an arXiv study, lets us pop the hood on benchmark dependence, and forty-seven percent of pairs follow families with zero asymptotic tail dependence even when bulk correlation exceeds zero point seven three.
+
+Bulk correlation is the overall relationship across the whole field; asymptotic tail dependence asks whether that relationship still holds among the very best models, and zero at the tail means the link disappears at the top.
+
+Standard redundancy checks assume that dependence is uniform across the performance spectrum, so a high overall correlation gets treated as a stable ranking signal all the way into the frontier.
+
+That assumption is what breaks: the mechanism produces conditional Spearman reductions up to ninety-seven percent among top models, which is rank agreement among the leaders falling almost to nothing, and no scalar measure catches that tail decomposition.
+
+Standard Spearman, distance correlation, and mutual information all miss the non-Gaussian structure; Delta BIC values reach five hundred eighty-five for some pairs, which is how the paper confirms that structure is real.
+
+The same pattern shows up across three hundred sixteen benchmarks in BenchPress and twenty-seven benchmarks in kensho/WILD, with bootstrap stability above ninety-six percent for two of three headline pairs.
+
+High overall correlation is not evidence that rankings among frontier models will stay stable from suite to suite.
+
+Before we go — streaming Hojo-ASR weights with language and dialect identification plus punctuation prediction are scheduled to come out soon.
+
+That's Models and Agents for today. The AI world moves fast. We'll help you keep up. See you tomorrow. The Do Positive Pod is the club for people who do something about it — episodes and the Dispatch Wall at nerranetwork.com/thedppod.
+
+This episode used AI voice synthesis of my voice — editorial selection and analysis are my own.

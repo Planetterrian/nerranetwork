@@ -294,6 +294,8 @@ class TestNoSilentDataLoss:
             "*.video.rss) return 0 ;;",
             "claims.html|claims/*.html) return 0 ;;",
             "blog/*/*.html) return 0 ;;",
+            # Dec 15 2026: a show's own blog feed (Vancouver Ep084, #1961).
+            "blog_*.rss) return 0 ;;",
             "*_podcast.??.rss|podcast.??.rss) LANG_FEED_RESOLVED=1; return 0 ;;",
         ], patterns
 

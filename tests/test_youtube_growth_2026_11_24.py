@@ -165,5 +165,7 @@ class TestWiring:
                              "same_episode_hook_short", "long_form_map_ab", "reach_instrument",
                              "long_form_motion_ab", "release_ab",
                              "long_form_story_body_ab", "shorts_pill_ab",
-                             "shorts_identity_ab"}
+                             "shorts_identity_ab",
+                             # Dec 15 2026: the EN long-form narrowing test.
+                             "en_long_narrowing"}
         assert data["long_form_map_ab"]["min_n_per_arm"] == g.AB_MIN_N

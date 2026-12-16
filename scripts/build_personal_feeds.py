@@ -177,57 +177,6 @@ def _r2_delete(client, key: str) -> None:
 # Specs
 # ---------------------------------------------------------------------------
 
-#: Dec 15 2026 (review proposal B): the free weekly edition. Sunday (the
-#: Eastern date the batch builds), about this many minutes, no add-ons.
-WEEKLY_FREE_WEEKDAY = 6
-WEEKLY_FREE_MINUTES = 20  # the shortest of TARGET_MINUTES
-
-
-def weekly_free_specs(raw: List[dict]) -> List[PersonalSpec]:
-    """The free accounts' weekly specs, validated like a member's and then
-    narrowed: the Personal tier's rules, no paid add-on (an empty add-on
-    choice), the length budget, and the weekly flag that closes Mira's
-    sign-off on the free edition."""
-    out: List[PersonalSpec] = []
-    for r in raw:
-        if not isinstance(r, dict):
-            continue
-        spec = validate_spec({**r, "tier": "personal", "addons": [],
-                              "target_minutes": WEEKLY_FREE_MINUTES})
-        if spec is None:
-            continue
-        spec.weekly_free = True
-        spec.topics, spec.tickers, spec.sports = [], [], []
-        spec.routes, spec.trips, spec.podcasts = [], [], []
-        out.append(spec)
-    return out
-
-
-def fetch_weekly_free_specs() -> List[PersonalSpec]:
-    """Free accounts from the Worker's bearer-only /api/admin/weekly-specs.
-    A Worker without the route (not yet deployed) is an empty list with a
-    log line, never a failed batch: the paid editions are already built."""
-    import requests
-
-    token = os.environ.get("PERSONAL_ADMIN_TOKEN", "").strip()
-    if not token:
-        return []
-    try:
-        resp = requests.get(f"{API_BASE}/api/admin/weekly-specs",
-                            headers={"Authorization": f"Bearer {token}"}, timeout=60)
-    except Exception as exc:  # noqa: BLE001 — the free edition never sinks the batch
-        logger.warning("weekly free editions skipped: %s", type(exc).__name__)
-        return []
-    if resp.status_code != 200:
-        logger.warning("weekly free editions skipped: HTTP %d from "
-                       "/api/admin/weekly-specs", resp.status_code)
-        return []
-    raw = (resp.json() or {}).get("specs", [])
-    specs = weekly_free_specs(raw if isinstance(raw, list) else [])
-    logger.info("weekly free specs: %d valid of %d", len(specs), len(raw))
-    return specs
-
-
 def load_specs(args) -> List[PersonalSpec]:
     if args.specs:
         raw = json.loads(Path(args.specs).read_text(encoding="utf-8"))
@@ -268,6 +217,59 @@ def load_specs(args) -> List[PersonalSpec]:
         raw = resp.json().get("specs", [])
     specs = [s for s in (validate_spec(r) for r in raw) if s is not None]
     logger.info("specs: %d valid of %d", len(specs), len(raw))
+    return specs
+
+
+#: Dec 15 2026 (review proposal B): the free weekly edition. Sunday (the
+#: Eastern date the batch builds), about this many minutes, no add-ons.
+WEEKLY_FREE_WEEKDAY = 6
+WEEKLY_FREE_MINUTES = 20  # the shortest of TARGET_MINUTES
+
+
+def weekly_free_specs(raw: List[dict]) -> List[PersonalSpec]:
+    """The free accounts' weekly specs, validated like a member's and then
+    narrowed: the Personal tier's rules, no paid add-on (an empty add-on
+    choice), the length budget, and the weekly flag that closes Mira's
+    sign-off on the free edition."""
+    out: List[PersonalSpec] = []
+    for r in raw:
+        if not isinstance(r, dict):
+            continue
+        spec = validate_spec({**r, "tier": "personal", "addons": [],
+                              "target_minutes": WEEKLY_FREE_MINUTES})
+        if spec is None:
+            continue
+        spec.weekly_free = True
+        spec.topics, spec.tickers, spec.sports = [], [], []
+        spec.routes, spec.trips, spec.podcasts = [], [], []
+        out.append(spec)
+    return out
+
+
+def fetch_weekly_free_specs() -> List[PersonalSpec]:
+    """Free accounts from the Worker's bearer-only /api/admin/weekly-specs.
+    A Worker without the route (not yet deployed) is an empty list with a
+    log line, never a failed batch: the paid editions are already built."""
+    import requests
+
+    # The paid run already required the token (load_specs); a host without
+    # it never reaches this point with --fetch.
+    token = os.environ.get("PERSONAL_ADMIN_TOKEN", "").strip()
+    if not token:
+        return []
+    try:
+        resp = requests.get(f"{API_BASE}/api/admin/weekly-specs",
+                            headers={"Authorization": f"Bearer {token}"}, timeout=60)
+    except Exception as exc:  # noqa: BLE001 — the free edition never sinks the batch
+        logger.warning("weekly free editions skipped: %s", type(exc).__name__)
+        return []
+    if resp.status_code != 200:
+        logger.warning("weekly free editions skipped: HTTP %d from "
+                       "/api/admin/weekly-specs", resp.status_code)
+        return []
+    raw = (resp.json() or {}).get("specs", [])
+    specs = weekly_free_specs(raw if isinstance(raw, list) else [])
+    logger.info("weekly free specs: %d valid of %d", len(specs), len(raw))
     return specs
 
 

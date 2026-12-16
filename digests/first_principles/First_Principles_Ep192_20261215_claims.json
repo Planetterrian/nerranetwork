@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 6,
+    "claims_anchored": 6,
+    "claims_verified": 3,
+    "shape_errors": [],
+    "dropped_claims": [],
+    "failed_verifications": [
+      {
+        "id": "1",
+        "url": "https://www.wsj.com/articles/the-texas-well-that-started-a-revolution-1530270010",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": true,
+        "reason": "HTTP 401",
+        "via": "http"
+      },
+      {
+        "id": "4",
+        "url": "https://www.wsj.com/articles/the-texas-well-that-started-a-revolution-1530270010",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": true,
+        "reason": "HTTP 401",
+        "via": "http"
+      },
+      {
+        "id": "6",
+        "url": "https://pubs.acs.org/doi/10.1021/es403832r",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": true,
+        "reason": "HTTP 403",
+        "via": "http"
+      }
+    ],
+    "uncovered_shapes": [],
+    "reviewer_notes": [],
+    "verified_from_fetched": 1,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 0,
+    "repair_recovered": 2,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "George Mitchell spent seventeen years and two hundred fifty million dollars proving the Barnett Shale could produce gas economically.",
+      "Mitchell Energy sold to Devon Energy for three and a half billion dollars in two thousand two.",
+      "Between 1981 and 2012 the Barnett play used roughly one hundred seventy thousand acre-feet of water across eighteen thousand wells, with per-well volumes climbing sharply once horizontal drilling became standard."
+    ],
+    "flagged_count": 3,
+    "verified_count": 3,
+    "verified_later_count": 0,
+    "reverified_at": "2026-12-15"
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "Mitchell Energy spent seventeen years and two hundred fifty million dollars developing the Barnett Shale before commercial success.",
+      "episode_span": "George Mitchell spent seventeen years and two hundred fifty million dollars proving the Barnett Shale could produce gas economically.",
+      "source_url": "https://www.wsj.com/articles/the-texas-well-that-started-a-revolution-1530270010",
+      "supporting_quote": "Mitchell spent seventeen years and roughly $250 million",
+      "status": "unverified_unreachable",
+      "status_reason": "HTTP 401",
+      "last_reverify_reason": "HTTP 401",
+      "last_reverified_at": "2026-12-15"
+    },
+    {
+      "id": "2",
+      "claim": "Nick Steinsberger's 1997-1998 slickwater trials on the S.H. Griffin well produced one million cubic feet per day at roughly half the gel cost.",
+      "episode_span": "The well immediately produced one million cubic feet per day, roughly double the prior gel results, at roughly half the treatment cost.",
+      "source_url": "https://www.texasmonthly.com/news-politics/energy-executive-launched-fracking-revolution/",
+      "supporting_quote": "cut the cost of fracking in half while getting good production",
+      "status": "verified"
+    },
+    {
+      "id": "3",
+      "claim": "Gel fracks had accounted for up to eighty percent of well cost before slickwater reduced treatment costs to about twenty percent of prior gel jobs.",
+      "episode_span": "Treatment cost fell to roughly twenty percent of the earlier gel jobs.",
+      "source_url": "https://jpt.spe.org/george-p-mitchell-and-barnett-shale",
+      "supporting_quote": "treatment cost could be reduced to as little as 20% of the existing gel-stimulation cost",
+      "status": "verified"
+    },
+    {
+      "id": "4",
+      "claim": "Mitchell Energy sold to Devon Energy for three and a half billion dollars in 2002 after Barnett production doubled.",
+      "episode_span": "Mitchell Energy sold to Devon Energy for three and a half billion dollars in two thousand two.",
+      "source_url": "https://www.wsj.com/articles/the-texas-well-that-started-a-revolution-1530270010",
+      "supporting_quote": "Devon Energy bought Mitchell for $3.5 billion in 2002",
+      "status": "unverified_unreachable",
+      "status_reason": "HTTP 401",
+      "last_reverify_reason": "HTTP 401",
+      "last_reverified_at": "2026-12-15"
+    },
+    {
+      "id": "5",
+      "claim": "Newark East field production rose from eighty million cubic feet per day in early 2000 to more than five hundred sixty million cubic feet per day by 2003.",
+      "episode_span": "Newark East field production rose from eighty million cubic feet per day in early two thousand to more than five hundred sixty million cubic feet per day by two thousand three.",
+      "source_url": "https://www.searchanddiscovery.com/documents/2007/07023bowker/",
+      "source_title": "Recent Development of the Barnett Shale Play, Fort Worth Basin",
+      "supporting_quote": "Production grew from 80 MMCF/D in January 2000 to over 560 MMCF/D in 2003",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "6",
+      "claim": "Between 1981 and 2012 the Barnett play used roughly one hundred seventy thousand acre-feet of water across eighteen thousand wells.",
+      "episode_span": "Between 1981 and 2012 the Barnett play used roughly one hundred seventy thousand acre-feet of water across eighteen thousand wells, with per-well volumes climbing sharply once horizontal drilling became standard.",
+      "source_url": "https://pubs.acs.org/doi/10.1021/es403832r",
+      "supporting_quote": "170,000 acre-feet of water used in 18,000 Barnett wells",
+      "status": "unverified_unreachable",
+      "status_reason": "HTTP 403",
+      "last_reverify_reason": "HTTP 403",
+      "last_reverified_at": "2026-12-15"
+    }
+  ]
+}
