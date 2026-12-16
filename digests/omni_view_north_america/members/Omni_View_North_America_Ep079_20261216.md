@@ -1,0 +1,65 @@
+# Omni View North America
+> **The Senate advanced the Farm Bill eighty-three to six, moving aid for struggling U.S. producers toward a final vote.**
+
+**What You Need to Know:** The Senate advanced the Farm Bill 83 to 6, moving aid for struggling U.S. producers toward a final vote. The chamber must still accept the House-passed text without changes if the bill is to go straight to the president, and Senate Agriculture Chair John Boozman expects that vote this week. Minnesota prosecutors have charged a Border Patrol agent with second-degree murder in the January killing of Alex Pretti.
+
+### Lead
+**Senate Vote Moves Farm Bill: AG Information Network of the West**
+The Senate voted 83–6 on Monday to advance the Farm, Food and National Security Act of 2026 toward a final floor vote before the holiday recess, after the House passed the bill. Senate Agriculture Chair John Boozman said producers struggling to stay in business had shown “the biggest movement I've ever seen,” and that their personal contact with members is what swung the vote. He called it “a very, very good vote,” and described the pressure on those producers as “a generational crisis.” The Senate must approve the House-passed version without changes if the legislation is to go directly to the president's desk. Provisions include a two-year SNAP cost-shift delay, year-round sale of E15 fuel and biofuels, and country-of-origin labeling for beef. Boozman said the aim is to put farmers on stronger financial footing without relying on government support. He expects a vote this week, the last week the Senate is scheduled to sit before the holiday recess, and final passage is possible by the end of the week. Source: [aginfo.net](https://www.aginfo.net/report/66692/Washington-State-Farm-Bureau-Report/Senate-Vote-Moves-Farm-Bill) Source: [aginfo.net](https://www.aginfo.net/report/66691/The-Agribusiness-Update/Senate-Vote-Moves-Farm-Bill-and-Meat-Packing-Investigation)
+
+### Across the Region
+**5 Takeaways on the Charges in Alex Pretti’s Death: The New York Times**
+Minnesota prosecutors have charged a Border Patrol agent with second-degree murder in the fatal January shooting of Alex Pretti, a nurse and a U.S. citizen. The criminal complaint is against Jesus Ochoa, identified as one of the agents who shot Mr. Pretti, and the charges say Mr. Pretti suffered 10 gunshot wounds. The New York Times reported that the prosecution faces one of the toughest challenges for a prosecutor: a state case against a federal agent. The Justice Department has not charged any agent with unlawful use of force in shootings during the immigration crackdown. The department says it continues an investigation of Mr. Pretti’s killing that it announced in January; the Times reported that the inquiry has yielded few results and that officials have sought to downplay its significance. Two other cases filed by Hennepin County prosecutors against federal agents are described as offering clues to what comes next, and Minneapolis residents expressed relief while raising questions about accountability. Source: [nytimes.com](https://www.nytimes.com/2026/12/15/us/pretti-shooting-minnesota-jesus-ochoa-charges.html) Source: [nytimes.com](https://www.nytimes.com/2026/12/15/us/minnesota-ice-pretti-case-legal-challenges.html) Source: [nytimes.com](https://www.nytimes.com/2026/12/15/us/alex-pretti-jesus-ochoa-shooting-timeline.html) Source: [nytimes.com](https://www.nytimes.com/2026/12/15/us/visual-analysis-pretti-shooting.html) Source: [nytimes.com](https://www.nytimes.com/2026/12/15/us/alex-pretti-shooting-murder-charge-minnesota-reaction.html) Source: [nytimes.com](https://www.nytimes.com/2026/12/15/us/federal-agents-ice-prosecutions.html) Source: [nytimes.com](https://www.nytimes.com/2026/12/15/us/jesus-ochoa-pretti-shooting-case.html) Source: [nytimes.com](https://www.nytimes.com/2026/12/15/us/minnesota-charges-doj.html)
+
+**Carney says no progress in US trade talks, 50% auto tariff looms for Canada: India Today**
+Prime Minister Mark Carney said there has been no progress in trade talks with the United States, as a 50 percent automobile tariff looms for Canada. At the G20 summit he ruled out a bad trade deal with President Trump. He also warned there of an AI crisis. Source: [indiatoday.in](https://www.indiatoday.in/world/story/us-canada-trade-talks-stall-50-percent-automobile-tariff-threat-ptag-3062144-2026-12-16) Source: [telegraphherald.com](https://www.telegraphherald.com/ap/business/article_994267be-2bb1-53dc-8227-585f9b3a1293.html)
+
+**Stolen Nvidia Chips Worth $200 Million Are Recovered in California: The New York Times**
+Police in California have recovered stolen Nvidia chips worth $200 million. The chips were stored in two tractor-trailers, the police said. Police described the heist as the work of a sophisticated criminal syndicate. Source: [nytimes.com](https://www.nytimes.com/2026/12/16/us/california-nvidia-stolen-chips.html)
+
+### The Closer Look
+**Kelowna’s top cop replaced following public dispute over policing resources: Global News**
+Kelowna’s RCMP commander is leaving the post after a public dispute over how many officers the British Columbia city needs. Chief Superintendent Shawna Baher confirmed Superintendent Chris Goebel’s departure on Tuesday. She said that after the statement Goebel issued last week, and after subsequent discussions with the City of Kelowna, “the working relationship has reached a point where a change in leadership is necessary.” Goebel, she said, has asked to be considered for other assignments so he can apply his leadership experience and continue his professional development. Superintendent Rob Pikola has been appointed interim detachment commander until a permanent commander is named in consultation with the city.
+
+Goebel took charge of the Kelowna RCMP in July 2025, with policing resources a priority from the outset. In October 2025 he said the resources on hand do not always meet what the public expects, and that the gap is very challenging. The change comes a year and a half into that tenure, and only days after an op-ed in which he said Kelowna needs 32 additional officers, significantly more than the 12 approved in the 2027 budget. The city replied with a For the Record statement. It said that with only 205 of 255 authorized positions currently filled and on active duty, the priority must be filling existing vacancies. Raising authorized strength further, the city said, would increase the approved budget without necessarily delivering additional officers or overtime savings, and would create unnecessary financial risk. The city then asked to meet senior RCMP officials in British Columbia. Stuart Leatherdale, general manager of the people and protective services department, said the op-ed did not paint a full enough picture of the city’s investments, costs, and decision-making. He said the city does not get involved in RCMP staffing decisions and did not seek Goebel’s removal; it did take part in a discussion about the op-ed.
+
+The dispute has moved from the headcount to how concerns should be raised. Webber said he is disappointed, that he admires the superintendent as a good communicator, and that it is disappointing these matters suddenly went public. Jane Mifflin, owner of KoLu Clothing, who was recently the victim of a break-and-enter and theft, said she sees nothing wrong with Goebel speaking out, and that it is important for him to say what the city needs. The dated step Baher named is the choice of a permanent detachment commander, made in consultation with the City of Kelowna. Source: [globalnews.ca](https://globalnews.ca/news/12194100/kelownas-top-cop-replaced/)
+
+### Also Today
+**Lawful access bill clears Parliament, awaits Royal Assent amid cybersecurity concerns: The Globe and Mail**
+A lawful-access bill has cleared Parliament and awaits royal assent, and lawyers say it is likely to face a legal challenge under the Charter amid cybersecurity concerns. Source: [theglobeandmail.com](https://www.theglobeandmail.com/politics/article-lawful-access-bill-awaits-royal-assent-amid-cybersecurity-concerns/)
+
+**$1.3-billion in OSAP funding went to students at three private career college chains: The Globe and Mail**
+New internal government data show $1.3 billion in OSAP funding went to students at three private career-college chains, and that a majority of student aid in the for-profit college sector was funnelled to a small number of private companies. Source: [theglobeandmail.com](https://www.theglobeandmail.com/canada/article-13-billion-in-osap-funding-went-to-students-at-three-private-career/)
+
+**Report finds nearly 18,000 people received MAID in 2025, annual number may be stabilizing: CBC**
+Almost 18,000 people received medical assistance in dying in Canada in 2025, and while that annual number is still growing, Ottawa sees evidence it may be starting to level off. Source: [cbc.ca](https://www.cbc.ca/news/politics/medical-assistance-in-dying-canada-numbers-report-health-canada-9.7463181?cmp=rss)
+
+**2 air traffic controllers fired after deadly Air Canada crash at LaGuardia: Global News**
+Six air traffic controllers have been fired for timecard fraud after an investigation sparked by a deadly Air Canada ground collision at New York’s LaGuardia airport in March. Source: [globalnews.ca](https://globalnews.ca/news/12194270/laguardia-controllers-fired-air-canada-crash/)
+
+**Indigo says some personal information accessed in recent cyberattack: Global News**
+Indigo says some personal information was accessed in a recent cyberattack through one of its website service providers, and that no financial or payment information was accessed. Source: [globalnews.ca](https://globalnews.ca/news/12194112/indigo-cyberattack/)
+
+**Billions in federal spending planned for last fiscal year didn't happen: budget watchdog: CBC**
+Ottawa’s budget watchdog reported that the federal government failed to get billions of dollars in planned spending out the door in its last fiscal year. Source: [cbc.ca](https://www.cbc.ca/news/politics/pbo-lapsed-spending-9.7463169?cmp=rss)
+
+**Protect College Sports Act passes full House vote, will return to Senate: On3**
+The Protect College Sports Act has passed a full House vote and will return to the Senate. Source: [On3](https://news.google.com/rss/articles/CBMiowFBVV95cUxOTFlmNEdYckcyTjJ4dTNKbXFIa0RYVXVhOVA4QmNEdnk2dVRLSkl5ajA4bnlGUXc1ZTAzbFp5cHk3bE1YRFhodUE1TVlpR0dhRlF0Uk1UZjF3N0xXUzkxcXF2b0Y1ZGhsVnRFSnhpS3A5MWFTMHlxeTR1bzhoYkI4aURjWlgtR0NoSXhrWDQzODBvcDhzRU90M2tEcUhwMF85SmJR?oc=5)
+
+**Court declines request from female wrestler seeking to avoid competing against transgender girls: SCOTUSblog**
+The Supreme Court declined a request from a female wrestler who sought to avoid competing against transgender girls. Source: [scotusblog.com](https://www.scotusblog.com/2026/12/court-declines-request-from-female-wrestler-seeking-to-avoid-competing-against-transgender-girls/)
+
+**Mexico’s visitor total ticked up in October, but almost exclusively from border tourism: Mexico News Daily**
+Mexico’s international visitor total ticked up in October almost exclusively from border tourism, and border tourists who spent at least one night were the fastest-growing segment. Source: [mexiconewsdaily.com](https://mexiconewsdaily.com/travel/mexicos-visitor-total-up-october/)
+
+**Canada, Brazil launch talks on bilateral FTA at G20 Summit: Fibre2Fashion**
+Canada and Brazil launched talks on a bilateral free-trade agreement at the G20 summit, as The Times of India reported Canada and Mexico turning to Brazil amid President Trump’s tariffs and Benzinga reported a former Mexican minister saying that alignment does not have any future. Source: [fibre2fashion.com](https://www.fibre2fashion.com/news/textile-news/canada-brazil-launch-talks-on-bilateral-fta-at-g20-summit-315946-newsdetails.htm) Source: [timesofindia.indiatimes.com](https://timesofindia.indiatimes.com/world/rest-of-world/canada-mexico-turn-to-brazil-as-trumps-trade-war-reshapes-the-americas/articleshow/136784204.cms) Source: [benzinga.com](https://www.benzinga.com/news/politics/26/12/64193283/trumps-tariffs-push-canada-mexico-and-brazil-toward-new-trade-alliance-but-former-mexican-minister-says-it-doesnt-have-any-future)
+
+### The Region and the World
+**Trump closes G20 summit saying Putin wants a deal, but Zelensky does not: BBC**
+President Trump closed the G20 summit saying President Vladimir Putin wants a deal but President Volodymyr Zelensky does not. Ukraine dominated the discussions as the two-day meeting ended. There was little progress on AI regulation. Source: [bbc.co.uk](https://www.bbc.co.uk/news/articles/cqkgr5yeze9po?at_medium=RSS&at_campaign=rss)
+
+### Progress Watch
+**MacKenzie Scott Gives Record $1 Billion to Feeding America: The New York Times**
+MacKenzie Scott has given $1 billion to Feeding America, the largest donation the hunger-relief and food-rescue organization has ever received, as it sees rising demand for food assistance. Source: [nytimes.com](https://www.nytimes.com/2026/12/15/us/feeding-america-mackenzie-scott-donation.html)
