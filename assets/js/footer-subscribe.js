@@ -338,6 +338,118 @@
     maybeSetEnhancedConversionUserData(email, company).then(emit, emit);
   }
 
+  // ---------------------------------------------------------------------
+  // After the signup: something to read now (Dec 16 2026). A new subscriber
+  // was told "your first Nerra Daily arrives at 7:00 AM Eastern" and given
+  // nothing else to do, so the first email they could read was up to a day
+  // away. The newest send's public archive copy is now offered in the same
+  // status line. It is found at the moment of the signup from the committed
+  // send records the site already serves (digests/nerra_daily/email/
+  // <date>.json, written by scripts/send_nerra_daily_email.py), so no page
+  // has to be rebuilt each morning and the link is only ever to an email
+  // that was really sent. English Nerra Daily signups only: the Russian
+  // lists have their own email, and a join-page signup moves on by itself.
+  // Any failure leaves the confirmation sentence as it was.
+  // ---------------------------------------------------------------------
+  var LATEST_EMAIL_DIR = '/digests/nerra_daily/email/';
+  var LATEST_EMAIL_LISTS = { member: 1, 'personal-interest': 1 };
+
+  function isoDay(d) {
+    return d.getUTCFullYear() + '-' +
+      ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2);
+  }
+
+  /** Today's date in Eastern time (the email's clock), then the two days
+   *  before it: the email goes out at 7:00 AM Eastern, so before that the
+   *  newest send is yesterday's. */
+  function latestEmailDays(now) {
+    var today;
+    try {
+      today = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit',
+      }).format(now || new Date());
+    } catch (e) {
+      today = '';
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(today)) today = isoDay(now || new Date());
+    var base = Date.parse(today + 'T12:00:00Z');
+    return [today, isoDay(new Date(base - 86400000)), isoDay(new Date(base - 2 * 86400000))];
+  }
+
+  function pageIsEnglish() {
+    var lang = (document.documentElement.getAttribute('lang') || 'en').toLowerCase();
+    return lang.indexOf('en') === 0;
+  }
+
+  function offersLatestEmail(form, list, soft) {
+    if (!LATEST_EMAIL_LISTS[list]) return false;
+    // A Personal-interest band is a Nerra Daily signup only when it says so.
+    if (soft && form.getAttribute('data-newsletter') !== '1') return false;
+    return pageIsEnglish();
+  }
+
+  /** The status line, made after the form when a form has none (the footer). */
+  function statusElOrMake(form) {
+    var el = statusEl(form);
+    if (el || !form.parentNode || !document.createElement) return el;
+    el = document.createElement('p');
+    el.className = 'nn-subscribe-status';
+    el.setAttribute('data-nn-subscribe-status', '');
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    el.style.cssText = 'margin:0.6rem 0 0;font-family:var(--font-ui, inherit);font-size:0.9rem;line-height:1.45;';
+    form.parentNode.insertBefore(el, form.nextSibling);
+    return el;
+  }
+
+  function offerLatestEmail(form, list, soft) {
+    try {
+      if (typeof window.fetch !== 'function' || !offersLatestEmail(form, list, soft)) {
+        return Promise.resolve(false);
+      }
+      var days = latestEmailDays();
+      var tryDay = function (i) {
+        if (i >= days.length) return Promise.resolve(null);
+        return window.fetch(LATEST_EMAIL_DIR + days[i] + '.json', { credentials: 'omit' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (rec) {
+            var url = rec && typeof rec.archive_url === 'string' ? rec.archive_url : '';
+            if (url.indexOf('https://buttondown.com/') === 0) return { url: url, day: days[i] };
+            return tryDay(i + 1);
+          }, function () { return tryDay(i + 1); });
+      };
+      return tryDay(0).then(function (found) {
+        if (!found) return false;
+        var el = statusElOrMake(form);
+        if (!el || el.querySelector('[data-nn-first-read]')) return false;
+        var a = document.createElement('a');
+        a.href = found.url;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.setAttribute('data-nn-first-read', '');
+        a.style.fontWeight = '700';
+        a.style.color = 'inherit';
+        a.style.textDecoration = 'underline';
+        a.style.whiteSpace = 'nowrap';
+        a.textContent = found.day === days[0]
+          ? 'Read today’s email now →' : 'Read the latest email now →';
+        a.addEventListener('click', function () {
+          fireGa('newsletter_first_read', {
+            form_id: form.getAttribute('data-form-id') ||
+              form.getAttribute('data-nn-subscribe') || '',
+            page_path: window.location.pathname || '',
+            transport_type: 'beacon',
+          });
+        });
+        el.appendChild(document.createTextNode(' '));
+        el.appendChild(a);
+        return true;
+      }).catch(function () { return false; });
+    } catch (e) {
+      return Promise.resolve(false);
+    }
+  }
+
   function bind(form) {
     if (form.getAttribute('data-nn-subscribe-bound') === '1') return;
     form.setAttribute('data-nn-subscribe-bound', '1');
@@ -359,10 +471,22 @@
       if (!emailInput) return;
       var email = (emailInput.value || '').trim();
       if (!email || email.indexOf('@') < 1 || email.indexOf('.') < 0) {
+        // Dec 16 2026: the newsletter forms returned here in silence, so an
+        // address the browser lets through ("name@gmail") made the button
+        // do nothing at all. Every form now says what is wrong.
         if (soft) {
           say(form, L.invalidEmail, 'error');
-          emailInput.focus();
+        } else {
+          // The default sentence is English; a page in another language
+          // shows one only when its form carries its own.
+          var badEmail = form.getAttribute('data-label-invalid-email') ||
+            (pageIsEnglish() ? 'That email doesn\u2019t look right. Check it and try again.' : '');
+          if (badEmail) {
+            statusElOrMake(form);
+            say(form, badEmail, 'error');
+          }
         }
+        emailInput.focus();
         return;
       }
 
@@ -453,6 +577,7 @@
           if (form.getAttribute('data-hide-on-success') === '1') {
             form.hidden = true;
           }
+          offerLatestEmail(form, list, soft);
           // Enhanced conversions: consent-gated SHA-256 email on gtag
           // user_data immediately before the north-star event. Skip
           // silently when consent denied / honeypot filled / no email.
@@ -471,6 +596,7 @@
           // in a sentence (the button alone clipped it on a phone).
           var doneText = form.getAttribute('data-label-status-done');
           if (doneText) say(form, doneText, 'ok');
+          offerLatestEmail(form, list, soft);
         }
       }).catch(function () {
         btn.textContent = L.error;
@@ -505,6 +631,8 @@
     maybeSetEnhancedConversionUserData;
   window.NNSubscribe.fireSoftPersonalInterestSubmit =
     fireSoftPersonalInterestSubmit;
+  window.NNSubscribe.latestEmailDays = latestEmailDays;
+  window.NNSubscribe.offerLatestEmail = offerLatestEmail;
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);

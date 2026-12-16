@@ -97,7 +97,11 @@ ENGAGEMENT_EVENTS = ["select_personal_upsell", "soft_personal_interest_submit",
                      "web_vital",
                      # Dec 8 2026: "See one first" under the Nerra Daily
                      # signup form (templates/_macros.html.j2).
-                     "newsletter_sample_open"]
+                     "newsletter_sample_open",
+                     # Dec 16 2026: the newest email offered in the status
+                     # line right after a Nerra Daily signup
+                     # (assets/js/footer-subscribe.js offerLatestEmail).
+                     "newsletter_first_read"]
 
 # ---- Landing anomalies (Nov 3 2026) -----------------------------------------
 # A landing page whose sessions are not readers. 492 of the 999 sessions in
