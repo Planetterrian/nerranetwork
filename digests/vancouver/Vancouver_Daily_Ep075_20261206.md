@@ -1,5 +1,5 @@
 # Vancouver Daily News
-> **The Canucks lost 5-2 to the Stars, a seventh straight defeat at Rogers Arena.**
+> **The Canucks lost 5-2 to the Stars, a seventh straight defeat.**
 
 **What You Need to Know:** The Vancouver Canucks lost 5-2 to the Dallas Stars on Saturday at Rogers Arena, a seventh straight defeat, with injuries still thinning the lineup. Police across British Columbia are stepping up impaired-driving checks through December, a month statistics show is among the riskiest for motorists. B.C.'s police watchdog is investigating after an off-duty RCMP officer struck a man on a Surrey road, and two northern resident orcas remain in a B.C. bay despite rescue efforts.
 

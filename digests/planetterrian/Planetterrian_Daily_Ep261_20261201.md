@@ -1,6 +1,6 @@
 # Planetterrian Daily
 🌍 **Planetterrian Daily** - Science, Longevity & Health Discoveries
-> **Yale researchers mapped a molecular pathway that reproduces key anti-aging effects of eating less without requiring calorie cuts.**
+> **Yale researchers traced a molecular pathway behind some anti-aging effects of eating less, one that responds to calorie restriction independently of weight loss.**
 ---
 ### Top 12 Science & Health Discoveries
 1. **Yale maps molecular shortcut to calorie-restriction benefits — Medical Dialogues**

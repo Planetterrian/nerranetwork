@@ -1,6 +1,6 @@
 # Fascinating Frontiers
 🚀 **Fascinating Frontiers** - Space & Astronomy News
-> **SpaceX Falcon 9 will launch two Canadian radar satellites tomorrow to image Earth through clouds and darkness.**
+> **SpaceX Falcon 9 will launch two Canadian radar satellites this morning to image Earth through clouds and darkness.**
 
 ### Top 12 Space & Astronomy Stories
 1. **SpaceX to launch Canadian radar satellites from Cape Canaveral** — Spaceflight Now

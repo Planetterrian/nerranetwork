@@ -1,6 +1,6 @@
 # Tesla Shorts Time
 **REAL-TIME TSLA price:** $410.65 ▼ $14.11 (3.3%)
-> **Shanghai built its five millionth Tesla in twelve months and now supplies half the global fleet.**
+> **Shanghai built its five millionth Tesla, the last million in twelve months, and has built nearly half of all Teslas.**
 
 ### Top 12 News Items
 
