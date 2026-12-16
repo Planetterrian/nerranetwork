@@ -1,4 +1,4 @@
-> **French authorities' grafting mandate on American rootstock left Cognac vineyards reduced from 282,667 hectares in 1877 to 42,581 by 1895.**
+> **Phylloxera cut Cognac vineyards from 282,667 hectares in 1877 to 42,581 by 1895.**
 
 ### Segment 1 — The Cold Open
 In 1877 the Charente region held 282,667 hectares of vines. After the 1880s national push to graft every vineyard onto American rootstock, that area fell to 42,581 hectares by 1895. Many growers who could not find rootstocks that tolerated their chalk soils simply pulled the vines and planted wheat or pasture instead. The reduction occurred because the mandate treated grafting as a single nationwide fix, yet the first widely distributed American rootstocks could not manage the high lime levels in calcareous soils, leaving operators on marginal land without a workable replacement vine and prompting wholesale conversion of those plots.

@@ -1,6 +1,6 @@
 # Tesla Shorts Time
 **REAL-TIME TSLA price:** $424.46 ▲ $10.73 (2.6%)
-> **Tesla will run its first Cybercab rides in Miami on December 10, the initial city outside Texas.**
+> **Tesla is teasing December 10 for Cybercab in Miami, which would be the first city outside Texas.**
 
 ### Top 12 News Items
 

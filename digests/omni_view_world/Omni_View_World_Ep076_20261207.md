@@ -1,5 +1,5 @@
 # Omni View Top World News
-> **Eisenkot tells Israel's president he has formed a government to replace Netanyahu.**
+> **Eisenkot tells Israel's president he is ready to form a government to replace Netanyahu.**
 
 **What You Need to Know:** Gadi Eisenkot told President Isaac Herzog he has formed a government to replace Benjamin Netanyahu, and a confidence vote must be held by next Sunday. Elsewhere, the US military said another American aircraft incorrectly targeted an F-16 near the Strait of Hormuz, and Britain signed a services trade agreement with Switzerland. This edition also draws on the Omni View Omni View North America desk.
 

@@ -1,5 +1,5 @@
 # SpaceX Daily
-> **Starship Flight 16 gains Coast Guard clearance for its Pacific reentry zone, advancing the next integrated test flight.**
+> **The Coast Guard posted a notice to mariners for Starship Flight 16's Pacific reentry zone ahead of the next integrated test flight.**
 
 ### Top News
 
