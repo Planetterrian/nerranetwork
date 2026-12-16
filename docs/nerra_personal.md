@@ -725,6 +725,35 @@ segment, never filler.
 **Needs before it is live:** `npx wrangler deploy` of the gallery Worker (it
 stores and exports the new fields) and one dry-run listen of an edition with
 teams set (Actions "Rehearse Nerra Personal").
+## Your morning, then the rest between the shows (16 Dec 2026)
+
+Operator-directed: the edition should lead with the key item of every personal
+setting, then bring the rest back through the episode between the shows. In
+the show format (the default), right after the greeting and the rundown, Mira
+reads **Your morning**: one short headline per setting, in a fixed order
+(each city brief, the commute, the topics, the sports, the markets), each
+turned to in a few fixed words. What is left of each piece comes back later,
+one piece per gap between two shows, just before Mira's hand-off, with a few
+fixed words naming the setting ("back to your topics"). The commute's rest
+follows Your morning at once, because it is about this morning's trip. Each
+detail is its own chapter, named for its setting, and carries the sting; the
+hand-off after it does not repeat it.
+
+**No new words from a model.** The headline is the piece's own first sentence
+(or, for the markets minute, its first two stocks) and the detail is the
+piece's own remaining sentences, so nothing is said twice and nothing is
+invented. A piece of 30 words or fewer is a headline whole; a first sentence
+outside 4 to 45 words is no headline, and that piece plays whole in its gap;
+a rest under 10 words stays with its headline. More details than gaps share
+gaps in turn. No new model call and no new cost: the same pieces are spoken,
+split differently. The classic format (`--format classic`) is unchanged.
+
+Code: `engine/personal_layout.py` (the plan), the show path of
+`scripts/build_personal_feeds.py` (`_plan_layout`, splice, chapters through
+`personal_chapter_pieces(between=)`, transcript, rundown times, the notes'
+sources). Guards `tests/test_personal_layout_2026_12_16.py`. ⚠️ AUDIO: the
+"Rehearse Nerra Personal" run is the listen.
+
 ## The Dec 15 2026 review
 
 Review: [`docs/reviews/nerra_personal_review_2026_12_15.md`](reviews/nerra_personal_review_2026_12_15.md);

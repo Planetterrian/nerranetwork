@@ -1659,6 +1659,7 @@ def personal_chapter_pieces(
     subchapters: Optional[Dict[str, List[Tuple[str, float]]]] = None,
     trip_title: str = "",
     elsewhere_title: str = "",
+    between: Optional[Dict[int, List[Tuple[str, float]]]] = None,
 ) -> List[Tuple[str, float]]:
     """(title, duration) chapter rows in splice order for build_chapters.
 
@@ -1667,33 +1668,40 @@ def personal_chapter_pieces(
     from :func:`engine.personal_stories.segment_subchapters` — so the
     edition navigates story by story, not one block per show. The first
     piece of a segment (handoff + cold open + lead story) keeps the
-    "Show — hook" title; titles are never generated."""
-    if subchapters:
-        base = _personal_chapter_pieces(spec, segments, durations, trip_title,
-                                        elsewhere_title)
-        tail = (1 + (1 if durations.get("trip") and trip_title else 0)
-                + (1 if durations.get("elsewhere") and elsewhere_title else 0))
-        out: List[Tuple[str, float]] = []
-        # Splice order: Mira's opening pieces, one piece per segment, the
-        # trip segment when there is one (Nov 13 2026), sign-off.
-        first_seg = len(base) - len(segments) - tail
-        for idx, (title, dur) in enumerate(base):
-            k = idx - first_seg
-            seg = segments[k] if 0 <= k < len(segments) else None
-            subs = (subchapters.get(seg.slug) or []) if seg is not None else []
-            seg_len = durations.get(f"seg_{seg.slug}", 0.0) if seg is not None else 0.0
-            subs = [(t, st) for t, st in subs if 0.0 < st < seg_len]
-            if not subs:
-                out.append((title, dur))
-                continue
-            lead_in = dur - seg_len   # the handoff before the segment
-            out.append((title, lead_in + subs[0][1]))
-            for k, (t, st) in enumerate(subs):
-                end = subs[k + 1][1] if k + 1 < len(subs) else seg_len
-                out.append((t, max(0.0, end - st)))
-        return out
-    return _personal_chapter_pieces(spec, segments, durations, trip_title,
+    "Show — hook" title; titles are never generated.
+
+    *between* (Dec 16 2026, ``engine.personal_layout``): Mira's pieces
+    that play before a segment's hand-off — key ``k`` before segment
+    ``k`` (1-based from the second show), key ``0`` right after the
+    opening pieces. Each is its own chapter."""
+    base = _personal_chapter_pieces(spec, segments, durations, trip_title,
                                     elsewhere_title)
+    tail = (1 + (1 if durations.get("trip") and trip_title else 0)
+            + (1 if durations.get("elsewhere") and elsewhere_title else 0))
+    # Splice order: Mira's opening pieces, one piece per segment, the
+    # trip segment when there is one (Nov 13 2026), sign-off.
+    first_seg = len(base) - len(segments) - tail
+    between = between or {}
+    out: List[Tuple[str, float]] = []
+    for idx, (title, dur) in enumerate(base):
+        k = idx - first_seg
+        seg = segments[k] if 0 <= k < len(segments) else None
+        if k == 0:
+            out.extend(between.get(0, []))
+        elif seg is not None:
+            out.extend(between.get(k, []))
+        subs = ((subchapters or {}).get(seg.slug) or []) if seg is not None else []
+        seg_len = durations.get(f"seg_{seg.slug}", 0.0) if seg is not None else 0.0
+        subs = [(t, st) for t, st in subs if 0.0 < st < seg_len]
+        if not subs:
+            out.append((title, dur))
+            continue
+        lead_in = dur - seg_len   # the handoff before the segment
+        out.append((title, lead_in + subs[0][1]))
+        for j, (t, st) in enumerate(subs):
+            end = subs[j + 1][1] if j + 1 < len(subs) else seg_len
+            out.append((t, max(0.0, end - st)))
+    return out
 
 
 def _personal_chapter_pieces(

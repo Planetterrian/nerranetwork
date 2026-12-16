@@ -120,6 +120,7 @@ from engine.personal_edition import (  # noqa: E402
     wants_topics_brief,
     local_brief_addons,
 )
+from engine import personal_layout as playout  # noqa: E402
 from engine import personal_travel as ptravel  # noqa: E402
 from engine import personal_sports as psports  # noqa: E402
 from engine import personal_show as pshow  # noqa: E402
@@ -631,7 +632,7 @@ def generate_trip(spec: PersonalSpec, target_date: dt.date,
 def _transcript_pieces(spec, segments, durations, links, local_texts,
                        topics_text, markets_text, signoff_text, spans=None,
                        commute_text=None, trip_text=None, show=None,
-                       sports_text=None):
+                       sports_text=None, layout=None):
     """Splice order → (speaker, duration, text | None, transcript | None,
     cut) for transcript_entries. Mirrors the splice in build_for_spec.
     *spans* — per slug, the stretches trimmed out of that segment: its
@@ -653,7 +654,12 @@ def _transcript_pieces(spec, segments, durations, links, local_texts,
         pieces.append(("Mira", durations.get("sports", 0.0), sports_text, None, None))
     if markets_text:
         pieces.append(("Mira", durations.get("markets", 0.0), markets_text, None, None))
+    if layout is not None and layout.morning and durations.get("morning"):
+        pieces.append(("Mira", durations["morning"], layout.morning, None, None))
     for i, seg in enumerate(segments):
+        for d in (layout.at_gap(i) if layout is not None else []):
+            pieces.append(("Mira", durations.get(f"detail_{d.key}", 0.0),
+                           d.text, None, None))
         if i > 0:
             pieces.append(("Mira", durations.get(f"handoff_{i}", 0.0),
                            links["handoffs"][i - 1], None, None))
@@ -675,6 +681,77 @@ def _transcript_pieces(spec, segments, durations, links, local_texts,
         pieces.append(("Mira", durations.get("trip", 0.0), trip_text, None, None))
     pieces.append(("Mira", durations.get("signoff", 0.0), signoff_text, None, None))
     return pieces
+
+
+def _plan_layout(spec: PersonalSpec, segments, local_texts, commute_text,
+                 topics_text, sports_text, markets_text):
+    """Dec 16 2026 — the show format's layout of the researched pieces:
+    Your morning (each setting's key item) and the rest between the shows
+    (engine.personal_layout). None when there is nothing personal."""
+    items = [playout.Item(f"local_{_city_index(spec, city)}", "local",
+                          f"Your {city} brief", text, city)
+             for city, text in local_texts]
+    if commute_text:
+        items.append(playout.Item("commute", "commute",
+                                  ptravel.COMMUTE_CHAPTER_TITLE, commute_text))
+    if topics_text:
+        items.append(playout.Item("topics", "topics", "Your topics", topics_text))
+    if sports_text:
+        items.append(playout.Item("sports", "sports", psports.CHAPTER_TITLE,
+                                  sports_text))
+    if markets_text:
+        items.append(playout.Item("markets", "markets", "Your markets minute",
+                                  markets_text))
+    if not items:
+        return None
+    layout = playout.plan_layout(items, len(segments))
+    logger.info("%s…: layout — morning covers %d of %d, %d detail(s) between shows",
+                spec.token[:8], len(layout.covered), len(items),
+                sum(1 for d in layout.details if d.gap))
+    return layout
+
+
+def _layout_chapters(layout, durations: Dict[str, float]
+                     ) -> Dict[int, List[Tuple[str, float]]]:
+    """Chapter rows for the layout's pieces, keyed as personal_chapter_pieces'
+    *between*: Your morning and the commute before the first show, each
+    detail before the hand-off it precedes."""
+    out: Dict[int, List[Tuple[str, float]]] = {}
+    if layout is None:
+        return out
+    if durations.get("morning"):
+        out.setdefault(0, []).append((playout.MORNING_CHAPTER_TITLE,
+                                      durations["morning"]))
+    for d in layout.details:
+        dur = durations.get(f"detail_{d.key}", 0.0)
+        if dur:
+            out.setdefault(d.gap, []).append((d.title, dur))
+    return out
+
+
+def _layout_sources(layout, researched: dict) -> Dict[str, List[str]]:
+    """Outlets each researched piece credits, under the chapter that
+    carries the piece's detail — or Your morning when it played whole
+    there."""
+    if layout is None:
+        return {}
+    raw: Dict[str, str] = {}
+    for city, text in researched["local"]:
+        raw[f"Your {city} brief"] = text
+    if researched["commute"]:
+        raw[ptravel.COMMUTE_CHAPTER_TITLE] = researched["commute"]
+    if researched["topics"]:
+        raw["Your topics"] = researched["topics"]
+    if researched["sports"]:
+        raw[psports.CHAPTER_TITLE] = researched["sports"]
+    shown = {d.title for d in layout.details}
+    out: Dict[str, List[str]] = {}
+    for title, text in raw.items():
+        where = title if title in shown else playout.MORNING_CHAPTER_TITLE
+        names = named_sources(text)
+        merged = out.setdefault(where, [])
+        merged.extend(n for n in names if n not in merged)
+    return out
 
 
 def _city_index(spec: PersonalSpec, city: str) -> int:
@@ -951,7 +1028,7 @@ def _rundown_for(plan: ShowPlan, extras: dict, segments: List[Segment],
                  inserts: Dict[str, List[Tuple[float, float, str]]],
                  durations: Dict[str, float], local_pieces: List[Path],
                  commute_piece, topics_piece, markets_piece,
-                 sports_piece=None) -> str:
+                 sports_piece=None, layout=None) -> str:
     """The rundown's spoken text with each story's real place in THIS
     splice (intro, rundown, briefs, then the segments with their hand-offs
     and asides). The rundown's own length is estimated from its words —
@@ -960,11 +1037,13 @@ def _rundown_for(plan: ShowPlan, extras: dict, segments: List[Segment],
     head += sum(_duration(p) for p in local_pieces)
     head += sum(_duration(p) for p in (commute_piece, topics_piece, sports_piece,
                                        markets_piece) if p)
+    gaps = playout.gap_seconds(layout, durations) if layout is not None else {}
+    head += durations.get("morning", 0.0) + gaps.get(0, 0.0)
     starts: Dict[str, float] = {}
     cursor = 0.0
     for i, seg in enumerate(segments):
         if i > 0:
-            cursor += durations.get(f"handoff_{i}", 0.0)
+            cursor += gaps.get(i, 0.0) + durations.get(f"handoff_{i}", 0.0)
         starts[seg.slug] = cursor
         cursor += durations.get(f"seg_{seg.slug}", 0.0)
 
@@ -1211,6 +1290,29 @@ def build_for_spec(
 
         intro = _mira_piece(links["intro"], "intro", workdir)
         durations["intro"] = _duration(intro)
+        # Dec 16 2026: in the show format the edition leads with the key
+        # item of every setting ("Your morning") and brings the rest back
+        # between the shows (engine.personal_layout). Classic is unchanged.
+        researched = {"local": list(local_texts), "commute": commute_text,
+                      "topics": topics_text, "sports": sports_text}
+        layout = None
+        if show_plan is not None:
+            layout = _plan_layout(spec, segments, local_texts, commute_text,
+                                  topics_text, sports_text, markets_text)
+        morning_piece = None
+        detail_pieces: Dict[str, Path] = {}
+        if layout is not None:
+            if layout.morning:
+                morning_piece = _mira_piece(layout.morning, "morning", workdir)
+                durations["morning"] = _duration(morning_piece)
+            for d in layout.details:
+                piece = _mira_piece(d.text, f"detail_{d.key}", workdir,
+                                    lead_in=sting if d.gap else None)
+                durations[f"detail_{d.key}"] = _duration(piece)
+                detail_pieces[d.key] = piece
+            # Nothing below speaks a piece whole a second time.
+            local_texts, commute_text, topics_text = [], None, None
+            sports_text, markets_text = None, ""
         local_pieces: List[Path] = []
         for city, text in local_texts:
             i = _city_index(spec, city)
@@ -1235,14 +1337,16 @@ def build_for_spec(
             durations["markets"] = _duration(markets_piece)
         handoffs = []
         for i, text in enumerate(links["handoffs"], 1):
-            piece = _mira_piece(text, f"handoff_{i}", workdir, lead_in=sting)
+            # A detail just before the hand-off already carries the sting.
+            mark = None if layout is not None and layout.at_gap(i) else sting
+            piece = _mira_piece(text, f"handoff_{i}", workdir, lead_in=mark)
             durations[f"handoff_{i}"] = _duration(piece)
             handoffs.append(piece)
         trip_piece = None
         if trip_text:
             trip_piece = _mira_piece(trip_text, "trip", workdir, lead_in=sting)
             durations["trip"] = _duration(trip_piece)
-        nudge = upgrade_nudge_line(spec, target_date, bool(local_pieces))
+        nudge = upgrade_nudge_line(spec, target_date, bool(researched["local"]))
         signoff_text = " ".join(x for x in (links["signoff"], nudge,
                                             MIRA_PERSONAL_DISCLOSURE) if x)
         signoff = _mira_piece(signoff_text, "signoff", workdir, lead_in=sting)
@@ -1263,7 +1367,7 @@ def build_for_spec(
             rundown_said = _rundown_for(show_plan, extras, segments, spans,
                                         inserts, durations, local_pieces,
                                         commute_piece, topics_piece, markets_piece,
-                                        sports_piece)
+                                        sports_piece, layout=layout)
             if rundown_said:
                 rundown_piece = _mira_piece(rundown_said, "rundown", workdir)
                 durations["rundown"] = _duration(rundown_piece)
@@ -1280,7 +1384,11 @@ def build_for_spec(
             splice.append(sports_piece)
         if markets_piece:
             splice.append(markets_piece)
+        if morning_piece:
+            splice.append(morning_piece)
         for i, seg in enumerate(segments):
+            if layout is not None:
+                splice.extend(detail_pieces[d.key] for d in layout.at_gap(i))
             if i > 0:
                 splice.append(handoffs[i - 1])
             splice.append(seg_paths[seg.slug])
@@ -1303,6 +1411,8 @@ def build_for_spec(
             pts = [(p, d) for p, d, _t in rows]
             subchapters[slug] = [(t, pshow.shift_time(at, pts))
                                  for t, at in subchapters.get(slug, [])]
+
+        between = _layout_chapters(layout, durations)
 
         filename = (f"Nerra_Personal_{target_date:%Y%m%d}"
                     + (f"_r{revision}" if previous else "") + ".mp3")
@@ -1330,7 +1440,7 @@ def build_for_spec(
                 shutil.copy2(final, dest / filename)
                 pieces = personal_chapter_pieces(spec, segments, durations_for_chapters,
                                                  subchapters, trip_title,
-                                                 elsewhere_title)
+                                                 elsewhere_title, between)
                 (dest / "chapters.json").write_text(
                     json.dumps(build_chapters(pieces, title), indent=1))
                 cues = transcript_entries(_transcript_pieces(
@@ -1340,14 +1450,14 @@ def build_for_spec(
                           "elsewhere": (extras["elsewhere"], elsewhere_out[3],
                                         show_plan.elsewhere.hit.show)
                           if elsewhere_out else None},
-                    sports_text=sports_text))
+                    sports_text=sports_text, layout=layout))
                 (dest / "transcript.vtt").write_text(transcript_vtt(cues))
                 logger.info("%s…: dry-run artifacts kept in %s", spec.token[:8], dest)
             return True
 
         chapter_pieces = personal_chapter_pieces(spec, segments,
                                                  durations_for_chapters, subchapters,
-                                                 trip_title, elsewhere_title)
+                                                 trip_title, elsewhere_title, between)
         chapters = build_chapters(chapter_pieces, title)
         # Nov 11 2026: the chapters inside the MP3 too (Apple Podcasts and
         # Overcast read only those; engine.audio_chapters). Before the size
@@ -1355,7 +1465,7 @@ def build_for_spec(
         from engine.audio_chapters import embed_chapters_in_mp3
         embed_chapters_in_mp3(final, chapters, duration_s=total)
         # Outlets each brief credits by name → the episode notes.
-        sources: Dict[str, List[str]] = {}
+        sources: Dict[str, List[str]] = _layout_sources(layout, researched)
         for (city, text) in local_texts:
             sources[f"Your {city} brief"] = named_sources(text)
         if commute_text:
@@ -1376,7 +1486,7 @@ def build_for_spec(
                   "elsewhere": (extras["elsewhere"], elsewhere_out[3],
                                 show_plan.elsewhere.hit.show)
                   if elsewhere_out else None},
-            sports_text=sports_text))
+            sports_text=sports_text, layout=layout))
         tr_json_name, tr_vtt_name = transcript_filenames_for(date_iso)
         row = {
             "episode_num": episode_num,
