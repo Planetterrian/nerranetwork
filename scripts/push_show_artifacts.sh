@@ -80,6 +80,17 @@ is_regenerable() {
     # post after it translates this episode. blog/index.html (the network
     # hub) is not matched: it is restored to HEAD before the commit.
     blog/*/*.html) return 0 ;;
+    # A show's own blog feed (blog_<show>.rss) is rendered by the same
+    # --blogs step from the same committed digests, and the nightly writes
+    # it too: every nightly re-renders all 31 of them, which moves only
+    # <lastBuildDate>. On 2026-12-15 GitHub's late delivery of the nightly
+    # cron landed at 13:25 UTC, mid-way through Vancouver's run; the run's
+    # rebase stopped on blog_vancouver.rss (its new item sits two lines
+    # under that date) and an episode already on R2 and YouTube was left on
+    # recovery PR #1961. The run's side carries the new item; the nightly's
+    # side differs by a timestamp. The network aggregate blog.rss is NOT
+    # matched (it is restored to HEAD before the commit).
+    blog_*.rss) return 0 ;;
     # The per-language podcast feeds (spacex_podcast.fr.rss, and Tesla's
     # root podcast.ru.rss) are rebuilt from digests/<slug>/summaries_*.json
     # by scripts/build_language_feeds.py, and they have two writers: the

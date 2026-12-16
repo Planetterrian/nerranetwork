@@ -474,6 +474,9 @@ def record_youtube_outcomes(
         if youtube_urls.get("thumbnail_variant_urls"):
             metrics.record("thumbnail_variant_urls", list(youtube_urls["thumbnail_variant_urls"]))
 
+        if youtube_urls.get("yt_long_form_hold"):
+            # Dec 15 2026: the operator long-form hold applied to this run.
+            metrics.record("yt_long_form_hold", True)
         # Adaptive publishing policy decision (July 2026 — engine/
         # youtube_policy). Present only when a policy entry actually applied
         # to this show; absent keys mean legacy YAML behavior ran.
