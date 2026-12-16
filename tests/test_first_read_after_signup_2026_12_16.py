@@ -2,8 +2,8 @@
 
 Funnel run on Nerra (marketing agents, runs/2026-12-16-funnel.md). Every
 sign-up form ended on "your first Nerra Daily arrives at 7:00 AM Eastern"
-and nothing else: the welcome email is off, so the first value a new
-subscriber could reach was up to a day away. ``footer-subscribe.js`` now
+and nothing else: the welcome email is setup notes, not an edition, so the
+first edition a new subscriber could read was up to a day away. ``footer-subscribe.js`` now
 adds the newest send's public archive copy to the status line, found at the
 moment of the sign-up from the committed send records the site serves
 (``digests/nerra_daily/email/<date>.json``). And a newsletter form no longer

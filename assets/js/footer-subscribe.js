@@ -341,8 +341,8 @@
   // ---------------------------------------------------------------------
   // After the signup: something to read now (Dec 16 2026). A new subscriber
   // was told "your first Nerra Daily arrives at 7:00 AM Eastern" and given
-  // nothing else to do, so the first email they could read was up to a day
-  // away. The newest send's public archive copy is now offered in the same
+  // nothing else to do; the welcome email is setup notes, so the first
+  // edition they could read was up to a day away. The newest send's public archive copy is now offered in the same
   // status line. It is found at the moment of the signup from the committed
   // send records the site already serves (digests/nerra_daily/email/
   // <date>.json, written by scripts/send_nerra_daily_email.py), so no page
