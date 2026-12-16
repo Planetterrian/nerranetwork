@@ -87,7 +87,7 @@ class TestNightlyJobsOnTheWorkerClock:
         once = data["jobs"]["once"]
         assert once["if"] == "github.event_name == 'schedule'"
         run = once["steps"][0]["run"]
-        assert "status=success" in run and "20 hours ago" in run
+        assert "status=success" in run and "28 hours ago" in run  # Dec 15 2026: widened from 20 h
         assert once["permissions"]["actions"] == "read"
         main = data["jobs"]["generate-artifacts"]
         assert main["needs"] == "once"

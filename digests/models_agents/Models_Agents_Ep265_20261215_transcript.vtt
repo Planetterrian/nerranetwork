@@ -1,0 +1,316 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:29.360
+OpenAI's Skydive feature rolls out today in the chat GPT desktop app for pro users on macOS. This is Models &amp; Agents, Episode 265, Hojo ASR Speech Models, a Brazilian Portuguese decision model, and data sets Extract Columns Tool are next, then things to try and under the hood. OpenAI in Post on X is including pro users outside the European Economic Area, or EEA, the UK and Switzerland, and business premium users everywhere.
+
+00:00:29.360 --> 00:00:34.420
+Sam Altman called the feature very fast and said that when it performs well, it can
+
+00:00:34.420 --> 00:00:36.060
+make users feel like superheroes.
+
+00:00:36.720 --> 00:00:40.360
+He also called it a small reminder that technology can get much better.
+
+00:00:41.060 --> 00:00:46.100
+Earlier posts had teased the capability and passed along a user testimonial on how it affected
+
+00:00:46.100 --> 00:00:46.880
+accessibility.
+
+00:00:47.881 --> 00:00:55.081
+Hojo ASR V1 and Hojo ASR Multiv1, according to an archive technical report, sit on Quinn
+
+00:00:55.081 --> 00:01:01.861
+N34B with a speech encoder plus conformer adapter plus large language model, or LLM stack.
+
+00:01:02.561 --> 00:01:06.341
+One is English centric and the other covers 20 languages and dialects.
+
+00:01:06.721 --> 00:01:12.601
+Group relative policy optimization, or GRPO, then cut average English word error rate.
+
+00:01:12.981 --> 00:01:19.681
+The share of words transcribed wrong, from 4.89 to 4.46, and they beat Whisper and Quinn
+
+00:01:19.681 --> 00:01:24.781
+23 ASR 1.7B on the open ASR leaderboard while staying lightweight.
+
+00:01:25.441 --> 00:01:30.641
+Training runs in six modular stages and uses GRPO after training, so the models hold
+
+00:01:30.641 --> 00:01:32.701
+up in noisy conversational audio.
+
+00:01:33.461 --> 00:01:38.701
+On the multilingual side, multi-objective optimization is applied, so cross-lingual gradient
+
+00:01:38.701 --> 00:01:39.981
+conflicts get resolved.
+
+00:01:40.741 --> 00:01:43.501
+The non-streaming weights are already out as open source.
+
+00:01:43.501 --> 00:01:52.522
+Of course, Martello 1 is an open 4.2 billion parameter decision model, fine-tuned on 214,778
+
+00:01:52.522 --> 00:01:57.742
+Brazilian Portuguese examples, and it scores options straight from next token probabilities.
+
+00:01:58.362 --> 00:02:05.422
+Mean accuracy hits 75.6% across 11 Portuguese test sets, 4 points ahead of the strongest other
+
+00:02:05.422 --> 00:02:09.762
+decision model in its size class, and second among 28 models overall.
+
+00:02:09.762 --> 00:02:15.542
+That size-class leads still holds on official acts that were published after the training data cut off.
+
+00:02:15.902 --> 00:02:23.462
+On four of nine tasks, a task-specific classifier needs between 45 and 2,400 labeled examples to beat it.
+
+00:02:23.882 --> 00:02:27.822
+And on the other five, no classifier beats it even with every available label.
+
+00:02:28.322 --> 00:02:31.982
+The model and its inference server ship under Apache 2.0.
+
+00:02:31.982 --> 00:02:38.419
+Rook LM trains five Arabic transformer models from scratch over a 40 times parameter range
+
+00:02:38.419 --> 00:02:44.439
+on a fixed 76.8 million token budget, and surface form and lexical diversity metrics
+
+00:02:44.439 --> 00:02:48.219
+stay flat while entity tracking rises steadily as scale grows.
+
+00:02:49.039 --> 00:02:55.279
+Characters that are mentioned once and then abandoned fall from 30.9% at 0.74 million parameters
+
+00:02:55.279 --> 00:03:02.119
+to 6.9% at 29.89 million parameters, scoring is deterministic and rule-based,
+
+00:03:02.599 --> 00:03:07.179
+positional orthography, gender agreement, length invariant at our 50,
+
+00:03:07.759 --> 00:03:12.859
+and discourse entity persistence instead of LLM judges to avoid ceiling effects.
+
+00:03:13.419 --> 00:03:17.819
+Two random seeds confirm that the surface axis and the entity axis come apart,
+
+00:03:18.279 --> 00:03:23.179
+and verbatim 12 gram overlap with the corpus stays below 0.1%.
+
+00:03:23.179 --> 00:03:29.028
+Claude took the highest accuracy in every exam and every unit among five LLMs graded
+
+00:03:29.028 --> 00:03:35.268
+on 745 closed-book questions drawn from five UGC net Punjabi examinations.
+
+00:03:35.468 --> 00:03:43.168
+Every model clears the unreserved JRF cutoff, but accuracy splits hard, 84-93% on linguistics
+
+00:03:43.168 --> 00:03:49.148
+and reading comprehension, versus 48-91% on literature, culture, and subject knowledge.
+
+00:03:49.148 --> 00:03:54.288
+Searching the web on the toughest items flagged likely mistakes in two of the official answer
+
+00:03:54.288 --> 00:03:59.448
+keys, agreement across models and self-assessed difficulty were useful signals of whether
+
+00:03:59.448 --> 00:04:00.628
+an answer was reliable.
+
+00:04:01.108 --> 00:04:06.568
+The authors call it the first comprehensive scoring of complete UGC net Punjabi examinations
+
+00:04:06.568 --> 00:04:12.834
+with syllabus unit-wise and search-enabled analyses, an extract columns tool just landed
+
+00:04:12.834 --> 00:04:18.294
+in Simon Willison's data set, according to the project site, that pulls one or more columns
+
+00:04:18.294 --> 00:04:21.754
+comes out of a denormalized table into a separate foreign key table.
+
+00:04:22.194 --> 00:04:26.954
+The refactor keeps data integrity while it normalizes the schema for queries downstream.
+
+00:04:27.614 --> 00:04:30.434
+A demo video runs the workflow on a sample dataset.
+
+00:04:30.914 --> 00:04:35.594
+You pick columns, it creates the foreign key, and dependent views update automatically.
+
+00:04:36.154 --> 00:04:41.114
+It is built to be scriptable so agents can propose and apply those table refactorings without
+
+00:04:41.114 --> 00:04:42.074
+a person in the loop.
+
+00:04:42.074 --> 00:04:49.022
+Demos has Abyss of DeepMind in a post on X, flagged an experiment of Neon's replies and said
+
+00:04:49.022 --> 00:04:54.302
+model personality will have a big impact on safety in multi-lineage, multi-agentic systems.
+
+00:04:54.782 --> 00:04:59.382
+Distinct personalities, he noted, can change alignment outcomes when multiple model
+
+00:04:59.382 --> 00:05:05.022
+lineages interact. He pointed at the experiment thread so people can inspect the response patterns.
+
+00:05:06.071 --> 00:05:12.411
+In brief, a streaming accent conversion sweep of 21 look-ahead budgets on archive found phone
+
+00:05:12.411 --> 00:05:19.191
+error rate falling smoothly at minus 0.045 PER each time the budget doubles, with saturation
+
+00:05:19.191 --> 00:05:25.851
+onset near 340 milliseconds, so a 40-millisecond budget still leaves substantial gains unclaimed.
+
+00:05:26.531 --> 00:05:32.791
+Average transformer block outputs from OLMO-27B recover the right source document inside
+
+00:05:32.791 --> 00:05:40.331
+the top 10 candidates for 88.70% of query passages on a 1 million document benchmark, and they
+
+00:05:40.331 --> 00:05:46.711
+They recover the correct protein family 97.3% of the time in a million gene Gen-SLM collection.
+
+00:05:47.431 --> 00:05:52.811
+Popular jailbreak data sets show poor lexical diversity, distorted semantics, and core
+
+00:05:52.811 --> 00:05:58.851
+success metrics that knock out claims of human-aligned risk, and the authors propose a concrete fix
+
+00:05:58.851 --> 00:06:00.471
+for each documented limitation.
+
+00:06:01.031 --> 00:06:07.511
+A proposed parametric human pair's stable hexa-co and dark tetrad traits with evolving homeostatic
+
+00:06:07.511 --> 00:06:12.851
+drives, core affect and memory states that update through explicit psychological equations
+
+00:06:13.181 --> 00:06:15.471
+and a gate based on item response theory.
+
+00:06:16.210 --> 00:06:21.710
+On any de-normalized table you maintain, run data sets Extract Columns tool and watch
+
+00:06:21.710 --> 00:06:23.670
+the foreign key refactor play out.
+
+00:06:24.150 --> 00:06:30.270
+Grab the open Hojo ASR V1 weights and run them on noisy conversational English, or on the
+
+00:06:30.270 --> 00:06:32.090
+10 covered Chinese dialects.
+
+00:06:32.090 --> 00:06:37.910
+Point Martello 1 at a Brazilian Portuguese classification task, and compare that zero-shot
+
+00:06:37.910 --> 00:06:40.290
+option scoring with larger generative models.
+
+00:06:40.910 --> 00:06:45.850
+Open the parametric human definition and prototype agent personas, whose state updates
+
+00:06:45.850 --> 00:06:47.790
+follow those psychological equations.
+
+00:06:48.390 --> 00:06:54.310
+Pro users in the EEA, the UK, and Switzerland are in line for Skydive, and Windows Support
+
+00:06:54.310 --> 00:06:54.930
+is planned.
+
+00:06:55.920 --> 00:07:02.120
+Coppula modeling in an archive study lets us pop the hood on benchmark dependence, and 47%
+
+00:07:02.120 --> 00:07:09.000
+of pairs follow families with zero asymptotic tail dependence even when bulk correlation exceed 0.73.
+
+00:07:09.700 --> 00:07:13.300
+Bulk correlation is the overall relationship across the whole field.
+
+00:07:13.960 --> 00:07:19.040
+Assumptotic tail dependence asks whether that relationship still holds among the very best models,
+
+00:07:19.540 --> 00:07:24.960
+and zero at the tail means the link disappears at the top. Standard redundancy checks assume
+
+00:07:24.960 --> 00:07:30.480
+that dependence is uniform across the performance spectrum, so a high overall correlation gets treated
+
+00:07:30.480 --> 00:07:33.360
+as a stable ranking signal all the way into the frontier.
+
+00:07:33.980 --> 00:07:35.400
+That assumption is what breaks.
+
+00:07:35.960 --> 00:07:41.920
+The mechanism produces conditional spearmen reductions up to 97% among top models, which
+
+00:07:41.920 --> 00:07:46.880
+is rank agreement among the leaders falling almost to nothing, and no scalar measure catches
+
+00:07:46.880 --> 00:07:47.940
+that tail decomposition.
+
+00:07:48.760 --> 00:07:53.860
+Standard spearmen, distance correlation, and mutual information all miss the non-Gaussian
+
+00:07:53.860 --> 00:07:54.420
+structure.
+
+00:07:54.420 --> 00:08:01.100
+Delta BIC values reach 585 for some pairs, which is how the paper confirms that structure
+
+00:08:01.100 --> 00:08:01.620
+is real.
+
+00:08:02.100 --> 00:08:08.620
+The same pattern shows up across 316 benchmarks in Benchpress, and 27 benchmarks in Kenchow
+
+00:08:08.620 --> 00:08:13.720
+Wild, with bootstrap stability above 96% for two of three headline pairs.
+
+00:08:14.240 --> 00:08:19.240
+High overall correlation is not evidence that rankings among frontier models will stay stable
+
+00:08:19.240 --> 00:08:20.180
+from sweet to sweet.
+
+00:08:20.180 --> 00:08:26.513
+Before we go, streaming Hojo ASR waits with language and dialect identification, plus
+
+00:08:26.513 --> 00:08:29.093
+punctuation prediction are scheduled to come out soon.
+
+00:08:29.673 --> 00:08:31.293
+That's models and agents for today.
+
+00:08:31.853 --> 00:08:33.233
+The AI world moves fast.
+
+00:08:33.813 --> 00:08:34.773
+We'll help you keep up.
+
+00:08:35.053 --> 00:08:35.633
+See you tomorrow.
+
+00:08:36.213 --> 00:08:39.573
+The do positive pod is the club for people who do something about it.
+
+00:08:39.993 --> 00:08:44.553
+Episodes in the dispatch wall at narennetwork.com, the DP pod.
+
+00:08:45.153 --> 00:08:47.993
+This episode used AI voice synthesis of my voice.
+
+00:08:47.993 --> 00:08:50.813
+Editorial selection and analysis are my own.

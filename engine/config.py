@@ -1335,6 +1335,11 @@ class YouTubeConfig:
     # The episode, its feed audio and the podcast chapters keep the map.
     # Experiment long-form-skip-map-2026-11-24.
     long_form_skip_map: str = "off"
+    #: Dec 15 2026: an operator test hold. While the run's date is before this
+    #: ISO date the show publishes NO long-form on YouTube, the weekly probe
+    #: included; Shorts, the Apple video feed and the podcast are untouched.
+    #: "" is no hold. It expires by itself (engine.youtube_policy.long_form_hold_active).
+    long_form_hold_until: str = ""
     # Dec 1 2026 — a motion opening on the EN long-form (engine/long_form_motion.py):
     # the first seconds animate the long-form's own first scene (image to
     # video). "off" | "ab" (a hash of show and episode, independent of the
