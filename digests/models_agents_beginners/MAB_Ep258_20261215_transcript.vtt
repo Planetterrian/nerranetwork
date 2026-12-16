@@ -1,0 +1,349 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:29.840
+Google just turned its ai into something that checks in on you like a helpful friend who remembers everything. This is Models &amp; Agents for Beginners, Episode 258. A deep dive on how agents follow a conversation. Cool stuff, and try this, and quick bits are still ahead. The biggest shift today is Google's Gemini agent, which moves ai from waiting for your questions to actively helping with your day. We will also look at how open ai made ChatGPT control a Mac much faster, a creative
+
+00:00:29.840 --> 00:00:35.440
+3D game built entirely by AI, and a new tool that turns simple descriptions into detailed
+
+00:00:35.440 --> 00:00:41.100
+3D objects. These updates show AI getting closer to real daily use for regular people.
+
+00:00:41.720 --> 00:00:46.600
+Google, the Decoder Reports, announced a new version of its Gemini AI called the Gemini
+
+00:00:46.600 --> 00:00:52.720
+Agent, a helper that takes steps, not just replies. It lives inside one ongoing chat that works
+
+00:00:52.720 --> 00:00:58.060
+across your phone, computer, and other devices, so the same thread can follow you from a backpack
+
+00:00:58.060 --> 00:01:02.920
+to a desk. Instead of starting fresh each time, the agent keeps track of your plans
+
+00:01:02.920 --> 00:01:07.240
+and can check in on its own, like reminding you about something you mentioned earlier.
+
+00:01:07.840 --> 00:01:11.940
+It connects directly to Google Apps so it can handle tasks without you switching between
+
+00:01:11.940 --> 00:01:18.180
+tools. The feature starts in the United States, Canada, Australia, and South Korea. A faster
+
+00:01:18.180 --> 00:01:23.640
+live version called Gemini 4 Live is already rolling out in more than 70 languages worldwide.
+
+00:01:23.640 --> 00:01:28.340
+That is the move away from simple question and answer chats towards something that feels
+
+00:01:28.340 --> 00:01:31.240
+more like a background helper that notices what you need.
+
+00:01:31.800 --> 00:01:35.680
+Time for the deep dive, because the interesting part is not the name of the product.
+
+00:01:36.280 --> 00:01:38.700
+It is how an agent follows a conversation at all.
+
+00:01:39.240 --> 00:01:43.280
+That's a great question if you are sitting there thinking, wait, why does this feel different
+
+00:01:43.280 --> 00:01:45.920
+from the chatbot I already tried in a browser tab?
+
+00:01:46.320 --> 00:01:49.140
+This one's a bit tricky, but here's the simple version.
+
+00:01:49.680 --> 00:01:51.360
+Built from a picture you already know.
+
+00:01:51.360 --> 00:01:55.640
+imagine you and a friend are working on a long group project together.
+
+00:01:56.140 --> 00:02:00.800
+You keep one shared notebook open on the table where you both write notes, ideas, and
+
+00:02:00.800 --> 00:02:02.080
+next steps throughout the day.
+
+00:02:02.640 --> 00:02:07.260
+Your friend can look back at anything already written, add new thoughts, and even start the
+
+00:02:07.260 --> 00:02:09.520
+next task on their own when they see it as time.
+
+00:02:10.200 --> 00:02:14.580
+They do not need you to repeat the whole plan every time, because the notebook holds the
+
+00:02:14.580 --> 00:02:15.160
+full history.
+
+00:02:15.860 --> 00:02:17.460
+AI agents work the same way.
+
+00:02:17.460 --> 00:02:21.860
+They keep a running record of everything set in the chat instead of treating each message
+
+00:02:21.860 --> 00:02:23.400
+like a brand new conversation.
+
+00:02:24.140 --> 00:02:28.640
+Walk through that notebook with me because each page maps onto something the agent is doing.
+
+00:02:29.280 --> 00:02:33.380
+Page 1 is the fact that there is only one notebook, not a stack of sticky notes.
+
+00:02:33.920 --> 00:02:39.460
+That is the ongoing chat that stays open across a phone, a computer, and other devices, instead
+
+00:02:39.460 --> 00:02:41.940
+of a new blank box every time you tap the app.
+
+00:02:42.680 --> 00:02:44.480
+Page 2 is everything you already wrote.
+
+00:02:44.480 --> 00:02:48.680
+Note, the plan, the deadline you mentioned in passing, the thing you said you would
+
+00:02:48.680 --> 00:02:49.420
+do after school.
+
+00:02:49.980 --> 00:02:51.100
+That is the running record.
+
+00:02:51.580 --> 00:02:53.800
+The agent is not guessing from a single sentence.
+
+00:02:54.340 --> 00:02:56.720
+It can look back through what is already on the page.
+
+00:02:57.220 --> 00:03:01.680
+Page 3 is your friend flipping backward, then writing the next line without waiting for
+
+00:03:01.680 --> 00:03:02.520
+you to dictate it.
+
+00:03:02.900 --> 00:03:04.360
+That is checking in on its own.
+
+00:03:04.880 --> 00:03:09.440
+If you mentioned a plan earlier, the reminder can come from the notebook, not from you repeating
+
+00:03:09.440 --> 00:03:09.900
+yourself.
+
+00:03:10.520 --> 00:03:14.400
+Page 4 is the moment your friend actually stands up and fetches the scissors and
+
+00:03:14.400 --> 00:03:17.540
+the poster board instead of only describing where they are.
+
+00:03:18.000 --> 00:03:22.240
+That is connecting directly to apps so a task can get handled without you hopping from
+
+00:03:22.240 --> 00:03:23.000
+tool to tool.
+
+00:03:23.500 --> 00:03:27.460
+When you ask for help with something, the agent can pull from earlier parts of the talk,
+
+00:03:27.920 --> 00:03:32.160
+connect it to apps it can reach, and take a step without waiting for more instructions.
+
+00:03:32.780 --> 00:03:37.320
+The result feels less like texting a search box and more like working with someone who actually
+
+00:03:37.320 --> 00:03:39.100
+remembers the whole story so far.
+
+00:03:39.540 --> 00:03:43.220
+You have been practicing that kind of partnership since the first group project.
+
+00:03:43.220 --> 00:03:48.460
+The new piece is that the notebook is a chat, and the classmate on the other side is software
+
+00:03:48.460 --> 00:03:51.160
+that can keep the history, look at it, and move.
+
+00:03:51.640 --> 00:03:56.720
+One honest limit, because we do not hype this into magic, the digest describes a helper
+
+00:03:56.720 --> 00:04:00.720
+that remembers the chat, checks in, and can use connected Google apps.
+
+00:04:01.120 --> 00:04:05.660
+It does not say the agent knows your whole life outside that thread, and we are not going
+
+00:04:05.660 --> 00:04:06.480
+to pretend it does.
+
+00:04:07.496 --> 00:04:12.256
+If you live in one of the places where Gemini agent is starting, that is the version to watch
+
+00:04:12.256 --> 00:04:12.536
+for.
+
+00:04:12.536 --> 00:04:17.996
+4. If you do not, Gemini 4 Live is the faster live version already rolling out in more than
+
+00:04:17.996 --> 00:04:23.416
+70 languages, and that is a different door into the same family of tools. Cool stuff
+
+00:04:23.416 --> 00:04:29.097
+and try this. Ethan Maulick asked an AI to create an original game called Imminence
+
+00:04:29.097 --> 00:04:34.517
+in a post on X. The story involves something very big and strange happening in an ordinary
+
+00:04:34.517 --> 00:04:40.337
+neighborhood, but it feels more mysterious than scary. The AI handled the full 3D graphics,
+
+00:04:40.337 --> 00:04:44.817
+physics, the world design, and even put the finished game online so anyone can play it.
+
+00:04:45.237 --> 00:04:50.437
+It took a little over an hour using a paid plan, and the result shows how far AI has come
+
+00:04:50.437 --> 00:04:54.257
+at turning a detailed idea into something you can actually walk around in.
+
+00:04:54.817 --> 00:04:56.517
+Creating it was on a paid plan.
+
+00:04:57.117 --> 00:04:59.777
+Playing it is the part that was put online for anyone.
+
+00:05:00.337 --> 00:05:04.377
+If you want to try the game yourself, look for imminence at the link attached to that
+
+00:05:04.377 --> 00:05:09.077
+post, because the source does not spell out a separate web address here, and we are
+
+00:05:09.077 --> 00:05:15.789
+not going to invent one. Open AI release skydive, which the decoder says lets chat gpt watch
+
+00:05:15.789 --> 00:05:21.529
+your max screen in real time and carry out tasks while you watch. You can speak or type
+
+00:05:21.529 --> 00:05:26.929
+what you want, and it clicks, types, and switches apps much faster than before. It works
+
+00:05:26.929 --> 00:05:33.109
+on the chat gpt desktop app for macOS. It is available to pro users outside Europe and
+
+00:05:33.109 --> 00:05:37.169
+the United Kingdom right now, plus all business premium users everywhere.
+
+00:05:37.749 --> 00:05:38.909
+Pro is a paid tier.
+
+00:05:39.409 --> 00:05:41.989
+Business premium is the work tier named in the source.
+
+00:05:42.589 --> 00:05:47.269
+If you are in Europe or the United Kingdom, the pro path is not the one described as open
+
+00:05:47.269 --> 00:05:47.789
+right now.
+
+00:05:48.309 --> 00:05:52.729
+The speed comes from streaming live video instead of taking one screenshot at a time.
+
+00:05:53.269 --> 00:05:55.549
+Screenshot means a still picture of the screen.
+
+00:05:56.069 --> 00:06:00.029
+Streaming live video means chat GPT is watching the screen as it changes.
+
+00:06:00.029 --> 00:06:04.849
+images, the way you watch a video instead of peeking at one frozen frame, then another,
+
+00:06:05.089 --> 00:06:05.649
+then another.
+
+00:06:06.029 --> 00:06:11.289
+This is rolling out today, so check the official OpenAI site or your chat GPT app for
+
+00:06:11.289 --> 00:06:13.229
+the latest availability in your region.
+
+00:06:14.146 --> 00:06:18.286
+Quick bits, and we will give each one every fact we actually have, then stop.
+
+00:06:18.966 --> 00:06:24.326
+Cloud can now build widgets for your phone after anthropic and gadget reports, added a beta
+
+00:06:24.326 --> 00:06:28.846
+feature that lets Cloud create small apps and widgets that run on iOS and Android.
+
+00:06:29.406 --> 00:06:34.746
+iOS is the software that runs on iPhone. Android is the software that runs on many other
+
+00:06:34.746 --> 00:06:39.986
+phones. A widget is a tiny tool you can keep on your home screen, like a small tile that
+
+00:06:39.986 --> 00:06:45.146
+does one job without opening a whole app. Beta means this is still a test version, not
+
+00:06:45.146 --> 00:06:50.206
+the finished thing. The results vary depending on how much you use the tool each month, but
+
+00:06:50.206 --> 00:06:54.426
+it opens up a new way to turn ideas into things you can actually keep on your home screen.
+
+00:06:54.426 --> 00:07:00.066
+The source does not name a button path, a price, or an age limit for trying it, so we
+
+00:07:00.066 --> 00:07:01.386
+will not invent a how-to.
+
+00:07:01.826 --> 00:07:06.306
+The news is that the beta exists, it makes small apps and widgets for those two phone
+
+00:07:06.306 --> 00:07:09.366
+systems, and quality can change with monthly use.
+
+00:07:10.402 --> 00:07:17.202
+BiteDance, the decoder says, released Seed 3D 3.0, which creates 3D models with sharp 4K
+
+00:07:17.202 --> 00:07:20.182
+geometry and 8K textures from simple descriptions.
+
+00:07:20.182 --> 00:07:25.362
+A 3D model is a digital object you can spin around, not a flat drawing.
+
+00:07:26.022 --> 00:07:31.642
+Geometry means the shape, textures mean how the surface looks, 4K geometry is the sources
+
+00:07:31.642 --> 00:07:36.862
+way of saying the shape is sharp, 8K textures is the sources way of saying the surface detail
+
+00:07:36.862 --> 00:07:37.922
+is very fine.
+
+00:07:38.442 --> 00:07:42.602
+You can choose different levels of detail depending on whether you want something for a quick sketch
+
+00:07:42.602 --> 00:07:47.742
+or a printable object, and it even splits complex items into separate editable parts.
+
+00:07:48.362 --> 00:07:52.682
+editable parts means a complicated object does not have to arrive as one glued
+
+00:07:52.682 --> 00:07:57.402
+together lump. Pieces can be pulled apart and changed. The source does not say
+
+00:07:57.402 --> 00:08:03.042
+where to open C3D 3.0 or whether it is free. So that is the whole story. And
+
+00:08:03.042 --> 00:08:07.662
+that's a wrap. If any of today's stories made you go, huh, that's cool. Go play
+
+00:08:07.662 --> 00:08:12.582
+with it. Curiosity is how every expert started. See you tomorrow. A rating on
+
+00:08:12.582 --> 00:08:17.202
+Apple podcasts or Spotify takes 10 seconds and it is how new listeners find
+
+00:08:17.202 --> 00:08:23.962
+this show. This episode used AI voice synthesis of my voice. Editorial selection and analysis are my own.

@@ -11456,3 +11456,48 @@ experiments:
       min_digest_facts 14 (skip floor unchanged at 750). ⚠️ AUDIO on
       Planetterrian: thin days run the fact retry more often. Guards
       tests/test_review_cooldown_2026_12_15.py.
+  - id: en-long-narrowing-2026-12-15
+    title: "Four weeks without EN long-forms from Modern Investing and Models & Agents for Beginners"
+    area: youtube
+    shipped: 2026-12-15
+    readout: 2027-01-22
+    status: reading
+    baseline: >
+      First full reach read (Reporting API, videos published Nov 15 - Dec 6):
+      an EN long-form is shown 571 times in its first week and 1.74% click.
+      Modern Investing 0.53% on 399 impressions a video and Beginners 0.79%
+      on 554 are the two lowest click rates; together they are 14 of the
+      channel's roughly 75 long-forms a week. The other shows pooled: 578
+      impressions a video, 1.98% (171 videos in the 28 days to Dec 15). EN
+      gained 31 subscribers in four weeks (46 in the four before).
+    target: >
+      The other EN shows' long-forms are shown at least 1.2x as often in
+      their first week, show against show, with their pooled click rate no
+      lower.
+    criteria: >
+      HIT when api/youtube_growth.json en_long_narrowing.verdict is
+      more_reach (20 or more long-forms read after the start) and
+      after.ctr_pct is not below before.ctr_pct: bring the narrowing to
+      Patrick as a standing setting. No difference or less_reach: the hold
+      ends by date and nothing else is done; crowding is not what holds the
+      channel back. INCONCLUSIVE under 20 videos. The window holds the
+      year-end weeks and three changes from Dec 11 (upload release, fresh
+      titles, thumbnail A/B), so a rise is read beside the RU and FR
+      channels' own change over the same weeks before it is called.
+    readout_plan: >
+      api/youtube_growth.json en_long_narrowing (scripts/build_youtube_growth.py
+      narrowing_test): per show and pooled, week-1 impressions per long-form
+      and click rate for videos published in the 28 days before 2026-12-16
+      against those from it; the verdict is the median over shows. A video
+      whose reach was not read is left out. The held shows' runs record the
+      metric yt_long_form_hold.
+    notes: >
+      youtube.long_form_hold_until "2027-01-13" on modern_investing and
+      models_agents_beginners (engine.youtube_policy.long_form_hold_active,
+      applied in run_show after the adaptive policy so the weekly probe
+      cannot publish through it). Shorts, the podcast and Beginners' Apple
+      video feed are untouched; Modern Investing is on the dead-Shorts tier,
+      so it keeps only its weekly Short. The hold ends by itself. Patrick
+      chose the test on Dec 15 after the readout in
+      docs/reviews/youtube_readout_2026_12_15.md. Guards
+      tests/test_en_long_narrowing_2026_12_15.py.

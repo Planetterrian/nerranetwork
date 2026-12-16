@@ -30,7 +30,7 @@ import statistics
 import sys
 from collections import defaultdict
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional
+from typing import Dict, Iterable, List, Optional, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_PATH = ROOT / "api" / "youtube_growth.json"
@@ -515,6 +515,118 @@ def identity_ab(reach: Optional[dict], age: int = SHORT_AGE) -> dict:
     return out
 
 
+#: Dec 15 2026: the EN long-form narrowing test. From this date the shows
+#: carrying ``youtube.long_form_hold_until`` publish no EN long-form.
+NARROWING_START = "2026-12-16"
+#: The days before the start that make the baseline.
+NARROWING_BASELINE_DAYS = 28
+#: The other shows' week-1 impressions per long-form must rise by this ratio,
+#: show against show, to be called; under 1/ratio is a fall.
+NARROWING_MIN_RATIO = 1.2
+
+
+def held_long_shows(shows_dir: Path) -> List[str]:
+    """Slugs whose YAML carries ``youtube.long_form_hold_until`` (any date:
+    the held set stays readable after the hold has run out)."""
+    out = []
+    try:
+        import yaml
+    except ImportError:  # pragma: no cover - the nightly always has it
+        return out
+    for path in sorted(shows_dir.glob("*.yaml")):
+        if path.name.startswith("_"):
+            continue
+        try:
+            cfg = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        except Exception:  # noqa: BLE001 - one bad file never stops the readout
+            continue
+        if str(((cfg.get("youtube") or {}).get("long_form_hold_until")) or "").strip():
+            out.append(str(cfg.get("slug") or path.stem))
+    return out
+
+
+def _week1_reach(days: dict, published: str, today: _dt.date,
+                 age: int = LONG_AGE) -> Optional[Tuple[float, float]]:
+    """(impressions, clicks) over a video's first ``age`` days, or None while
+    the week is not over or the reports do not reach its end."""
+    try:
+        pub = _dt.date.fromisoformat(published[:10])
+    except ValueError:
+        return None
+    end = pub + _dt.timedelta(days=age - 1)
+    if end >= today or not days or max(days) < end.isoformat():
+        return None
+    impr = clicks = 0.0
+    for day, row in days.items():
+        if pub.isoformat() <= day <= end.isoformat():
+            impr += row[0]
+            clicks += row[1]
+    return impr, clicks
+
+
+def narrowing_test(reach: Optional[dict], reach_file: Optional[dict],
+                   held: List[str], today: _dt.date,
+                   start: str = NARROWING_START) -> dict:
+    """Dec 15 2026: did the OTHER EN shows' long-forms get shown more once
+    two shows stopped uploading theirs?
+
+    Week-1 impressions per EN long-form of every show that is not held,
+    for videos published in the ``NARROWING_BASELINE_DAYS`` before ``start``
+    against those published from it. The verdict reads the median over
+    shows of (after per-video / before per-video), so one large show never
+    decides it; ``None`` under ``AB_MIN_N`` videos in the after window. A
+    video whose reach was not read is left out, never counted as 0.
+    """
+    meta = (reach or {}).get("videos") or {}
+    reads = (reach_file or {}).get("videos") or {}
+    start_d = _dt.date.fromisoformat(start)
+    since = (start_d - _dt.timedelta(days=NARROWING_BASELINE_DAYS)).isoformat()
+    cells: Dict[str, Dict[str, list]] = {}
+    for vid, m in meta.items():
+        if m.get("kind") != "long" or (m.get("channel") or "en") != "en":
+            continue
+        show, pub = m.get("show") or "", str(m.get("published") or "")
+        if not show or show in held or pub < since:
+            continue
+        week = _week1_reach((reads.get(vid) or {}).get("days") or {}, pub, today)
+        if week is None:
+            continue
+        cells.setdefault(show, {}).setdefault(
+            "after" if pub >= start else "before", []).append(week)
+
+    def _cell(rows: list) -> dict:
+        impr = sum(r[0] for r in rows)
+        clicks = sum(r[1] for r in rows)
+        return {
+            "videos": len(rows),
+            "impressions_per_video": round(impr / len(rows)) if rows else None,
+            "ctr_pct": round(100 * clicks / impr, 2) if impr >= 100 else None,
+        }
+
+    out: dict = {"start": start, "held_shows": sorted(held), "age_days": LONG_AGE,
+                 "min_n_after": AB_MIN_N, "shows": {}}
+    ratios = []
+    pooled: Dict[str, list] = {"before": [], "after": []}
+    for show, arms in sorted(cells.items()):
+        b, a = _cell(arms.get("before") or []), _cell(arms.get("after") or [])
+        out["shows"][show] = {"before": b, "after": a}
+        for key in pooled:
+            pooled[key].extend(arms.get(key) or [])
+        if (b["videos"] >= MIN_N and a["videos"] >= MIN_N
+                and b["impressions_per_video"]):
+            ratios.append(a["impressions_per_video"] / b["impressions_per_video"])
+    out["before"], out["after"] = _cell(pooled["before"]), _cell(pooled["after"])
+    ratio = _median(ratios, min_n=3)
+    out["after_over_before_by_show"] = round(ratio, 2) if ratio is not None else None
+    verdict = None
+    if out["after"]["videos"] >= AB_MIN_N and ratio is not None:
+        verdict = ("more_reach" if ratio >= NARROWING_MIN_RATIO
+                   else "less_reach" if ratio <= 1 / NARROWING_MIN_RATIO
+                   else "no_difference")
+    out["verdict"] = verdict
+    return out
+
+
 def reach_instrument(reach_file: Optional[dict]) -> dict:
     """Whether impressions and click-through are being read at all."""
     chans = (reach_file or {}).get("channels") or {}
@@ -536,6 +648,7 @@ def build(root: Path = ROOT, today: Optional[_dt.date] = None) -> dict:
     reach = _load(api / "youtube_early_reach.json")
     stats = _load(api / "youtube_stats.json")
     today = today or _dt.datetime.now(_dt.timezone.utc).date()
+    reach_file = _load(api / "youtube_reach.json")
     series = weekly_series(history, stats=stats)
     return {
         "schema_version": 1,
@@ -552,7 +665,9 @@ def build(root: Path = ROOT, today: Optional[_dt.date] = None) -> dict:
         "release_ab": release_ab(reach),
         "shorts_pill_ab": pill_ab(reach),
         "shorts_identity_ab": identity_ab(reach),
-        "reach_instrument": reach_instrument(_load(api / "youtube_reach.json")),
+        "en_long_narrowing": narrowing_test(
+            reach, reach_file, held_long_shows(root / "shows"), today),
+        "reach_instrument": reach_instrument(reach_file),
     }
 
 

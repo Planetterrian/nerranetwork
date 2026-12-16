@@ -2763,7 +2763,7 @@ def run(args: argparse.Namespace) -> None:
             today,
             is_deep_dive,
         )
-        from engine.generator import generate_digest, LLMRefusalError
+        from engine.generator import generate_digest, LLMRefusalError, _MODEL_UNAVAILABLE_ERRORS
 
         # Combined generation (Sep 12 2026 simplification): render the
         # podcast prompt NOW, with the digest and hook as PART-1
@@ -2851,6 +2851,21 @@ def run(args: argparse.Namespace) -> None:
             )
             save_usage(tracker, digests_dir)
             sys.exit(1)
+        except _MODEL_UNAVAILABLE_ERRORS as e:
+            # Dec 15 2026: Fascinating Frontiers Ep284 died here on xAI's
+            # "Service temporarily unavailable" after its retries, as a
+            # FAILED run. A failure gets no same-morning retry, so the
+            # episode waited six hours for the Daily Audit's recovery
+            # dispatch and missed Nerra Daily. An upstream outage is chance,
+            # not content: it skips with a retryable reason and
+            # engine.skip_retry dispatches one more run at once.
+            logger.error("Digest generation failed upstream (%s: %s)",
+                         type(e).__name__, e)
+            save_usage(tracker, digests_dir)
+            _skip_episode(
+                "llm_unavailable",
+                f"Digest generation failed upstream: {type(e).__name__}: {e}",
+            )
 
         # Story-recurrence outcome metric (Aug 2026): how many of the
         # SHIPPED digest's stories match the recent-coverage window. THE
@@ -8610,6 +8625,22 @@ def _publish_youtube(
                 )
     except Exception as exc:  # noqa: BLE001 — policy must never block publish
         logger.warning("yt policy resolution failed (%s) — YAML behavior", exc)
+
+    # Dec 15 2026: an operator test hold on this show's YouTube long-form
+    # (youtube.long_form_hold_until). It is applied AFTER the policy so the
+    # weekly probe cannot publish through it, and it ends by date.
+    try:
+        from engine.youtube_policy import long_form_hold_active
+        if _policy_publish_long and long_form_hold_active(
+                getattr(config.youtube, "long_form_hold_until", "")):
+            _policy_publish_long = False
+            result["yt_long_form_hold"] = True
+            logger.warning(
+                "yt: %s long-form held until %s (operator test); Shorts still publish.",
+                config.slug, config.youtube.long_form_hold_until,
+            )
+    except Exception as exc:  # noqa: BLE001 — a hold must never block publish
+        logger.warning("yt long-form hold check failed (%s); no hold", exc)
 
     # Resolve cover image. Prefer the slug-derived name; then fall back to the
     # basename the show references in its RSS <itunes:image> (some shows name
