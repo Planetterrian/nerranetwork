@@ -6,7 +6,7 @@
     "position_size": 1000,
     "currency": "USD",
     "created": "2026-03-16",
-    "last_updated": "2026-12-15",
+    "last_updated": "2026-12-16",
     "inception_date": "2026-03-16",
     "benchmark_symbol": "^IXIC",
     "nasdaq_inception_close": 22374.18,
@@ -5652,7 +5652,8 @@
         "sp500": -1.81,
         "tsx": 0.85
       },
-      "reviewed_in_episode": 256
+      "reviewed_in_episode": 256,
+      "callback_in_episode": 263
     },
     {
       "episode_num": 250,
@@ -6018,7 +6019,7 @@
       ],
       "resolved_symbol": "KMP-UN.TO",
       "pick_reference_price": 17.47,
-      "current_price": 17.55
+      "current_price": 17.7
     },
     {
       "episode_num": 258,
@@ -6157,26 +6158,56 @@
         "LL-041"
       ],
       "resolved_symbol": "BNS.TO",
-      "pick_reference_price": 112.43
+      "pick_reference_price": 112.43,
+      "current_price": 112.43
+    },
+    {
+      "episode_num": 263,
+      "date": "2026-12-16",
+      "symbol": "GEV",
+      "market": "NYSE",
+      "strategy": "Dividend growth entry after the board doubled the quarterly payout.",
+      "confidence": "Medium",
+      "target_range": "+2% to +5% over the five-session window if the payout hike attracts income buyers.",
+      "invalidation": "Quarterly dividend is cut or guidance is lowered in the next earnings release.",
+      "structure": "long_equity",
+      "sector": "utilities",
+      "strategy_family": "dividend_income",
+      "trade_type": "weekly",
+      "policy_version": 2,
+      "horizon_sessions": 5,
+      "status": "open",
+      "entry_price": null,
+      "exit_price": null,
+      "pnl_pct": null,
+      "pnl_dollars": null,
+      "lesson": "",
+      "stop_loss": {
+        "pct": 8.0
+      },
+      "rules_in_effect": [
+        "LL-068",
+        "LL-067",
+        "LL-066",
+        "LL-002",
+        "LL-028"
+      ],
+      "resolved_symbol": "GEV",
+      "pick_reference_price": 703.58
     }
   ],
   "benchmark": {
-    "current_close": 23308.75,
-    "inception_to_date_pct": 4.18,
-    "ytd_pct": 0.31,
-    "last_updated": "2026-12-15"
+    "current_close": 23106.43,
+    "inception_to_date_pct": 3.27,
+    "ytd_pct": -0.56,
+    "last_updated": "2026-12-16"
   },
   "alpha": {
-    "inception_to_date_pct": -3.89,
-    "ytd_pct": -0.02,
+    "inception_to_date_pct": -2.98,
+    "ytd_pct": 0.85,
     "monthly": {}
   },
   "sectors": {
-    "financials": {
-      "trade_count": 3,
-      "exposure_pct": 30.0,
-      "cumulative_pnl": -48.78
-    },
     "energy": {
       "trade_count": 1,
       "exposure_pct": 10.0,
@@ -6193,8 +6224,13 @@
       "cumulative_pnl": -57.19
     },
     "utilities": {
-      "trade_count": 1,
-      "exposure_pct": 10.0,
+      "trade_count": 2,
+      "exposure_pct": 20.0,
+      "cumulative_pnl": 0.0
+    },
+    "financials": {
+      "trade_count": 2,
+      "exposure_pct": 20.0,
       "cumulative_pnl": 0.0
     },
     "healthcare": {
@@ -6304,7 +6340,6 @@
     }
   ],
   "used_segment_ids": [
-    "mit_method_invalidation",
     "mit_guide_first_10k",
     "mit_etf_strategies",
     "mit_technical_analysis",
@@ -6363,6 +6398,7 @@
     "mit_history_dotcom",
     "mit_history_index_fund",
     "mit_contrarian_passive",
-    "mit_contrarian_home_bias"
+    "mit_contrarian_home_bias",
+    "mit_utility_brokerage"
   ]
 }
