@@ -657,6 +657,13 @@ def check_missed_episodes(
         # operator item.
         if marker and marker.get("reason") == "no_member_demand":
             continue
+        # Dec 15 2026: an upstream LLM outage skip ("llm_unavailable") is
+        # not a decision about the episode. It is retried once at once
+        # (engine.skip_retry); if that retry skipped too, the day is still
+        # owed an episode, so it stays a MISSED episode the audit recovers,
+        # exactly as the failed run it replaced would have been.
+        if marker and marker.get("reason") == "llm_unavailable":
+            marker = None
         if marker:
             reason = marker.get("reason", "unknown")
             detail = marker.get("detail", "No detail provided.")
