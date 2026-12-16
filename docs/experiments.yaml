@@ -11501,3 +11501,40 @@ experiments:
       chose the test on Dec 15 after the readout in
       docs/reviews/youtube_readout_2026_12_15.md. Guards
       tests/test_en_long_narrowing_2026_12_15.py.
+  - id: first-read-after-signup-2026-12-16
+    title: "A new Nerra Daily subscriber is offered the newest email at once"
+    area: funnel
+    shipped: 2026-12-16
+    readout: 2027-01-13
+    status: reading
+    baseline: >
+      28 days to Dec 15 (api/ga4_stats.json, consented sessions only): about
+      120 sessions that read as people, 17 engaged; 1 newsletter_signup and 3
+      soft_personal_interest_submit events; Buttondown 5 subscribers on Dec 1,
+      8 on Dec 15. After a signup the page said the first email arrives at
+      7:00 AM Eastern and offered nothing to read; the welcome email is setup notes, not an
+      edition.
+      newsletter_first_read did not exist.
+    target: >
+      At least one new subscriber in three opens the newest email from the
+      confirmation line.
+    criteria: >
+      HIT when newsletter_first_read events are at least a third of
+      newsletter_signup plus soft_personal_interest_submit events over the
+      window and those two together are 10 or more. Under 10 signups:
+      INCONCLUSIVE, extend four weeks; the link stays either way (it costs
+      nothing and removes a dead end). Both events are counted only for
+      visitors who accepted analytics, the same people on both sides.
+    readout_plan: >
+      api/ga4_stats.json site_events rows for newsletter_first_read against
+      conversions newsletter_signup and site_events
+      soft_personal_interest_submit, 28 days to the readout;
+      api/buttondown_history.json subscriber_count beside them.
+    notes: >
+      assets/js/footer-subscribe.js offerLatestEmail: on a successful English
+      Nerra Daily signup the status line gains a link to the newest send's
+      public archive copy, read at that moment from the committed send
+      records the site serves (digests/nerra_daily/email/<date>.json), so no
+      page is rebuilt for it. Same change: a newsletter form says so when an
+      address has no dot instead of doing nothing. Marketing funnel agent
+      run, Dec 16. Guards tests/test_first_read_after_signup_2026_12_16.py.
