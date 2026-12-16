@@ -132,6 +132,111 @@ reviews:
       ab_listen_required: false
       rationale: Ep2 shows the fix works (9.7s); Ep1 on-disk file remains a landmine for naive 'all chapters clean' reads.
     agent_cost_usd: 0.0682
+  - date: '2026-12-16'
+    pr: null
+    doc: docs/reviews/longevity_review_2026_12_16.md
+    generated_by: grok-4.5
+    summary: Ep13 under-length and empty mechanism are digest-substrate misses; the 8/10 “one thing worth knowing is that” opener is a live boilerplate tic; HIV disease-title leakage still hits ep7 digests while chapters and hallmark-one rules hold.
+    scored_prior_predictions:
+    - metric: ep N podcast _tts.txt word count (post-digest-floor fix)
+      verdict: partial
+      evidence: ep6–12 all ≥1567 words; ep5=1188 and ep13=1096 still below 1200
+    - metric: fetch-filter leakage rows for exclude disease-title patterns
+      verdict: miss
+      evidence: ep7 digest still matches HIV exclude pattern (2 snapshot leakage rows)
+    - metric: first chapter startTime Introduction (s)
+      verdict: hit
+      evidence: ep4–13 Introduction startTime 0–8.3s; all ≤25 after ep1
+    - metric: hallmark names listed as a framework recital in digest or script
+      verdict: hit
+      evidence: no full hallmark laundry list in ep4–13 transcripts; one-or-none naming
+    - metric: news items not about aging per episode
+      verdict: partial
+      evidence: cold opens in-scope; ep7 HIV covariate lines still leak via clock review text
+    - metric: episodes (first 4) presenting an animal or cell result as a human result
+      verdict: hit
+      evidence: ep4–13 transcripts mark mouse/cell/observational vs human trial levels
+    - metric: week stories that re-tell a Planetterrian headline from the same week without a new fact
+      verdict: hit
+      evidence: no bare same-week Planetterrian retell tic in sampled transcripts
+    - metric: spotlight claims stripped by the claims gate
+      verdict: partial
+      evidence: still no per-episode strip counter in snapshot/metrics — rate not measurable
+    - metric: news items not about aging (disease trials not studied as aging)
+      verdict: partial
+      evidence: post-SCOPE episodes lead in-scope; filter leakage persists on ep7
+    - metric: first chapter startTime (s)
+      verdict: hit
+      evidence: Introduction ≤25s on every post-fix episode in the chapter files
+    shipped: []
+    deferred:
+    - 'Operator decision: prune or keep Ep1 (off-scope lead + hallmark recital + chapter gap) without breaking GUIDs'
+    - 'TTS brand garble restore for Longevity/Nerra without phonetic prompt hacks (landmine #17)'
+    - YouTube enable only after medical-content policy review
+    - Dedicated music bed (still assets/music/oilers-pride.mp3)
+    - Per-episode claims-gate strip counter so launch strip prediction can score
+    - Re-grade RSS list via check_feeds.py longevity on a runner; prune dead X handles from live fetch logs
+    - Network-wide absence_sentence_filter default (precision not proven on all shows)
+    - Podcast-side length levers (min_podcast_words pressure / podcast_expand_below_target) — do_not_retry
+    - Phonetic respellings or speech-tag injection — do_not_retry
+    predictions:
+    - metric: podcast _tts.txt word count ≥1200
+      baseline: ep13=1096; ep5=1188; 8/10 last ten ≥1200
+      expected: ≥1200 on ≥5/6 next six after min_digest_words 1600 (digest-side only)
+      verdict: pending
+      evidence: null
+    - metric: Worth Knowing sentences opening with exact stem 'one thing worth knowing is that'
+      baseline: 8/10 episodes in snapshot repeated-phrases
+      expected: ≤2/10 episodes on next ten after shape ban
+      verdict: pending
+      evidence: null
+    - metric: mechanism segment first sentence opening with stock 'this week's mechanism is'
+      baseline: 7/10 episodes
+      expected: ≤2/10 on next ten; first sentence opens on named mechanism + fact
+      verdict: pending
+      evidence: null
+    - metric: fetch-filter leakage rows for disease exclude_title_patterns
+      baseline: 2 rows on ep7; 0 listed on most later eps
+      expected: 0 rows on next 6 digests
+      verdict: pending
+      evidence: null
+    - metric: 'successor tic: any new identical 6+ word Worth Knowing opener used in ≥5/10 episodes'
+      baseline: n/a (watch after de-seed)
+      expected: 0 such third-generation freeze on next ten (frame_memory + ban)
+      verdict: pending
+      evidence: null
+    - metric: episodes with Mechanism of the Week body effectively empty (no findings, only absence)
+      baseline: ep13 mechanism spoken as not-in-sources / stay out
+      expected: 0/6 next six (digest refuses empty spotlight or expand fills)
+      verdict: pending
+      evidence: null
+    proposed_changes_in_pr:
+    - file: shows/longevity.yaml
+      kind: config
+      ab_listen_required: true
+      rationale: Ep13=1096 and ep5=1188 spoken words are digest-ceiling misses (empty/thin mechanism week), not missing podcast retries. Raise digest floor only; podcast_expand stays false (do_not_retry).
+      status: applied
+    - file: shows/prompts/longevity_podcast.txt
+      kind: prompt
+      ab_listen_required: true
+      rationale: Snapshot 8/10 episodes share the exact opener stem; de-seed by shape + verbatim ban, no replacement specimen sentence (CLAUDE.md). frame_memory already on. A/B-listen.
+      status: applied
+    - file: shows/prompts/longevity_podcast.txt
+      kind: prompt
+      ab_listen_required: true
+      rationale: 7/10 still open mechanism on the banned stock stem; ep13 padded an empty spotlight. Shape ban + empty-mechanism honesty; no specimen opener. A/B-listen.
+      status: applied
+    - file: shows/prompts/longevity_digest.txt
+      kind: prompt
+      ab_listen_required: true
+      rationale: ep7 digest still leaked HIV lines matched by exclude_title_patterns inside methylation-clock review text; tighten SCOPE shape so covariate-only disease names drop. A/B-listen (digest→script).
+      status: applied
+    - file: shows/prompts/longevity_digest.txt
+      kind: prompt
+      ab_listen_required: true
+      rationale: Ep13 mechanism had no on-subject measures and the script collapsed to absence sentences while total words fell under 1200. Digest should refuse hollow shells so expand/skip and podcast honesty can work. A/B-listen.
+      status: applied
+    agent_cost_usd: 0.1282
 do_not_retry:
   - idea: Podcast-side length levers for longevity (min_podcast_words pressure, podcast_expand_below_target true, or script expand-retries) — ep2 under-length re-diagnoses to digest ceiling; network length do_not_retry class
     evidence: flagged 2026-09-30 (Grok review)
