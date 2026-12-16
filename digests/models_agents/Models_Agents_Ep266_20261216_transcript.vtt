@@ -1,0 +1,331 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:29.380
+Deutsche Telekom deploys OpenAI models for real-time translation and phone calls, removing language barriers for customers and support agents. This is Models &amp; Agents, Episode 266. In Vidya's tabular language model, Spectre III for scientific search, and Google flows creative agent come after that, then things to try and under the hood. Deutsche Telekom is pairing Codex with the models, OpenAI reports to deliver multilingual customer service at scale.
+
+00:00:29.380 --> 00:00:34.340
+Teams can prototype multilingual features without separate translation services,
+
+00:00:34.720 --> 00:00:36.940
+accelerating internal innovation cycles.
+
+00:00:37.965 --> 00:00:41.245
+Kumo Labs from NVIDIA, the Hugging-Face blog details,
+
+00:00:41.805 --> 00:00:45.485
+is a tabular language prediction model that brings in-context learning
+
+00:00:45.485 --> 00:00:47.825
+to structured data inside LLMs.
+
+00:00:48.365 --> 00:00:51.685
+LLMs can run few-shot reasoning on tabular inputs
+
+00:00:51.685 --> 00:00:55.945
+without task-specific fine-tuning, predicting over rows and columns
+
+00:00:55.945 --> 00:00:57.925
+while the original schema stays intact.
+
+00:00:57.925 --> 00:01:04.585
+The same prompting patterns used for text now apply to financial, scientific, and enterprise tables.
+
+00:01:05.565 --> 00:01:09.485
+Researchers get help on complex scientific workflows from Gemini 4.
+
+00:01:10.085 --> 00:01:14.525
+The Google AI blog says, through improved reasoning over multimodal inputs.
+
+00:01:15.065 --> 00:01:21.725
+The model takes text, diagrams, molecular structures, and experimental data together in one context window.
+
+00:01:22.325 --> 00:01:27.245
+Early users report faster iteration on hypothesis generation and literature synthesis.
+
+00:01:27.245 --> 00:01:33.845
+and Google highlights accelerating discovery pipelines across chemistry, biology, and material science.
+
+00:01:34.305 --> 00:01:42.545
+Spectre 3 and Archive NLP paper reports introduces embedding models for scientific and patent retrieval along with Spectre Bench.
+
+00:01:43.005 --> 00:01:51.465
+The sizes are 270 million, 0.6 billion, and 4 billion parameters, and Spectre Bench covers 54 test sets.
+
+00:01:51.465 --> 00:02:01.245
+The base model gains 0.065 NDCG at 10, a ranking quality score on train tasks and 0.033
+
+00:02:01.245 --> 00:02:06.505
+on held out tasks while leading Spectre 2 by 0.107 overall.
+
+00:02:07.065 --> 00:02:13.225
+Spectre 3 small at 270 million matches or beats larger general embedders such as Octane
+
+00:02:13.225 --> 00:02:16.005
+embedding 4B and Harrier 0.6B.
+
+00:02:16.005 --> 00:02:24.505
+The 4-billion-large model leads whole-corpus recall at 100 at 0.838, and 1,024-bit binary
+
+00:02:24.505 --> 00:02:28.925
+codes from it beat the float embeddings that currently serve semantic scholars snippet
+
+00:02:28.925 --> 00:02:29.225
+search.
+
+00:02:29.785 --> 00:02:35.065
+Spectre 3-late, a multi-vector variant, reaches parity with the base model after training
+
+00:02:35.065 --> 00:02:39.285
+on the same data, and the models, data, and code are released publicly.
+
+00:02:40.385 --> 00:02:45.405
+Speech-only language models follow distinct scaling trajectories from text models, and
+
+00:02:45.405 --> 00:02:48.425
+need far more compute to hit the same linguistic accuracy.
+
+00:02:49.005 --> 00:02:55.125
+An isoflop sweep of more than 50 configurations on a 7 million-hour corpus found that validation
+
+00:02:55.125 --> 00:02:58.745
+loss tracks linguistic, vocal, and acoustic properties together.
+
+00:02:59.405 --> 00:03:04.985
+Those laws describe a capacity-hungry regime, optimal model-sized scales as n proportional
+
+00:03:04.985 --> 00:03:11.225
+to c to the 0.70, and data scales as d proportional to c to the 0.34.
+
+00:03:11.225 --> 00:03:18.145
+for. Extrapolating that fit predicted loss within 0.25% when compute optimal models were
+
+00:03:18.145 --> 00:03:23.485
+trained up to 7 billion parameters. Text LMs trained on transcripts of the same corpus
+
+00:03:23.485 --> 00:03:29.385
+make the gap plain. Spoken LMs need orders of magnitude more compute for comparable linguistic
+
+00:03:29.385 --> 00:03:35.501
+performance. Google Flow adds an improved creative agent, the Google AI blog details,
+
+00:03:36.001 --> 00:03:41.421
+that helps with iterative design and content generation in that workspace. Users can refine
+
+00:03:41.421 --> 00:03:43.761
+in visual and textual outputs across turns
+
+00:03:43.761 --> 00:03:45.101
+without leaving the workspace.
+
+00:03:45.781 --> 00:03:48.141
+Early previews show tighter coupling of generation
+
+00:03:48.141 --> 00:03:50.681
+and editing than standalone model sessions,
+
+00:03:51.121 --> 00:03:52.701
+aimed at designers and creators
+
+00:03:52.701 --> 00:03:55.701
+who need persistent context across successive revisions.
+
+00:03:56.281 --> 00:03:59.041
+Tool response interruptions are what trial trains
+
+00:03:59.041 --> 00:04:00.261
+agents to recover from.
+
+00:04:00.801 --> 00:04:04.301
+An archive NLP paper reports using interruption
+
+00:04:04.301 --> 00:04:06.961
+aware reinforcement learning across five benchmarks.
+
+00:04:07.641 --> 00:04:10.781
+The operational taxonomy covers execution timeouts,
+
+00:04:10.781 --> 00:04:16.901
+Malformed responses and inconsistent content, spanning runtime, integrity, and consistency
+
+00:04:16.901 --> 00:04:17.521
+failures.
+
+00:04:18.001 --> 00:04:23.121
+Experiments across three model scales show trial outperforms both base models and standard
+
+00:04:23.121 --> 00:04:27.101
+GRPO baselines on average performance and recovery rate.
+
+00:04:27.521 --> 00:04:33.121
+It also reduces extra interaction costs during recovery while preserving general task performance
+
+00:04:33.121 --> 00:04:35.001
+on 7 out of domain benchmarks.
+
+00:04:35.001 --> 00:04:40.921
+Memphorage trains a 7 billion agent with hierarchical episodic memory and adaptive
+
+00:04:40.921 --> 00:04:45.301
+foraging to improve long horizon dialogue question answering on low-comal.
+
+00:04:45.841 --> 00:04:49.401
+Full conversation history stays intact without destructive compression
+
+00:04:49.741 --> 00:04:52.641
+and search depth adjusts with question complexity.
+
+00:04:53.141 --> 00:04:58.841
+Reward shaping combines abstention, redundancy and consolidation signals for fine-grained credit
+
+00:04:58.841 --> 00:04:59.381
+assignment.
+
+00:04:59.381 --> 00:05:06.901
+The agent improves 4.8 for F1 and 2.76 accuracy points over the strongest baseline on low
+
+00:05:06.901 --> 00:05:10.441
+comal and transfers zero shot to LongMemEVAL.
+
+00:05:11.469 --> 00:05:17.469
+Eligible chat GPT Enterprise users, OpenAI said, can now sign in to compare their organization
+
+00:05:17.469 --> 00:05:20.309
+against frontier firms in the Enterprise Signals report.
+
+00:05:20.989 --> 00:05:26.469
+Aggregated usage and capability benchmarks sit inside the chat GPT interface showing
+
+00:05:26.469 --> 00:05:31.909
+how deployment patterns align with leading adopters. Access requires an enterprise plan and
+
+00:05:31.909 --> 00:05:38.668
+runs through the existing sign-and-flow. Andthropic's Economic Index report finds AI-exposed industries
+
+00:05:38.668 --> 00:05:45.448
+in the US saw 20% productivity growth since 2022, versus 3% in less exposed sectors.
+
+00:05:46.048 --> 00:05:50.868
+The report attributes part of the divergence to AI adoption while noting other contributing
+
+00:05:50.868 --> 00:05:56.988
+factors. Software and banking show the clearest exposure and the largest measured gains, based
+
+00:05:56.988 --> 00:06:03.228
+on industry-level productivity data tracked through 2026. Deceptive messaging across multiple
+
+00:06:03.228 --> 00:06:08.968
+services to recruit foreign nationals for Russia's war in Ukraine is what anthropic, open AI,
+
+00:06:09.268 --> 00:06:14.408
+and meta-disrupted as coordinated activity on their platforms. The three companies published
+
+00:06:14.408 --> 00:06:20.394
+joint indicators of the activity to aid further detection. Pace improves sample efficiency on
+
+00:06:20.394 --> 00:06:27.274
+Alif World, Web Shop, and Search QA by prioritizing pre-era context with larger recent error reductions,
+
+00:06:27.854 --> 00:06:33.934
+and runs across two model sizes beat standard on policy baselines. A 3 billion student model
+
+00:06:33.934 --> 00:06:39.554
+distilled from meaning preserving zero-shot outputs matched its 40 times larger teacher on core
+
+00:06:39.554 --> 00:06:45.314
+message retention in German counseling text. An LLM judge with plain language rules reached
+
+00:06:45.314 --> 00:06:51.894
+correlation with trained human Raiders on 1,465 ratings, and scoring meaning first made
+
+00:06:51.894 --> 00:06:57.194
+a critic refined loop drop or dilute twice as many core messages as the zero-shot baseline,
+
+00:06:57.674 --> 00:07:00.174
+a reversal of blind human study confirmed.
+
+00:07:00.694 --> 00:07:07.594
+Penalizing length only on correct answers cut output tokens 26% on GSM 8K, while holding
+
+00:07:07.594 --> 00:07:12.314
+accuracy steady, whereas penalizing every answer collapsed reasoning entirely.
+
+00:07:12.314 --> 00:07:20.194
+Indim Small, a 32-million-parameter encoder for 12 Indian languages plus English, runs 2.7 times
+
+00:07:20.194 --> 00:07:26.554
+faster on CPU than its 140-million parent, while matching or exceeding it on 15 benchmarks,
+
+00:07:27.114 --> 00:07:32.674
+beating IndicBert V1 on 7 of 12 and remaining accurate under int 8 quantization.
+
+00:07:33.501 --> 00:07:38.681
+Put a design through Google Flow's creative agent across several revision turns and compare
+
+00:07:38.681 --> 00:07:41.261
+that workspace with a standalone Gemini session.
+
+00:07:41.261 --> 00:07:46.681
+Open the Anthropic Economic Index for your industry and measure the productivity shift
+
+00:07:46.681 --> 00:07:48.181
+in AI-exposed roles.
+
+00:07:48.701 --> 00:07:54.761
+Run Indim Small on CPU for Indian Language Intent and slot work when speed on CPU is the
+
+00:07:54.761 --> 00:07:55.221
+constraint.
+
+00:07:55.901 --> 00:08:00.801
+Load Spectre 3 and compare Retrieval on your own scientific or patent corpus against
+
+00:08:00.801 --> 00:08:01.741
+Spectre Bench.
+
+00:08:02.041 --> 00:08:07.708
+The zero correctness reward at the start of GRPO is where I want to pop the hood, because
+
+00:08:07.708 --> 00:08:12.208
+Because that is the gap between a tidy length penalty and a policy that emits almost nothing.
+
+00:08:12.788 --> 00:08:17.308
+At the beginning of GRPO, every sample in the group still has a correctness reward of
+
+00:08:17.308 --> 00:08:22.648
+zero, which leaves only the length term to push the policy, and outputs shrink to nearly
+
+00:08:22.648 --> 00:08:24.308
+empty inside 10 steps.
+
+00:08:24.868 --> 00:08:29.668
+Restricting the length penalty to correct answers sidesteps that, because the length signal
+
+00:08:29.668 --> 00:08:33.248
+then only moves samples that already have positive outcome advantage.
+
+00:08:33.248 --> 00:08:40.228
+500 held out GSM 8K problems came in at 137 tokens with the selective penalty
+
+00:08:40.228 --> 00:08:46.748
+versus 185 with none, and strict scoring kept accuracy within 1.4 points.
+
+00:08:47.388 --> 00:08:52.248
+Length penalties belong only on verified correct trajectories, and mean completion length
+
+00:08:52.248 --> 00:08:57.248
+in the first 20 training steps is the check. A sudden drop below 10 tokens means the
+
+00:08:57.248 --> 00:08:59.768
+penalty has started to override the correctness signal.
+
+00:08:59.768 --> 00:09:07.968
+Before we go, other telcos adapting similar low latency voice pipelines this quarter is the next beat around live call translation.
+
+00:09:08.508 --> 00:09:14.708
+That's models and agents for today. The AI world moves fast. We'll help you keep up. See you tomorrow.
+
+00:09:15.348 --> 00:09:21.088
+A rating on Apple podcasts or Spotify takes 10 seconds and it is how new listeners find this show.
+
+00:09:21.708 --> 00:09:27.488
+This episode used AI voice synthesis of my voice. Editorial selection and analysis are my own.

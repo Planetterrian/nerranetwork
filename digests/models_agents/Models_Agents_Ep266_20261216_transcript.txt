@@ -1,0 +1,110 @@
+Deutsche Telekom deploys OpenAI models for real-time translation and phone calls, removing language barriers for customers and support agents. This is Models & Agents, Episode 266. In Vidya's tabular language model, Spectre III for scientific search, and Google flows creative agent come after that, then things to try and under the hood. Deutsche Telekom is pairing Codex with the models, OpenAI reports to deliver multilingual customer service at scale.
+Teams can prototype multilingual features without separate translation services,
+accelerating internal innovation cycles.
+Kumo Labs from NVIDIA, the Hugging-Face blog details,
+is a tabular language prediction model that brings in-context learning
+to structured data inside LLMs.
+LLMs can run few-shot reasoning on tabular inputs
+without task-specific fine-tuning, predicting over rows and columns
+while the original schema stays intact.
+The same prompting patterns used for text now apply to financial, scientific, and enterprise tables.
+Researchers get help on complex scientific workflows from Gemini 4.
+The Google AI blog says, through improved reasoning over multimodal inputs.
+The model takes text, diagrams, molecular structures, and experimental data together in one context window.
+Early users report faster iteration on hypothesis generation and literature synthesis.
+and Google highlights accelerating discovery pipelines across chemistry, biology, and material science.
+Spectre 3 and Archive NLP paper reports introduces embedding models for scientific and patent retrieval along with Spectre Bench.
+The sizes are 270 million, 0.6 billion, and 4 billion parameters, and Spectre Bench covers 54 test sets.
+The base model gains 0.065 NDCG at 10, a ranking quality score on train tasks and 0.033
+on held out tasks while leading Spectre 2 by 0.107 overall.
+Spectre 3 small at 270 million matches or beats larger general embedders such as Octane
+embedding 4B and Harrier 0.6B.
+The 4-billion-large model leads whole-corpus recall at 100 at 0.838, and 1,024-bit binary
+codes from it beat the float embeddings that currently serve semantic scholars snippet
+search.
+Spectre 3-late, a multi-vector variant, reaches parity with the base model after training
+on the same data, and the models, data, and code are released publicly.
+Speech-only language models follow distinct scaling trajectories from text models, and
+need far more compute to hit the same linguistic accuracy.
+An isoflop sweep of more than 50 configurations on a 7 million-hour corpus found that validation
+loss tracks linguistic, vocal, and acoustic properties together.
+Those laws describe a capacity-hungry regime, optimal model-sized scales as n proportional
+to c to the 0.70, and data scales as d proportional to c to the 0.34.
+for. Extrapolating that fit predicted loss within 0.25% when compute optimal models were
+trained up to 7 billion parameters. Text LMs trained on transcripts of the same corpus
+make the gap plain. Spoken LMs need orders of magnitude more compute for comparable linguistic
+performance. Google Flow adds an improved creative agent, the Google AI blog details,
+that helps with iterative design and content generation in that workspace. Users can refine
+in visual and textual outputs across turns
+without leaving the workspace.
+Early previews show tighter coupling of generation
+and editing than standalone model sessions,
+aimed at designers and creators
+who need persistent context across successive revisions.
+Tool response interruptions are what trial trains
+agents to recover from.
+An archive NLP paper reports using interruption
+aware reinforcement learning across five benchmarks.
+The operational taxonomy covers execution timeouts,
+Malformed responses and inconsistent content, spanning runtime, integrity, and consistency
+failures.
+Experiments across three model scales show trial outperforms both base models and standard
+GRPO baselines on average performance and recovery rate.
+It also reduces extra interaction costs during recovery while preserving general task performance
+on 7 out of domain benchmarks.
+Memphorage trains a 7 billion agent with hierarchical episodic memory and adaptive
+foraging to improve long horizon dialogue question answering on low-comal.
+Full conversation history stays intact without destructive compression
+and search depth adjusts with question complexity.
+Reward shaping combines abstention, redundancy and consolidation signals for fine-grained credit
+assignment.
+The agent improves 4.8 for F1 and 2.76 accuracy points over the strongest baseline on low
+comal and transfers zero shot to LongMemEVAL.
+Eligible chat GPT Enterprise users, OpenAI said, can now sign in to compare their organization
+against frontier firms in the Enterprise Signals report.
+Aggregated usage and capability benchmarks sit inside the chat GPT interface showing
+how deployment patterns align with leading adopters. Access requires an enterprise plan and
+runs through the existing sign-and-flow. Andthropic's Economic Index report finds AI-exposed industries
+in the US saw 20% productivity growth since 2022, versus 3% in less exposed sectors.
+The report attributes part of the divergence to AI adoption while noting other contributing
+factors. Software and banking show the clearest exposure and the largest measured gains, based
+on industry-level productivity data tracked through 2026. Deceptive messaging across multiple
+services to recruit foreign nationals for Russia's war in Ukraine is what anthropic, open AI,
+and meta-disrupted as coordinated activity on their platforms. The three companies published
+joint indicators of the activity to aid further detection. Pace improves sample efficiency on
+Alif World, Web Shop, and Search QA by prioritizing pre-era context with larger recent error reductions,
+and runs across two model sizes beat standard on policy baselines. A 3 billion student model
+distilled from meaning preserving zero-shot outputs matched its 40 times larger teacher on core
+message retention in German counseling text. An LLM judge with plain language rules reached
+correlation with trained human Raiders on 1,465 ratings, and scoring meaning first made
+a critic refined loop drop or dilute twice as many core messages as the zero-shot baseline,
+a reversal of blind human study confirmed.
+Penalizing length only on correct answers cut output tokens 26% on GSM 8K, while holding
+accuracy steady, whereas penalizing every answer collapsed reasoning entirely.
+Indim Small, a 32-million-parameter encoder for 12 Indian languages plus English, runs 2.7 times
+faster on CPU than its 140-million parent, while matching or exceeding it on 15 benchmarks,
+beating IndicBert V1 on 7 of 12 and remaining accurate under int 8 quantization.
+Put a design through Google Flow's creative agent across several revision turns and compare
+that workspace with a standalone Gemini session.
+Open the Anthropic Economic Index for your industry and measure the productivity shift
+in AI-exposed roles.
+Run Indim Small on CPU for Indian Language Intent and slot work when speed on CPU is the
+constraint.
+Load Spectre 3 and compare Retrieval on your own scientific or patent corpus against
+Spectre Bench.
+The zero correctness reward at the start of GRPO is where I want to pop the hood, because
+Because that is the gap between a tidy length penalty and a policy that emits almost nothing.
+At the beginning of GRPO, every sample in the group still has a correctness reward of
+zero, which leaves only the length term to push the policy, and outputs shrink to nearly
+empty inside 10 steps.
+Restricting the length penalty to correct answers sidesteps that, because the length signal
+then only moves samples that already have positive outcome advantage.
+500 held out GSM 8K problems came in at 137 tokens with the selective penalty
+versus 185 with none, and strict scoring kept accuracy within 1.4 points.
+Length penalties belong only on verified correct trajectories, and mean completion length
+in the first 20 training steps is the check. A sudden drop below 10 tokens means the
+penalty has started to override the correctness signal.
+Before we go, other telcos adapting similar low latency voice pipelines this quarter is the next beat around live call translation.
+That's models and agents for today. The AI world moves fast. We'll help you keep up. See you tomorrow.
+A rating on Apple podcasts or Spotify takes 10 seconds and it is how new listeners find this show.
+This episode used AI voice synthesis of my voice. Editorial selection and analysis are my own.
