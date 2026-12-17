@@ -95,7 +95,10 @@ class TestStructuralRegen:
     @pytest.mark.parametrize("slug,prompt", sorted(HOOK_INCLUDE_SHOWS.items()))
     def test_hook_is_shape_only_and_includes_the_shared_snippet(self, slug, prompt):
         text = (ROOT / "shows" / "prompts" / prompt).read_text(encoding="utf-8")
-        assert "<<include: _shared/hook_shape.txt>>" in text, slug
+        # Dec 17 2026 (tests/test_narrative_story_2026_12_17.py): the two
+        # story shows take the narrative hook shape, a shared snippet too.
+        assert ("<<include: _shared/hook_shape.txt>>" in text
+                or "<<include: _shared/hook_shape_narrative.txt>>" in text), slug
         assert "Compare: WEAK" not in text, slug
         hook_line = next(ln for ln in text.splitlines() if ln.startswith("**HOOK:**"))
         assert 'Example: "' not in hook_line, slug

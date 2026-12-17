@@ -49,7 +49,9 @@ def test_fpd_research_asks_for_input_prices_in_the_one_search():
     assert fpd.narrative_research == 12 and fpd.fetch_full_text >= 10
     assert "PRICES of the raw inputs" in fpd.narrative_research_focus
     uc = load_config(root / "shows" / "unintended_consequences.yaml")
-    assert uc.narrative_research_focus == ""
+    # Dec 17 2026 (tests/test_narrative_story_2026_12_17.py): UC now asks
+    # for sources that tell the case through its people.
+    assert "through the people" in uc.narrative_research_focus
     src = (root / "engine" / "fetcher.py").read_text()
     body = src[src.index("def fetch_topic_research_articles"):]
     body = body[:body.find("\ndef ", 10)]
