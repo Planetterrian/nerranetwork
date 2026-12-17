@@ -15,6 +15,13 @@ What it sets on each link, and nothing else:
   stops serving on ``canceled`` (``DEAD_STATUSES``); ``pause`` or the
   default ``create_invoice`` (``past_due``) would leave the member's feed
   running unpaid.
+* ``allow_promotion_codes = true`` (Dec 17): checkout shows the "Add
+  promotion code" box. Without it the advent code ADVENTNERRA has nowhere
+  to go, so it "fails" at checkout even though the code itself is live.
+
+It also reads the advent promotion code and its coupon and prints whether
+they would apply to these links (active, expiry, restrictions, which
+products the coupon covers). That part never writes anything.
 
 Dry run by default: it reads the links and prints what it would change.
 The Stripe account is shared with another business, so links are matched
@@ -43,7 +50,18 @@ PERSONAL_LINK_URLS = (
 WANTED = {
     "payment_method_collection": "if_required",
     "subscription_data[trial_settings][end_behavior][missing_payment_method]": "cancel",
+    "allow_promotion_codes": "true",
 }
+
+# The advent offer's code on this account (Dec 16 door). Read only.
+ADVENT_CODE = "ADVENTNERRA"
+
+
+def _form(value) -> object:
+    """The API returns booleans; form posts send "true"/"false"."""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    return value
 
 
 def current_state(link: dict) -> dict:
@@ -53,6 +71,7 @@ def current_state(link: dict) -> dict:
     return {
         "payment_method_collection": link.get("payment_method_collection"),
         "subscription_data[trial_settings][end_behavior][missing_payment_method]": end,
+        "allow_promotion_codes": _form(link.get("allow_promotion_codes")),
     }
 
 
@@ -73,6 +92,80 @@ def _list_links(session: requests.Session) -> list[dict]:
         if not body.get("has_more") or not body.get("data"):
             return links
         params["starting_after"] = body["data"][-1]["id"]
+
+
+def _get(session: requests.Session, path: str, params=None) -> dict | None:
+    """GET that logs and returns None on a refusal (the key may be scoped)."""
+    r = session.get(f"{API}{path}", params=params, timeout=30)
+    if r.status_code >= 400:
+        err = (r.json().get("error") or {}) if r.content else {}
+        log.warning("  could not read %s (%s): %s", path, r.status_code,
+                    err.get("message") or r.text[:200])
+        return None
+    return r.json()
+
+
+def coupon_problems(promo: dict, coupon: dict, link_products: set[str],
+                    now: int) -> list[str]:
+    """Reasons the advent code would still be refused on these links."""
+    problems = []
+    if not promo.get("active"):
+        problems.append("promotion code is inactive")
+    exp = promo.get("expires_at")
+    if exp and exp <= now:
+        problems.append("promotion code has expired")
+    if not coupon.get("valid", True):
+        problems.append("coupon is no longer valid")
+    redeem_by = coupon.get("redeem_by")
+    if redeem_by and redeem_by <= now:
+        problems.append("coupon redeem-by date has passed")
+    max_r = promo.get("max_redemptions")
+    if max_r and promo.get("times_redeemed", 0) >= max_r:
+        problems.append("promotion code is used up")
+    covered = set(((coupon.get("applies_to") or {}).get("products")) or [])
+    if covered and link_products and not (covered & link_products):
+        problems.append("coupon covers none of the links' products")
+    return problems
+
+
+def report_advent_code(session: requests.Session, links: list[dict]) -> None:
+    """Print what Stripe would do with the advent code on these links."""
+    import time
+    found = _get(session, "/promotion_codes",
+                 {"code": ADVENT_CODE, "limit": 10})
+    if found is None:
+        return
+    promos = found.get("data") or []
+    if not promos:
+        log.warning("%s: no promotion code with that name on this account",
+                    ADVENT_CODE)
+        return
+    products: set[str] = set()
+    for link in links:
+        items = _get(session, f"/payment_links/{link['id']}/line_items",
+                     {"limit": 20}) or {}
+        for li in items.get("data") or []:
+            prod = (li.get("price") or {}).get("product")
+            if prod:
+                products.add(prod if isinstance(prod, str) else prod.get("id"))
+    for promo in promos:
+        ref = (promo.get("promotion") or {}).get("coupon") or promo.get("coupon")
+        coupon_id = ref if isinstance(ref, str) else (ref or {}).get("id")
+        coupon = _get(session, f"/coupons/{coupon_id}",
+                      {"expand[]": "applies_to"}) if coupon_id else None
+        coupon = coupon or {}
+        log.info("%s (%s): active=%s expires_at=%s restrictions=%s",
+                 ADVENT_CODE, promo.get("id"), promo.get("active"),
+                 promo.get("expires_at"), promo.get("restrictions"))
+        log.info("  coupon %s: percent_off=%s amount_off=%s %s duration=%s "
+                 "valid=%s applies_to=%s", coupon_id, coupon.get("percent_off"),
+                 coupon.get("amount_off"), coupon.get("currency"),
+                 coupon.get("duration"), coupon.get("valid"),
+                 (coupon.get("applies_to") or {}).get("products"))
+        problems = coupon_problems(promo, coupon, products, int(time.time()))
+        log.info("  links' products: %s", sorted(products))
+        log.info("  %s", "; ".join(problems) if problems
+                 else "code itself looks usable on these links")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -118,6 +211,7 @@ def main(argv: list[str] | None = None) -> int:
                       err.get("message") or r.text[:300])
             continue
         log.info("  updated: now %s", current_state(r.json()))
+    report_advent_code(session, [by_url[u] for u in PERSONAL_LINK_URLS])
     return 1 if failed else 0
 
 

@@ -23,13 +23,39 @@ def test_a_trial_without_a_card_cancels_never_pauses():
 
 def test_only_changed_parameters_are_sent():
     link = {"payment_method_collection": "always",
+            "allow_promotion_codes": True,
             "subscription_data": {"trial_settings": {
                 "end_behavior": {"missing_payment_method": "cancel"}}}}
     assert mod.changes_for(link) == {"payment_method_collection": "if_required"}
     done = {"payment_method_collection": "if_required",
+            "allow_promotion_codes": True,
             "subscription_data": {"trial_settings": {
                 "end_behavior": {"missing_payment_method": "cancel"}}}}
     assert mod.changes_for(done) == {}
+
+
+def test_promotion_codes_get_switched_on():
+    # Dec 17: ADVENTNERRA had nowhere to go because both links had the
+    # promotion code box off. The API returns a bool; the form sends "true".
+    live = {"payment_method_collection": "if_required",
+            "allow_promotion_codes": False,
+            "subscription_data": {"trial_settings": {
+                "end_behavior": {"missing_payment_method": "cancel"}}}}
+    assert mod.changes_for(live) == {"allow_promotion_codes": "true"}
+
+
+def test_advent_code_problems_are_named():
+    now = 1_800_000_000
+    ok_promo = {"active": True, "expires_at": now + 60, "times_redeemed": 0}
+    ok_coupon = {"valid": True, "applies_to": {"products": ["prod_a"]}}
+    assert mod.coupon_problems(ok_promo, ok_coupon, {"prod_a"}, now) == []
+    assert mod.coupon_problems(ok_promo, {"valid": True}, {"prod_a"}, now) == []
+    assert "coupon covers none of the links' products" in mod.coupon_problems(
+        ok_promo, ok_coupon, {"prod_b"}, now)
+    assert "promotion code has expired" in mod.coupon_problems(
+        {"active": True, "expires_at": now - 1}, ok_coupon, {"prod_a"}, now)
+    assert "promotion code is inactive" in mod.coupon_problems(
+        {"active": False}, ok_coupon, {"prod_a"}, now)
 
 
 def test_the_links_are_the_ones_the_site_sells():
