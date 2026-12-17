@@ -11538,3 +11538,35 @@ experiments:
       page is rebuilt for it. Same change: a newsletter form says so when an
       address has no dot instead of doing nothing. Marketing funnel agent
       run, Dec 16. Guards tests/test_first_read_after_signup_2026_12_16.py.
+  - id: fpd-uc-story-2026-12-17
+    title: "First Principles and Unintended Consequences tell a story instead of reading the brief back"
+    area: shows
+    shipped: 2026-12-17
+    readout: 2026-12-31
+    status: reading
+    metric: null
+    criteria: >
+      HIT when, over the episodes after merge (at least seven per show), the
+      daily audit's mean score rises by 1.0 or more on both shows against
+      Nov 17-Dec 16 (FPD 6.43, UC 6.73), the Repetitive flag falls below half
+      the episodes on both (was 22/30 and 20/30), the median script copies
+      under 25% of its 8-word phrases from its brief (was FPD 27%, UC 43%),
+      and no FPD script says what its sources lack. MISS when either show's
+      mean score does not rise or the copy share does not fall. Else
+      INCONCLUSIVE.
+    readout_plan: >
+      api/editorial_score_history.json for both slugs; the 8-gram copy share
+      and question count from digests/<slug>/*_tts.txt against the episode
+      .md (method in docs/reviews/fpd_uc_story_2026_12_17.md);
+      script_source_bookkeeping_removed in metrics_ep*.json; read three
+      hooks per show aloud against the hook shape.
+    notes: >
+      Dec 17 review of 60 episodes: reference-article register, brief read
+      back, statistic-recital hooks (the news hook shape), FPD talking about
+      its sources on air in 20 of 30 episodes, the ratio forced onto
+      priceless topics, ten of fifteen opportunity episodes ending on
+      regulation, UC topics drifting obscure. Story hook shape, story
+      material in the brief, craft block in the script prompt, people-first
+      research focus, engine/narrative_meta.py, restocked queues. Thin-day
+      retry and floors unchanged (Patrick's choice). Guards
+      tests/test_narrative_story_2026_12_17.py.

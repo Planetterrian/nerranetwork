@@ -4800,6 +4800,22 @@ def run(args: argparse.Namespace) -> None:
                 logger.warning("Script sourcing-clause cut failed (non-fatal): %s",
                                _src_exc)
 
+            # Dec 17 2026: a narrative show's script read its research list's
+            # bookkeeping aloud ("Source 5 records ...", a paragraph on why no
+            # ratio could be computed) on 26 of 60 FPD/UC episodes. Removed
+            # or renamed in code (engine/narrative_meta.py).
+            if getattr(config, "narrative_mode", False):
+                try:
+                    from engine.narrative_meta import strip_source_bookkeeping
+                    podcast_script, _book_n = strip_source_bookkeeping(podcast_script)
+                    if _book_n:
+                        logger.info("Removed or renamed %d source-bookkeeping "
+                                    "sentence(s) in the script", _book_n)
+                    metrics.record("script_source_bookkeeping_removed", _book_n)
+                except Exception as _book_exc:  # noqa: BLE001
+                    logger.warning("Source-bookkeeping strip failed (non-fatal): %s",
+                                   _book_exc)
+
             # Same absence-sentence filter as the digest (opt-in): the
             # script stage writes its own ("Current reporting supplies no
             # release date for the redesign." — MAG 7 Ep1).

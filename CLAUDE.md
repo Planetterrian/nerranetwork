@@ -1923,9 +1923,9 @@ Guards `tests/test_handoff_2026_11_04.py`, `tests/test_times_are_pacific.py`.
 [review](docs/reviews/omni_view_review_2026_11_13.md); register `omni-view-review-2026-11-13`; guards `tests/test_omni_view_review_2026_11_13.py`.
 **A sibling having told a story is never a reason to skip it** (no "change course" in a prompt). **No sentence about the coverage instead of the event, and no next step an article does not name.** **Depth targets are ceilings; a story under four facts goes to Also Today.** ⚠️ AUDIO.
 
-### FPD and UC (Nov 12 2026)
+### FPD and UC
 
-[review](docs/reviews/first_principles_unintended_consequences_review_2026_11_12.md). **FPD's tool is the "First Principles Ratio"; the brief sets the length; a narrative show has no map.** ⚠️ AUDIO.
+[Nov 12](docs/reviews/first_principles_unintended_consequences_review_2026_11_12.md), [Dec 17](docs/reviews/fpd_uc_story_2026_12_17.md). **FPD's tool is the "First Principles Ratio", only when sourced; the brief sets the length; no map. A story, not the brief read back; no source talk on air (`engine/narrative_meta.py`).** ⚠️ AUDIO.
 
 ### The review loop scores itself (Nov 24 2026)
 
