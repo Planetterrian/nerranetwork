@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 10,
+    "claims_anchored": 10,
+    "claims_verified": 9,
+    "shape_errors": [],
+    "dropped_claims": [],
+    "failed_verifications": [
+      {
+        "id": "2",
+        "url": "https://www.wsj.com/business/autos/european-union-votes-to-approve-teslas-assisted-driving-software-17c47da0",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": true,
+        "reason": "HTTP 401",
+        "via": "http"
+      }
+    ],
+    "uncovered_shapes": [
+      {
+        "pattern": "(?i)\\baccording to (?:a|an|the) [a-z]",
+        "match": "According to a R",
+        "sentence": "**Tesla Insider Sold Shares Worth $12,023,046, According to a Recent SEC Filing** — www.marketscreener.com"
+      }
+    ],
+    "reviewer_notes": [],
+    "verified_from_fetched": 9,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 0,
+    "repair_recovered": 0,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "The EU Technical Committee on Automotive Technology voted 15-12 on December 15 to approve Tesla Assisted Driving for vehicles equipped with Hardware 4.",
+      "**Tesla Insider Sold Shares Worth $12,023,046, According to a Recent SEC Filing** — www.marketscreener.com"
+    ],
+    "flagged_count": 2,
+    "verified_count": 9
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "Tesla applied last month with the California DMV for a driverless testing permit that is now under review.",
+      "episode_span": "Tesla applied last month with the state DMV for a driverless testing permit now under review.",
+      "source_url": "https://www.insurancejournal.com/news/west/2026/12/17/896185.htm",
+      "source_title": "Tesla Seeks California’s Blessing to Test Driverless Cars",
+      "supporting_quote": "Tesla Inc. is seeking approval to begin testing driverless vehicles in California, a key step in the carmaker’s effort to become a dominant robotaxi provider nationwide. The company last month applied with the state’s Department of Motor Vehicles for a driverless testing permit, which is currently under review, the agency told Bloomberg in a statement.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "2",
+      "claim": "The EU Technical Committee on Automotive Technology voted 15-12 on December 15 to approve Tesla Assisted Driving for HW4 vehicles.",
+      "episode_span": "The EU Technical Committee on Automotive Technology voted 15-12 on December 15 to approve Tesla Assisted Driving for vehicles equipped with Hardware 4.",
+      "source_url": "https://www.wsj.com/business/autos/european-union-votes-to-approve-teslas-assisted-driving-software-17c47da0",
+      "source_title": "Tesla Wins EU Approval for Assisted Driving Rollout",
+      "supporting_quote": "According to industry sources and foreign media on the 17th, the Technical Committee on Automotive Technology (TCMV), composed of representatives from the 27 EU member states, put the Tesla Driver Assistance (TAD) approval proposal to a vote on the 15th (local time). According to Reuters, the approval bill passed with support from 15 of the 27 countries.",
+      "confidence": "high",
+      "status": "unverified_unreachable",
+      "status_reason": "HTTP 401"
+    },
+    {
+      "id": "3",
+      "claim": "SpaceX reported $7.56 billion in third-quarter revenue from its AI segment.",
+      "episode_span": "SpaceX separately reported $7.56 billion in third-quarter revenue from its AI segment.",
+      "source_url": "https://247wallst.com/investing/2026/12/16/tesla-shareholders-allege-musk-diverted-500-million-of-nvidia-chips-to-x-and-xai-now-spacex-has-an-ai-unit-that-brought-in-7-56-billion-in-the-third-quarter/",
+      "source_title": "Tesla Shareholders Allege Musk Diverted $500 Million of Nvidia Chips to X and xAI. Now SpaceX Has an AI Unit That Brought In $7.56 Billion in the Third Quarter",
+      "supporting_quote": "According to the segment table in its third-quarter earnings release, SpaceX reported Super Intelligence (SI) segment revenue of $7,560 million for the quarter ended Sept. 30, 2026.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov1",
+      "claim": "Version 15.1.2 rolled out to Early Access Program vehicles this week with no changes listed in the release notes beyond the prior addition of Home Garage as an arrival option.",
+      "episode_span": "Version 15.1.2 rolled out to Early Access Program vehicles this week with no changes listed in the release notes beyond the prior addition of Home Garage as an arrival option.",
+      "source_url": "https://www.teslarati.com/tesla-full-self-driving-v15-1-2-unsupervised-within-reach/",
+      "supporting_quote": "release notes did not differ from v15.1.1, which only had a singular change from its predecessor, which was the addition of Home Garage as an Arrival Option",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov3",
+      "claim": "Tesla added stalls at its Bloomington, Minnesota Megacharger site, bringing the total to 18 dedicated Semi charging positions.",
+      "episode_span": "Tesla added stalls at its Bloomington, Minnesota Megacharger site, bringing the total to 18 dedicated Semi charging positions.",
+      "source_url": "https://teslanorth.com/2026/12/16/tesla-semi-bloomington-megacharger-expansion/",
+      "supporting_quote": "Tesla Expands Bloomington Semi Megacharger to 18 Stalls",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov4",
+      "claim": "Hyundai Motor Group signed an agreement to give its European EV customers access to Tesla Superchargers for DC fast charging.",
+      "episode_span": "Hyundai Motor Group signed an agreement to give its European EV customers access to Tesla Superchargers for DC fast charging.",
+      "source_url": "https://www.automotiveworld.com/news/hyundai-taps-tesla-network-to-widen-dc-charging-in-europe/",
+      "supporting_quote": "Hyundai taps Tesla network to widen DC charging in Europe",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov5",
+      "claim": "Elon Musk stated that future FSD trial periods will begin on the newest software version after one new user received v12 during a trial.",
+      "episode_span": "Elon Musk stated that future FSD trial periods will begin on the newest software version after one new user received v12 during a trial.",
+      "source_url": "https://www.notateslaapp.com/news/5209/musk-tesla-to-make-fsd-trials-start-on-the-latest-version",
+      "supporting_quote": "Musk says Tesla will make sure FSD trials start on the latest version after a new user got FSD v12 when starting a trial",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov6",
+      "claim": "Tesla added eight approved collision repair centres in India to support growing vehicle numbers.",
+      "episode_span": "Tesla added eight approved collision repair centres in India to support growing vehicle numbers.",
+      "source_url": "https://auto.economictimes.indiatimes.com/news/aftermarket/tesla-expands-after-sales-service-network-in-india-with-eight-approved-collision-centres/136793245",
+      "supporting_quote": "Tesla expands after-sales service network in India with eight approved collision centres",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov7",
+      "claim": "Journalists who rode a Cybercab in Austin described the ride as mostly positive with smooth operation on the tested routes.",
+      "episode_span": "Journalists who rode a Cybercab in Austin described the ride as mostly positive with smooth operation on the tested routes.",
+      "source_url": "https://www.guideautoweb.com/en/articles/84054/we-tested-tesla-cybercab-in-austin-and-came-away-mostly-pleased/",
+      "supporting_quote": "We Tested Tesla’s Cybercab in Austin and Came Away Mostly Pleased",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov9",
+      "claim": "Tesla SVP Xiaotong Zhu sold 19,970 shares for $12,023,046 according to the latest SEC filing.",
+      "episode_span": "Tesla SVP Xiaotong Zhu sold 19,970 shares for $12,023,046 according to the latest SEC filing.",
+      "source_url": "https://www.marketscreener.com/news/tesla-insider-sold-shares-worth-12-023-046-according-to-a-recent-sec-filing-ce7850dcd18ffe22",
+      "supporting_quote": "Tesla Insider Sold Shares Worth $12,023,046, According to a Recent SEC Filing",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "u1",
+      "claim": "**Tesla Insider Sold Shares Worth $12,023,046, According to a Recent SEC Filing** — www.marketscreener.com",
+      "episode_span": "**Tesla Insider Sold Shares Worth $12,023,046, According to a Recent SEC Filing** — www.marketscreener.com",
+      "source_url": "",
+      "supporting_quote": "",
+      "status": "unverified_uncovered",
+      "status_reason": "citation shape 'According to a R' with no covering verified claim"
+    }
+  ]
+}
