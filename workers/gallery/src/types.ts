@@ -28,7 +28,7 @@ export interface Env {
 
   // KV binding for rate limiting, revocation, AND (Aug 2026) member
   // accounts — one namespace, prefix-separated (rl:/revoke:/member:/
-  // feedtok:/sub:, and since Dec 8 2026 the counters land:/landsub:/subs:
+  // feedtok:/sub:, and since Dec 8 2026 the counters landt: (land: before Dec 17)/landsub:/subs:
   // when SUB_COUNTS is unbound). Every consumer degrades gracefully when
   // absent.
   RATE_LIMIT_KV?: KVNamespace;

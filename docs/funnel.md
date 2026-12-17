@@ -351,13 +351,13 @@ campaign: that read could not tell "nobody clicked" from "unmeasured".
 Now, with no cookie and no identifier:
 
 - `assets/js/footer-subscribe.js` sends one beacon per tab to
-  `POST /api/land` when the page was opened from one of our own tagged links
+  `POST /api/land`, on the visitor's first scroll, tap or key press, when the page was opened from one of our own tagged links
   (an `nn-...` campaign or a cross-brand `<x>_x_<y>` campaign, with its
   `utm_content` placement) or from an address a show says on air typed in
   by hand (extensionless `/nerra-daily`, `/join`... with no referrer; every
   link on the site ends in `.html`). Nothing under Global Privacy Control.
 - The gallery Worker (`workers/gallery/src/landings.ts`) adds one to
-  `land:<day>:<campaign>~<placement>` or `land:<day>:spoken:<path>`, and a
+  `landt:<day>:<campaign>~<placement>` or `landt:<day>:spoken:<path>`, and a
   brand-new subscriber adds one to `landsub:<day>:<key>` for their first
   touch. Counts live in `SUB_COUNTS` when bound, else `RATE_LIMIT_KV`
   (which also turns on the old `subs:` counters that never had a namespace).
@@ -367,6 +367,20 @@ Now, with no cookie and no identifier:
   and signups) and `stages.capture.first_party_signups`. Beside GA4's
   numbers, never added to them. `configured: false` until the Worker is
   deployed: unmeasured, never 0.
+
+**A landing is a visit that touched the page (Dec 17 2026).** The counter
+went live on Dec 15. On Dec 16, its first full day, `api/land_counts.json`
+held 125 landings on 69 keys: every link published that day (description,
+pinned comment, each language, each Short) opened once or twice, on a site
+GA4 gives about four real visits a day. Something that runs JavaScript was
+following each new link. So the beacon now waits for the first scroll, tap
+or key press, never fires under `navigator.webdriver` or a crawler's user
+agent, and carries `touch: 1`; the Worker ignores a beacon without it (a
+cached copy of the old script) and keeps the counts under `landt:`. The
+`land:` keys from Dec 15 to the merge are never read. A person who opens a
+link and leaves without touching the page is not counted: the number is a
+floor on people, which is what a house ad or the email ask is judged on.
+Signup counts are unchanged.
 
 The spoken path counts start without changing a word of audio: the promos
 already say `nerranetwork.com/nerra-daily` and `/join`. Guards:

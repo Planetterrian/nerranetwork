@@ -130,7 +130,8 @@
   // from a YouTube description or a podcast note (the visitor the email ask
   // is for) never becomes a GA4 session until they press Accept: a week of
   // the Nerra Daily ask read as 0 clicks, which could not be told from
-  // "unmeasured". One beacon per tab when this page was opened from one of
+  // "unmeasured". One beacon per tab (on the first scroll, tap or key
+  // press: see below) when this page was opened from one of
   // our own tagged links, or from an address a show says on air typed in by
   // hand (links on the site always end in .html). It carries the campaign
   // id and its placement, or the spoken path: no cookie, no identifier, no
@@ -142,10 +143,44 @@
     '/start-here', '/data', '/thedppod', '/age-of-ai-apply'];
   var OUR_CAMPAIGN = /^(nn-[a-z0-9_]+-[a-z0-9_]+-[a-z0-9_]+-ep\d{1,5}(-[a-z0-9_]+)?|[a-z0-9]+_x_[a-z0-9]+(_[a-z0-9_]+)?)$/;
 
+  // Dec 17 2026: counted on the visitor's first scroll, tap or key press,
+  // never on load. On the counter's first live day something that runs
+  // JavaScript opened all 69 links published that day once or twice each
+  // (125 "landings" against about four real visits a day). A link scanner
+  // loads the page; it does not scroll it. The Worker ignores a beacon
+  // without touch: 1, so a cached copy of the old script counts nothing.
+  var LAND_TOUCH_EVENTS = ['pointerdown', 'touchstart', 'keydown', 'scroll', 'wheel'];
+
+  function landingAutomated() {
+    try {
+      if (navigator.webdriver === true) return true;
+      return /bot|crawl|spider|headless|lighthouse|pagespeed|preview|monitor/i
+        .test(String(navigator.userAgent || ''));
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function onFirstTouch(send) {
+    var done = false;
+    function once() {
+      if (done) return;
+      done = true;
+      for (var i = 0; i < LAND_TOUCH_EVENTS.length; i++) {
+        window.removeEventListener(LAND_TOUCH_EVENTS[i], once, true);
+      }
+      send();
+    }
+    for (var i = 0; i < LAND_TOUCH_EVENTS.length; i++) {
+      window.addEventListener(LAND_TOUCH_EVENTS[i], once, { capture: true, passive: true });
+    }
+  }
+
   function landingCount() {
     try {
       if (navigator.globalPrivacyControl === true) return;
       if (!navigator.sendBeacon) return;
+      if (landingAutomated()) return;
       var q = new URLSearchParams(window.location.search);
       var camp = String(q.get('utm_campaign') || '').trim().toLowerCase();
       var payload = null;
@@ -160,11 +195,20 @@
       var seen = 'nn_land:' + (payload.campaign || payload.spoken) + ':' + (payload.content || '');
       try {
         if (window.sessionStorage.getItem(seen)) return;
-        window.sessionStorage.setItem(seen, '1');
       } catch (e) { /* storage blocked: may count a reload twice */ }
-      // text/plain keeps the beacon a simple request (no preflight).
-      navigator.sendBeacon(LAND_URL, new Blob([JSON.stringify(payload)],
-        { type: 'text/plain;charset=UTF-8' }));
+      payload.touch = 1;
+      onFirstTouch(function () {
+        try {
+          try {
+            window.sessionStorage.setItem(seen, '1');
+          } catch (e) { /* storage blocked */ }
+          // text/plain keeps the beacon a simple request (no preflight).
+          navigator.sendBeacon(LAND_URL, new Blob([JSON.stringify(payload)],
+            { type: 'text/plain;charset=UTF-8' }));
+        } catch (e) {
+          /* a count must never break the page */
+        }
+      });
     } catch (e) {
       /* a count must never break the page */
     }

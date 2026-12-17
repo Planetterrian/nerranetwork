@@ -10,7 +10,9 @@
  * reports. So "0 clicks" could not be told apart from "unmeasured", and the
  * Dec 15 read of the experiment would have been blind.
  *
- * What: the site sends ONE beacon per tab when a page is opened from one of
+ * What: the site sends ONE beacon per tab, on the visitor's first scroll,
+ * tap or key press (Dec 17 2026: never on load, which counted a link
+ * scanner), when a page is opened from one of
  * our own tagged links (an `nn-...` campaign or a cross-brand `<x>_x_<y>`
  * campaign), or from a spoken address typed in by hand (an extensionless
  * path such as /nerra-daily, which no link on the site uses). The Worker
@@ -30,7 +32,10 @@ import { jsonResponse } from "./cors";
 import { countsKeyEquals, utcDateString } from "./handlers";
 import type { Env } from "./types";
 
-export const LAND_PREFIX = "land:";
+// Dec 17 2026: counts moved from "land:" to "landt:" when a landing became
+// "arrived AND touched the page" (see handleLanding). The old prefix holds
+// two days of an automated visitor opening every new link, and is never read.
+export const LAND_PREFIX = "landt:";
 export const SIGNUP_PREFIX = "landsub:";
 
 const DEFAULT_DAYS = 28;
@@ -140,6 +145,12 @@ export async function handleLanding(
   } catch {
     return done;
   }
+  // Only a beacon sent after the visitor scrolled, tapped or typed counts.
+  // The first day the counter was live (Dec 16 2026) something that runs
+  // JavaScript opened all 69 links published that day once or twice each:
+  // 125 "landings" on a site with about four real visits a day. A copy of
+  // the page script from before the gate sends no `touch` and is ignored.
+  if ((body as Record<string, unknown> | null)?.touch !== 1) return done;
   const key = landingKey(body);
   if (!key) return done;
   const p = bump(kv, LAND_PREFIX, utcDateString(), key).catch((e) => {

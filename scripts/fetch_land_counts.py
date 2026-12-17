@@ -91,12 +91,15 @@ def summarise(raw: Dict[str, Any]) -> Dict[str, Any]:
         "signups_by_day": signups,
         "notes": [
             "First-party counts from the gallery Worker: one per tab per tagged "
-            "landing or typed spoken address, and one per brand-new subscriber "
-            "under their first touch. No cookie, no identifier.",
+            "landing or typed spoken address, counted when the visitor first "
+            "scrolls, taps or types (a page that is only loaded is not "
+            "counted), and one per brand-new subscriber under their first "
+            "touch. No cookie, no identifier.",
             "Keys: '<campaign>~<placement>' for a tagged link, "
             "'spoken:<path>' for an address said on air.",
-            "Counts started on the day the Worker carrying /api/land was "
-            "deployed; days before it are absent, not zero.",
+            "Landing counts start on the day the touch gate went live "
+            "(Dec 17 2026 or the merge after it); days before it are absent, "
+            "not zero.",
         ],
     }
 
