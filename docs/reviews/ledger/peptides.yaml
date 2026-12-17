@@ -114,3 +114,103 @@ reviews:
         baseline: "1/2 (Ep2)"
         expected: "0 of Ep3-5"
         verdict: pending
+  - date: '2026-12-17'
+    pr: null
+    doc: docs/reviews/peptides_review_2026_12_17.md
+    generated_by: grok-4.5
+    summary: Ep13–14 shipped empty curriculum spotlights and a sub-floor script (ep14=873), with a dead 'one thing worth knowing is that' tic and caveat-stacking that match the Repetitive/Incoherent audit flags.
+    scored_prior_predictions:
+    - metric: episodes (first 4) containing any dose, schedule, combination, supplier or protocol
+      verdict: miss
+      evidence: Ep2 published spoken 7 mg / 14 mg dose lines past lint; not 0/4
+    - metric: spotlight claims stripped by the claims gate (source_integrity_stripped_sentences in the spotlight)
+      verdict: partial
+      evidence: gate still enforce+flag; stripped-sentence counts absent from this snapshot
+    - metric: findings spoken without an evidence level
+      verdict: partial
+      evidence: ep5–14 usually name design/level; first-4 bundle not present to close the launch window
+    - metric: weekly episodes skipped for a thin script (first 6)
+      verdict: hit
+      evidence: after Ep1 skip, subsequent weekly publishes continued; no thin-skip streak in ep5+
+    - metric: podcast_script_word_count median, first 6
+      verdict: hit
+      evidence: ep5–10 all ≥1413 words (median well above 1200); ep14 is a later regression
+    - metric: GLP-1 items in The Week in Peptides
+      verdict: miss
+      evidence: multiple later weeks (ep5/6/9/11 transcripts) run more than three distinct GLP-1 items
+    - metric: articles_preferred_in_prompt per episode
+      verdict: partial
+      evidence: preferred_domains still live in YAML; per-episode counter not in snapshot
+    - metric: x.com Sources per episode
+      verdict: partial
+      evidence: x_posts_as_sources secondary configured; source-line tally not in snapshot
+    - metric: episodes produced before their FIRST_SCHEDULED_RUN
+      verdict: hit
+      evidence: scheduler FIRST_RUN fix recorded; no repeat early-fire in current evidence
+    - metric: published episodes carrying a dose_terms hit
+      verdict: hit
+      evidence: ep5–14 transcripts show no mg/schedule protocol speech after the blocking lint
+    - metric: commas per 100 words in the digest on a grok-4.7 episode
+      verdict: hit
+      evidence: recent density commas ~5–9 per 100w (script/digest), above the 3.0 floor
+    - metric: episodes recording llm_model_fallback
+      verdict: partial
+      evidence: no fallback field in snapshot; comma band looks primary-model, not 4.3-thin
+    shipped: []
+    deferred:
+    - 'Hook/curriculum: re-pick or skip spotlight when Europe PMC returns <2 on-subject abstracts (shows/hooks/peptides.py / engine/curriculum.py) — root cause of Ep13/14 gap centres'
+    - 'Do not enable podcast_expand_below_target or raise podcast word floors to fix length (network length rule: digest-substrate only)'
+    - YouTube on only after medical-content policy review (yaml youtube.enabled false)
+    - Network fact-floor for digest expansion vs word-floor padding (Repetitive predictor)
+    - Re-grade Peptides journal + ScienceDaily feed freshness from a runner
+    - Confirm Ep008 mid-spotlight cold-open splice against digests/peptides *_tts.txt before any audio bug filing
+    - X account prune still pending live per-handle fetch counts from launch deferrals
+    predictions:
+    - metric: exact spoken frame "one thing worth knowing is that" in next 4 episodes
+      baseline: 6/10 episodes in snapshot repeated-phrases
+      expected: 0/4
+      verdict: pending
+      evidence: null
+    - metric: digest Peptide Spotlight word count when <2 on-subject abstracts
+      baseline: Ep13/14 gap spotlights ran as full centre pieces
+      expected: ≤120 words on any gap spotlight in next 4
+      verdict: pending
+      evidence: null
+    - metric: podcast scripts below min_podcast_words (1200)
+      baseline: 1/10 (ep14=873)
+      expected: 0/4 next episodes
+      verdict: pending
+      evidence: null
+    - metric: script fact-free share (density column) median next 4
+      baseline: last-10 script fact-free mostly 54–74%
+      expected: median ≤55%
+      verdict: pending
+      evidence: null
+    proposed_changes_in_pr:
+    - file: shows/prompts/peptides_digest.txt
+      kind: prompt
+      ab_listen_required: true
+      rationale: Ep13 antimicrobial and Ep14 sport spotlights had no on-subject material but still ran full-length negation essays; that fed Incoherent/Repetitive and the ep14 under-floor script. Gap short-form is digest-substrate, not a podcast word-floor lever.
+      status: applied
+    - file: shows/prompts/peptides_podcast.txt
+      kind: prompt
+      ab_listen_required: true
+      rationale: Prompt-mandated ≥⅓ spotlight + speak-every-caveat turned empty Ep13/14 briefings into long 'not established' audio; gap short-path removes that pressure without a podcast length retry.
+      status: applied
+    - file: shows/prompts/peptides_podcast.txt
+      kind: prompt
+      ab_listen_required: true
+      rationale: 'Snapshot: ''one thing worth knowing is that'' in 6/10 and ''worth knowing is that'' in 7/10 — classic dead rotation; de-seed by shape + verbatim ban, keep chapter anchor.'
+      status: applied
+    - file: shows/prompts/peptides_podcast.txt
+      kind: prompt
+      ab_listen_required: true
+      rationale: High script fact-free/caveat shares and Ep13 Repetitive flag track repeated 'not a trial / not proof' loops after the level was already said.
+      status: applied
+    - file: shows/prompts/peptides_digest.txt
+      kind: prompt
+      ab_listen_required: true
+      rationale: Launch prediction on ≤3 GLP-1 items missed on later weeks; tighten selection so overflow cannot hide in Also Today.
+      status: applied
+    agent_cost_usd: 0.1239
+do_not_retry: []
