@@ -1,0 +1,43 @@
+name: "Stripe: Personal trial without a card"
+
+# Sets the two Nerra Personal Payment Links to start their 7-day trial
+# without a card, and to cancel a trial that ends with none
+# (scripts/stripe_personal_trial.py). The links were created through the
+# API, so the Dashboard cannot edit them. Dry run unless `apply` is ticked.
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Update the links (unticked = dry run)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stripe-personal-trial
+  cancel-in-progress: false
+
+jobs:
+  set:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - uses: ./.github/actions/setup-python
+        with:
+          python-version: '3.14'
+          requirements-file: 'requirements.txt'
+          extra-packages: "requests"
+          skip-checkout: 'true'
+
+      - name: Set the trial settings
+        env:
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+        run: python scripts/stripe_personal_trial.py ${{ inputs.apply && '--apply' || '' }}
