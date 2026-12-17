@@ -202,3 +202,18 @@ Guards: `tests/test_narrative_story_2026_12_17.py`. ⚠️ AUDIO on both shows.
 The thin-day retry and the Dec 9 floors (Patrick prefers publishing every
 day). UC stays off X. The ledger, the claims gate and the one-telling rules
 are unchanged.
+
+## Rehearsals (Dec 17, on this branch)
+
+- First Principles, run 49984444304 (next topic: Maudslay's block mills), 896
+  words, no length retry. Hook: "Henry Maudslay built machines letting ten men
+  match a hundred and ten craftsmen on Navy pulley blocks." A story with a
+  workshop, a bet, doubters stated fairly, two listener questions answered
+  next, one comparison, a cost and a limit. No source talk; ratio left out
+  (no prices in the sources). Brief copy 28%. PASS.
+- Unintended Consequences, run 49984475902 (the Haifa daycare fine), hook "A
+  fine meant to make Haifa parents pick up their children on time made them
+  later instead." The first draft (619 words) told the story; the thin-day
+  retry (left as is, Patrick's choice) took it to 1,177 words and wrote the
+  restatement in the second half. No source talk. PASS, with the retry's
+  padding noted for the readout.
