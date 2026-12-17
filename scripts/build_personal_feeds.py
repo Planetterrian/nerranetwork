@@ -593,7 +593,8 @@ def generate_commute(spec: PersonalSpec, target_date: dt.date) -> Optional[str]:
             max_tokens=900, timeout_seconds=600, enable_web_search=True,
         )
         return parse_local_brief(
-            text, max_words=ptravel.commute_max_words(spec.routes, target_date))
+            text, max_words=ptravel.commute_max_words(spec.routes, target_date),
+            min_words=ptravel.COMMUTE_MIN_WORDS)
     except Exception as exc:  # noqa: BLE001 — never sinks the edition
         logger.info("%s…: commute failed (%s) — skipped", spec.token[:8], exc)
         return None

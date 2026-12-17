@@ -225,6 +225,14 @@ def build_commute_prompt(root: Path, routes: Sequence[Route], day: _dt.date,
     )
 
 
+#: Dec 17 2026: the commute prompt asks for "a few plain words" on a route
+#: with nothing reported, and the brief parser's 30-word floor threw every
+#: such answer away (12-20 words on Dec 15, 16 and 17), so on a quiet day
+#: the member who asked for their routes heard nothing about them. Eight
+#: words still refuses a fragment ("South Surrey to Granville Island.").
+COMMUTE_MIN_WORDS = 8
+
+
 def commute_max_words(routes: Sequence[Route], day: _dt.date) -> int:
     return 80 + 60 * max(1, len(routes_today(routes, day)))
 

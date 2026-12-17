@@ -1275,15 +1275,19 @@ def build_markets_line(root: Path, tickers: Optional[List[str]] = None,
     return "Your markets minute: " + "; ".join(parts) + ". " + tail
 
 
-def parse_local_brief(text: str, *, max_words: int = 220) -> Optional[str]:
+def parse_local_brief(text: str, *, max_words: int = 220,
+                      min_words: int = 30) -> Optional[str]:
     """Same honesty contract as Mira's field note: SKIP or an implausible
     length means no local segment today — never filler. ``max_words``
-    scales with depth (the taster's 220, the full brief's 400)."""
+    scales with depth (the taster's 220, the full brief's 400).
+    ``min_words`` is 30 for a researched brief; the commute passes its own
+    lower floor because its prompt asks for a few plain words on a route
+    with nothing reported (Dec 17 2026)."""
     cleaned = sanitize_spoken(text or "")
     if not cleaned or "SKIP" in cleaned[:20].upper():
         return None
     words = len(cleaned.split())
-    if not 30 <= words <= max_words:
+    if not min_words <= words <= max_words:
         logger.warning("local brief rejected at %d words", words)
         return None
     generic = generic_attributions(cleaned)
