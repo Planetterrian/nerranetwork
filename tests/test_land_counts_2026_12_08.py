@@ -68,6 +68,37 @@ class TestTwoCopies:
             assert banned not in body, banned
 
 
+class TestALandingTouchedThePage:
+    """Dec 17 2026: day one of the counter held 125 landings on 69 keys, every
+    link published that day opened once or twice by something that runs
+    JavaScript. A landing is now a visit that scrolled, tapped or typed."""
+
+    def _body(self):
+        src = _read("assets/js/footer-subscribe.js")
+        return src[src.index("function landingCount"):src.index("landingCount();")]
+
+    def test_the_beacon_waits_for_a_touch(self):
+        body = self._body()
+        gate = body.index("onFirstTouch(")
+        assert gate < body.index("navigator.sendBeacon(LAND_URL")
+        assert body.count("navigator.sendBeacon(LAND_URL") == 1
+        assert "payload.touch = 1" in body and "landingAutomated()" in body
+
+    def test_load_is_never_one_of_the_events(self):
+        events = _js_list(_read("assets/js/footer-subscribe.js"), "LAND_TOUCH_EVENTS")
+        assert {"scroll", "pointerdown", "keydown"} <= events
+        assert not events & {"load", "DOMContentLoaded", "pageshow", "visibilitychange"}
+
+    def test_the_worker_refuses_an_untouched_beacon_and_reads_the_new_prefix(self):
+        ts = _read("workers/gallery/src/landings.ts")
+        handler = ts[ts.index("export async function handleLanding("):ts.index("export async function countSignup")]
+        assert "touch !== 1" in handler
+        assert handler.index("touch !== 1") < handler.index("bump(")
+        assert 'LAND_PREFIX = "landt:"' in ts
+        # "landsub:" must never fall under the landing prefix scan.
+        assert not "landsub:".startswith("landt:")
+
+
 class TestFunnelReadsThem:
     def test_unmeasured_is_not_zero(self):
         bf = _load("scripts/build_funnel.py", "bf_lc")

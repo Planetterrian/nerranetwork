@@ -80,19 +80,40 @@ describe("signupKey", () => {
 describe("POST /api/land", () => {
   it("adds one under date and campaign, and keeps nothing else", async () => {
     const e = env();
+    const r = await handleLanding(beacon({ campaign: "nn-tesla-en-long-ep700-email", content: "description", touch: 1 }), e);
+    expect(r.status).toBe(204);
+    await handleLanding(beacon({ campaign: "nn-tesla-en-long-ep700-email", content: "description", touch: 1 }), e);
+    const key = `landt:${utcDateString()}:nn-tesla-en-long-ep700-email~description`;
+    expect(kvOf(e).store.get(key)).toBe("2");
+    expect([...kvOf(e).store.keys()].every((k) => k.startsWith("landt:"))).toBe(true);
+  });
+  it("counts nothing for a page that was loaded and never touched", async () => {
+    // Dec 16 2026: 69 links opened once or twice each by something that runs
+    // JavaScript and never scrolls. A beacon without touch: 1 is that visitor
+    // (or a cached copy of the page script from before the gate).
+    const e = env();
     const r = await handleLanding(beacon({ campaign: "nn-tesla-en-long-ep700-email", content: "description" }), e);
     expect(r.status).toBe(204);
-    await handleLanding(beacon({ campaign: "nn-tesla-en-long-ep700-email", content: "description" }), e);
-    const key = `land:${utcDateString()}:nn-tesla-en-long-ep700-email~description`;
-    expect(kvOf(e).store.get(key)).toBe("2");
-    expect([...kvOf(e).store.keys()].every((k) => k.startsWith("land:"))).toBe(true);
+    await handleLanding(beacon({ campaign: "nn-tesla-en-long-ep700-email", content: "description", touch: "1" }), e);
+    await handleLanding(beacon({ spoken: "/nerra-daily", touch: 0 }), e);
+    expect(kvOf(e).store.size).toBe(0);
+  });
+  it("never reads the counts kept before the gate", async () => {
+    const e = env();
+    await kvOf(e).put(`land:${utcDateString()}:nn-tesla-en-long-ep700-email~description`, "125");
+    await handleLanding(beacon({ spoken: "/join", touch: 1 }), e);
+    const resp = await handleLandingCounts(new Request("https://api.nerranetwork.com/api/land-counts?days=7", {
+      headers: { Authorization: "Bearer demand-token" },
+    }), e);
+    const data = await resp.json() as { landings: Record<string, Record<string, number>> };
+    expect(data.landings[utcDateString()]).toEqual({ "spoken:/join": 1 });
   });
   it("ignores other sites, junk and oversize bodies", async () => {
     const e = env();
-    await handleLanding(beacon({ campaign: "nn-a-en-long-ep1" }, "https://evil.example"), e);
+    await handleLanding(beacon({ campaign: "nn-a-en-long-ep1", touch: 1 }, "https://evil.example"), e);
     await handleLanding(beacon("{not json"), e);
-    await handleLanding(beacon({ campaign: "x".repeat(700) }), e);
-    await handleLanding(beacon({ campaign: "spring_sale" }), e);
+    await handleLanding(beacon({ campaign: "x".repeat(700), touch: 1 }), e);
+    await handleLanding(beacon({ campaign: "spring_sale", touch: 1 }), e);
     expect(kvOf(e).store.size).toBe(0);
   });
 });
@@ -131,7 +152,7 @@ describe("a new subscriber is counted under their first touch", () => {
 describe("GET /api/land-counts", () => {
   it("needs the counts token and returns integers by day and key", async () => {
     const e = env();
-    await handleLanding(beacon({ spoken: "/nerra-daily" }), e);
+    await handleLanding(beacon({ spoken: "/nerra-daily", touch: 1 }), e);
     const anon = await handleLandingCounts(new Request("https://api.nerranetwork.com/api/land-counts"), e);
     expect(anon.status).toBe(401);
     const ok = await handleLandingCounts(new Request("https://api.nerranetwork.com/api/land-counts?days=3", {
