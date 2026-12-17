@@ -642,6 +642,84 @@ reviews:
       ab_listen_required: false
       rationale: Locks the two prompt-hygiene fixes without touching audio; matches existing tesla_quality_pass drift-guard pattern. No A/B.
     agent_cost_usd: 0.1262
+  - date: '2026-12-17'
+    pr: null
+    doc: docs/reviews/tesla_review_2026_12_17.md
+    generated_by: grok-4.5
+    summary: Ep689–698 show no new P0s (chapters clean, fetch-filter 0, no phrase tics) but 10/10 scripts sit under the 1400 floor amid in-flight natural-length/briefing-sets experiments, hook-coverage still misses on 3/10 (Ep690 at 25%), and Repetitive-flagged Ep695 spiked facts×2 to 6 with 41% fact-free body sentences.
+    scored_prior_predictions:
+    - metric: distinct minute/word length targets in tesla_podcast.txt STRUCTURAL REQUIREMENTS
+      verdict: partial
+      evidence: BRIEFING SETS THE LENGTH landed and 1600–1900 target band is gone; residual 'ten to thirteen minutes' + 'never runs past 1,900' remain — not word-aligned to YAML 1400; briefing-sets-length readout still open
+    - metric: First Principles duration guidance conflicts in tesla_podcast.txt
+      verdict: hit
+      evidence: Single '~2.5 minutes' structural FP guidance; prior 60–90 s conflict absent from active tesla_podcast.txt text
+    - metric: copied-sections flags on Tesla First Principles, last 10
+      verdict: hit
+      evidence: Snapshot copied-sections column empty on all Ep689–698 (0/10)
+    - metric: hook coverage <50% episode count, last 10
+      verdict: miss
+      evidence: Still 3/10 under 50% (Ep689 45%, Ep690 25%, Ep696 43%) — identical count to Nov baseline despite hook_item_first
+    - metric: excluded-class 13F/fund/aggregator items in last-10 tesla digests
+      verdict: hit
+      evidence: 'review_snapshot fetch-filter leakage: 0 hits on 12 exclude_title_patterns'
+    - metric: facts×2 median ≤2 on last 10 after story_clusters
+      verdict: partial
+      evidence: 9/10 episodes at 0–2; Ep695 facts×2=6 with AI Repetitive flag — spike returns
+    - metric: script_words vs min_podcast_words 1400 publish floor
+      verdict: miss
+      evidence: 10/10 Ep689–698 under 1400 (median ~980w); natural-length/briefing-sets in flight — do not re-file podcast expand
+    shipped: []
+    deferred:
+    - 'OPERATOR LENGTH DECISION after natural-length-2026-11-29 and briefing-sets-length-2026-12-01 readouts: raise digest substrate vs accept ~10 min / lower min_podcast_words vs hard FP digest floor — never podcast_expand_below_target'
+    - Further STRUCTURAL length-anchor hygiene (residual '1,900' ceiling / 'ten to thirteen minutes') — blocked until briefing-sets-length readout
+    - Expose digest word totals + source_integrity_claims + digest_cross_section_dupes_removed in review_snapshot before re-predicting substrate health
+    - Digest-driven chapter titles + late chapter-anchoring walk-back in engine/chapters.py (network-scoped; shape clean 10/10)
+    - Narrative-tracker curated status lag — operator via scripts/update_tesla_narrative.py
+    - Pure valuation domain excludes (Trefis / Motley Fool / Intellectia / MarketBeat alerts) — operator call
+    - Weekend closer Friday's close qualifier in shows/hooks/tesla.py — small A/B never merged
+    - Historical double-publish forensics (June-23 Ep519+520; Aug-28 Ep586+587)
+    - Hard data-side script paraphrase/copied-section retry gate — FORBIDDEN (removed 2026-09-12; do_not_retry)
+    - Third prompt-only First Principles do-not-restate-the-body de-seed — FORBIDDEN (do_not_retry); copied-sections already 0/10
+    - Further RSS minute-count copy edits — only after explicit length decision
+    predictions:
+    - metric: hook coverage <50% episode count, last 10
+      baseline: 3/10 (Ep689 45%, Ep690 25%, Ep696 43%)
+      expected: ≤1/10 under 50% after cold-open=body-story-one prompt rule ships
+      verdict: pending
+      evidence: null
+    - metric: facts×2 count, last 10 (max and median)
+      baseline: median ~1–2; max 6 on Ep695
+      expected: median ≤2 and no episode ≥5 without an operator-noted multi-catalyst day
+      verdict: pending
+      evidence: null
+    - metric: names-kept ≥75% episode count, last 10
+      baseline: 7/10 ≥75%; Ep698 at 55%
+      expected: ≥8/10 at ≥75%; no episode under 65%
+      verdict: pending
+      evidence: null
+    - metric: copied-sections flags last 10 (observe-only; no new FP restatement de-seed)
+      baseline: 0/10
+      expected: ≤2/10 without any third prompt-only FP restatement de-seed
+      verdict: pending
+      evidence: null
+    proposed_changes_in_pr:
+    - file: shows/prompts/tesla_podcast.txt
+      kind: prompt
+      ab_listen_required: true
+      rationale: Hook-coverage prediction missed at 3/10 under 50% (Ep690 at 25%) with hook_item_first already on. Ordering the lead item is not enough — the script must bind the cold-open subject to full-depth body coverage. Shape rule only; no quotable exemplar (de-seed-by-shape).
+      status: applied
+    - file: shows/prompts/tesla_podcast.txt
+      kind: prompt
+      ab_listen_required: true
+      rationale: Ep695 shipped AI-Repetitive with facts×2=6 and 41% fact-free body sentences; Ep693 fact-free 53%. Tightens existing once-per-fact rule to once-per-number across segments. Not a density-% gate (do_not_retry). Leaves BRIEFING-SETS / 1900 ceiling untouched while that experiment reads out.
+      status: applied
+    - file: shows/prompts/tesla_podcast.txt
+      kind: prompt
+      ab_listen_required: true
+      rationale: Names-kept hit 55% on Ep698 (and 70/74% on Ep692/696) — same paraphrase-away-the-noun failure as Sep-07. Shape rule to keep digest nouns verbatim; no example phrase that could become a tic.
+      status: applied
+    agent_cost_usd: 0.1339
 do_not_retry:
   - idea: phonetic respellings or programmatic speech-tag injection
     evidence: 100% regression rate on custom voice kdif6sqjcyiq (May 2026,
