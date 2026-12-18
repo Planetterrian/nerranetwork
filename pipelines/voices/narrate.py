@@ -58,7 +58,13 @@ RETAKE_RATIO = 0.85        # ... and this far under, record it again first
 RETAKES = 2                # how many second chances one paragraph gets
 MIN_CHECKABLE_WORDS = 14   # below this, pace varies too much to judge
 MIN_TAKE_SEC = 0.4         # ... so all a short line must prove is that it exists
-WORDS_PER_SEC = 2.4        # Mira's measured pace, for the truncation check
+# Dec 18 2026: re-measured. At 2.4 every checkable paragraph of the last
+# three episodes' narration (Gary Nov 13, Logan Nov 30, MaryAnn Dec 9) "came
+# back at" 71-84% of its script, under RETAKE_RATIO, and was recorded three
+# times: complete reads at about 3.1 words a second, judged against a pace
+# she no longer speaks at. 3.0 still leaves SHORT_TAKE_RATIO's cut-off check
+# its margin: the Sept 11 truncations kept roughly one sentence of a paragraph.
+WORDS_PER_SEC = 3.0        # Mira's measured pace, for the truncation check
 
 # Speech tags (Sept 15 2026). xAI documents these for Text-to-Speech only, but
 # a test take through the voice agent proved they work there too and are not
