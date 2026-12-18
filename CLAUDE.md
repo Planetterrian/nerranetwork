@@ -1857,7 +1857,6 @@ Doc `docs/nerra_personal.md`; guards `tests/test_personal_travel_2026_11_13.py`.
 
 Register `mira-react-builds-2026-11-04`; notes `docs/mira_craft_notes.md`; guards `tests/test_mira_builds_2026_11_04.py`.
 **What she says after an answer is a bridge built from one thing the guest said, never a phrase folded from it, and never the same shape twice** (HOW TO REACT, by shape). **`one_liner_rate` reads the sameness beside label and bare.** **`learning.SUPERSEDED_BY_BRIEF` keeps lessons the brief now governs out of the prompt; it ships and rehearses with the brief.** ⚠️ AUDIO, the room: a rehearsal PASS plus one listen before merge.
-Dec 18: the gate counts a self-answer from 2 s of silence (`rehearsal.gate_self_answers`); shorter is a printed pause.
 
 ### Mira: the room rotates her turn, and questions are for the ear (Nov 12 2026)
 
