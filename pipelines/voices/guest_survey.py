@@ -87,7 +87,10 @@ def due_packages(now: Optional[dt.datetime] = None) -> List[Dict[str, Any]]:
     until = (now - SURVEY_AFTER).astimezone(dt.timezone.utc).isoformat().replace("+00:00", "Z")
     rows = sb_select(
         "editorial_packages",
-        f"survey_sent_at=is.null&created_at=gte.{since}&created_at=lte.{until}"
+        # Dec 18 2026: a guest who answered in the studio as the room ended
+        # is not asked again by email.
+        f"survey_sent_at=is.null&survey_answered_at=is.null"
+        f"&created_at=gte.{since}&created_at=lte.{until}"
         "&order=created_at.asc&limit=20"
         "&select=id,interview_id,status,created_at") or []
     out = []

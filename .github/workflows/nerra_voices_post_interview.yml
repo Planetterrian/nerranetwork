@@ -87,6 +87,9 @@ jobs:
         env:
           IN_RUN_ID: ${{ github.event.client_payload.run_id || inputs.run_id }}
           AUTO_EDIT_RESULT: /tmp/cut.json
+          # Dec 18 2026: her echoed openers come out of the edit only when
+          # the repo variable is 1 (ships off; one listen first).
+          VOICES_TRIM_ECHO_OPENERS: ${{ vars.VOICES_TRIM_ECHO_OPENERS }}
           INTERVIEW_RUN_ID: ${{ github.event.client_payload.run_id || inputs.run_id }}
           # ADMIN_TOKEN derives the per-package gate-1 review token that
           # goes in Patrick's email (must match the Worker's).

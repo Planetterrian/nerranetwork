@@ -12,6 +12,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import re
+from pathlib import Path
 
 from common import (  # noqa: E402  (sys.path bootstrapped in common)
     OPERATOR_EMAIL, carry_the_show_block, episode_memory_block, guest_agenda_block,
@@ -229,14 +230,63 @@ def _identity_unknown_brief(interview: dict, app: dict, why: str) -> dict:
 # states the shape, and a question that misses it gets one rewrite, kept only
 # when the rewrite passes.
 
+#: Dec 18 2026 review: the question set and the thesis change shape for
+#: interviews from this instant on. Half the prepared questions asked how the
+#: guest's product works and one in thirty-five asked for a particular case;
+#: the theses were career summaries that became clipped episode titles. A
+#: booked room (Dillon Mohr, Dec 21 17:00 UTC) keeps the brief that was
+#: rehearsed for it, so the new blocks are empty before the date.
+QUESTION_SET_V2_FROM = dt.datetime(2026, 12, 22, tzinfo=dt.timezone.utc)
+
+
+def question_set_v2(interview: dict) -> bool:
+    """Is this interview scheduled on or after ``QUESTION_SET_V2_FROM``?"""
+    try:
+        when = dt.datetime.fromisoformat(
+            str(interview.get("scheduled_at") or "").replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=dt.timezone.utc)
+    return when >= QUESTION_SET_V2_FROM
+
+
+def _block(name: str, on: bool) -> str:
+    if not on:
+        return ""
+    return (Path(__file__).resolve().parent / "prompts" / name).read_text(encoding="utf-8")
+
+
+#: A question with this many hard-to-hear words (a hyphenated compound, or a
+#: word of ``HEAVY_WORD_LETTERS`` letters or more) is rewritten in plain
+#: words: handed plan questions carried the research brief's phrasing into
+#: the room, and a guest asked to hear one again.
+HEAVY_WORD_LETTERS = 11
+HEAVY_WORDS_MAX = 1
+_WORD = re.compile(r"[A-Za-z][A-Za-z'-]*")
+
+
+def heavy_words(text: str) -> list:
+    """The words in *text* a listener has to work for, in order."""
+    out = []
+    for w in _WORD.findall(str(text or "")):
+        core = w.strip("-'")
+        if "-" in core or len(core) >= HEAVY_WORD_LETTERS:
+            out.append(core)
+    return out
+
+
 #: The question sentence itself, and the one sentence of setup before it.
 SPOKEN_QUESTION_MAX_WORDS = 22
 SPOKEN_SETUP_MAX_WORDS = 16
 _SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 
 
-def spoken_question_faults(text: str) -> list:
-    """Why *text* is hard to follow when heard once (an empty list: it is fine)."""
+def spoken_question_faults(text: str, plain_words: bool = False) -> list:
+    """Why *text* is hard to follow when heard once (an empty list: it is fine).
+
+    ``plain_words`` adds the Dec 18 2026 check on hard-to-hear words; it is
+    off for interviews before ``QUESTION_SET_V2_FROM``."""
     text = " ".join(str(text or "").split())
     if not text:
         return ["empty"]
@@ -254,10 +304,12 @@ def spoken_question_faults(text: str) -> list:
         faults.append(f"the setup runs past {SPOKEN_SETUP_MAX_WORDS} words")
     if ";" in text or "(" in text:
         faults.append("a semicolon or a parenthesis")
+    if plain_words and len(heavy_words(text)) > HEAVY_WORDS_MAX:
+        faults.append("too many long or compound words to hear once")
     return faults
 
 
-def questions_for_the_ear(questions, show=None):
+def questions_for_the_ear(questions, show=None, plain_words: bool = False):
     """One rewrite pass over the questions that fail ``spoken_question_faults``.
 
     A rewrite replaces the original only when it passes; everything else in
@@ -266,7 +318,8 @@ def questions_for_the_ear(questions, show=None):
     if not isinstance(questions, list):
         return questions
     failing = [i for i, q in enumerate(questions)
-               if isinstance(q, dict) and spoken_question_faults(q.get("question"))]
+               if isinstance(q, dict)
+               and spoken_question_faults(q.get("question"), plain_words)]
     if not failing:
         return questions
     try:
@@ -286,7 +339,7 @@ def questions_for_the_ear(questions, show=None):
     kept = 0
     for i, text in zip(failing, rewritten):
         text = " ".join(str(text or "").split())
-        if text and not spoken_question_faults(text):
+        if text and not spoken_question_faults(text, plain_words):
             out[i]["question"] = text
             kept += 1
     print(f"  questions for the ear: {len(failing)} too long to hear once, {kept} rewritten")
@@ -322,6 +375,7 @@ def generate_brief(interview: dict, app: dict) -> dict:
                             f"so it found someone else")
     memory = episode_memory_block(show=show)
     minutes = planned_minutes(interview, app)
+    v2 = question_set_v2(interview)
     questions_raw = llm(
         load_prompt("question_generation.txt", show=show,
                     name=app["name"], bio_research=bio_research,
@@ -338,15 +392,18 @@ def generate_brief(interview: dict, app: dict) -> dict:
                     guest_agenda=guest_agenda_block(app),
                     guest_notes=guest_notes_block(app),
                     prior_record=prior_record(app),
+                    question_balance=_block("question_balance.txt", v2),
                     carry_the_show=carry_the_show_block(
                         show, exclude_email=app.get("email", ""), app=app)),
         temperature=0.6, max_tokens=2000,
     )
-    questions = questions_for_the_ear(parse_json_lenient(questions_raw), show=show)
+    questions = questions_for_the_ear(parse_json_lenient(questions_raw), show=show,
+                                      plain_words=v2)
     thesis = llm(
         load_prompt("episode_thesis.txt", show=show,
                     name=app["name"], bio_research=bio_research,
-                    topics=topics, show_memory=memory),
+                    topics=topics, show_memory=memory,
+                    thesis_for_listeners=_block("thesis_for_listeners.txt", v2)),
         temperature=0.5, max_tokens=600,
     )
 

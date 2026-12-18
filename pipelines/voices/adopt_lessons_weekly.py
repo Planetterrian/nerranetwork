@@ -40,6 +40,21 @@ MAX_ADOPT_PER_WEEK = 6
 GREEN_ROOMS = 3
 WEEK = dt.timedelta(days=7)
 
+#: Dec 18 2026 review: a lesson she has broken this many times while it sat
+#: in her prompt is not a prompt lesson. The "never restate the answer" line
+#: relapsed 17 times in fourteen weeks, the opening line 13, the close 8; the
+#: faults that did go away went when the ROOM took them over (the closing
+#: round, the hold rules, the cancelled-reply cut). Past the ceiling a lesson
+#: leaves her prompt (status ``beyond_prompt``, the row kept) and Patrick is
+#: asked the real question: the room, or the edit.
+RELAPSE_CEILING = 5
+BEYOND_PROMPT = "beyond_prompt"
+#: Nothing this pass does may change Mira's prompt before this instant: a
+#: booked room (Dillon Mohr, Dec 21 17:00 UTC) runs on the brief that was
+#: rehearsed for it. Proposals are still triaged; adoption, retirement and
+#: the relapse ceiling wait.
+PROMPT_CHANGES_FROM = dt.datetime(2026, 12, 22, tzinfo=dt.timezone.utc)
+
 #: Proposals about what the room enforces are dropped, not adopted. The
 #: shapes are described, never quoted, so this list can never seed a tic.
 ROOM_ENFORCED = re.compile(
@@ -206,6 +221,45 @@ def retire_by_metric(show_slug: str, standing: List[dict],
     return retired
 
 
+def beyond_the_prompt(standing: List[dict]) -> List[dict]:
+    """Standing lessons broken ``RELAPSE_CEILING`` times or more, worst first."""
+    over = [r for r in standing if int(r.get("relapses") or 0) >= RELAPSE_CEILING]
+    return sorted(over, key=lambda r: -int(r.get("relapses") or 0))
+
+
+def tell_patrick(show_slug: str, report: Dict[str, Any]) -> None:
+    """The week's decisions by email, only when there is something to say.
+
+    Dec 18 2026: every Slack line this pipeline writes was being dropped (no
+    webhook is configured), so the pass that decides what Mira learns told
+    nobody. Never raises."""
+    beyond = report.get("beyond_prompt") or []
+    if not (report.get("adopted") or report.get("retired") or beyond):
+        return
+    try:
+        import html as _html
+        from common import OPERATOR_EMAIL, send_email
+
+        def _list(title: str, lines: List[str]) -> str:
+            if not lines:
+                return ""
+            items = "".join(f"<li>{_html.escape(str(x))}</li>" for x in lines)
+            return f"<p><strong>{title}</strong></p><ul>{items}</ul>"
+
+        body = (
+            f"<p>The weekly lessons pass for {_html.escape(show_slug)} read "
+            f"{report.get('rooms', 0)} room(s) and {report.get('proposed', 0)} proposal(s).</p>"
+            + _list("Adopted into her prompt", report.get("adopted") or [])
+            + _list("Retired (the metric held for three rooms)", report.get("retired") or [])
+            + _list(f"Taken out of her prompt after {RELAPSE_CEILING} or more relapses. "
+                    "A sentence did not fix these; each needs a decision between "
+                    "the room enforcing it and the edit removing it",
+                    [f"{b.get('lesson')} ({b.get('relapses')} relapses)" for b in beyond]))
+        send_email(OPERATOR_EMAIL, f"Mira's lessons this week ({show_slug})", body)
+    except Exception:  # noqa: BLE001
+        logger.exception("weekly lessons email not sent (non-fatal)")
+
+
 def run(show_slug: str, dry_run: bool = False, now: Optional[dt.datetime] = None) -> Dict[str, Any]:
     now = now or _now()
     rooms = week_rooms(show_slug, now)
@@ -213,14 +267,29 @@ def run(show_slug: str, dry_run: bool = False, now: Optional[dt.datetime] = None
     latest = recent_metrics(show_slug)
     items = proposals(show_slug, now)
     split = triage(items, standing)
-    chosen = choose(split["candidates"], rooms)
-    to_retire = retire_by_metric(show_slug, standing, latest)
+    frozen = now < PROMPT_CHANGES_FROM
+    chosen = [] if frozen else choose(split["candidates"], rooms)
+    beyond = [] if frozen else beyond_the_prompt(standing)
+    beyond_ids = {str(r.get("id")) for r in beyond}
+    to_retire = [] if frozen else [
+        r for r in retire_by_metric(show_slug, standing, latest)
+        if str(r.get("id")) not in beyond_ids]
+    # Dec 18 2026 (L2): a lesson the brief governs now is already left out of
+    # her prompt (learning.SUPERSEDED_BY_BRIEF); retiring the row takes it
+    # out of the grader's relapse count too.
+    from learning import SUPERSEDED_BY_BRIEF
+    superseded = [] if frozen else [
+        r for r in standing if str(r.get("id")) in SUPERSEDED_BY_BRIEF]
 
     report = {
         "show": show_slug, "rooms": len(rooms), "proposed": len(items),
         "dropped_room_enforced": len(split["drop"]), "merged": len(split["merge"]),
         "adopted": [c.get("lesson") for c in chosen],
         "retired": [r.get("lesson") for r in to_retire],
+        "beyond_prompt": [{"lesson": r.get("lesson"), "relapses": r.get("relapses")}
+                          for r in beyond],
+        "superseded": len(superseded),
+        "frozen": frozen,
     }
     if dry_run:
         logger.info("[dry run] %s", json.dumps(report, ensure_ascii=False, indent=1))
@@ -251,6 +320,8 @@ def run(show_slug: str, dry_run: bool = False, now: Optional[dt.datetime] = None
     # queue never silently fills.
     chosen_ids = {str(c.get("id")) for c in chosen}
     for item in split["candidates"]:
+        if frozen:
+            break  # left proposed: next week's pass decides
         if str(item.get("id")) not in chosen_ids:
             sb_update("show_lessons", f"id=eq.{item['id']}",
                       {"status": "dropped", "decided_at": now.isoformat(),
@@ -258,7 +329,16 @@ def run(show_slug: str, dry_run: bool = False, now: Optional[dt.datetime] = None
                        "decision_note": "not among the week's six"})
     retire_lessons([str(r.get("id")) for r in to_retire],
                    f"its metric was green for {GREEN_ROOMS} rooms")
+    retire_lessons([str(r.get("id")) for r in superseded],
+                   "the brief governs this now")
+    for row in beyond:
+        sb_update("show_lessons", f"id=eq.{row['id']}",
+                  {"status": BEYOND_PROMPT, "decided_at": now.isoformat(),
+                   "decided_by": "weekly",
+                   "decision_note": (f"broken {row.get('relapses')} times while in her prompt; "
+                                     "a room or edit decision, not a sentence")})
     report["adopted_rows"] = len(adopted)
+    tell_patrick(show_slug, report)
     logger.info("%s", json.dumps(report, ensure_ascii=False, indent=1))
     notify_operator(
         f"Weekly lessons ({show_slug}): {len(rooms)} room(s), {len(items)} proposed, "

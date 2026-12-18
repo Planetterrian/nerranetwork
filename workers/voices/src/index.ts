@@ -34,6 +34,7 @@
  *   POST /voices/studio-phone         retired Oct 27 2026: answers 410, phone interviews are gone
  *   POST /voices/studio-reschedule    studio: "Still not working? Pick another time" → email the guest their move link
  *   POST /voices/studio-text          studio: text + email the studio link to open on a phone
+ *   POST /voices/studio-rating        studio: the guest's 1-5 as the room ends (Dec 18 2026)
  *   GET  /voices/host-link            admin: Patrick's co-host studio link
  *   GET  /voices/health               deploy verification
  *   scheduled (daily)                 gate-2 day-4 reminder + day-7 auto-approve
@@ -3486,6 +3487,50 @@ async function handleStudioText(req: Request, env: Env): Promise<Response> {
   return json({ ok: true, texted, emailed: true, phone_last4: phone ? phone.slice(-4) : null });
 }
 
+/** The rating a guest gives in the studio as the room ends, cleaned; null
+ *  when there is no usable 1-5. The note is optional and capped. */
+export function studioRating(body: any): { rating: number; note: string | null } | null {
+  const rating = Math.round(Number(body?.rating));
+  if (!Number.isFinite(rating) || rating < 1 || rating > 5) return null;
+  const note = String(body?.note ?? "").trim().slice(0, 600);
+  return { rating, note: note || null };
+}
+
+/** POST /voices/studio-rating {interview, rating, note?} — Dec 18 2026. The
+ *  day-later survey email had one answer from fifteen guests; the moment a
+ *  guest has an opinion is the moment the room ends, with the page still in
+ *  front of them. The same question as the survey (how the hour compared
+ *  with a human host, 1-5) so the two fill one column. The answer is kept on
+ *  the run's session log (its own key, merged in the database), and written
+ *  straight onto the editorial package when one already exists; the
+ *  post-interview pass copies it onto the package it creates. The interview
+ *  id is the only credential, so the route only ever writes this one key,
+ *  and only for a run the guest actually joined. */
+async function handleStudioRating(req: Request, env: Env): Promise<Response> {
+  const body = await req.json<any>().catch(() => null);
+  const interviewId = String(body?.interview ?? "").trim();
+  if (!UUID_RE.test(interviewId)) return json({ error: "interview required" }, 400);
+  const answer = studioRating(body);
+  if (!answer) return json({ error: "a rating from 1 to 5 is required" }, 400);
+  const run = (await sb(env, "GET",
+    `interview_runs?interview_id=eq.${interviewId}&order=created_at.desc&limit=1&select=id,guest_joined_at`))?.[0];
+  if (!run || !run.guest_joined_at) return json({ error: "not found" }, 404);
+  const at = new Date().toISOString();
+  await mergeSessionLog(env, run.id, { guest_rating: { ...answer, at } });
+  try {
+    const pkg = (await sb(env, "GET",
+      `editorial_packages?interview_run_id=eq.${run.id}&select=id,survey_answered_at&limit=1`))?.[0];
+    if (pkg && !pkg.survey_answered_at) {
+      await sb(env, "PATCH", `editorial_packages?id=eq.${pkg.id}`, {
+        survey_rating: answer.rating,
+        ...(answer.note ? { survey_change: answer.note } : {}),
+        survey_answered_at: at,
+      });
+    }
+  } catch (err: any) { console.error("studio-rating package write failed:", err?.message ?? err); }
+  return json({ ok: true });
+}
+
 function adminPage(title: string, body: string, status = 200): Response {
   return new Response(
     `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -5237,6 +5282,7 @@ export default {
       if (req.method === "POST" && path === "/voices/studio-phone") return handleStudioPhoneRetired();
       if (req.method === "POST" && path === "/voices/studio-reschedule") return handleStudioReschedule(req, env);
       if (req.method === "POST" && path === "/voices/studio-text") return handleStudioText(req, env);
+      if (req.method === "POST" && path === "/voices/studio-rating") return handleStudioRating(req, env);
       if (req.method === "GET" && path === "/voices/health") return handleHealth(env);
       if (req.method === "POST" && path === "/voices/studio-auth") return handleStudioAuth(req, env);
       // Phase 2 co-host (Sept 2026)

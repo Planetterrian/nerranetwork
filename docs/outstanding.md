@@ -45,6 +45,19 @@ Since Dec 15 2026, the dashboard rows in this table are worked by Claude in the 
 | Close Stuart Berkowitz's duplicate application 4484f810 | open | 2026-11-04 | The chase job now closes such rows itself (see Closed); this one can wait for the next chase run or be closed by hand. |
 | Re-run the Pyvot correction for Michael Kamins' episode | open | 2026-11-04 | `scripts/apply_corrections.py --show age_of_ai --episode <n> --apply` now also amends `episode_records` (the record was fixed by hand today). |
 
+## Dec 18 2026: Nerra Voices review
+
+Review `docs/reviews/nerra_voices_review_2026_12_18.md`; what was built is in its section 8.
+
+| Item | Owner | Status | Evidence / next step |
+|---|---|---|---|
+| Gate 1: Logan Yonavjak (AoAI, recorded Nov 30) and MaryAnn Bautista (Dec 9) | Patrick | open, past the promised week | Both were told "within about a week". Listen and approve from the review emails, or tell them a new date. The producer digest lists any edit past its date from now on (`digest.overdue_edits`). |
+| Rebook the approved guests who never picked a time | Patrick | built, nothing sent | Actions "Nerra Voices — rebook approved guests": run it as it is to see who is due (32 approved with no interview on Dec 18), then with `send` on to write to ten at a time. One note each, copied to you. |
+| Echo-opener trim in the edit | Patrick | built, off | Set the repo variable `VOICES_TRIM_ECHO_OPENERS` to `1` after reading `echo_openers.found` on one edit (each edit's EDL lists what it would cut). |
+| Question set and thesis for a listener | Rehearsal | dated Dec 22; table read dispatched | Interviews scheduled from Dec 22 get the new balance. Voice rehearsal before the next booked room (Feb 18). |
+| In-room rating | Claude | dated Dec 22 | The studio asks 1 to 5 as the room ends; check the first room after Dec 22 for `grok_session_log.guest_rating`. Needs the Voices Worker deploy that follows the merge. |
+| Slack webhook for the voices jobs | Patrick | open | `SLACK_WEBHOOK` is unset, so every `notify_operator` line is dropped. The weekly lesson pass emails its decisions now; the rest still write to nothing. |
+
 ## Nov 24 2026: Age of AI and Nerra Voices
 
 | Item | Owner | Status | Evidence / next step |
