@@ -1,0 +1,313 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:12.360
+Anthropic release, Claude conjectures, thousands of ai generated biology research ideas backed by up to $100 million in grants for independent labs. This is Models &amp; Agents, Episode 268.
+
+00:00:12.980 --> 00:00:29.220
+Minerva E's multilingual training, a typed literature graph, and closed world retrieval come next. Then things to try and under the hood. Anthropics biology team, posting on X, use Claude agents to surface tens of thousands of new research ideas from DNA and other data.
+
+00:00:29.220 --> 00:00:35.820
+and it validated one output in its own lab within two weeks, a new family of RNA guided DNA
+
+00:00:35.820 --> 00:00:41.920
+cutting enzymes named Fridge. Eligible academic and non-profit researchers can apply for grants
+
+00:00:41.920 --> 00:00:49.280
+of $120,000 and $100,000 in clawed credits per project. The company frames the effort as an
+
+00:00:49.280 --> 00:00:55.500
+experiment in how AI can accelerate the earliest stage of scientific discovery and says long-term value
+
+00:00:55.500 --> 00:00:59.180
+will depend on how many of the conjectures yield confirmed lab results.
+
+00:01:00.117 --> 00:01:06.697
+Minerva E described in an archive NLP paper is a 20 billion parameter open source multilingual
+
+00:01:06.697 --> 00:01:11.097
+mixture of experts model with 3 billion active parameters per token.
+
+00:01:11.737 --> 00:01:17.737
+It was pre-trained on approximately 8.3 trillion tokens across 24 European languages using
+
+00:01:17.737 --> 00:01:19.957
+English and Italian as pivot languages.
+
+00:01:19.957 --> 00:01:27.757
+The release includes training data, intermediate checkpoints, and a bi-pivot tokenizer optimized for Italian morphology.
+
+00:01:28.037 --> 00:01:34.557
+The model shows leading results on Italian linguistic and cultural benchmarks while maintaining strong general performance.
+
+00:01:35.592 --> 00:01:43.732
+Live survey stores a field's papers as a typed relation graph with nodes for papers and key claims and edges for the relations that link them.
+
+00:01:43.732 --> 00:01:49.452
+That graph drives how sections get organized, how comparisons get written, and how the survey
+
+00:01:49.452 --> 00:01:52.092
+rewrites incrementally when a new paper arrives.
+
+00:01:52.712 --> 00:01:57.952
+On Bloom Eval, it leads in topic coverage, citation faithfulness, and higher order critical
+
+00:01:57.952 --> 00:01:58.472
+analysis.
+
+00:01:59.072 --> 00:02:03.072
+And on research QA, it covers the most rubric items across categories.
+
+00:02:03.792 --> 00:02:08.952
+Updating an existing survey with a new paper consumes about 4% of the tokens and a quarter
+
+00:02:08.952 --> 00:02:11.152
+of the time required for full regeneration.
+
+00:02:11.152 --> 00:02:17.887
+Technical manuals and regulations often carry local completeness statements, and CWA Graph
+
+00:02:17.887 --> 00:02:24.047
+adds a closed-world assumption layer to Graph-based retrieval-augmented generation or RAG, so
+
+00:02:24.047 --> 00:02:25.887
+those statements become usable evidence.
+
+00:02:26.467 --> 00:02:31.827
+The extra layer figures out which entities sit inside each scope-bounded rule, then surfaces
+
+00:02:31.827 --> 00:02:34.247
+that close-world evidence at retrieval time.
+
+00:02:34.787 --> 00:02:41.007
+A new set QA benchmark of 493 questions about those statements, spanning two domains and
+
+00:02:41.007 --> 00:02:46.467
+three difficulty levels, shows consistent gains over both chunk-based and standard graph-based
+
+00:02:46.467 --> 00:02:53.287
+rag baselines. PenroLoop needs no extra training. The agent itself chooses when to reorganize context,
+
+00:02:53.787 --> 00:02:58.207
+which pieces to keep and when to recall the original wording through a multi-level summary
+
+00:02:58.207 --> 00:03:05.607
+directory. On two primary models, it raised multi-turn data analysis accuracy at 128,000 context,
+
+00:03:05.607 --> 00:03:14.927
+from 69.0% to 70.3% while cutting cost 19%. It lifted average multi-stage software engineering
+
+00:03:14.927 --> 00:03:25.687
+score at 272,000 context from 0.773 to 0.893 while cutting cost 41%. At 1 million context,
+
+00:03:25.907 --> 00:03:32.487
+the method answered 16 and 15 more questions correctly across 145 question sessions while reducing
+
+00:03:32.487 --> 00:03:41.021
+costs by 93% and 86%. In context, point-wise, v-usable information is the signal. Difficulty-aware
+
+00:03:41.021 --> 00:03:47.281
+inference time-steering, or DAI-TS, uses to flag hard examples and then build steering vectors
+
+00:03:47.281 --> 00:03:53.221
+from selected subsets. Across seven general, biomedical and clinical tasks and models from
+
+00:03:53.221 --> 00:04:00.641
+7 billion to 70 billion parameters, DAI-TS outperforms few-shot prompting and prior advanced steering methods
+
+00:04:00.641 --> 00:04:06.401
+on average macro-F1. The lift showed up most clearly on the domain-specific tasks.
+
+00:04:07.308 --> 00:04:10.968
+Codac-style agents get a narrower fusion rule in OD fuse,
+
+00:04:11.368 --> 00:04:16.728
+which fuses a step only after its observation is in and defers anything still unresolved until
+
+00:04:16.728 --> 00:04:24.708
+that evidence appears. On AppWorld and MCP Universe, with four backbones, it reduces steps 27-78%,
+
+00:04:24.708 --> 00:04:30.088
+versus vanilla Codac, while committing 86% fewer overfusions than unconditional fusion.
+
+00:04:30.088 --> 00:04:36.088
+The change cuts per task cost by up to 50% in most settings at limited accuracy loss.
+
+00:04:36.980 --> 00:04:41.700
+Hackathon style open-ended tasks are what 0x clause splits into 7 phases,
+
+00:04:42.020 --> 00:04:46.500
+then a fine-tuned 2 billion parameter budget router predicts the token, time,
+
+00:04:46.920 --> 00:04:49.100
+reasoning, and repair budget for each phase.
+
+00:04:49.720 --> 00:04:56.300
+Across 20 tasks and more than 200 runs, it matches Claude code at 1.00 pass at 1,
+
+00:04:56.300 --> 00:05:03.000
+while using 59% fewer tokens than that baseline, at roughly 2.5 times the wall clock
+
+00:05:03.000 --> 00:05:04.000
+time of Eris.
+
+00:05:05.186 --> 00:05:09.686
+Lazy sweep decides when to strip dead tokens by comparing cumulative cash-read rent
+
+00:05:09.686 --> 00:05:11.546
+against the current recompute price.
+
+00:05:12.166 --> 00:05:20.106
+Across 7,215 sessions and 7 price ratios, it stays within 6.8% of the optimal hindsight schedule.
+
+00:05:20.106 --> 00:05:28.966
+FIX schedules tuned to each ratio can be up to 13.5% worse, and KDox rule costs up to 19.4% more
+
+00:05:28.966 --> 00:05:35.087
+when results expire out of order. Parametric recall gets pulled out of the main context in agent
+
+00:05:35.087 --> 00:05:41.187
+tool reinforcement learning, which runs that recall as an on-demand tool in an isolated context and
+
+00:05:41.187 --> 00:05:46.387
+applies separate groupwise objectives for final answer correctness and length regularized recall
+
+00:05:46.387 --> 00:05:55.367
+coverage. On Quen 3.8 billion it raises 5 benchmark average accuracy from 66.2% to 69.2%.
+
+00:05:55.367 --> 00:06:04.528
+On Quen 3.59 billion the gain is from 71.4% to 73.8%. The hugging phase blog details
+
+00:06:04.528 --> 00:06:10.788
+an update that adds segmentation support to VLLM for the Malmo 3 family. The same change
+
+00:06:10.788 --> 00:06:17.628
+also enables text-free pointing for those models. IBM released granite switch 4.1.2. The
+
+00:06:17.628 --> 00:06:22.948
+system is built for augmenting frontier models with granite switch capabilities. Google on
+
+00:06:22.948 --> 00:06:29.008
+its AI blog released embedding gemma for biomedicine. It is an embedding model specialized for biomedical
+
+00:06:29.008 --> 00:06:37.525
+text. MiStrawl AI released MiStrawl 5 Nano. The same drop includes MiStrawl 5 Flash. Open AI,
+
+00:06:37.525 --> 00:06:41.245
+posting on X published its first public benefit impact report.
+
+00:06:41.645 --> 00:06:46.425
+The document covers progress on advancing the frontier, distributing benefits, protecting
+
+00:06:46.425 --> 00:06:48.305
+people, and responsible growth.
+
+00:06:49.151 --> 00:06:54.511
+From further preprint work, longitudinal embedding retrieval of similar patients plus full records,
+
+00:06:54.991 --> 00:07:02.571
+using MIMIC-IV version 2.2, improved AORI and AUPRC scores on long-loss and ICU transfer
+
+00:07:02.571 --> 00:07:09.311
+for both Gemma 4, 26 billion, and Nemotron 3 Super 120 billion over target documentation
+
+00:07:09.311 --> 00:07:16.071
+alone. Openweight models from 30 billion to 550 billion parameters, 14 of them needed
+
+00:07:16.071 --> 00:07:21.571
+evaluation offloaded to external tools and reasoning focused fine-tuning for network understanding,
+
+00:07:22.211 --> 00:07:28.411
+repair and writing, and no single model excelled at all three. Task-aware clinical evidence selection
+
+00:07:28.411 --> 00:07:35.491
+3.4 billion-parameter small-language models reduced note contacts 63-91%, while improving
+
+00:07:35.491 --> 00:07:39.651
+outcome prediction for mortality, readmission, and ICU length of stay.
+
+00:07:40.171 --> 00:07:45.711
+Though semantic selection overhead can offset savings, biasing aware supervised fine-tuning
+
+00:07:45.711 --> 00:07:51.251
+plus reinforcement learning with batch-shared lists, mass detention, and train-free top-k
+
+00:07:51.251 --> 00:07:57.831
+retrieval cut-word error rate 10% on public sets, and 46% on user contact lists for a small
+
+00:07:57.831 --> 00:08:04.571
+streaming speech LLM, while keeping device latency acceptable under 4-bit weights. LLM judges on
+
+00:08:04.571 --> 00:08:08.911
+44 clinical agent benchmarks agreed with each other more than with expert labels,
+
+00:08:09.431 --> 00:08:15.971
+and resolves scoring without expert input credited 16.7% of impossible agent item cells on static
+
+00:08:15.971 --> 00:08:22.907
+benchmarks. If you work with technical manuals or regulations, apply CWA graphs close world assumption
+
+00:08:22.907 --> 00:08:24.087
+layer on that corpus.
+
+00:08:24.827 --> 00:08:30.027
+Set QA is a ready test set, experiment with penural loops multilevel summary directory
+
+00:08:30.027 --> 00:08:35.627
+on long context agent sessions, and measure accuracy and cost on your own multi-turn workflows.
+
+00:08:36.287 --> 00:08:41.347
+Test DA-ITS on biomedical or clinical tasks where a few shot prompting is weak.
+
+00:08:41.887 --> 00:08:44.947
+You only need in-context scoring to build the steering vectors.
+
+00:08:45.587 --> 00:08:51.067
+Run observation dependency fusion on a code act style tool use agent to cut steps and cost
+
+00:08:51.067 --> 00:08:55.562
+without unconditional overfusion. Structured harmonics in the output
+
+00:08:55.562 --> 00:09:00.362
+logits are why we pop the hood on quantized rotary position embedding, or rope,
+
+00:09:00.822 --> 00:09:04.482
+because key quantization breaks the mathematical shift invariance that
+
+00:09:04.482 --> 00:09:09.342
+exact arithmetic rope is designed to provide. Those harmonics migrate and shift
+
+00:09:09.342 --> 00:09:14.422
+phase according to rules set by quantizer symmetry, not by bit width. The effect
+
+00:09:14.422 --> 00:09:19.322
+appears across eight models from four families, spanning 0.6 billion to 7
+
+00:09:19.322 --> 00:09:26.382
+billion parameters. The first two harmonics match predicted directions in 97.9% of 48 experimental
+
+00:09:26.382 --> 00:09:32.722
+conditions. Changing the quantization coordinate frame restores invariants at unchanged cash cost
+
+00:09:32.722 --> 00:09:38.262
+while preserving positional stability. The engineering rule is to check whether a model's dominant
+
+00:09:38.262 --> 00:09:43.702
+harmonics sit inside or outside the coordinate frame that preserves invariants and only then pick
+
+00:09:43.702 --> 00:09:49.460
+a quantizer for long-context serving. Before we go, Anthropic will release more funding
+
+00:09:49.460 --> 00:09:54.280
+for Claude Conjecture's projects as results are shared publicly. That's models and agents
+
+00:09:54.280 --> 00:10:00.040
+for today. The AI world moves fast. We'll help you keep up. See you tomorrow. If you would
+
+00:10:00.040 --> 00:10:04.460
+like the network's stories in your inbox, the Narra Daily email arrives at 7 Eastern
+
+00:10:04.460 --> 00:10:10.320
+with the shows you choose. Every story with its source, free. Sign up at NarraNetwork.com
+
+00:10:10.320 --> 00:10:17.360
+narrow daily. This episode used AI voice synthesis of my voice. Editorial selection and analysis are my own.

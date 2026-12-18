@@ -1,0 +1,104 @@
+Anthropic release, Claude conjectures, thousands of ai generated biology research ideas backed by up to $100 million in grants for independent labs. This is Models & Agents, Episode 268.
+Minerva E's multilingual training, a typed literature graph, and closed world retrieval come next. Then things to try and under the hood. Anthropics biology team, posting on X, use Claude agents to surface tens of thousands of new research ideas from DNA and other data.
+and it validated one output in its own lab within two weeks, a new family of RNA guided DNA
+cutting enzymes named Fridge. Eligible academic and non-profit researchers can apply for grants
+of $120,000 and $100,000 in clawed credits per project. The company frames the effort as an
+experiment in how AI can accelerate the earliest stage of scientific discovery and says long-term value
+will depend on how many of the conjectures yield confirmed lab results.
+Minerva E described in an archive NLP paper is a 20 billion parameter open source multilingual
+mixture of experts model with 3 billion active parameters per token.
+It was pre-trained on approximately 8.3 trillion tokens across 24 European languages using
+English and Italian as pivot languages.
+The release includes training data, intermediate checkpoints, and a bi-pivot tokenizer optimized for Italian morphology.
+The model shows leading results on Italian linguistic and cultural benchmarks while maintaining strong general performance.
+Live survey stores a field's papers as a typed relation graph with nodes for papers and key claims and edges for the relations that link them.
+That graph drives how sections get organized, how comparisons get written, and how the survey
+rewrites incrementally when a new paper arrives.
+On Bloom Eval, it leads in topic coverage, citation faithfulness, and higher order critical
+analysis.
+And on research QA, it covers the most rubric items across categories.
+Updating an existing survey with a new paper consumes about 4% of the tokens and a quarter
+of the time required for full regeneration.
+Technical manuals and regulations often carry local completeness statements, and CWA Graph
+adds a closed-world assumption layer to Graph-based retrieval-augmented generation or RAG, so
+those statements become usable evidence.
+The extra layer figures out which entities sit inside each scope-bounded rule, then surfaces
+that close-world evidence at retrieval time.
+A new set QA benchmark of 493 questions about those statements, spanning two domains and
+three difficulty levels, shows consistent gains over both chunk-based and standard graph-based
+rag baselines. PenroLoop needs no extra training. The agent itself chooses when to reorganize context,
+which pieces to keep and when to recall the original wording through a multi-level summary
+directory. On two primary models, it raised multi-turn data analysis accuracy at 128,000 context,
+from 69.0% to 70.3% while cutting cost 19%. It lifted average multi-stage software engineering
+score at 272,000 context from 0.773 to 0.893 while cutting cost 41%. At 1 million context,
+the method answered 16 and 15 more questions correctly across 145 question sessions while reducing
+costs by 93% and 86%. In context, point-wise, v-usable information is the signal. Difficulty-aware
+inference time-steering, or DAI-TS, uses to flag hard examples and then build steering vectors
+from selected subsets. Across seven general, biomedical and clinical tasks and models from
+7 billion to 70 billion parameters, DAI-TS outperforms few-shot prompting and prior advanced steering methods
+on average macro-F1. The lift showed up most clearly on the domain-specific tasks.
+Codac-style agents get a narrower fusion rule in OD fuse,
+which fuses a step only after its observation is in and defers anything still unresolved until
+that evidence appears. On AppWorld and MCP Universe, with four backbones, it reduces steps 27-78%,
+versus vanilla Codac, while committing 86% fewer overfusions than unconditional fusion.
+The change cuts per task cost by up to 50% in most settings at limited accuracy loss.
+Hackathon style open-ended tasks are what 0x clause splits into 7 phases,
+then a fine-tuned 2 billion parameter budget router predicts the token, time,
+reasoning, and repair budget for each phase.
+Across 20 tasks and more than 200 runs, it matches Claude code at 1.00 pass at 1,
+while using 59% fewer tokens than that baseline, at roughly 2.5 times the wall clock
+time of Eris.
+Lazy sweep decides when to strip dead tokens by comparing cumulative cash-read rent
+against the current recompute price.
+Across 7,215 sessions and 7 price ratios, it stays within 6.8% of the optimal hindsight schedule.
+FIX schedules tuned to each ratio can be up to 13.5% worse, and KDox rule costs up to 19.4% more
+when results expire out of order. Parametric recall gets pulled out of the main context in agent
+tool reinforcement learning, which runs that recall as an on-demand tool in an isolated context and
+applies separate groupwise objectives for final answer correctness and length regularized recall
+coverage. On Quen 3.8 billion it raises 5 benchmark average accuracy from 66.2% to 69.2%.
+On Quen 3.59 billion the gain is from 71.4% to 73.8%. The hugging phase blog details
+an update that adds segmentation support to VLLM for the Malmo 3 family. The same change
+also enables text-free pointing for those models. IBM released granite switch 4.1.2. The
+system is built for augmenting frontier models with granite switch capabilities. Google on
+its AI blog released embedding gemma for biomedicine. It is an embedding model specialized for biomedical
+text. MiStrawl AI released MiStrawl 5 Nano. The same drop includes MiStrawl 5 Flash. Open AI,
+posting on X published its first public benefit impact report.
+The document covers progress on advancing the frontier, distributing benefits, protecting
+people, and responsible growth.
+From further preprint work, longitudinal embedding retrieval of similar patients plus full records,
+using MIMIC-IV version 2.2, improved AORI and AUPRC scores on long-loss and ICU transfer
+for both Gemma 4, 26 billion, and Nemotron 3 Super 120 billion over target documentation
+alone. Openweight models from 30 billion to 550 billion parameters, 14 of them needed
+evaluation offloaded to external tools and reasoning focused fine-tuning for network understanding,
+repair and writing, and no single model excelled at all three. Task-aware clinical evidence selection
+3.4 billion-parameter small-language models reduced note contacts 63-91%, while improving
+outcome prediction for mortality, readmission, and ICU length of stay.
+Though semantic selection overhead can offset savings, biasing aware supervised fine-tuning
+plus reinforcement learning with batch-shared lists, mass detention, and train-free top-k
+retrieval cut-word error rate 10% on public sets, and 46% on user contact lists for a small
+streaming speech LLM, while keeping device latency acceptable under 4-bit weights. LLM judges on
+44 clinical agent benchmarks agreed with each other more than with expert labels,
+and resolves scoring without expert input credited 16.7% of impossible agent item cells on static
+benchmarks. If you work with technical manuals or regulations, apply CWA graphs close world assumption
+layer on that corpus.
+Set QA is a ready test set, experiment with penural loops multilevel summary directory
+on long context agent sessions, and measure accuracy and cost on your own multi-turn workflows.
+Test DA-ITS on biomedical or clinical tasks where a few shot prompting is weak.
+You only need in-context scoring to build the steering vectors.
+Run observation dependency fusion on a code act style tool use agent to cut steps and cost
+without unconditional overfusion. Structured harmonics in the output
+logits are why we pop the hood on quantized rotary position embedding, or rope,
+because key quantization breaks the mathematical shift invariance that
+exact arithmetic rope is designed to provide. Those harmonics migrate and shift
+phase according to rules set by quantizer symmetry, not by bit width. The effect
+appears across eight models from four families, spanning 0.6 billion to 7
+billion parameters. The first two harmonics match predicted directions in 97.9% of 48 experimental
+conditions. Changing the quantization coordinate frame restores invariants at unchanged cash cost
+while preserving positional stability. The engineering rule is to check whether a model's dominant
+harmonics sit inside or outside the coordinate frame that preserves invariants and only then pick
+a quantizer for long-context serving. Before we go, Anthropic will release more funding
+for Claude Conjecture's projects as results are shared publicly. That's models and agents
+for today. The AI world moves fast. We'll help you keep up. See you tomorrow. If you would
+like the network's stories in your inbox, the Narra Daily email arrives at 7 Eastern
+with the shows you choose. Every story with its source, free. Sign up at NarraNetwork.com
+narrow daily. This episode used AI voice synthesis of my voice. Editorial selection and analysis are my own.

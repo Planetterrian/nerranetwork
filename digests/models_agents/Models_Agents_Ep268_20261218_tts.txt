@@ -1,0 +1,125 @@
+Anthropic released Claude Conjectures, thousands of A I generated biology research ideas backed by up to one hundred million dollars in grants for independent labs.
+
+This is Models and Agents, episode two hundred sixty-eight.
+
+MinervaE’s multilingual training, a typed literature graph, and closed-world retrieval come next, then Things to Try and Under the Hood.
+
+Anthropic’s biology team, posting on X, used Claude agents to surface tens of thousands of new research ideas from D N A and other data, and it validated one output in its own lab within two weeks: a new family of R N A guided D N A cutting enzymes named FRIDGE.
+
+Eligible academic and nonprofit researchers can apply for grants of one hundred twenty thousand dollars and one hundred thousand dollars in Claude credits per project.
+
+The company frames the effort as an experiment in how A I can accelerate the earliest stage of scientific discovery, and says long-term value will depend on how many of the conjectures yield confirmed lab results.
+
+MinervaE, described in an arXiv N L P paper, is a twenty billion parameter open-source multilingual Mixture-of-Experts model with three billion active parameters per token.
+
+It was pretrained on approximately eight point three trillion tokens across twenty-four European languages using English and Italian as pivot languages.
+
+The release includes training data, intermediate checkpoints, and a bi-pivot tokenizer optimized for Italian morphology.
+
+The model shows leading results on Italian linguistic and cultural benchmarks while maintaining strong general performance.
+
+LiveSurvey stores a field’s papers as a typed relation graph, with nodes for papers and key claims and edges for the relations that link them.
+
+That graph drives how sections get organized, how comparisons get written, and how the survey rewrites incrementally when a new paper arrives.
+
+On Bloom-Eval it leads in topic coverage, citation faithfulness, and higher-order critical analysis, and on ResearchQA it covers the most rubric items across categories.
+
+Updating an existing survey with a new paper consumes about four percent of the tokens and a quarter of the time required for full regeneration.
+
+Technical manuals and regulations often carry local completeness statements, and CWAGraph adds a Closed World Assumption layer to graph-based retrieval-augmented generation, or rag, so those statements become usable evidence.
+
+The extra layer figures out which entities sit inside each scope-bounded rule, then surfaces that closed-world evidence at retrieval time.
+
+A new SetQA benchmark of four hundred ninety-three questions about those statements, spanning two domains and three difficulty levels, shows consistent gains over both chunk-based and standard graph-based rag baselines.
+
+Penro Loop needs no extra training: the agent itself chooses when to reorganize context, which pieces to keep, and when to recall the original wording through a multi-level summary directory.
+
+On two primary models it raised multi-turn data-analysis accuracy at one hundred twenty-eight thousand context from sixty-nine point zero percent to seventy point three percent while cutting cost nineteen percent.
+
+It lifted average multi-stage software-engineering score at two hundred seventy-two thousand context from zero point seven seven three to zero point eight nine three while cutting cost forty-one percent.
+
+At one million context the method answered sixteen and fifteen more questions correctly across one hundred forty-five question sessions while reducing cost by ninety-three percent and eighty-six percent.
+
+In-context pointwise v-usable information is the signal Difficulty-Aware Inference Time Steering, or DA-ITS, uses to flag hard examples and then build steering vectors from selected subsets.
+
+Across seven general, biomedical, and clinical tasks and models from seven billion to seventy billion parameters, DA-ITS outperforms few-shot prompting and prior advanced steering methods on average Macro-F1.
+
+The lift showed up most clearly on the domain-specific tasks.
+
+CodeAct-style agents get a narrower fusion rule in ODFuse, which fuses a step only after its observation is in and defers anything still unresolved until that evidence appears.
+
+On AppWorld and M C P Universe with four backbones it reduces steps twenty-seven to seventy-eight percent versus vanilla CodeAct while committing eighty-six percent fewer over-fusions than unconditional fusion.
+
+The change cuts per-task cost by up to fifty percent in most settings at limited accuracy loss.
+
+Hackathon-style open-ended tasks are what 0xClaw splits into seven phases, then a fine-tuned two billion parameter Budget Router predicts the token, time, reasoning, and repair budget for each phase.
+
+Across twenty tasks and more than two hundred runs it matches Claude Code at one point zero zero pass at one while using fifty-nine percent fewer tokens than that baseline, at roughly two point five times the wall-clock time of ARIS.
+
+LazySweep decides when to strip dead tokens by comparing cumulative cache-read rent against the current recompute price.
+
+Across seven thousand two hundred fifteen sessions and seven price ratios it stays within six point eight percent of the optimal hindsight schedule.
+
+Fixed schedules tuned to each ratio can be up to thirteen point five percent worse, and CADOC’s rule costs up to nineteen point four percent more when results expire out of order.
+
+Parametric recall gets pulled out of the main context in AgentTool Reinforcement Learning, which runs that recall as an on-demand tool in an isolated context and applies separate group-wise objectives for final-answer correctness and length-regularized recall coverage.
+
+On Qwen three eight billion it raises five-benchmark average accuracy from sixty-six point two percent to sixty-nine point two percent.
+
+On Qwen three point five nine billion the gain is from seventy-one point four percent to seventy-three point eight percent.
+
+The Hugging Face blog details an update that adds segmentation support to vLLM for the Molmo three family.
+
+The same change also enables text-free pointing for those models.
+
+IBM released Granite Switch four point one point two.
+
+The system is built for augmenting frontier models with Granite Switch capabilities.
+
+Google, on its A I blog, released EmbeddingGemma for Biomedicine.
+
+It is an embedding model specialized for biomedical text.
+
+Mistral A I released Mistral five Nano.
+
+The same drop includes Mistral five Flash.
+
+Open A I, posting on X, published its first Public Benefit Impact Report.
+
+The document covers progress on advancing the frontier, distributing benefits, protecting people, and responsible growth.
+
+From further preprint work, longitudinal embedding retrieval of similar patients plus full records, using MIMIC-IV version two point two, improved AUROC and AUPRC scores on LongLOS and ICUTransfer for both Gemma-four twenty-six billion and Nemotron-three-Super one hundred twenty billion over target documentation alone.
+
+Open-weight models from thirty billion to five hundred fifty billion parameters, fourteen of them, needed evaluation offloaded to external tools and reasoning-focused fine-tuning for network understanding, repair, and writing, and no single model excelled at all three.
+
+Task-aware clinical evidence selection on three four billion parameter small language models reduced note context sixty-three to ninety-one percent while improving outcome prediction for mortality, readmission, and ICU length-of-stay, though semantic selection overhead can offset savings.
+
+Biasing-aware supervised fine-tuning plus reinforcement learning with batch-shared lists, masked attention, and train-free top-k retrieval cut word error rate ten percent on public sets and forty-six percent on user contact lists for a small streaming speech L L M while keeping device latency acceptable under four-bit weights.
+
+L L M judges on forty-four clinical agent benchmarks agreed with each other more than with expert labels, and resolved scoring without expert input credited sixteen point seven percent of impossible agent-item cells on static benchmarks.
+
+If you work with technical manuals or regulations, apply CWAGraph’s Closed World Assumption layer on that corpus; SetQA is a ready test set.
+
+Experiment with Penro Loop’s multi-level summary directory on long-context agent sessions and measure accuracy and cost on your own multi-turn workflows.
+
+Test DA-ITS on biomedical or clinical tasks where few-shot prompting is weak; you only need in-context scoring to build the steering vectors.
+
+Run observation-dependency fusion on a CodeAct-style tool-use agent to cut steps and cost without unconditional over-fusion.
+
+Structured harmonics in the output logits are why we pop the hood on quantized rotary position embedding, or RoPE, because key quantization breaks the mathematical shift invariance that exact-arithmetic RoPE is designed to provide.
+
+Those harmonics migrate and shift phase according to rules set by quantizer symmetry, not by bit width.
+
+The effect appears across eight models from four families, spanning zero point six billion to seven billion parameters.
+
+The first two harmonics matched predicted directions in ninety-seven point nine percent of forty-eight experimental conditions.
+
+Changing the quantization coordinate frame restores invariance at unchanged cache cost while preserving positional stability.
+
+The engineering rule is to check whether a model’s dominant harmonics sit inside or outside the coordinate frame that preserves invariance, and only then pick a quantizer for long-context serving.
+
+Before we go — Anthropic will release more funding for Claude Conjectures projects as results are shared publicly.
+
+That's Models and Agents for today. The A I world moves fast. We'll help you keep up. See you tomorrow. If you would like the network's stories in your inbox, the Nerra Daily email arrives at seven Eastern with the shows you choose, every story with its source, free — sign up at nerranetwork dot com nerra daily.
+
+This episode used AI voice synthesis of my voice — editorial selection and analysis are my own.
