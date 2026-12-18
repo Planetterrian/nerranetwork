@@ -146,7 +146,7 @@ MUST_NOT_LOSE = ("mira_turn_sec_median", (12.0, 20.0))
 #: question).
 READ_BESIDE = ("bare_question_rate", "label_open_rate", "one_liner_rate",
                "echo_open_rate", "turn_gap_ms_median", "guest_repeat_requests",
-               "restart_rate")
+               "restart_rate", "turn_pauses")
 #: What the fixture's persona may carry into the room (Voximplant's
 #: customData has to fit the whole JSON; a persona over this is cut at a
 #: line end).
@@ -686,9 +686,39 @@ def measure_room(run: Dict[str, Any], words_by_role: Dict[str, List[Dict[str, An
     """``audio_metrics.measure_audio`` on the room's words and trace."""
     from audio_metrics import measure_audio
     from fire_interviews import CLOSING_ROUND
-    return measure_audio(words_by_role, trace=run.get("scenario_trace") or [],
-                         round_questions=[q for q, _ in CLOSING_ROUND],
-                         transcript=transcript)
+    return gate_self_answers(measure_audio(
+        words_by_role, trace=run.get("scenario_trace") or [],
+        round_questions=[q for q, _ in CLOSING_ROUND], transcript=transcript))
+
+
+#: Dec 18 2026: a turn of hers is split wherever her words stop for more than
+#: ``audio_metrics.TURN_GAP_SEC`` (1.0 s), so a breath of 1.1 s inside one
+#: reply read as "her turn again with no guest speech between" and failed the
+#: gate. Of the 11 spans the rehearsals of Nov 9 to Dec 18 flagged, nine were
+#: 1.0 to 1.7 s (one reply with a pause in it; the room traced one request)
+#: and two were 3.7 s and 8.5 s (a question she answered). The gate counts a
+#: self-answer from this much silence up; a shorter span is printed as a
+#: pause and never hidden. The episode metric and the learning loop are
+#: untouched (audio_metrics still counts every span).
+SELF_ANSWER_MIN_SILENCE_SEC = 2.0
+
+
+def gate_self_answers(metrics: Dict[str, Any]) -> Dict[str, Any]:
+    """The rehearsal's reading of ``self_answered_spans``: the gating count is
+    the spans with at least ``SELF_ANSWER_MIN_SILENCE_SEC`` of silence before
+    her second turn; the shorter ones are kept as ``turn_pause_spans``.
+    Metrics with no spans (an unmeasured room) are returned unchanged."""
+    spans = metrics.get("self_answered_spans")
+    if spans is None or metrics.get("self_answered_turns") is None:
+        return metrics
+    answered = [s for s in spans if s[1] - s[0] >= SELF_ANSWER_MIN_SILENCE_SEC]
+    pauses = [s for s in spans if s[1] - s[0] < SELF_ANSWER_MIN_SILENCE_SEC]
+    out = dict(metrics)
+    out["self_answered_spans"] = answered
+    out["self_answered_turns"] = len(answered)
+    out["turn_pause_spans"] = pauses
+    out["turn_pauses"] = len(pauses)
+    return out
 
 
 def listen_url(run: Dict[str, Any]) -> str:
@@ -1211,6 +1241,10 @@ def where_to_listen(m: Dict[str, Any]) -> str:
     if spans:
         parts.append("her turn again with no guest speech between at " + ", ".join(
             f"{_clock(b)} ({b - a:.1f} s after her last word)" for a, b in spans))
+    pauses = m.get("turn_pause_spans") or []
+    if pauses:
+        parts.append("a pause inside her turn (not counted) at " + ", ".join(
+            f"{_clock(b)} ({b - a:.1f} s)" for a, b in pauses))
     over = m.get("overlap_spans") or []
     if over:
         parts.append("talking over at " + ", ".join(

@@ -85,10 +85,10 @@ class TestTheReportSaysWhereToListen:
     def test_the_room_log_prints_times_never_words(self):
         import rehearsal
         line = rehearsal.where_to_listen({
-            "self_answered_spans": [[61.0, 62.4], [300.0, 309.0]],
+            "self_answered_spans": [[60.0, 62.4], [300.0, 309.0]],
             "overlap_spans": [[125.0, 126.5]],
         })
-        assert line == ("her turn again with no guest speech between at 01:02 (1.4 s after her "
+        assert line == ("her turn again with no guest speech between at 01:02 (2.4 s after her "
                         "last word), 05:09 (9.0 s after her last word); talking over at 02:05 (1.5 s)")
         assert rehearsal.where_to_listen({}) == ""
         md = rehearsal.room_markdown({"arm": "proposed", "fixture": "adrian", "run_id": "x",
