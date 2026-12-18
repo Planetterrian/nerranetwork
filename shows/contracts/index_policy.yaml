@@ -1,0 +1,50 @@
+# Which episode posts search engines may index (Dec 18 2026).
+# engine/index_policy.py is the one reader; docs/index_policy.md is the why.
+#
+# A show under always_index keeps every post indexable. Every other show is
+# a news show: a post is indexable for fresh_days after its date, and after
+# that only when it is listed under earned.
+
+fresh_days: 30
+
+# Essays, interviews, lessons and the weekly shows: a post is not stale a
+# month later, and the volume is low.
+always_index:
+  - first_principles
+  - unintended_consequences
+  - age_of_ai
+  - nerra_voices
+  - privet_russian
+  - finansy_prosto
+  - offshore_north
+  - peptides
+  - longevity
+  - collingwood
+  - env_intel
+  - dp_pod
+
+# News-show posts that earned at least one Google click or 50 impressions
+# between Jul 1 and Oct 29 2026 (Search Console, read Dec 18 2026). Add a
+# post here to keep it indexed past fresh_days; never remove one silently.
+earned:
+  ai_chips: [8, 28]
+  fascinating_frontiers: [155, 169, 175, 178, 183, 200, 208, 209]
+  models_agents: [12, 15, 17, 19, 20, 24, 27, 29, 32, 34, 35, 37, 40, 43, 53,
+    57, 60, 63, 64, 68, 70, 71, 72, 74, 76, 79, 83, 84, 91, 94, 97, 111, 116,
+    126, 129, 131, 132, 135, 138, 139, 140, 144, 146, 148, 149, 153, 154, 155,
+    156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170,
+    171, 172, 173, 175, 176, 177, 178, 180, 182, 183, 184, 185, 186, 188, 189,
+    190, 191, 201, 204, 205, 208, 211, 213]
+  models_agents_beginners: [35, 54, 59, 82, 88, 89, 90, 101, 102, 117, 127,
+    132, 147, 153, 156, 159, 160, 170, 182, 196]
+  modern_investing: [60, 155, 158]
+  omni_view: [205, 211]
+  omni_view_asia_pacific: [23]
+  planetterrian: [77, 148, 170, 172, 174, 187, 197]
+  prediction_markets: [21]
+  spacex: [2, 31, 47, 48, 59, 69, 83, 85, 90, 91, 92, 97, 106, 107, 111, 112,
+    113, 114, 115, 116, 121, 132, 135]
+  tesla: [408, 436, 454, 494, 499, 503, 505, 529, 533, 558, 560, 567, 569,
+    584, 586, 587, 588, 589, 590, 592, 603, 607, 614, 615, 617, 618, 620, 621,
+    631, 636]
+  vancouver: [26, 28]

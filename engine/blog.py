@@ -34,6 +34,7 @@ from engine.interviews import (
 )
 from engine import show_lang as _show_lang
 from engine import brand as _brand
+from engine import index_policy as _index_policy
 from engine.url_utils import strip_tracking
 
 logger = logging.getLogger(__name__)
@@ -2509,6 +2510,10 @@ def generate_blog_post_html(
         "episode_num": ep_num,
         "episode_date": metadata.get("date", ""),
         "episode_date_iso": metadata.get("date_iso", ""),
+        # Dec 18 2026: "" for an indexable post, the noindex tag for a news
+        # post past its fresh window (engine/index_policy.py owns the rule).
+        "robots_tag": _index_policy.robots_meta(
+            show_slug, ep_num, metadata.get("date_iso", "")),
         "hook": metadata.get("hook", ""),
         "reading_time_min": metadata.get("reading_time_min", 1),
         "word_count": metadata.get("word_count", 0),

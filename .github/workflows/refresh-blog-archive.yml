@@ -73,6 +73,12 @@ jobs:
           RECENT_POSTS_KEEP: '5'
         run: python scripts/refresh_blog_archive.py
 
+      # Dec 18 2026: posts whose digests are archived are never re-rendered,
+      # so the index policy's robots tag is written into them here
+      # (engine/index_policy.py, docs/index_policy.md). One line per file.
+      - name: Apply the index policy to committed posts
+        run: python scripts/apply_index_policy.py --apply
+
       - uses: ./.github/actions/safe-commit-push
         with:
           # Older episode posts only. Every line is a pathspec.

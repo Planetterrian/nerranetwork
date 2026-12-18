@@ -20,6 +20,7 @@ from xml.etree import ElementTree as ET
 import pytest
 
 import generate_html as G
+from engine import index_policy
 
 ROOT = Path(__file__).resolve().parent.parent
 NS = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
@@ -234,6 +235,10 @@ class TestSitemapLastmodContentDates:
             m = _DP_RE.search(head)
             if not m:
                 continue  # no datePublished: a redirect stub, out of scope
+            if not index_policy.file_is_indexable(ep_file):
+                # Dec 18 2026: a pruned post is noindex and never submitted.
+                assert loc not in by_loc, f"noindex post in the sitemap: {loc}"
+                continue
             if loc not in by_loc:
                 missing.append(loc)
             elif by_loc[loc] != m.group(1):
