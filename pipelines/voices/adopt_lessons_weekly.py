@@ -57,7 +57,16 @@ def _now() -> dt.datetime:
 
 
 def _since(now: dt.datetime) -> str:
-    return (now - WEEK).isoformat()
+    """A week ago as a UTC instant safe to put raw in a PostgREST query.
+
+    Dec 18 2026: "Z", never "+00:00". An unencoded "+" reaches PostgREST as a
+    space, and this query had returned HTTP 400 on every Monday run since the
+    pass was built (Oct 21 2026): nothing was adopted, merged, dropped or
+    retired for eight weeks while the job showed green. The same defect was
+    fixed in fire_interviews (July), guest_survey and generate_briefs (Oct).
+    """
+    return ((now - WEEK).astimezone(dt.timezone.utc)
+            .isoformat().replace("+00:00", "Z"))
 
 
 def week_rooms(show_slug: str, now: Optional[dt.datetime] = None) -> List[dict]:
@@ -268,12 +277,16 @@ def main() -> int:
     if not slugs:
         from shows import all_shows
         slugs = [s.slug for s in all_shows()]
+    failed = []
     for slug in slugs:
         try:
             run(slug, dry_run=args.dry_run)
         except Exception:  # noqa: BLE001 — one show never blocks the other
             logger.exception("weekly pass failed for %s", slug)
-    return 0
+            failed.append(slug)
+    # Dec 18 2026: a show that failed fails the job. Catching every show's
+    # exception and returning 0 is how eight weeks of 400s read as success.
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
