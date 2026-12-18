@@ -34,6 +34,7 @@ jobs:
         env:
           IN_RUN_ID: ${{ inputs.run_id }}
           INTERVIEW_RUN_ID: ${{ github.event.client_payload.run_id || inputs.run_id }}
+          VOICES_TRIM_ECHO_OPENERS: ${{ vars.VOICES_TRIM_ECHO_OPENERS }}
           # ADMIN_TOKEN derives the per-package gate-1 review token that
           # goes in Patrick's email (must match the Worker's).
           ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}

@@ -210,3 +210,28 @@ Proposed:
 6. G2 in-room rating.
 7. A3 lead-in trim in the edit (listen first).
 8. A2 guest mix, G3 chase.
+
+## 8. Built the same day
+
+Patrick asked for all of it on Dec 18. Dillon Mohr's room on Dec 21 runs on
+the build that was rehearsed, so everything that reaches Mira's prompt, a
+question set or the studio page is dated from Dec 22 in code, whenever the
+PR merges.
+
+| Proposal | What was built | State |
+|---|---|---|
+| L1 | The weekly pass moves a standing lesson broken five times or more to `beyond_prompt` (out of her prompt, kept on record) and emails its decisions, since Slack is unset. | From the Dec 28 pass. The Dec 21 pass decides nothing. |
+| L2 | The same pass retires the four rows the Nov 4 brief replaced. | From Dec 28. |
+| Q1, Q2 | `prompts/question_balance.txt`: at most two how-it-works questions, at least two about one particular moment, a tension question about what the guest is betting against, plain words. A question with more than one long or compound word is rewritten for the ear. | Interviews scheduled from Dec 22. |
+| Q3 | `prompts/thesis_for_listeners.txt`: the thesis is a sentence for a listener whose first clause stands alone. | Interviews scheduled from Dec 22. |
+| A1 | The social pass writes three listener titles from the transcript; publish uses the first that fits whole, and writes them for an older package. A title is never clipped to fit. | On at merge (next publish). |
+| G1 | The producer digest lists every edit past the date its guest was promised, with the days over, and says so in the subject. | On at merge. |
+| G2 | The studio asks for a 1 to 5 and an optional line as the room ends; the answer fills the survey columns, and the email survey skips a guest who answered. | Studio page from Dec 22; Worker route at deploy. |
+| G3 | `rebook_approved.py` and its manual workflow: one note, once, to an approved guest with no interview. | Writes to nobody until run with `send`. |
+| A2 | The screening prompt sees the roles of the last eight recorded guests and says how an applicant sits against them. | On at merge. |
+| A3 | `auto_edit.echoed_openers` finds a short opening line of Mira's that hands the guest's words back, never her question and never her only line. Every EDL records what it found. | Cut is off (`VOICES_TRIM_ECHO_OPENERS`). |
+
+Not changed: the room (`voximplant/`), Mira's brief, and anything deployed.
+CLAUDE.md has no new line because the file is at its size limit; this
+section and `docs/outstanding.md` carry the rules.
+

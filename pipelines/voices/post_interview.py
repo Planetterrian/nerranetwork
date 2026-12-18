@@ -88,6 +88,27 @@ JSON_PASSES = {"chapter_markers", "topical_show_fits", "clip_suggestions",
                "social_copy", "cross_show_callouts"}
 
 
+def guest_rating_columns(run_id: str) -> dict:
+    """The 1-5 the guest gave in the studio as the room ended (Dec 18 2026),
+    as the package's survey columns; ``{}`` when they gave none. Read again
+    here, not from the run row loaded at the start: the guest answers while
+    this job is already running. Never raises."""
+    try:
+        rows = sb_select("interview_runs", f"id=eq.{run_id}&select=grok_session_log") or []
+        given = ((rows[0].get("grok_session_log") or {}) if rows else {}).get("guest_rating") or {}
+        rating = int(given.get("rating"))
+    except Exception:  # noqa: BLE001  (no rating, or an unreadable one)
+        return {}
+    if not 1 <= rating <= 5:
+        return {}
+    out = {"survey_rating": rating,
+           "survey_answered_at": given.get("at") or dt.datetime.now(dt.timezone.utc).isoformat()}
+    note = str(given.get("note") or "").strip()[:2000]
+    if note:
+        out["survey_change"] = note
+    return out
+
+
 def _run_row() -> dict:
     run_id = os.environ.get("INTERVIEW_RUN_ID", "").strip()
     if not run_id:
@@ -1709,6 +1730,7 @@ def main() -> int:
         pkg = sb_insert("editorial_packages", {
             "interview_id": interview["id"],
             "interview_run_id": run["id"],
+            **guest_rating_columns(run["id"]),
             "transcript_raw": transcript,
             "transcript_cleaned": package["transcript_cleaned"],
             "chapter_markers": package["chapter_markers"],

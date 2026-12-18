@@ -343,8 +343,62 @@ def notes_lede(notes: str) -> str:
     return ""
 
 
+#: A title candidate from the edit has to be a thought, not a tag.
+LISTENER_TITLE_MIN_WORDS = 3
+
+
+def listener_titles(pkg: dict, guest: str = "") -> list:
+    """The episode-title candidates the social pass wrote from the transcript
+    (Dec 18 2026), cleaned: no quotes, no trailing stop, never one that names
+    the guest (the feed already prints the name), ends on an ellipsis or is
+    too short to be a thought. An older package has none."""
+    copy = (pkg or {}).get("social_copy")
+    if isinstance(copy, str):
+        try:
+            copy = json.loads(copy)
+        except ValueError:
+            copy = None
+    raw = (copy or {}).get("titles") if isinstance(copy, dict) else None
+    surname = (guest or "").strip().split()[-1].lower() if (guest or "").strip() else ""
+    out = []
+    for t in raw if isinstance(raw, list) else []:
+        t = " ".join(str(t or "").split()).strip("\"'“”‘’ ").rstrip(".")
+        if len(t.split()) < LISTENER_TITLE_MIN_WORDS:
+            continue
+        if t.endswith("…") or t.endswith("..") or ":" in t:
+            continue
+        if surname and re.search(rf"\b{re.escape(surname)}\b", t, re.I):
+            continue
+        out.append(t)
+    return out
+
+
+def ensure_listener_titles(pkg: dict, guest: str, show=None) -> list:
+    """``listener_titles``, written now for a package from before the social
+    pass carried them (the five edits waiting at gate 1 on Dec 18 2026 among
+    them). One model call over the edit; any failure is an empty list and the
+    title falls back to the thesis, as before."""
+    found = listener_titles(pkg, guest)
+    if found:
+        return found
+    transcript = (pkg or {}).get("edit_transcript") or (pkg or {}).get("transcript_cleaned") or ""
+    if not transcript.strip():
+        return []
+    try:
+        from common import llm, load_prompt, parse_json_lenient
+        raw = llm(load_prompt("listener_title.txt", show=show, guest_name=guest,
+                              episode_notes=(pkg or {}).get("episode_notes") or "",
+                              transcript=transcript[:60000]),
+                  temperature=0.4, max_tokens=400, step="listener_title")
+        titles = parse_json_lenient(raw)
+    except Exception:  # noqa: BLE001  (a title is never worth a failed publish)
+        logger.exception("listener titles not written (non-fatal)")
+        return []
+    return listener_titles({"social_copy": {"titles": titles}}, guest)
+
+
 def interview_episode_title(episode_num: int, guest: str, thesis: str, *,
-                            topics=(), role: str = "") -> str:
+                            topics=(), role: str = "", listener=()) -> str:
     """``Ep<n>: <guest> — <thesis>``, guaranteed to fit the feed's title cap.
 
     The thesis is a full sentence and Ep5–Ep11 shipped 220–254-character
@@ -375,6 +429,15 @@ def interview_episode_title(episode_num: int, guest: str, thesis: str, *,
     room = PODCAST_EPISODE_TITLE_MAX - len(label) - len(" — ")
     if room < 20:
         return clip_words(label, PODCAST_EPISODE_TITLE_MAX)
+    # Dec 18 2026: a title written from what was SAID comes first. Every
+    # title the feed had was the brief's thesis, a line about the guest's
+    # career written before the interview happened; a listener choosing an
+    # episode was never told what they would hear. Only a candidate that
+    # fits whole is used, never clipped.
+    for candidate in listener or ():
+        candidate = str(candidate or "").strip()
+        if candidate and fits(candidate, room):
+            return f"{label} — {candidate}"
     lead = whole_clause(thesis, room)
     if not lead:
         for topic in topics or ():
@@ -946,7 +1009,8 @@ def publish_one(interview_id: str) -> int:
     title = interview_episode_title(
         episode_num, app["name"], interview.get("episode_thesis") or show.name,
         topics=application_topics(app),
-        role=", ".join(x for x in (app.get("title"), app.get("organization")) if x))
+        role=", ".join(x for x in (app.get("title"), app.get("organization")) if x),
+        listener=ensure_listener_titles(pkg, app["name"], show))
     description = pkg.get("episode_notes") or interview.get("episode_thesis") or ""
     # The guest gave us an hour; the least the episode owes them is a working
     # link. The notes pass is asked for this block too, so only add it here if

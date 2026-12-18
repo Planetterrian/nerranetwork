@@ -430,6 +430,77 @@ def passed_questions(lines: list, host: str = "Mira", already: list | None = Non
     return out
 
 
+# ---------------------------------------------------------------------------
+# Her echoed opener comes out of the episode (Dec 18 2026 review, ships OFF)
+# ---------------------------------------------------------------------------
+#
+# Every grade since Oct 19 names one habit: Mira opens a reply on a fragment
+# of the guest's last words ("Sentence structure over content.", "15% on
+# your own site.") and then asks her question. Seventeen relapses of the
+# prompt lesson against it say a sentence will not remove it, and a listener
+# hears it every minute. The guest heard the room as it was; the episode
+# does not have to carry it. A short host line that opens her turn, asks
+# nothing, is made of the guest's own words and is FOLLOWED by more of her
+# turn is found here, and dropped only when ``VOICES_TRIM_ECHO_OPENERS=1``.
+# Off, the count is still written on the cut list so the habit can be read.
+ECHO_OPENER_MAX_WORDS = 9
+ECHO_OPENER_OVERLAP = 0.6
+ECHO_GUEST_TAIL_WORDS = 120
+_ECHO_STOP = frozenset(
+    "the a an and or but of in on at to for with from by is are was were be "
+    "it its that this those these you your i me my we our they their as so "
+    "not no yes then than there here what which who how why when one".split())
+
+
+def trim_echo_openers_on() -> bool:
+    return os.environ.get("VOICES_TRIM_ECHO_OPENERS", "").strip() == "1"
+
+
+def _content_words(text: str) -> list:
+    return [w for w in re.findall(r"[a-z0-9%]+", str(text or "").lower())
+            if w not in _ECHO_STOP and len(w) > 1]
+
+
+def echoed_openers(transcript: str, host: str = "Mira") -> list:
+    """``[{from_sec, to_sec, why, kind: "echo_open", host_trim: True}]`` on the
+    room clock. Never raises; never returns the last line of her turn (the
+    question must survive) or a line that asks something."""
+    try:
+        lines = _lines(transcript)
+    except Exception:  # noqa: BLE001
+        return []
+    is_host = lambda i: lines[i][1].lower() == host.lower()  # noqa: E731
+    found = []
+    i = 1
+    while i < len(lines):
+        if not is_host(i) or is_host(i - 1):
+            i += 1
+            continue
+        # The guest's turn that ended just before hers, its tail only.
+        j, said = i - 1, []
+        while j >= 0 and not is_host(j):
+            said = _content_words(lines[j][2]) + said
+            j -= 1
+        heard = set(said[-ECHO_GUEST_TAIL_WORDS:])
+        k = i
+        while k + 1 < len(lines) and is_host(k) and is_host(k + 1):
+            text = lines[k][2]
+            words = _content_words(text)
+            if ("?" in text or len(text.split()) > ECHO_OPENER_MAX_WORDS
+                    or len(words) < 2
+                    or sum(w in heard for w in words) / len(words) < ECHO_OPENER_OVERLAP):
+                break
+            k += 1
+        if k > i:
+            found.append({"from_sec": round(lines[i][0], 2),
+                          "to_sec": round(lines[k][0] - 0.25, 2),
+                          "kind": "echo_open", "host_trim": True,
+                          "why": "her opener hands the guest's words back: "
+                                 + " ".join(lines[n][2] for n in range(i, k))[:120]})
+        i = max(k, i + 1)
+    return found
+
+
 def merge_drops(model_drops: list, requests: list) -> list:
     """The model's drops plus the guest's requests, overlapping spans merged
     and a merged span inheriting the request's exemption from the floor."""
@@ -444,6 +515,7 @@ def merge_drops(model_drops: list, requests: list) -> list:
             last = merged[-1]
             last["to_sec"] = max(float(last["to_sec"]), float(d["to_sec"]))
             last["guest_request"] = bool(last.get("guest_request") or d.get("guest_request"))
+            last["host_trim"] = bool(last.get("host_trim") or d.get("host_trim"))
             if d.get("why") and d["why"] not in str(last.get("why", "")):
                 last["why"] = (str(last.get("why", "")) + " " + d["why"]).strip()
         else:
@@ -1093,6 +1165,13 @@ def build(run_id: str) -> dict:
     if requests:
         logger.info("the guest asked for %d thing(s) to come out: %s", len(requests),
                     "; ".join(r["why"] for r in requests))
+    echoes = echoed_openers(transcript_of(ctx))
+    if echoes:
+        logger.info("%d echoed opener(s) found; %s", len(echoes),
+                    "trimmed" if trim_echo_openers_on()
+                    else "left in (VOICES_TRIM_ECHO_OPENERS is off)")
+    if trim_echo_openers_on():
+        requests = sorted(requests + echoes, key=lambda r: r["from_sec"])
     drops = []
     for d in merge_drops(decided.get("drop") or [], requests):
         a, b = leg(float(d["from_sec"])), leg(float(d["to_sec"]))
@@ -1102,6 +1181,8 @@ def build(run_id: str) -> dict:
         # ...and what the guest asked to have out comes out at any length:
         # a two-second "scratch that" is a seam worth making (Oct 21 2026).
         if d.get("guest_request"):
+            floor = 0.0
+        if d.get("host_trim"):
             floor = 0.0
         if b - a >= floor and start < a < b < end:
             drops.append({"from": a, "to": b, "why": d.get("why", ""),
@@ -1211,6 +1292,7 @@ def build(run_id: str) -> dict:
         # cuts (leg clock). Zero on every run since the tracks were aligned.
         "room_offset_sec": round(offset, 3),
         "guest_request_drops": kept_requests,
+        "echo_openers": {"found": len(echoes), "trimmed": trim_echo_openers_on()},
         "cuts": cuts,
     }
 
