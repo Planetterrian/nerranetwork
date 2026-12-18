@@ -11570,3 +11570,33 @@ experiments:
       research focus, engine/narrative_meta.py, restocked queues. Thin-day
       retry and floors unchanged (Patrick's choice). Guards
       tests/test_narrative_story_2026_12_17.py.
+  - id: voices-review-fixes-2026-12-18
+    title: "Nerra Voices: questions and titles for a listener, a rating as the room ends, a lesson queue that prunes itself"
+    area: voices
+    shipped: 2026-12-18
+    readout: 2027-01-29
+    status: reading
+    metric: null
+    criteria: >
+      HIT when, over the rooms recorded from Dec 22 (at least three), at
+      least two of three guests leave a 1-5 in the studio (was 1 answer from
+      15 survey emails), no published title from those rooms ends on an
+      ellipsis or restates the guest's job title, no edit sits at gate 1 past
+      its promised date without appearing in the producer digest, and the
+      weekly lesson pass has made a recorded decision every Monday. MISS
+      when fewer than one in three guests rate or a title is a clipped
+      thesis. Else INCONCLUSIVE (also when fewer than three rooms record).
+    readout_plan: >
+      Supabase nerra-voices: editorial_packages.survey_rating and
+      survey_answered_at for rooms from Dec 22; interview_runs
+      grok_session_log.guest_rating; show_lessons decided_at by week and the
+      beyond_prompt rows; the published titles in age_of_ai_podcast.rss and
+      nerra_voices_podcast.rss; echo_openers.found in each edit's EDL before
+      turning the trim on.
+    notes: >
+      Built from docs/reviews/nerra_voices_review_2026_12_18.md. Everything
+      that reaches Mira's prompt, a question set or the studio page is dated
+      Dec 22, after the room booked for Dec 21. The echo-opener trim ships
+      off (VOICES_TRIM_ECHO_OPENERS); the rebook job writes to nobody without
+      `send`. Guards tests/test_voices_fixes_2026_12_18.py,
+      workers/voices/test/studio_rating_2026_12_18.test.ts.

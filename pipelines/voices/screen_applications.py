@@ -83,6 +83,34 @@ def profiles_html(app: dict) -> str:
             f"them; the episode page will go without one unless one is added.</small></p>")
 
 
+RECENT_GUESTS = 8
+
+
+def recent_guest_mix(show_slug: str) -> str:
+    """The show's last few recorded guests as "title, organization" lines
+    (Dec 18 2026: 15 of 18 Age of AI guests were founders or operators
+    describing their own business, and nothing told the screen). No names:
+    the mix is about kinds of guest. Never raises."""
+    try:
+        rows = sb_select(
+            "interviews",
+            f"show=eq.{show_slug}&status=in.(published,editorial_review,completed)"
+            "&select=scheduled_at,guest_applications(title,organization)"
+            f"&order=scheduled_at.desc&limit={RECENT_GUESTS}") or []
+    except Exception:  # noqa: BLE001
+        return "(not available)"
+    lines = []
+    for r in rows:
+        g = r.get("guest_applications") or {}
+        what = ", ".join(str(x).strip() for x in (g.get("title"), g.get("organization"))
+                         if x and str(x).strip().lower() != "none")
+        if what:
+            lines.append(f"- {what}")
+    if not lines:
+        return "(no recorded guests yet)"
+    return "The most recent guests, newest first:\n" + "\n".join(lines)
+
+
 def screen(app: dict) -> dict:
     show = show_for(app)
     topics = app.get("topics") or []
@@ -97,6 +125,7 @@ def screen(app: dict) -> dict:
         links=", ".join(f"{link['label']}: {link['url']}" for link in guest_links(app)) or "(none)",
         public_profiles=profiles_text(app),
         provenance=provenance(app),
+        recent_guest_mix=recent_guest_mix(show.slug),
     )
     raw = llm(prompt, temperature=0.2, web_search=True, max_tokens=1500)
     out = parse_json_lenient(raw)
@@ -108,6 +137,7 @@ def screen(app: dict) -> dict:
         "specifics": [str(s)[:300] for s in (out.get("specifics") or [])][:5],
         "concerns": [str(s)[:300] for s in (out.get("concerns") or [])][:5],
         "ask_first": str(out.get("ask_first") or "").strip()[:400],
+        "mix": str(out.get("mix") or "").strip()[:300],
     }
 
 
@@ -144,6 +174,8 @@ def assessment_email(app: dict, result: dict) -> tuple[str, str]:
         f"<b style='color:{colour}'>My read: {e(verdict)}.</b> {e(result['summary'])}</p>"
         + items("What I could find", result["specifics"])
         + items("What I could not", result["concerns"])
+        + (f"<p><b>Against the recent run of guests:</b> {e(result['mix'])}</p>"
+           if result.get("mix") else "")
         + (f"<p><b>If we have them on, I would open with:</b> {e(result['ask_first'])}</p>"
            if result.get("ask_first") else "")
         + profiles_html(app)

@@ -69,8 +69,53 @@ def _decisions(runs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return out
 
 
+#: The thank-you note promises the edit "within about a week"
+#: (``guest_thanks.EDIT_REACHES_YOU_DAYS``). Kept as a number here so the
+#: digest never imports the voices pipeline's audio stack; a guard pins the
+#: two together.
+EDIT_PROMISED_DAYS = 7
+REVIEW_BASE = "https://api.nerranetwork.com/voices/admin/review"
+
+
+def overdue_edits(now: Optional[datetime] = None) -> List[Dict[str, Any]]:
+    """Edits still at gate 1 after the date the guest was promised.
+
+    Dec 18 2026: Logan Yonavjak's edit sat 18 days and MaryAnn Bautista's 9
+    past "within about a week", on no list anywhere. A guest who was thanked
+    was given a date; one who was not (a room cut short) was promised
+    nothing and is not listed. Never raises: the digest is worth more than
+    this section."""
+    now = now or datetime.now(timezone.utc)
+    try:
+        rows = sb_select(
+            "editorial_packages",
+            "status=eq.in_review&thanks_sent_at=not.is.null"
+            "&select=id,created_at,thanks_sent_at,"
+            "interviews(show,guest_applications(name))"
+            "&order=created_at.asc&limit=50") or []
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("overdue edits not read (non-fatal): %s", exc)
+        return []
+    out: List[Dict[str, Any]] = []
+    for r in rows:
+        try:
+            recorded = datetime.fromisoformat(str(r.get("created_at")).replace("Z", "+00:00"))
+        except (TypeError, ValueError):
+            continue
+        over = (now - recorded).days - EDIT_PROMISED_DAYS
+        if over <= 0:
+            continue
+        iv = r.get("interviews") or {}
+        out.append({"name": (iv.get("guest_applications") or {}).get("name") or "guest",
+                    "show": _show_name(iv.get("show")),
+                    "recorded": pacific_time(r.get("created_at"), date_only=True),
+                    "days_over": over, "url": f"{REVIEW_BASE}/{r.get('id')}"})
+    return out
+
+
 def collect(since: datetime, until: Optional[datetime] = None) -> Dict[str, Any]:
     until = until or datetime.now(timezone.utc)
+    overdue = overdue_edits(until)
     runs = sb_select("producer_runs",
                      f"started_at=gte.{_iso(since)}&job=in.(inbox,chase)&order=started_at.asc&limit=200")
     decisions = _decisions(runs)
@@ -121,17 +166,19 @@ def collect(since: datetime, until: Optional[datetime] = None) -> Dict[str, Any]
         "chased": sum(1 for d in decisions if d.get("_job") == "chase" and d.get("action") == "sent"),
         "lapsed": sum(1 for d in decisions if d.get("_job") == "chase" and d.get("action") == "lapse"),
         "held": len(held), "errors": len(errors), "runs": len(runs),
+        "overdue_edits": len(overdue),
         "invited_total": len(invited_total), "approved_total": len(approved_total),
         "scheduled_total": len(scheduled_total),
     }
     return {"stats": stats, "invited": invited, "approved": approved, "held": held,
+            "overdue": overdue,
             "booked": booked_rows, "errors": errors[:20], "since": since, "until": until}
 
 
 def render(data: Dict[str, Any]) -> str:
     day = pacific_time(data["until"].isoformat(), date_only=True)
     return render_email("producer_daily_digest.j2", "nerra_voices", day=day, s=data["stats"],
-                        held=data["held"], booked=data["booked"], approved=data["approved"],
+                        held=data["held"], overdue=data.get("overdue") or [], booked=data["booked"], approved=data["approved"],
                         invited=data["invited"], errors=data["errors"], brand=BRAND)
 
 
@@ -148,6 +195,9 @@ def subject_line(stats: Dict[str, Any]) -> str:
     bits = []
     if stats.get("held"):
         bits.append(f"{stats['held']} waiting on you")
+    if stats.get("overdue_edits"):
+        bits.append(_n(stats["overdue_edits"], "edit past the date a guest was promised",
+                       "edits past the date guests were promised"))
     if stats.get("errors"):
         bits.append(_n(stats["errors"], "error", "errors"))
     for key, one, many in (("booked", "booked", "booked"),
@@ -165,7 +215,7 @@ def subject_line(stats: Dict[str, Any]) -> str:
 
 def quiet(stats: Dict[str, Any]) -> bool:
     """Nothing happened and nothing needs Patrick."""
-    return not any(stats.get(k) for k in ("held", "errors", "booked", "approved", "invited",
+    return not any(stats.get(k) for k in ("held", "overdue_edits", "errors", "booked", "approved", "invited",
                                           "guest_answered", "guest_notes", "followups",
                                           "chased", "lapsed"))
 

@@ -127,6 +127,11 @@ def validate_social_copy(value: Any) -> None:
                  f"{platform} copy has no {{episode_url}} for the episode's link")
     # Nov 11 2026: the guest's own post (optional, so an older package or a
     # model that left it out still passes) carries the episode's link too.
+    # Dec 18 2026: the episode's title candidates (optional, like guest_post).
+    if value.get("titles") is not None:
+        _require(isinstance(value["titles"], list)
+                 and all(isinstance(t, str) for t in value["titles"]),
+                 "titles must be a list of strings")
     if str(value.get("guest_post") or "").strip():
         _require("{episode_url}" in str(value["guest_post"]),
                  "guest_post has no {episode_url} for the episode's link")

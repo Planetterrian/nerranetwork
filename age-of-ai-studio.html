@@ -475,6 +475,19 @@
     <p class="guest-only" id="doneBody">Your conversation is processing. You'll get an email with the full
     transcript, with a week to approve it, cut from it or refuse it before it
     publishes. Talk soon.</p>
+    <!-- Dec 18 2026: one question while the hour is still fresh. The day-later
+         survey email had one answer from fifteen guests. Guests only, only
+         after a room they were in, and never shown before RATING_FROM. -->
+    <div class="hidden" id="rateBox" style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--line,#2a2f3a)">
+      <p style="margin:0 0 .4rem"><b>One question before you go.</b> How did that compare with a human host?</p>
+      <p class="tips" style="color:var(--muted);margin:0 0 .6rem">1 = much worse · 3 = about the same · 5 = much better</p>
+      <p id="rateBtns" style="margin:0 0 .6rem"></p>
+      <textarea id="rateNote" rows="2" maxlength="600" style="width:100%;box-sizing:border-box"
+        aria-label="One thing Mira should do differently (optional)"
+        placeholder="Optional: one thing Mira should do differently."></textarea>
+      <p style="margin:.6rem 0 0"><button type="button" id="rateSend" disabled>Send</button>
+      <span id="rateMsg" class="tips" style="color:var(--muted);margin-left:.6rem" aria-live="polite"></span></p>
+    </div>
     <p class="host-only hidden">The interview is over; post-production is
     dispatched. Your local track has been uploaded (see below).</p>
     <p id="localRecDone" class="hostnote"></p>
@@ -1619,9 +1632,51 @@
       return;
     }
     show("stateDone");
+    offerRating();
     flush.then(function () {
       document.getElementById("localRecDone").textContent = document.getElementById("localRec").textContent;
     });
+  }
+  // The in-room rating (Dec 18 2026). Off before RATING_FROM so a room
+  // booked before the change ends on the page it was rehearsed with.
+  var RATING_FROM = Date.UTC(2026, 11, 22);
+  var rateValue = 0;
+  function offerRating() {
+    if (isHost || !everConnected || movedToPhone || Date.now() < RATING_FROM) return;
+    var box = document.getElementById("rateBox");
+    if (!box || !box.classList.contains("hidden")) return;
+    var row = document.getElementById("rateBtns");
+    [1, 2, 3, 4, 5].forEach(function (n) {
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = String(n);
+      b.setAttribute("aria-label", n + " out of 5");
+      b.setAttribute("aria-pressed", "false");
+      b.style.marginRight = ".4rem";
+      b.addEventListener("click", function () {
+        rateValue = n;
+        Array.prototype.forEach.call(row.children, function (c) {
+          c.setAttribute("aria-pressed", c === b ? "true" : "false");
+          c.style.fontWeight = c === b ? "700" : "";
+          c.style.outline = c === b ? "2px solid currentColor" : "";
+        });
+        document.getElementById("rateSend").disabled = false;
+      });
+      row.appendChild(b);
+    });
+    document.getElementById("rateSend").addEventListener("click", function () {
+      var btn = this, msg = document.getElementById("rateMsg");
+      if (!rateValue) return;
+      btn.disabled = true; msg.textContent = "Sending…";
+      fetch(API + "/studio-rating", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ interview: interviewId, rating: rateValue,
+                               note: document.getElementById("rateNote").value }) })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (res && res.ok) { msg.textContent = "Thank you. Mira reads every one."; }
+          else { msg.textContent = "That didn't go through. Try once more."; btn.disabled = false; }
+        }).catch(function () { msg.textContent = "That didn't go through. Try once more."; btn.disabled = false; });
+    });
+    box.classList.remove("hidden");
   }
   function finishDone() {
     // A guest who never got in has not had "a wrap" (Oct 27 2026).
@@ -1631,6 +1686,7 @@
         "Mira couldn't start the interview with you this time. Check your email from her, or reply to it and she'll find you another time.";
     }
     show("stateDone");
+    offerRating();
     document.getElementById("localRecDone").textContent = document.getElementById("localRec").textContent;
   }
   document.getElementById("muteBtn").addEventListener("click", function () {

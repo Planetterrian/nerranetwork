@@ -1,0 +1,16 @@
+{# Mira interview shows: one follow-up to a guest who was approved and never
+   picked a time (pipelines/voices/rebook_approved.py). Sent once, by hand. #}
+<div style="font-family:system-ui,sans-serif;max-width:640px;margin:0 auto;color:#1a202c;line-height:1.6">
+  <p>Hi {{ guest_name }},</p>
+  <p>A while ago I wrote to say I would love to have you on {{ show_name }},
+  and I never saw a time come through. The invitation stands. If it is still
+  of interest, you can pick a time here, and the page shows the slots in your
+  own time zone:</p>
+  <p><a href="{{ booking_url }}" style="color:{{ brand_color }}">{{ booking_url }}</a></p>
+  <p>It is about forty-five minutes from a computer browser with headphones
+  on, and nothing to install. You see the transcript before anything is
+  published, with a week to approve it, cut from it or refuse it. If the
+  timing is wrong for now, a one-line reply is plenty and I will not write
+  again.</p>
+  {{ signature }}
+</div>

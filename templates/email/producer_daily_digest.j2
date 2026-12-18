@@ -25,6 +25,14 @@
 {% endfor %}
 {% endif %}
 
+{% if overdue %}
+<h2 style="font-size:16px;margin:24px 0 8px">Edits past the date I promised ({{ overdue|length }})</h2>
+<p style="margin:0 0 8px;color:#6b7280;font-size:13px">My thank-you note told each guest their edit would reach them within about a week. These are still waiting for your listen.</p>
+{% for o in overdue %}
+<p style="margin:0 0 8px"><a href="{{ o.url }}" style="color:{{ brand }}">{{ o.name }}</a> &middot; {{ o.show }} &middot; recorded {{ o.recorded }} &middot; <strong>{{ o.days_over }} day{{ '' if o.days_over == 1 else 's' }} over</strong></p>
+{% endfor %}
+{% endif %}
+
 {% if booked %}
 <h2 style="font-size:16px;margin:24px 0 8px">Booked</h2>
 {% for b in booked %}
