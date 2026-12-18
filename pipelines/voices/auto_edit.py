@@ -1180,7 +1180,9 @@ def build(run_id: str) -> dict:
         floor = EARLY_DROP_MIN_SEC if a < start + EARLY_WINDOW_SEC else MIN_DROP_SEC
         # ...and what the guest asked to have out comes out at any length:
         # a two-second "scratch that" is a seam worth making (Oct 21 2026).
-        if d.get("guest_request") or d.get("host_trim"):
+        if d.get("guest_request"):
+            floor = 0.0
+        if d.get("host_trim"):
             floor = 0.0
         if b - a >= floor and start < a < b < end:
             drops.append({"from": a, "to": b, "why": d.get("why", ""),

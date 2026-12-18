@@ -39,8 +39,9 @@ jobs:
         run: >-
           python pipelines/voices/rebook_approved.py
           ${{ inputs.send && '--send' || '' }}
-          --limit ${{ inputs.limit }}
+          --limit "$LIMIT"
         env:
+          LIMIT: ${{ inputs.limit }}
           SUPABASE_URL: ${{ secrets.VOICES_SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.VOICES_SUPABASE_SERVICE_KEY }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
