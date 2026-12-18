@@ -1,7 +1,11 @@
 <!DOCTYPE html>
 <html lang="{{ page_lang | default('en') }}">
 <head>
-    <meta charset="UTF-8">
+    {# Dec 18 2026: an episode post past the index policy carries its robots
+       tag after the charset line (engine/index_policy.py); every other page
+       passes nothing. -#}
+    <meta charset="UTF-8">{% if robots_tag %}
+    {{ robots_tag }}{% endif %}
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     {#- Runs before fonts, consent, and analytics. 404.html uses this so a
         mis-copied path can location.replace before page_not_found fires. -#}

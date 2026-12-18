@@ -11570,3 +11570,33 @@ experiments:
       research focus, engine/narrative_meta.py, restocked queues. Thin-day
       retry and floors unchanged (Patrick's choice). Guards
       tests/test_narrative_story_2026_12_17.py.
+  - id: index-prune-2026-12-18
+    title: "Old daily-news posts leave Google's index; essays, interviews, fresh and earned posts stay"
+    area: site
+    shipped: 2026-12-18
+    readout: 2027-02-15
+    status: reading
+    metric: null
+    criteria: >
+      HIT when Search Console (sc-domain:nerranetwork.com, web search) shows
+      a 7-day mean of 200 or more impressions a day on any week ending by
+      the readout (Oct 1-28 2026 was about 430 a day; Nov 19-Dec 16 was
+      about 13). MISS when the best week stays under 50 a day. Else
+      INCONCLUSIVE. A recovery that starts with a Google core update is
+      still a HIT, with the update named.
+    readout_plan: >
+      Search Console performance report by day, read in the owner's browser
+      (no API here); page indexing report for the indexed count, which
+      should fall from about 2,090 toward the number
+      python scripts/apply_index_policy.py prints as indexable.
+    notes: >
+      Oct 30 2026: sitewide impressions fell about 95% in a day on desktop
+      and mobile with no manual action, no removals, steady indexing and
+      healthy crawling; nothing merged Oct 28-30 explains it. It matches a
+      site-level judgement on mass-produced pages (docs/index_policy.md has
+      the evidence and what was ruled out; Google confirmed nothing).
+      engine/index_policy.py: news-show posts are indexable for 30 days,
+      then only when listed as earned (245 posts with a click or 50
+      impressions, Jul 1-Oct 29); 12 essay, interview, lesson and weekly
+      shows keep every post. 2,118 of 3,538 posts carry noindex,follow and
+      leave sitemap.xml. Guards tests/test_index_policy_2026_12_18.py.

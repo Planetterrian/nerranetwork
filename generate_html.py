@@ -6623,6 +6623,7 @@ def generate_sitemap(*, dry_run=False, out=None):
     from xml.sax.saxutils import escape as _esc
     from datetime import datetime, timezone
     from engine.show_memory import get_config as _sm_get_config
+    from engine import index_policy as _index_policy
 
     base = "https://nerranetwork.com"
     _dp_re = re.compile(r'"datePublished"\s*:\s*"(\d{4}-\d{2}-\d{2})')
@@ -6831,6 +6832,10 @@ def generate_sitemap(*, dry_run=False, out=None):
                 for ep_file in show_dir.glob("ep*.html"):
                     rel = f"blog/{show_dir.name}/{ep_file.name}"
                     if rel in _stubs:
+                        continue
+                    # Dec 18 2026: a post the index policy has pruned is
+                    # noindex, so it is never submitted (engine/index_policy).
+                    if not _index_policy.file_is_indexable(ep_file):
                         continue
                     lastmod = _post_lastmod(ep_file)
                     # Prefer calendar proximity: anything in the last ~45 days
