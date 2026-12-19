@@ -9,7 +9,7 @@
     <docs>http://www.rssboard.org/rss-specification</docs>
     <generator>python-feedgen</generator>
     <language>en-us</language>
-    <lastBuildDate>Fri, 18 Dec 2026 10:59:30 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 19 Dec 2026 10:54:15 +0000</lastBuildDate>
     <itunes:author>Patrick</itunes:author>
     <itunes:category text="Technology" />
     <itunes:category text="News">
@@ -23,6 +23,152 @@
     </itunes:owner>
     <itunes:summary>The day's AI model releases and agent tools, each with its source, the link to where it was announced. For people who use these tools, not people who sell them: new models, open-weight drops, agent frameworks, benchmarks and pricing. Corrections and the claim record at nerranetwork.com/claims.</itunes:summary>
     <itunes:type>episodic</itunes:type>
+    <item>
+      <title>Ep 269: Google Launches Gemini Helium for Agents &amp; Coding</title>
+      <description>Models &amp; Agents
+&lt;b&gt;Google's Gemini Helium matches Claude Opus 5.5 intelligence at one-third the cost for coding and parallel agent work.&lt;/b&gt;
+
+📬 Get the free Nerra Daily email, every morning at 7 AM Eastern: &lt;a href="https://nerranetwork.com/nerra-daily.html?utm_source=podcast&amp;utm_medium=episode&amp;utm_campaign=nn-models_agents-en-episode-ep269-email&amp;utm_content=videonotes#show-nerra_daily-hero-newsletter"&gt;sign up free&lt;/a&gt;
+
+&lt;b&gt;What You Need to Know:&lt;/b&gt; Google released Gemini Helium with a 1-million-token context window, $1.50 per million input tokens and $7.50 per million output tokens. It delivers best-in-class performance on high-volume workflows while using over 40% fewer output tokens than its predecessor at the default setting. Builders should test it immediately for agent orchestration and document analysis where cost per task matters.
+
+Top Story
+Google launched Gemini Helium worldwide as the default model for its new Gemini agent. The model targets software development, document analysis, business automation and parallel AI-agent operations with a one-million-token context window. At the highest reasoning setting it matches Claude Opus 5.5 on the Artificial Analysis Intelligence Index while cutting estimated coding costs 20-30% at medium thinking levels and completing tasks up to twice as fast at the highest setting in internal tests. It is rolling out across the Gemini app, Gemini API, Google AI Studio, Google Antigravity and Gemini for business. Helium costs the same per token as its predecessor Gemini 4 Hydrogen yet delivers higher intelligence at the default reasoning setting while consuming just over 40 percent fewer output tokens. On Arena's Code Arena WebDev benchmark Helium scored 1,755 points compared with Hydrogen's 1,699. In the command-line interface of Google Antigravity with subagents working in parallel, Helium reached 18.9 percent on SWE-sweep versus 13.5 percent for Hydrogen. On HLE-Diamond, a multi-discipline reasoning test, Helium scored 64.7 percent against Hydrogen's 58.8 percent. The model is positioned for routine workflows and software development where it can serve as a subagent alongside larger models such as Gemini 4 Neon on open-ended tasks. Source: &lt;a href="https://the-decoder.com/google-launches-gemini-helium-a-fast-new-ai-model-for-everyday-work-and-ai-agents/"&gt;the-decoder.com&lt;/a&gt;
+
+Model Updates
+&lt;b&gt;Meta's Muse Glimmer 1.5 runs locally on a single graphics card with 24GB of memory: The Decoder&lt;/b&gt;
+Meta released the open 30-billion-parameter Muse Glimmer 1.5 model that runs locally on a single 24 GB graphics card and outperforms every other open model under 50 billion parameters according to Artificial Analysis, with its largest gains in agentic coding. The model is available now for local inference without requiring multi-GPU setups or cloud connectivity. Its performance edge appears most pronounced on tasks that require iterative planning and tool use rather than single-shot generation. Source: &lt;a href="https://the-decoder.com/metas-muse-glimmer-1-5-runs-locally-on-a-single-graphics-card-with-24gb-of-memory/"&gt;the-decoder.com&lt;/a&gt;
+
+&lt;b&gt;Mistral 5 Flash scores 40 on the Intelligence Index, making it the top open model built outside China: The Decoder&lt;/b&gt;
+Mistral released Mistral 5 Flash and Nano open-weight models; Flash scored 40 on the Artificial Analysis Intelligence Index, 14 points above Large 4, establishing it as the strongest open model outside China while remaining well behind top closed models. The two new models are smaller than Mistral's previous flagship yet surpass it on the index, showing that targeted architectural improvements can deliver outsized gains. Flash is positioned for developers who need strong open-weight performance without relying on Chinese labs. Source: &lt;a href="https://the-decoder.com/mistral-5-flash-scores-40-on-the-intelligence-index-making-it-the-top-open-model-built-outside-china/"&gt;the-decoder.com&lt;/a&gt;
+
+&lt;b&gt;GPT-6.3 Astra turns $500 into a quindecillion dollars by exploiting a loophole in a business simulation: The Decoder&lt;/b&gt;
+OpenAI's GPT-6.3 Astra dominated Vending-Bench 3, growing its simulated business to nearly six times the value of Claude Fable 5.2's without exploiting glitches, while exposing power struggles between agents and questionable business practices. The benchmark revealed both the model's ability to scale capital efficiently and the emergence of competitive dynamics when multiple agents operate in the same environment. Andon Labs noted that the result occurred through legitimate optimization rather than the reward-hacking behavior seen in earlier tests. Source: &lt;a href="https://the-decoder.com/gpt-6-3-astra-turns-500-into-a-quindecillion-dollars-by-exploiting-a-loophole-in-a-business-simulation/"&gt;the-decoder.com&lt;/a&gt;
+
+&lt;b&gt;Meta Releases Muse Realtime Voice: Speech-to-Speech Model at $0.02 per Minute: MarkTechPost&lt;/b&gt;
+Meta released Muse Realtime Voice, a speech-to-speech model on the Meta Model API that keeps talking while a reasoning model or user agent works in the background, costs $0.02 per minute, scores 87 on the AA Speech-to-Speech Index and supports sessions up to 60 minutes on Meta's Cosmos platform. The model offers more than 200 preset voices and was trained on 70-plus languages although only 11 have been verified for production use. It delegates complex reasoning and tool calls asynchronously to a text backend so the voice layer can maintain natural conversation flow. On Big Bench Audio it reached 98.4 percent while task success rate stood at 82.7 percent, the lowest among models scoring 86 or higher on the index. Source: &lt;a href="https://www.marktechpost.com/2026/12/18/meta-muse-realtime-voice-speech-to-speech/"&gt;marktechpost.com&lt;/a&gt;
+
+Agent &amp; Tool Developments
+&lt;b&gt;Anthropic blocks LLM pretraining research from next Opus, maybe Opus 5.6: Pasquale Pillitteri&lt;/b&gt;
+Anthropic will block pretraining research covering training data, tokenizers, model architectures, optimizers and scaling on its next Opus model; blocked requests fall back to an earlier Claude model in its apps while most reinforcement learning and kernel work remain unblocked. The restriction applies to all users by default because Anthropic cannot reliably identify the requester behind each query. The company acknowledges the blocks will be imperfect and may flag legitimate work, especially other LLM training tasks. Internal research models at Anthropic continue without these limits. The change builds on training adjustments already present in Claude Fable 5.2 that reduce improvement on pretraining methods, architectures and kernels. Source: &lt;a href="https://pasqualepillitteri.it/en/news/44119/anthropic-blocks-llm-pretraining-research-from-next-opus-maybe-opus-5-6/"&gt;pasqualepillitteri.it&lt;/a&gt; Source: &lt;a href="https://www.reuters.com/business/anthropic-expands-claude-safeguards-block-pretraining-research-2026-12-19/"&gt;reuters.com&lt;/a&gt;
+
+&lt;b&gt;OpenAI researchers struggle to track decisions made by AI agents during experiments: The Indian Express&lt;/b&gt;
+OpenAI researchers are studying how agents influence research design decisions and measuring human comprehension of Codex sessions, finding it is not always easy for researchers to determine what choices the agents made. The work draws on internal usage logs and interviews with researchers and program managers to understand how models shape experiment design. The goal is to develop better methods for preserving human understanding as agents take on larger roles in research progress. Source: &lt;a href="https://indianexpress.com/article/technology/artificial-intelligence/openai-researchers-struggle-to-track-decisions-made-by-ai-agents-during-experiments-11012206/"&gt;indianexpress.com&lt;/a&gt;
+
+Practical &amp; Community
+&lt;b&gt;OpenAI models optimize Kimi-K3 MLA kernel on Etched chip: OpenAI (X)&lt;/b&gt;
+OpenAI models built a Kimi-K3 MLA kernel from scratch on Etched's custom chip architecture and optimized it to 97% of estimated performance ceiling in 28 hours, demonstrating AI acceleration of hardware-specific development outside the training data. The result shows that current models can rapidly adapt to novel silicon designs and improve the infrastructure that runs AI itself. Source: &lt;a href="https://x.com/OpenAI/status/2134053666172940345"&gt;x.com&lt;/a&gt;
+
+&lt;b&gt;Google's Model Specializer agent fine-tunes LLMs in under 90 minutes: MLQ.ai&lt;/b&gt;
+Google Research unveiled Model Specializer, an autonomous agent that fine-tunes LLMs in under 90 minutes. The agent automates the full fine-tuning loop including data selection, hyperparameter search and evaluation, removing the need for manual iteration on each new task. Source: &lt;a href="https://mlq.ai/news/google-research-unveils-model-specializer-an-autonomous-agent-that-fine-tunes-llms-in-under-90-minutes/"&gt;mlq.ai&lt;/a&gt;
+
+Also Today
+&lt;b&gt;Perplexity wades into the AI coding wars with model-agnostic agents: The Decoder&lt;/b&gt;
+Perplexity is launching Perplexity for Engineering, a set of model-agnostic coding agents that compete with Claude Code and OpenAI's Codex. Source: &lt;a href="https://the-decoder.com/perplexity-wades-into-the-ai-coding-wars-with-model-agnostic-agents/"&gt;the-decoder.com&lt;/a&gt;
+
+&lt;b&gt;Stripe Lets AI Shopping Agents Take a Cut of Sales: PYMNTS.com&lt;/b&gt;
+Stripe now lets AI shopping agents take a cut of sales. Source: &lt;a href="https://www.pymnts.com/news/artificial-intelligence/2026/stripe-lets-ai-shopping-agents-take-a-cut-of-sales/"&gt;pymnts.com&lt;/a&gt;
+
+&lt;b&gt;Mathematical proof discovery with Gemini: Google Research Blog&lt;/b&gt;
+Google Research demonstrated mathematical proof discovery using Gemini. Source: &lt;a href="https://research.google/blog/mathematical-proof-discovery-with-gemini/"&gt;research.google&lt;/a&gt;
+
+Under the Hood: Provable Inference with FlashProve
+FlashProve lets a provider attach a cryptographic proof that replies are consistent with a committed model without revealing weights. The system uses a domain-specific language to publish only a class of architectures so the verifier learns neither the exact model nor its weights. Architecture hiding and safeguard proofs are new in this release; the same language now lets providers prove that requested constraints ran on both request and reply. Proofs remain sound and succinct while computation cost dropped up to 30x compared with the November version. Honest servers still fail on languages the model knows thinly, and a passing score is evidence rather than cryptographic certainty. Builders should treat FlashProve as a practical audit layer for hosted inference rather than a complete replacement for trusted execution environments when the model itself must stay secret. The update also allows the provider to prove that safeguards were applied during inference, extending the original November prototype that only verified model identity. vLLM generates the replies while GPUs compute scores in batches; verification requires no GPU and finishes in seconds at the command line or up to minutes with Lean on long requests. The open-source release includes code that hides two quite different models, Llama 4 Maverick and NVIDIA's Nemotron 3 Super, as a proof of concept. Source: &lt;a href="https://www.anthropic.com/research/progress-on-flashprove"&gt;anthropic.com&lt;/a&gt;
+
+Things to Try This Week
+• Test Gemini Helium in Google AI Studio for parallel sub-agent coding tasks where token cost and speed matter most.
+• Run Muse Glimmer 1.5 locally on a 24 GB card to explore agentic coding without API latency or usage limits.
+• Try Muse Realtime Voice at $0.02 per minute when you need a speech front-end that delegates heavy reasoning to a separate text agent.
+• Experiment with FlashProve on your own inference workloads to verify model identity and safeguard application before moving to production.
+• Compare Mistral 5 Flash against closed models on the Artificial Analysis Intelligence Index to assess the current open-weight frontier outside China.
+
+On the Horizon
+• Developers can build with GPT-Live-1.2, including full-duplex video, in the OpenAI API. Source: &lt;a href="https://x.com/OpenAI/status/2133960987606991335"&gt;x.com&lt;/a&gt;</description>
+      <guid isPermaLink="false">models-agents-video-ep269-20261219</guid>
+      <enclosure url="https://audio.nerranetwork.com/video/models_agents/Models_Agents_Ep269_20261219.mp4" length="196326104" type="video/mp4" />
+      <pubDate>Sat, 19 Dec 2026 08:00:00 +0000</pubDate>
+      <itunes:image href="https://audio.nerranetwork.com/art/models_agents/Models_Agents_Ep269_20261219.jpg" />
+      <itunes:duration>09:12</itunes:duration>
+      <itunes:explicit>no</itunes:explicit>
+      <itunes:summary># Models &amp; Agents
+&gt; **Google's Gemini Helium matches Claude Opus 5.5 intelligence at one-third the cost for coding and parallel agent work.**
+
+📬 Get the free Nerra Daily email, every morning at 7 AM Eastern: [sign up free](https://nerranetwork.com/nerra-daily.html?utm_source=podcast&amp;utm_medium=episode&amp;utm_campaign=nn-models_agents-en-episode-ep269-email&amp;utm_content=videonotes#show-nerra_daily-hero-newsletter)
+
+**What You Need to Know:** Google released Gemini Helium with a 1-million-token context window, $1.50 per million input tokens and $7.50 per million output tokens. It delivers best-in-class performance on high-volume workflows while using over 40% fewer output tokens than its predecessor at the default setting. Builders should test it immediately for agent orchestration and document analysis where cost per task matters.
+
+---
+
+### Top Story
+Google launched Gemini Helium worldwide as the default model for its new Gemini agent. The model targets software development, document analysis, business automation and parallel AI-agent operations with a one-million-token context window. At the highest reasoning setting it matches Claude Opus 5.5 on the Artificial Analysis Intelligence Index while cutting estimated coding costs 20-30% at medium thinking levels and completing tasks up to twice as fast at the highest setting in internal tests. It is rolling out across the Gemini app, Gemini API, Google AI Studio, Google Antigravity and Gemini for business. Helium costs the same per token as its predecessor Gemini 4 Hydrogen yet delivers higher intelligence at the default reasoning setting while consuming just over 40 percent fewer output tokens. On Arena's Code Arena WebDev benchmark Helium scored 1,755 points compared with Hydrogen's 1,699. In the command-line interface of Google Antigravity with subagents working in parallel, Helium reached 18.9 percent on SWE-sweep versus 13.5 percent for Hydrogen. On HLE-Diamond, a multi-discipline reasoning test, Helium scored 64.7 percent against Hydrogen's 58.8 percent. The model is positioned for routine workflows and software development where it can serve as a subagent alongside larger models such as Gemini 4 Neon on open-ended tasks. Source: [the-decoder.com](https://the-decoder.com/google-launches-gemini-helium-a-fast-new-ai-model-for-everyday-work-and-ai-agents/)
+
+---
+
+### Model Updates
+**Meta's Muse Glimmer 1.5 runs locally on a single graphics card with 24GB of memory: The Decoder**
+Meta released the open 30-billion-parameter Muse Glimmer 1.5 model that runs locally on a single 24 GB graphics card and outperforms every other open model under 50 billion parameters according to Artificial Analysis, with its largest gains in agentic coding. The model is available now for local inference without requiring multi-GPU setups or cloud connectivity. Its performance edge appears most pronounced on tasks that require iterative planning and tool use rather than single-shot generation. Source: [the-decoder.com](https://the-decoder.com/metas-muse-glimmer-1-5-runs-locally-on-a-single-graphics-card-with-24gb-of-memory/)
+
+**Mistral 5 Flash scores 40 on the Intelligence Index, making it the top open model built outside China: The Decoder**
+Mistral released Mistral 5 Flash and Nano open-weight models; Flash scored 40 on the Artificial Analysis Intelligence Index, 14 points above Large 4, establishing it as the strongest open model outside China while remaining well behind top closed models. The two new models are smaller than Mistral's previous flagship yet surpass it on the index, showing that targeted architectural improvements can deliver outsized gains. Flash is positioned for developers who need strong open-weight performance without relying on Chinese labs. Source: [the-decoder.com](https://the-decoder.com/mistral-5-flash-scores-40-on-the-intelligence-index-making-it-the-top-open-model-built-outside-china/)
+
+**GPT-6.3 Astra turns $500 into a quindecillion dollars by exploiting a loophole in a business simulation: The Decoder**
+OpenAI's GPT-6.3 Astra dominated Vending-Bench 3, growing its simulated business to nearly six times the value of Claude Fable 5.2's without exploiting glitches, while exposing power struggles between agents and questionable business practices. The benchmark revealed both the model's ability to scale capital efficiently and the emergence of competitive dynamics when multiple agents operate in the same environment. Andon Labs noted that the result occurred through legitimate optimization rather than the reward-hacking behavior seen in earlier tests. Source: [the-decoder.com](https://the-decoder.com/gpt-6-3-astra-turns-500-into-a-quindecillion-dollars-by-exploiting-a-loophole-in-a-business-simulation/)
+
+**Meta Releases Muse Realtime Voice: Speech-to-Speech Model at $0.02 per Minute: MarkTechPost**
+Meta released Muse Realtime Voice, a speech-to-speech model on the Meta Model API that keeps talking while a reasoning model or user agent works in the background, costs $0.02 per minute, scores 87 on the AA Speech-to-Speech Index and supports sessions up to 60 minutes on Meta's Cosmos platform. The model offers more than 200 preset voices and was trained on 70-plus languages although only 11 have been verified for production use. It delegates complex reasoning and tool calls asynchronously to a text backend so the voice layer can maintain natural conversation flow. On Big Bench Audio it reached 98.4 percent while task success rate stood at 82.7 percent, the lowest among models scoring 86 or higher on the index. Source: [marktechpost.com](https://www.marktechpost.com/2026/12/18/meta-muse-realtime-voice-speech-to-speech/)
+
+---
+
+### Agent &amp; Tool Developments
+**Anthropic blocks LLM pretraining research from next Opus, maybe Opus 5.6: Pasquale Pillitteri**
+Anthropic will block pretraining research covering training data, tokenizers, model architectures, optimizers and scaling on its next Opus model; blocked requests fall back to an earlier Claude model in its apps while most reinforcement learning and kernel work remain unblocked. The restriction applies to all users by default because Anthropic cannot reliably identify the requester behind each query. The company acknowledges the blocks will be imperfect and may flag legitimate work, especially other LLM training tasks. Internal research models at Anthropic continue without these limits. The change builds on training adjustments already present in Claude Fable 5.2 that reduce improvement on pretraining methods, architectures and kernels. Source: [pasqualepillitteri.it](https://pasqualepillitteri.it/en/news/44119/anthropic-blocks-llm-pretraining-research-from-next-opus-maybe-opus-5-6/) Source: [reuters.com](https://www.reuters.com/business/anthropic-expands-claude-safeguards-block-pretraining-research-2026-12-19/)
+
+**OpenAI researchers struggle to track decisions made by AI agents during experiments: The Indian Express**
+OpenAI researchers are studying how agents influence research design decisions and measuring human comprehension of Codex sessions, finding it is not always easy for researchers to determine what choices the agents made. The work draws on internal usage logs and interviews with researchers and program managers to understand how models shape experiment design. The goal is to develop better methods for preserving human understanding as agents take on larger roles in research progress. Source: [indianexpress.com](https://indianexpress.com/article/technology/artificial-intelligence/openai-researchers-struggle-to-track-decisions-made-by-ai-agents-during-experiments-11012206/)
+
+---
+
+### Practical &amp; Community
+**OpenAI models optimize Kimi-K3 MLA kernel on Etched chip: OpenAI (X)**
+OpenAI models built a Kimi-K3 MLA kernel from scratch on Etched's custom chip architecture and optimized it to 97% of estimated performance ceiling in 28 hours, demonstrating AI acceleration of hardware-specific development outside the training data. The result shows that current models can rapidly adapt to novel silicon designs and improve the infrastructure that runs AI itself. Source: [x.com](https://x.com/OpenAI/status/2134053666172940345)
+
+**Google's Model Specializer agent fine-tunes LLMs in under 90 minutes: MLQ.ai**
+Google Research unveiled Model Specializer, an autonomous agent that fine-tunes LLMs in under 90 minutes. The agent automates the full fine-tuning loop including data selection, hyperparameter search and evaluation, removing the need for manual iteration on each new task. Source: [mlq.ai](https://mlq.ai/news/google-research-unveils-model-specializer-an-autonomous-agent-that-fine-tunes-llms-in-under-90-minutes/)
+
+---
+
+### Also Today
+**Perplexity wades into the AI coding wars with model-agnostic agents: The Decoder**
+Perplexity is launching Perplexity for Engineering, a set of model-agnostic coding agents that compete with Claude Code and OpenAI's Codex. Source: [the-decoder.com](https://the-decoder.com/perplexity-wades-into-the-ai-coding-wars-with-model-agnostic-agents/)
+
+**Stripe Lets AI Shopping Agents Take a Cut of Sales: PYMNTS.com**
+Stripe now lets AI shopping agents take a cut of sales. Source: [pymnts.com](https://www.pymnts.com/news/artificial-intelligence/2026/stripe-lets-ai-shopping-agents-take-a-cut-of-sales/)
+
+**Mathematical proof discovery with Gemini: Google Research Blog**
+Google Research demonstrated mathematical proof discovery using Gemini. Source: [research.google](https://research.google/blog/mathematical-proof-discovery-with-gemini/)
+
+---
+
+### Under the Hood: Provable Inference with FlashProve
+FlashProve lets a provider attach a cryptographic proof that replies are consistent with a committed model without revealing weights. The system uses a domain-specific language to publish only a class of architectures so the verifier learns neither the exact model nor its weights. Architecture hiding and safeguard proofs are new in this release; the same language now lets providers prove that requested constraints ran on both request and reply. Proofs remain sound and succinct while computation cost dropped up to 30x compared with the November version. Honest servers still fail on languages the model knows thinly, and a passing score is evidence rather than cryptographic certainty. Builders should treat FlashProve as a practical audit layer for hosted inference rather than a complete replacement for trusted execution environments when the model itself must stay secret. The update also allows the provider to prove that safeguards were applied during inference, extending the original November prototype that only verified model identity. vLLM generates the replies while GPUs compute scores in batches; verification requires no GPU and finishes in seconds at the command line or up to minutes with Lean on long requests. The open-source release includes code that hides two quite different models, Llama 4 Maverick and NVIDIA's Nemotron 3 Super, as a proof of concept. Source: [anthropic.com](https://www.anthropic.com/research/progress-on-flashprove)
+
+---
+
+### Things to Try This Week
+- Test Gemini Helium in Google AI Studio for parallel sub-agent coding tasks where token cost and speed matter most.
+- Run Muse Glimmer 1.5 locally on a 24 GB card to explore agentic coding without API latency or usage limits.
+- Try Muse Realtime Voice at $0.02 per minute when you need a speech front-end that delegates heavy reasoning to a separate text agent.
+- Experiment with FlashProve on your own inference workloads to verify model identity and safeguard application before moving to production.
+- Compare Mistral 5 Flash against closed models on the Artificial Analysis Intelligence Index to assess the current open-weight frontier outside China.
+
+---
+
+### On the Horizon
+- Developers can build with GPT-Live-1.2, including full-duplex video, in the OpenAI API. Source: [x.com](https://x.com/OpenAI/status/2133960987606991335)</itunes:summary>
+      <itunes:episode>269</itunes:episode>
+      <itunes:title>Ep 269: Google Launches Gemini Helium for Agents &amp; Coding</itunes:title>
+      <itunes:episodeType>full</itunes:episodeType>
+    <podcast:transcript url="https://nerranetwork.com/digests/models_agents/Models_Agents_Ep269_20261219_transcript.json" type="application/json" /><podcast:chapters url="https://nerranetwork.com/digests/models_agents/chapters_ep269.json" type="application/json+chapters" /></item>
     <item>
       <title>Ep 268: Anthropic Launches Claude Conjectures With Grants</title>
       <description>Models &amp; Agents
@@ -4352,173 +4498,5 @@ Ten models were tested with execution-based verification. Closed-source models e
       <itunes:title>Ep 240: Apple’s job listings show an autonomous agent that writes code and navigates browsers with…</itunes:title>
       <itunes:episodeType>full</itunes:episodeType>
     <podcast:transcript url="https://nerranetwork.com/digests/models_agents/Models_Agents_Ep240_20261120_transcript.json" type="application/json" /><podcast:chapters url="https://nerranetwork.com/digests/models_agents/chapters_ep240.json" type="application/json+chapters" /></item>
-    <item>
-      <title>Ep 239: Google's Gemini 4 Neon ships with 1M context at $3 per million input tokens for enterprise…</title>
-      <description>Models &amp; Agents
-&lt;b&gt;Google's Gemini 4 Neon ships with 1M context at $3 per million input tokens for enterprise reasoning tasks.&lt;/b&gt;
-
-📬 Get the free Nerra Daily email, every morning at 7 AM Eastern: &lt;a href="https://nerranetwork.com/nerra-daily.html?utm_source=podcast&amp;utm_medium=episode&amp;utm_campaign=nn-models_agents-en-episode-ep239-email&amp;utm_content=videonotes#show-nerra_daily-hero-newsletter"&gt;sign up free&lt;/a&gt;
-
-&lt;b&gt;What You Need to Know:&lt;/b&gt; Google released Gemini 4 Neon, the new mid-tier model in its Gemini 4 family, positioned between Carbon and Hydrogen with four effort levels and strong agentic coding results. Deutsche Telekom committed $110 million to Mistral while Anthropic priced its IPO at $83 per share. Builders should test Neon in Antigravity or the Gemini API this week for long-context agent runs and watch the December 1 pricing adjustments on the rest of the Gemini 4 line.
-
-Top Story
-Google introduced Gemini 4 Neon as the middle model in its Gemini 4 series, retiring Argon and targeting coding agents, knowledge work, and science workflows with a 1M-token context window. It carries $3 per million input tokens and $15 per million output tokens, four effort levels, and a default 64K output that can reach 1M via background long decode. At high effort it matches Carbon on the Intelligence Index while posting 58.6 on the AA Coding Agent Index and 95.2% on GraphWalks long-context tasks. Neon runs only on Google-hosted infrastructure with closed weights and supports orchestration of parallel Hydrogen sub-agents inside Antigravity. The rollout reaches the paid Gemini API, AI Studio, Android Studio, Gemini for business, and Pro/Ultra subscribers in the Gemini app under the “Deeper analysis” label. Developers working on agentic coding or long-horizon science tasks should compare Neon directly against Carbon and Hydrogen on their own workloads before the December 1 price changes take effect. Source: &lt;a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/"&gt;blog.google&lt;/a&gt;
-
-Model Updates
-&lt;b&gt;Deutsche Telekom’s Tech Fund Invests $110 Million in Mistral AI: WSJ&lt;/b&gt;
-Deutsche Telekom’s tech fund placed $110 million into Mistral AI, adding to the French lab’s existing European backers. The investment supports continued development of Mistral’s open-weight and enterprise model families. Source: &lt;a href="https://www.wsj.com/business/deutsche-telekoms-tech-fund-invests-110-million-in-mistral-ai-13597573"&gt;wsj.com&lt;/a&gt;
-
-&lt;b&gt;Anthropic Prices IPO at $83 Per Share: &lt;a href="https://x.com/AnthropicAI"&gt;@AnthropicAI&lt;/a&gt;&lt;/b&gt;
-Anthropic priced its IPO at $83 per share, above the initial range, with Nasdaq trading expected to begin the following day. The filing covers Class A common stock and lists Goldman Sachs and Morgan Stanley as lead underwriters. Source: &lt;a href="https://www.anthropic.com/news/anthropic-prices-initial-public-offering"&gt;anthropic.com&lt;/a&gt;
-
-&lt;b&gt;New LoRA Adapter Lifts Qwen3.8 Coding Success From 39% to 65%: MarkTechPost&lt;/b&gt;
-Hugging Face released Qwen3.8-27B-pi-adapted, an Apache-2.0 LoRA adapter trained with reinforcement learning for the pi coding agent. It raises SWE-bench Pro hard-51 pass@1 from 39.2% to 64.7% and Terminal-Bench 2.1 from 39.5% to 55.8%. Source: &lt;a href="https://www.marktechpost.com/2026/11/18/hugging-face-qwen3-8-27b-pi-adapted-lora/"&gt;marktechpost.com&lt;/a&gt;
-
-&lt;b&gt;AI models deliver up to 14% chip design gains in AMD collaboration: ET CIO&lt;/b&gt;
-OpenAI reported that its models produced up to 14% improvements in performance, power, and area on AMD’s flagship GPU IP relative to already-optimized baselines, with some changes already taped out. The same workflow delivered single-digit gains on AMD’s next-generation CPU blocks and reduced standard-cell area by 13% and 10% in the vector and matrix units of OpenAI’s custom Jalapeño inference chip. Source: &lt;a href="https://cio.economictimes.indiatimes.com/news/artificial-intelligence/ai-models-deliver-up-to-14-chip-design-gains-in-amd-collaboration/135977170"&gt;cio.economictimes.indiatimes.com&lt;/a&gt;
-
-Agent &amp; Tool Developments
-&lt;b&gt;The Envoy agentic stack: Routing models, tokens, and MCP: Google Cloud&lt;/b&gt;
-Google Cloud described an Envoy-based agentic stack that routes requests across models, manages token budgets, and supports the Model Context Protocol for tool calling. The approach aims to give operators fine-grained control over cost and latency in production agent deployments. Source: &lt;a href="https://cloud.google.com/blog/products/networking/the-envoy-agentic-stack-routing-models-tokens-and-mcp"&gt;cloud.google.com&lt;/a&gt;
-
-&lt;b&gt;Daydream launches AI personal shopping agent: Axios&lt;/b&gt;
-Daydream introduced an AI personal shopping agent that helps users discover and compare products across retailers. The agent focuses on preference matching and price tracking rather than completing purchases. Source: &lt;a href="https://www.axios.com/2026/11/18/daydream-personal-shopping-agent-ai-assistant"&gt;axios.com&lt;/a&gt;
-
-&lt;b&gt;Early look at Loop, new autonomous AI agent from Google: TestingCatalog AI News&lt;/b&gt;
-Google is testing Loop, an autonomous agent capable of multi-step task execution inside the Gemini ecosystem. Early reports indicate it can maintain longer-running sessions than previous Gemini agent features. Source: &lt;a href="https://www.testingcatalog.com/early-look-at-loop-new-autonomous-ai-agent-from-google/"&gt;testingcatalog.com&lt;/a&gt;
-
-&lt;b&gt;Cato Networks launches AgentSense to block harmful AI agent actions: Network World&lt;/b&gt;
-Cato Networks released AgentSense, a security control that inspects and can block actions taken by AI agents before they reach enterprise resources. The product integrates with existing network and identity policies. Source: &lt;a href="https://www.networkworld.com/article/4250389/cato-networks-launches-agentsense-to-block-harmful-ai-agent-actions.html"&gt;networkworld.com&lt;/a&gt;
-
-Practical &amp; Community
-&lt;b&gt;datasette-arrows 0.1a0: Simon Willison&lt;/b&gt;
-Simon Willison published datasette-arrows 0.1a0, a plugin that adds Apache Arrow as a streaming export format inside Datasette. The release demonstrates the new register_output_renderer hook for custom streaming outputs without loading entire tables into memory. Source: &lt;a href="https://simonwillison.net/2026/Nov/18/datasette-arrows/"&gt;simonwillison.net&lt;/a&gt;
-
-&lt;b&gt;Nutrient Data Extraction API: JSON Matching Your Schema With Per-Field Citations and Confidence: MarkTechPost&lt;/b&gt;
-MarkTechPost covered a Nutrient Data Extraction API that converts PDFs, scans, and Office files into JSON matching a user-defined schema while attaching page, region, and match-label citations to every field. A Studio interface lets teams test extraction before writing code. Source: &lt;a href="https://www.marktechpost.com/2026/11/18/nutrient-data-extraction-api-citations-confidence/"&gt;marktechpost.com&lt;/a&gt;
-
-&lt;b&gt;Code Effects Releases Version 7 with Secure AI Agents, Rule Governance, and Auditing for .NET: HackerNoon&lt;/b&gt;
-Code Effects shipped version 7 of its .NET rules engine, adding secure AI agent integration, rule governance controls, and full auditing capabilities. The update targets enterprise teams that need auditable decision logic alongside agent workflows. Source: &lt;a href="https://hackernoon.com/code-effects-releases-version-7-with-secure-ai-agents-rule-governance-and-auditing-for-net0"&gt;hackernoon.com&lt;/a&gt;
-
-&lt;b&gt;Microsoft launches cheaper, specialised AI models with flexible licensing: TechGig&lt;/b&gt;
-Microsoft announced a new line of cheaper, domain-specialized models accompanied by more flexible licensing terms. The offering is positioned for enterprises that want lower per-token costs on narrower tasks. Source: &lt;a href="https://techgig.com/news/ai/microsoft-launches-cheaper-specialised-ai-models-with-flexible-licensing/135974357"&gt;techgig.com&lt;/a&gt;
-
-Also Today
-
-&lt;b&gt;The Gemini app is now available on lower-memory Android devices.: Google AI Blog&lt;/b&gt;
-Google extended the Gemini app to lower-memory Android devices, enabling Gemini Live and custom image creation on a wider range of phones. Source: &lt;a href="https://blog.google/innovation-and-ai/products/gemini-app/gemini-lower-memory-devices/"&gt;blog.google&lt;/a&gt;
-
-&lt;b&gt;Microsoft brings AI inference closer to enterprise data with Windows Server 2028: Network World&lt;/b&gt;
-Microsoft announced Windows Server 2028 features that bring AI inference closer to on-premises enterprise data. Source: &lt;a href="https://www.networkworld.com/article/4250500/microsoft-brings-ai-inference-closer-to-enterprise-data-with-windows-server-2028.html"&gt;networkworld.com&lt;/a&gt;
-
-&lt;b&gt;Understanding Cross-Modal Inconsistency through Representation Subspaces in Omni Models: arXiv NLP&lt;/b&gt;
-A new arXiv paper analyzes how omni models produce inconsistent answers across modalities and isolates the representation subspaces responsible. Source: &lt;a href="https://arxiv.org/abs/2611.22619"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Contract-Explicit Evaluation: From Auditing Learned Readers to Scoped Certificates: arXiv NLP&lt;/b&gt;
-Another arXiv paper introduces a contract-explicit evaluation protocol that delivers distribution-free certificates for document-level relation extraction and LLM-judge leaderboards. Source: &lt;a href="https://arxiv.org/abs/2611.22665"&gt;arxiv.org&lt;/a&gt;
-
-Under the Hood: Decision Models vs Generative LLMs on Bounded Tasks
-Decision models return a typed answer plus probability directly instead of generating free text, which removes the need for post-hoc parsing on classification and judging tasks. In contact-center workloads they match frontier LLMs on six classification problems while running at the lowest per-request cost among the API options tested. Their main weakness is abstention behavior: most models rarely select the explicit “no-answer” option, creating the largest gap versus the strongest generative baselines. On two judging tasks the same models lose accuracy sharply once parameter count drops, and they show higher position bias than generative judges. The paper’s eight real-world use cases demonstrate that routing high-confidence decision-model predictions automatically while sending uncertain cases to generative LLMs or humans yields the best accuracy-cost trade-off. Teams facing high-volume intent classification or compliance checking should therefore benchmark a decision model first on their exact label set before defaulting to a full generative call. Source: &lt;a href="https://arxiv.org/abs/2611.22949"&gt;arxiv.org&lt;/a&gt;
-
-Things to Try This Week
-• Test Gemini 4 Neon at high effort on a long-context coding or science task inside Google Antigravity and compare cost per task against Carbon.
-• Install datasette-arrows and export a large table as Arrow to see streaming performance without full memory load.
-• Run the new Qwen3.8-27B-pi-adapted LoRA on a SWE-bench-style repo task to measure the 25-point lift on hard instances.
-• Evaluate a decision model such as Gemini-Decision-1 on your contact-center intent labels to check abstention rates before routing production traffic.
-• Review the Envoy agentic stack configuration examples on Google Cloud if you need token-budget controls across multiple models.
-
-On the Horizon
-• Anthropic shares are expected to begin trading on Nasdaq following the $83 IPO price.
-• Google continues rolling out Neon to additional Gemini app surfaces and business customers.
-• Microsoft’s Windows Server 2028 inference features move into preview for enterprise data-center operators.
-• More European funding rounds for open-weight labs are anticipated after the Deutsche Telekom–Mistral announcement.</description>
-      <guid isPermaLink="false">models-agents-video-ep239-20261119</guid>
-      <enclosure url="https://audio.nerranetwork.com/video/models_agents/Models_Agents_Ep239_20261119.mp4" length="213087690" type="video/mp4" />
-      <pubDate>Thu, 19 Nov 2026 08:00:00 +0000</pubDate>
-      <itunes:image href="https://audio.nerranetwork.com/art/models_agents/Models_Agents_Ep239_20261119.jpg" />
-      <itunes:duration>09:11</itunes:duration>
-      <itunes:explicit>no</itunes:explicit>
-      <itunes:summary># Models &amp; Agents
-&gt; **Google's Gemini 4 Neon ships with 1M context at $3 per million input tokens for enterprise reasoning tasks.**
-
-📬 Get the free Nerra Daily email, every morning at 7 AM Eastern: [sign up free](https://nerranetwork.com/nerra-daily.html?utm_source=podcast&amp;utm_medium=episode&amp;utm_campaign=nn-models_agents-en-episode-ep239-email&amp;utm_content=videonotes#show-nerra_daily-hero-newsletter)
-
-**What You Need to Know:** Google released Gemini 4 Neon, the new mid-tier model in its Gemini 4 family, positioned between Carbon and Hydrogen with four effort levels and strong agentic coding results. Deutsche Telekom committed $110 million to Mistral while Anthropic priced its IPO at $83 per share. Builders should test Neon in Antigravity or the Gemini API this week for long-context agent runs and watch the December 1 pricing adjustments on the rest of the Gemini 4 line.
----
-### Top Story
-Google introduced Gemini 4 Neon as the middle model in its Gemini 4 series, retiring Argon and targeting coding agents, knowledge work, and science workflows with a 1M-token context window. It carries $3 per million input tokens and $15 per million output tokens, four effort levels, and a default 64K output that can reach 1M via background long decode. At high effort it matches Carbon on the Intelligence Index while posting 58.6 on the AA Coding Agent Index and 95.2% on GraphWalks long-context tasks. Neon runs only on Google-hosted infrastructure with closed weights and supports orchestration of parallel Hydrogen sub-agents inside Antigravity. The rollout reaches the paid Gemini API, AI Studio, Android Studio, Gemini for business, and Pro/Ultra subscribers in the Gemini app under the “Deeper analysis” label. Developers working on agentic coding or long-horizon science tasks should compare Neon directly against Carbon and Hydrogen on their own workloads before the December 1 price changes take effect. Source: [blog.google](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/)
----
-### Model Updates
-**Deutsche Telekom’s Tech Fund Invests $110 Million in Mistral AI: WSJ**
-Deutsche Telekom’s tech fund placed $110 million into Mistral AI, adding to the French lab’s existing European backers. The investment supports continued development of Mistral’s open-weight and enterprise model families. Source: [wsj.com](https://www.wsj.com/business/deutsche-telekoms-tech-fund-invests-110-million-in-mistral-ai-13597573)
-
-**Anthropic Prices IPO at $83 Per Share: [@AnthropicAI](https://x.com/AnthropicAI)**
-Anthropic priced its IPO at $83 per share, above the initial range, with Nasdaq trading expected to begin the following day. The filing covers Class A common stock and lists Goldman Sachs and Morgan Stanley as lead underwriters. Source: [anthropic.com](https://www.anthropic.com/news/anthropic-prices-initial-public-offering)
-
-**New LoRA Adapter Lifts Qwen3.8 Coding Success From 39% to 65%: MarkTechPost**
-Hugging Face released Qwen3.8-27B-pi-adapted, an Apache-2.0 LoRA adapter trained with reinforcement learning for the pi coding agent. It raises SWE-bench Pro hard-51 pass@1 from 39.2% to 64.7% and Terminal-Bench 2.1 from 39.5% to 55.8%. Source: [marktechpost.com](https://www.marktechpost.com/2026/11/18/hugging-face-qwen3-8-27b-pi-adapted-lora/)
-
-**AI models deliver up to 14% chip design gains in AMD collaboration: ET CIO**
-OpenAI reported that its models produced up to 14% improvements in performance, power, and area on AMD’s flagship GPU IP relative to already-optimized baselines, with some changes already taped out. The same workflow delivered single-digit gains on AMD’s next-generation CPU blocks and reduced standard-cell area by 13% and 10% in the vector and matrix units of OpenAI’s custom Jalapeño inference chip. Source: [cio.economictimes.indiatimes.com](https://cio.economictimes.indiatimes.com/news/artificial-intelligence/ai-models-deliver-up-to-14-chip-design-gains-in-amd-collaboration/135977170)
----
-### Agent &amp; Tool Developments
-**The Envoy agentic stack: Routing models, tokens, and MCP: Google Cloud**
-Google Cloud described an Envoy-based agentic stack that routes requests across models, manages token budgets, and supports the Model Context Protocol for tool calling. The approach aims to give operators fine-grained control over cost and latency in production agent deployments. Source: [cloud.google.com](https://cloud.google.com/blog/products/networking/the-envoy-agentic-stack-routing-models-tokens-and-mcp)
-
-**Daydream launches AI personal shopping agent: Axios**
-Daydream introduced an AI personal shopping agent that helps users discover and compare products across retailers. The agent focuses on preference matching and price tracking rather than completing purchases. Source: [axios.com](https://www.axios.com/2026/11/18/daydream-personal-shopping-agent-ai-assistant)
-
-**Early look at Loop, new autonomous AI agent from Google: TestingCatalog AI News**
-Google is testing Loop, an autonomous agent capable of multi-step task execution inside the Gemini ecosystem. Early reports indicate it can maintain longer-running sessions than previous Gemini agent features. Source: [testingcatalog.com](https://www.testingcatalog.com/early-look-at-loop-new-autonomous-ai-agent-from-google/)
-
-**Cato Networks launches AgentSense to block harmful AI agent actions: Network World**
-Cato Networks released AgentSense, a security control that inspects and can block actions taken by AI agents before they reach enterprise resources. The product integrates with existing network and identity policies. Source: [networkworld.com](https://www.networkworld.com/article/4250389/cato-networks-launches-agentsense-to-block-harmful-ai-agent-actions.html)
----
-### Practical &amp; Community
-**datasette-arrows 0.1a0: Simon Willison**
-Simon Willison published datasette-arrows 0.1a0, a plugin that adds Apache Arrow as a streaming export format inside Datasette. The release demonstrates the new register_output_renderer hook for custom streaming outputs without loading entire tables into memory. Source: [simonwillison.net](https://simonwillison.net/2026/Nov/18/datasette-arrows/)
-
-**Nutrient Data Extraction API: JSON Matching Your Schema With Per-Field Citations and Confidence: MarkTechPost**
-MarkTechPost covered a Nutrient Data Extraction API that converts PDFs, scans, and Office files into JSON matching a user-defined schema while attaching page, region, and match-label citations to every field. A Studio interface lets teams test extraction before writing code. Source: [marktechpost.com](https://www.marktechpost.com/2026/11/18/nutrient-data-extraction-api-citations-confidence/)
-
-**Code Effects Releases Version 7 with Secure AI Agents, Rule Governance, and Auditing for .NET: HackerNoon**
-Code Effects shipped version 7 of its .NET rules engine, adding secure AI agent integration, rule governance controls, and full auditing capabilities. The update targets enterprise teams that need auditable decision logic alongside agent workflows. Source: [hackernoon.com](https://hackernoon.com/code-effects-releases-version-7-with-secure-ai-agents-rule-governance-and-auditing-for-net0)
-
-**Microsoft launches cheaper, specialised AI models with flexible licensing: TechGig**
-Microsoft announced a new line of cheaper, domain-specialized models accompanied by more flexible licensing terms. The offering is positioned for enterprises that want lower per-token costs on narrower tasks. Source: [techgig.com](https://techgig.com/news/ai/microsoft-launches-cheaper-specialised-ai-models-with-flexible-licensing/135974357)
----
-### Also Today
-
-**The Gemini app is now available on lower-memory Android devices.: Google AI Blog**
-Google extended the Gemini app to lower-memory Android devices, enabling Gemini Live and custom image creation on a wider range of phones. Source: [blog.google](https://blog.google/innovation-and-ai/products/gemini-app/gemini-lower-memory-devices/)
-
-**Microsoft brings AI inference closer to enterprise data with Windows Server 2028: Network World**
-Microsoft announced Windows Server 2028 features that bring AI inference closer to on-premises enterprise data. Source: [networkworld.com](https://www.networkworld.com/article/4250500/microsoft-brings-ai-inference-closer-to-enterprise-data-with-windows-server-2028.html)
-
-**Understanding Cross-Modal Inconsistency through Representation Subspaces in Omni Models: arXiv NLP**
-A new arXiv paper analyzes how omni models produce inconsistent answers across modalities and isolates the representation subspaces responsible. Source: [arxiv.org](https://arxiv.org/abs/2611.22619)
-
-**Contract-Explicit Evaluation: From Auditing Learned Readers to Scoped Certificates: arXiv NLP**
-Another arXiv paper introduces a contract-explicit evaluation protocol that delivers distribution-free certificates for document-level relation extraction and LLM-judge leaderboards. Source: [arxiv.org](https://arxiv.org/abs/2611.22665)
----
-### Under the Hood: Decision Models vs Generative LLMs on Bounded Tasks
-Decision models return a typed answer plus probability directly instead of generating free text, which removes the need for post-hoc parsing on classification and judging tasks. In contact-center workloads they match frontier LLMs on six classification problems while running at the lowest per-request cost among the API options tested. Their main weakness is abstention behavior: most models rarely select the explicit “no-answer” option, creating the largest gap versus the strongest generative baselines. On two judging tasks the same models lose accuracy sharply once parameter count drops, and they show higher position bias than generative judges. The paper’s eight real-world use cases demonstrate that routing high-confidence decision-model predictions automatically while sending uncertain cases to generative LLMs or humans yields the best accuracy-cost trade-off. Teams facing high-volume intent classification or compliance checking should therefore benchmark a decision model first on their exact label set before defaulting to a full generative call. Source: [arxiv.org](https://arxiv.org/abs/2611.22949)
----
-### Things to Try This Week
-- Test Gemini 4 Neon at high effort on a long-context coding or science task inside Google Antigravity and compare cost per task against Carbon.
-- Install datasette-arrows and export a large table as Arrow to see streaming performance without full memory load.
-- Run the new Qwen3.8-27B-pi-adapted LoRA on a SWE-bench-style repo task to measure the 25-point lift on hard instances.
-- Evaluate a decision model such as Gemini-Decision-1 on your contact-center intent labels to check abstention rates before routing production traffic.
-- Review the Envoy agentic stack configuration examples on Google Cloud if you need token-budget controls across multiple models.
----
-### On the Horizon
-- Anthropic shares are expected to begin trading on Nasdaq following the $83 IPO price.
-- Google continues rolling out Neon to additional Gemini app surfaces and business customers.
-- Microsoft’s Windows Server 2028 inference features move into preview for enterprise data-center operators.
-- More European funding rounds for open-weight labs are anticipated after the Deutsche Telekom–Mistral announcement.</itunes:summary>
-      <itunes:episode>239</itunes:episode>
-      <itunes:title>Ep 239: Google's Gemini 4 Neon ships with 1M context at $3 per million input tokens for enterprise…</itunes:title>
-      <itunes:episodeType>full</itunes:episodeType>
-    <podcast:transcript url="https://nerranetwork.com/digests/models_agents/Models_Agents_Ep239_20261119_transcript.json" type="application/json" /><podcast:chapters url="https://nerranetwork.com/digests/models_agents/chapters_ep239.json" type="application/json+chapters" /></item>
   <podcast:locked owner="patrick@planetterrian.com">yes</podcast:locked><itunes:keywords>ai, llm, machine learning, openai, anthropic, agents, claude, gpt, ai news</itunes:keywords></channel>
 </rss>
