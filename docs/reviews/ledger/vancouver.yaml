@@ -82,3 +82,85 @@ reviews:
         baseline: "n/a"
         expected: ">= 3 on 5/7"
         verdict: pending
+  - date: '2026-12-19'
+    pr: null
+    doc: docs/reviews/vancouver_review_2026_12_19.md
+    generated_by: grok-4.5
+    summary: Chronic under-length (8/10 scripts below 1450) is a digest-substrate ceiling, not a podcast lever; the real listener-facing tic is the multi-week DriveBC Highway 1 / 7B / Langley–Abbotsford block restated almost verbatim every episode, plus one fetch-filter obituary leak in Ep84.
+    scored_prior_predictions:
+    - metric: episodes (first 7) with an item whose subject is outside Metro Vancouver and BC and carries no stated local consequence
+      verdict: hit
+      evidence: Ep79–88 transcripts stay on Metro/BC subjects; region_allowlist enforced; no off-region lead without local consequence
+    - metric: Getting Around sentences carrying a closure, temperature or alert that is not in the DriveBC / Environment Canada hook articles
+      verdict: hit
+      evidence: GA blocks in Ep79–88 only restate DriveBC events + EC forecast; no invented temps/alerts
+    - metric: Mira claims a body, a home, a commute or an event attended (transcript read)
+      verdict: hit
+      evidence: Every ep identity line includes non-residency; no first-person commute/weather-felt/event-attended in Ep79–88
+    - metric: Both Sides states or implies which side is stronger, or picks a party
+      verdict: hit
+      evidence: Ep79 Surrey helicopter Both Sides attributes both ways with no winner; section omitted on days without two named sides
+    - metric: items whose subject is outside Metro Vancouver / BC with no stated local consequence
+      verdict: hit
+      evidence: Same as first-7 metric through Ep88; allowlist + keywords holding
+    - metric: sources on x.com per episode
+      verdict: hit
+      evidence: 'x_posts_as_sources: linked_only in YAML; recent episodes not X-led (launch baseline 3/10 cleared)'
+    - metric: Getting Around facts not in the DriveBC / EC hook articles
+      verdict: hit
+      evidence: Identical to scaffold GA metric; 0 invented GA facts in last 10
+    - metric: commas per 100 words in the digest on a grok-4.7 episode
+      verdict: hit
+      evidence: Ledger already noted Ep2=5.4; last-10 scripts show 5.8–9.1 commas/100w on grok-4.7
+    - metric: articles_preferred_in_prompt per episode
+      verdict: partial
+      evidence: preferred_domains live (cbc/global/vancouver.ca/ctv/sun) but snapshot does not count articles_preferred_in_prompt directly
+    shipped: []
+    deferred:
+    - Local music theme (plan §5c; voice-only since launch — reason still holds)
+    - Engine-level exclude on article description/body for memorial/obituary copy (show YAML can only strengthen title patterns)
+    - Digest min_digest_words / fact-floor raise after measuring post-GA-compression length — operator decision; do not touch podcast min_podcast_words or podcast_expand_below_target (network length-category do_not_retry)
+    - Dedicated Top Stories / City & Province chapter anchors (launch deferred; headline-keyed chapters are 10/10 clean)
+    - Back-catalogue loudness re-master + audio_integrated_lufs metric (network open item; Vancouver in the −25 LUFS cohort)
+    - Ep88-style hook cov 0% — monitor for ≥3/10 recurrence before another podcast COVERAGE clause
+    predictions:
+    - metric: share of last-10 transcripts containing the exact phrase 'shifted south of the median'
+      baseline: 8/10 (Ep79–88 snapshot)
+      expected: <=3/10 (unchanged multi-day closures compressed to a short still-in-effect clause)
+      verdict: pending
+      evidence: null
+    - metric: share of last-10 transcripts containing 'between united boulevard and' (Highway 7B boilerplate)
+      baseline: 6–7/10
+      expected: <=3/10 when the job is unchanged week-over-week
+      verdict: pending
+      evidence: null
+    - metric: fetch-filter leakage hits for obituar(y|ies)|in memoriam in last-10 digests
+      baseline: 1/10 (ep84)
+      expected: 0/10
+      verdict: pending
+      evidence: null
+    - metric: AI-review Repetitive flags in last 7 audit window
+      baseline: 2 (Ep86, Ep87) with score 6.9
+      expected: <=1 and audit score >=7.2 after GA compression ships
+      verdict: pending
+      evidence: null
+    - metric: scripts under min_podcast_words 1450 in last 10 (digest-substrate only — no podcast lever filed)
+      baseline: 8/10
+      expected: n/a-lever-not-shipped for podcast side; re-score after digest-floor decision — expect <=5/10 only if digest expansion adds facts, not if GA merely shortens
+      verdict: pending
+      evidence: null
+    proposed_changes_in_pr:
+    - file: shows/prompts/vancouver_podcast.txt
+      kind: prompt
+      ab_listen_required: true
+      rationale: 8/10 eps repeat 'eastbound traffic shifted south of the median' / Langley→Abbotsford / Highway 7B United Blvd almost verbatim while those DriveBC events stay static — primary Repetitive driver (Ep86/87 flags). Shape-only delta rule; no quotable exemplar. A/B-listen required (audio-affecting).
+      status: applied
+    - file: shows/vancouver.yaml
+      kind: config
+      ab_listen_required: false
+      rationale: 'Ep84 leak: charge headline carried victim-obituary body and the title-only pattern still let memorial framing into digest/script (snapshot fetch-filter leakage + Ep084 transcript). Broaden title pattern to adjacent memorial phrases; full description/body filter remains an engine deferred item.'
+      status: applied
+    agent_cost_usd: 0.1169
+do_not_retry:
+  - idea: 'podcast-side length levers for vancouver (min_podcast_words raise, podcast_expand_below_target true, prompt word-pressure) — network length-category rule: ~10 misses to 1 hit; ceiling is digest substrate'
+    evidence: flagged 2026-12-19 (Grok review)
