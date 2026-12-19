@@ -4,7 +4,7 @@
   "episode_number": 262,
   "services": {
     "grok_api": {
-      "model": "grok-4.6",
+      "model": "grok-4.3",
       "x_thread_generation": {
         "prompt_tokens": 17427,
         "completion_tokens": 1261,
@@ -21,13 +21,13 @@
         "model": "grok-4.6",
         "cached_tokens": 1152
       },
-      "total_tokens": 67614,
-      "total_cost_usd": 0.0834964,
+      "total_tokens": 71271,
+      "total_cost_usd": 0.08870235,
       "models": [
         "grok-4.3",
         "grok-4.6"
       ],
-      "cached_tokens": 29696,
+      "cached_tokens": 30976,
       "x_thread_generation_expansion": {
         "prompt_tokens": 19191,
         "completion_tokens": 1580,
@@ -59,6 +59,22 @@
         "cached_tokens": 9728,
         "estimated_cost_usd": 0.0090704,
         "model": "grok-4.6"
+      },
+      "youtube_titles": {
+        "prompt_tokens": 3059,
+        "completion_tokens": 72,
+        "total_tokens": 3131,
+        "cached_tokens": 1152,
+        "estimated_cost_usd": 0.0045916,
+        "model": "grok-4.6"
+      },
+      "scene_briefs": {
+        "prompt_tokens": 453,
+        "completion_tokens": 73,
+        "total_tokens": 526,
+        "cached_tokens": 128,
+        "estimated_cost_usd": 0.00061435,
+        "model": "grok-4.3"
       }
     },
     "tts_api": {
@@ -73,9 +89,9 @@
     },
     "image_api": {
       "provider": "grok-imagine",
-      "model": "",
-      "images_generated": 0,
-      "estimated_cost_usd": 0.0
+      "model": "grok-imagine-image",
+      "images_generated": 6,
+      "estimated_cost_usd": 0.12
     },
     "search_api": {
       "provider": "xai",
@@ -89,14 +105,20 @@
       "provider": "grok",
       "characters": 7610,
       "estimated_cost_usd": 0.11415
+    },
+    "motion_api": {
+      "provider": "grok-imagine-video",
+      "model": "grok-imagine-video-1.5-lite",
+      "clips_generated": 1,
+      "estimated_cost_usd": 0.13
     }
   },
   "render": {
-    "video_seconds": 0.0
+    "video_seconds": 695.0
   },
   "refusal_fallbacks": {
     "count": 0,
     "events": []
   },
-  "total_estimated_cost_usd": 0.2882134
+  "total_estimated_cost_usd": 0.54341935
 }
