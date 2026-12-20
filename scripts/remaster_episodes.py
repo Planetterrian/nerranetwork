@@ -124,6 +124,14 @@ TRUE_PEAK_MAX_DBTP = -1.0
 #: inter-sample overshoot the encode adds (~0.5 dB on a voice).
 LIMITER_CEILING_DBFS = -2.0
 LIMITER_CEILING_LINEAR = round(10 ** (LIMITER_CEILING_DBFS / 20), 3)  # 0.794
+#: Dec 20 2026: 12 of 42 quiet Vancouver episodes rendered at -0.4 to -0.9
+#: dBTP through the -2.0 dBFS ceiling (Mira's voice overshoots more after
+#: the encode than the Patrick voice it was calibrated on). A file refused
+#: ONLY for its true peak is rendered once more with the ceiling lowered by
+#: the overshoot plus a margin, never below this floor; the same
+#: in_band() check decides the second render.
+TRUE_PEAK_RETRY_MARGIN_DB = 0.5
+LIMITER_CEILING_FLOOR_DBFS = -4.0
 #: Episodes rendered per run unless --limit says otherwise: a batch the
 #: operator can listen to before the next.
 DEFAULT_LIMIT = 20
@@ -263,13 +271,16 @@ def plan_gain(before: Optional[Dict[str, Optional[float]]]) -> float:
     return segment_gain_db(before["I"])
 
 
-def render_cmd(src: Path, dst: Path, gain_db: float) -> List[str]:
+def render_cmd(src: Path, dst: Path, gain_db: float,
+               ceiling_dbfs: float = LIMITER_CEILING_DBFS) -> List[str]:
     """A static gain through a sample-peak limiter, encoded once with the
     shows' master setting. Nothing else in the chain: the voice chain was
     applied when the episode was made."""
+    limit = (LIMITER_CEILING_LINEAR if ceiling_dbfs == LIMITER_CEILING_DBFS
+             else round(10 ** (ceiling_dbfs / 20), 3))
     return [
         "ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", str(src),
-        "-af", f"volume={gain_db:+.1f}dB,alimiter=limit={LIMITER_CEILING_LINEAR}:level=false",
+        "-af", f"volume={gain_db:+.1f}dB,alimiter=limit={limit}:level=false",
         *JOIN_MP3_ENCODE_ARGS, str(dst),
     ]
 
@@ -289,14 +300,35 @@ def in_band(after: Optional[Dict[str, Optional[float]]]) -> Optional[str]:
     return None
 
 
+def retry_ceiling(after: Optional[Dict[str, Optional[float]]]) -> Optional[float]:
+    """The lower ceiling for a second render, or None. Only a file whose
+    loudness is in band and whose ONLY fault is the true peak gets one."""
+    if not after or after.get("I") is None or after.get("TP") is None:
+        return None
+    if abs(after["I"] - TARGET_LUFS) > TOLERANCE_LU or after["TP"] <= TRUE_PEAK_MAX_DBTP:
+        return None
+    over = after["TP"] - TRUE_PEAK_MAX_DBTP
+    ceiling = round(LIMITER_CEILING_DBFS - over - TRUE_PEAK_RETRY_MARGIN_DB, 1)
+    return max(ceiling, LIMITER_CEILING_FLOOR_DBFS)
+
+
 def remaster_file(src: Path, dst: Path, gain_db: float) -> Dict[str, Optional[float]]:
     """Render *src* to *dst* with *gain_db* and re-measure. Raises
     :class:`OutOfBand` (and removes *dst*) unless the result may ship."""
     duration = get_audio_duration(src) or 0.0
+    timeout = max(600, int(duration * 3) + 120)
     subprocess.run(render_cmd(src, dst, gain_db), check=True, capture_output=True,
-                   timeout=max(600, int(duration * 3) + 120))
+                   timeout=timeout)
     after = measure_loudness(dst)
     reason = in_band(after)
+    ceiling = retry_ceiling(after) if reason else None
+    if ceiling is not None:
+        logger.info("  true peak %.1f dBTP over the line; one render at a %.1f dBFS ceiling",
+                    after["TP"], ceiling)
+        subprocess.run(render_cmd(src, dst, gain_db, ceiling), check=True,
+                       capture_output=True, timeout=timeout)
+        after = measure_loudness(dst)
+        reason = in_band(after)
     if reason:
         dst.unlink(missing_ok=True)
         raise OutOfBand(reason)
