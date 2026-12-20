@@ -53,13 +53,16 @@ def _market() -> Optional[Dict[str, Any]]:
         t = yf.Ticker("TSLA")
         fi = t.fast_info
         price = float(getattr(fi, "last_price", 0.0) or 0.0)
-        prev = float(getattr(fi, "previous_close", 0.0) or 0.0)
+        # The previous close is the second-to-last DAILY bar, never
+        # fast_info.previous_close: that reads the chart's previous close
+        # (landmine #22's chartPreviousClose), which on Dec 20 2026 said
+        # 373.75 beside a real Dec 17 close of 376.03, so this page showed
+        # +5.24% while every other surface (api/tsla.json) said +4.6%.
+        h = t.history(period="10d")
+        closes = [float(c) for c in h["Close"].tolist() if c == c]
+        prev = closes[-2] if len(closes) >= 2 else 0.0
         if not price:
-            # fall back to the last daily close from history
-            h = t.history(period="5d")
-            closes = [float(c) for c in h["Close"].tolist() if c == c]
             price = closes[-1] if closes else 0.0
-            prev = closes[-2] if len(closes) >= 2 else prev
         if not (_PRICE_MIN <= price <= _PRICE_MAX):
             logger.warning("TSLA price %s outside sanity band", price)
             return None

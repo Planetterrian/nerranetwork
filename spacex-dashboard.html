@@ -1002,7 +1002,7 @@
       <h2>Launches per year <span class="spx-muted" style="font-size:0.7rem;font-weight:400;">(the growth story)</span></h2>
       <div class="spx-cadence" id="spxAnnual"></div>
       <p class="spx-asof" id="spxAnnualYtd" hidden></p>
-      <p class="spx-disclaimer">SpaceX orbital launches by year — from 26 in 2020 to a record cadence today. Finished years are from published totals; the current year is recounted from the launch record every night.</p>
+      <p class="spx-disclaimer">SpaceX orbital launches by year (Falcon 9, Falcon Heavy, and Starship flights that reach orbit) — from 26 in 2020 to a record cadence today. Finished years are from published totals; the current year is recounted from the launch record every night.</p>
     </div>
   </div>
 
@@ -1045,7 +1045,7 @@
       <h2>Starship flight-test tracker 🚀 <span class="spx-muted" style="font-size:0.7rem;font-weight:400;">(integrated flight tests)</span></h2>
       <div style="display:flex; gap:1.4rem; flex-wrap:wrap; margin-bottom:0.9rem;">
         <div class="spx-stat"><div class="n" id="ssTotal">—</div><div class="l">Flights in this record</div></div>
-        <div class="spx-stat"><div class="n" id="ssCatches">—</div><div class="l">Tower catches in this record</div></div>
+        <div class="spx-stat"><div class="n" id="ssCatches">—</div><div class="l">Tower catches in this record (booster + ship)</div></div>
         <div class="spx-stat"><div class="n" id="ssLatest">—</div><div class="l" id="ssLatestLabel">Latest flight in this record</div></div>
       </div>
       <p class="spx-asof" id="ssLiveNote" hidden></p>
@@ -1589,7 +1589,12 @@
     requestAnimationFrame(function(){ wrap.querySelectorAll('.spx-bar').forEach(function(b){ b.style.height=b.dataset.h+'px'; }); });
     var cur = years.filter(function(x){ return x.ytd; })[0];
     var note = document.getElementById('spxAnnualYtd');
-    if(note && cur){ note.textContent = cur.year + ' so far: ' + cur.launches + ' orbital launches through ' + (cur.through||'today') + ', counted from the launch record.'; note.hidden = false; }
+    if(note && cur){
+      var sub = cur.suborbital_excluded||0;
+      note.textContent = cur.year + ' so far: ' + cur.launches + ' orbital launches through ' + (cur.through||'today') + ', counted from the launch record.' +
+        (sub ? ' ' + sub + ' suborbital Starship test flight' + (sub===1?' is':'s are') + ' not counted here, so this can sit below the launches-YTD figure above.' : '');
+      note.hidden = false;
+    }
   }
 
   function renderCadence(months){
@@ -1799,7 +1804,10 @@
     var ch = {success:'#5ef0a0', partial:'var(--spx-cyan)', failure:'#ff7a7a'};
     var lbl = {success:'Success', partial:'Partial', failure:'Failure'};
     countUp('ssTotal', flights.length);
-    var catches = flights.filter(function(f){ return f.booster_caught===true; }).length;
+    // A catch is a deterministic flag, never prose: a booster catch and a
+    // ship catch each count (Flight 15 caught the ship, Dec 20 2026).
+    var catches = flights.filter(function(f){ return f.booster_caught===true; }).length +
+                  flights.filter(function(f){ return f.ship_caught===true; }).length;
     countUp('ssCatches', catches);
     var last = flights[flights.length-1];
     var el = document.getElementById('ssLatest'); if(el) el.textContent = last.flight||'—';

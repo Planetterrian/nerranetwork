@@ -274,8 +274,16 @@ def _mk(id_: str, title: str, status: str, details: str, evidence=None) -> Dict[
     ))
 
 
+# The show music beds are MP3s that belong in git (assets/music/); only
+# EPISODE audio in git is landmine #1. Counting the beds kept this card at
+# "16 MP3s tracked ... R2 migration is urgent" long after every episode had
+# moved to R2 (Dec 20 2026).
+_TRACKED_MP3_EXEMPT_PREFIXES = ("assets/music/",)
+
+
 def _git_tracked_mp3_count(root: Path) -> Optional[int]:
-    """Return the number of MP3 files currently tracked in git, or None."""
+    """Return the number of EPISODE MP3 files tracked in git, or None.
+    The music beds under assets/music/ are excluded."""
     try:
         out = subprocess.check_output(
             ["git", "-C", str(root), "ls-files", "*.mp3"],
@@ -284,7 +292,8 @@ def _git_tracked_mp3_count(root: Path) -> Optional[int]:
         )
     except Exception:
         return None
-    return sum(1 for line in out.decode("utf-8", "replace").splitlines() if line.strip())
+    paths = [ln.strip().strip('"') for ln in out.decode("utf-8", "replace").splitlines() if ln.strip()]
+    return sum(1 for p in paths if not p.startswith(_TRACKED_MP3_EXEMPT_PREFIXES))
 
 
 def _dir_bytes(path: Path) -> int:
@@ -310,23 +319,23 @@ def item_1_repo_size(root: Path) -> Dict[str, Any]:
             f"Could not run `git ls-files *.mp3` (not a git checkout?). "
             f"digests/ is {digests_mb:,.0f} MB."
         )
-    elif tracked_mp3s > 1000 or digests_mb > 1024:
+    elif tracked_mp3s > 0:
+        # Landmine #1: no episode audio belongs in git; every episode is on R2.
         status = "fail"
         details = (
-            f"{tracked_mp3s} MP3s tracked in git, digests/ is "
-            f"{digests_mb:,.0f} MB. R2 migration is urgent."
+            f"{tracked_mp3s} episode MP3(s) tracked in git (music beds excluded). "
+            f"Episode audio belongs on R2 only. digests/ is {digests_mb:,.0f} MB."
         )
-    elif tracked_mp3s > 100 or digests_mb > 500:
+    elif digests_mb > 1024:
         status = "warn"
         details = (
-            f"{tracked_mp3s} MP3s tracked in git, digests/ is "
-            f"{digests_mb:,.0f} MB. Above comfort threshold — keep an eye on it."
+            f"No episode MP3s in git. digests/ holds {digests_mb:,.0f} MB of text "
+            f"and data (no audio), above the 1 GB comfort line."
         )
     else:
         status = "ok"
         details = (
-            f"{tracked_mp3s} MP3s tracked in git, digests/ is "
-            f"{digests_mb:,.0f} MB."
+            f"No episode MP3s in git. digests/ is {digests_mb:,.0f} MB."
         )
 
     return _mk(

@@ -105,13 +105,13 @@ def test_item_11_expects_grok_provider_post_may_2026():
 def test_landmine_item_1_passes_on_small_checkout(monkeypatch):
     """Item 1 should report ok when the git-tracked MP3 count is low and the
     digests/ footprint is below the warn threshold."""
-    monkeypatch.setattr(gd, "_git_tracked_mp3_count", lambda root: 5)
+    monkeypatch.setattr(gd, "_git_tracked_mp3_count", lambda root: 0)
     monkeypatch.setattr(gd, "_dir_bytes", lambda path: 100 * 1024 * 1024)  # 100 MB
 
     result = gd.item_1_repo_size(ROOT)
     assert result["id"] == "item_1_repo_size"
     assert result["status"] == "ok"
-    assert result["evidence"]["tracked_mp3_count"] == 5
+    assert result["evidence"]["tracked_mp3_count"] == 0
 
 
 # ---------------------------------------------------------------------------
