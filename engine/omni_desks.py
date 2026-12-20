@@ -230,7 +230,9 @@ ANTI_TABLOID_PATTERNS: Tuple[str, ...] = (
     r"\broyal\b.*\b(fashion|dress|style|outfit)\b",
     r"wardrobe malfunction",
     r"\bpaparazzi\b",
-    r"\bnet worth\b",
+    # Celebrity/profile wealth shapes only: a wealth-tax or ballot headline
+    # ("tax on net worth") is news (omni_view_world review 2026-12-20).
+    r"(\bnet worth\b.*\b(revealed|estimated|soars|drops|is)\b|\b(revealed|estimated)\b.*\bnet worth\b|\b(celebrity|star|influencer)\b.{0,40}\bnet worth\b)",
     r"steps out (?:in|with)",
     # desk additions
     r"\b(live updates?|as it happened|live blog)\b",
