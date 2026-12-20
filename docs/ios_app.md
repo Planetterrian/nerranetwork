@@ -26,3 +26,7 @@ network side, which lives here in the gallery Worker (`workers/gallery/src/app.t
   nothing is deleted.
 - Play counts and push targets never carry an email or a whole feed token in a log.
 - Guards: `workers/gallery/test/app_2026_12_20.test.ts`.
+
+## Web links open the app (Dec 20 2026)
+
+`.well-known/apple-app-site-association` lets `https://nerranetwork.com/blog/<show>/ep<N>.html` open that episode in the Nerra app (team `GZ9G6943WH`, bundle `com.planetterrianventures.nerra`). Only episode posts are listed. GitHub Pages serves the dot folder because `.nojekyll` is at the root. Guard: `tests/test_app_site_association_2026_12_20.py`. App Store Connect app: Apple ID 6849902718. App code: the private `Planetterrian/nerra-app`.
