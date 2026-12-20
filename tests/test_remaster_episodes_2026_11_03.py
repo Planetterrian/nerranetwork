@@ -335,7 +335,11 @@ class TestRefusals:
         stubs = _Stubs(monkeypatch, after=after)
         rc = rm.main(["--show", SLUG, "--episode", "161", "--apply"])
         assert rc == 1
-        assert len(stubs.renders) == 1
+        # A peak-only refusal gets ONE render at a lower ceiling (Dec 20);
+        # the stub's reading stays over the line, so it is still refused.
+        peak_only = after is not None and after["TP"] > rm.TRUE_PEAK_MAX_DBTP \
+            and abs(after["I"] - rm.TARGET_LUFS) <= rm.TOLERANCE_LU
+        assert len(stubs.renders) == (2 if peak_only else 1)
         assert stubs.uploads == [] and stubs.feed_writes == []
         assert not (repo / uc_config.episode.output_dir / rm.LOG_NAME).exists()
         assert not (repo / uc_config.episode.output_dir / EP161).exists()
@@ -543,3 +547,33 @@ class TestTheFeedEditLandsOnTheLiveTip:
         wf = (Path(__file__).resolve().parent.parent / ".github/workflows/remaster-episodes.yml").read_text()
         refresh = wf.index("--refresh-feed-from")
         assert wf.index("git checkout FETCH_HEAD -- '*.rss'") < refresh < wf.index("- name: Commit the feed and the log")
+
+
+class TestTruePeakRetry:
+    """Dec 20 2026: 12 of 42 quiet Vancouver episodes rendered over -1 dBTP
+    through the -2.0 dBFS ceiling. A file refused ONLY for its true peak
+    gets one render at a lower ceiling; the same in_band() check decides."""
+
+    def test_a_peak_only_refusal_gets_a_lower_ceiling(self):
+        c = rm.retry_ceiling({"I": -16.1, "TP": -0.4})
+        assert c is not None and c < rm.LIMITER_CEILING_DBFS
+        assert c == pytest.approx(rm.LIMITER_CEILING_DBFS - 0.6 - rm.TRUE_PEAK_RETRY_MARGIN_DB)
+
+    def test_the_ceiling_never_goes_below_the_floor(self):
+        assert rm.retry_ceiling({"I": -16.0, "TP": 3.0}) == rm.LIMITER_CEILING_FLOOR_DBFS
+
+    def test_loudness_out_of_band_gets_no_retry(self):
+        assert rm.retry_ceiling({"I": -19.0, "TP": -0.4}) is None
+
+    def test_an_in_spec_peak_or_unread_peak_gets_no_retry(self):
+        assert rm.retry_ceiling({"I": -16.0, "TP": -1.5}) is None
+        assert rm.retry_ceiling({"I": -16.0, "TP": None}) is None
+        assert rm.retry_ceiling(None) is None
+
+    def test_the_default_render_is_unchanged(self, tmp_path):
+        cmd = rm.render_cmd(tmp_path / "a.mp3", tmp_path / "b.mp3", 8.7)
+        assert f"alimiter=limit={rm.LIMITER_CEILING_LINEAR}:level=false" in " ".join(cmd)
+
+    def test_the_retry_render_uses_its_ceiling(self, tmp_path):
+        cmd = " ".join(rm.render_cmd(tmp_path / "a.mp3", tmp_path / "b.mp3", 8.7, -3.1))
+        assert "alimiter=limit=0.7:level=false" in cmd
