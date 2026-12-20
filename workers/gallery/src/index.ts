@@ -18,6 +18,11 @@
  *   GET|POST /api/account/email    - the Nerra Daily email's shows and frequency (Buttondown tags)
  *   GET  /api/download    - stream a private R2 object
  *   GET  /api/podcasts/search|top, POST /api/podcasts/resolve - other podcasts for Nerra Personal
+ *   POST /api/account/delete - delete the account (iPhone/iPad app and site, Dec 20 2026)
+ *   POST /api/app/push    - register an app device for notifications
+ *   POST /api/app/play    - count an app play start or finish (no ids)
+ *   GET  /api/app/play-counts - those counts (x-counts-key)
+ *   GET  /api/admin/push-targets - devices for a notification topic (admin token)
  *   GET  /api/health      - liveness ping (no auth)
  *
  * Everything else falls through to 404.
@@ -61,6 +66,13 @@ import {
   handlePodcastTop,
 } from "./podcasts";
 import { handleLanding, handleLandingCounts } from "./landings";
+import {
+  handleAccountDelete,
+  handlePlay,
+  handlePlayCounts,
+  handlePushRegister,
+  handlePushTargets,
+} from "./app";
 import type { Env, HandlerDeps } from "./types";
 
 const DEPS: HandlerDeps = { buttondown, resend };
@@ -164,6 +176,17 @@ export default {
           return await handlePodcastTop(request);
         case "POST /api/podcasts/resolve":
           return await handlePodcastResolve(request, env, signedIn);
+        // Dec 20 2026: the iPhone and iPad app (app.ts).
+        case "POST /api/account/delete":
+          return await handleAccountDelete(request, env);
+        case "POST /api/app/push":
+          return await handlePushRegister(request, env);
+        case "POST /api/app/play":
+          return await handlePlay(request, env, ctx);
+        case "GET /api/app/play-counts":
+          return await handlePlayCounts(request, env);
+        case "GET /api/admin/push-targets":
+          return await handlePushTargets(request, env);
         case "GET /api/health":
           return jsonResponse(request, 200, { ok: true });
         default:

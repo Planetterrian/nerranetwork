@@ -891,7 +891,13 @@ export async function handleLoginCode(
     { sub: email, scope: "gallery-subscriber", v: 1, ttlSeconds: SUBSCRIBER_TTL_SECONDS },
     env.JWT_SECRET,
   );
-  return jsonResponse(request, 200, { ok: true },
+  // Dec 20 2026: the native app cannot read an HttpOnly cookie, so it asks
+  // for the same session JWT in the body and keeps it in the Keychain
+  // (sent back as `Authorization: Bearer`, personal.ts sessionFromCookie).
+  // Only this route hands it out: it is reached only with the emailed code.
+  const forApp = body?.client === "app";
+  return jsonResponse(request, 200,
+    forApp ? { ok: true, token: cookieToken, expires_in: SUBSCRIBER_TTL_SECONDS } : { ok: true },
     { "Set-Cookie": cookieFor(cookieToken, SUBSCRIBER_TTL_SECONDS), "Cache-Control": "no-store" });
 }
 
