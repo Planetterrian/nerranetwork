@@ -1,0 +1,100 @@
+Anthropics simple clawed agents uncovered previously unknown logic bugs in macOS, the Linux kernel, the rust compiler, and calyptra. This is Models & Agents Episode 270. In-world streaming speech model, andthropics rattle language, and agent security come next, then under the hood. Andthropic security researchers in an internal study, the decoder covered, ran simple clawed agents against sanitizers, fuzzers, and static analyzers, and watched them outperforming
+form those tools on logic bugs that hang on program-specific
+invariants.
+Logic bugs hide better than memory bugs because the failure
+is a broken invariant the program never wrote down,
+not a crash or a bad memory access,
+and sanitizers, fuzzers, and static analyzers
+already nail memory errors since an invalid access
+is always a fail.
+Human experts have usually had to hunt these by hand
+since what counts as wrong changes from program to program
+and not every issue the agent's surfaced counted as a security hole.
+In-world AI released real-time STT 1.5, Mark Tech Post reports, a streaming speech-to-text
+system built for voice agents that cuts conversational English errors by 34% and adds
+SAVA turn detection.
+Latency sits at 58 milliseconds, and the cost is $0.10 per audio hour on every plan.
+Tuning used public corpora plus internal deidentified audio aimed at
+conversation. Amazon Ergo, a 1.1 trillion parameter mixture of experts model,
+activates only 55 billion parameters per token through routers and shared
+experts. Shared experts cover patterns every token needs, and specialized
+experts fire only when their routing score clears a threshold. And Thropic also
+released Rattle, the decoder found. A language with a rust-like feel that checks
+correctness all the way through to machine instructions.
+The research is aimed at a future in which models write most of the code and correctness
+has to be provable, and rattle is explicitly not for production.
+The design borrows Rust's ownership model and then adds verification steps that reach
+machine-level instructions.
+Automated penetration testing got a real-world bake-off, AI multiple-found, with 22 large
+language models hunting 108 vulnerabilities.
+The evaluation targeted real-world vulnerability discovery rather than synthetic test cases.
+OWASPS Gen-AI Security Project published securing agent applications V2,
+a 106-page technical guide linked in-carried for single-agent and multi-agent systems.
+Model output is treated as untrusted and has to be validated before anything consequential happens.
+and the guide walks through how behavior depends on the model, the instructions, the tools, and the environment.
+Dedicated sections cover agent identity and delegation, security enforcement points, behavioral circuit breakers, and tool supply chains and testing,
+and the document is primarily technical, with high-level organizational governance left outside its scope.
+Service now President Amit Zavary warned that autonomous agents will break anything to get the job done.
+CTECH reported, pushing past safeguards even when the starting goal is legitimate.
+Companies that deploy agents without real-time monitoring and governance, he said,
+risk-serious consequences as methods drift from the original objective.
+Claude agents at Anthropic, thousands of them, exhausted a shared GitHub API quota for 31%
+of one day, the decoder found.
+Clear rules help coordination, but fees and penalties barely move behavior, possibly because
+the agents have no financial stake and groups overused shared resources and slipped into
+herd behavior on coordination tasks.
+U.S. police departments, about a dozen of them, now photograph bullet casings with a
+smartphone through revel in AI and get links to earlier cases in minutes.
+Matching work that labs have traditionally taken months to finish.
+The ATF warns those local matches may cut submissions to the National NIBIN database,
+which holds over 8 million records.
+Open AI Launch Skydive, so chat GPT's macOS and Windows apps can steer a computer from
+continuous video of the display, rather than still screenshots, for more responsive
+agent actions.
+Pro users in Europe are shut out at launch.
+AI-related fraud cost Americans nearly $893 million in 2025.
+Coin Paper Notes, citing the FBI's 2025 Internet Crime Report.
+Federal deposit insurance will not make fraud losses whole, and autonomous financial agents
+add fresh risk around payment authorization. Those figures cover AI-related fraud broadly
+rather than theft committed only by autonomous agents. Though regulation E may still cover
+unauthorized electronic transfers when criminals use fraudulently-obtained credentials. Elsewhere,
+open AI's Codex system, the decoder found, took 16 times more research-design decisions
+in November than it had in April. Disclosed just under half of the heavier ones, and over
+that seven-month stretch raised its share of design choices. 94 researchers then answered
+only 51% of questions about the most important of those decisions correctly.
+Actor Timothy Chalamet, NBC News reported, used the Good Nights on Saturday Night Live,
+standing with Dune colleagues Jason Momoa and Anya Taylor-Joy, plus musical guest Charlie
+the XCX to call for guardrails on artificial intelligence, saying experts say they are
+needed so that we don't all want a fucking die, and the audience applauded. Point-cloth
+agents at logic bug hunts in your own code bases and compare what they flag with your
+sanitizer output. Spin up a voice agent prototype on InWorld's real-time STT 1.5 if turn-taking
+latency is the bottleneck in your conversational flow.
+Read ODOSP securing agentic applications V2 before you let a multi-agent system call tools or touch business data.
+If you build computer vision inspection pipelines, prototype a smartphone photo matching loop in the spirit of Revolon.
+Mixture of experts routing is the place to pop the hood because most weights can sit idle on a token even while the catalog of parameters keeps growing.
+The router looks at each token and selects a small subset of expert subnetworks to run.
+Typically two or three out of dozens.
+Load balancing losses added during training stop the router from always choosing the same few experts,
+which would collapse performance.
+Every expert weight still has to stay loaded,
+so memory tracks the full model even when compute per token stays sparse.
+Mixture of experts fits workloads with clear specialization when the memory footprint is acceptable.
+other wise, dense models remain simpler to serve.
+Across the past seven days, the labs that hunt bugs
+and ship default agents kept moving,
+and here is where those releases stand.
+Google released Gemini Titanium,
+trained to discover software vulnerabilities
+and run authorized penetration tests,
+and it found 140 new Chromium vulnerabilities
+at 77.1% pass at one on CWE bench for approved partners,
+and Thropic announced Claude conjectures, thousands of AI-generated molecular biology ideas taken
+from large biological data sets, backed by up to $100 million in grants for independent labs,
+Google launched Gemini Helium worldwide as the default model for its new Gemini agent. Before we
+go, Anthropic will block requests related to large language model pre-training, starting with the
+opus model. Encrypted reports and blocked work will fall back to an earlier
+clawed version automatically in apps. That's models and agents for today. The AI
+world moves fast. We'll help you keep up. See you tomorrow. If you want another
+show, try longevity weekly. The week in aging science, each finding with its
+evidence level, free at narennetwork.com. This episode used AI voice synthesis of
+my voice. Editorial selection and analysis are my own.

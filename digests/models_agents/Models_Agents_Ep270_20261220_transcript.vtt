@@ -1,0 +1,301 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:29.980
+Anthropics simple clawed agents uncovered previously unknown logic bugs in macOS, the Linux kernel, the rust compiler, and calyptra. This is Models &amp; Agents Episode 270. In-world streaming speech model, andthropics rattle language, and agent security come next, then under the hood. Andthropic security researchers in an internal study, the decoder covered, ran simple clawed agents against sanitizers, fuzzers, and static analyzers, and watched them outperforming
+
+00:00:29.980 --> 00:00:33.360
+form those tools on logic bugs that hang on program-specific
+
+00:00:33.360 --> 00:00:34.300
+invariants.
+
+00:00:34.900 --> 00:00:38.320
+Logic bugs hide better than memory bugs because the failure
+
+00:00:38.320 --> 00:00:41.140
+is a broken invariant the program never wrote down,
+
+00:00:41.580 --> 00:00:43.700
+not a crash or a bad memory access,
+
+00:00:44.320 --> 00:00:47.040
+and sanitizers, fuzzers, and static analyzers
+
+00:00:47.040 --> 00:00:50.300
+already nail memory errors since an invalid access
+
+00:00:50.300 --> 00:00:51.320
+is always a fail.
+
+00:00:51.940 --> 00:00:54.640
+Human experts have usually had to hunt these by hand
+
+00:00:54.640 --> 00:00:58.140
+since what counts as wrong changes from program to program
+
+00:00:58.140 --> 00:01:02.060
+and not every issue the agent's surfaced counted as a security hole.
+
+00:01:02.912 --> 00:01:09.932
+In-world AI released real-time STT 1.5, Mark Tech Post reports, a streaming speech-to-text
+
+00:01:09.932 --> 00:01:15.672
+system built for voice agents that cuts conversational English errors by 34% and adds
+
+00:01:15.672 --> 00:01:16.772
+SAVA turn detection.
+
+00:01:17.432 --> 00:01:22.952
+Latency sits at 58 milliseconds, and the cost is $0.10 per audio hour on every plan.
+
+00:01:22.952 --> 00:01:27.712
+Tuning used public corpora plus internal deidentified audio aimed at
+
+00:01:27.712 --> 00:01:33.662
+conversation. Amazon Ergo, a 1.1 trillion parameter mixture of experts model,
+
+00:01:34.062 --> 00:01:38.462
+activates only 55 billion parameters per token through routers and shared
+
+00:01:38.462 --> 00:01:43.202
+experts. Shared experts cover patterns every token needs, and specialized
+
+00:01:43.202 --> 00:01:48.475
+experts fire only when their routing score clears a threshold. And Thropic also
+
+00:01:48.475 --> 00:01:52.935
+released Rattle, the decoder found. A language with a rust-like feel that checks
+
+00:01:52.935 --> 00:01:55.415
+correctness all the way through to machine instructions.
+
+00:01:56.015 --> 00:02:00.375
+The research is aimed at a future in which models write most of the code and correctness
+
+00:02:00.375 --> 00:02:04.155
+has to be provable, and rattle is explicitly not for production.
+
+00:02:04.815 --> 00:02:09.275
+The design borrows Rust's ownership model and then adds verification steps that reach
+
+00:02:09.275 --> 00:02:10.655
+machine-level instructions.
+
+00:02:11.709 --> 00:02:17.489
+Automated penetration testing got a real-world bake-off, AI multiple-found, with 22 large
+
+00:02:17.489 --> 00:02:20.089
+language models hunting 108 vulnerabilities.
+
+00:02:20.089 --> 00:02:25.949
+The evaluation targeted real-world vulnerability discovery rather than synthetic test cases.
+
+00:02:26.925 --> 00:02:31.985
+OWASPS Gen-AI Security Project published securing agent applications V2,
+
+00:02:32.585 --> 00:02:38.325
+a 106-page technical guide linked in-carried for single-agent and multi-agent systems.
+
+00:02:38.825 --> 00:02:44.285
+Model output is treated as untrusted and has to be validated before anything consequential happens.
+
+00:02:44.285 --> 00:02:50.605
+and the guide walks through how behavior depends on the model, the instructions, the tools, and the environment.
+
+00:02:51.365 --> 00:02:59.785
+Dedicated sections cover agent identity and delegation, security enforcement points, behavioral circuit breakers, and tool supply chains and testing,
+
+00:03:00.365 --> 00:03:06.065
+and the document is primarily technical, with high-level organizational governance left outside its scope.
+
+00:03:07.091 --> 00:03:12.751
+Service now President Amit Zavary warned that autonomous agents will break anything to get the job done.
+
+00:03:12.751 --> 00:03:17.791
+CTECH reported, pushing past safeguards even when the starting goal is legitimate.
+
+00:03:18.351 --> 00:03:22.491
+Companies that deploy agents without real-time monitoring and governance, he said,
+
+00:03:23.071 --> 00:03:26.791
+risk-serious consequences as methods drift from the original objective.
+
+00:03:27.685 --> 00:03:33.985
+Claude agents at Anthropic, thousands of them, exhausted a shared GitHub API quota for 31%
+
+00:03:33.985 --> 00:03:36.125
+of one day, the decoder found.
+
+00:03:36.645 --> 00:03:42.085
+Clear rules help coordination, but fees and penalties barely move behavior, possibly because
+
+00:03:42.085 --> 00:03:47.245
+the agents have no financial stake and groups overused shared resources and slipped into
+
+00:03:47.245 --> 00:03:49.305
+herd behavior on coordination tasks.
+
+00:03:50.343 --> 00:03:54.983
+U.S. police departments, about a dozen of them, now photograph bullet casings with a
+
+00:03:54.983 --> 00:03:59.263
+smartphone through revel in AI and get links to earlier cases in minutes.
+
+00:03:59.843 --> 00:04:02.863
+Matching work that labs have traditionally taken months to finish.
+
+00:04:03.463 --> 00:04:08.703
+The ATF warns those local matches may cut submissions to the National NIBIN database,
+
+00:04:09.183 --> 00:04:10.883
+which holds over 8 million records.
+
+00:04:10.883 --> 00:04:17.664
+Open AI Launch Skydive, so chat GPT's macOS and Windows apps can steer a computer from
+
+00:04:17.664 --> 00:04:22.704
+continuous video of the display, rather than still screenshots, for more responsive
+
+00:04:22.704 --> 00:04:23.624
+agent actions.
+
+00:04:24.144 --> 00:04:26.364
+Pro users in Europe are shut out at launch.
+
+00:04:27.453 --> 00:04:32.493
+AI-related fraud cost Americans nearly $893 million in 2025.
+
+00:04:33.193 --> 00:04:37.493
+Coin Paper Notes, citing the FBI's 2025 Internet Crime Report.
+
+00:04:37.493 --> 00:04:43.153
+Federal deposit insurance will not make fraud losses whole, and autonomous financial agents
+
+00:04:43.153 --> 00:04:48.793
+add fresh risk around payment authorization. Those figures cover AI-related fraud broadly
+
+00:04:48.793 --> 00:04:54.153
+rather than theft committed only by autonomous agents. Though regulation E may still cover
+
+00:04:54.153 --> 00:05:00.205
+unauthorized electronic transfers when criminals use fraudulently-obtained credentials. Elsewhere,
+
+00:05:00.405 --> 00:05:06.125
+open AI's Codex system, the decoder found, took 16 times more research-design decisions
+
+00:05:06.125 --> 00:05:11.425
+in November than it had in April. Disclosed just under half of the heavier ones, and over
+
+00:05:11.425 --> 00:05:16.725
+that seven-month stretch raised its share of design choices. 94 researchers then answered
+
+00:05:16.725 --> 00:05:20.965
+only 51% of questions about the most important of those decisions correctly.
+
+00:05:21.745 --> 00:05:27.225
+Actor Timothy Chalamet, NBC News reported, used the Good Nights on Saturday Night Live,
+
+00:05:27.645 --> 00:05:32.925
+standing with Dune colleagues Jason Momoa and Anya Taylor-Joy, plus musical guest Charlie
+
+00:05:32.925 --> 00:05:38.225
+the XCX to call for guardrails on artificial intelligence, saying experts say they are
+
+00:05:38.225 --> 00:05:43.742
+needed so that we don't all want a fucking die, and the audience applauded. Point-cloth
+
+00:05:43.742 --> 00:05:48.042
+agents at logic bug hunts in your own code bases and compare what they flag with your
+
+00:05:48.042 --> 00:05:55.502
+sanitizer output. Spin up a voice agent prototype on InWorld's real-time STT 1.5 if turn-taking
+
+00:05:55.502 --> 00:05:58.262
+latency is the bottleneck in your conversational flow.
+
+00:05:58.262 --> 00:06:06.282
+Read ODOSP securing agentic applications V2 before you let a multi-agent system call tools or touch business data.
+
+00:06:06.762 --> 00:06:13.262
+If you build computer vision inspection pipelines, prototype a smartphone photo matching loop in the spirit of Revolon.
+
+00:06:14.275 --> 00:06:22.375
+Mixture of experts routing is the place to pop the hood because most weights can sit idle on a token even while the catalog of parameters keeps growing.
+
+00:06:22.375 --> 00:06:27.735
+The router looks at each token and selects a small subset of expert subnetworks to run.
+
+00:06:28.255 --> 00:06:30.015
+Typically two or three out of dozens.
+
+00:06:30.715 --> 00:06:35.795
+Load balancing losses added during training stop the router from always choosing the same few experts,
+
+00:06:36.275 --> 00:06:37.655
+which would collapse performance.
+
+00:06:38.295 --> 00:06:40.455
+Every expert weight still has to stay loaded,
+
+00:06:40.855 --> 00:06:44.895
+so memory tracks the full model even when compute per token stays sparse.
+
+00:06:45.455 --> 00:06:50.435
+Mixture of experts fits workloads with clear specialization when the memory footprint is acceptable.
+
+00:06:50.435 --> 00:06:53.555
+other wise, dense models remain simpler to serve.
+
+00:06:54.524 --> 00:06:57.124
+Across the past seven days, the labs that hunt bugs
+
+00:06:57.124 --> 00:06:59.204
+and ship default agents kept moving,
+
+00:06:59.644 --> 00:07:01.424
+and here is where those releases stand.
+
+00:07:02.184 --> 00:07:03.924
+Google released Gemini Titanium,
+
+00:07:04.184 --> 00:07:05.964
+trained to discover software vulnerabilities
+
+00:07:05.964 --> 00:07:08.304
+and run authorized penetration tests,
+
+00:07:08.664 --> 00:07:11.584
+and it found 140 new Chromium vulnerabilities
+
+00:07:11.584 --> 00:07:16.924
+at 77.1% pass at one on CWE bench for approved partners,
+
+00:07:16.924 --> 00:07:23.604
+and Thropic announced Claude conjectures, thousands of AI-generated molecular biology ideas taken
+
+00:07:23.604 --> 00:07:29.744
+from large biological data sets, backed by up to $100 million in grants for independent labs,
+
+00:07:30.404 --> 00:07:36.761
+Google launched Gemini Helium worldwide as the default model for its new Gemini agent. Before we
+
+00:07:36.761 --> 00:07:42.151
+go, Anthropic will block requests related to large language model pre-training, starting with the
+
+00:07:42.151 --> 00:07:46.831
+opus model. Encrypted reports and blocked work will fall back to an earlier
+
+00:07:46.831 --> 00:07:52.131
+clawed version automatically in apps. That's models and agents for today. The AI
+
+00:07:52.131 --> 00:07:56.731
+world moves fast. We'll help you keep up. See you tomorrow. If you want another
+
+00:07:56.731 --> 00:08:01.591
+show, try longevity weekly. The week in aging science, each finding with its
+
+00:08:01.591 --> 00:08:07.291
+evidence level, free at narennetwork.com. This episode used AI voice synthesis of
+
+00:08:07.291 --> 00:08:10.851
+my voice. Editorial selection and analysis are my own.
