@@ -25,6 +25,7 @@ import datetime as _dt
 import json
 import logging
 import re
+import sys
 import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -32,6 +33,12 @@ from typing import Any, Dict, List, Optional
 logger = logging.getLogger("fetch_spacex_launches")
 
 _ROOT = Path(__file__).resolve().parent.parent
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+from engine import spacex_pages  # noqa: E402
+
+_CACHE_PATH = _ROOT / "api" / "spacex_launches.json"
 _API_BASE = "https://ll.thespacedevs.com/2.3.0/launches"
 _SPACEX_LSP_ID = 121
 _UA = {"User-Agent": "NerraNetwork/1.0 (+https://nerranetwork.com)"}
@@ -340,6 +347,11 @@ def _satellites_deployed(launch: Dict[str, Any],
         return int((starship_sats or {}).get(date, 0))
     if "starlink" not in (launch.get("name") or "").lower():
         return 0
+    # SpaceX's own page, where this run read it (the newest launches only).
+    own = launch.get("spacex") if isinstance(launch.get("spacex"), dict) else {}
+    for key in ("satellites_deployed", "satellites_planned"):
+        if isinstance(own.get(key), int) and 1 <= own[key] <= 60:
+            return own[key]
     m = _BATCH_RE.search(str(launch.get("mission_description") or ""))
     if m and 1 <= int(m.group(1)) <= 60:
         return int(m.group(1))
@@ -543,6 +555,18 @@ def merge_starship_record(curated: Dict[str, Any], launches: List[Dict[str, Any]
             numbers.add(num)
         dates.add(date)
         added += 1
+    # What SpaceX's own recap says a flight deployed (engine.spacex_pages):
+    # filled where the record gives no count, never over a curated one. A
+    # page still written before the flight states a plan and fills nothing.
+    by_date = {str(la.get("net") or "")[:10]: la.get("spacex") for la in launches or []
+               if _is_starship(la) and isinstance(la.get("spacex"), dict)}
+    for f in flights:
+        own = by_date.get(str(f.get("date") or "")) or {}
+        if "satellites_deployed" not in f and isinstance(own.get("satellites_deployed"), int):
+            f["satellites_deployed"] = own["satellites_deployed"]
+            f["satellites_source"] = own.get("url")
+        if own.get("url") and not f.get("source_url"):
+            f["source_url"] = own["url"]
     flights.sort(key=lambda f: str(f.get("date") or ""))
     out["flights"] = flights
     if added:
@@ -755,6 +779,19 @@ def build_payload() -> Optional[Dict[str, Any]]:
     recent_list = [_slim_launch(r) for r in prev_results][:6]
 
     slim_prev = [_slim_launch(r) for r in prev_results]
+    # SpaceX's own launch pages for the launches a reader sees (what is next,
+    # what is coming, what just flew): the page address, the satellite count
+    # SpaceX states, the booster's flight. Launch Library keeps the clock.
+    try:
+        prior = json.loads(_CACHE_PATH.read_text(encoding="utf-8")) if _CACHE_PATH.exists() else None
+    except Exception:
+        prior = None
+    shown = [next_launch, previous_launch] + upcoming_list + recent_list + slim_prev[:6]
+    # Recent Starship flights too: SpaceX writes a flight's recap days later.
+    shown += [la for la in slim_prev[6:60] if _is_starship(la)]
+    pages = spacex_pages.enrich(shown, spacex_pages.last_good_from(prior))
+    logger.info("SpaceX launch pages: %(read)d read, %(kept)d kept from the last "
+                "good file, %(none)d with no page", pages)
     starship = merge_starship_record(_starship_flights(), slim_prev)
     sats_by_date = _starship_sats_by_date(starship)
     # Every month the fetched record covers in full is recomputed (the fetch

@@ -960,6 +960,7 @@
             <div><div class="k">Launch Pad</div><div class="v" id="spxPad">—</div></div>
             <div><div class="k">Location</div><div class="v" id="spxLoc">—</div></div>
             <div><div class="k">Target (your time)</div><div class="v" id="spxLocal">—</div></div>
+            <div id="spxPayloadRow" style="display:none;"><div class="k">Payload (per SpaceX)</div><div class="v" id="spxPayload">—</div></div>
           </div>
           <p class="spx-muted" id="spxDesc" style="margin:0.7rem 0 0;"></p>
           <a class="spx-btn" id="spxWebcast" href="#" target="_blank" rel="noopener" style="display:none;">▶ Watch the webcast</a>
@@ -1635,8 +1636,15 @@
     if(w){ w.href=n.webcast || 'https://www.spacex.com/launches/';
       w.textContent = n.webcast ? '▶ Watch the webcast' : '▶ Where to watch';
       w.style.display='inline-flex'; }
-    const more = n.info_url || 'https://www.spacex.com/launches/';
-    const mEl=document.getElementById('spxMore'); mEl.href=more; mEl.style.display='inline-flex';
+    // SpaceX's own page for this flight where the pipeline found it
+    // (engine/spacex_pages.py): the payload it states, and the link.
+    const own = n.spacex || {};
+    const pr=document.getElementById('spxPayloadRow');
+    if(pr){ pr.style.display = own.payload ? '' : 'none'; set('spxPayload', own.payload); }
+    const more = own.url || n.info_url || 'https://www.spacex.com/launches/';
+    const mEl=document.getElementById('spxMore'); mEl.href=more;
+    mEl.textContent = own.url ? 'Mission page on spacex.com' : 'Mission details';
+    mEl.style.display='inline-flex';
   }
 
   function renderPrev(p){
@@ -1718,16 +1726,18 @@
     }).join('');
   }
 
+  function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g, function(c){ return '&#'+c.charCodeAt(0)+';'; }); }
   function renderUpcoming(list){
     const wrap=document.getElementById('spxUpcoming');
     if(!wrap) return;
     if(!list || !list.length){ wrap.innerHTML='<p class="spx-muted">No upcoming launches listed.</p>'; return; }
     // Webcasts post ~24h out; until then link to SpaceX's official launches
     // hub so every upcoming launch has a working "watch" destination.
-    const watchUrl=x=> x.webcast || x.info_url || 'https://www.spacex.com/launches/';
+    const watchUrl=x=> x.webcast || (x.spacex||{}).url || x.info_url || 'https://www.spacex.com/launches/';
     wrap.innerHTML = list.map(x=>{
       const live = !!x.webcast;
-      return '<div class="spx-upcoming-item"><span class="nmw">'+(x.name||'Launch')+
+      const cargo = (x.spacex||{}).payload ? ' · '+esc(x.spacex.payload) : '';
+      return '<div class="spx-upcoming-item"><span class="nmw">'+(x.name||'Launch')+cargo+
         '<a class="spx-watch'+(live?'':' replay')+'" href="'+watchUrl(x)+'" target="_blank" rel="noopener">'+(live?'▶ Watch live':'▶ Watch')+'</a></span>'+
         '<span class="when">'+(x.net?fmtLocal(x.net):'TBD')+'</span></div>';
     }).join('');
@@ -1849,6 +1859,7 @@
             '<span style="font-weight:800; color:#fff;">'+(f.flight||'')+'</span>'+
             '<span class="spx-muted" style="font-size:0.8rem;">'+(f.date||'')+'</span>'+
             '<span style="font-size:0.72rem; font-weight:700; color:'+c+'; border:1px solid '+c+'; border-radius:999px; padding:1px 8px;">'+(lbl[f.outcome]||f.outcome||'')+'</span>'+
+            (/^https:\/\/www\.spacex\.com\/launches\/[a-z0-9-]+$/.test(f.source_url||'') ? '<a href="'+f.source_url+'" target="_blank" rel="noopener" style="font-size:0.72rem; color:var(--spx-cyan);">SpaceX\'s account</a>' : '')+
           '</div>'+
           '<div style="color:#cfe0ff; font-size:0.9rem; margin-top:3px;">'+(f.milestone||'')+'</div>'+
         '</div></div>';
@@ -1866,8 +1877,17 @@
     el.textContent = 'Schedule ' + (live ? 'read live at ' : 'as of the last pipeline run, ') +
       d.toLocaleString([], {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'}) + '.';
   }
+  // The live read is Launch Library's; SpaceX's page facts ride on the cached
+  // entry for the same launch and are carried across by its id.
+  function carryOwn(l){
+    if(!l || l.spacex || !cachedData) return l;
+    var pool=[cachedData.next, cachedData.previous].concat(cachedData.upcoming||[], cachedData.recent||[]);
+    for(var i=0;i<pool.length;i++){ if(pool[i] && pool[i].id===l.id && pool[i].spacex){ l.spacex=pool[i].spacex; break; } }
+    return l;
+  }
   function applyLive(live){
     if(!live || !live.next) return;
+    carryOwn(live.next); (live.upcoming||[]).forEach(carryOwn); carryOwn(live.previous);
     renderNext(live.next);
     renderUpcoming(live.upcoming);
     // A launch newer than the cached "last flown" replaces it; an older
