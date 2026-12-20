@@ -207,3 +207,71 @@ class TestSurfaces:
         for n, sats in ((13, 20), (14, 26), (15, 26)):
             assert by[f"IFT-{n}"]["source_url"] == f"https://www.spacex.com/launches/starship-flight-{n}"
             assert by[f"IFT-{n}"]["satellites_deployed"] == sats
+
+
+class TestPartialHistory:
+    """The first hourly run read one page of history of two (the second timed
+    out) and wrote "100 launches this year" for 139."""
+
+    def _run(self, monkeypatch, tmp_path, pages, prior):
+        f = _fetcher()
+        cache = tmp_path / "cache.json"
+        metrics = tmp_path / "metrics.json"
+        if prior is not None:
+            cache.write_text(json.dumps(prior), encoding="utf-8")
+        metrics.write_text(json.dumps({"months": {"2026-03": {"launches": 15}}}), encoding="utf-8")
+        monkeypatch.setattr(f, "_CACHE_PATH", cache)
+        monkeypatch.setattr(f, "_METRICS_PATH", metrics)
+        monkeypatch.setattr(f, "_PAGE_RETRY_WAIT_S", 0)
+        # Functions bound the real path as a default argument: stub the writers.
+        monkeypatch.setattr(f, "_update_metrics_timeseries", lambda *a, **k: (0, []))
+        monkeypatch.setattr(f, "_persist_curated_merges", lambda *a, **k: None)
+        monkeypatch.setattr(f, "_starship_flights", lambda *a, **k: {"flights": []})
+        monkeypatch.setattr(f, "_annual_launches", lambda *a, **k: {})
+        monkeypatch.setattr(f, "_satellite_counts", lambda: {"total": None, "starlink": None})
+        monkeypatch.setattr(f.spacex_pages, "enrich", lambda *a, **k: {"read": 0, "kept": 0, "none": 0})
+        calls = []
+
+        def get(url):
+            calls.append(url)
+            for key, value in pages.items():
+                if key in url:
+                    return value
+            return None
+        monkeypatch.setattr(f, "_get", get)
+        return f, f.build_payload(), metrics, calls
+
+    @staticmethod
+    def _launch(i, net, name="Falcon 9 Block 5 | Starlink Group 1-1"):
+        return {"id": f"id{i}", "name": name, "net": net,
+                "launch_service_provider": {"id": 121}, "status": {"abbrev": "Success"},
+                "rocket": {"configuration": {"name": "Falcon 9"}}}
+
+    def test_a_missing_page_keeps_the_last_good_counts(self, monkeypatch, tmp_path):
+        prior = {"stats": {"launches_ytd": 139}, "cadence_monthly": [{"month": "2026-03", "count": 15}],
+                 "total_launches": 758, "updated_at": "2026-12-20T16:52:00+00:00",
+                 "previous": {"id": "old"}, "recent": [{"id": "old"}]}
+        pages = {
+            "/upcoming/": {"results": [self._launch(0, "2999-01-01T00:00:00Z")]},
+            "offset=100": None,
+            "/previous/": {"count": 758, "next": "https://x/previous/?offset=100",
+                           "results": [self._launch(i, "2026-12-0%dT00:00:00Z" % (i + 1)) for i in range(5)]},
+        }
+        f, payload, metrics, calls = self._run(monkeypatch, tmp_path, pages, prior)
+        assert payload["stats"] == {"launches_ytd": 139}
+        assert payload["cadence_monthly"] == prior["cadence_monthly"]
+        assert payload["next"]["id"] == "id0" and payload["recent"][0]["id"] == "id0"
+        assert payload["history_as_of"] == "2026-12-20T16:52:00+00:00"
+        assert json.loads(metrics.read_text())["months"]["2026-03"]["launches"] == 15
+        # the failed page was retried before giving up
+        assert sum(1 for u in calls if "offset=100" in u) == 1 + f._PAGE_RETRIES
+
+    def test_a_complete_read_recounts(self, monkeypatch, tmp_path):
+        prior = {"stats": {"launches_ytd": 139}}
+        pages = {
+            "/upcoming/": {"results": [self._launch(0, "2999-01-01T00:00:00Z")]},
+            "/previous/": {"count": 5, "next": None,
+                           "results": [self._launch(i, "2026-12-0%dT00:00:00Z" % (i + 1)) for i in range(5)]},
+        }
+        _, payload, _, _ = self._run(monkeypatch, tmp_path, pages, prior)
+        assert payload["stats"]["launches_ytd"] == 5 and "history_as_of" not in payload
