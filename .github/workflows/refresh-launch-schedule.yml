@@ -1,0 +1,46 @@
+name: Refresh launch schedule
+# Dec 20 2026. api/spacex_launches.json was written only by the nightly and by
+# the SpaceX show run, so twice a day. A launch slips in minutes: that day the
+# launch library moved Starlink 15-21 from Dec 20 to Dec 23 five minutes after
+# the cache was written, and the dashboard, the SpaceX page and the front page
+# counted down to it for the rest of the day, ahead of Starship Flight 16.
+#
+# The pages now re-read the schedule in the browser (assets/js/launch-live.js).
+# This keeps the committed cache close behind for everything that reads the
+# file on the server (the front page build, the newsletter, the show's hook):
+# every hour it reads the launch library and commits ONLY when the schedule
+# itself moved (--if-changed; timestamps and live satellite counts are not a
+# reason to commit). A failed read keeps the last good file.
+#
+# GitHub delivers cron late; an hourly refresh that lands late is still far
+# closer than twice a day, and the browser read covers the gap.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 * * * *'
+
+concurrency:
+  group: refresh-launch-schedule
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - name: Read the launch library; write only when the schedule moved
+        run: python scripts/fetch_spacex_launches.py --out api/spacex_launches.json --if-changed
+      - uses: ./.github/actions/safe-commit-push
+        with:
+          add-paths: |
+            api/spacex_launches.json
+            site/data/spacex_metrics.json
+          commit-message: "Auto-generated: launch schedule {stamp}"

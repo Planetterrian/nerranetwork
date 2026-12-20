@@ -791,14 +791,45 @@ def build_payload() -> Optional[Dict[str, Any]]:
     }
 
 
+# What the hourly schedule refresh compares (Dec 20 2026): the cache is
+# rewritten between pipeline runs only when the SCHEDULE moved. Timestamps and
+# the live satellite counts change on every read and are not a reason to
+# commit; the pipeline's own runs (no --if-changed) refresh those.
+_SCHEDULE_KEYS = ("next", "previous", "upcoming", "recent", "stats", "cadence_monthly",
+                  "starship", "annual_launches", "total_launches")
+
+
+def schedule_fingerprint(payload: Optional[Dict[str, Any]]) -> str:
+    """The parts of a payload a reader would notice changing, as one string."""
+    if not isinstance(payload, dict):
+        return ""
+    return json.dumps({k: payload.get(k) for k in _SCHEDULE_KEYS}, sort_keys=True)
+
+
 def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="api/spacex_launches.json")
+    ap.add_argument("--if-changed", action="store_true",
+                    help="Write nothing (cache and metrics left byte-identical) "
+                         "unless the schedule itself changed.")
     args = ap.parse_args()
 
     out_path = _ROOT / args.out
+    metrics_before = _METRICS_PATH.read_bytes() if _METRICS_PATH.exists() else None
     payload = build_payload()
+
+    if args.if_changed and payload and out_path.exists():
+        try:
+            old = json.loads(out_path.read_text(encoding="utf-8"))
+        except Exception:
+            old = None
+        if old is not None and schedule_fingerprint(old) == schedule_fingerprint(payload):
+            # build_payload rewrote the metrics file's timestamp; put it back.
+            if metrics_before is not None:
+                _METRICS_PATH.write_bytes(metrics_before)
+            logger.info("Schedule unchanged since %s; nothing written.", old.get("updated_at"))
+            return 0
 
     if not payload or (not payload.get("next") and not payload.get("previous")):
         # Keep last-good cache; never overwrite with an empty result.

@@ -302,44 +302,54 @@
 {% endblock %}
 
 {% block scripts %}
-<script>
+{% if show_launch_panel %}<script src="{{ path_prefix }}{{ asset_v("assets/js/launch-live.js") }}"></script>
+{% endif %}<script>
 (function () {
   "use strict";
 
   // ---- Next launch (same api/spacex_launches.json the data hub reads) ----
   var panel = document.getElementById("ru-launch-panel");
   if (panel) {
+    var when = null, timer = null;
+    var out = document.getElementById("ru-launch-countdown");
+    function tick() {
+      if (!when) { return; }
+      var ms = when.getTime() - Date.now();
+      if (ms <= 0) { out.textContent = "Идёт запуск"; return; }
+      var s = Math.floor(ms / 1000);
+      var d = Math.floor(s / 86400);
+      var h = Math.floor((s % 86400) / 3600);
+      var m = Math.floor((s % 3600) / 60);
+      out.textContent = (d > 0 ? d + " д " : "") +
+        h + " ч " + m + " мин";
+    }
+    function show(next) {
+      if (!next || !next.net) { return; }
+      var t = new Date(next.net);
+      if (isNaN(t.getTime())) { return; }
+      when = t;
+      panel.hidden = false;
+      document.getElementById("ru-launch-name").textContent =
+        next.name || next.mission || "Запуск SpaceX";
+      var meta = [];
+      if (next.location) { meta.push(next.location); }
+      if (next.orbit) { meta.push(next.orbit); }
+      meta.push(when.toLocaleString("ru-RU", {
+        dateStyle: "long", timeStyle: "short"
+      }));
+      document.getElementById("ru-launch-meta").textContent = meta.join(" · ");
+      tick();
+      if (!timer) { timer = setInterval(tick, 30000); }
+    }
     fetch({{ launch_feed_url | tojson }}, { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
-        var next = data && data.next;
-        if (!next || !next.net) { return; }
-        var when = new Date(next.net);
-        if (isNaN(when.getTime())) { return; }
-        panel.hidden = false;
-        document.getElementById("ru-launch-name").textContent =
-          next.name || next.mission || "Запуск SpaceX";
-        var meta = [];
-        if (next.location) { meta.push(next.location); }
-        if (next.orbit) { meta.push(next.orbit); }
-        meta.push(when.toLocaleString("ru-RU", {
-          dateStyle: "long", timeStyle: "short"
-        }));
-        document.getElementById("ru-launch-meta").textContent = meta.join(" · ");
-
-        var out = document.getElementById("ru-launch-countdown");
-        function tick() {
-          var ms = when.getTime() - Date.now();
-          if (ms <= 0) { out.textContent = "Идёт запуск"; return; }
-          var s = Math.floor(ms / 1000);
-          var d = Math.floor(s / 86400);
-          var h = Math.floor((s % 86400) / 3600);
-          var m = Math.floor((s % 3600) / 60);
-          out.textContent = (d > 0 ? d + " д " : "") +
-            h + " ч " + m + " мин";
-        }
-        tick();
-        setInterval(tick, 30000);
+        // The file is the first paint; the schedule is then re-read live
+        // (assets/js/launch-live.js), so a slipped launch never keeps the
+        // countdown (Dec 20 2026). No wording here changed.
+        var LL = window.NNLaunchLive;
+        show((LL && LL.pickNext(data)) || (data && data.next));
+        if (LL) { LL.refresh(function (live) { show(live.next); }, { previous: false }); }
       })
       .catch(function () { /* the panel simply stays hidden */ });
   }
