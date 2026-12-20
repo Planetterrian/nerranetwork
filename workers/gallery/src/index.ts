@@ -18,8 +18,10 @@
  *   GET|POST /api/account/email    - the Nerra Daily email's shows and frequency (Buttondown tags)
  *   GET  /api/download    - stream a private R2 object
  *   GET  /api/podcasts/search|top, POST /api/podcasts/resolve - other podcasts for Nerra Personal
+ *   POST /api/account/ai-consent - may xAI's model read this member's details (Dec 20 2026)
  *   POST /api/account/delete - delete the account (iPhone/iPad app and site, Dec 20 2026)
  *   POST /api/app/push    - register an app device for notifications
+ *   POST /api/admin/push-send - send an app notification to a topic (admin token)
  *   POST /api/app/play    - count an app play start or finish (no ids)
  *   GET  /api/app/play-counts - those counts (x-counts-key)
  *   GET  /api/admin/push-targets - devices for a notification topic (admin token)
@@ -52,6 +54,7 @@ import {
   handlePersonalFeed,
   handlePreferences,
   handleStoryVote,
+  handleAiConsent,
   handleSilentMembers,
   handleWeeklySpecs,
   handleRebuild,
@@ -73,6 +76,7 @@ import {
   handlePushRegister,
   handlePushTargets,
 } from "./app";
+import { handlePushSend } from "./push";
 import type { Env, HandlerDeps } from "./types";
 
 const DEPS: HandlerDeps = { buttondown, resend };
@@ -141,6 +145,9 @@ export default {
         case "POST /api/account/story-vote":
           // Dec 15 2026: more/less like this on My Nerra's story cards.
           return await handleStoryVote(request, env);
+        case "POST /api/account/ai-consent":
+          // Dec 20 2026: the app's AI-data permission (guideline 5.1.2(i)).
+          return await handleAiConsent(request, env);
         case "POST /api/account/checkout-ref":
           return await handleCheckoutRef(request, env);
         case "POST /api/account/portal":
@@ -187,6 +194,9 @@ export default {
           return await handlePlayCounts(request, env);
         case "GET /api/admin/push-targets":
           return await handlePushTargets(request, env);
+        case "POST /api/admin/push-send":
+          // Dec 20 2026: app notifications; 503 until the APNs key is set.
+          return await handlePushSend(request, env);
         case "GET /api/health":
           return jsonResponse(request, 200, { ok: true });
         default:

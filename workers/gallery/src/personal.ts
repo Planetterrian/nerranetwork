@@ -327,6 +327,24 @@ const CITIES_MAX = 3;
 const TOPICS_MAX = 5;
 const TOPIC_MAX = 60;
 
+/** Dec 20 2026 (App Store guideline 5.1.2(i)): the member's answer to
+ *  "may xAI's model read your details to write your edition?", the version
+ *  of the wording they answered, when, and from which client. Absent =
+ *  never asked (members who joined on the website before the app). */
+export interface AiConsent {
+  choice: "granted" | "declined";
+  version: string;
+  at: string;
+  via: "app" | "site";
+}
+
+/** True when the member said no: the admin exports then mark the spec
+ *  `ai_personal: false` and the builder (engine.personal_edition
+ *  .validate_spec) leaves every personal detail out of every model call. */
+export function aiDeclined(rec: MemberRecord | null | undefined): boolean {
+  return rec?.ai_consent?.choice === "declined";
+}
+
 export interface MemberRecord {
   shows: string[];
   addons?: string[];   // validated subset of PERSONAL_ADDONS; absent = defaults
@@ -343,6 +361,7 @@ export interface MemberRecord {
   sports?: string[];      // Dec 15 2026: teams/leagues followed, ≤ SPORTS_MAX
   sports_detail?: (typeof SPORTS_DETAIL)[number]; // how much Mira reads
   story_votes?: StoryVote[]; // Dec 15 2026: more/less like this, newest first
+  ai_consent?: AiConsent;    // Dec 20 2026: may Mira's model read this member's details
   weekly_token?: string;     // Dec 15 2026: the free weekly edition's feed token
   weekly_off?: boolean;      // Dec 15 2026: the free account turned the weekly edition off
   tier: string;          // "personal" | "personal_local"
@@ -623,6 +642,11 @@ export async function handleAccount(request: Request, env: Env): Promise<Respons
         : null,
       tier: member?.tier || "none",
       status: member?.status || "none",
+      // Dec 20 2026: the AI-data answer (null = never asked).
+      ai_consent: member?.ai_consent
+        ? { choice: member.ai_consent.choice, version: member.ai_consent.version,
+            at: member.ai_consent.at }
+        : null,
       ends_at: member?.ends_at || null,
       trial_ends_at: member?.trial_ends_at || null,
       feed_url: active
@@ -1053,6 +1077,60 @@ export async function handleStoryVote(request: Request, env: Env): Promise<Respo
   await saveMember(env, sess.email, { ...existing, story_votes: votes,
                                       updated_at: new Date().toISOString() });
   return jsonResponse(request, 200, { ok: true, story_votes: votes });
+}
+
+// ---------------------------------------------------------------------------
+// POST /api/account/ai-consent  (Dec 20 2026)
+//
+// App Store guideline 5.1.2(i) (Nov 13 2025): an app must say where personal
+// data goes, including to a third-party AI, and get explicit permission
+// first. Nerra Personal sends a member's first name, cities, subjects,
+// routes, trips and note to xAI's Grok so Mira can write their edition
+// (privacy policy, "Nerra Personal members: xAI"). The app shows that before
+// Personal setup and records the answer here:
+//   body {"choice": "granted"|"declined", "version": "YYYY-MM-DD", "via"?: "app"|"site"}
+// A "declined" member still gets an edition, built from their shows alone:
+// the exports mark the spec `ai_personal: false`. Changing the answer later
+// overwrites it. Nothing about the answer is logged.
+// ---------------------------------------------------------------------------
+
+const AI_CONSENT_VERSION_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+export async function handleAiConsent(request: Request, env: Env): Promise<Response> {
+  if (!env.RATE_LIMIT_KV) return notConfigured(request);
+  const sess = await sessionFromCookie(request, env);
+  if (!sess) return jsonResponse(request, 401, { ok: false, error: "auth required" });
+  const stored = await loadMember(env, sess.email);
+  if (!mayUseRecord(sess, stored)) return verifyRequired(request);
+  const notJson = requireJsonBody(request);
+  if (notJson) return notJson;
+  let body: any;
+  try {
+    body = await request.json();
+  } catch {
+    return jsonResponse(request, 400, { ok: false, error: "invalid json" });
+  }
+  const choice = body?.choice;
+  if (choice !== "granted" && choice !== "declined") {
+    return jsonResponse(request, 400, { ok: false, error: "choice must be granted or declined" });
+  }
+  const version = String(body?.version ?? "");
+  if (!AI_CONSENT_VERSION_RE.test(version)) {
+    return jsonResponse(request, 400, { ok: false, error: "version must be YYYY-MM-DD" });
+  }
+  const via = body?.via === "site" ? "site" : "app";
+  const now = new Date().toISOString();
+  const existing: MemberRecord = stored || {
+    shows: [], first_name: "", city: "", tier: "none", status: "none",
+    ...(sess.verified ? {} : { created_iat: sess.iat }),
+    updated_at: "",
+  };
+  const ai_consent: AiConsent = { choice, version, at: now, via };
+  await saveMember(env, sess.email, { ...existing, ai_consent, updated_at: now });
+  return jsonResponse(request, 200, {
+    ok: true,
+    ai_consent: { choice, version, at: now },
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -1777,6 +1855,8 @@ export async function handleAdminSpecs(
           // Dec 15 2026: more/less like this (re-cleaned by the builder).
           ...(rec.story_votes?.length ? { story_votes: cleanStoryVotes(rec.story_votes) } : {}),
           default_lineup: (rec.shows?.length ?? 0) < 2,
+          // Dec 20 2026: the member declined AI use of their details.
+          ...(aiDeclined(rec) ? { ai_personal: false } : {}),
         });
       }
     }
@@ -2050,6 +2130,7 @@ export async function handleWeeklySpecs(request: Request, env: Env): Promise<Res
         first_name: rec.first_name || "",
         ...(rec.profile ? { profile: rec.profile } : {}),
         ...(rec.story_votes?.length ? { story_votes: cleanStoryVotes(rec.story_votes) } : {}),
+        ...(aiDeclined(rec) ? { ai_personal: false } : {}),
       });
     }
     cursor = page.list_complete ? undefined : page.cursor;

@@ -196,6 +196,19 @@ def nerra_daily_signup_markdown(
     return f"📬 {NERRA_DAILY_SIGNUP_LINE}: [sign up free]({url})"
 
 
+def nerra_app_markdown(show_slug: str, episode_num: int) -> str:
+    """One show-notes line pointing an English feed's listeners at the Nerra
+    app, or ``""`` while ``engine.brand.NERRA_APP_LIVE`` is off (Dec 20
+    2026). The link is ``engine.funnel.app_store_link``: the show's own App
+    Store page when it has one, with an App Analytics campaign."""
+    from engine.brand import NERRA_APP_LIVE, NERRA_APP_SHOWNOTES_LINE
+    if not NERRA_APP_LIVE:
+        return ""
+    from engine.funnel import app_store_link
+    url = app_store_link(show_slug or "network", episode_num)
+    return f"📱 {NERRA_APP_SHOWNOTES_LINE}: [get it on the App Store]({url})"
+
+
 #: Shows whose listeners read Russian, with the Russian page that carries
 #: the show's own email signup (Dec 8 2026; see build_show_notes_footer).
 _RUSSIAN_AUDIENCE_SHOWS = {"finansy_prosto": "ru/finansy-prosto.html"}
@@ -212,6 +225,7 @@ def build_show_notes_footer(
     personal_ask: bool = True,
     personal_trial_days: int = 0,
     email_line: bool = True,
+    app_line: bool = True,
 ) -> str:
     """Build the website + per-episode blog-post footer appended to an RSS
     episode description, so listeners on Apple / Spotify / Amazon / YouTube
@@ -314,6 +328,10 @@ def build_show_notes_footer(
                 if email_line:
                     parts.append(nerra_daily_signup_markdown(
                         site, show_slug, episode_num, channel=channel))
+                if app_line:
+                    app_md = nerra_app_markdown(show_slug, episode_num)
+                    if app_md:
+                        parts.append(app_md)
         domain = site.split("//", 1)[-1]
         if ru_footer:
             parts.append(

@@ -67,6 +67,13 @@ export interface Env {
   // for one subscriber. Optional: without it those answer 503 and the
   // scheduled sweeps remain the only driver.
   GITHUB_DISPATCH_TOKEN?: string;      // wrangler secret put
+  // Dec 20 2026: app notifications (push.ts). All optional: without the key
+  // and its id, POST /api/admin/push-send answers 503 and sends nothing.
+  APNS_KEY_P8?: string;                // wrangler secret put (the .p8 PEM)
+  APNS_KEY_ID?: string;                // wrangler secret put
+  APNS_TEAM_ID?: string;               // default GZ9G6943WH
+  APNS_BUNDLE_ID?: string;             // default com.planetterrianventures.nerra
+  APNS_HOST?: string;                  // api.sandbox.push.apple.com for Xcode debug builds
 }
 
 export interface ButtondownClient {

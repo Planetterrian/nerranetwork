@@ -139,6 +139,10 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Nerra">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    {#- The App Store banner (Dec 20 2026): off until engine.brand.NERRA_APP_LIVE. -#}
+    {% if nerra_app is defined and nerra_app.live %}
+    <meta name="apple-itunes-app" content="app-id={{ nerra_app.id }}{% if canonical_url is defined and canonical_url %}, app-argument={{ canonical_url }}{% endif %}">
+    {% endif %}
     {% if not theme_color %}<meta name="theme-color" content="#0B0F1A">{% endif %}
 
     {# ---------------------------------------------------------------

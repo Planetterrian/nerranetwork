@@ -368,6 +368,17 @@ def validate_spec(raw: dict) -> Optional[PersonalSpec]:
     from engine.personal_travel import clean_routes, clean_trips
 
     today = _dt.datetime.now(_dt.timezone.utc).date()
+    # Dec 20 2026 (App Store guideline 5.1.2(i)): a member who declined AI
+    # use of their details in the app gets an edition from their shows
+    # alone. Every member-typed or member-identifying field that would reach
+    # a model prompt is dropped HERE, at the trust boundary, so no prompt
+    # builder can forget it. The sports they follow stay (looked up by name
+    # alone and shared by everyone who follows the team, privacy policy),
+    # and so do outside podcasts (no model reads them).
+    if raw.get("ai_personal") is False:
+        first_name, city, cities, topics, profile = "", "", [], [], ""
+        raw = {**raw, "tickers": None, "routes": None, "trips": None,
+               "story_votes": None}
     return PersonalSpec(token=token, shows=shows, tier=tier,
                         first_name=first_name, city=city, addons=addons,
                         cities=cities, topics=topics, profile=profile,

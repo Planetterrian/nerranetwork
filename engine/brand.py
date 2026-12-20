@@ -1399,3 +1399,49 @@ NERRA_DAILY_PERSONAL_ASK = (
     "an aside from you, never as an advertisement: no price, no urgency, no "
     "superlative, and nothing about Nerra Personal beyond these facts."
 )
+
+
+# ---------------------------------------------------------------------------
+# The app's AI-data permission (Dec 20 2026)
+#
+# App Store guideline 5.1.2(i) (Nov 13 2025): an app must say where personal
+# data goes, including to a third-party AI, and get explicit permission
+# before it goes. The Nerra app shows this before Nerra Personal setup and
+# records the answer with POST /api/account/ai-consent (gallery Worker),
+# sending AI_DATA_CONSENT_VERSION. The app copies these strings verbatim;
+# change them HERE first, bump the version, and the app asks again.
+# What it lists must match the privacy policy's "Nerra Personal members:
+# xAI" section, which is what the edition actually sends (guard:
+# tests/test_ai_consent_2026_12_20.py).
+# ---------------------------------------------------------------------------
+
+AI_DATA_CONSENT_VERSION = "2026-12-20"
+AI_DATA_CONSENT_TITLE = "Mira writes your edition with xAI"
+AI_DATA_CONSENT_LINES = (
+    "To write your edition each morning, Nerra sends some of your details "
+    "to xAI's Grok model: your first name, your shows, your cities, your "
+    "subjects, the stocks you follow, the routes and trips you add, the "
+    "stories you rate, and your note to Mira.",
+    "It never receives your email address or payment details. Teams you "
+    "follow are looked up by name alone.",
+    "If you say no, you still get an edition built from your shows, without "
+    "your name, places or notes in it. You can change this any time in My "
+    "Nerra.",
+)
+AI_DATA_CONSENT_ALLOW = "Allow"
+AI_DATA_CONSENT_DECLINE = "Don't allow"
+
+
+# ---------------------------------------------------------------------------
+# The Nerra app on the App Store (Dec 20 2026)
+#
+# One switch for every surface that points listeners at the app: the show
+# notes line (engine.publisher.build_show_notes_footer) and the website's
+# Smart App Banner (templates/base.html.j2). It stays False until the app
+# passes App Review and its App Store page is public: before that the link
+# 404s, and no surface advertises something that does not exist. Flip it
+# here, and the next show run and site build carry it everywhere.
+# ---------------------------------------------------------------------------
+
+NERRA_APP_LIVE = False
+NERRA_APP_SHOWNOTES_LINE = "Listen in the Nerra app for iPhone and iPad"

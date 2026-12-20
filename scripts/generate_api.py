@@ -41,6 +41,42 @@ if str(_REPO_ROOT) not in sys.path:
 from generate_html import NETWORK_SHOWS  # noqa: E402  (after sys.path fix)
 
 
+#: App summary budget (Dec 20 2026): the iOS app's episode rows. Clipped on
+#: words through engine.titles, never a slice.
+SUMMARY_TEXT_MAX = 280
+
+_TAG_RE = re.compile(r"<[^>]+>")
+_MD_LINK_RE = re.compile(r"\[([^\]]+)\]\([^)]+\)")
+_URL_RE = re.compile(r"https?://\S+")
+_HEADING_RE = re.compile(r"^(top \d+ .*|chapters:?|sources:?|\d+:\d{2}.*)$", re.I)
+
+
+def plain_summary(description: str, *, show_name: str = "") -> str:
+    """A clean plain-text summary of a feed description for the apps
+    (Dec 20 2026): tags and links removed, the show-name line, section
+    headings, chapter lines and price lines dropped, clipped on words.
+    The old ``summary`` field (raw 300-char slice) is kept for existing
+    readers."""
+    from engine.titles import clip_words
+    import html as _html
+
+    text = _html.unescape(_TAG_RE.sub("", description or ""))
+    text = _MD_LINK_RE.sub(r"\1", text)
+    text = _URL_RE.sub("", text)
+    kept = []
+    for raw in text.splitlines():
+        line = " ".join(raw.split()).strip(" -—•*#")
+        if not line or line == show_name or _HEADING_RE.match(line):
+            continue
+        if len(line) < 40 and not line.endswith((".", "!", "?", "…")):
+            continue  # a section heading ("Top News", "Also Today")
+        if "price" in line.lower() and "$" in line and len(line) < 80:
+            continue
+        kept.append(line)
+    out = " ".join(kept)
+    return clip_words(out, SUMMARY_TEXT_MAX) if len(out) > SUMMARY_TEXT_MAX else out
+
+
 def _shows_from_network() -> List[Dict[str, Any]]:
     """Project ``NETWORK_SHOWS`` into the shape this script expects.
 
@@ -189,6 +225,9 @@ class APIGenerator:
                         "title": title_elem.text or "Untitled",
                         "date": date_iso,
                         "summary": summary,
+                        "summary_text": plain_summary(
+                            description_elem.text if description_elem is not None else "",
+                            show_name=show["name"]),
                         "audio_url": audio_url,
                         "blog_url": f"{BASE_URL}/blog/{show['digest_slug']}/ep{episode_number}.html",
                         "duration": duration,

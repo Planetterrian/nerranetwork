@@ -2617,6 +2617,11 @@ def _get_jinja_env():
     env.globals["claims_process"] = _claims_process_steps()
     env.globals["claims_status_labels"] = dict(_claims_status_labels)
     env.globals["claims_recheck_days"] = _claims_recheck_days
+    # The Nerra app (Dec 20 2026): the Smart App Banner in base.html.j2
+    # renders only while engine.brand.NERRA_APP_LIVE is on.
+    from engine.brand import NERRA_APP_LIVE as _nerra_app_live
+    from engine.funnel import APP_STORE_ID as _app_store_id
+    env.globals["nerra_app"] = {"live": _nerra_app_live, "id": _app_store_id}
     env.globals["mira"] = {
         "host_name": MIRA_HOST_NAME,
         "summary": MIRA_SHORT_DESCRIPTION,

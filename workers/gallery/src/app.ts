@@ -9,6 +9,7 @@
  *   POST /api/app/play         - count one start or finish of an episode
  *   GET  /api/app/play-counts  - those counts by day (counts-only token)
  *   GET  /api/admin/push-targets?topic=… - devices for a topic (admin token)
+ *   POST /api/admin/push-send - send one alert to a topic (push.ts, Dec 20 2026)
  *
  * Sign-in reuses POST /api/login-code: with `"client":"app"` it also
  * returns the session JWT in the body, and sessionFromCookie accepts it as
@@ -296,13 +297,17 @@ async function unlinkDevice(kv: KVNamespace, email: string, token: string) {
  * `edition` each device comes with its member's CURRENT feed token, so the
  * batch can match it to the edition it just built; never an email.
  */
-export async function handlePushTargets(request: Request, env: Env): Promise<Response> {
-  const kv = env.RATE_LIMIT_KV;
-  if (!kv) return jsonResponse(request, 503, { ok: false, error: "not configured" });
-  if (!adminOk(request, env)) return jsonResponse(request, 401, { ok: false, error: "unauthorized" });
-  const topic = (new URL(request.url).searchParams.get("topic") || "").toLowerCase();
-  if (!TOPIC_RE.test(topic)) return jsonResponse(request, 400, { ok: false, error: "unknown topic" });
-  const targets: { platform: string; token: string; feed_token?: string }[] = [];
+export interface PushTarget {
+  platform: string;
+  token: string;
+  feed_token?: string;
+}
+
+/** Every device registered for one topic. For `edition` each device comes
+ *  with its member's CURRENT feed token (paying members only); never an
+ *  email. Shared by the targets route and the sender (push.ts). */
+export async function collectPushTargets(kv: KVNamespace, topic: string): Promise<PushTarget[]> {
+  const targets: PushTarget[] = [];
   const feedTokens = new Map<string, string | null>();
   let cursor: string | undefined;
   do {
@@ -327,6 +332,24 @@ export async function handlePushTargets(request: Request, env: Env): Promise<Res
     }
     cursor = page.list_complete ? undefined : page.cursor;
   } while (cursor);
+  return targets;
+}
+
+/** Forget one device (Apple said its token is dead). */
+export async function forgetDevice(kv: KVNamespace, token: string): Promise<void> {
+  let rec: PushRecord | null = null;
+  try { rec = JSON.parse((await kv.get(`push:${token}`)) || "null"); } catch { rec = null; }
+  await kv.delete(`push:${token}`);
+  if (rec?.email) await unlinkDevice(kv, rec.email, token);
+}
+
+export async function handlePushTargets(request: Request, env: Env): Promise<Response> {
+  const kv = env.RATE_LIMIT_KV;
+  if (!kv) return jsonResponse(request, 503, { ok: false, error: "not configured" });
+  if (!adminOk(request, env)) return jsonResponse(request, 401, { ok: false, error: "unauthorized" });
+  const topic = (new URL(request.url).searchParams.get("topic") || "").toLowerCase();
+  if (!TOPIC_RE.test(topic)) return jsonResponse(request, 400, { ok: false, error: "unknown topic" });
+  const targets = await collectPushTargets(kv, topic);
   return jsonResponse(request, 200, { ok: true, topic, count: targets.length, targets },
     { "Cache-Control": "no-store" });
 }
