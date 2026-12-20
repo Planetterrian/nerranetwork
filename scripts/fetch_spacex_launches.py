@@ -166,8 +166,8 @@ def _booster_stats(prev_raw: List[Dict[str, Any]]) -> Dict[str, Any]:
     }
 
 
-def _month_labels(months: int) -> List[str]:
-    today = _dt.datetime.now(_dt.timezone.utc).date().replace(day=1)
+def _month_labels(months: int, today: Optional[_dt.date] = None) -> List[str]:
+    today = (today or _dt.datetime.now(_dt.timezone.utc).date()).replace(day=1)
     labels: List[str] = []
     y, m = today.year, today.month
     for _ in range(months):
@@ -180,12 +180,34 @@ def _month_labels(months: int) -> List[str]:
     return labels
 
 
-def _monthly_breakdown(previous: List[Dict[str, Any]], months: int = 12) -> List[Dict[str, Any]]:
+def _complete_months(previous: List[Dict[str, Any]], now: _dt.datetime) -> int:
+    """How many calendar months (ending with the current one) the fetched
+    record covers in full. The feed is newest-first, so every month AFTER the
+    oldest record's month is complete; the oldest record's own month is not.
+    Never fewer than 12 (the charts' window)."""
+    nets = [str(r.get("net") or "")[:7] for r in previous if r.get("net")]
+    if not nets:
+        return 12
+    oldest = min(nets)
+    try:
+        oy, om = int(oldest[:4]), int(oldest[5:7])
+    except ValueError:
+        return 12
+    span = (now.year - oy) * 12 + (now.month - om)  # months after the oldest's
+    return max(12, span)
+
+
+def _monthly_breakdown(previous: List[Dict[str, Any]], months: int = 12,
+                       starship_sats: Optional[Dict[str, int]] = None,
+                       today: Optional[_dt.date] = None) -> List[Dict[str, Any]]:
     """Per-calendar-month metrics for the last *months*: launch count,
     estimated mass to orbit (t), estimated satellites deployed, and the
     vehicle mix. The single source the cadence chart, the mass-to-orbit
-    chart, and the growing metrics time-series are all derived from."""
-    labels = _month_labels(months)
+    chart, and the growing metrics time-series are all derived from.
+
+    *starship_sats* maps a Starship flight's date to the satellites the
+    curated record says it deployed (the launch record does not count them)."""
+    labels = _month_labels(months, today)
     buckets: Dict[str, Dict[str, Any]] = {
         k: {"month": k, "launches": 0, "mass_t": 0.0, "satellites": 0, "vehicles": {}}
         for k in labels
@@ -201,8 +223,7 @@ def _monthly_breakdown(previous: List[Dict[str, Any]], months: int = 12) -> List
         is_sl = "starlink" in (r.get("name") or "").lower()
         b["launches"] += 1
         b["mass_t"] += _launch_mass_t(rocket, is_sl)
-        if is_sl:
-            b["satellites"] += _SATS_PER_STARLINK_LAUNCH
+        b["satellites"] += _satellites_deployed(r, starship_sats)
         b["vehicles"][rocket] = b["vehicles"].get(rocket, 0) + 1
     out = []
     for k in labels:
@@ -296,8 +317,42 @@ _MASS_T = {
     "starship": 0.0,            # test flights — no payload to orbit yet
 }
 # Representative Starlink satellites per Falcon 9 launch (v2-mini batches
-# run ~21-28; 23 is a conservative public average). Estimate only.
+# run ~21-29; 23 is a conservative public average). Used ONLY when the
+# launch record's own mission description does not state the batch size
+# ("A batch of 27 satellites ..."), which it does for most Starlink flights.
 _SATS_PER_STARLINK_LAUNCH = 23
+_BATCH_RE = re.compile(r"\b(\d{1,3})\s+(?:Starlink\s+)?(?:V\d\s+)?satellites\b", re.I)
+
+
+def _satellites_deployed(launch: Dict[str, Any],
+                         starship_sats: Optional[Dict[str, int]] = None) -> int:
+    """Satellites a launch put up, for the clearly-labelled estimate.
+
+    Dec 20 2026: every Starlink launch counted a flat 23, so a 27-satellite
+    Falcon batch read 23 and a Starship flight counted 23 whatever it carried
+    (Flight 15 deployed 26) — and a Starship test without "Starlink" in its
+    name counted none even when it deployed real satellites. Now: a Starship
+    flight reads the curated record's ``satellites_deployed`` (0 when the
+    record gives none — never a Falcon average); a Falcon Starlink launch
+    reads its stated batch size and falls back to the average."""
+    if _is_starship(launch):
+        date = str(launch.get("net") or "")[:10]
+        return int((starship_sats or {}).get(date, 0))
+    if "starlink" not in (launch.get("name") or "").lower():
+        return 0
+    m = _BATCH_RE.search(str(launch.get("mission_description") or ""))
+    if m and 1 <= int(m.group(1)) <= 60:
+        return int(m.group(1))
+    return _SATS_PER_STARLINK_LAUNCH
+
+
+def _starship_sats_by_date(starship: Dict[str, Any]) -> Dict[str, int]:
+    out: Dict[str, int] = {}
+    for f in (starship or {}).get("flights") or []:
+        n = f.get("satellites_deployed") if isinstance(f, dict) else None
+        if isinstance(n, int) and n >= 0 and f.get("date"):
+            out[str(f["date"])] = n
+    return out
 
 
 def _launch_mass_t(rocket: str, is_starlink: bool) -> float:
@@ -518,10 +573,13 @@ def merge_annual_launches(curated: Dict[str, Any], launches: List[Dict[str, Any]
         return out
     oldest = min(str(x["net"])[:10] for x in flown)
     counts: Dict[str, int] = {}
+    excluded: Dict[str, int] = {}
     for launch in flown:
+        y = str(launch["net"])[:4]
         if _counts_toward_annual(launch):
-            y = str(launch["net"])[:4]
             counts[y] = counts.get(y, 0) + 1
+        else:
+            excluded[y] = excluded.get(y, 0) + 1
     by_year = {str(y.get("year")): y for y in years}
     for y in sorted(counts):
         if oldest > f"{y}-01-01":
@@ -538,6 +596,10 @@ def merge_annual_launches(curated: Dict[str, Any], launches: List[Dict[str, Any]
         if current:
             row["ytd"] = True
             row["through"] = now.date().isoformat()
+            # The page's launches-YTD tile counts every flight; this series
+            # counts orbital launches only. Say how many it left out, so the
+            # two numbers on one page reconcile (Dec 20 2026: 139 vs 137).
+            row["suborbital_excluded"] = excluded.get(y, 0)
         else:
             row.pop("ytd", None)
             row.pop("through", None)
@@ -562,7 +624,8 @@ def _persist_curated_merges(starship: Dict[str, Any], annual: Dict[str, Any],
         logger.warning("Could not persist curated merges (non-fatal): %s", exc)
 
 
-def _fleet_payload(previous: List[Dict[str, Any]], now: _dt.datetime) -> Dict[str, Any]:
+def _fleet_payload(previous: List[Dict[str, Any]], now: _dt.datetime,
+                   starship_sats: Optional[Dict[str, int]] = None) -> Dict[str, Any]:
     """Accurate fleet stats + clearly-estimated mass/satellite headlines for
     the dashboard, computed over the last 365 days of fetched launches."""
     def _parse(net):
@@ -586,7 +649,7 @@ def _fleet_payload(previous: List[Dict[str, Any]], now: _dt.datetime) -> Dict[st
         is_starlink = "starlink" in name
         if is_starlink:
             starlink += 1
-            est_sats += _SATS_PER_STARLINK_LAUNCH
+        est_sats += _satellites_deployed(r, starship_sats)
         # mass estimate
         rl = rocket.lower()
         if "heavy" in rl:
@@ -692,16 +755,21 @@ def build_payload() -> Optional[Dict[str, Any]]:
     recent_list = [_slim_launch(r) for r in prev_results][:6]
 
     slim_prev = [_slim_launch(r) for r in prev_results]
-    monthly = _monthly_breakdown(slim_prev)
-    # Merge the fresh 12-month window into the growing committed dataset.
-    cumulative_sats, cumulative_series = _update_metrics_timeseries(monthly, now)
-    fleet = _fleet_payload(slim_prev, now)
+    starship = merge_starship_record(_starship_flights(), slim_prev)
+    sats_by_date = _starship_sats_by_date(starship)
+    # Every month the fetched record covers in full is recomputed (the fetch
+    # reaches back to 1 January of last year), so a change to the estimate
+    # reaches the whole tracked series, not only the newest twelve months.
+    full = _monthly_breakdown(slim_prev, _complete_months(slim_prev, now), sats_by_date)
+    monthly = full[-12:]
+    # Merge the fresh window into the growing committed dataset.
+    cumulative_sats, cumulative_series = _update_metrics_timeseries(full, now)
+    fleet = _fleet_payload(slim_prev, now, sats_by_date)
     fleet["cumulative_satellites_est"] = cumulative_sats
     sat_counts = _satellite_counts()  # one CelesTrak call → both numbers
     fleet["starlink_active"] = sat_counts.get("starlink")  # real count, or None
     fleet["total_active_satellites"] = sat_counts.get("total")  # real, or None
     fleet["boosters"] = _booster_stats(prev_results)  # reuse record watch
-    starship = merge_starship_record(_starship_flights(), slim_prev)
     annual = merge_annual_launches(_annual_launches(), slim_prev, now)
     _persist_curated_merges(starship, annual)
     return {

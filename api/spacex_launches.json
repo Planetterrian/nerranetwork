@@ -626,32 +626,36 @@
         "flight": "IFT-12",
         "date": "2026-05-22",
         "outcome": "partial",
-        "milestone": "First Starship V3: the booster's boostback burn failed and it was lost in the Gulf; Ship deployed 22 satellites, survived a Mach 7 flap test and splashed down on target."
+        "milestone": "First Starship V3: the booster's boostback burn failed and it was lost in the Gulf; Ship deployed 20 Starlink simulators and 2 modified Starlink V3 satellites, survived a Mach 7 flap test and splashed down on target.",
+        "satellites_deployed": 2
       },
       {
         "flight": "IFT-13",
         "date": "2026-07-24",
-        "outcome": "success",
-        "milestone": "Ship deployed 20 real Starlink V3 satellites and splashed down intact, still floating, in the Indian Ocean; the booster lit only 8 of 13 landing engines and hit the Gulf hard."
+        "outcome": "partial",
+        "milestone": "Ship deployed 20 Starlink V3 satellites and splashed down intact, still floating, in the Indian Ocean; the booster lit only 8 of 13 landing engines and hit the Gulf hard.",
+        "satellites_deployed": 20
       },
       {
         "flight": "IFT-14",
         "date": "2026-09-28",
         "outcome": "partial",
-        "milestone": "First flight to reach orbit: Ship released 26 Starlink V3 satellites, then an engine problem cut the planned six-orbit mission to about three hours; it splashed down in the North Pacific."
+        "milestone": "First flight to reach orbit: Ship released 26 Starlink V3 satellites, then an engine problem cut the planned six-orbit mission to about three hours; it splashed down in the North Pacific.",
+        "satellites_deployed": 26
       },
       {
         "flight": "IFT-15",
         "date": "2026-11-13",
-        "outcome": "success",
-        "milestone": "15th test flight of the two-stage Starship launch vehicle and 4th flight of Starship V3.",
-        "source": "launch_record"
+        "outcome": "partial",
+        "milestone": "First catch of a Starship upper stage: Ship 42 deployed 26 Starlink V3 satellites, flew about 14 orbits and was caught by the Pad 2 tower the next day; the booster's catch was called off and it was lost in the Gulf.",
+        "ship_caught": true,
+        "satellites_deployed": 26
       }
     ],
-    "updated_at": "2026-11-11"
+    "updated_at": "2026-12-20"
   },
   "annual_launches": {
-    "note": "SpaceX orbital launch totals by year (Falcon 9 + Falcon Heavy + Starship orbital attempts). Finished years are curated; the current year is recounted from the launch record each run and flagged ytd (scripts/fetch_spacex_launches.py merge_annual_launches).",
+    "note": "SpaceX orbital launch totals by year: Falcon 9 and Falcon Heavy, plus Starship flights that reach orbit (suborbital Starship tests are flights, not orbital launches; 2023-2025 had none that reached orbit). Finished years are curated from published totals; the current year is recounted from the launch record each run and flagged ytd (scripts/fetch_spacex_launches.py merge_annual_launches).",
     "years": [
       {
         "year": "2018",
@@ -675,7 +679,7 @@
       },
       {
         "year": "2023",
-        "launches": 98
+        "launches": 96
       },
       {
         "year": "2024",
@@ -689,7 +693,8 @@
         "year": "2026",
         "launches": 137,
         "ytd": true,
-        "through": "2026-12-20"
+        "through": "2026-12-20",
+        "suborbital_excluded": 2
       }
     ]
   },
