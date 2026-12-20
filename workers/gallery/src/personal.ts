@@ -482,14 +482,24 @@ export async function sessionFromCookie(
   request: Request,
   env: Env,
 ): Promise<Session | null> {
-  const header = request.headers.get("Cookie");
-  if (!header) return null;
   let token: string | null = null;
-  for (const part of header.split(/;\s*/)) {
-    const eq = part.indexOf("=");
-    if (eq !== -1 && part.slice(0, eq) === COOKIE_NAME) {
-      token = decodeURIComponent(part.slice(eq + 1));
+  const header = request.headers.get("Cookie");
+  if (header) {
+    for (const part of header.split(/;\s*/)) {
+      const eq = part.indexOf("=");
+      if (eq !== -1 && part.slice(0, eq) === COOKIE_NAME) {
+        token = decodeURIComponent(part.slice(eq + 1));
+      }
     }
+  }
+  // Dec 20 2026: the iPhone and iPad app holds the same session JWT in the
+  // Keychain and sends it as a bearer token (app.ts). The cookie wins when
+  // both are present, so nothing changes for the website. Admin routes
+  // check their own bearer tokens and never reach this function.
+  if (!token) {
+    const auth = request.headers.get("Authorization") || "";
+    const m = auth.match(/^Bearer\s+([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/);
+    if (m) token = m[1];
   }
   if (!token) return null;
   const verify = await verifyJwt(token, env.JWT_SECRET, {
