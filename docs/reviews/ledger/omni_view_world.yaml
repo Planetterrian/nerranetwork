@@ -275,6 +275,68 @@ reviews:
       ab_listen_required: false
       rationale: Every behavioral fix needs a runway-tolerant drift-guard; avoids red main on same-day shape (Sep 2026 lesson).
     agent_cost_usd: 0.1255
+  - date: '2026-12-20'
+    pr: null
+    doc: docs/reviews/omni_view_world_review_2026_12_20.md
+    generated_by: grok-4.5
+    summary: Saturday single-story still broken (Ep082/Ep089), bare chapter title "The Ten" still ships (Ep084/Ep085), format-vs-1750 remains an undecided third miss; propose YAML net-worth narrow plus digest-side Progress Watch and Both Sides scope tightens only.
+    scored_prior_predictions:
+    - metric: Saturday editions (date weekday==5) whose digest The Ten / The Story section is a single developed story (not ≥5 ranked items)
+      verdict: miss
+      evidence: Ep082 (20261213) and Ep089 (20261220) both multi-item Tens + week-in-review; Saturday lint never shipped
+    - metric: chapter JSON titles exactly equal to 'The Ten'
+      verdict: miss
+      evidence: chapters_ep084.json and chapters_ep085.json both title "The Ten" (2/10 in window)
+    - metric: digests retained / shipped whose title or lead matches exclude_title_patterns \bnet worth\b for wealth-tax/proposition ballots
+      verdict: partial
+      evidence: 0 fetch-filter hits in last 10; pattern still broad \bnet worth\b in YAML — fix never narrowed
+    - metric: operator format-vs-promise decision recorded (lower floors+RSS minutes OR deepen/cut story format)
+      verdict: miss
+      evidence: min_podcast_words still 1750; RSS still "twelve minutes"; 8/10 scripts under floor; no decision recorded
+    shipped: []
+    deferred:
+    - 'OPERATOR DECISION (Saturday, fourth miss class Ep019/025/040/082/089): ship deterministic Saturday single-story lint in engine/digest_lint.py + opt-in on omni_view_world.yaml, or formally retire the Saturday The Story edition — do not file another prompt-only edition_note'
+    - 'OPERATOR DECISION (chapters): filter bare title ''The Ten'' in engine/chapters.py (Ep023/025/037/084/085) — metadata-only, no TTS field changes'
+    - 'OPERATOR DECISION (third miss): format vs 1750/12-min promise — lower min_podcast_words + RSS minutes to ~1200–1500/~10 min OR deepen items 6–10 / cut to 8 stories; no podcast-side length lever (do_not_retry)'
+    - 8-story vs 10-story cut after first-week download data (median still ~0 — too thin)
+    - Re-grade world feeds from a runner (check_feeds.py omni_view_world)
+    - YouTube enable is a data decision (plan §7; youtube.enabled still false)
+    - Surface desks_live_at_publish on the management dashboard (members-only desks)
+    - Code-side progress_watch_thin thresholds aligned to outage-restore / single-name earnings / routine-audit shapes
+    - Any prompt-only write-longer / podcast_expand_below_target / word-floor pressure (do_not_retry)
+    predictions:
+    - metric: fetch-filter / exclude hits on wealth-tax or proposition "net worth" ballot headlines (should remain 0) while celebrity net-worth-revealed titles still match
+      baseline: broad \bnet worth\b still in YAML; 0 leakage hits in last 10 (no Prop-40-class story in window)
+      expected: 0 false drops of tax-on-net-worth / wealth-tax / proposition ballots in next 14 digests after pattern narrow
+      verdict: pending
+      evidence: null
+    - metric: Progress Watch items that are only consumer-app/website outage restores, single-company earnings, routine election-admin accuracy checks, or lockdown-only reopenings with no population-scale welfare measure
+      baseline: 2/10 in window (Ep083 Meta outage; Ep086 Wayne County audit)
+      expected: ≤0/10 on episodes ≥1 day old after digest shape gate ships
+      verdict: pending
+      evidence: null
+    - metric: Both Sides segments whose dispute is confined to one municipality or local board (South Toms River class)
+      baseline: 1/10 (Ep087 NJ mayoral right-in 441–440)
+      expected: 0/10 after digest consequence-floor line ships
+      verdict: pending
+      evidence: null
+    proposed_changes_in_pr:
+    - file: shows/omni_view_world.yaml
+      kind: config
+      ab_listen_required: false
+      rationale: 'Ep042-class false positive: Prop 40 ''tax on net worth'' is civic news, not paparazzi churn. Narrow to celebrity/profile net-worth shapes so wealth-tax and ballot headlines survive. No audio change.'
+      status: applied
+    - file: shows/prompts/omni_view_world_digest.txt
+      kind: prompt
+      ab_listen_required: true
+      rationale: Ep083 PW was a Meta app outage clear; Ep086 PW was a Wayne County election audit — thin 'progress' that still passed. Shape gate (no quotable example sentence) so the next tic is not the prompt's own wording. A/B-listen required.
+      status: applied
+    - file: shows/prompts/omni_view_world_digest.txt
+      kind: prompt
+      ab_listen_required: true
+      rationale: Ep087 Both Sides was a South Toms River NJ mayoral right-in (441–440) — municipal scope on a world ranking show. Consequence floor by shape; omit rather than pad. Ties to Ep086/Ep088 Repetitive audits. A/B-listen required.
+      status: applied
+    agent_cost_usd: 0.1364
 do_not_retry:
   - idea: Podcast-side length levers for omni_view_world (raise min_podcast_words further, podcast_expand_below_target, or prompt pressure to hit 1750) — format ceiling is the constraint; escalate to operator format-vs-promise decision instead
     evidence: flagged 2026-10-19 (Grok review)
