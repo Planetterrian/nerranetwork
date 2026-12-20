@@ -26,6 +26,7 @@ import json
 import logging
 import re
 import sys
+import time
 import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -42,7 +43,7 @@ _CACHE_PATH = _ROOT / "api" / "spacex_launches.json"
 _API_BASE = "https://ll.thespacedevs.com/2.3.0/launches"
 _SPACEX_LSP_ID = 121
 _UA = {"User-Agent": "NerraNetwork/1.0 (+https://nerranetwork.com)"}
-_TIMEOUT = 25
+_TIMEOUT = 40  # a detailed 100-launch page is large; 25 s timed out on the runner (Dec 20 2026)
 
 
 def _get(url: str) -> Optional[Dict[str, Any]]:
@@ -708,6 +709,15 @@ def _fleet_payload(previous: List[Dict[str, Any]], now: _dt.datetime,
     }
 
 
+# Set by _fetch_previous_paginated: False when a page of history failed before
+# the walk reached its cutoff. Dec 20 2026: page two timed out on the first
+# hourly run and the cache was written from 100 launches, so the dashboard read
+# "100 launches this year" for 139 and March fell from 15 launches to 1.
+_history_complete = True
+_PAGE_RETRIES = 2
+_PAGE_RETRY_WAIT_S = 8
+
+
 def _fetch_previous_paginated(now: _dt.datetime, max_pages: int = 5) -> tuple[List[Dict[str, Any]], Optional[int]]:
     """Walk the previous-launches feed until ~13 months of history is
     covered (SpaceX flies ~12-15/month, so a true 12-month cadence chart
@@ -723,9 +733,19 @@ def _fetch_previous_paginated(now: _dt.datetime, max_pages: int = 5) -> tuple[Li
         f"{_API_BASE}/previous/?lsp__id={_SPACEX_LSP_ID}"
         f"&limit=100&ordering=-net&mode=detailed"
     )
+    global _history_complete
+    _history_complete = True
     for _ in range(max_pages):
         page = _get(url)
+        for _retry in range(_PAGE_RETRIES):
+            if page:
+                break
+            time.sleep(_PAGE_RETRY_WAIT_S)
+            page = _get(url)
         if not page:
+            # A page of history is missing: everything counted from it would
+            # be short. The caller keeps the last good counts.
+            _history_complete = False
             break
         if total is None:
             total = page.get("count")
@@ -792,6 +812,23 @@ def build_payload() -> Optional[Dict[str, Any]]:
     pages = spacex_pages.enrich(shown, spacex_pages.last_good_from(prior))
     logger.info("SpaceX launch pages: %(read)d read, %(kept)d kept from the last "
                 "good file, %(none)d with no page", pages)
+    if not _history_complete and isinstance(prior, dict) and prior.get("stats"):
+        # The schedule is fresh; the history was only partly read. Every
+        # count, series and the metrics file stay as the last full read left
+        # them (nothing here is written to site/data).
+        logger.warning("Launch history only partly read (%d launches): keeping the "
+                       "last good counts and series.", len(slim_prev))
+        out = {k: prior.get(k) for k in _HISTORY_KEYS}
+        out.update({
+            "next": next_launch,
+            "previous": previous_launch or prior.get("previous"),
+            "upcoming": upcoming_list,
+            "recent": recent_list or prior.get("recent"),
+            "source": "thespacedevs_ll2",
+            "history_as_of": prior.get("history_as_of") or prior.get("updated_at"),
+            "updated_at": now.isoformat(),
+        })
+        return out
     starship = merge_starship_record(_starship_flights(), slim_prev)
     sats_by_date = _starship_sats_by_date(starship)
     # Every month the fetched record covers in full is recomputed (the fetch
@@ -832,6 +869,11 @@ def build_payload() -> Optional[Dict[str, Any]]:
 # rewritten between pipeline runs only when the SCHEDULE moved. Timestamps and
 # the live satellite counts change on every read and are not a reason to
 # commit; the pipeline's own runs (no --if-changed) refresh those.
+# What is counted from the launch HISTORY (the paginated read). A partial read
+# never rewrites these.
+_HISTORY_KEYS = ("cadence_monthly", "mass_monthly", "sats_cumulative_monthly", "stats",
+                 "pads", "fleet", "starship", "annual_launches", "total_launches")
+
 _SCHEDULE_KEYS = ("next", "previous", "upcoming", "recent", "stats", "cadence_monthly",
                   "starship", "annual_launches", "total_launches")
 
