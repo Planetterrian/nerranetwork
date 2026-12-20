@@ -6,7 +6,7 @@
     "position_size": 1000,
     "currency": "USD",
     "created": "2026-03-16",
-    "last_updated": "2026-12-19",
+    "last_updated": "2026-12-20",
     "inception_date": "2026-03-16",
     "benchmark_symbol": "^IXIC",
     "nasdaq_inception_close": 22374.18,
@@ -6163,7 +6163,8 @@
         "nasdaq": 5.35,
         "sp500": 3.1,
         "tsx": 0.2
-      }
+      },
+      "reviewed_in_episode": 267
     },
     {
       "episode_num": 261,
@@ -6401,14 +6402,49 @@
         "premium_received_usd": 177.5,
         "quoted_at": "2026-12-19T11:07:13.496885+00:00",
         "quote_source": "yahoo_option_chain"
-      }
+      },
+      "current_price": 282.6
+    },
+    {
+      "episode_num": 267,
+      "date": "2026-12-20",
+      "symbol": "EFR.TO",
+      "market": "TSX",
+      "strategy": "Valuation entry on a name whose fair-value gap widened after a government-backed rare-earths MoU",
+      "confidence": "Medium",
+      "target_range": "+3% to +7%",
+      "invalidation": "The MoU is terminated or the US$725 million loan commitment is withdrawn before the fifth-session close.",
+      "structure": "long_equity",
+      "sector": "energy",
+      "strategy_family": "valuation",
+      "trade_type": "weekly",
+      "policy_version": 2,
+      "horizon_sessions": 5,
+      "status": "open",
+      "entry_price": null,
+      "exit_price": null,
+      "pnl_pct": null,
+      "pnl_dollars": null,
+      "lesson": "",
+      "stop_loss": {
+        "pct": 8.0
+      },
+      "rules_in_effect": [
+        "LL-068",
+        "LL-067",
+        "LL-066",
+        "LL-002",
+        "LL-069"
+      ],
+      "resolved_symbol": "EFR.TO",
+      "pick_reference_price": 8.44
     }
   ],
   "benchmark": {
     "current_close": 24888.18,
     "inception_to_date_pct": 11.24,
     "ytd_pct": 7.11,
-    "last_updated": "2026-12-19"
+    "last_updated": "2026-12-20"
   },
   "alpha": {
     "inception_to_date_pct": -10.72,
@@ -6416,15 +6452,15 @@
     "monthly": {}
   },
   "sectors": {
-    "tech": {
-      "trade_count": 2,
-      "exposure_pct": 20.0,
-      "cumulative_pnl": 299.68
-    },
     "utilities": {
       "trade_count": 2,
       "exposure_pct": 20.0,
       "cumulative_pnl": 28.19
+    },
+    "tech": {
+      "trade_count": 1,
+      "exposure_pct": 10.0,
+      "cumulative_pnl": 181.41
     },
     "financials": {
       "trade_count": 3,
@@ -6437,8 +6473,8 @@
       "cumulative_pnl": -53.88
     },
     "energy": {
-      "trade_count": 1,
-      "exposure_pct": 10.0,
+      "trade_count": 2,
+      "exposure_pct": 20.0,
       "cumulative_pnl": 0.0
     },
     "consumer": {
@@ -6548,7 +6584,6 @@
     }
   ],
   "used_segment_ids": [
-    "mit_options_basics",
     "mit_sector_rotation",
     "mit_dividend_investing",
     "mit_profile_buffett",
@@ -6607,6 +6642,7 @@
     "mit_utility_brokerage",
     "mit_utility_portfolio_review",
     "mit_method_invalidation",
-    "mit_guide_first_10k"
+    "mit_guide_first_10k",
+    "mit_etf_strategies"
   ]
 }

@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 5,
+    "claims_anchored": 5,
+    "claims_verified": 3,
+    "shape_errors": [],
+    "dropped_claims": [],
+    "failed_verifications": [
+      {
+        "id": "1",
+        "url": "https://simplywall.st/stocks/ca/energy/tsx-efr/energy-fuels-shares/news/energy-fuels-tsxefr-could-be-74-undervalued-as-europe-rare",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": false,
+        "reason": "HTTP 404",
+        "via": "http"
+      },
+      {
+        "id": "2",
+        "url": "https://finance.yahoo.com/markets/stocks/articles/great-west-lifeco-tsx-gwo-stock-may-001133372.html",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": false,
+        "reason": "HTTP 404",
+        "via": "http"
+      }
+    ],
+    "uncovered_shapes": [],
+    "reviewer_notes": [],
+    "verified_from_fetched": 3,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 0,
+    "repair_recovered": 0,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "Energy Fuels could trade at CA$32.13 fair value if its new European rare earths MoU converts into cash flows.",
+      "Entry: $88.23 (Monday open) → Exit: $91.82 (Friday close) Result: gained 4.07% ($+40.69 on $1,000 position) NASDAQ over the same sessions: +5.35% → alpha -1.28%"
+    ],
+    "flagged_count": 2,
+    "verified_count": 3
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "Energy Fuels last closed at CA$8.44 with analyst consensus fair value at CA$32.13 implying 74 percent undervaluation.",
+      "episode_span": "Energy Fuels could trade at CA$32.13 fair value if its new European rare earths MoU converts into cash flows.",
+      "source_url": "https://simplywall.st/stocks/ca/energy/tsx-efr/energy-fuels-shares/news/energy-fuels-tsxefr-could-be-74-undervalued-as-europe-rare",
+      "source_title": "Energy Fuels (TSX:EFR) Could Be 74% Undervalued As Europe Rare Earths Deal Takes Shape",
+      "supporting_quote": "Against a last close of CA$8.44, the analyst consensus Narrative on Simply Wall St anchors Energy Fuels’ fair value at CA$32.13, implying a wide gap that only closes if the rare earth and uranium buildout translates into sizeable future cash flows under a 6.75% discount rate.",
+      "confidence": "high",
+      "status": "unverified_not_found",
+      "status_reason": "HTTP 404"
+    },
+    {
+      "id": "2",
+      "claim": "GWO.TO entered at $88.23 and exited at $91.82 for a 4.07 percent gain while NASDAQ rose 5.35 percent over the same five sessions.",
+      "episode_span": "Entry: $88.23 (Monday open) → Exit: $91.82 (Friday close) Result: gained 4.07% ($+40.69 on $1,000 position) NASDAQ over the same sessions: +5.35% → alpha -1.28%",
+      "source_url": "https://finance.yahoo.com/markets/stocks/articles/great-west-lifeco-tsx-gwo-stock-may-001133372.html",
+      "source_title": "Great-West Lifeco (TSX:GWO) Stock May Trade At A Discount To Fair Value",
+      "supporting_quote": "Entry: $88.23 (Monday open) → Exit: $91.82 (Friday close) Result: gained 4.07% ($+40.69 on $1,000 position)",
+      "confidence": "high",
+      "status": "unverified_not_found",
+      "status_reason": "HTTP 404"
+    },
+    {
+      "id": "cov4",
+      "claim": "A proposed class action alleges TELUS and other carriers continued to collect set-up and processing charges after regulators prohibited traditional activation fees, seeking relief for tens of thousands of Canadian customers.",
+      "episode_span": "A proposed class action alleges TELUS and other carriers continued to collect set-up and processing charges after regulators prohibited traditional activation fees, seeking relief for tens of thousands of Canadian customers.",
+      "source_url": "https://finance.yahoo.com/markets/stocks/articles/telus-tsx-t-faces-class-100650215.html",
+      "supporting_quote": "The claim alleges carriers continued to collect set-up and processing charges after regulators prohibited traditional activation fees",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov5",
+      "claim": "Anko van der Werff will become CEO in January 2027 as the airline reports record revenue yet trims its profit outlook amid higher jet-fuel costs and delayed fleet expansion.",
+      "episode_span": "Anko van der Werff will become CEO in January 2027 as the airline reports record revenue yet trims its profit outlook amid higher jet-fuel costs and delayed fleet expansion.",
+      "source_url": "https://simplywall.st/stocks/ca/transportation/tsx-ac/air-canada-shares/news/air-canada-tsxac-picks-anko-van-der-werff-as-next-ceo-for-20",
+      "supporting_quote": "named Anko van der Werff as its next CEO, effective January 2027",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov7",
+      "claim": "The company increased LNG-linked gas exposure to 220 million cubic feet per day for 2026, tying more volumes to JKM and TTF pricing instead of solely AECO.",
+      "episode_span": "The company increased LNG-linked gas exposure to 220 million cubic feet per day for 2026, tying more volumes to JKM and TTF pricing instead of solely AECO.",
+      "source_url": "https://simplywall.st/stocks/ca/energy/tsx-tou/tourmaline-oil-shares/news/does-processing-expansion-change-the-bull-case-for-tourmalin",
+      "supporting_quote": "expansion of LNG linked gas exposure to 220 million cubic feet per day in 2026",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    }
+  ]
+}
