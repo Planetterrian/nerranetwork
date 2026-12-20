@@ -793,7 +793,12 @@ The review's ranked list (`docs/reviews/nerra_personal_review_2026_12_15.md`
   narrows the spec (`weekly_free_specs`): Personal tier, no add-ons, no
   topics, stocks, sports, routes, trips or podcasts, 20 minutes, and Mira's
   sign-off says "until next Sunday" plus one plain sentence that Nerra
-  Personal makes one every morning. My Nerra shows a "Your Sunday edition"
+  Personal makes one every morning. **Dec 20:** a newsletter signup has no
+  KV record until it saves a lineup, so the first Sunday found 0 eligible
+  accounts; `GET /api/account` on a verified free session now makes the
+  record and mints the token (`ensureWeeklyRecord`), and the page offers the
+  feed only once an edition exists (before that it answers 404).
+  My Nerra shows a "Your Sunday edition"
   card with the feed and an off switch (`weekly_edition` in preferences). No
   email is sent; the card and the feed are the delivery. Cost ~$0.06 an
   account a week. A verified preference save drops `created_iat`.

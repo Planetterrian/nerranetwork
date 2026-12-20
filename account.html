@@ -2905,7 +2905,7 @@ var NN = (function () {
     el('nn-weekly-add').hidden = !(on && w.feed_url);
     el('nn-weekly-status').textContent = !on ? 'Off. Tick the box to get it again from next Sunday.'
       : (w.latest ? 'Latest: ' + w.latest + '. The next one arrives Sunday morning.'
-                  : 'Your first one arrives Sunday morning, after you have picked at least two shows.');
+                  : 'Your first one arrives Sunday morning, made from the shows you pick here.');
     if (on && w.feed_url) {
       var bare = w.feed_url.replace(/^https?:\/\//, '');
       el('nn-weekly-apple').href = 'podcast://' + bare;

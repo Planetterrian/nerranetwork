@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 import {
   applyStoryVote,
+  ensureWeeklyRecord,
   cleanStoryVotes,
   handlePersonalFeed,
   handleSilentMembers,
@@ -124,6 +125,35 @@ describe("free weekly edition (B)", () => {
     expect((await get()).status).toBe(404);
     kv.store.set("member:free@example.com", rec({ weekly_token: "d".repeat(32) }));
     expect((await get()).status).toBe(404);
+  });
+});
+
+describe("weekly token on first verified sign-in (Dec 20)", () => {
+  it("mints a record and token for a newsletter signup with no record", async () => {
+    const kv = new FakeKV();
+    const env = envWith(kv);
+    const got = await ensureWeeklyRecord(env, "new@example.com", null);
+    expect(got?.weekly_token).toMatch(/^[0-9a-f]{32}$/);
+    expect(kv.store.get(`weeklytok:${got!.weekly_token}`)).toBe("new@example.com");
+    const saved = JSON.parse(kv.store.get("member:new@example.com")!);
+    expect(weeklyEligible(saved)).toBe(true);
+    const body = await (await handleWeeklySpecs(admin("/api/admin/weekly-specs"), env)).json() as any;
+    expect(body.specs.map((s: any) => s.token)).toEqual([got!.weekly_token]);
+  });
+
+  it("clears an unverified marker, never re-mints, leaves off and paid alone", async () => {
+    const kv = new FakeKV();
+    const env = envWith(kv);
+    const first = await ensureWeeklyRecord(env, "a@example.com", JSON.parse(rec({ created_iat: 5 })));
+    expect(first?.created_iat).toBeUndefined();
+    const again = await ensureWeeklyRecord(env, "a@example.com", first);
+    expect(again?.weekly_token).toBe(first?.weekly_token);
+    const off = JSON.parse(rec({ weekly_off: true }));
+    expect(await ensureWeeklyRecord(env, "b@example.com", off)).toBe(off);
+    const paid = JSON.parse(rec({ status: "active", feed_token: "f".repeat(32) }));
+    expect(await ensureWeeklyRecord(env, "c@example.com", paid)).toBe(paid);
+    expect(kv.store.has("member:b@example.com")).toBe(false);
+    expect(kv.store.has("member:c@example.com")).toBe(false);
   });
 });
 
