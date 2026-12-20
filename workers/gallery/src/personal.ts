@@ -574,7 +574,7 @@ export async function handleAccount(request: Request, env: Env): Promise<Respons
     return jsonResponse(request, 401, { ok: false, error: "auth required" });
   }
   const email = sess.email;
-  const member = env.RATE_LIMIT_KV ? await loadMember(env, email) : null;
+  let member = env.RATE_LIMIT_KV ? await loadMember(env, email) : null;
   if (!mayUseRecord(sess, member)) {
     // Signed in by a form, not by a link: say only that a link is needed.
     // Nothing about the record — not even whether it is a paid one.
@@ -588,6 +588,13 @@ export async function handleAccount(request: Request, env: Env): Promise<Respons
     });
   }
   const active = member?.status === "active" && member.feed_token;
+  // Dec 20 2026: the free weekly edition is minted for every VERIFIED free
+  // account the first time it signs in, record or not. Before this only a
+  // saved lineup made a record, so the first Sunday (Dec 20) found 0
+  // eligible accounts among the newsletter signups.
+  if (!active && sess.verified && env.RATE_LIMIT_KV) {
+    member = await ensureWeeklyRecord(env, email, member);
+  }
   return jsonResponse(request, 200, {
     ok: true,
     shows: PERSONAL_SHOWS,
@@ -631,13 +638,9 @@ export async function handleAccount(request: Request, env: Env): Promise<Respons
       today: active ? await todayStatus(env, member!.feed_token!) : null,
       // Dec 15 2026 (proposal B): the free weekly edition — its feed once
       // the first one is built, and whether the account turned it off.
-      weekly: active ? null : {
-        on: !member?.weekly_off,
-        feed_url: member?.weekly_token && !member.weekly_off
-          ? `https://api.nerranetwork.com/api/feed/${member.weekly_token}/feed.rss` : null,
-        latest: member?.weekly_token && !member.weekly_off
-          ? await readLatestEditionDate(env, member.weekly_token) : null,
-      },
+      // The feed is offered only once an edition exists: before that the
+      // feed URL answers 404 and a podcast app refuses to add it.
+      weekly: active ? null : await weeklyBlock(env, member),
     },
     perks: {
       // Set via `wrangler secret put MEMBER_BOOK_CODE` (or a plain var) —
@@ -650,6 +653,17 @@ export async function handleAccount(request: Request, env: Env): Promise<Respons
       library: libraryUnlocked(env, member),
     },
   });
+}
+
+async function weeklyBlock(env: Env, member: MemberRecord | null) {
+  const on = !member?.weekly_off;
+  const tok = on ? member?.weekly_token : undefined;
+  const latest = tok ? await readLatestEditionDate(env, tok) : null;
+  return {
+    on,
+    feed_url: tok && latest ? `https://api.nerranetwork.com/api/feed/${tok}/feed.rss` : null,
+    latest,
+  };
 }
 
 function libraryUnlocked(env: Env, member: MemberRecord | null): boolean {
@@ -1980,6 +1994,27 @@ export async function handleFeedHealth(
 
 export function weeklyEligible(rec: MemberRecord): boolean {
   return rec.status !== "active" && !rec.weekly_off && rec.created_iat === undefined;
+}
+
+/**
+ * A verified free account's weekly token, minted once (Dec 20 2026). A
+ * missing record becomes the empty free record a lineup save would make;
+ * an account that turned the edition off is left alone.
+ */
+export async function ensureWeeklyRecord(
+  env: Env, email: string, member: MemberRecord | null,
+): Promise<MemberRecord | null> {
+  if (member?.weekly_off || member?.weekly_token) return member;
+  if (member?.status === "active") return member;
+  const rec: MemberRecord = member ? { ...member } : {
+    shows: [], first_name: "", city: "", tier: "none", status: "none",
+    updated_at: new Date().toISOString(),
+  };
+  delete rec.created_iat;
+  rec.weekly_token = randomToken();
+  await env.RATE_LIMIT_KV!.put(`weeklytok:${rec.weekly_token}`, email);
+  await saveMember(env, email, rec);
+  return rec;
 }
 
 export async function handleWeeklySpecs(request: Request, env: Env): Promise<Response> {
