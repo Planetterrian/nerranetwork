@@ -431,9 +431,9 @@
         {% endfor %}
         {% if mk.launch %}
         {% set l = mk.launch %}
-        <li class="lt-mk-group lt-launch" data-expires="{{ l.net_iso }}"><span class="lt-mk-label">Next SpaceX launch · schedule of <time datetime="{{ l.as_of_iso }}">{{ l.as_of_short }}</time></span>
-            <span class="lt-launch-name">{{ l.mission | e }}{% if l.rocket %} · {{ l.rocket | e }}{% endif %}</span>
-            <span class="lt-quote-px">no earlier than <time datetime="{{ l.net_iso }}">{{ l.net }}</time></span>
+        <li class="lt-mk-group lt-launch" data-expires="{{ l.net_iso }}" data-launch-live><span class="lt-mk-label">Next SpaceX launch · schedule of <time datetime="{{ l.as_of_iso }}" data-launch-asof>{{ l.as_of_short }}</time></span>
+            <span class="lt-launch-name" data-launch-name>{{ l.mission | e }}{% if l.rocket %} · {{ l.rocket | e }}{% endif %}</span>
+            <span class="lt-quote-px">no earlier than <time datetime="{{ l.net_iso }}" data-launch-net>{{ l.net }}</time></span>
         </li>
         {% endif %}
     </ul>
@@ -575,7 +575,7 @@
             {{ meta(f, listen=false, read=false) }}
             {{ more_list(f) }}
             {% if f.launch %}{% set l = f.launch %}
-            <p class="lt-flag-launch" data-expires="{{ l.net_iso }}"><b>Next launch</b> {{ l.mission | e }}{% if l.rocket %} · {{ l.rocket | e }}{% endif %} · no earlier than <time datetime="{{ l.net_iso }}">{{ l.net }}</time></p>
+            <p class="lt-flag-launch" data-expires="{{ l.net_iso }}" data-launch-live><b>Next launch</b> <span data-launch-name>{{ l.mission | e }}{% if l.rocket %} · {{ l.rocket | e }}{% endif %}</span> · no earlier than <time datetime="{{ l.net_iso }}" data-launch-net>{{ l.net }}</time></p>
             {% endif %}
             {% if f.links %}<p class="lt-flag-links">{% for ln in f.links %}<a href="{{ path_prefix }}{{ ln.url }}">{{ ln.label }}</a>{% endfor %}</p>{% endif %}
             {% if f.follow %}<p class="lt-flag-follow"><span>Follow {{ f.show_name }}</span>{% for ln in f.follow %}<a href="{{ ln.url }}" target="_blank" rel="noopener">{{ ln.label }}</a>{% endfor %}</p>{% endif %}
@@ -1238,7 +1238,8 @@
     absolute Eastern time; this rewrites it to "2 hours ago" / "Yesterday",
     keeps the absolute stamp as the tooltip, drops a "Today" marker whose
     Eastern date has passed, retires a launch whose time has come, and marks
-    the schedule rows that have already gone out. Nothing is fetched. -#}
+    the schedule rows that have already gone out. Only the launch line is
+    re-read (assets/js/launch-live.js). -#}
 <script>
 (function () {
   var now = new Date();
@@ -1275,8 +1276,43 @@
   });
   document.querySelectorAll('[data-expires]').forEach(function (el) {
     var t = new Date(el.getAttribute('data-expires'));
-    if (!isNaN(t) && t < now) el.remove();
+    if (isNaN(t) || t >= now) return;
+    // A launch line is hidden, not removed: the live schedule below may
+    // have the launch after it.
+    if (el.hasAttribute('data-launch-live')) el.style.display = 'none'; else el.remove();
   });
+  // Dec 20 2026: the launch printed at build time is re-read from the launch
+  // library (assets/js/launch-live.js), so a launch that slipped after the
+  // build never stays on the front page as "next". Text only; a failed read
+  // leaves the built line as it is.
+  var lines = document.querySelectorAll('[data-launch-live]');
+  if (lines.length) {
+    var sc = document.createElement('script');
+    sc.src = {{ (path_prefix ~ asset_v("assets/js/launch-live.js")) | tojson }};
+    sc.onload = function () {
+      if (!window.NNLaunchLive) return;
+      window.NNLaunchLive.refresh(function (live) {
+        var n = live && live.next; if (!n || !n.net) return;
+        var t = new Date(n.net); if (isNaN(t)) return;
+        var name = (n.mission || n.name || '') + (n.rocket ? ' \u00b7 ' + n.rocket : '');
+        var when = '';
+        try {
+          when = new Intl.DateTimeFormat('en-US', {timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}).format(t) + ' ET';
+        } catch (e) { return; }
+        var asof = new Date(live.fetched_at);
+        lines.forEach(function (el) {
+          var a = el.querySelector('[data-launch-name]'), b = el.querySelector('[data-launch-net]'), c = el.querySelector('[data-launch-asof]');
+          if (!a || !b || !name) return;
+          a.textContent = name;
+          b.textContent = when; b.setAttribute('datetime', n.net);
+          if (c && !isNaN(asof)) { c.textContent = new Intl.DateTimeFormat('en-US', {timeZone: 'America/New_York', month: 'short', day: 'numeric'}).format(asof); c.setAttribute('datetime', asof.toISOString()); }
+          el.setAttribute('data-expires', n.net);
+          el.style.display = '';
+        });
+      }, {previous: false});
+    };
+    document.head.appendChild(sc);
+  }
   document.querySelectorAll('li[data-at]').forEach(function (el) {
     var t = new Date(el.getAttribute('data-at'));
     if (el.getAttribute('data-day') === today && !isNaN(t) && t <= now) el.classList.add('is-past');

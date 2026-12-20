@@ -2771,7 +2771,7 @@
         (function(){
             const teaser = document.getElementById('launch-teaser');
             if (!teaser) return;
-            let netMs = null;
+            let netMs = null, ticking = false;
             function pad(n){ return String(n).padStart(2,'0'); }
             function tick(){
                 if (netMs == null) return;
@@ -2789,16 +2789,26 @@
                 const mEl = document.getElementById('lt-mission');
                 if (mEl) mEl.textContent = n.name;
                 teaser.style.display = 'flex';
-                tick(); setInterval(tick, 1000);
+                tick(); if (!ticking) { ticking = true; setInterval(tick, 1000); }
             }
-            fetch('/api/spacex_launches.json', {cache:'no-cache'})
+            // The committed file is the first paint; the schedule is then
+            // re-read live (assets/js/launch-live.js) so a slipped launch
+            // never keeps the countdown (Dec 20 2026).
+            const live = () => { if (window.NNLaunchLive) window.NNLaunchLive.refresh(l => render(l.next), {previous: false}); };
+            const start = () => fetch('/api/spacex_launches.json', {cache:'no-cache'})
                 .then(r => r.ok ? r.json() : Promise.reject())
-                .then(d => render(d.next))
+                .then(d => { render(window.NNLaunchLive ? window.NNLaunchLive.pickNext(d) : d.next); live(); })
                 .catch(() => {
                     fetch('https://ll.thespacedevs.com/2.3.0/launches/upcoming/?lsp__id=121&limit=1&ordering=net&mode=list')
                         .then(r=>r.json()).then(d=>{ const r=(d.results||[])[0]; if(r) render({name:r.name, net:r.net}); })
                         .catch(()=>{});
                 });
+            // The helper is loaded here so only the SpaceX page pays for it;
+            // the teaser still renders from the file when it cannot load.
+            const sc = document.createElement('script');
+            sc.src = "assets/js/launch-live.js?v=980cc82e";
+            sc.onload = start; sc.onerror = start;
+            document.head.appendChild(sc);
         })();
         
 

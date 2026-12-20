@@ -1112,7 +1112,7 @@
   </div>
   
   <p class="spx-foot-note">
-    Launch data from <a href="https://thespacedevs.com/" target="_blank" rel="noopener" style="color:var(--spx-cyan);">The Space Devs</a> Launch Library 2 (updated each pipeline run). Times are “no earlier than” and slip often — always confirm against the official <a href="https://www.spacex.com/launches/" target="_blank" rel="noopener" style="color:var(--spx-cyan);">SpaceX launch schedule</a> and webcast. Full source links live on the <a href="spacex.html#resources" style="color:var(--spx-cyan);">SpaceX Daily resources</a> page. Explore every dashboard at the <a href="data.html" style="color:var(--spx-cyan);">Nerra data hub</a>.
+    Launch data from <a href="https://thespacedevs.com/" target="_blank" rel="noopener" style="color:var(--spx-cyan);">The Space Devs</a> Launch Library 2. The countdown and the manifest are re-read from it while this page is open; the charts and totals update each pipeline run. <span id="spxScheduleAsOf"></span> Times are “no earlier than” and slip often — always confirm against the official <a href="https://www.spacex.com/launches/" target="_blank" rel="noopener" style="color:var(--spx-cyan);">SpaceX launch schedule</a> and webcast. Full source links live on the <a href="spacex.html#resources" style="color:var(--spx-cyan);">SpaceX Daily resources</a> page. Explore every dashboard at the <a href="data.html" style="color:var(--spx-cyan);">Nerra data hub</a>.
   </p>
 </div>
 
@@ -1484,6 +1484,7 @@
     })();
     </script>
     
+<script src="assets/js/launch-live.js?v=980cc82e"></script>
 <script>
 (function(){
   // ---- Starfield ----
@@ -1522,10 +1523,14 @@
     return 'tbd';
   }
 
-  let nextNet = null, lastNet = null;
+  let nextNet = null, lastNet = null, rolled = false;
 
   function tick(){
     const now = Date.now();
+    if(nextNet && now > nextNet + 60000 && !rolled){
+      // T-0 has passed: ask for the schedule again, once per launch.
+      rolled = true; refreshLive(true);
+    }
     if(nextNet){
       let diff = Math.max(0, nextNet - now);
       const d = Math.floor(diff/86400000); diff -= d*86400000;
@@ -1612,6 +1617,7 @@
   function renderNext(n){
     if(!n){ document.getElementById('spxMission').textContent='No upcoming launch on the manifest right now.'; return; }
     nextNet = n.net ? new Date(n.net).getTime() : null;
+    rolled = !(nextNet && nextNet > Date.now());
     const set=(id,v)=>{const e=document.getElementById(id); if(e) e.textContent=v||'—';};
     const st = document.getElementById('spxStatus');
     st.textContent = n.status_name || n.status || 'Scheduled';
@@ -1849,9 +1855,41 @@
     }).join('');
   }
 
+  // The schedule (next, manifest, last flown) is re-read from the launch
+  // library itself: the committed file is the first paint only. Dec 20 2026:
+  // the file counted down to a Starlink launch that had slipped three days,
+  // five minutes after the file was written.
+  var cachedData = null;
+  function scheduleNote(ts, live){
+    var el = document.getElementById('spxScheduleAsOf'); if(!el || !ts) return;
+    var d = new Date(ts); if(isNaN(d)) return;
+    el.textContent = 'Schedule ' + (live ? 'read live at ' : 'as of the last pipeline run, ') +
+      d.toLocaleString([], {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'}) + '.';
+  }
+  function applyLive(live){
+    if(!live || !live.next) return;
+    renderNext(live.next);
+    renderUpcoming(live.upcoming);
+    // A launch newer than the cached "last flown" replaces it; an older
+    // answer never does.
+    var cachedPrev = cachedData && cachedData.previous;
+    if(live.previous && live.previous.net && (!cachedPrev || !cachedPrev.net ||
+        new Date(live.previous.net) > new Date(cachedPrev.net))){
+      renderPrev(live.previous);
+    }
+    scheduleNote(live.fetched_at, true);
+  }
+  function refreshLive(force){
+    if(window.NNLaunchLive) window.NNLaunchLive.refresh(applyLive, {force: !!force});
+  }
+
   function applyLaunches(data){
     if(!data) return;
-    renderNext(data.next);
+    cachedData = data;
+    // Never count down to a launch whose time has passed.
+    var LL = window.NNLaunchLive;
+    renderNext(LL ? LL.pickNext(data) : data.next);
+    scheduleNote(data.updated_at, false);
     if(data.starship) renderStarship(data.starship, data);
     if(data.fleet) renderBoosters(data.fleet);
     renderPrev(data.previous);
@@ -1863,7 +1901,7 @@
     renderArea(data.sats_cumulative_monthly);
     renderFleet(data.fleet);
     renderRecent(data.recent);
-    renderUpcoming(data.upcoming);
+    renderUpcoming(LL ? LL.upcomingAhead(data.upcoming) : data.upcoming);
   }
 
   // SPCX price — show the cached pipeline snapshot immediately, then upgrade
@@ -1912,8 +1950,9 @@
   // PRIMARY: same-origin cache written by the pipeline. Fallback: live API.
   fetch('/api/spacex_launches.json',{cache:'no-cache'})
     .then(r=>r.ok?r.json():Promise.reject())
-    .then(applyLaunches)
+    .then(d=>{ applyLaunches(d); refreshLive(false); })
     .catch(()=>{
+      if(window.NNLaunchLive){ window.NNLaunchLive.refresh(function(live){ applyLive(live); }, {force:true}); return; }
       // Client-side fallback straight to Launch Library 2 (CORS-enabled).
       fetch('https://ll.thespacedevs.com/2.3.0/launches/upcoming/?lsp__id=121&limit=1&ordering=net&mode=detailed')
         .then(r=>r.json()).then(d=>{ const r=(d.results||[])[0]; if(r) renderNext({
@@ -1927,6 +1966,8 @@
   setInterval(loadSpcx, 300000);  // refresh live price every 5 min during the session
 
   tick(); setInterval(tick, 1000);
+  // While the page stays open the schedule is re-read as its kept answer ages out.
+  setInterval(function(){ refreshLive(false); }, (window.NNLaunchLive ? window.NNLaunchLive.TTL_MS : 600000) + 5000);
 })();
 </script>
 

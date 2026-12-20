@@ -201,3 +201,127 @@ class TestMissionControlRepoSize:
         monkeypatch.setattr(gd, "_dir_bytes", lambda path: 1100 * 1024 * 1024)
         r = gd.item_1_repo_size(ROOT)
         assert r["status"] == "warn" and "R2 migration" not in r["details"]
+
+
+# ---------------------------------------------------------------------------
+# Dec 20 2026, later the same day: the schedule itself. The committed cache
+# was written twice a day; Launch Library moved Starlink 15-21 from Dec 20 to
+# Dec 23 five minutes after the 16:52 UTC write, and every page counted down
+# to it for hours, ahead of Starship Flight 16 (spacex.com showed the truth).
+# ---------------------------------------------------------------------------
+
+import shutil
+import subprocess
+
+import pytest
+
+LIVE_JS = ROOT / "assets/js/launch-live.js"
+
+
+def _node(script: str) -> str:
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node not available")
+    harness = (
+        "var store={};global.window={};"
+        "global.sessionStorage={getItem:function(k){return store[k]||null;},"
+        "setItem:function(k,v){store[k]=v;}};"
+        + LIVE_JS.read_text(encoding="utf-8") + "\nvar LL=window.NNLaunchLive;\n" + script
+    )
+    return subprocess.check_output([node, "-e", harness], text=True, timeout=30).strip()
+
+
+class TestLiveSchedule:
+    def test_a_launch_whose_time_has_passed_is_never_next(self):
+        out = _node(
+            "var now=Date.parse('2026-12-20T20:00:00Z');"
+            "var d={next:{id:'a',name:'old',net:'2026-12-20T19:00:00Z'},"
+            "upcoming:[{id:'a',name:'old',net:'2026-12-20T19:00:00Z'},"
+            "{id:'c',name:'later',net:'2026-12-23T20:02:00Z'},"
+            "{id:'b',name:'flight16',net:'2026-12-20T21:10:45Z'}]};"
+            "console.log(LL.pickNext(d,now).name);"
+            "console.log(LL.upcomingAhead(d.upcoming,now).map(function(x){return x.name;}).join(','));"
+            "console.log(String(LL.pickNext({next:d.next,upcoming:[]},now)));")
+        assert out.splitlines() == ["flight16", "flight16,later", "null"]
+
+    def test_live_answer_replaces_the_cache_and_is_kept_for_the_ttl(self):
+        out = _node(
+            "var calls=0;var soon=new Date(Date.now()+3600e3).toISOString();"
+            "function rec(n){return {id:n,name:n,net:soon,launch_service_provider:{id:121},"
+            "status:{abbrev:'Go',name:'Go for Launch'},rocket:{configuration:{name:'Starship'}},"
+            "pad:{name:'P',location:{name:'L'}},mission:{name:n}};}"
+            "global.fetch=function(u){calls++;return Promise.resolve({ok:true,json:function(){"
+            "return Promise.resolve({results:[rec('flight16'),{id:'x',name:'other',net:soon,"
+            "launch_service_provider:{id:999}}]});}});};"
+            "LL.refresh(function(a){LL.refresh(function(b){"
+            "console.log(a.next.name, a.upcoming.length, b.next.name, calls);});});")
+        # One read = upcoming + previous; the second refresh is served from the kept answer.
+        assert out == "flight16 1 flight16 2"
+
+    def test_failed_read_never_calls_back(self):
+        out = _node(
+            "global.fetch=function(){return Promise.reject(new Error('down'));};"
+            "var hit=false;LL.refresh(function(){hit=true;});"
+            "setTimeout(function(){console.log(hit);},50);")
+        assert out == "false"
+
+    def test_every_next_launch_surface_reads_the_live_schedule(self):
+        for name in ("spacex_dashboard.html.j2", "show_page.html.j2",
+                     "ru_landing.html.j2", "network_page.html.j2"):
+            t = (ROOT / "templates" / name).read_text(encoding="utf-8")
+            assert "assets/js/launch-live.js" in t, name
+            assert "NNLaunchLive" in t, name
+
+    def test_dashboard_never_counts_down_to_a_past_cached_launch(self):
+        t = (ROOT / "templates/spacex_dashboard.html.j2").read_text(encoding="utf-8")
+        assert "LL.pickNext(data)" in t and "LL.upcomingAhead(data.upcoming)" in t
+        assert "spxScheduleAsOf" in t
+
+    def test_launch_names_are_written_as_text(self):
+        t = (ROOT / "templates/network_page.html.j2").read_text(encoding="utf-8")
+        seg = t[t.index("data-launch-live]')"):]
+        seg = seg[:seg.index("document.head.appendChild(sc)")]
+        assert "innerHTML" not in seg and "a.textContent = name" in seg
+
+
+class TestHourlyRefresh:
+    def test_fingerprint_ignores_timestamps_and_live_counts(self):
+        m = _fetcher()
+        a = {"next": {"name": "x", "net": "2026-12-23T20:02:00Z"}, "upcoming": [],
+             "updated_at": "1", "fleet": {"starlink_active": 1}}
+        b = dict(a, updated_at="2", fleet={"starlink_active": 2})
+        c = dict(a, next={"name": "x", "net": "2026-12-24T20:02:00Z"})
+        assert m.schedule_fingerprint(a) == m.schedule_fingerprint(b)
+        assert m.schedule_fingerprint(a) != m.schedule_fingerprint(c)
+
+    def test_if_changed_writes_nothing_when_the_schedule_did_not_move(self, tmp_path, monkeypatch):
+        m = _fetcher()
+        out = tmp_path / "launches.json"
+        metrics = tmp_path / "metrics.json"
+        old = {"next": {"name": "x", "net": "2026-12-23T20:02:00Z"}, "previous": {"name": "p"},
+               "updated_at": "old"}
+        out.write_text(json.dumps(old), encoding="utf-8")
+        metrics.write_text('{"keep": true}\n', encoding="utf-8")
+        monkeypatch.setattr(m, "_ROOT", tmp_path)
+        monkeypatch.setattr(m, "_METRICS_PATH", metrics)
+
+        def fake_build():
+            metrics.write_text('{"keep": false}\n', encoding="utf-8")  # the timestamp rewrite
+            return dict(old, updated_at="new")
+        monkeypatch.setattr(m, "build_payload", fake_build)
+        monkeypatch.setattr(sys, "argv", ["x", "--out", "launches.json", "--if-changed"])
+        assert m.main() == 0
+        assert json.loads(out.read_text())["updated_at"] == "old"
+        assert metrics.read_text() == '{"keep": true}\n'
+
+        def moved():
+            return dict(old, next={"name": "x", "net": "2026-12-24T00:00:00Z"}, updated_at="new")
+        monkeypatch.setattr(m, "build_payload", moved)
+        assert m.main() == 0
+        assert json.loads(out.read_text())["updated_at"] == "new"
+
+    def test_workflow_runs_hourly_and_commits_only_the_two_files(self):
+        w = (ROOT / ".github/workflows/refresh-launch-schedule.yml").read_text(encoding="utf-8")
+        assert "cron: '23 * * * *'" in w and "runs-on: ubuntu-26.04" in w
+        assert "--if-changed" in w
+        assert "api/spacex_launches.json" in w and "site/data/spacex_metrics.json" in w
