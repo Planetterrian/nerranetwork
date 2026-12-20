@@ -16,6 +16,19 @@ network side, which lives here in the gallery Worker (`workers/gallery/src/app.t
 | `GET /api/admin/push-targets?topic=` | the sender (admin token) | Devices for a topic; `edition` comes with the member's feed token, never an email |
 | `POST /api/app/play` `{show, event}` | the app | Adds 1 to `appplay:<date>:<show>:<start|finish>`; no device, token or IP is kept |
 | `GET /api/app/play-counts?days=` | nightly build (`x-counts-key`) | Those counts by day |
+| `POST /api/account/ai-consent` `{"choice":"granted"\|"declined","version":"2026-12-20","via":"app"}` | the app's permission screen (App Store guideline 5.1.2(i)) | Records the member's choice. Declined: the edition is built from their shows alone, with nothing about them sent to xAI. Wording and version: `engine.brand.AI_DATA_CONSENT_*` |
+| `GET /api/account` → `member.ai_consent` | the app | `{choice, version, at}` or `null` (never asked). Ask again when the version is newer than the one recorded |
+| `POST /api/admin/push-send` `{topic, title, body, url?, time_sensitive?, dry_run?}` | the senders (admin token) | Sends through APNs to every iOS device on the topic and forgets dead tokens. Answers 503 `push_not_configured` until the `APNS_KEY_P8` and `APNS_KEY_ID` secrets exist |
+
+## Public files the app reads
+
+- `api/episodes.json`: every episode; `summary_text` is the clean plain-text summary (no tags or links, at most 280 characters, clipped on words). `summary` stays for older readers.
+- `https://nerranetwork.com/digests/<dir>/<Stem>_claims.json`: the claim ledger. `claims[]` entries carry `claim`, `episode_span` (the sentence as written in the episode), `source_url`, `source_title`, `supporting_quote` and `status`. They carry NO timestamps: place a source beside a read-along sentence by matching `episode_span` against `<Stem>_transcript.json` (Whisper words with times), the same way the site does. `gate.flagged_count` > 0 means some sentences are marked, never hidden.
+
+## Switches owned by the site
+
+- `engine.brand.NERRA_APP_LIVE` (off): turns on the show-notes App Store line and the website's Smart App Banner together. Flip it the day the App Store page is public.
+- `engine.funnel.APP_STORE_PROVIDER_TOKEN` (empty) and `APP_STORE_PRODUCT_PAGES` (empty): App Analytics campaign token and the per-show custom product page ids, both from App Store Connect.
 
 ## Rules
 
