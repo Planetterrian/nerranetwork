@@ -1430,3 +1430,18 @@ AI_DATA_CONSENT_LINES = (
 )
 AI_DATA_CONSENT_ALLOW = "Allow"
 AI_DATA_CONSENT_DECLINE = "Don't allow"
+
+
+# ---------------------------------------------------------------------------
+# The Nerra app on the App Store (Dec 20 2026)
+#
+# One switch for every surface that points listeners at the app: the show
+# notes line (engine.publisher.build_show_notes_footer) and the website's
+# Smart App Banner (templates/base.html.j2). It stays False until the app
+# passes App Review and its App Store page is public: before that the link
+# 404s, and no surface advertises something that does not exist. Flip it
+# here, and the next show run and site build carry it everywhere.
+# ---------------------------------------------------------------------------
+
+NERRA_APP_LIVE = False
+NERRA_APP_SHOWNOTES_LINE = "Listen in the Nerra app for iPhone and iPad"

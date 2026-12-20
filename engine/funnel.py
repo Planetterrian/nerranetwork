@@ -56,7 +56,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, Iterable, Optional
-from urllib.parse import quote, urlparse, urlunparse
+from urllib.parse import quote, urlencode, urlparse, urlunparse
 
 logger = logging.getLogger(__name__)
 
@@ -932,3 +932,56 @@ def sponsor_link(
     scheme, netloc, path, params, query, fragment = urlparse(dest)
     query = "&".join([q for q in (query, "&".join(parts)) if q])
     return urlunparse((scheme, netloc, path, params, query, fragment))
+
+
+# ---------------------------------------------------------------------------
+# The Nerra app on the App Store (Dec 20 2026)
+# ---------------------------------------------------------------------------
+
+#: App Store Connect app "Nerra" (Apple ID). Public once
+#: ``engine.brand.NERRA_APP_LIVE`` is true; before that the page 404s and no
+#: surface may link it.
+APP_STORE_ID = "6849902718"
+#: App Store Connect's provider token (``pt``), shown under App Analytics >
+#: Campaigns > Generate a link. Empty until the operator copies it in; the
+#: ``ct`` campaign still rides the link and App Analytics reads it once
+#: ``pt`` is set.
+APP_STORE_PROVIDER_TOKEN = ""
+#: Apple's limit on the ``ct`` campaign token.
+APP_STORE_CT_MAX = 40
+#: Custom product pages (up to 70), one per show: show slug -> the page's
+#: ``ppid``, copied from App Store Connect after each page is approved. A
+#: show without one links the default page.
+APP_STORE_PRODUCT_PAGES: Dict[str, str] = {}
+VARIANT_APP = "app"
+
+
+def app_store_link(show_slug: str, episode: int, *, channel: str = "en",
+                   kind: str = "episode") -> str:
+    """The App Store link for the Nerra app, from one show's asset.
+
+    App Store pages take no ``utm_*``: App Analytics reads ``pt`` (provider)
+    and ``ct`` (campaign, at most 40 characters). ``ct`` is this module's
+    ``campaign_id`` with the ``app`` variant, so the same parser attributes
+    it; when the id is longer than Apple allows, the variant is dropped
+    first and then the campaign is left off rather than cut (a cut id would
+    parse as a different campaign). A show with its own product page opens
+    on it (``ppid``).
+
+    >>> app_store_link("spacex", 45)
+    'https://apps.apple.com/app/id6849902718?ct=nn-spacex-en-episode-ep045-app'
+    """
+    params = []
+    ppid = APP_STORE_PRODUCT_PAGES.get(_norm(show_slug))
+    if ppid:
+        params.append(("ppid", ppid))
+    if APP_STORE_PROVIDER_TOKEN:
+        params.append(("pt", APP_STORE_PROVIDER_TOKEN))
+    for variant in (VARIANT_APP, ""):
+        ct = campaign_id(show_slug, episode, channel=channel, kind=kind,
+                         variant=variant)
+        if len(ct) <= APP_STORE_CT_MAX:
+            params.append(("ct", ct))
+            break
+    base = f"https://apps.apple.com/app/id{APP_STORE_ID}"
+    return base + ("?" + urlencode(params) if params else "")
