@@ -84,6 +84,19 @@ _DISCLAIMER_RE = re.compile(
     r"\b(?:not (?:a )?licensed financial advis|isn't financial advice"
     r"|is not financial advice|education and entertainment)\b",
     re.IGNORECASE)
+#: Dec 21 2026: a map that runs past one sentence goes on with a sequencing
+#: opener ("Then the ranking ...", "Later, ...", "After that, ..."). A
+#: narrative show's first story paragraph does not: its cue words sit inside
+#: a later sentence ("Local people and later government agencies", "the
+#: chemical herbicides then flowing into rivers"), and three FPD/UC hook
+#: Shorts (FPD Ep192, UC Ep203, Ep207) had that paragraph spliced out as a
+#: map. When a later sentence opens any other way, only the first sentence
+#: is read for the map's cue.
+_SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z])")
+_MAP_SENTENCE_OPENER_RE = re.compile(
+    r"^\W*(?:then|and then|plus|later|after (?:that|this)|after\b|still ahead"
+    r"|from (?:there|here|that)|next|finally|and)\b",
+    re.IGNORECASE)
 _ATTRIBUTION_RE = re.compile(
     r"\b(?:according to|reports?|reported|said|says|told|announced|wrote)\b",
     re.IGNORECASE)
@@ -119,6 +132,12 @@ def is_map_line(line: str, *, opening: bool = False) -> bool:
     if sb.opens_as_continuation(text) and not (
             opening and re.match(r"^\W*still ahead\b", text, re.IGNORECASE)):
         return False
+    sentences = _SENTENCE_SPLIT_RE.split(text)
+    if len(sentences) > 1 and not all(
+            _MAP_SENTENCE_OPENER_RE.match(x) for x in sentences[1:]):
+        text = sentences[0]
+        if text.count(",") < 1:
+            return False
     if opening and _POSITION_MAP_CUE_RE.search(text):
         return True
     if opening and text.count(",") >= 2 and _SECTION_MAP_RE.search(text):
