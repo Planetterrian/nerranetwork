@@ -43,3 +43,25 @@ network side, which lives here in the gallery Worker (`workers/gallery/src/app.t
 ## Web links open the app (Dec 20 2026)
 
 `.well-known/apple-app-site-association` lets `https://nerranetwork.com/blog/<show>/ep<N>.html` open that episode in the Nerra app (team `GZ9G6943WH`, bundle `com.planetterrianventures.nerra`). Only episode posts are listed. GitHub Pages serves the dot folder because `.nojekyll` is at the root. Guard: `tests/test_app_site_association_2026_12_20.py`. App Store Connect app: Apple ID 6849902718. App code: the private `Planetterrian/nerra-app`.
+
+## The network's own video files (Dec 20 2026)
+
+The app plays the network's own MP4s, never a YouTube or X embed.
+
+- **Long-form:** the five video podcast feeds (`<audio feed>.video.rss`,
+  see `docs/video_podcasts.md`). From Dec 20 a long-form's row in
+  `digests/<dir>/youtube_videos.json` also carries `video_url` when the
+  network hosts the file. `youtube.app_long_copy: true` keeps the rendered
+  long-form for a show with no video feed; it is off by default because
+  storage grows with every episode.
+- **Shorts:** `engine/short_copy.py` uploads each Short to
+  `video/<slug>/shorts/ep<NNN>-short<i>.mp4` and records `video_url` on its
+  row (`youtube.app_short_copy`, on by default). Only Shorts published from
+  Dec 20 on have a copy; older ones exist on YouTube alone.
+- **A reader skips a row whose `publish_at` is still ahead**, as the home
+  page does: the copy is uploaded when the Short is, which can be hours
+  before it is public.
+- The copy is the YouTube render, so it carries the subscribe pill and end
+  card where the show ships them.
+
+Guards: `tests/test_short_copy_2026_12_20.py`.

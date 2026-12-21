@@ -202,6 +202,11 @@ def record_youtube_outcomes(
         if youtube_urls.get("short_preview_urls"):
             metrics.record("short_previews_uploaded",
                            len(youtube_urls["short_preview_urls"]))
+        # Dec 20 2026: the network's own copies of the Shorts, which the
+        # Nerra app plays (engine/short_copy.py). Read from the run's log.
+        if youtube_urls.get("short_copy_urls"):
+            metrics.record("short_copies_uploaded",
+                           len(youtube_urls["short_copy_urls"]))
         for key in ("long_publish_at", "short_publish_at"):
             if youtube_urls.get(key):
                 metrics.record(f"youtube_{key}", str(youtube_urls[key]))
