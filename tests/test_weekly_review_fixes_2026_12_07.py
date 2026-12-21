@@ -48,7 +48,7 @@ class TestFloorsFireOnThinDaysOnly:
 
     def test_beginners_script_allows_a_thin_day(self):
         text = _prompt("mab_podcast.txt")
-        assert "a thinner briefing makes a shorter episode" in text
+        assert "a thin briefing makes a short, dense episode" in text
         assert "You have 8-10 minutes" not in text
 
 

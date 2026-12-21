@@ -412,6 +412,12 @@ llm:
   # prompt; this floor change just stops a quality-adequate ~10-min
   # episode from skipping (soft skip floor now 0.6 x 1300 = 780 ~ 5 min).
   min_podcast_words: 1300
+  # Dec 21 2026 (repetition-length-anchor-2026-12-21): the prompt's minutes
+  # anchor is gone and the script's length is the briefing's facts. The
+  # digest's median is ~740 words, under the old 60% skip floor (780), so the
+  # floor is pinned here: a short dense day publishes instead of re-rolling
+  # into a skip. ⚠️ AUDIO: thin days ship shorter.
+  min_podcast_publish_words: 600
   # DISABLED July 29 2026 (cost + quality). Measured over 901 committed
   # episodes: 81% still shipped BELOW target WITH this retry running (Tesla
   # 96.7%, M&A 95.2%) — it fires on nearly every episode and almost never
