@@ -459,15 +459,20 @@ chapters:
     # `.?s` tolerates curly apostrophes.
     - pattern: "That.?s Environmental Intelligence|That covers today.?s environmental intelligence"
       title: "Closing"
-    - pattern: "Before we wrap|Tomorrow"
+    - pattern: "Before we wrap|In the next briefing|next briefing, watch"
       title: "Tomorrow Teaser"
       where: end
-    - pattern: "executive summary|here's what matters"
+    - pattern: "executive summary|here's what matters|day's executive read"
       title: "Executive Summary"
+    - pattern: "compliance brief|30-second (?:compliance )?scan|on the 30-second compliance scan"
+      title: "Compliance Brief"
+      digest_section: "Compliance Brief"
     - pattern: "lead story|centrepiece|most significant"
       title: "Lead Story"
-    - pattern: "regulatory|policy watch"
+      digest_section: "Lead Story"
+    - pattern: "regulatory(?: and|&) policy watch|on the regulatory side|policy watch"
       title: "Regulatory & Policy Watch"
+      digest_section: "Regulatory & Policy Watch"
     # July 2 2026: word-bounded + a no-following-punctuation guard so the
     # marker can't match the closing promos ("…covering tech, science,
     # markets", "…on tech, science, and markets", "…in science, health, and
@@ -485,32 +490,35 @@ chapters:
     # "industry" never appears in practice; bare "practice" was matching
     # the closing's "useful to your practice" and stealing the final
     # segment's title (Ep040). Exclude that phrase with a lookbehind.
-    - pattern: "industry|(?<!your )practice"
+    # Oct 12/Dec 2026: bare industry|practice fired on body prose and
+    # closing "useful to your practice" paths; match spoken section label
+    # only (Science marker class). digest_section covers thin-day path.
+    - pattern: "\\bindustry (?:and|&) practice\\b|\\bon the (?:industry|practice) side\\b"
       title: "Industry & Practice"
+      digest_section: "Industry & Practice"
+    # Thin-day Practice Spotlight (LOW-CONTENT format) — pin title so the
+    # digest H2 is not used raw with a long subtitle (ep76/78).
+    - pattern: "practice spotlight"
+      title: "Practice Spotlight"
+      digest_section: "Practice Spotlight"
     # Oct 19 2026: the Also Today run (every remaining qualifying story,
     # one sentence each) — anchored where its digest section's words begin.
     - pattern: also today
       title: Also Today
       where: body
       digest_section: Also Today
-    # July 2 2026: bare `deep dive` + `under the hood` dropped (the FF
-    # June-24 class) — the spoken script never announces the deep dive
-    # (the prompt rotates its entry point), so the bare pattern only ever
-    # matched the Tesla cross-promo. Anchor on the section's signature
-    # "most common mistake + fix" beat instead (present in 7/7 recent
-    # episodes: "The mistake I see most often…" / "the most common
-    # mistake…").
-    # Nov 3 2026: that beat was an invented first-person experience claim
-    # and the host-experience filter now removes it before synthesis, so the
-    # spoken pattern no longer fires; the chapter starts where the digest
-    # section's own words begin (``digest_section``, the Oct 5 fallback).
+    # July 2 / Nov 3 2026: bare deep dive dropped; mistake+fix beat is
+    # stripped by host_experience_filter — digest_section is the anchor.
+    # Keep mistake phrases only as legacy spoken residue, never as a prompt seed.
     - pattern: "practitioner deep dive|mistake I see most often|most common mistake"
       title: "Practitioner Deep Dive"
       digest_section: "Practitioner Deep Dive"
     - pattern: "action items|if you're working on"
       title: "Action Items"
+      digest_section: "Action Items"
     - pattern: "week ahead|mark your calendar"
       title: "Week Ahead"
+      digest_section: "Week Ahead"
 
 slow_news:
   enabled: true
