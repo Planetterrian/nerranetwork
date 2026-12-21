@@ -4,7 +4,7 @@
   "episode_number": 273,
   "services": {
     "grok_api": {
-      "model": "grok-4.7",
+      "model": "grok-4.3",
       "x_thread_generation": {
         "prompt_tokens": 61446,
         "completion_tokens": 17938,
@@ -19,12 +19,14 @@
         "total_tokens": 0,
         "estimated_cost_usd": 0.0
       },
-      "total_tokens": 82129,
-      "total_cost_usd": 0.2320972,
+      "total_tokens": 85689,
+      "total_cost_usd": 0.23712740000000002,
       "models": [
-        "grok-4.7"
+        "grok-4.7",
+        "grok-4.6",
+        "grok-4.3"
       ],
-      "cached_tokens": 2304,
+      "cached_tokens": 3584,
       "claim_repair": {
         "prompt_tokens": 2744,
         "completion_tokens": 1,
@@ -32,6 +34,22 @@
         "cached_tokens": 0,
         "estimated_cost_usd": 0.005494,
         "model": "grok-4.7"
+      },
+      "youtube_titles": {
+        "prompt_tokens": 2985,
+        "completion_tokens": 73,
+        "total_tokens": 3058,
+        "cached_tokens": 1152,
+        "estimated_cost_usd": 0.0044496,
+        "model": "grok-4.6"
+      },
+      "scene_briefs": {
+        "prompt_tokens": 432,
+        "completion_tokens": 70,
+        "total_tokens": 502,
+        "cached_tokens": 128,
+        "estimated_cost_usd": 0.0005805999999999999,
+        "model": "grok-4.3"
       }
     },
     "tts_api": {
@@ -41,14 +59,14 @@
     },
     "x_api": {
       "search_calls": 10,
-      "post_calls": 0,
-      "total_calls": 10
+      "post_calls": 1,
+      "total_calls": 11
     },
     "image_api": {
       "provider": "grok-imagine",
-      "model": "",
-      "images_generated": 0,
-      "estimated_cost_usd": 0.0
+      "model": "grok-imagine-image",
+      "images_generated": 7,
+      "estimated_cost_usd": 0.16
     },
     "search_api": {
       "provider": "xai",
@@ -62,14 +80,20 @@
       "provider": "grok",
       "characters": 12799,
       "estimated_cost_usd": 0.191985
+    },
+    "motion_api": {
+      "provider": "grok-imagine-video",
+      "model": "grok-imagine-video-1.5-lite",
+      "clips_generated": 1,
+      "estimated_cost_usd": 0.13
     }
   },
   "render": {
-    "video_seconds": 0.0
+    "video_seconds": 1625.7
   },
   "refusal_fallbacks": {
     "count": 0,
     "events": []
   },
-  "total_estimated_cost_usd": 0.5875722
+  "total_estimated_cost_usd": 0.8826024
 }
