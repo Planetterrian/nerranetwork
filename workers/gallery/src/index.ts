@@ -183,7 +183,7 @@ export default {
         case "GET /api/podcasts/search":
           return await handlePodcastSearch(request, env, signedIn);
         case "GET /api/podcasts/top":
-          return await handlePodcastTop(request);
+          return await handlePodcastTop(request, env);
         case "POST /api/podcasts/resolve":
           return await handlePodcastResolve(request, env, signedIn);
         // Dec 20 2026: the iPhone and iPad app (app.ts).

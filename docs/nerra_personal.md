@@ -684,7 +684,10 @@ Rules that bind (`engine/personal_podcasts.py`):
 
 Worker routes (`podcasts.ts`): `GET /api/podcasts/search?q=` (signed-in only,
 Apple's keyless Search API, cached a day), `GET /api/podcasts/top` (Apple's
-marketing-tools chart + one lookup for the feed URLs, cached 6 h),
+marketing-tools chart + one lookup for the feed URLs, cached 6 h; a failure
+answers 502 with the `stage` that refused (`chart`, `lookup` or `empty`) and
+its HTTP `status`, and the last good chart, kept 14 days, stands in with
+`stale: true`),
 `POST /api/podcasts/resolve` (signed-in; reads the first 512 KB of a feed for
 its title, art and newest episode; follows an Apple Podcasts link to its feed).
 
