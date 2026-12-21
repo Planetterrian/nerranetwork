@@ -153,6 +153,29 @@ class TestWiring:
         assert 'if stories["stories"]:' in src and "kept as committed" in src
 
 
+class TestAnEpisodePageOpensAtAStory:
+    """A shared clip is a link to the episode page with ``#t=<seconds>``;
+    the site's player starts there on the first press of Play."""
+
+    SRC = (ROOT / "assets/js/nn-player.js").read_text(encoding="utf-8")
+
+    def test_the_player_reads_the_start_from_the_address(self):
+        assert "function hashStart()" in self.SRC
+        assert "window.addEventListener('hashchange', applyHashStart)" in self.SRC
+
+    def test_it_applies_to_the_pages_one_episode_card_only(self):
+        body = self.SRC[self.SRC.index("function applyHashStart()"):self.SRC.index("function recue()")]
+        assert "p.card" in body and "cards.length !== 1" in body
+
+    def test_a_saved_place_is_not_overwritten_before_play(self):
+        body = self.SRC[self.SRC.index("function applyHashStart()"):self.SRC.index("function recue()")]
+        assert "positions[" not in body and "save(" not in body
+
+    def test_the_card_says_where_it_starts(self):
+        assert "'Starts at ' + clock(startAt)" in self.SRC
+        assert "'Play from ' + clock(startAt)" in self.SRC
+
+
 @pytest.mark.live_data
 class TestCommittedFile:
     def test_committed_file_obeys_the_rules(self):

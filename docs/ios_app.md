@@ -146,3 +146,9 @@ when sync is on), reads this file, and shows a telling it has not seen as
 telling's title. A story drops off the file 14 days after its last telling;
 the app keeps the title it saved and says the story has gone quiet. No model
 call, and nothing about who follows what reaches the server.
+
+A shared clip is a link to the episode's page with `#t=<seconds>` (or
+`#t=2:08`), for example `/blog/spacex/ep199.html#t=128`. The site's player
+(`assets/js/nn-player.js`) shows "Starts at 2:08" on the page's episode card
+and starts there on the first press of Play; a listener's saved place is not
+overwritten before that. The app opens the same link at the same time.
