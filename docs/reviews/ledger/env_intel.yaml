@@ -461,6 +461,102 @@ reviews:
     ab_listen_required: false
     rationale: Every behavioral fix gets a drift-guard per playbook. Pins length-lever policy so a future pass cannot reintroduce podcast_expand_below_target. Guards that read today's data must tolerate today (judge episodes ≥1 day old).
   agent_cost_usd: 0.1533
+- date: '2026-12-21'
+  pr: null
+  doc: docs/reviews/env_intel_review_2026_12_21.md
+  generated_by: grok-4.5
+  summary: Four of the last ten episodes still ship without a Closing chapter, malformed story-headline chapter titles dominate the TOC, Nerra→Narin/Naren garble and spoken absence-of-section lines remain in recent audio, and chronic under-length stays an escalated digest-substrate operator decision—not a podcast-side re-file.
+  scored_prior_predictions:
+  - metric: transcripts containing spoken absence-of-section lines ('No qualifying…' / 'No specific upcoming deadlines…'), last 10
+    verdict: miss
+    evidence: 'ep77 EN still speaks empty Industry/Deep Dive/comment-period/week-ahead absence lines despite absence_sentence_filter: true'
+  - metric: episodes whose LAST chapter is Closing, last 10
+    verdict: miss
+    evidence: only 6/10 clean; ep74/79/80/82 end on Deep Dive, flood headline, Action Items, Also Today
+  - metric: chapters_ep*.json titles outside known section-title set (no sentence fragments, story headlines, or digest-heading parentheticals), last 10
+    verdict: miss
+    evidence: ep73–82 still ship story headlines, Practice Spotlight/Compliance Brief H2s, COP17 and cold-open fragments
+  - metric: Whisper garble of Nerra/Narin/Narrow in closing promo, last 10
+    verdict: miss
+    evidence: ep76–79 closings still Narin/Naren/narenetwork; hook still skip_acronyms only
+  - metric: transcripts with first-person deep-dive career claims ('mistake I see most often' / 'the common mistake is' / 'experienced assessors' as host voice), last 10
+    verdict: partial
+    evidence: verbatim career-claim openers cleared in ep76–82 EN; ep77 instead narrates an empty deep-dive slot
+  - metric: successor deep-dive opener tic prediction (sixth-generation watch)
+    verdict: partial
+    evidence: career-claim frame receded; empty-slot narration (ep77) is the live failure mode to MEMORY-ban if it spreads
+  - metric: episodes below min_podcast_words:900 among ep62+ (carry; lever-gated)
+    verdict: miss
+    evidence: scored n/a against unshipped levers per rule, but measurable floor is 7/10 under in ep73–82 — operator escalation still open
+  shipped: []
+  deferred:
+  - 'ESCALATE operator decision (Sep-21 + Nov-10 + this pass; repeated post-lever misses): raise min_digest_words further and/or licensed-knowledge section floors for Regulatory Calendar + Practice Spotlight on thin Mondays and/or verify Dec-1 primary feeds actually fill the week — do NOT re-file podcast-side length levers'
+  - Digest-driven / position-aware mid-section chapter titles (shared engine; carried since 2026-06-10) — local marker tighten this pass is a patch only
+  - 'Numbers/dates spell-out drift (PM 2.5 comma pause; phase one slash two; digit dates) — landmine #17; A/B before any repair layer; never phonetic injection'
+  - engine/absence_sentences.py paraphrase coverage for 'slot is empty' / 'no article supplies' shapes — code; lint must be true of shipped _tts.txt (Oct 2026 rule); re-run committed replay before widen
+  - engine/host_experience.py further widen — only with committed replay; ep76–82 career-claims partially cleared
+  - French-language / QC-SK-Atlantic source coverage gap vs Phase-4 web_search_queries promise (operator/editorial); multilingual FR currently disabled
+  - OP3 absolute reach (first-week median=2) + YouTube paused — distribution/discoverability operator review, not a prompt change
+  - Thin-news blog <title> intelligence re-score — HOOK-level absence banned since June-11; residual is section-level absence (P0 this pass)
+  - Digest-verbatim / fact-free density thresholds — not predictions (Sep 2026 meta-review); monitor only after omit-not-narrate ships
+  predictions:
+  - metric: episodes whose LAST chapter is Closing, last 10
+    baseline: 6/10 (ep74/79/80/82 miss)
+    expected: ≥9/10 post-merge after Closing pattern broaden + body marker tighten; no regression on Introduction
+    verdict: pending
+    evidence: null
+  - metric: chapters_ep*.json titles outside known section-title set (Introduction/Executive Summary/Compliance Brief/Lead Story/Regulatory & Policy Watch/Science & Technical/Industry & Practice/Also Today/Practitioner Deep Dive/Practice Spotlight/Action Items/Week Ahead/Tomorrow Teaser/Closing), last 10
+    baseline: ≥7/10 malformed in ep73–82
+    expected: ≤2/10 post-merge after announce-shape markers + digest_section anchors (shared engine still deferred)
+    verdict: pending
+    evidence: null
+  - metric: transcripts containing spoken absence-of-section lines ('No qualifying…' / 'slot is empty' / 'No specific… identified in today's sources'), last 10
+    baseline: ≥1/10 (ep77) in current window
+    expected: 0/10 post-merge after podcast+digest omit-not-narrate ban
+    verdict: pending
+    evidence: null
+  - metric: Whisper garble of Nerra/Narin/Narrow/narenetwork in closing promo, last 10
+    baseline: ≥4/10 closings in ep76–82
+    expected: 0 post-merge IF operator applies hook override; else n/a-lever-not-shipped
+    verdict: pending
+    evidence: null
+  - metric: successor empty-section narration tic (seventh-generation watch)
+    baseline: ep77 empty Industry/Deep Dive/calendar narration
+    expected: next review checks convergence on 'slot is empty' / 'nothing in today's sources' / 'no document suitable'; if ≥3/10, MEMORY-ban that shape
+    verdict: pending
+    evidence: null
+  - metric: episodes below min_podcast_words:900 (carry; lever-gated)
+    baseline: 7/10 under in ep73–82
+    expected: n/a-lever-not-shipped unless operator ships a new digest-substrate lever; do not score as prompt miss
+    verdict: pending
+    evidence: null
+  proposed_changes_in_pr:
+  - file: shows/env_intel.yaml
+    kind: config
+    ab_listen_required: false
+    rationale: Metadata-only. ep79/80/82 lose Closing while body/story titles win; ep74 leaks Compliance Brief digest H2; Lead/Regulatory lack digest_section fallback. Closing-first order untouched. Tomorrow Teaser gains the live 'next briefing' cadence so teaser still titles when present.
+    status: applied
+  - file: shows/env_intel.yaml
+    kind: config
+    ab_listen_required: false
+    rationale: Stops story-headline and bare-practice collisions (ep68/74/76/78 class); Practice Spotlight gets a clean title; Action/Week Ahead gain digest_section so thin days still map. Closing-first order and Deep Dive digest_section untouched.
+    status: applied
+  - file: shows/prompts/env_intel_podcast.txt
+    kind: prompt
+    ab_listen_required: true
+    rationale: 'Locks ep77 absence-of-section lines and residual career-claim shapes still reachable by the podcast stage despite YAML filters. De-seed by shape + verbatim ban; no quotable replacement (do_not_retry). A/B-listen required (landmine #17).'
+    status: breaks_guards
+  - file: shows/prompts/env_intel_digest.txt
+    kind: prompt
+    ab_listen_required: true
+    rationale: Digest is the seed surface for ep77-class empty-slot narration the podcast echoes. Aligns omit-not-narrate with Nov-3 sourced-deep-dive lint; no quotable replacement opener. A/B-listen required.
+    status: breaks_guards
+  - file: shows/hooks/env_intel.py
+    kind: code
+    ab_listen_required: false
+    rationale: Highest-yield garble class (~100% hit historically). Narin/Naren ships in ep76–79 closings because prior hook extensions never applied. Code-only channel; operator confirms pronunciation module key shape — listed for operator apply (not auto-applied to non-prompt paths without review).
+    status: not_allowed
+  agent_cost_usd: 0.1591
 do_not_retry:
 - idea: Podcast-side length levers for env_intel (word floors in podcast prompt, podcast_expand_below_target re-enable, expand-retries aimed at _tts.txt length) — banned network-wide by July 2026 meta-review; EI now has digest_expand_below_target + min_digest_words:950; further length work is digest/fetch only.
   evidence: flagged 2026-08-10 (Grok review)
