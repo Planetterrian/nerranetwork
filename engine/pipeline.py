@@ -207,6 +207,8 @@ def record_youtube_outcomes(
         if youtube_urls.get("short_copy_urls"):
             metrics.record("short_copies_uploaded",
                            len(youtube_urls["short_copy_urls"]))
+        if youtube_urls.get("long_copy_url"):
+            metrics.record("long_copy_uploaded", 1)
         for key in ("long_publish_at", "short_publish_at"):
             if youtube_urls.get(key):
                 metrics.record(f"youtube_{key}", str(youtube_urls[key]))
