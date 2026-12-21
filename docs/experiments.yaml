@@ -11631,7 +11631,7 @@ experiments:
       `send`. Guards tests/test_voices_fixes_2026_12_18.py,
       workers/voices/test/studio_rating_2026_12_18.test.ts.
   - id: repetition-length-anchor-2026-12-21
-    title: "SpaceX, MIT, Beginners, Planetterrian: the script's length is the briefing's facts, no minutes anchor"
+    title: "SpaceX, MIT, Beginners: the script's length is the briefing's facts, no minutes anchor"
     area: shows
     shipped: 2026-12-21
     readout: 2027-01-04
@@ -11639,14 +11639,13 @@ experiments:
     metric: null
     criteria: >
       HIT when, over the 14 days from the first slate on this change, the
-      daily audit's REPETITIVE critical falls on at least three of the four
-      shows (Dec 14-20 rates: SpaceX 6/7, MIT 6/7, Beginners 5/7,
-      Planetterrian 5/7) and the network rate falls below 50% (Dec 14-20:
-      63/112), with no rise in skips on the four shows. MISS when two or
-      more of the four rise or stay flat, or a show loses an episode to the
+      daily audit's REPETITIVE critical falls on at least two of the three
+      shows (Dec 14-20 rates: SpaceX 6/7, MIT 6/7, Beginners 5/7) with no
+      rise in skips on the three shows. MISS when two or more of the three
+      rise or stay flat, or a show loses an episode to the
       publish floor. Else INCONCLUSIVE.
     readout_plan: >
-      api/editorial_score_history.json rows for the four slugs (REPETITIVE
+      api/editorial_score_history.json rows for the three slugs (REPETITIVE
       flags) before and after; script/digest word ratio from each
       digests/<slug>/*_podcast_script*.txt against its digest .md (Dec 14-20:
       SpaceX 1.41, Beginners 1.19, MIT 1.11, Planetterrian 1.0; FF 1.03 at
@@ -11661,6 +11660,8 @@ experiments:
       named a length in minutes or words above what the briefing holds (MIT
       also licensed 1.2x the briefing); Fascinating Frontiers, which says its
       length is the digest's facts, ran 3/8. SpaceX's skip floor is pinned
-      at 600 (its digest median ~740 sat under the old 780). Ceilings and
+      at 600 (its digest median ~740 sat under the old 780). Planetterrian
+      was rehearsed with the same sentence and left out: its script came to
+      600 words on a 796-word digest and the episode skipped. Ceilings and
       the per-show soft floors are unchanged. Guards
       tests/test_repetition_length_anchor_2026_12_21.py. ⚠️ AUDIO.

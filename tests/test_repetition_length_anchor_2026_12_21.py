@@ -4,7 +4,9 @@ The shows the daily audit flagged REPETITIVE most often were the ones whose
 podcast prompt named a running time or word range larger than the briefing
 holds; the model reached it by saying the last sentence again in new words.
 The length sentence now says what Fascinating Frontiers' says, and no
-section carries a minutes budget.
+section carries a minutes budget. Planetterrian was rehearsed and left
+out: on a 796-word digest its script came to 600 words and the episode
+skipped under its hard floor.
 """
 from __future__ import annotations
 
@@ -21,7 +23,6 @@ SHOWS = {
     "spacex_podcast.txt": "briefing",
     "modern_investing_podcast.txt": "briefing",
     "mab_podcast.txt": "briefing",
-    "planetterrian_podcast.txt": "digest",
 }
 
 #: A running time or word range stated as what a day "runs".
