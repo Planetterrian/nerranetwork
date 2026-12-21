@@ -6,7 +6,7 @@
     "position_size": 1000,
     "currency": "USD",
     "created": "2026-03-16",
-    "last_updated": "2026-12-20",
+    "last_updated": "2026-12-21",
     "inception_date": "2026-03-16",
     "benchmark_symbol": "^IXIC",
     "nasdaq_inception_close": 22374.18,
@@ -6216,7 +6216,8 @@
         "nasdaq": 5.35,
         "sp500": 3.1,
         "tsx": 0.2
-      }
+      },
+      "reviewed_in_episode": 268
     },
     {
       "episode_num": 262,
@@ -6437,14 +6438,49 @@
         "LL-069"
       ],
       "resolved_symbol": "EFR.TO",
-      "pick_reference_price": 8.44
+      "pick_reference_price": 8.44,
+      "current_price": 8.44
+    },
+    {
+      "episode_num": 268,
+      "date": "2026-12-21",
+      "symbol": "CPX.TO",
+      "market": "TSX",
+      "strategy": "Dividend income entry on a utility that closed a large subordinated note offering at 8.00 percent.",
+      "confidence": "High",
+      "target_range": "+2% to +5%",
+      "invalidation": "The 8.00 percent coupon on the new notes is revised lower in any regulatory filing within the five-session window.",
+      "structure": "long_equity",
+      "sector": "utilities",
+      "strategy_family": "dividend_income",
+      "trade_type": "weekly",
+      "policy_version": 2,
+      "horizon_sessions": 5,
+      "status": "open",
+      "entry_price": null,
+      "exit_price": null,
+      "pnl_pct": null,
+      "pnl_dollars": null,
+      "lesson": "",
+      "stop_loss": {
+        "pct": 8.0
+      },
+      "rules_in_effect": [
+        "LL-068",
+        "LL-067",
+        "LL-066",
+        "LL-002",
+        "LL-041"
+      ],
+      "resolved_symbol": "CPX.TO",
+      "pick_reference_price": 82.55
     }
   ],
   "benchmark": {
     "current_close": 24888.18,
     "inception_to_date_pct": 11.24,
     "ytd_pct": 7.11,
-    "last_updated": "2026-12-20"
+    "last_updated": "2026-12-21"
   },
   "alpha": {
     "inception_to_date_pct": -10.72,
@@ -6452,11 +6488,6 @@
     "monthly": {}
   },
   "sectors": {
-    "utilities": {
-      "trade_count": 2,
-      "exposure_pct": 20.0,
-      "cumulative_pnl": 28.19
-    },
     "tech": {
       "trade_count": 1,
       "exposure_pct": 10.0,
@@ -6471,6 +6502,11 @@
       "trade_count": 1,
       "exposure_pct": 10.0,
       "cumulative_pnl": -53.88
+    },
+    "utilities": {
+      "trade_count": 2,
+      "exposure_pct": 20.0,
+      "cumulative_pnl": 0.0
     },
     "energy": {
       "trade_count": 2,
@@ -6584,7 +6620,6 @@
     }
   ],
   "used_segment_ids": [
-    "mit_sector_rotation",
     "mit_dividend_investing",
     "mit_profile_buffett",
     "mit_profile_cathie_wood",
@@ -6643,6 +6678,7 @@
     "mit_utility_portfolio_review",
     "mit_method_invalidation",
     "mit_guide_first_10k",
-    "mit_etf_strategies"
+    "mit_etf_strategies",
+    "mit_technical_analysis"
   ]
 }
