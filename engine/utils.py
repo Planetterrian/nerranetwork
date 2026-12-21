@@ -375,7 +375,7 @@ BETTING_LINE_TITLE_PATTERNS = (
 )
 
 _BETTING_TERM_RE = re.compile(
-    r"\b(?:money ?lines?|point spreads?|puck lines?|run lines?|odds to win|best bets?"
+    r"\b(?:moneylines?|point spreads?|puck lines?|run lines?|odds to win|best bets?"
     r"|sportsbooks?|parlays?|player props?|prop bets?|over/under"
     r"|betting (?:odds|lines?|favou?rites?)"
     r"|(?:the|take the|hit the) (?:over|under) (?:at|of|on) [\w.½ -]{1,25}?(?:goals?|points?|runs?))\b",
@@ -388,6 +388,13 @@ _AMERICAN_ODDS_RE = re.compile(
 _ODDS_CONTEXT_RE = re.compile(
     r"\b(?:odds|favou?rites?|underdogs?|lines?|spread|bets?|betting|wagers?|picks?|listed)\b",
     re.IGNORECASE)
+#: "money line" spelled as two words is also plain English ("three money
+#: lines" of a budget, Omni View World Ep088); it reads a bet only beside an
+#: odds price or a betting word. The one-word "moneyline" stays a term.
+_SPACED_MONEY_LINE_RE = re.compile(r"\bmoney lines?\b", re.IGNORECASE)
+_MONEY_LINE_CONTEXT_RE = re.compile(
+    r"\b(?:odds|favou?rites?|underdogs?|bets?|betting|wagers?|picks?|sportsbooks?)\b",
+    re.IGNORECASE)
 _BET_SENT_SPLIT = re.compile(r"(?<=[.!?])\s+")
 
 
@@ -396,6 +403,9 @@ def is_betting_line_sentence(sentence: str) -> bool:
     American odds price beside an odds word."""
     s = sentence or ""
     if _BETTING_TERM_RE.search(s):
+        return True
+    if _SPACED_MONEY_LINE_RE.search(s) and (
+            _AMERICAN_ODDS_RE.search(s) or _MONEY_LINE_CONTEXT_RE.search(s)):
         return True
     return bool(_AMERICAN_ODDS_RE.search(s) and _ODDS_CONTEXT_RE.search(s))
 

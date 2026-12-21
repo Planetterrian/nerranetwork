@@ -713,7 +713,11 @@ ONE_ASK_MAX_TAIL_SECONDS = 45.0
 
 def _one_ask_patterns() -> List[re.Pattern]:
     pats = [
-        re.compile(r"\bif you want another show\s+try\b"),
+        # Dec 21 2026: Whisper heard a filler word across the comma —
+        # "If you want another show, So try First Principles Daily"
+        # (Models & Agents Ep264) — and the segment fell to the
+        # disclosure-only trim with the plug inside Nerra Daily.
+        re.compile(r"\bif you want another show\s+(?:(?:so|then|and|to)\s+)?try\b"),
         _PLATFORM_ASK_PATTERN,
         # SpaceX keeps its Ask A end-sting as its one ask (Dec 1;
         # ``engine.intros.SPACEX_ASK_A_END_STING``). Whisper writes the
