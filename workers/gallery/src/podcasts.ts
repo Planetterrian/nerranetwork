@@ -183,25 +183,85 @@ export async function searchPodcasts(query: string): Promise<PodcastHit[] | null
   return body as PodcastHit[] | null;
 }
 
-export async function topPodcasts(): Promise<PodcastHit[] | null> {
+/** Why a chart build failed: which Apple call, and its HTTP status
+ *  (0 = no answer at all). Carried on the 502 so a broken chart can be
+ *  told apart from the outside: until Dec 21 2026 the route said only
+ *  "chart unavailable" and nothing recorded which call had refused. */
+export interface ChartFailure { stage: "chart" | "lookup" | "empty"; status: number }
+
+const CHART_LAST_GOOD_KEY = "podcasts:top:us:last-good";
+/** How long a last good chart may stand in for a live one. */
+export const CHART_LAST_GOOD_SECONDS = 14 * 86400;
+
+async function fetchJsonStatus(url: string): Promise<{ data: any | null; status: number }> {
+  try {
+    const resp = await fetch(url, { headers: { "User-Agent": UA, Accept: "application/json" } });
+    if (!resp.ok) return { data: null, status: resp.status };
+    return { data: await resp.json(), status: resp.status };
+  } catch {
+    return { data: null, status: 0 };
+  }
+}
+
+async function buildChart(): Promise<PodcastHit[] | ChartFailure> {
+  const chart = await fetchJsonStatus(CHART_URL);
+  if (!chart.data) return { stage: "chart", status: chart.status };
+  const ids: string[] = (chart.data?.feed?.results ?? [])
+    .map((r: any) => String(r?.id ?? ""))
+    .filter((id: string) => /^\d{1,15}$/.test(id))
+    .slice(0, 50);
+  if (!ids.length) return { stage: "empty", status: chart.status };
+  // The chart carries no feed URL; one lookup call returns all of them.
+  const looked = await fetchJsonStatus(`${LOOKUP_URL}?entity=podcast&id=${ids.join(",")}`);
+  if (!looked.data || !Array.isArray(looked.data.results)) {
+    return { stage: "lookup", status: looked.status };
+  }
+  const byId = new Map<string, PodcastHit>();
+  for (const r of looked.data.results) {
+    const hit = hitFromItunes(r);
+    if (hit) byId.set(String(r.collectionId ?? r.trackId), hit);
+  }
+  const hits = ids.map((id) => byId.get(id)).filter(Boolean) as PodcastHit[];
+  return hits.length ? hits : { stage: "empty", status: looked.status };
+}
+
+/** The chart, the last good one when Apple refuses, or why there is none.
+ *  `kv` is optional: without it the route behaves as before (no fallback). */
+export async function topPodcastsDetailed(kv?: KVNamespace): Promise<
+  { results: PodcastHit[]; stale: boolean } | { failure: ChartFailure }
+> {
+  let failure: ChartFailure = { stage: "chart", status: 0 };
   const body = await cachedJson("top/us", 6 * 3600, async () => {
-    const chart = await fetchJson(CHART_URL);
-    const ids: string[] = (chart?.feed?.results ?? [])
-      .map((r: any) => String(r?.id ?? ""))
-      .filter((id: string) => /^\d{1,15}$/.test(id))
-      .slice(0, 50);
-    if (!ids.length) return null;
-    // The chart carries no feed URL; one lookup call returns all of them.
-    const data = await fetchJson(`${LOOKUP_URL}?entity=podcast&id=${ids.join(",")}`);
-    if (!data || !Array.isArray(data.results)) return null;
-    const byId = new Map<string, PodcastHit>();
-    for (const r of data.results) {
-      const hit = hitFromItunes(r);
-      if (hit) byId.set(String(r.collectionId ?? r.trackId), hit);
+    const built = await buildChart();
+    if (!Array.isArray(built)) {
+      failure = built;
+      return null;
     }
-    return ids.map((id) => byId.get(id)).filter(Boolean);
+    if (kv) {
+      try {
+        await kv.put(CHART_LAST_GOOD_KEY, JSON.stringify(built),
+          { expirationTtl: CHART_LAST_GOOD_SECONDS });
+      } catch {
+        // The fallback copy is a convenience; the live chart still answers.
+      }
+    }
+    return built;
   });
-  return body as PodcastHit[] | null;
+  if (Array.isArray(body)) return { results: body as PodcastHit[], stale: false };
+  if (kv) {
+    try {
+      const kept = JSON.parse((await kv.get(CHART_LAST_GOOD_KEY)) || "null");
+      if (Array.isArray(kept) && kept.length) return { results: kept as PodcastHit[], stale: true };
+    } catch {
+      // An unreadable copy is no copy.
+    }
+  }
+  return { failure };
+}
+
+export async function topPodcasts(): Promise<PodcastHit[] | null> {
+  const out = await topPodcastsDetailed();
+  return "results" in out ? out.results : null;
 }
 
 /** An Apple Podcasts show page (…/id1234567890) → its feed URL. */
@@ -331,12 +391,18 @@ export async function handlePodcastSearch(
   return jsonResponse(request, 200, { ok: true, results });
 }
 
-export async function handlePodcastTop(request: Request): Promise<Response> {
-  const results = await topPodcasts();
-  if (results === null) {
-    return jsonResponse(request, 502, { ok: false, error: "chart unavailable" });
+export async function handlePodcastTop(request: Request, env?: Env): Promise<Response> {
+  const out = await topPodcastsDetailed(env?.RATE_LIMIT_KV);
+  if ("failure" in out) {
+    console.warn(`podcast chart unavailable: ${out.failure.stage} ${out.failure.status}`);
+    return jsonResponse(request, 502, {
+      ok: false, error: "chart unavailable",
+      stage: out.failure.stage, status: out.failure.status,
+    });
   }
-  return jsonResponse(request, 200, { ok: true, results });
+  return jsonResponse(request, 200, {
+    ok: true, results: out.results, ...(out.stale ? { stale: true } : {}),
+  });
 }
 
 export async function handlePodcastResolve(

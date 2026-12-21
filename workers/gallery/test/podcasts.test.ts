@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   cleanFeedUrl, cleanPodcasts, PODCASTS_MAX, resolvePodcast, searchPodcasts,
-  summariseFeed, topPodcasts,
+  handlePodcastTop, summariseFeed, topPodcasts, topPodcastsDetailed,
 } from "../src/podcasts";
 
 const FEED = `<?xml version="1.0"?>
@@ -89,6 +89,39 @@ describe("directory", () => {
   it("a failed chart is null, never an empty list passed off as the chart", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("no", { status: 500 })));
     expect(await topPodcasts()).toBeNull();
+  });
+  it("a failed chart says which Apple call refused, and with what status", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("no", { status: 500 })));
+    expect(await topPodcastsDetailed()).toEqual({ failure: { stage: "chart", status: 500 } });
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => url.includes("applemarketingtools")
+      ? new Response(JSON.stringify({ feed: { results: [{ id: "1" }] } }))
+      : new Response("slow down", { status: 403 })));
+    expect(await topPodcastsDetailed()).toEqual({ failure: { stage: "lookup", status: 403 } });
+    const resp = await handlePodcastTop(new Request("https://api.nerranetwork.com/api/podcasts/top"));
+    expect(resp.status).toBe(502);
+    expect(await resp.json()).toMatchObject({ ok: false, error: "chart unavailable",
+      stage: "lookup", status: 403 });
+  });
+  it("the last good chart stands in when Apple refuses, and says it is not live", async () => {
+    const store = new Map<string, string>();
+    const kv = {
+      get: async (k: string) => store.get(k) ?? null,
+      put: async (k: string, v: string) => { store.set(k, v); },
+    } as unknown as KVNamespace;
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => url.includes("applemarketingtools")
+      ? new Response(JSON.stringify({ feed: { results: [{ id: "1" }] } }))
+      : new Response(JSON.stringify({ results: [
+          { collectionId: 1, collectionName: "One", feedUrl: "https://one.example.com/rss" },
+        ] }))));
+    const live = await topPodcastsDetailed(kv);
+    expect(live).toMatchObject({ stale: false });
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("no", { status: 403 })));
+    const kept = await topPodcastsDetailed(kv);
+    expect(kept).toMatchObject({ stale: true });
+    expect("results" in kept && kept.results.map((h) => h.title)).toEqual(["One"]);
+    // With nothing kept, the failure is reported, never an empty chart.
+    expect(await topPodcastsDetailed({ get: async () => null, put: async () => {} } as unknown as KVNamespace))
+      .toEqual({ failure: { stage: "chart", status: 403 } });
   });
 });
 
