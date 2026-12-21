@@ -25,6 +25,8 @@
  *   POST /api/app/play    - count an app play start or finish (no ids)
  *   GET  /api/app/play-counts - those counts (x-counts-key)
  *   GET  /api/admin/push-targets - devices for a notification topic (admin token)
+ *   POST /api/app/iap/token, POST /api/app/iap - Nerra Personal bought in the app (iap.ts, Dec 21 2026)
+ *   POST /api/apple/notifications - App Store Server Notifications V2 (Apple-signed)
  *   GET  /api/health      - liveness ping (no auth)
  *
  * Everything else falls through to 404.
@@ -77,6 +79,7 @@ import {
   handlePushTargets,
 } from "./app";
 import { handlePushSend } from "./push";
+import { handleAppleNotification, handleIap, handleIapToken } from "./iap";
 import type { Env, HandlerDeps } from "./types";
 
 const DEPS: HandlerDeps = { buttondown, resend };
@@ -197,6 +200,13 @@ export default {
         case "POST /api/admin/push-send":
           // Dec 20 2026: app notifications; 503 until the APNs key is set.
           return await handlePushSend(request, env);
+        // Dec 21 2026: memberships bought in the app; 503 until APPLE_IAP is on.
+        case "POST /api/app/iap/token":
+          return await handleIapToken(request, env);
+        case "POST /api/app/iap":
+          return await handleIap(request, env, { mail: DEPS });
+        case "POST /api/apple/notifications":
+          return await handleAppleNotification(request, env, { mail: DEPS });
         case "GET /api/health":
           return jsonResponse(request, 200, { ok: true });
         default:

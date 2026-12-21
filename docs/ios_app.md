@@ -65,3 +65,73 @@ The app plays the network's own MP4s, never a YouTube or X embed.
   card where the show ships them.
 
 Guards: `tests/test_short_copy_2026_12_20.py`.
+
+## Studio promotions in the app (Dec 21 2026)
+
+The app shows one labelled card for another Planetterrian product on its
+front page and one on a paired show's page. It reads
+`https://nerranetwork.com/api/house_ads.json`, written by
+`scripts/generate_api.py` from `engine.sister_brands.app_house_ads` and
+`shows/contracts/sister_brands.yaml` (the `app:` block).
+
+- `ads[]`: `id`, `brand`, `name`, `language`, `line`, `blurb`, `button`,
+  `from`, `until` (or null), `shows[]` and `links{}`. An entry with
+  `links.today` may be the front-page card; `links.<show slug>` is that show's
+  page. The app shows an entry only between `from` and `until`, and at most
+  one card a screen.
+- `label`, `heading` and `ad_free_note` come from `engine.brand`; the label
+  opens every card.
+- The app uses each link exactly as written (`utm_medium=house_ad`,
+  convention v1). It never builds or edits one.
+- No card in the player, a widget, a Live Activity, a notification, CarPlay,
+  The Age of AI's page or a members-only show. No card at all for an active
+  paying member or after the app's remove-promotions purchase.
+- The file has no timestamp: the same configuration writes the same bytes.
+- Guards: `tests/test_house_ads_2026_12_21.py`.
+
+## Nerra Personal bought in the app (Dec 21 2026)
+
+`workers/gallery/src/iap.ts` and `apple.ts`. Off until `APPLE_IAP = "on"` in
+`wrangler.toml`; every route answers 503 before that.
+
+| Route | Who calls it | What it does |
+| --- | --- | --- |
+| `POST /api/app/iap/token` | the app, signed in by code | Returns `app_account_token`, a UUID the app passes to StoreKit as `appAccountToken` so the purchase names this account |
+| `POST /api/app/iap` `{transaction, renewal?}` | the app, after a purchase and on launch while one is current | Verifies Apple's signed transaction and activates the membership on the signed-in account. `kind` is `membership` or `remove_ads` (acknowledged, nothing stored) |
+| `POST /api/apple/notifications` | Apple (App Store Server Notifications V2) | Renewals, lapses, refunds, upgrades and a cancelled renewal |
+
+Products (the app's list mirrors `IAP_PRODUCT_TIERS`):
+`com.planetterrianventures.nerra.personal.monthly` (tier `personal`),
+`com.planetterrianventures.nerra.personal_local.monthly` (tier
+`personal_local`), and `com.planetterrianventures.nerra.removeads`, which
+lives on the device only.
+
+Rules:
+
+- No secret is involved. A transaction is trusted only when its certificate
+  chain ends at Apple Root CA - G3 (pinned by fingerprint) and its
+  intermediate and leaf carry Apple's markers. The device is never believed.
+- One subscription belongs to one account; a purchase named for an account
+  is only that account's. Errors the app must handle: `other_account`,
+  `web_membership_active`, `expired`, `verify_required`.
+- One biller at a time. `GET /api/account` returns `member.billing`
+  (`"stripe"`, `"apple"` or null). An Apple membership is changed or
+  cancelled in the iPhone's subscription settings; the Stripe portal answers
+  409 `billed_by_apple` and Stripe events never end it.
+- The feed address never changes when a member moves between the website
+  and the app.
+- Deleting an account billed by Apple deletes the account and answers
+  `billing: "apple"` with a message that the subscription must be cancelled
+  on the device. Only Apple can cancel it.
+- Sandbox purchases (TestFlight, App Review) are accepted unless
+  `APPLE_IAP_SANDBOX = "off"`. Apple's review needs them.
+- Before turning the switch on: the products exist in App Store Connect, and
+  the app's Server Notifications V2 URL (production and sandbox) is
+  `https://api.nerranetwork.com/api/apple/notifications`. Renewals and
+  cancellations arrive only there. As a backstop, the batch export leaves
+  out an Apple membership a week past its paid period (`apple_lapsed` in the
+  response) and deletes nothing.
+- Not checked: certificate revocation (OCSP). Not yet verified against a
+  real Apple-signed transaction: the tests use an openssl-made chain of the
+  same shape (`workers/gallery/test/fixtures/make_iap_fixtures.mjs`).
+- Guards: `workers/gallery/test/iap_2026_12_21.test.ts`.

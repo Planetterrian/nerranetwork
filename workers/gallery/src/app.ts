@@ -180,7 +180,12 @@ export async function handleAccountDelete(request: Request, env: Env): Promise<R
 
   // 1. Billing first. If Stripe will not cancel, stop before anything is
   //    deleted: a deleted account must never keep paying.
-  let billing: "none" | "cancelled" | "gone" = "none";
+  let billing: "none" | "cancelled" | "gone" | "apple" = "none";
+  // Dec 21 2026: only Apple can cancel a subscription it bills. The account
+  // is still deleted (the member asked), and the answer says plainly that
+  // the App Store subscription must be cancelled on the device; the app
+  // opens Apple's own sheet for it before it calls this route.
+  if (member?.billing === "apple" && member.status === "active") billing = "apple";
   // `active` covers a trial and a cancel-at-period-end too (personal.ts).
   if (member?.sub_id && member.status === "active") {
     if (!env.STRIPE_SECRET_KEY) {
@@ -209,6 +214,10 @@ export async function handleAccountDelete(request: Request, env: Env): Promise<R
     }
   }
   if (typeof member?.sub_id === "string" && member.sub_id) await kv.delete(`sub:${member.sub_id}`);
+  // Dec 21 2026: the links to an App Store subscription and to the app's
+  // purchase token go with the account.
+  if (typeof member?.apple_otid === "string" && member.apple_otid) await kv.delete(`aotx:${member.apple_otid}`);
+  if (typeof member?.iap_token === "string" && member.iap_token) await kv.delete(`iapacct:${member.iap_token}`);
 
   // 3. Devices registered while signed in.
   const devRaw = await kv.get(`pushdev:${email}`);
@@ -225,7 +234,12 @@ export async function handleAccountDelete(request: Request, env: Env): Promise<R
 
   console.log("account-delete: done", JSON.stringify({ billing, audioRemoved, emailList,
     hadRecord: !!member, devices: devices.length }));
-  return jsonResponse(request, 200, { ok: true, billing, email_list: emailList },
+  return jsonResponse(request, 200, {
+    ok: true, billing, email_list: emailList,
+    ...(billing === "apple" ? {
+      message: "Your account is deleted. Your App Store subscription is billed by Apple and keeps renewing until you cancel it in your iPhone's subscription settings.",
+    } : {}),
+  },
     // Clear the browser session as well (the app drops its bearer token).
     { "Set-Cookie": cookieFor("", 0),
       "Cache-Control": "no-store" });

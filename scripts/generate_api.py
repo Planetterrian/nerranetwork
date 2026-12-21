@@ -551,6 +551,32 @@ class APIGenerator:
             print(f"  Error writing {show['id']}.json: {e}")
             return False
 
+    def generate_house_ads_json(self) -> bool:
+        """api/house_ads.json: the studio promotions the app may show
+        (engine.sister_brands.app_house_ads). An empty answer leaves the
+        committed file alone: a promotion never fails a build, and the app
+        treats a missing file as no promotion."""
+        try:
+            from engine.sister_brands import app_house_ads
+
+            data = app_house_ads()
+        except Exception as e:  # noqa: BLE001
+            print(f"  house_ads.json skipped: {e}")
+            return False
+        if not data:
+            print("  house_ads.json skipped: nothing configured")
+            return False
+        output_file = self.api_dir / "house_ads.json"
+        try:
+            with open(output_file, 'w', encoding='utf-8') as f:
+                json.dump(data, f, indent=2, ensure_ascii=False)
+                f.write("\n")
+            self.generated_files.append(str(output_file))
+            return True
+        except IOError as e:
+            print(f"  Error writing house_ads.json: {e}")
+            return False
+
     def generate_all(self) -> None:
         """Generate all API files."""
         print("\n" + "="*70)
@@ -561,6 +587,7 @@ class APIGenerator:
         self.generate_shows_json()
         self.generate_episodes_json()
         self.generate_articles_json()
+        self.generate_house_ads_json()
 
         # Generate per-show detail files
         print("\nGenerating per-show JSON files...")

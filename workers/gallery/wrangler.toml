@@ -104,6 +104,12 @@ bucket_name = "nerra-books"
 [vars]
 STRIPE_PRICE_PERSONAL = "price_1U7jGMKE2gtsD9sRPflF3axu"   # Nerra Personal $4.99/mo
 STRIPE_PRICE_PNN = "price_1U7jGNKE2gtsD9sR63qV7lRL"        # Personal News Network $8.99/mo
+# Nerra Personal bought in the iPhone and iPad app (src/iap.ts, Dec 21 2026).
+# "off": every in-app purchase route answers 503. Turn "on" only after the
+# products exist in App Store Connect AND its Server Notifications V2 URL is
+# https://api.nerranetwork.com/api/apple/notifications (production and
+# sandbox), because renewals and cancellations arrive only there.
+APPLE_IAP = "off"
 
 # Secrets (wrangler secret put): … GITHUB_DISPATCH_TOKEN — fine-grained
 # PAT, repo Planetterrian/nerra-personal-batch only, Actions: Read and

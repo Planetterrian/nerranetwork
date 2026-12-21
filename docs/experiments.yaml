@@ -11665,3 +11665,34 @@ experiments:
       600 words on a 796-word digest and the episode skipped. Ceilings and
       the per-show soft floors are unchanged. Guards
       tests/test_repetition_length_anchor_2026_12_21.py. ⚠️ AUDIO.
+  - id: app-house-ads-and-purchases-2026-12-21
+    title: "The app: studio promotions, and Nerra Personal bought in the app (both ship off)"
+    area: funnel
+    shipped: 2026-12-21
+    readout: 2027-03-01
+    status: reading
+    metric: null
+    criteria: >
+      Counted from the first full 28 days after the app version that shows
+      promotions and sells memberships is public on the App Store. HIT when
+      the sister brands record at least 30 visits tagged utm_medium=house_ad
+      from Nerra AND at least one membership carries billing "apple". MISS
+      when both are zero. Else INCONCLUSIVE. Not readable before the app is
+      public and APPLE_IAP is on; if neither has happened by the readout
+      date, move the date and say so.
+    readout_plan: >
+      Promotions: the brands' own analytics and Portfolio Mission Control,
+      campaign <prefix>_x_nerra with utm_medium=house_ad (utm_content is
+      app_today or the show slug). Memberships: api/member_metrics.json for
+      the paid count, and the gallery Worker's member records for
+      billing "apple" (counts only, never an address).
+    notes: >
+      Operator-directed (Dec 21): the app should carry ads for other
+      Planetterrian projects, let a listener pay to remove them, and sell
+      and manage Nerra Personal. api/house_ads.json is written from
+      shows/contracts/sister_brands.yaml (engine.sister_brands.app_house_ads);
+      members and the app's remove-promotions purchase see none. The Worker's
+      purchase routes (workers/gallery/src/iap.ts) verify Apple's signed
+      transaction against Apple's own root and stay 503 until APPLE_IAP is
+      "on" in wrangler.toml. Guards tests/test_house_ads_2026_12_21.py,
+      workers/gallery/test/iap_2026_12_21.test.ts.

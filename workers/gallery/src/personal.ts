@@ -371,6 +371,18 @@ export interface MemberRecord {
   customer_id?: string;  // Stripe customer — needed to open the billing portal
   ends_at?: string;      // ISO date when a cancel-at-period-end takes effect
   trial_ends_at?: string; // ISO date the free trial converts (Sep 17 2026)
+  /** Who bills this membership (Dec 21 2026, iap.ts). Absent on every
+   *  record made before the app sold memberships: those are Stripe's. An
+   *  "apple" membership follows App Store notifications only: no Stripe
+   *  event may end it, and the Stripe portal is never offered for it. */
+  billing?: "stripe" | "apple";
+  apple_otid?: string;        // Apple's originalTransactionId (the subscription)
+  apple_product?: string;     // the product id last seen on it
+  apple_expires_at?: string;  // ISO time the paid period ends
+  apple_env?: string;         // "Production" | "Sandbox"
+  /** The UUID the app passes as StoreKit's appAccountToken, so a purchase
+   *  names the account it was made for. Minted on request, never an email. */
+  iap_token?: string;
   /** Where the paying member came from (Dec 1 2026, checkout attribution):
    *  the browser's first touch (Planetterrian attribution convention v1)
    *  plus the page that started the checkout. Written once, on the first
@@ -382,6 +394,16 @@ export interface MemberRecord {
    *  webhook made it. */
   created_iat?: number;
   updated_at: string;
+}
+
+/** How long past its paid period an App Store membership keeps getting
+ *  editions when no notification has moved the date (admin specs). */
+export const APPLE_LAPSE_GRACE_MS = 7 * 24 * 60 * 60 * 1000;
+
+export function appleLapsed(rec: MemberRecord, now = Date.now()): boolean {
+  if (rec.billing !== "apple" || !rec.apple_expires_at) return false;
+  const end = Date.parse(rec.apple_expires_at);
+  return Number.isFinite(end) && now > end + APPLE_LAPSE_GRACE_MS;
 }
 
 /** Subscription statuses that mean "stop serving now" when seen on
@@ -568,7 +590,7 @@ function verifyRequired(request: Request): Response {
   });
 }
 
-async function loadMember(env: Env, email: string): Promise<MemberRecord | null> {
+export async function loadMember(env: Env, email: string): Promise<MemberRecord | null> {
   if (!env.RATE_LIMIT_KV) return null;
   const raw = await env.RATE_LIMIT_KV.get(`member:${email}`);
   if (!raw) return null;
@@ -579,7 +601,7 @@ async function loadMember(env: Env, email: string): Promise<MemberRecord | null>
   }
 }
 
-async function saveMember(env: Env, email: string, rec: MemberRecord) {
+export async function saveMember(env: Env, email: string, rec: MemberRecord) {
   await env.RATE_LIMIT_KV!.put(`member:${email}`, JSON.stringify(rec));
 }
 
@@ -655,7 +677,12 @@ export async function handleAccount(request: Request, env: Env): Promise<Respons
       // True when the page may offer "Manage plan & billing" (portal) —
       // a member with a Stripe subscription and a Worker that has the key.
       billing_portal: Boolean(
-        env.STRIPE_SECRET_KEY && member && (member.customer_id || member.sub_id)),
+        env.STRIPE_SECRET_KEY && member && member.billing !== "apple"
+        && (member.customer_id || member.sub_id)),
+      // Dec 21 2026: who bills an active membership, so the page and the
+      // app send the member to the right place to change or cancel it
+      // ("apple": the iPhone's subscription settings, never the portal).
+      billing: active ? (member!.billing === "apple" ? "apple" : "stripe") : null,
       // Today's edition (Sep 17 2026): built when, building now, rebuilds
       // left — so the page can offer "Build my edition now" after a
       // change instead of "check back tomorrow".
@@ -862,6 +889,12 @@ export async function handlePortal(
   const member = await loadMember(env, email);
   if (!member || (!member.customer_id && !member.sub_id)) {
     return jsonResponse(request, 404, { ok: false, error: "no subscription" });
+  }
+  // Dec 21 2026: a leftover Stripe customer never opens the portal for a
+  // membership the App Store bills.
+  if (member.billing === "apple") {
+    return jsonResponse(request, 409, { ok: false, error: "billed_by_apple",
+      message: "This membership is billed through the App Store. Change or cancel it in your iPhone's subscription settings." });
   }
   try {
     let customer = member.customer_id || "";
@@ -1302,7 +1335,7 @@ export async function verifyStripeSignature(
   });
 }
 
-function randomToken(): string {
+export function randomToken(): string {
   const bytes = new Uint8Array(16);
   crypto.getRandomValues(bytes);
   return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -1361,7 +1394,7 @@ export function welcomeFeedXml(token: string, firstName: string, now = new Date(
 `;
 }
 
-async function writeWelcomeFeedIfAbsent(env: Env, token: string, firstName: string) {
+export async function writeWelcomeFeedIfAbsent(env: Env, token: string, firstName: string) {
   if (!env.PERSONAL_BUCKET) return;
   const key = `personal/${token}/feed.rss`;
   if (await env.PERSONAL_BUCKET.head(key)) return;
@@ -1370,7 +1403,7 @@ async function writeWelcomeFeedIfAbsent(env: Env, token: string, firstName: stri
   });
 }
 
-async function sendWelcomeEmail(
+export async function sendWelcomeEmail(
   env: Env,
   deps: HandlerDeps,
   host: string,
@@ -1489,6 +1522,13 @@ export async function handleStripeWebhook(
         existing.sub_id.slice(0, 12), "ignored", subId.slice(0, 12));
       return jsonResponse(request, 200, { ok: true });
     }
+    // Dec 21 2026: a membership bought in the app is Apple's to bill. A
+    // checkout that merely names the same email never takes it over.
+    if (!fromAccount && existing.status === "active" && existing.billing === "apple") {
+      console.warn("stripe: checkout by email for an App Store member; ignored",
+        subId.slice(0, 12));
+      return jsonResponse(request, 200, { ok: true });
+    }
     const token = existing.feed_token || randomToken();
     // Free trial (Sep 17 2026): the session doesn't say when a trial
     // converts; the subscription does. One read, best-effort — without
@@ -1506,6 +1546,7 @@ export async function handleStripeWebhook(
       ...existing,
       tier,
       status: "active",
+      billing: "stripe",
       feed_token: token,
       sub_id: subId || existing.sub_id || "",
       customer_id: String(session.customer || existing.customer_id || ""),
@@ -1561,6 +1602,13 @@ export async function handleStripeWebhook(
       : null;
     if (email) {
       const member = await loadMember(env, email);
+      // Dec 21 2026: an old Stripe subscription ending says nothing about a
+      // membership the App Store now bills.
+      if (member?.billing === "apple") {
+        console.log("stripe: deleted a subscription of an App Store member",
+          subId.slice(0, 12), "— membership unchanged");
+        return jsonResponse(request, 200, { ok: true });
+      }
       // Oct 28 2026: only the member's CURRENT subscription ends their
       // membership. A member who bought a second plan (an upgrade through
       // a fresh checkout) and then cancelled the first one used to lose the
@@ -1594,6 +1642,11 @@ export async function handleStripeWebhook(
     const member = email ? await loadMember(env, email) : null;
     if (!member) {
       console.log("stripe: subscription.updated for unknown sub", subId.slice(0, 12));
+      return jsonResponse(request, 200, { ok: true });
+    }
+    if (member.billing === "apple") {
+      console.log("stripe: update on a subscription of an App Store member",
+        subId.slice(0, 12));
       return jsonResponse(request, 200, { ok: true });
     }
     if (member.sub_id && member.sub_id !== subId) {
@@ -1803,6 +1856,7 @@ export async function handleAdminSpecs(
     return jsonResponse(request, 401, { ok: false, error: "auth required" });
   }
   const specs: object[] = [];
+  let appleLapsedCount = 0;
   let cursor: string | undefined;
   do {
     const page = await env.RATE_LIMIT_KV.list({
@@ -1816,6 +1870,14 @@ export async function handleAdminSpecs(
       try {
         rec = JSON.parse(raw);
       } catch {
+        continue;
+      }
+      // Dec 21 2026: a backstop for App Store memberships. Their end is
+      // Apple's notification (iap.ts); if every delivery of one failed,
+      // the paid period's own end date stops new editions a week later.
+      // Nothing is deleted here: opening the app renews the record.
+      if (rec.status === "active" && rec.feed_token && appleLapsed(rec)) {
+        appleLapsedCount += 1;
         continue;
       }
       if (rec.status === "active" && rec.feed_token) {
@@ -1862,7 +1924,10 @@ export async function handleAdminSpecs(
     }
     cursor = page.list_complete ? undefined : page.cursor;
   } while (cursor);
-  return jsonResponse(request, 200, { ok: true, specs });
+  return jsonResponse(request, 200, {
+    ok: true, specs,
+    ...(appleLapsedCount ? { apple_lapsed: appleLapsedCount } : {}),
+  });
 }
 
 // ---------------------------------------------------------------------------

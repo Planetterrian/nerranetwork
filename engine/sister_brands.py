@@ -20,6 +20,15 @@ a CHANNEL pairing that covers every dubbed show) and the episode's blog page
 Dec 15 2026). A spoken read exists but ships off (``spoken_every: 0``): it
 changes the audio, so it waits for a listen (landmine #17).
 
+The iPhone and iPad app (Dec 21 2026) is a sixth surface with its own
+shape: it shows one labelled card on its front page and one on a paired
+show's page, read from a published file, ``api/house_ads.json``
+(:func:`app_house_ads`, written by ``scripts/generate_api.py``). The app
+never builds a link: every link in the file is ``cross_brand_link`` with the
+convention's ``house_ad`` medium. Members and anyone who bought the app's
+remove-promotions option see none (the app decides; the file is public and
+names no one).
+
 Nothing here can change an episode already published: notes and video
 descriptions are written once at publish, and the blog panel renders only
 for episodes dated on or after the pairing's ``from`` date, so the nightly
@@ -57,6 +66,12 @@ SURFACE_MEDIUM = {
     "blog": "referral",
     "social": "social",
 }
+
+#: The app's ``utm_medium`` (convention v1 lists it; Nerra first uses it here).
+APP_MEDIUM = "house_ad"
+#: ``utm_content`` for the card on the app's front page.
+APP_TODAY_PLACEMENT = "app_today"
+APP_FILE_VERSION = 1
 
 DateLike = Union[_dt.date, str, None]
 
@@ -146,6 +161,11 @@ class _Config:
     brands: Dict[str, Brand]
     shows: Dict[str, Tuple[Pairing, ...]]
     channels: Dict[str, Tuple[Pairing, ...]]
+    #: The ``app:`` block: brand ids for the front-page card, the first day
+    #: the app shows any card, and whether a show's page carries its pairing.
+    app_today: Tuple[str, ...] = ()
+    app_from: Optional[_dt.date] = None
+    app_show_pages: bool = False
 
 
 def load_config(path: Optional[Path] = None) -> _Config:
@@ -209,10 +229,14 @@ def load_config(path: Optional[Path] = None) -> _Config:
         p = _pairing(raw or {}, channel=chan)
         if chan and p:
             channels.setdefault(chan, []).append(p)
+    app = data.get("app") or {}
     return _Config(
         brands=brands,
         shows={k: tuple(v) for k, v in shows.items()},
         channels={k: tuple(v) for k, v in channels.items()},
+        app_today=tuple(str(b) for b in (app.get("today") or ()) if str(b) in brands),
+        app_from=_parse_date(app.get("from")),
+        app_show_pages=bool(app.get("show_pages", False)),
     )
 
 
@@ -370,3 +394,116 @@ def spoken_read(show_slug: str, episode: int, *, on: DateLike = None,
     except Exception as exc:  # noqa: BLE001
         logger.warning("sister_brands: spoken read failed (non-fatal): %s", exc)
         return ""
+
+
+def app_house_ads(*, on: DateLike = None) -> dict:
+    """The app's promotions file (``api/house_ads.json``), or ``{}``.
+
+    One entry per distinct message. An entry with ``links.today`` may be the
+    front-page card; an entry lists the shows whose page may carry it in
+    ``shows``, each with its own link. The app shows an entry only between
+    its ``from`` and ``until`` dates, so the file changes when the
+    configuration does, not every day: entries already past ``until`` on
+    *on* (default today) are the only ones left out.
+
+    No timestamp on purpose (a guard that reads today's committed data must
+    tolerate today): the same configuration writes the same bytes.
+    """
+    try:
+        cfg = _config()
+        if cfg is None or cfg.app_from is None or cfg.app_from == _dt.date.max:
+            return {}
+        from engine.brand import (
+            APP_AD_FREE_NOTE,
+            SISTER_BRAND_HEADING,
+            SISTER_BRAND_LABEL,
+        )
+        from engine.funnel import cross_brand_link
+
+        day = _as_date(on) or _dt.date.today()
+        entries: Dict[tuple, dict] = {}
+        order: List[tuple] = []
+
+        def _entry(brand: Brand, landing: str, push: str, lang: str,
+                   copy: Dict[str, str], start: Optional[_dt.date],
+                   until: Optional[_dt.date]) -> Optional[dict]:
+            line = (copy.get("line") or "").strip()
+            if not brand.enabled or not brand.campaign or not landing or not line:
+                return None
+            if start is None or start == _dt.date.max:
+                return None
+            if until is not None and (until == _dt.date.max or day > until):
+                return None
+            # The app never shows a card before its own first day.
+            start = max(start, cfg.app_from)
+            key = (brand.id, landing, push, lang, line, start, until)
+            if key not in entries:
+                entries[key] = {
+                    "id": "",
+                    "brand": brand.id,
+                    "name": brand.name,
+                    "language": lang,
+                    "line": line,
+                    "blurb": (copy.get("blurb") or line).strip(),
+                    "button": (copy.get("button") or brand.name).strip(),
+                    "from": start.isoformat(),
+                    "until": until.isoformat() if until else None,
+                    "shows": [],
+                    "links": {},
+                    "_landing": landing, "_push": push,
+                }
+                order.append(key)
+            return entries[key]
+
+        for bid in cfg.app_today:
+            brand = cfg.brands[bid]
+            copy = brand.copy.get("en") or {}
+            e = _entry(brand, brand.url, "", "en", copy, cfg.app_from, None)
+            if e is None:
+                continue
+            url = cross_brand_link(brand.url, brand.id, medium=APP_MEDIUM,
+                                   placement=APP_TODAY_PLACEMENT)
+            if url:
+                e["links"]["today"] = url
+
+        if cfg.app_show_pages:
+            for slug in sorted(cfg.shows):
+                if slug in EXCLUDED_SHOWS:
+                    continue
+                for p in cfg.shows[slug]:
+                    # A show's page carries what its notes carry.
+                    if "podcast" not in p.surfaces:
+                        continue
+                    lang, copy = p.copy_for("en")
+                    e = _entry(p.brand, p.landing, p.push, lang, copy,
+                               p.from_date, p.until_date)
+                    if e is None or slug in e["links"]:
+                        continue
+                    url = cross_brand_link(p.landing, p.brand.id, medium=APP_MEDIUM,
+                                           placement=p.placement or slug, push=p.push)
+                    if url:
+                        e["shows"].append(slug)
+                        e["links"][slug] = url
+
+        ads: List[dict] = []
+        seen_ids: Dict[str, int] = {}
+        for key in order:
+            e = entries[key]
+            if not e["links"]:
+                continue
+            base = "-".join(x for x in (e["brand"], e.pop("_push"),
+                                        e["language"] if e["language"] != "en" else "") if x)
+            e.pop("_landing")
+            seen_ids[base] = seen_ids.get(base, 0) + 1
+            e["id"] = base if seen_ids[base] == 1 else f"{base}-{seen_ids[base]}"
+            ads.append(e)
+        return {
+            "version": APP_FILE_VERSION,
+            "label": dict(SISTER_BRAND_LABEL),
+            "heading": dict(SISTER_BRAND_HEADING),
+            "ad_free_note": dict(APP_AD_FREE_NOTE),
+            "ads": ads,
+        }
+    except Exception as exc:  # noqa: BLE001 — a promotion never fails a build
+        logger.warning("sister_brands: app file failed (non-fatal): %s", exc)
+        return {}
