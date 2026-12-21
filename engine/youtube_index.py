@@ -103,6 +103,7 @@ def record_video(
     window: str = "",
     publish_at: str = "",
     preview_url: str = "",
+    video_url: str = "",
     map_cut_s: Optional[float] = None,
     render_duration_s: Optional[float] = None,
     thumbnail: str = "",
@@ -184,6 +185,10 @@ def record_video(
         # that the homepage's Shorts reel plays in view. Only written when set.
         if preview_url:
             row["preview_url"] = preview_url
+        # Dec 20 2026: the network's own copy of a Short (engine/short_copy.py),
+        # which the Nerra app plays. Only written when set.
+        if video_url:
+            row["video_url"] = video_url
         # Nov 1 2026: seconds of the episode's map sentence spliced out of a
         # dub hook Short (engine/short_furniture.py), so the readout can split
         # @NerraRU / @NerraFR hook Shorts with the map from those without.

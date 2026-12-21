@@ -1318,6 +1318,13 @@ class YouTubeConfig:
     # YouTube subscribe pill and SUBSCRIBE end card (X has no such button;
     # open since the Oct 24 review). Any failure posts the YouTube copy.
     x_clip_without_youtube_asks: bool = False
+    # Dec 20 2026 — keep the network's own copy of each Short on R2
+    # (engine/short_copy.py) so the Nerra app can play it. Best-effort.
+    app_short_copy: bool = True
+    # The same for a long-form on a show with no video podcast feed. OFF by
+    # default: a long-form is far larger than a Short and storage grows with
+    # every episode, so turning it on is the operator's call per show.
+    app_long_copy: bool = False
     # Oct 30 2026 — the hook Short skips the episode's map (the sentence
     # after the identity line listing the stories that follow; every
     # English opening since Oct 20). The Short is cut from a spliced copy

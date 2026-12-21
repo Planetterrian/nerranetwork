@@ -10269,6 +10269,18 @@ def _publish_youtube(
                                        "(non-fatal): %s", exc)
                     result["video_podcast"] = _video_track
                     result["video_podcast_url"] = _video_track["url"]
+            elif bool(getattr(config.youtube, "app_long_copy", False)):
+                # Dec 20 2026: a show with no video podcast feed can still
+                # keep the long-form it rendered anyway, for the Nerra app
+                # (engine/short_copy.py). Off by default: storage grows
+                # with every episode. "" on any failure.
+                try:
+                    from engine.short_copy import upload_long_copy
+                    _long_copy_url = upload_long_copy(long_video_path, config.slug)
+                    if _long_copy_url:
+                        result["long_copy_url"] = _long_copy_url
+                except Exception as _lc_exc:  # noqa: BLE001 — a bonus
+                    logger.debug("Long copy skipped: %s", _lc_exc)
 
             # Everything below is YouTube-only. On a policy-skipped day we
             # still rendered (for the video feed) but must not upload,
@@ -10368,6 +10380,11 @@ def _publish_youtube(
                         motion=str(result.get("long_form_motion") or ""),
                         story_body=str(result.get("long_form_story_body") or ""),
                         release=_release_arm,
+                        # Dec 20 2026: the network's own file for this
+                        # long-form, when it keeps one (the video podcast
+                        # MP4, or the app's copy), for the Nerra app.
+                        video_url=str(result.get("video_podcast_url")
+                                      or result.get("long_copy_url") or ""),
                         index_path=digests_dir / "youtube_videos.json",
                     )
                 except Exception as _exc:
@@ -11354,6 +11371,20 @@ def _publish_youtube(
                             logger.debug("Short preview skipped: %s", _pv_exc)
                     if _preview_url:
                         result.setdefault("short_preview_urls", []).append(_preview_url)
+                    # Dec 20 2026: the network's own copy of the Short, which
+                    # the Nerra app plays (engine/short_copy.py). "" on any
+                    # failure; the Short is on YouTube either way.
+                    _short_copy_url = ""
+                    if bool(getattr(config.youtube, "app_short_copy", False)):
+                        try:
+                            from engine.short_copy import upload_short_copy
+                            _short_copy_url = upload_short_copy(
+                                this_short_video_path, config.slug,
+                                episode_num, short_idx + 1)
+                        except Exception as _sc_exc:  # noqa: BLE001 — a bonus
+                            logger.debug("Short copy skipped: %s", _sc_exc)
+                    if _short_copy_url:
+                        result.setdefault("short_copy_urls", []).append(_short_copy_url)
                     try:
                         from engine.youtube_index import record_video as _yt_record
                         _yt_record(
@@ -11386,6 +11417,7 @@ def _publish_youtube(
                             # filled | legacy_fallback.
                             window=_fill_mode,
                             preview_url=_preview_url,
+                            video_url=_short_copy_url,
                             release=_release_arm,
                             pill=_pill_arm,
                             identity=((result.get("shorts_identity_arm") or "")
