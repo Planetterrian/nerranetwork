@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 4,
+    "claims_anchored": 3,
+    "claims_verified": 2,
+    "shape_errors": [],
+    "dropped_claims": [
+      {
+        "id": "3",
+        "claim": "Henan villager Zhang Gaosheng recalled that all pots were smashed for the 1958 backyard furnace campaign, leading to boasting, food shortages, and people eating tree leaves and bark.",
+        "reason": "episode_span not found in final episode text"
+      }
+    ],
+    "failed_verifications": [
+      {
+        "id": "4",
+        "url": "https://idn.duke.edu/ark:/87924/r4zs2z95g",
+        "resolved": true,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": false,
+        "reason": "supporting_quote not found in source",
+        "via": "http"
+      }
+    ],
+    "uncovered_shapes": [
+      {
+        "pattern": "(?i)\\binternal (?:documents|memos|reports)\\b",
+        "match": "internal reports",
+        "sentence": "The documentary collections compiled by Zhou Xun preserve internal reports that continued to record output figures even after the backyard furnaces had been abandoned."
+      }
+    ],
+    "reviewer_notes": [],
+    "verified_from_fetched": 0,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 0,
+    "repair_recovered": 2,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "High-school students in Datong joined the work, leaving crops unattended.",
+      "The documentary collections compiled by Zhou Xun preserve internal reports that continued to record output figures even after the backyard furnaces had been abandoned."
+    ],
+    "flagged_count": 2,
+    "verified_count": 2
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "Steel targets escalated from 6.2 million tonnes in February 1958 to 10.7 million in June and 12 million in September under Mao.",
+      "episode_span": "Steel targets rose quickly that year: 6.2 million tonnes in February, 10.7 million by June, and 12 million by September.",
+      "source_url": "https://erenow.org/modern/maos-great-famine-the-history-of-chinas-most-devastating-catastrophe-1958-62/10.php",
+      "supporting_quote": "Mao decided in June that 10.7 million tonnes could be produced. This changed to 12 million tonnes in September.",
+      "status": "verified"
+    },
+    {
+      "id": "2",
+      "claim": "In many provinces less than one-third of backyard furnace iron was usable, produced at costs of 300-350 yuan per tonne.",
+      "episode_span": "Much of the iron that emerged was too impure to use; a Ministry of Metallurgy report later found that in many provinces less than one-third of backyard output was usable, produced at 300–350 yuan per tonne plus four tonnes of coal and 30–50 working days.",
+      "source_url": "https://erenow.org/modern/maos-great-famine-the-history-of-chinas-most-devastating-catastrophe-1958-62/10.php",
+      "supporting_quote": "in many provinces not even a third of the iron produced by backyard furnaces was usable",
+      "status": "verified"
+    },
+    {
+      "id": "4",
+      "claim": "High-school students in Datong joined backyard furnace work, leaving crops unattended and later facing hunger.",
+      "episode_span": "High-school students in Datong joined the work, leaving crops unattended.",
+      "source_url": "https://idn.duke.edu/ark:/87924/r4zs2z95g",
+      "source_title": "Interview with Bai Yongfu, Liu Yiyuan, Wang Shifa, Grandma Wang — The Memory Project / Duke Digital Repository",
+      "supporting_quote": "Oral histories from Datong City residents recalling backyard steel furnace absurdities, participation as high school students, neglect of fields for iron/steel production, food shortages, and hunger during the campaign",
+      "confidence": "high",
+      "status": "unverified_quote_mismatch",
+      "status_reason": "supporting_quote not found in source"
+    },
+    {
+      "id": "u1",
+      "claim": "The documentary collections compiled by Zhou Xun preserve internal reports that continued to record output figures even after the backyard furnaces had been abandoned.",
+      "episode_span": "The documentary collections compiled by Zhou Xun preserve internal reports that continued to record output figures even after the backyard furnaces had been abandoned.",
+      "source_url": "",
+      "supporting_quote": "",
+      "status": "unverified_uncovered",
+      "status_reason": "citation shape 'internal reports' with no covering verified claim"
+    }
+  ]
+}
