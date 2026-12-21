@@ -12,7 +12,9 @@ Run after ``scripts/backfill_content_lake.py`` has rebuilt the lake. Steps:
    how its stories spread over the last seven days (from the lake, always),
    the stories three or more outlets carried that no show aired (from the
    catalog, null when it is not configured), and every recent correction with
-   the OTHER episodes that told the same story.
+   the OTHER episodes that told the same story. It also writes
+   ``api/stories.json`` (Dec 21 2026): the stories a listener can follow,
+   each with the episodes that told it, from the lake only.
 
 Unconfigured (no Supabase credentials) is a clean no-op for steps 1-2; the
 report is still written with the catalog-only fields null, never 0.
@@ -41,6 +43,74 @@ logger = logging.getLogger("sync_story_catalog")
 REPORT_PATH = ROOT / "api" / "story_catalog.json"
 WINDOW_DAYS = 7
 TOP_N = 15
+
+# The public story file (Dec 21 2026): what "follow a story" in the app
+# reads. A story told by more than one episode is listed with every telling
+# in the window; a story told once is listed only while it is recent, so a
+# listener can follow it from the episode before a second telling exists.
+STORIES_PATH = ROOT / "api" / "stories.json"
+STORIES_VERSION = 1
+STORIES_WINDOW_DAYS = 14
+STORIES_SINGLE_DAYS = 4
+#: A splice of other shows' episodes re-tells nothing new.
+STORIES_SKIP_SHOWS = frozenset({"nerra_daily"})
+
+
+def build_stories(today: dt.date, *, db_path=None) -> dict:
+    """The stories a listener can follow, each with the episodes that told it.
+
+    Read from the content lake only, so nothing members-only and nothing
+    about a listener is in it. No timestamp beyond the day: the file changes
+    when the stories do. Deterministic order (newest telling first, then id).
+    """
+    from engine import content_lake
+
+    kwargs = {"db_path": db_path} if db_path else {}
+    start = (today - dt.timedelta(days=STORIES_WINDOW_DAYS - 1)).isoformat()
+    recent = (today - dt.timedelta(days=STORIES_SINGLE_DAYS - 1)).isoformat()
+    by_story = defaultdict(list)
+    for i in content_lake.query_items(start, today.isoformat(), **kwargs):
+        if (i.get("kind") == "essay" or not i.get("story_id")
+                or not (i.get("title") or "").strip()
+                or i["show_slug"] in STORIES_SKIP_SHOWS):
+            continue
+        by_story[i["story_id"]].append(i)
+
+    stories = []
+    for sid, members in by_story.items():
+        # query_items orders by date, show, episode, position: oldest first.
+        episodes = {(m["show_slug"], m["episode_num"]) for m in members}
+        last = max(m["date"] for m in members)
+        if len(episodes) < 2 and last < recent:
+            continue
+        title = members[0]["title"].strip()
+        tellings, seen = [], set()
+        for m in members:
+            key = (m["show_slug"], m["episode_num"])
+            if key in seen:
+                continue  # one telling per episode: its first item
+            seen.add(key)
+            t = {"show": m["show_slug"], "episode": int(m["episode_num"]), "date": m["date"]}
+            if m["title"].strip() != title:
+                t["title"] = m["title"].strip()
+            if (m.get("language") or "en") != "en":
+                t["language"] = m["language"]
+            tellings.append(t)
+        stories.append({"id": sid, "title": title, "first": members[0]["date"],
+                        "last": last, "tellings": tellings})
+    stories.sort(key=lambda s: (s["last"], s["first"], s["id"]), reverse=True)
+    return {"version": STORIES_VERSION, "asof": today.isoformat(),
+            "window_days": STORIES_WINDOW_DAYS, "single_days": STORIES_SINGLE_DAYS,
+            "stories": stories}
+
+
+def write_stories(doc: dict, path: Path = STORIES_PATH) -> None:
+    """One story a line, so a night's change reads as the stories that moved."""
+    head = {k: v for k, v in doc.items() if k != "stories"}
+    lines = [json.dumps(s, ensure_ascii=False, separators=(",", ":")) for s in doc["stories"]]
+    body = json.dumps(head, ensure_ascii=False)[:-1] + ', "stories": [\n' + ",\n".join(lines) + "\n]}\n"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(body, encoding="utf-8")
 
 
 def build_report(today: dt.date, *, db_path=None, missed=None, catalog_ok: bool = False) -> dict:
@@ -166,6 +236,17 @@ def main() -> int:
         logger.info("Wrote %s (%d multi-show stories, %s missed)", REPORT_PATH,
                     len(report["stories_told_by_several_shows"]),
                     "n/a" if missed is None else len(missed))
+        try:
+            stories = build_stories(today)
+            # An empty lake is a failed rebuild, never "no stories": keep
+            # the committed file.
+            if stories["stories"]:
+                write_stories(stories)
+                logger.info("Wrote %s (%d stories)", STORIES_PATH, len(stories["stories"]))
+            else:
+                print("::warning::No stories in the lake window; api/stories.json kept as committed.")
+        except Exception as exc:  # noqa: BLE001 — the readout above still ships
+            print(f"::warning::Story file not written: {exc}")
     return 0
 
 

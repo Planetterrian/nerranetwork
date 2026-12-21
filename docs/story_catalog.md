@@ -97,6 +97,19 @@ research read are sources.
 - stories that three or more outlets carried and no show aired
   (`missed_stories`; null when the catalog cannot be read, never 0).
 
+### Stories a listener can follow (`api/stories.json`, Dec 21 2026)
+
+Written by the same `--report` step, from the lake only. One entry per story:
+`id`, `title`, `first`, `last`, and `tellings` (each `show`, `episode`,
+`date`, plus `title` when it differs from the story's and `language` when it
+is not English), oldest telling first. A story told by more than one episode
+is listed for 14 days (`STORIES_WINDOW_DAYS`); a story told once is listed for
+4 days (`STORIES_SINGLE_DAYS`), so it can be followed from the episode before
+a second telling exists. Essays and the combined edition are never listed.
+Members-only episodes never enter the lake, so they are never in the file. An
+empty lake keeps the committed file. The app's "follow a story" reads it; it
+makes no model call. Guards `tests/test_story_follow_2026_12_21.py`.
+
 ### Ready for
 
 These are named in the product docs, and the catalog holds the data each

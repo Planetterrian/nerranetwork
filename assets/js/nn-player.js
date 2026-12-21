@@ -484,12 +484,13 @@
     inline.forEach(function (p) {
       var cur = inlineIsCur(p), playing = cur && !audio.paused;
       var url = absUrl(p.native.getAttribute('src'));
-      var t = cur ? (audio.currentTime || 0) : (positions[url] || 0);
+      var startAt = !cur && p.startAt ? p.startAt : 0;
+      var t = cur ? (audio.currentTime || 0) : (startAt || positions[url] || 0);
       var d = cur ? (audio.duration || inlineDur(p)) : inlineDur(p);
       if (cur && audio.duration) { p.knownDur = audio.duration; }
       p.root.classList.toggle('is-current', cur);
       p.root.classList.toggle('is-playing', playing);
-      p.ui.play.setAttribute('aria-label', playing ? 'Pause' : (t > 30 && !cur ? 'Resume from ' + clock(t) : 'Play'));
+      p.ui.play.setAttribute('aria-label', playing ? 'Pause' : startAt ? 'Play from ' + clock(startAt) : (t > 30 && !cur ? 'Resume from ' + clock(t) : 'Play'));
       p.ui.cur.textContent = clock(t);
       p.ui.dur.textContent = d ? clock(d) : '';
       if (!p.seeking) { p.ui.seek.value = d ? String(Math.round(Math.min(t, d) / d * 1000)) : '0'; }
@@ -499,14 +500,41 @@
       p.ui.rate.textContent = RATES[rateAt] + '×';
       p.ui.rate.setAttribute('aria-label', 'Playback speed, ' + RATES[rateAt] + '×');
       p.ui.back.disabled = !cur; p.ui.fwd.disabled = !cur;
-      if (p.ui.state) { p.ui.state.textContent = playing ? 'Playing' : cur ? 'Paused' : isPlayed(url) ? 'Played' : t > 30 ? 'Resume at ' + clock(t) : ''; }
+      if (p.ui.state) { p.ui.state.textContent = playing ? 'Playing' : cur ? 'Paused' : startAt ? 'Starts at ' + clock(startAt) : isPlayed(url) ? 'Played' : t > 30 ? 'Resume at ' + clock(t) : ''; }
     });
   }
+  // A shared link can open an episode page at one story: #t=128 (seconds)
+  // or #t=2:08. It applies to the page's one episode card, reads "Starts
+  // at", and is used on the first press of Play; a listener's saved place
+  // is not overwritten until then.
+  function hashStart() {
+    var m = /(?:^#|&)t=(\d{1,6}(?:\.\d+)?|\d{1,3}:\d{2}(?::\d{2})?)(?:&|$)/.exec(location.hash || '');
+    if (!m) { return 0; }
+    var parts = m[1].split(':').map(Number), s = 0;
+    for (var i = 0; i < parts.length; i++) { s = s * 60 + parts[i]; }
+    return isFinite(s) && s > 0 ? s : 0;
+  }
+  function applyHashStart() {
+    var s = hashStart();
+    if (!s) { return; }
+    var cards = inline.filter(function (p) { return p.card && !p.root.hidden; });
+    if (cards.length !== 1) { return; }
+    var p = cards[0];
+    if (inlineIsCur(p) && audio.duration) { audio.currentTime = Math.max(0, Math.min(audio.duration - 1, s)); return; }
+    p.startAt = s;
+    paintInline();
+  }
+  function recue() { cue(at, true); }
   function inlinePlay(p, at) {
     var it = inlineItem(p);
     if (!it.url) { return; }
+    if (typeof at !== 'number' && p.startAt) { at = p.startAt; }
+    p.startAt = 0;
     if (inlineIsCur(p)) {
       if (typeof at === 'number' && audio.duration) { audio.currentTime = Math.max(0, Math.min(audio.duration - 1, at)); if (audio.paused) { api.toggle(); } return; }
+      // Cued from an earlier visit but not loaded yet: start it at the
+      // asked-for place, not the remembered one.
+      if (typeof at === 'number' && at > 0) { positions[it.url] = at; recue(); return; }
       api.toggle(); return;
     }
     if (typeof at === 'number' && at > 0) { positions[it.url] = at; }
@@ -830,6 +858,8 @@
       queue = normalize(now.queue);
       if (queue.length) { cue(Math.max(0, Math.min(queue.length - 1, now.at || 0)), false); }
     }
+    applyHashStart();
+    window.addEventListener('hashchange', applyHashStart);
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }
 })();

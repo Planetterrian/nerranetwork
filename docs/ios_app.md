@@ -135,3 +135,20 @@ Rules:
   real Apple-signed transaction: the tests use an openssl-made chain of the
   same shape (`workers/gallery/test/fixtures/make_iap_fixtures.mjs`).
 - Guards: `workers/gallery/test/iap_2026_12_21.test.ts`.
+
+## Following a story (Dec 21 2026)
+
+`api/stories.json` lists each story a listener can follow with the episodes
+that told it (`docs/story_catalog.md`, "Stories a listener can follow"). The
+app keeps the followed story ids on the device (and in the listener's iCloud
+when sync is on), reads this file, and shows a telling it has not seen as
+"new on a story you follow". It matches a telling to a chapter by the
+telling's title. A story drops off the file 14 days after its last telling;
+the app keeps the title it saved and says the story has gone quiet. No model
+call, and nothing about who follows what reaches the server.
+
+A shared clip is a link to the episode's page with `#t=<seconds>` (or
+`#t=2:08`), for example `/blog/spacex/ep199.html#t=128`. The site's player
+(`assets/js/nn-player.js`) shows "Starts at 2:08" on the page's episode card
+and starts there on the first press of Play; a listener's saved place is not
+overwritten before that. The app opens the same link at the same time.
