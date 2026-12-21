@@ -74,6 +74,12 @@ export interface Env {
   APNS_TEAM_ID?: string;               // default GZ9G6943WH
   APNS_BUNDLE_ID?: string;             // default com.planetterrianventures.nerra
   APNS_HOST?: string;                  // api.sandbox.push.apple.com for Xcode debug builds
+  // Dec 21 2026: Nerra Personal bought in the app (iap.ts). No secret: Apple's
+  // signed data is verified against its own certificate chain. Off unless
+  // APPLE_IAP is exactly "on"; every iap route answers 503 before that.
+  APPLE_IAP?: string;
+  APPLE_IAP_SANDBOX?: string;          // "off" refuses TestFlight / App Review purchases
+  APPLE_BUNDLE_ID?: string;            // default com.planetterrianventures.nerra
 }
 
 export interface ButtondownClient {

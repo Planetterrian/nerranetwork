@@ -2428,6 +2428,23 @@ var NN = (function () {
         if (pnnCheckout) { pnnCheckout.hidden = (status === 'active'); }
         var pnnHelp = el('nn-pnn-help');
         if (pnnHelp) { pnnHelp.hidden = !(status === 'active' && !portal); }
+        // Dec 21 2026: a membership bought in the iPhone or iPad app is
+        // billed by Apple. Nothing on this page can change or cancel it, so
+        // every billing line says where that is done.
+        if (status === 'active' && data.member && data.member.billing === 'apple') {
+          var appleLine = 'Your membership is billed through the App Store. Change or cancel it on your iPhone: Settings, your name, Subscriptions.';
+          if (pnnHelp) { pnnHelp.textContent = appleLine; }
+          if (endsAt) {
+            el('nn-ends-note').textContent = 'Your subscription is set to end on ' + endsAt
+              + '. Your feed keeps building until then; resume any time in your iPhone’s subscription settings.';
+          } else if (trialEnds) {
+            el('nn-ends-note').textContent = 'You’re on the free trial until ' + trialEnds
+              + '. Apple charges your App Store account after that unless you cancel in your iPhone’s subscription settings.';
+          } else {
+            el('nn-ends-note').hidden = false;
+            el('nn-ends-note').textContent = appleLine;
+          }
+        }
         attachCheckoutRefs();
         loadEmail();
         // Library: links answer only for active PNN (the Worker gates the

@@ -1306,6 +1306,14 @@ SISTER_BRAND_HEADING = {
 }
 
 
+#: The app's line under a studio promotion (Dec 21 2026, api/house_ads.json):
+#: the paid product that removes them, named, as the Oct 18 2026 rule on
+#: paid-tier copy asks. The app adds its own button beside it.
+APP_AD_FREE_NOTE = {
+    "en": "Nerra Personal members see no promotions in the app.",
+}
+
+
 def sister_brand_label(language: str = "en", *, heading: bool = False) -> str:
     table = SISTER_BRAND_HEADING if heading else SISTER_BRAND_LABEL
     return table.get((language or "en").lower()[:2]) or table["en"]

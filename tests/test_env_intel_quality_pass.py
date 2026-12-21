@@ -97,8 +97,12 @@ class TestChapterPositionalAnchors:
         practice' and stole the final segment's title."""
         regex = re.compile(_markers()["Industry & Practice"]["pattern"], re.IGNORECASE)
         assert not regex.search("this briefing is useful to your practice")
-        # but a real industry mention still matches
-        assert regex.search("in practice this changes site closure criteria")
+        # Dec 21 2026 (review pass, PR #2005): the marker matches the
+        # spoken section label only, so body prose no longer opens the
+        # chapter either.
+        assert not regex.search("in practice this changes site closure criteria")
+        assert regex.search("Now to industry and practice.")
+        assert regex.search("On the practice side, two guidance documents landed.")
 
     def test_introduction_pattern_matches_every_greeting_variant(self):
         """June 17 2026. The original 'This is Environmental Intelligence'
