@@ -11630,3 +11630,37 @@ experiments:
       off (VOICES_TRIM_ECHO_OPENERS); the rebook job writes to nobody without
       `send`. Guards tests/test_voices_fixes_2026_12_18.py,
       workers/voices/test/studio_rating_2026_12_18.test.ts.
+  - id: repetition-length-anchor-2026-12-21
+    title: "SpaceX, MIT, Beginners, Planetterrian: the script's length is the briefing's facts, no minutes anchor"
+    area: shows
+    shipped: 2026-12-21
+    readout: 2027-01-04
+    status: reading
+    metric: null
+    criteria: >
+      HIT when, over the 14 days from the first slate on this change, the
+      daily audit's REPETITIVE critical falls on at least three of the four
+      shows (Dec 14-20 rates: SpaceX 6/7, MIT 6/7, Beginners 5/7,
+      Planetterrian 5/7) and the network rate falls below 50% (Dec 14-20:
+      63/112), with no rise in skips on the four shows. MISS when two or
+      more of the four rise or stay flat, or a show loses an episode to the
+      publish floor. Else INCONCLUSIVE.
+    readout_plan: >
+      api/editorial_score_history.json rows for the four slugs (REPETITIVE
+      flags) before and after; script/digest word ratio from each
+      digests/<slug>/*_podcast_script*.txt against its digest .md (Dec 14-20:
+      SpaceX 1.41, Beginners 1.19, MIT 1.11, Planetterrian 1.0; FF 1.03 at
+      3/8 flagged); .skip_*.json files and the RSS pubDates for lost days.
+    notes: >
+      The Dec 21 weekly review sorted the 31 flagged sentences on these five
+      shows (with Omni View World) by shape: 18 were an adjacent sentence
+      saying the previous one again in other words, 7 a deep dive or
+      Spotlight retelling a news item, 6 a recap or closing retelling. A
+      lexical code strip caught 8 of 31 (paraphrase shares few words), so it
+      was rejected. The shows with the worst rate were the ones whose prompt
+      named a length in minutes or words above what the briefing holds (MIT
+      also licensed 1.2x the briefing); Fascinating Frontiers, which says its
+      length is the digest's facts, ran 3/8. SpaceX's skip floor is pinned
+      at 600 (its digest median ~740 sat under the old 780). Ceilings and
+      the per-show soft floors are unchanged. Guards
+      tests/test_repetition_length_anchor_2026_12_21.py. ⚠️ AUDIO.
