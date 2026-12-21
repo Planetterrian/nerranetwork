@@ -215,6 +215,16 @@ class TestSharedRead:
 
         assert pp.read_feeds([URL], now=NOW, fetch=boom) == {}
 
+    def test_a_parse_failure_is_left_out(self, monkeypatch):
+        # Dec 21 2026: a missing feedparser raised here and the whole
+        # batch built no editions.
+        def broken(url, body):
+            raise ModuleNotFoundError("No module named 'feedparser'")
+
+        monkeypatch.setattr(pp, "parse_feed", broken)
+        ok = lambda u, etag="", last_modified="": (FEED, {})  # noqa: E731
+        assert pp.read_feeds([URL], now=NOW, fetch=ok) == {}
+
 
 class TestMira:
     def test_prompt_is_byte_identical_without_outside(self):
