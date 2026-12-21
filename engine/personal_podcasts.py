@@ -338,7 +338,15 @@ def read_feeds(
         if body is None and cached:
             info = _info_from_cache(cached)
         else:
-            info = parse_feed(url, body or b"")
+            try:
+                info = parse_feed(url, body or b"")
+            except Exception as exc:  # noqa: BLE001 — Dec 21 2026: a parse
+                # failure (or a missing feedparser) cost every member their
+                # edition; one unreadable feed never sinks the batch.
+                logger.warning("outside podcast: %s unparseable (%s)", _host(url), exc)
+                if cached and cached.get("url") == url:
+                    out[url] = _info_from_cache(cached)
+                continue
             if info is None:
                 logger.warning("outside podcast: %s is not a podcast feed", _host(url))
                 continue

@@ -1639,10 +1639,15 @@ def read_outside_feeds(specs: List[PersonalSpec], client) -> Dict[str, "ppods.Fe
     def put(key: str, body: dict) -> None:
         _r2_put(client, key, json.dumps(body).encode("utf-8"), "application/json")
 
-    return ppods.read_feeds(
-        urls,
-        cache_get=(lambda key: _r2_get_json(client, key)) if client else None,
-        cache_put=put if client else None)
+    try:
+        return ppods.read_feeds(
+            urls,
+            cache_get=(lambda key: _r2_get_json(client, key)) if client else None,
+            cache_put=put if client else None)
+    except Exception as exc:  # noqa: BLE001 — Dec 21 2026: outside podcasts
+        # are an add-on; their failure never costs a member the edition.
+        logger.warning("outside podcasts: read failed, none today (%s)", exc)
+        return {}
 
 
 def sync_outside(spec: PersonalSpec, target_date: dt.date,
