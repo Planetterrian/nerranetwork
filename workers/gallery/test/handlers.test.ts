@@ -747,6 +747,33 @@ describe("GET /api/subscribe-counts", () => {
     expect(Object.keys(body).sort()).toEqual(["days", "list", "total"]);
     expect(JSON.stringify(body)).not.toContain("@");
   });
+
+  it("reads the shared namespace the counters are written to when SUB_COUNTS is unbound", async () => {
+    const store = { [subCountKey("personal-interest", utcDateString())]: "4" };
+    const req = makeRequest(
+      "GET",
+      "https://api.nerranetwork.com/api/subscribe-counts?list=personal-interest&days=1",
+      { headers: { "x-counts-key": COUNTS_KEY } },
+    );
+    const resp = await handleSubscribeCounts(
+      req,
+      makeEnv({ COUNTS_KEY, SUB_COUNTS: undefined, RATE_LIMIT_KV: makeKv(store) }),
+    );
+    expect(((await resp.json()) as { total: number }).total).toBe(4);
+  });
+
+  it("answers 503, never zeros, when no namespace is bound", async () => {
+    const req = makeRequest(
+      "GET",
+      "https://api.nerranetwork.com/api/subscribe-counts?list=personal-interest&days=1",
+      { headers: { "x-counts-key": COUNTS_KEY } },
+    );
+    const resp = await handleSubscribeCounts(
+      req,
+      makeEnv({ COUNTS_KEY, SUB_COUNTS: undefined, RATE_LIMIT_KV: undefined }),
+    );
+    expect(resp.status).toBe(503);
+  });
 });
 
 // ---------------------------------------------------------------------------
