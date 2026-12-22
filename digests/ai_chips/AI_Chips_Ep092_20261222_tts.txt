@@ -1,0 +1,73 @@
+Chinese hyperscalers ordered two million Crescent Island G P U's, a twenty-billion-dollar Nvidia replacement.
+
+This is A I Chips and Data Centres, episode ninety-two.
+
+Mask synthesis got a measured speedup, rack power is being redescribed in volts, and a cross-border chip corridor added members. Then we take a die-to-die link apart.
+
+ByteDance, Alibaba, and Tencent sit among the buyers, TechPowerUp reported from Reuters, of Crescent Island D270 cards pitched in private meetings as the alternative to Nvidia's RTX PRO 5500, banned from sale in China. The same account says those orders are meant to stand in for the foothold Nvidia held with RTX PRO and H100 parts.
+
+Yesterday Lip-Bu Tan disclosed one customer at nearly two point two billion dollars of Crescent Island silicon. Today's Reuters report leaves that buyer as possibly one of the Chinese hyperscalers. What is being bought is a G P U plus a software stack, even when the name on the package is not Nvidia.
+
+TrendForce's forecast is a profit-share number, not a bit-shipment ranking. HBM profit share at Samsung and SK hynix is reported to fall below ten percent in twenty twenty-six, with twenty twenty-seven posed as the possible turn.
+
+KB Securities, a day after a volume forecast already put Samsung ahead on HBM shipments next year, added a production date. Kim Dong-won said Samsung is pushing early mass production of HBM4E in March next year, after HBM4 has already begun shipping, on 1c DRAM and a four-nanometer foundry process.
+
+Price per bit on HBM4E is expected to rise fifteen percent against HBM4. zHBM, in his account, stacks memory on the G P U instead of beside it, and the shorter path is aimed at three to eight times the system performance and power efficiency of HBM5. Samsung's share of global HBM revenue was thirty-five percent in the third quarter, up twelve points from a year earlier.
+
+HBM is said to consume three to five times the wafers of general-purpose DRAM, and KB expects that bite to tighten as HBM4E per accelerator rises in twenty twenty-eight, with both HBM and ordinary DRAM short in twenty twenty-seven and twenty twenty-eight.
+
+Inverse lithography, in results from SPIE Advanced Lithography twenty twenty-six that Semiconductor Engineering reported, ran thirty to one hundred times faster under monotonic machine learning than a full-chip rigorous pass. Retargeting improved critical-dimension uniformity by thirty-eight percent against conventional etch-bias tables.
+
+In the test case, data preparation and main-feature modeling took thirty-four hours, not counting variable assist-feature modeling, and full-chip prediction took another twenty-seven. Six carefully chosen features beat models that used more than forty, because the extra features added noise.
+
+The model clusters a pattern by optical, density, and geometry context and returns that cluster's correction, so the same context always gets the same fix, and an update is supposed to leave a validated cluster alone.
+
+Infineon's Gerald Deboy, speaking to EE Times at PCIM Asia New Delhi, put the rack shift as forty-eight volts moving to eight hundred volts DC, with power delivery pushed closer to the G P U's as rack loads near one megawatt. That is a delivery architecture, not an energized hall.
+
+LG Electronics' cooling book is the order figure in Seoul Economic Daily. Cumulative orders for A I data-center cooling solutions topped three trillion won in the third quarter, about five times the first half, after Chairman Koo Kwang-mo urged ties with outside firms including Nvidia and Microsoft.
+
+LG Energy Solution signed its first direct battery-storage contract with a big-tech buyer, and LG Electronics stood up units for data-center cooling and that cooperation.
+
+The same briefing prices a one-hundred-megawatt-class offshore wind farm at nine hundred eighty-five billion won in September, up thirteen point two percent from eight hundred seventy billion won in twenty twenty-two, while policy still aims at a generation price of one hundred fifty won or below by twenty thirty-five.
+
+An overseas analysis cited there puts twenty thirty-five offshore wind at only thirty to thirty-four percent of the government target, which the paper ties to power uncertainty for data centers.
+
+E2E Networks has a second Nvidia B200 cluster live, TradingView reported, after last week's add of more than a thousand Nvidia G P U's. No campus name and no megawatts come with that go-live.
+
+Thirteen new signatories take the Northeast Semiconductor Manufacturing Corridor to twenty-seven organizations, EE Times reported, with state and provincial leaders pledging tighter ties on semiconductors, talent, and supply chains even with trade friction in the background.
+
+The House's three hundred thirty-one to zero vote, sending the export package to President Trump after Sunday's Senate passage, is the one step past yesterday.
+
+ASML, in CNBC's account, still plans to lift DUV immersion capacity in twenty twenty-seven by thirty percent, and is checking whether twenty twenty-eight can go past that thirty percent.
+
+The company said the Congressional vote does not by itself change operations immediately, and it warned that tighter allied controls could worsen shortages and speed Chinese tool alternatives, including by weakening service of its machines in China.
+
+Three shorter notes. TSMC's Roger Luo expects N4A ready by the end of twenty twenty-six, Gasgoo reported. SK hynix is building a Silicon Valley A I testbed to verify next-generation memory, Chosun reported. Memory makers want HBM doing basic calculations by twenty thirty, TechRadar reported, to take load, power, and heat off the G P U.
+
+Samsung unveiled an optical engine aimed at TSMC, Digitimes reported. Alchip bought five hundred seventy-seven million New Taiwan dollars of machinery and equipment from TSMC.
+
+A die-to-die controller and PHY, taken apart in Semiconductor Engineering's Arteris account, only carry the transaction. Protocol sits in the controller. The PHY is the electrical face. Quality of service, routing, addresses, and observability stay in the network-on-chip above that face. The link hauls bits. It does not keep the traffic rules the network already wrote.
+
+Partitioning is how an A I or high-performance team scales compute and picks a process per block. Those choices decide which transactions stay on a die and which cross the package. Treat every boundary as a new integration job and verification grows, performance gets harder to hold, and a chiplet is worth less the next time you drop it in.
+
+Extend the same data-movement architecture across the cut, and you can repartition without rebuilding communication.
+
+Crossing is the easy half of a crowded pipe. End-to-end quality of service coordinates each transaction from initiator to target. Arbitration and packet priority decide who advances when demand jumps. Bandwidth caps decide how much of the pipe one source may drink.
+
+Those levers live in the network. The PHY's job is still just transport.
+
+One package can mix coherent shared memory with non-coherent data and control. Coherent links share data across dies. Non-coherent links serve paths that do not need that sharing. FlexGen Multi-Die is the non-coherent network for these A I and high-performance chiplets, quality of service included. Ncore Multi-Die extends cache coherency so software can treat the assembly as one piece of silicon.
+
+Magillem is the integration layer as interfaces multiply. Every new interface is another trust boundary, so assurance has to cross the package, not stop at the die edge. No single product is the stack. The team still picks controller, PHY, package, and tools, and standards-aligned integration is what keeps a PHY change from forcing a new architecture.
+
+The number in that account is a PHY cut. FlexGen Multi-Die runs bidirectional transactions over a single UCIe PHY, and that cuts PHY area, power, and I O by up to fifty percent. One PHY instead of a pair: area, power, and pins, each by as much as half. The arbiters are not inside that half.
+
+They still sit above the wire, because the link does not preserve priority, routing, or observability on its own.
+
+Once that single PHY has taken up to half the area, power, and I O, a full remaining pipe is still shared, and adding chiplets still adds trust boundaries that fifty percent does not shrink. Service levels stay a decision in the network above the wire.
+
+January fifth, twenty twenty-seven is on the horizon, the date Intel set for its CES keynote on taking A I from silicon into systems, including rack-scale inference. KB Securities expects zHBM samples to customers in the second half of twenty twenty-seven, and commercialization after twenty twenty-nine.
+
+That's A I Chips and Data Centres for today. I'm Patrick in Vancouver. Thanks for listening — see you tomorrow. If you would like the network's stories in your inbox, the Nerra Daily email arrives at seven Eastern with the shows you choose, every story with its source, free — sign up at nerranetwork dot com nerra daily.
+
+This episode used AI voice synthesis of my voice — editorial selection and analysis are my own.
