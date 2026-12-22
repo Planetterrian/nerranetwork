@@ -152,3 +152,24 @@ A shared clip is a link to the episode's page with `#t=<seconds>` (or
 (`assets/js/nn-player.js`) shows "Starts at 2:08" on the page's episode card
 and starts there on the first press of Play; a listener's saved place is not
 overwritten before that. The app opens the same link at the same time.
+
+## The front page's Developing stories and Most played (Dec 22 2026)
+
+The app's Today tab is laid out from the site's published files. Two front
+page sections had nothing the app could read.
+
+- **Developing stories.** `api/personal_front.json` carries `developing`
+  when the homepage build wrote it: the same threads
+  `engine.newsroom.developing_stories` found for the page, written by
+  `generate_html.developing_json`. Each row has `days`, `shows` (names),
+  `latest` and `earlier`, and a telling is `{headline, url, show_name, day,
+  iso}`. `url` is the episode page (for example `blog/spacex/ep199.html`) or
+  empty. An empty list means the page shows no developing story today; a
+  file with no `developing` key is an older copy. The app shows the section
+  only for a list with rows and never runs its own matcher.
+- **Most played this week.** `site/data/popular_episodes.json` is the file
+  the front page reads: up to 12 rows of `title`, `show_slug`, `show_name`,
+  `blog_url`, `audio_url`, `downloads_7d` and `rank`, written nightly from
+  the OP3 download counts. The page hides the list when `fetched_at` in
+  `api/op3_stats.json` is older than `POPULAR_EPISODES_MAX_AGE_DAYS`; the
+  app should apply the same rule and show the order only, not the counts.
