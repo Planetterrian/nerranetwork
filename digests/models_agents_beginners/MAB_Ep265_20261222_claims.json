@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 4,
+    "claims_anchored": 3,
+    "claims_verified": 3,
+    "shape_errors": [],
+    "dropped_claims": [
+      {
+        "id": "4",
+        "claim": "Researchers from the University of the Basque Country and Cardiff University tested eight AI models with 1,320 questions translated into 24 languages, producing over 31,000 combinations, and found consistent over-mention of Japan, the USA, India, China, and France.",
+        "reason": "episode_span not found in final episode text"
+      }
+    ],
+    "failed_verifications": [],
+    "uncovered_shapes": [
+      {
+        "pattern": "(?i)\\b(?:researchers|scientists|analysts|officials) (?:found|noted|estimated|documented)\\b",
+        "match": "Researchers found",
+        "sentence": "Researchers found that ChatGPT, Gemini, Claude and others mention Japan, the USA, India, China, and France far more often than other cultures, even when the question is neutral."
+      }
+    ],
+    "reviewer_notes": [],
+    "verified_from_fetched": 3,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 1,
+    "repair_recovered": 0,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [],
+    "flagged_count": 0,
+    "verified_count": 3
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "Google Gemini import feature is free and available to users aged 18 and older with Personalisation enabled in a personal Google account.",
+      "episode_span": "It is available to users aged 18 and older who have Personalisation turned on in a personal Google account.",
+      "source_url": "https://www.indiatvnews.com/technology/news/google-gemini-can-now-import-chatgpt-and-claude-chat-history-here-s-how-to-use-it-2026-12-22-1062540",
+      "source_title": "Google Gemini can now import ChatGPT and Claude chat history: Here's how to use it",
+      "supporting_quote": "Google announced the free feature through its official Gemini account on X. It is available to users aged 18 and above who have Personalisation enabled in Gemini.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "2",
+      "claim": "The Gemini import tool supports ZIP files up to 5 GB but does not transfer images, files, or project files.",
+      "episode_span": "The tool only moves text conversations; images, files, and project files stay behind.",
+      "source_url": "https://www.indiatvnews.com/technology/news/google-gemini-can-now-import-chatgpt-and-claude-chat-history-here-s-how-to-use-it-2026-12-22-1062540",
+      "source_title": "Google Gemini can now import ChatGPT and Claude chat history: Here's how to use it",
+      "supporting_quote": "Google’s import tool currently supports text-based conversation history, but not images or files generated or shared in past conversations. Project files also cannot be imported through this feature.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "3",
+      "claim": "Proton’s translation service handles text, images, and documents across 75 languages and promises never to keep content or use it to train models.",
+      "episode_span": "Proton just launched an AI translation service that handles text, images, and documents across 75 languages. The key difference is that it promises never to keep your content or use it to train future models.",
+      "source_url": "https://techcrunch.com/2026/12/21/proton-takes-on-google-translate-with-a-privacy-focused-translation-service/",
+      "source_title": "Proton takes on Google Translate with a privacy-focused translation service",
+      "supporting_quote": "The AI-powered service translates text, images, and documents across 75 languages without retaining users' content or using it to train AI models.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    }
+  ]
+}
