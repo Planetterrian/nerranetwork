@@ -36,6 +36,14 @@ _RULE_PATH = _REPO_ROOT / "shows" / "prompts" / "_shared" / "app_title.txt"
 DIGEST_EXCERPT_CHARS = 2400
 MIN_TITLE_CHARS = 12
 FOLLOWUP_TIMEOUT_S = 60.0
+#: Dec 22 2026: the one small call runs on the network's digest model, never
+#: the show's. On the grok-4.7 shows the call ran on grok-4.7, a reasoning
+#: model that does not answer a one-line title inside the 60 s timeout: 21 of
+#: their 134 feed titles from Dec 2 to Dec 22 shipped as the clipped hook
+#: ("…") against 0 of 179 on the grok-4.3 English shows, and every run log
+#: read said "Request timed out" (Top World Ep88, Prediction Markets Ep88,
+#: AI Chips Ep92). A display title is not a digest; it needs no reasoning.
+FOLLOWUP_MODEL = "grok-4.3"
 #: Seconds the rest of the episode must still have for the call to be made.
 MIN_BUDGET_S = 600.0
 
@@ -79,6 +87,40 @@ def hook_needs_title(config: Any, hook: str, episode_num: Any) -> bool:
         return True
     from engine.titles import PODCAST_EPISODE_TITLE_MAX
     return len(f"Ep {episode_num}: {hook.strip()}") > PODCAST_EPISODE_TITLE_MAX
+
+
+def lead_chapter_needs_title(config: Any, hook: str, digest: str) -> bool:
+    """Whether the lead CHAPTER needs the one small call (Dec 22 2026).
+
+    A hook that fits the feed is still the feed title (Dec 1), but a hook
+    over the chapter budget cannot title the lead chapter whole, and a lead
+    written under a bare section heading ("### Top Story") has no headline
+    of its own: the chapter then shipped as the label. The answer titles
+    that chapter only; the feed keeps the hook.
+    """
+    if not hook or not wants_app_title(config):
+        return False
+    from engine.chapters import lead_section_name
+    from engine.publish_guards import lead_title_is_generic
+    from engine.titles import HEADLINE_CHAPTER_TITLE_MAX
+    if (len(hook.strip()) <= HEADLINE_CHAPTER_TITLE_MAX
+            or not lead_title_is_generic(lead_section_name(digest))):
+        return False
+    return not _lead_section_has_headline(digest)
+
+
+def _lead_section_has_headline(digest: str) -> bool:
+    """True when the first section opens on a bold item headline
+    ("### Top News" then "**Title: Outlet**" or "1. **Title**"): the lead
+    chapter is then titled by that headline and needs no call."""
+    lines = (digest or "").splitlines()
+    for i, line in enumerate(lines):
+        if line.startswith("### "):
+            for nxt in lines[i + 1:]:
+                if nxt.strip():
+                    return bool(re.match(r"^\s*(?:\d+[.)]\s*)?\*\*", nxt))
+            return False
+    return False
 
 
 def clean_candidate(text: str) -> str:
@@ -130,8 +172,7 @@ def followup_app_title(config: Any, digest: str, hook: str, *,
     try:
         if call is None:
             from engine.generator import _call_grok as call
-        model = str(getattr(getattr(config, "llm", None), "model", "") or "grok-4.3")
-        text, meta = call(build_prompt(digest, hook), model=model, temperature=0.4,
+        text, meta = call(build_prompt(digest, hook), model=FOLLOWUP_MODEL, temperature=0.4,
                           max_tokens=400, timeout=FOLLOWUP_TIMEOUT_S)
         from engine.tracking import record_llm_usage_from_meta
         record_llm_usage_from_meta(tracker, "app_title_followup", meta)

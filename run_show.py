@@ -3655,6 +3655,21 @@ def run(args: argparse.Namespace) -> None:
         title_hook = title_hook or hook
         if title_hook != hook:
             logger.info("Short title: %s", title_hook)
+        # Dec 22 2026: the lead chapter's name when the hook is too long to
+        # be it (engine.app_title.lead_chapter_needs_title). Chapters only;
+        # the feed title stays the hook when the hook fits the feed.
+        lead_chapter_title = title_hook if title_hook != hook else ""
+        if not lead_chapter_title and hook:
+            try:
+                from engine.app_title import followup_app_title, lead_chapter_needs_title
+                if lead_chapter_needs_title(config, hook, x_thread):
+                    lead_chapter_title = followup_app_title(
+                        config, x_thread, hook, tracker=tracker,
+                        budget_left_s=_pipeline_budget_remaining(),
+                    ) or ""
+            except Exception as _lc_exc:  # noqa: BLE001
+                logger.warning("Lead chapter title errored (non-fatal): %s", _lc_exc)
+                lead_chapter_title = ""
 
         # Log slow news mode but do NOT tag the episode title — slow news
         # episodes should be indistinguishable from regular episodes.
@@ -5120,6 +5135,7 @@ def run(args: argparse.Namespace) -> None:
                 digest_text=x_thread or "",
                 known_sections_only=getattr(
                     config.chapters, "known_sections_only", False),
+                lead_title=lead_chapter_title,
             ) if config.chapters.enabled and config.chapters.section_markers else []
 
             # Oct 16 2026 publish-time guards (claims audit). Same-day
