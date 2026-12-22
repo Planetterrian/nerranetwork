@@ -9971,7 +9971,10 @@ def _publish_youtube(
     # youtube.long_form_motion_open is "ab" or "on"; any shortfall ships the
     # still and records the arm that actually shipped.
     _long_motion = None
-    if _policy_publish_long or config.video_podcast.enabled:
+    # Dec 22 2026: only for a long-form YouTube will show. A held show
+    # (youtube.long_form_hold_until) still renders for its video podcast, and
+    # a clip there is paid for and read by neither arm.
+    if _policy_publish_long:
         try:
             from engine import long_form_motion as _lfm
             if _lfm.mode(config) != "off" and not getattr(args, "test", False):

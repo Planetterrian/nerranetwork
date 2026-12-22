@@ -31,9 +31,14 @@ class TestShippedOff:
         assert YouTubeConfig().long_form_motion_open == "off"
         assert lfm.mode(SimpleNamespace(youtube=YouTubeConfig())) == "off"
 
-    def test_no_show_turns_it_on_before_the_readout(self):
+    def test_only_the_defaults_turn_it_on(self):
+        # Dec 22 2026: the network runs the A/B from shows/_defaults.yaml
+        # (docs/reviews/video_check_2026_12_22.md); no show overrides it, so
+        # both arms stay network-wide.
         root = Path(__file__).resolve().parent.parent
         for y in (root / "shows").glob("*.yaml"):
+            if y.name == "_defaults.yaml":
+                continue
             assert "long_form_motion_open" not in y.read_text(encoding="utf-8"), y.name
 
     def test_off_plans_nothing(self, tmp_path):

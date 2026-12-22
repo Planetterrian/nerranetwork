@@ -85,7 +85,8 @@ class TestWiring:
         assert YouTubeConfig().shorts_skip_identity == "off"
         import yaml
         d = yaml.safe_load((ROOT / "shows" / "_defaults.yaml").read_text(encoding="utf-8"))
-        assert d["youtube"]["shorts_skip_identity"] == "off"
+        # Dec 22 2026: the network runs the A/B (docs/reviews/video_check_2026_12_22.md).
+        assert d["youtube"]["shorts_skip_identity"] == "ab"
 
     def test_run_show_cuts_from_the_episode_and_records_the_arm(self):
         src = (ROOT / "run_show.py").read_text(encoding="utf-8")
