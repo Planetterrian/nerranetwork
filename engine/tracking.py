@@ -83,6 +83,18 @@ TTS_PROVIDER_PRICING = {
 # source-count reporting is priced rather than dropped.
 SEARCH_COST_PER_CALL = 0.005
 SEARCH_COST_PER_SOURCE = 0.025
+# Dec 22 2026: x_search is billed per ITEM FETCHED, not per call
+# (docs.x.ai pricing: $5 per 1,000 posts, $10 per 1,000 profiles). One
+# request reads many: the Oct 12 probe measured 5 posts for one account and
+# 46-85 for one @grok-leads request, each recorded here as a single $0.005
+# call. The Responses usage object carries the counts
+# (``server_side_tool_usage_details.x_posts_fetched``).
+X_SEARCH_COST_PER_POST = 0.005
+X_SEARCH_COST_PER_USER = 0.010
+
+# xAI prices each request itself in ``usage.cost_in_usd_ticks``: ten billion
+# ticks to the dollar (docs.x.ai API reference, read Dec 22 2026).
+USD_TICKS_PER_DOLLAR = 10_000_000_000
 
 # xAI Voice Agent (Mira's live interview rooms, the rehearsal fixture rooms
 # and her narration takes) is billed per SESSION MINUTE. Nov 3 2026: this
@@ -92,7 +104,9 @@ SEARCH_COST_PER_SOURCE = 0.025
 # an ESTIMATE until the operator reads the xAI invoice (the credit line is
 # labelled ``estimated``); XAI_VOICE_COST_PER_MIN overrides it. One owner of
 # the rate, like every other price in this module.
-VOICE_AGENT_COST_PER_MIN = 0.05
+# Dec 22 2026: $0.08 is the published grok-voice-3.0 rate (docs.x.ai pricing,
+# "Speech to Speech"), the model Mira is pinned to; it was a $0.05 guess.
+VOICE_AGENT_COST_PER_MIN = 0.08
 VOICE_AGENT_RATE_BASIS = "estimated"
 
 
@@ -139,7 +153,7 @@ GROK_PRICING = {
     "grok-4.6": {
         "input_per_1m": 2.00,
         "output_per_1m": 6.00,
-        "cached_input_per_1m": 0.30,
+        "cached_input_per_1m": 0.50,
     },
     # Grok 4.7 (released 2026-09-21). Operator-directed successor to 4.6 at
     # the SAME list price, so a widening is a quality-and-latency decision
@@ -151,7 +165,7 @@ GROK_PRICING = {
     "grok-4.7": {
         "input_per_1m": 2.00,
         "output_per_1m": 6.00,
-        "cached_input_per_1m": 0.30,
+        "cached_input_per_1m": 0.50,
     },
     # Grok 4 (legacy refusal fallback — retained because older
     # credit_usage JSONs still report it, and _estimate_grok_cost may be
@@ -268,6 +282,56 @@ def record_refusal_fallback(tracker: dict, stage: str, model: str) -> None:
     rf.setdefault("events", []).append({"stage": stage, "model": model})
 
 
+def _usage_number(obj: object, *names: str) -> float:
+    """First numeric attribute or key among *names*, else 0."""
+    for name in names:
+        value = obj.get(name) if isinstance(obj, dict) else getattr(obj, name, None)
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            return float(value)
+    return 0.0
+
+
+def billed_usage(usage: object) -> dict:
+    """What xAI billed beyond the prompt and the visible answer.
+
+    Dec 22 2026: xAI reports reasoning OUTSIDE the completion count (its own
+    example is 32 prompt + 9 completion + 94 reasoning = 135 total) and bills
+    it, so a cost built from ``completion_tokens`` misses it entirely.
+    Returns ``reasoning_tokens`` and, when xAI priced the request itself,
+    ``cost_usd``; a key is absent when the reply did not report it. Accepts
+    the SDK object, a plain dict, and a dict this function already filled.
+    """
+    out: dict = {}
+    if usage is None:
+        return out
+    reasoning = _usage_number(usage, "reasoning_tokens")
+    if not reasoning:
+        for name in ("completion_tokens_details", "output_tokens_details"):
+            details = usage.get(name) if isinstance(usage, dict) else getattr(usage, name, None)
+            if details is not None:
+                reasoning = _usage_number(details, "reasoning_tokens")
+            if reasoning:
+                break
+    if reasoning > 0:
+        out["reasoning_tokens"] = int(reasoning)
+    ticks = _usage_number(usage, "cost_in_usd_ticks")
+    cost = ticks / USD_TICKS_PER_DOLLAR if ticks > 0 else _usage_number(usage, "cost_usd")
+    if cost > 0:
+        out["cost_usd"] = cost
+    return out
+
+
+def _note_newly_counted(tracker: dict, recorded: float, before: float) -> None:
+    """Keep how much of a cost line the pre-Dec-22 formula would have missed.
+
+    The weekly spending limits (``max_weekly_cost_usd``) were chosen against
+    those lower figures, and a show over its limit skips its episode. The
+    breaker subtracts this, so counting the whole bill never silences a show.
+    """
+    tracker["newly_counted_usd"] = round(
+        float(tracker.get("newly_counted_usd", 0.0) or 0.0) + recorded - before, 6)
+
+
 def _estimate_grok_cost(
     model: str,
     prompt_tokens: int,
@@ -303,8 +367,13 @@ def record_llm_usage(
     estimated_cost_usd: float = 0.0,
     model: str = "",
     cached_tokens: int = 0,
+    billed: object = None,
 ) -> None:
     """Record LLM token usage for a generation step.
+
+    *billed* is the reply's usage (SDK object or dict). xAI's own price for
+    the request wins when the reply carries one; otherwise its reasoning
+    tokens are priced as output (see :func:`billed_usage`).
 
     *step* should be ``"x_thread_generation"`` or
     ``"podcast_script_generation"``.
@@ -347,12 +416,30 @@ def record_llm_usage(
             int(grok.get("cached_tokens", 0) or 0) + int(cached_tokens)
         )
 
+    extra = billed_usage(billed)
+    reasoning = int(extra.get("reasoning_tokens", 0))
+    if reasoning:
+        grok[step]["reasoning_tokens"] = (
+            int(grok[step].get("reasoning_tokens", 0) or 0) + reasoning
+        )
+        grok[step]["total_tokens"] += reasoning
+
+    cost_before = float(grok[step]["estimated_cost_usd"])
     if estimated_cost_usd > 0:
         grok[step]["estimated_cost_usd"] += estimated_cost_usd
+    elif extra.get("cost_usd"):
+        grok[step]["estimated_cost_usd"] += extra["cost_usd"]
+        grok[step]["billed_calls"] = int(grok[step].get("billed_calls", 0) or 0) + 1
     elif model:
         grok[step]["estimated_cost_usd"] += _estimate_grok_cost(
-            model, prompt_tokens, completion_tokens, cached_tokens=cached_tokens
+            model, prompt_tokens, completion_tokens + reasoning,
+            cached_tokens=cached_tokens,
         )
+    if extra and not estimated_cost_usd:
+        _note_newly_counted(
+            tracker, float(grok[step]["estimated_cost_usd"]) - cost_before,
+            _estimate_grok_cost(model, prompt_tokens, completion_tokens,
+                                cached_tokens=cached_tokens))
 
 
 def record_llm_usage_from_meta(tracker: dict | None, step: str, meta: dict | None) -> bool:
@@ -380,6 +467,7 @@ def record_llm_usage_from_meta(tracker: dict | None, step: str, meta: dict | Non
             int(usage.get("completion_tokens", 0) or 0),
             model=str(meta.get("model") or ""),
             cached_tokens=int(usage.get("cached_tokens", 0) or 0),
+            billed=usage,
         )
     except Exception as exc:  # noqa: BLE001 — accounting never breaks a call
         logger.warning("LLM usage accounting failed for %s (non-fatal): %s", step, exc)
@@ -476,8 +564,20 @@ def record_search_usage(
     prompt_tokens: int = 0,
     completion_tokens: int = 0,
     model: str = "",
+    reasoning_tokens: int = 0,
+    posts_fetched: int = 0,
+    users_fetched: int = 0,
+    web_calls: int = 0,
+    billed_usd: float = 0.0,
 ) -> None:
     """Record xAI server-side search-tool usage (x_search / web_search).
+
+    Dec 22 2026: *posts_fetched* / *users_fetched* / *web_calls* are what
+    xAI bills the tools on, and *billed_usd* is its own price for the
+    requests. Its documentation does not say whether that price includes the
+    tool fees, so the larger of it and our own sum is recorded and both are
+    kept in the file. A reply with none of these counts is priced per call,
+    as before.
 
     ``digests/xai_grok.py`` accumulates this per process because the
     fetch layer has no tracker reference; run_show drains it once per
@@ -511,9 +611,36 @@ def record_search_usage(
     per_source = _env_rate("XAI_SEARCH_COST_PER_SOURCE", SEARCH_COST_PER_SOURCE)
     # Per-call is the live 2026 billing model; per-source only contributes
     # if xAI ever reports source counts again (currently always 0).
-    cost = int(calls or 0) * per_call + int(sources or 0) * per_source
-    if model and (prompt_tokens or completion_tokens):
-        cost += _estimate_grok_cost(model, prompt_tokens, completion_tokens)
+    items = int(posts_fetched or 0) + int(users_fetched or 0) + int(web_calls or 0)
+    if items:
+        cost = (
+            int(posts_fetched or 0) * X_SEARCH_COST_PER_POST
+            + int(users_fetched or 0) * X_SEARCH_COST_PER_USER
+            + int(web_calls or 0) * per_call
+        )
+    else:
+        cost = int(calls or 0) * per_call
+    cost += int(sources or 0) * per_source
+    if model and (prompt_tokens or completion_tokens or reasoning_tokens):
+        cost += _estimate_grok_cost(
+            model, prompt_tokens, int(completion_tokens or 0) + int(reasoning_tokens or 0))
+    for key, value in (("reasoning_tokens", reasoning_tokens),
+                       ("posts_fetched", posts_fetched),
+                       ("users_fetched", users_fetched),
+                       ("web_calls", web_calls)):
+        if value:
+            search[key] = int(search.get(key, 0) or 0) + int(value)
+    if billed_usd:
+        search["billed_usd"] = round(
+            float(search.get("billed_usd", 0.0) or 0.0) + float(billed_usd), 6)
+        search["computed_usd"] = round(
+            float(search.get("computed_usd", 0.0) or 0.0) + cost, 6)
+        cost = max(cost, float(billed_usd))
+    if items or reasoning_tokens or billed_usd:
+        _note_newly_counted(
+            tracker, cost,
+            int(calls or 0) * per_call + int(sources or 0) * per_source
+            + _estimate_grok_cost(model, prompt_tokens, completion_tokens))
     search["estimated_cost_usd"] = round(
         float(search.get("estimated_cost_usd", 0.0) or 0.0) + cost, 6
     )

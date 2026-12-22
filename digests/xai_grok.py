@@ -95,7 +95,14 @@ def _get_xai_api_key() -> str:
 # same shape ``engine/grok_imagine`` uses for image spend.
 _SEARCH_USAGE: Dict[str, Any] = {
     "calls": 0, "sources": 0, "input_tokens": 0, "output_tokens": 0,
+    # Dec 22 2026: what the searches are actually billed on. X search is
+    # charged per post fetched, reasoning is outside output_tokens, and xAI
+    # returns its own price for the request.
+    "reasoning_tokens": 0, "posts_fetched": 0, "users_fetched": 0,
+    "web_calls": 0, "billed_usd": 0.0,
 }
+#: The model the undrained searches ran on ("" when none, or when they differ).
+_SEARCH_MODELS: set = set()
 
 
 def _int_attr(obj: Any, *names: str) -> int:
@@ -116,7 +123,29 @@ def _int_attr(obj: Any, *names: str) -> int:
     return 0
 
 
-def _record_search_usage(resp: Any, tool_count: int) -> None:
+#: Everything this process was billed through ``grok_generate_text``. For a
+#: job with no credit file of its own (Nerra Personal), so its spend is at
+#: least printed. ``unpriced`` counts replies that carried no price.
+_RUN_BILLING: Dict[str, Any] = {"calls": 0, "usd": 0.0, "unpriced": 0}
+
+
+def _note_run_billing(resp: Any) -> None:
+    try:
+        from engine.tracking import billed_usage
+        cost = billed_usage(getattr(resp, "usage", None)).get("cost_usd", 0.0)
+    except Exception:  # accounting is never fatal
+        cost = 0.0
+    _RUN_BILLING["calls"] += 1
+    _RUN_BILLING["usd"] += cost
+    _RUN_BILLING["unpriced"] += 0 if cost else 1
+
+
+def run_billing() -> Dict[str, Any]:
+    """Calls made, dollars xAI reported for them, and calls it did not price."""
+    return dict(_RUN_BILLING)
+
+
+def _record_search_usage(resp: Any, tool_count: int, model: str = "") -> None:
     """Accumulate one Responses-API call's billable usage."""
     usage = getattr(resp, "usage", None)
     _SEARCH_USAGE["calls"] += 1
@@ -124,6 +153,18 @@ def _record_search_usage(resp: Any, tool_count: int) -> None:
         usage, "input_tokens", "prompt_tokens")
     _SEARCH_USAGE["output_tokens"] += _int_attr(
         usage, "output_tokens", "completion_tokens")
+    if model:
+        _SEARCH_MODELS.add(model)
+    from engine.tracking import billed_usage
+    billed = billed_usage(usage)
+    _SEARCH_USAGE["reasoning_tokens"] += billed.get("reasoning_tokens", 0)
+    _SEARCH_USAGE["billed_usd"] += billed.get("cost_usd", 0.0)
+    tools = (usage.get("server_side_tool_usage_details") if isinstance(usage, dict)
+             else getattr(usage, "server_side_tool_usage_details", None))
+    if tools is not None:
+        _SEARCH_USAGE["posts_fetched"] += _int_attr(tools, "x_posts_fetched")
+        _SEARCH_USAGE["users_fetched"] += _int_attr(tools, "x_users_fetched")
+        _SEARCH_USAGE["web_calls"] += _int_attr(tools, "web_search_calls")
     sources = _int_attr(usage, "num_sources_used", "sources_used")
     if not sources:
         # Some responses report the count under server_side_tool_use
@@ -136,17 +177,26 @@ def _record_search_usage(resp: Any, tool_count: int) -> None:
                     sources, tool_count)
 
 
-def drain_search_usage() -> Dict[str, int]:
+def drain_search_usage() -> Dict[str, Any]:
     """Return the accumulated search usage and reset the accumulator.
 
     Draining (rather than peeking) keeps a long-lived process — the daily
     audit retry path runs several shows back to back — from charging one
     show for another's searches.
     """
-    snapshot = {k: int(v) for k, v in _SEARCH_USAGE.items()}
-    for key in _SEARCH_USAGE:
-        _SEARCH_USAGE[key] = 0
+    snapshot: Dict[str, Any] = dict(_SEARCH_USAGE)
+    snapshot["model"] = next(iter(_SEARCH_MODELS)) if len(_SEARCH_MODELS) == 1 else ""
+    for key, value in _SEARCH_USAGE.items():
+        _SEARCH_USAGE[key] = type(value)(0)
+    _SEARCH_MODELS.clear()
     return snapshot
+
+
+def search_billing(usage: Dict[str, Any]) -> Dict[str, Any]:
+    """The billed-on fields of a drained snapshot, as
+    ``engine.tracking.record_search_usage`` keyword arguments."""
+    return {k: usage.get(k, 0) for k in (
+        "reasoning_tokens", "posts_fetched", "users_fetched", "web_calls", "billed_usd")}
 
 
 def grok_generate_text(
@@ -224,8 +274,9 @@ def grok_generate_text(
                     "prompt_cache_key": str(cache_key),
                 }
             resp = _responses_create(client, **create_kwargs)
+            _note_run_billing(resp)
             try:
-                _record_search_usage(resp, len(tools))
+                _record_search_usage(resp, len(tools), model)
             except Exception:  # pragma: no cover — accounting is never fatal
                 logger.debug("search usage accounting failed", exc_info=True)
             text = getattr(resp, "output_text", "") or ""
@@ -273,5 +324,6 @@ def grok_generate_text(
     if cache_key:
         create_kwargs["extra_headers"] = {"x-grok-conv-id": str(cache_key)}
     resp = _chat_create(client, **create_kwargs)
+    _note_run_billing(resp)
     text = _strip_special_tokens(resp.choices[0].message.content or "").strip()
     return text, {"provider": "openai_compat", "model": model, "usage": getattr(resp, "usage", None)}

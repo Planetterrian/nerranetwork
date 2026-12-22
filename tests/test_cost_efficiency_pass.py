@@ -199,9 +199,7 @@ class TestSearchSpendIsCounted:
         from digests.xai_grok import drain_search_usage
 
         drain_search_usage()  # start clean
-        assert drain_search_usage() == {
-            "calls": 0, "sources": 0, "input_tokens": 0, "output_tokens": 0,
-        }
+        assert not any(drain_search_usage().values())
 
     def test_usage_extraction_survives_unknown_response_shapes(self):
         from digests.xai_grok import _record_search_usage, drain_search_usage

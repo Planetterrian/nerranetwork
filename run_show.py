@@ -924,7 +924,10 @@ def _preflight_checks(config, *, dry_run: bool = False) -> None:
                 dash = _json.loads(dashboard_path.read_text(encoding="utf-8"))
                 cost_rollup = (dash.get("cost_rollup") or {}).get("per_show") or {}
                 show_cost = (cost_rollup.get(config.slug) or {}).get("last_7_days") or {}
-                spent = float(show_cost.get("total", 0.0))
+                # The limits were set on the figures before Dec 22 2026,
+                # which missed reasoning and most of X search.
+                spent = (float(show_cost.get("total", 0.0))
+                         - float(show_cost.get("newly_counted", 0.0) or 0.0))
                 if spent >= max_cost:
                     issues.append(
                         f"Cost circuit breaker: {config.slug} spent ${spent:.2f} "
@@ -1286,7 +1289,7 @@ def run(args: argparse.Namespace) -> None:
         already paid for instead of dropping them.
         """
         try:
-            from digests.xai_grok import drain_search_usage
+            from digests.xai_grok import drain_search_usage, search_billing
             from engine.tracking import record_search_usage
 
             usage = drain_search_usage()
@@ -1297,7 +1300,11 @@ def run(args: argparse.Namespace) -> None:
                     sources=usage["sources"],
                     prompt_tokens=usage["input_tokens"],
                     completion_tokens=usage["output_tokens"],
-                    model=str(getattr(config.llm, "model", "") or ""),
+                    # the searches' own model: a show writing on 4.7 still
+                    # searches on 4.3
+                    model=str(usage.get("model")
+                              or getattr(config.llm, "model", "") or ""),
+                    **search_billing(usage),
                 )
         except Exception as exc:  # never let accounting break a run
             logger.warning("Search cost accounting failed (non-fatal): %s", exc)
@@ -3939,6 +3946,7 @@ def run(args: argparse.Namespace) -> None:
                         int(getattr(_usage, "completion_tokens", 0) or 0),
                         model=str((_meta or {}).get("model")
                                   or getattr(config.llm, "model", "")),
+                        billed=_usage,
                     )
                     return text
 
