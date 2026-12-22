@@ -1062,6 +1062,23 @@ if (which === "server_turns_advance_the_round") {
   out.lastInstructions = instructions[instructions.length - 1] || "";
   out.acks = __acksOut();
   out.feedback = run("guestFeedback");
+} else if (which === "steer_ready") {
+  // Dec 22 2026: the studio's buttons appear at her first real question.
+  out.steps = [];
+  const said = ["Hi Dennis, so glad you're here. How's your morning going?",
+                "Great to hear. I'm Mira, the AI host of the show.",
+                "So, what made you start working on creator retention?"];
+  said.forEach(function (line) {
+    miraFinishes(line); run("maybeSteerReady();");
+    out.steps.push(__acksOut().filter(function (a) { return a.room === "steer_ready"; }).length);
+  });
+  out.trace = trace.filter(function (x) { return x.e === "opening"; }).map(function (x) { return x.d; });
+} else if (which === "steer_ready_timer") {
+  run("maybeSteerReady();");
+  advance(119000);
+  out.before = __acksOut().filter(function (a) { return a.room === "steer_ready"; }).length;
+  advance(2000);
+  out.after = __acksOut().filter(function (a) { return a.room === "steer_ready"; }).length;
 } else if (which === "steer_before_opening") {
   // Dec 22 2026 (Dennis Ksendzov's room): Repeat pressed before her opening.
   run("openingFired = false; guestSteer = null;");
