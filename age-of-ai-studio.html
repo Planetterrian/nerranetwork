@@ -1828,6 +1828,7 @@
     empty: "Type what you'd like to talk about first.",
     full: "That's the limit for this interview. You can always just say it out loud.",
     not_in_room: "You're not in the room yet.",
+    early: "Mira hasn't started yet. She'll say hello in a moment.",
     timeout: "Mira didn't confirm that one. You can always just say it out loud; she'll hear you."
   };
   var fbWaiting = null, fbCooldown = 0;
@@ -1866,7 +1867,7 @@
     if (fbWaiting) { clearTimeout(fbWaiting); fbWaiting = null; }
     var key = m.status === "queued" ? "queued_" + m.ack
       : (m.status === "applied" && FB_TEXT["applied_" + m.ack]) ? "applied_" + m.ack : m.status;
-    var warn = m.status === "closing" || m.status === "hold" || m.status === "empty" ||
+    var warn = m.status === "closing" || m.status === "hold" || m.status === "empty" || m.status === "early" ||
       m.status === "full" || m.status === "not_in_room";
     if (FB_TEXT[key]) fbStatus(FB_TEXT[key], warn);
   }

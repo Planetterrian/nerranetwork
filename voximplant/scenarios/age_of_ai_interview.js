@@ -1189,6 +1189,18 @@ function onGuestFeedback(leg, raw) {
     typedWrapUp(leg, "", atMin, "wrap_up");
     return;
   }
+  // Dec 22 2026 (Dennis Ksendzov's room): a Repeat press landed under a
+  // second after he joined, before Mira had said a word. It took her first
+  // turn ("put your last question again, say nothing else"), the opening then
+  // read that line as her hello, and no greeting or AI disclosure was ever
+  // said; he left thirty seconds later. Until her opening has been said, a
+  // steering press is acknowledged as early and never takes her turn.
+  if ((kind === "repeat" || kind === "move_on" || kind === "topic") && !openingFired) {
+    guestFeedback.push({ kind: kind, by: leg.role, at_min: atMin, text: "", applied: false, held: true, early: true });
+    trace("feedback", leg.role + ": " + kind.replace("_", " ") + " before her opening; not steered");
+    feedbackAck(leg, kind, "early");
+    return;
+  }
   const text = kind === "topic" ? cleanFeedbackText(msg.text) : "";
   if (kind === "topic" && !text) { feedbackAck(leg, kind, "empty"); return; }
   if (kind === "topic" && !holdMode && TYPED_WRAP_UP_RE.test(text)) { typedWrapUp(leg, text, atMin); return; }
