@@ -109,7 +109,9 @@ _DATE_PATTERNS = [
 # Hook patterns
 _HOOK_PATTERNS = [
     re.compile(r"\*\*HOOK:\*\*\s*(.+)"),
-    re.compile(r"\*\*ЗАГОЛОВОК:\*\*\s*(.+)"),
+    # Dec 22 2026: the Apr 2026 Финансы Просто digests write the label as
+    # ``**Заголовок:**``; six posts were titled with the show's own name.
+    re.compile(r"\*\*(?:ЗАГОЛОВОК|Заголовок):\*\*\s*(.+)"),
     re.compile(r"\*\*Theme:\*\*\s*(.+)"),
     re.compile(r"\*\*Тема:\*\*\s*(.+)"),
     # PR #292: ``promote_hook_to_blockquote`` wraps the post-scrub hook
@@ -991,6 +993,58 @@ def _short_title(show_slug: str, episode_num: int) -> str:
     return ""
 
 
+#: A vocabulary entry of a language lesson: the Russian word and its English
+#: meaning, bold labels or plain (``- **Russian (Cyrillic):** космос``).
+_VOCAB_RE = re.compile(
+    r"^-\s*\**Russian \(Cyrillic\):\**\s*(?P<ru>[^\n]+?)\s*$"
+    r"(?P<between>(?:\n(?!\s*-\s*\**Russian \(Cyrillic\))[^\n]*){0,6}?)"
+    r"\n\s*(?:-\s*)?\**English(?: meaning)?:\**\s*(?P<en>[^\n(]+)",
+    re.M)
+_VOCAB_LABEL_RE = re.compile(r"^-\s*\**Russian \(Cyrillic\):")
+_LEAD_LABEL_RE = re.compile(r"^(?:#+\s+|HOOK:\s*)+")
+LESSON_LEAD_WORDS = 3
+
+
+def lesson_words(md_text: str, limit: int = LESSON_LEAD_WORDS, *,
+                 english: bool = True) -> str:
+    """``"космос (space), звезда (star), планета (planet)"`` for a lesson
+    whose digest is a vocabulary list; ``""`` when it is not one. Without
+    *english* only the Russian words, for a title that names the theme."""
+    seen, pairs = set(), []
+    for m in _VOCAB_RE.finditer(md_text):
+        ru = m.group("ru").strip(" *")
+        en = m.group("en").strip(" *.,;")
+        if not ru or not en or ru.casefold() in seen:
+            continue
+        seen.add(ru.casefold())
+        pairs.append(f"{ru} ({en})" if english else ru)
+        if len(pairs) == limit:
+            return ", ".join(pairs)
+    return ""
+
+
+def clean_lead(text: str, show_name: str = "") -> str:
+    """A title or hook as a reader should see it, or ``""`` for no lead.
+
+    Dec 22 2026: page titles read ``# Models & Agents · Models & Agents``
+    and ``HOOK: Today we're ...`` because a digest's own markup was taken as
+    the headline. A leading heading mark or ``HOOK:`` label is dropped, and a
+    "lead" that is only the show's name is no lead at all.
+    """
+    lead = _LEAD_LABEL_RE.sub("", (text or "").strip()).strip()
+    if show_name and lead.casefold() == show_name.casefold():
+        return ""
+    return lead
+
+
+def _show_name_for(show_slug: str) -> str:
+    try:  # lazy: generate_html imports this module
+        from generate_html import NETWORK_SHOWS
+        return (NETWORK_SHOWS.get(show_slug) or {}).get("name", "")
+    except Exception:
+        return ""
+
+
 def extract_blog_metadata(
     md_text: str,
     show_slug: str,
@@ -1033,7 +1087,9 @@ def extract_blog_metadata(
                     # under ``autoescape=False`` and a stray `<table>` from
                     # a legacy episode would tear the page apart).
                     raw = re.sub(r"<[^>]+>", "", raw)
-                    hook = raw
+                    # ``> **# Models & Agents**`` is the show's name, not
+                    # the hook; the next prose line is (Dec 22 2026).
+                    hook = clean_lead(raw, _show_name_for(show_slug))
                     break
 
     # Fallback: some digests use **Bold Title** instead of # Heading.
@@ -1163,8 +1219,22 @@ def extract_blog_metadata(
             # whose canonical .md still has raw `<...>` tags can never
             # corrupt the listing page (autoescape=False).
             clean = re.sub(r"<[^>]+>", "", clean)
+            if not clean_lead(clean, _show_name_for(show_slug)):
+                continue
             hook = clean[:200] + ("..." if len(clean) > 200 else "")
             break
+
+    # Dec 22 2026: one headline per post. A vocabulary lesson was titled by
+    # its first list entry or its bare theme ("Space (Космос)" four times),
+    # so it now names the first words it teaches; a title still holding only
+    # the show's name takes the hook, as the post page already does.
+    _show = _show_name_for(show_slug)
+    _words = lesson_words(md_text)
+    if _words and _VOCAB_LABEL_RE.match(hook):
+        title = hook = _words
+    elif _words and hook and title == hook and "**Theme:**" in md_text[:600]:
+        title = f"{hook} · {lesson_words(md_text, english=False)}"
+    title = clean_lead(title, _show) or hook or title
 
     # Source URLs — both inline "Source:" and trailing "## Sources" formats.
     source_urls = _extract_source_urls(md_text)
@@ -2679,6 +2749,7 @@ def generate_blog_index_html(
     page: int = 1,
     total_pages: int = 1,
     interview_cards: dict | None = None,
+    archive_picks: list[dict] | None = None,
 ) -> str:
     """Generate one page of a show's blog index.
 
@@ -2697,6 +2768,10 @@ def generate_blog_index_html(
         ``{episode_num: card}`` from ``engine.interviews.interview_episode_cards``
         for an interview show, so each card can lead with the guest. Empty
         or ``None`` renders the news-show card exactly as before.
+    archive_picks :
+        Older posts the index policy keeps in search (``earned``), as
+        metadata dicts, linked by title under page 1's cards. Without this
+        list some of them were linked only from pages Google is told to drop.
     """
     from generate_html import _build_all_shows_list, _path_prefix
 
@@ -2732,6 +2807,7 @@ def generate_blog_index_html(
             for p in posts if p.get("episode_num") is not None
         ],
         "interview_cards": interview_cards or {},
+        "archive_picks": (archive_picks or []) if page == 1 else [],
         "blog_rss_url": f"https://nerranetwork.com/blog_{show_slug}.rss",
         # Soft Personal interest band (registry soft_personal_cta). SpaceX
         # Daily blog was join-only; tips/reminder path never implies a charge.
@@ -2756,6 +2832,9 @@ def generate_blog_index_html(
             f"https://nerranetwork.com/{blog_index_page_path(show_slug, page)}")
         context["page_title"] = (
             f"{show_config['name']} Blog — page {page}")
+        # Dec 22 2026: page 2 carried page 1's description on every show.
+        context["meta_description"] = (
+            f"Page {page} of {total_pages}. {context['meta_description']}")
 
     return template.render(**context)
 

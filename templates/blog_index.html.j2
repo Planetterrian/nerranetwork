@@ -108,6 +108,37 @@
         .blog-idx-card p.blog-idx-guest-role {
             color: color-mix(in srgb, var(--card-accent), white 50%);
         }
+        .blog-idx-archive {
+            max-width: 900px;
+            margin: 0 auto var(--sp-12);
+            padding: 0 var(--sp-6);
+            font-family: var(--font-body);
+        }
+        .blog-idx-archive h2 {
+            font-family: var(--font-heading);
+            font-size: 1.25rem;
+            color: var(--nn-white);
+            margin: 0 0 var(--sp-3);
+        }
+        .blog-idx-archive ul { list-style: none; margin: 0; padding: 0; }
+        .blog-idx-archive li {
+            padding: var(--sp-3) 0;
+            border-top: 1px solid var(--nn-border);
+            line-height: 1.5;
+        }
+        .blog-idx-archive a { color: var(--nn-text); text-decoration: none; }
+        .blog-idx-archive a:hover { text-decoration: underline; }
+        .blog-idx-archive summary {
+            padding: var(--sp-3) 0;
+            color: var(--show-color-text, var(--show-color));
+            font-family: var(--font-ui);
+            cursor: pointer;
+        }
+        .blog-idx-archive span {
+            color: var(--nn-text-muted);
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
     </style>
 {% endblock %}
 
@@ -224,6 +255,30 @@
         <a href="{{ next_page_url }}" rel="next" style="padding:.45rem .9rem;border:1px solid var(--nn-border);border-radius:100px;text-decoration:none;color:var(--nn-text-secondary);">Older &rarr;</a>
         {% endif %}
     </nav>
+    {% endif %}
+
+    {#- From the archive (Dec 22 2026): the older posts that stay in search
+        (engine/index_policy.py `earned`), by title. Page 3+ of the archive is
+        noindex, so without this list some had no link from an indexed page.
+        A long list folds after twelve; a crawler reads the folded part. -#}
+    {% if archive_picks %}
+    {% macro archive_list(rows) %}
+        <ul>
+            {% for post in rows %}
+            <li><a href="ep{{ '%03d' % post.episode_num }}.html">{{ post.title }}{% if post.title == show_name %} — Ep {{ post.episode_num }}{% endif %}</a> <span>{{ post.date }}</span></li>
+            {% endfor %}
+        </ul>
+    {% endmacro %}
+    <section class="blog-idx-archive" aria-labelledby="blog-idx-archive-h">
+        <h2 id="blog-idx-archive-h">From the archive</h2>
+        {{ archive_list(archive_picks[:12]) }}
+        {% if archive_picks | length > 12 %}
+        <details>
+            <summary>{{ archive_picks | length - 12 }} more</summary>
+            {{ archive_list(archive_picks[12:]) }}
+        </details>
+        {% endif %}
+    </section>
     {% endif %}
     {% else %}
     <div class="blog-idx-empty" style="max-width:640px;margin:0 auto;padding:var(--sp-12) var(--sp-6);text-align:center;">
