@@ -692,6 +692,15 @@ export async function handleSubscribeCounts(
     days = Math.min(n, MAX_COUNT_DAYS);
   }
 
+  // Same namespace the counters are written to (countsKv). With none bound
+  // there is no count to report, and a row of zeros would read as "nobody".
+  const kv = countsKv(env);
+  if (!kv) {
+    return jsonResponse(request, 503, { ok: false, error: "not configured" }, {
+      "Cache-Control": "no-store",
+    });
+  }
+
   const dayList: { date: string; count: number }[] = [];
   let total = 0;
   const today = new Date();
@@ -703,12 +712,10 @@ export async function handleSubscribeCounts(
     ));
     const date = utcDateString(d);
     let count = 0;
-    if (env.SUB_COUNTS) {
-      const raw = await env.SUB_COUNTS.get(subCountKey(listRaw, date));
-      if (raw) {
-        const n = parseInt(raw, 10);
-        count = Number.isFinite(n) && n >= 0 ? n : 0;
-      }
+    const raw = await kv.get(subCountKey(listRaw, date));
+    if (raw) {
+      const n = parseInt(raw, 10);
+      count = Number.isFinite(n) && n >= 0 ? n : 0;
     }
     dayList.push({ date, count });
     total += count;
