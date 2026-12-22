@@ -11711,3 +11711,44 @@ experiments:
       transaction against Apple's own root and stay 503 until APPLE_IAP is
       "on" in wrangler.toml. Guards tests/test_house_ads_2026_12_21.py,
       workers/gallery/test/iap_2026_12_21.test.ts.
+  - id: retry-asks-what-the-digest-holds-2026-12-22
+    title: "The short-script retry asks for the digest's length, not the show's target"
+    area: shows
+    shipped: 2026-12-22
+    readout: 2027-01-06
+    status: reading
+    metric: null
+    criteria: >
+      Read over the 14 days from the first slate on this change, on episodes
+      whose script went through the expansion retry (Dec 9-22, before: 40
+      episodes, 40% with a script 1.3x its digest or longer, 5.4% of
+      sentences near-restated, 82% flagged REPETITIVE). HIT when at most 15%
+      are 1.3x or longer AND at most 70% are flagged, with no more thin-script
+      skips than Dec 9-22. MISS when 30% or more are still 1.3x or longer, or
+      thin-script skips rise. Else INCONCLUSIVE. If fewer than 10 episodes
+      were retried, move the date and say so.
+    readout_plan: >
+      python scripts/script_padding_report.py <start> <end> (committed files
+      only, no model); second_rescue_calls in its output for the cost side
+      (7 of 40 before); .skip_*.json files with a soft_floor for lost days.
+      An early look is possible after 7 days (about 20 retried episodes).
+    notes: >
+      Why the daily audit says Repetitive on so many shows, read Dec 22 over
+      the 239 episodes audited Dec 8-22. A hand read of 36 flagged sentences:
+      12 a story or section told again, 16 one sentence that re-says its
+      neighbour, 4 a recap the format asks for, 4 not a repeat. The strongest
+      cause in the data is the script expansion retry: it fires near the
+      publish floor and asked for the full target, whatever the digest held
+      (First Principles Dec 16: a publishable 754-word draft on an 881-word
+      brief became 1,643 words). The ask is now fitted to the digest
+      (engine.generator._fit_retry_ask); when that falls short of the skip
+      band, the one rescue call is the full-target expansion as it was, so no
+      episode gets more calls than before. This explains the worst fifth, not
+      everything: 48% of episodes the retry never touched are flagged too,
+      most often for a line in the digest's own long section (MAG 7 The
+      Thread 8 of 9, AI Chips The Teardown 7 of 8, Planetterrian Science Deep
+      Dive 5 of 9). The reviewer's rule is unchanged on purpose: two readouts
+      (post-merge-check, repetition-length-anchor) are open on it. SpaceX is
+      in both this entry and repetition-length-anchor-2026-12-21; MIT and
+      Beginners too. Guards tests/test_retry_fits_digest_2026_12_22.py.
+      ⚠️ AUDIO: thin days ship shorter.
