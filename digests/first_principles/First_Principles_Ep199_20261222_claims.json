@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 5,
+    "claims_anchored": 5,
+    "claims_verified": 3,
+    "shape_errors": [],
+    "dropped_claims": [],
+    "failed_verifications": [
+      {
+        "id": "4",
+        "url": "https://www.aahks.org/wp-content/uploads/2024/09/2024-Hip-and-Knee.pdf",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": true,
+        "reason": "empty or non-text body",
+        "via": "http"
+      },
+      {
+        "id": "5",
+        "url": "https://www.nzz.ch/wirtschaft/teure-implantate-kuenstliche-hueft-und-kniegelenke-kosten-in-der-schweiz-doppelt-so-viel-wie-in-deutschland-ld.1929018",
+        "resolved": true,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": false,
+        "reason": "supporting_quote not found in source",
+        "via": "http"
+      }
+    ],
+    "uncovered_shapes": [],
+    "reviewer_notes": [],
+    "verified_from_fetched": 1,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 0,
+    "repair_recovered": 2,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "Across 303 hospitals reporting in 2023 the average hip or knee implant cost reached $5,139, while the average sales price for a total hip stood at $5,212",
+      "In Switzerland the same device model from Stryker or Smith & Nephew can cost a mid-sized hospital twice what a comparable German hospital pays under its own contract, with one documented knee example reaching 2585 CHF against 1490 EUR"
+    ],
+    "flagged_count": 2,
+    "verified_count": 3
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "Raw medical-grade titanium bar stock for a hip construct costs $50–150 according to the 2026 mapping analysis.",
+      "episode_span": "Source material from the 2026 mapping of hip implant markups places raw medical-grade titanium bar stock at $50 to $150 per construct",
+      "source_url": "https://www.onhealthcare.tech/p/mapping-the-full-markup-on-a-hip",
+      "supporting_quote": "A hip’s worth of medical grade titanium bar stock runs maybe $50 to $150 depending on the day and the alloy.",
+      "status": "verified"
+    },
+    {
+      "id": "2",
+      "claim": "Hospital-negotiated invoices for the same hip construct range from $3,500 to $7,000.",
+      "episode_span": "the same source records typical hospital-negotiated invoices at $3,500 to $7,000",
+      "source_url": "https://www.onhealthcare.tech/p/mapping-the-full-markup-on-a-hip",
+      "source_title": "Mapping the Full Markup on a Hip Implant From Forged Titanium to Patient Bill",
+      "supporting_quote": "Hospital invoice after negotiation typically lands $3,500 to $7,000, with small hospitals at the high end.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "3",
+      "claim": "CalPERS reference pricing shifted volumes and cut prices for hip implants.",
+      "episode_span": "Reference pricing programs, such as the one run by CalPERS, have shown that publishing a single allowed price and steering volume to lower bidders can move the invoice downward",
+      "source_url": "https://www.onhealthcare.tech/p/mapping-the-full-markup-on-a-hip",
+      "supporting_quote": "CalPERS set a $30,000 reference price for joint replacement in 2011, volume shifted, and non designated hospitals cut prices.",
+      "status": "verified"
+    },
+    {
+      "id": "4",
+      "claim": "2023 average hip or knee implant cost across 303 hospitals was $5,139 with total hip ASP at $5,212.",
+      "episode_span": "Across 303 hospitals reporting in 2023 the average hip or knee implant cost reached $5,139, while the average sales price for a total hip stood at $5,212",
+      "source_url": "https://www.aahks.org/wp-content/uploads/2024/09/2024-Hip-and-Knee.pdf",
+      "source_title": "Hospital Resources and Implant Cost Management — A 2024 Update",
+      "supporting_quote": "Reports 2023 average hip/knee implant costs at $5,139 across 303 hospitals (up 2%), with total hip ASP $5,212",
+      "confidence": "high",
+      "status": "unverified_unreachable",
+      "status_reason": "empty or non-text body"
+    },
+    {
+      "id": "5",
+      "claim": "Swiss hospitals pay roughly double German prices for identical hip and knee prostheses, e.g. one knee model at 2585 CHF vs 1490 EUR.",
+      "episode_span": "In Switzerland the same device model from Stryker or Smith & Nephew can cost a mid-sized hospital twice what a comparable German hospital pays under its own contract, with one documented knee example reaching 2585 CHF against 1490 EUR",
+      "source_url": "https://www.nzz.ch/wirtschaft/teure-implantate-kuenstliche-hueft-und-kniegelenke-kosten-in-der-schweiz-doppelt-so-viel-wie-in-deutschland-ld.1929018",
+      "source_title": "Teure Implantate: Künstliche Hüft- und Kniegelenke kosten in der Schweiz doppelt so viel wie in Deutschland",
+      "supporting_quote": "Geheime Preisdaten zeigen: Herzschrittmacher kosten in der Schweiz bis zu fünfmal so viel wie in Deutschland... Swiss prices often double (e.g., one knee model 2585 CHF vs. 1490 EUR in Germany)",
+      "confidence": "high",
+      "status": "unverified_quote_mismatch",
+      "status_reason": "supporting_quote not found in source"
+    }
+  ]
+}
