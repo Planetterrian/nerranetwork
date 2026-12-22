@@ -255,6 +255,7 @@ def _generate_links(
                     int(getattr(usage, "prompt_tokens", 0) or 0),
                     int(getattr(usage, "completion_tokens", 0) or 0),
                     model=str((meta or {}).get("model") or LINKS_MODEL),
+                    billed=usage,
                 )
             links = parse_links_json(text, handoff_count)
             if links:
@@ -310,6 +311,7 @@ def _enforce_handoff_variety(links: dict, prompt: str, segments: List[Segment],
                 int(getattr(usage, "prompt_tokens", 0) or 0),
                 int(getattr(usage, "completion_tokens", 0) or 0),
                 model=str((meta or {}).get("model") or LINKS_MODEL),
+                billed=usage,
             )
         revised = parse_links_json(text, handoff_count)
         if revised:
@@ -335,7 +337,9 @@ def _generate_daily_find(
     if not spec.daily_find or not spec.find_prompt_file:
         return None
     try:
-        from digests.xai_grok import drain_search_usage, grok_generate_text
+        from digests.xai_grok import (
+            drain_search_usage, grok_generate_text, search_billing,
+        )
 
         prompt = build_find_prompt(spec, ROOT, segments, target_date)
         text, meta = grok_generate_text(
@@ -351,6 +355,7 @@ def _generate_daily_find(
                 int(getattr(usage, "prompt_tokens", 0) or 0),
                 int(getattr(usage, "completion_tokens", 0) or 0),
                 model=str((meta or {}).get("model") or LINKS_MODEL),
+                billed=usage,
             )
             search = drain_search_usage()
             if search.get("calls"):
@@ -361,6 +366,7 @@ def _generate_daily_find(
                     prompt_tokens=search.get("input_tokens", 0),
                     completion_tokens=search.get("output_tokens", 0),
                     model=LINKS_MODEL,
+                    **search_billing(search),
                 )
         find_text = parse_find_text(text)
         if find_text is None:

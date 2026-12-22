@@ -91,6 +91,7 @@ def normalise_meta(meta: Any) -> Optional[Dict[str, Any]]:
     usage = meta.get("usage")
     if usage is None:
         return out
+    from engine.tracking import billed_usage
     prompt = _tokens(usage, "prompt_tokens", "input_tokens")
     completion = _tokens(usage, "completion_tokens", "output_tokens")
     cached = _tokens(usage, "cached_tokens")
@@ -102,7 +103,7 @@ def normalise_meta(meta: Any) -> Optional[Dict[str, Any]]:
     if not (prompt or completion):
         return out
     out["usage"] = {"prompt_tokens": prompt, "completion_tokens": completion,
-                    "cached_tokens": cached}
+                    "cached_tokens": cached, **billed_usage(usage)}
     return out
 
 
@@ -121,14 +122,15 @@ def _drain_search_usage(into: dict) -> None:
     """The Responses-API searches ``xai_grok`` accumulated for this process
     (``web_search=True`` calls), priced per call like run_show does."""
     try:
-        from digests.xai_grok import drain_search_usage
+        from digests.xai_grok import drain_search_usage, search_billing
         from engine.tracking import record_search_usage
         usage = drain_search_usage()
         if usage.get("calls"):
             record_search_usage(into, calls=usage["calls"], sources=usage.get("sources", 0),
                                 prompt_tokens=usage.get("input_tokens", 0),
                                 completion_tokens=usage.get("output_tokens", 0),
-                                model="grok-4.3")
+                                model=usage.get("model") or "grok-4.3",
+                                **search_billing(usage))
     except Exception:  # noqa: BLE001
         logger.debug("search usage drain failed", exc_info=True)
 

@@ -1276,6 +1276,7 @@ def aggregate_costs(root: Path, shows: List[Dict[str, Any]]) -> Dict[str, Any]:
         show_7 = _new_cost_bucket()
         show_30 = _new_cost_bucket()
         daily_series: Dict[str, float] = {}
+        newly_counted_7 = 0.0
 
         for f in files:
             try:
@@ -1354,10 +1355,15 @@ def aggregate_costs(root: Path, shows: List[Dict[str, Any]]) -> Dict[str, Any]:
             if when >= d7:
                 for bucket in (show_7, network_7):
                     _add(bucket)
+                # What the weekly spending limit must not count
+                # (engine.tracking._note_newly_counted).
+                newly_counted_7 += float(data.get("newly_counted_usd") or 0.0)
 
         for bucket in (show_7, show_30):
             for k in _COST_KEYS:
                 bucket[k] = round(bucket[k], 4)
+        if newly_counted_7:
+            show_7["newly_counted"] = round(newly_counted_7, 4)
         # Last 30 daily series, oldest → newest, for sparkline rendering.
         daily_sorted = sorted(daily_series.items())[-30:]
         per_show[slug] = {

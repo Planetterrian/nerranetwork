@@ -549,6 +549,10 @@ def _call_grok(
                 "Grok prompt cache hit: %d / %d prompt tokens cached (key=%s)",
                 cached, usage_meta["prompt_tokens"], cache_key or "-",
             )
+        # Reasoning is billed outside completion_tokens, and xAI prices the
+        # request itself (Dec 22 2026: neither reached the credit file).
+        from engine.tracking import billed_usage
+        usage_meta.update(billed_usage(usage))
         meta["usage"] = usage_meta
     return text, meta
 
@@ -2561,6 +2565,7 @@ def _record_discarded_call(tracker, step: str, meta: dict, config) -> None:
             usage.get("completion_tokens", 0),
             model=config.llm.model,
             cached_tokens=usage.get("cached_tokens", 0),
+            billed=usage,
         )
     except Exception as exc:  # accounting must never break generation
         logger.warning("Failed to record discarded-call usage: %s", exc)
@@ -3042,6 +3047,7 @@ def generate_digest(
                 meta["usage"].get("completion_tokens", 0),
                 model=config.llm.model,
                 cached_tokens=meta["usage"].get("cached_tokens", 0),
+                billed=meta["usage"],
             )
         except Exception as e:
             logger.warning("Failed to record LLM usage: %s", e)
@@ -3101,6 +3107,7 @@ def generate_digest(
                     meta2["usage"].get("completion_tokens", 0),
                     model=config.llm.model,
                     cached_tokens=meta2["usage"].get("cached_tokens", 0),
+                    billed=meta2["usage"],
             )
             except Exception as e:
                 logger.warning("Failed to record retry LLM usage: %s", e)
@@ -3141,6 +3148,7 @@ def generate_digest(
                         meta3["usage"].get("completion_tokens", 0),
                         model=config.llm.model,
                         cached_tokens=meta3["usage"].get("cached_tokens", 0),
+                        billed=meta3["usage"],
             )
                 except Exception as e:
                     logger.warning("Failed to record edu retry LLM usage: %s", e)
@@ -3189,6 +3197,7 @@ def generate_digest(
                             meta4["usage"].get("completion_tokens", 0),
                             model=fallback_model,
                             cached_tokens=meta4["usage"].get("cached_tokens", 0),
+                            billed=meta4["usage"],
                         )
                     except Exception as e:
                         logger.warning("Failed to record fallback model LLM usage: %s", e)
@@ -3424,6 +3433,7 @@ def generate_digest(
                                 meta_exp["usage"].get("completion_tokens", 0),
                                 model=config.llm.model,
                                 cached_tokens=meta_exp["usage"].get("cached_tokens", 0),
+                                billed=meta_exp["usage"],
             )
                         except Exception as e:
                             logger.warning("Failed to record expansion LLM usage: %s", e)
@@ -3724,6 +3734,7 @@ def _generate_podcast_outline(
                 meta["usage"].get("completion_tokens", 0),
                 model=config.llm.model,
                 cached_tokens=meta["usage"].get("cached_tokens", 0),
+                billed=meta["usage"],
             )
         except Exception as e:
             logger.warning("Failed to record outline LLM usage: %s", e)
@@ -3938,6 +3949,7 @@ def generate_podcast_script(
                 meta["usage"].get("completion_tokens", 0),
                 model=script_model,
                 cached_tokens=meta["usage"].get("cached_tokens", 0),
+                billed=meta["usage"],
             )
         except Exception as e:
             logger.warning("Failed to record LLM usage: %s", e)
@@ -3990,6 +4002,7 @@ def generate_podcast_script(
                     meta_r1["usage"].get("completion_tokens", 0),
                     model=script_model,
                     cached_tokens=meta_r1["usage"].get("cached_tokens", 0),
+                    billed=meta_r1["usage"],
             )
             except Exception:
                 pass
@@ -4034,6 +4047,7 @@ def generate_podcast_script(
                         meta_r2["usage"].get("completion_tokens", 0),
                         model=fallback_model,
                         cached_tokens=meta_r2["usage"].get("cached_tokens", 0),
+                        billed=meta_r2["usage"],
                     )
                 except Exception:
                     pass
@@ -4110,6 +4124,7 @@ def generate_podcast_script(
                     meta2["usage"].get("completion_tokens", 0),
                     model=script_model,
                     cached_tokens=meta2["usage"].get("cached_tokens", 0),
+                    billed=meta2["usage"],
             )
             except Exception as e:
                 logger.warning("Failed to record retry LLM usage: %s", e)
@@ -4206,6 +4221,7 @@ def generate_podcast_script(
                         meta_fresh["usage"].get("completion_tokens", 0),
                         model=script_model,
                         cached_tokens=meta_fresh["usage"].get("cached_tokens", 0),
+                        billed=meta_fresh["usage"],
                     )
                 except Exception as e:
                     logger.warning("Failed to record re-roll LLM usage: %s", e)
@@ -4352,6 +4368,7 @@ def generate_podcast_script(
                             meta_rr["usage"].get("completion_tokens", 0),
                             model=script_model,
                             cached_tokens=meta_rr["usage"].get("cached_tokens", 0),
+                            billed=meta_rr["usage"],
             )
                     except Exception:
                         pass

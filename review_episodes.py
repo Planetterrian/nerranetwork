@@ -1635,6 +1635,7 @@ def _record_review_call(resp, model: str) -> None:
     usage = getattr(resp, "usage", None)
     if usage is None:
         return
+    from engine.tracking import billed_usage
     details = getattr(usage, "prompt_tokens_details", None)
     cached = int(getattr(details, "cached_tokens", 0) or 0) if details is not None else 0
     if not cached:
@@ -1644,6 +1645,7 @@ def _record_review_call(resp, model: str) -> None:
         "prompt_tokens": int(getattr(usage, "prompt_tokens", 0) or 0),
         "completion_tokens": int(getattr(usage, "completion_tokens", 0) or 0),
         "cached_tokens": cached,
+        **billed_usage(usage),
     })
 
 
@@ -1695,7 +1697,14 @@ def write_review_credit_file(
                     int(step.get("completion_tokens", 0) or 0),
                     model=str(step.get("model") or ""),
                     cached_tokens=int(step.get("cached_tokens", 0) or 0),
+                    billed=step,
                 )
+                # Keep what the earlier run was billed: re-pricing its tokens
+                # would undo xAI's own figure.
+                if step.get("billed_calls"):
+                    kept = tracker["services"]["grok_api"]["episode_review"]
+                    kept["estimated_cost_usd"] = float(step.get("estimated_cost_usd", 0) or 0)
+                    kept["billed_calls"] = int(step["billed_calls"])
         except Exception as exc:  # noqa: BLE001 — a corrupt file starts fresh
             logger.warning("Ignoring unreadable %s: %s", path, exc)
             prior_runs = prior_calls = 0
@@ -1706,6 +1715,7 @@ def write_review_credit_file(
             int(call.get("completion_tokens", 0) or 0),
             model=str(call.get("model") or ""),
             cached_tokens=int(call.get("cached_tokens", 0) or 0),
+            billed=call,
         )
     tracker["review"] = {
         "runs": prior_runs + 1,

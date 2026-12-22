@@ -136,9 +136,9 @@ class TestLlmUsageIsRecorded:
 class TestVoiceAgentLine:
 
     def test_one_owner_of_the_rate(self, monkeypatch):
-        assert tracking.VOICE_AGENT_COST_PER_MIN == pytest.approx(0.05)
+        assert tracking.VOICE_AGENT_COST_PER_MIN == pytest.approx(0.08)
         monkeypatch.delenv("XAI_VOICE_COST_PER_MIN", raising=False)
-        assert tracking.voice_agent_rate_per_min() == pytest.approx(0.05)
+        assert tracking.voice_agent_rate_per_min() == pytest.approx(0.08)
         monkeypatch.setenv("XAI_VOICE_COST_PER_MIN", "0.08")
         assert tracking.voice_agent_rate_per_min() == pytest.approx(0.08)
         src = (ROOT / "pipelines/voices/rehearsal.py").read_text(encoding="utf-8")
@@ -154,8 +154,8 @@ class TestVoiceAgentLine:
         assert agent["minutes"] == pytest.approx(46.5)
         assert agent["sessions"] == 7
         assert agent["basis"] == "estimated"
-        assert agent["estimated_cost_usd"] == pytest.approx(46.5 * 0.05)
-        assert agent["rate_per_min"] == pytest.approx(0.05)
+        assert agent["estimated_cost_usd"] == pytest.approx(46.5 * 0.08)
+        assert agent["rate_per_min"] == pytest.approx(0.08)
 
     def test_save_usage_total_includes_the_voice_agent(self, tmp_path, monkeypatch):
         monkeypatch.delenv("XAI_VOICE_COST_PER_MIN", raising=False)
@@ -164,7 +164,7 @@ class TestVoiceAgentLine:
         tracking.record_tts_usage(t, 1000, provider="grok")
         path = tracking.save_usage(t, tmp_path, filename="credit_usage_2026-11-03_room_abcdef12.json")
         data = json.loads(path.read_text(encoding="utf-8"))
-        assert data["total_estimated_cost_usd"] == pytest.approx(2.0 + 0.015)
+        assert data["total_estimated_cost_usd"] == pytest.approx(3.2 + 0.015)
 
     def test_room_credit_file_from_a_run_row(self, show, monkeypatch):
         monkeypatch.delenv("XAI_VOICE_COST_PER_MIN", raising=False)
@@ -181,7 +181,7 @@ class TestVoiceAgentLine:
         agent = data["services"]["voice_agent"]
         assert agent["minutes"] == pytest.approx(2635 / 60, abs=0.01)
         assert agent["sessions"] == 1
-        assert agent["estimated_cost_usd"] == pytest.approx(2635 / 60 * 0.05, abs=0.001)
+        assert agent["estimated_cost_usd"] == pytest.approx(2635 / 60 * 0.08, abs=0.001)
         assert data["services"]["search_api"]["calls"] == 3
         assert data["services"]["grok_api"]["editorial_passes"]["total_tokens"] == 1020
         assert data["kind"] == "room" and data["published"] is False
@@ -200,7 +200,7 @@ class TestVoiceAgentLine:
         assert data["services"]["voice_agent"]["minutes"] == pytest.approx(13.0)
         assert data["services"]["voice_agent"]["sessions"] == 6
         assert data["narration"] == {"minutes": 3.0, "takes": 5, "tts_chars": 0}
-        assert data["total_estimated_cost_usd"] == pytest.approx(before + 3.0 * 0.05)
+        assert data["total_estimated_cost_usd"] == pytest.approx(before + 3.0 * 0.08)
         # No file yet (a narration re-run on another day): one is made.
         fresh = costs.add_narration_usage(show, "deadbeef-0000", tts_chars=2000)
         assert fresh is not None and fresh.name.endswith("_room_deadbeef.json")
@@ -243,7 +243,7 @@ class TestVoiceAgentLine:
         agent = data["services"]["voice_agent"]
         assert agent["sessions"] == 2
         assert agent["minutes"] == pytest.approx(30.6)
-        assert data["total_estimated_cost_usd"] == pytest.approx(30.6 * 0.05)
+        assert data["total_estimated_cost_usd"] == pytest.approx(30.6 * 0.08)
         gd = _load("gd_voices_pass2", "scripts/generate_dashboard.py")
         assert gd._credit_file_kind(path, "age_of_ai") == "rehearsal"
         src = (ROOT / "pipelines/voices/rehearsal.py").read_text(encoding="utf-8")

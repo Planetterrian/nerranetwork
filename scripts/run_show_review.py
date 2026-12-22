@@ -54,7 +54,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 # engine.generator pulls in heavy CI-only deps (tenacity) and the full fetch
 # stack — import it lazily inside run_grok_review so this module loads (and its
 # gather/parse/write logic is unit-testable) without those installed.
-from engine.tracking import _estimate_grok_cost  # noqa: E402
+from engine.tracking import _estimate_grok_cost, billed_usage  # noqa: E402
 
 # grok-4.5 (2026-07-08): +16 points on the Artificial Analysis index over
 # 4.3 — the largest generation jump xAI has posted — with configurable
@@ -769,10 +769,11 @@ def main() -> int:
     print(f"[review] calling {REVIEW_MODEL} ({len(context)} chars of context)…")
     result, meta = run_grok_review(slug, context)
     usage = meta.get("usage") or {}
-    cost = _estimate_grok_cost(
+    billed = billed_usage(usage)
+    cost = billed.get("cost_usd") or _estimate_grok_cost(
         REVIEW_MODEL,
         int(usage.get("prompt_tokens", 0)),
-        int(usage.get("completion_tokens", 0)),
+        int(usage.get("completion_tokens", 0)) + billed.get("reasoning_tokens", 0),
     )
     print(f"[review] grok done — ~${cost:.4f} "
           f"({usage.get('prompt_tokens','?')} in / "

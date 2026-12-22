@@ -1813,6 +1813,12 @@ def main() -> int:
     if sports_desk.calls:
         logger.info("sports: %d research call(s) for %d followed name(s)",
                     sports_desk.calls, len(sports_desk.reports))
+    # Dec 22 2026: these calls reach no credit file (this job commits
+    # nothing), so print what xAI charged. No member data in the line.
+    from digests.xai_grok import run_billing
+    ai = run_billing()
+    logger.info("AI text and search: $%.3f over %d call(s), %d of them unpriced; "
+                "speech is not in this figure", ai["usd"], ai["calls"], ai["unpriced"])
     return 0 if built or not specs else 1
 
 

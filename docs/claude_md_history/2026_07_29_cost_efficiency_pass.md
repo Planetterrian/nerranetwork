@@ -74,3 +74,7 @@ which is why measurement leads this list.
   is a per-session cost on all future work — the June 2026 token review
   found exactly this pattern was the network's largest Anthropic line
   item before the review agent moved to Grok.
+
+## Dec 22 2026: record what xAI bills
+
+**A cost line uses what xAI billed** (Dec 22 2026, `engine.tracking.billed_usage`): pass `billed=<usage>` to every `record_llm_usage` call; reasoning tokens are outside `completion_tokens`, and x_search is billed per post fetched, not per call. `max_weekly_cost_usd` still reads the older, lower basis (`newly_counted_usd` is subtracted). Guards `tests/test_billed_usage_2026_12_22.py`.
