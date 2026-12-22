@@ -821,7 +821,6 @@ Best-effort — any failure ships the legacy render (`engine/visual_reuse.py`). 
 
 [history](docs/claude_md_history/2026_07_29_cost_efficiency_pass.md); guards `tests/test_cost_efficiency_pass.py`.
 **Measure first.** **Single-pass long-form render is the default** (`NERRA_SINGLE_PASS_RENDER=0` forces the legacy path); **the podcast-side expansion retry is off wherever a digest-side lever exists**; **CLAUDE.md's size is a per-session cost on all future work**.
-**A cost line uses what xAI billed** (Dec 22 2026, `engine.tracking.billed_usage`): pass `billed=<usage>` to every `record_llm_usage` call; reasoning tokens are outside `completion_tokens`, and x_search is billed per post fetched, not per call. `max_weekly_cost_usd` still reads the older, lower basis (`newly_counted_usd` is subtracted). Guards `tests/test_billed_usage_2026_12_22.py`.
 
 ### Funnel instrumentation + RU SpaceX pilot + Shorts motion A/B (July 30 2026)
 
