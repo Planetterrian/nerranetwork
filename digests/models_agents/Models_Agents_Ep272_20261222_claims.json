@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": true,
+    "ledger_present": true,
+    "claims_total": 11,
+    "claims_anchored": 10,
+    "claims_verified": 10,
+    "shape_errors": [],
+    "dropped_claims": [
+      {
+        "id": "2",
+        "claim": "Teams of 128 Qwen3 27B agents using OPENTEAM passed 53 percent of ProgramBench pandoc hidden tests compared with 35 percent for a single Claude Opus 5.5.",
+        "reason": "episode_span not found in final episode text"
+      }
+    ],
+    "failed_verifications": [],
+    "uncovered_shapes": [],
+    "reviewer_notes": [],
+    "verified_from_fetched": 10,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 0,
+    "repair_recovered": 0,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [],
+    "flagged_count": 0,
+    "verified_count": 10
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "Anthropic's 14-day waiting period reduced direct capabilities research usage on a new frontier model to 0.3 percent from roughly 12 percent for the prior model.",
+      "episode_span": "The waiting period achieved its core goal by limiting direct capabilities research usage to 0.3 percent of the new model's activity, down from roughly 12 percent for the previous frontier model in its first 14 days.",
+      "source_url": "https://www.anthropic.com/news/piloting-a-speed-limit",
+      "source_title": "Anthropic shares learnings from AI self-improvement speed limit pilot",
+      "supporting_quote": "Our preliminary results suggest that 0.3% of the new model’s usage went directly to the types of capabilities research we set out to pause, compared with roughly 12% for our previous frontier model in the first 14 days of its use.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "3",
+      "claim": "NusaStack v2.4 4B edge models match BF16 accuracy at 87.65 tokens per second after sensitivity-guided GGUF quantization to 1.95 GB.",
+      "episode_span": "4B edge models match BF16 accuracy at 87.65 tokens per second after sensitivity-guided GGUF quantization to 1.95 GB while avoiding the cold-flash I/O bottleneck of 35B MoE models.",
+      "source_url": "https://arxiv.org/abs/2612.31735",
+      "source_title": "NusaStack: An Open Zero-PyTorch Sovereign Indonesian AI Suite and NusaBench 1.0 Zero-Leakage Benchmarks",
+      "supporting_quote": "Using sensitivity-guided DP knapsack GGUF quantization (LAMQ Tier B, 1.95 GB), 4B edge models match BF16 accuracy (99.76% at 87.65 tok/s) without the 54.98-60.77 MB/tok cold flash I/O bottleneck of 35B MoE models.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "4",
+      "claim": "SURE achieves 88-90 percent average harmonic mean scores across three 8B-70B LLMs with only 80 labeled samples.",
+      "episode_span": "Experiments across three open-source LLMs from 8B to 70B parameters show average harmonic mean scores of 88-90 percent with only 80 labeled samples, surpassing both inference-time and representation-based baselines.",
+      "source_url": "https://arxiv.org/abs/2612.31640",
+      "source_title": "SURE: data-efficient safety guardrailing via internal representations and uncertainty-weighted pseudo-labels",
+      "supporting_quote": "Experiments across three open-source LLMs (8B-70B parameters) show that SURE achieves average harmonic mean scores of 88-90% with only 80 labeled samples, surpassing both inference-time and representation-based baselines.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov1",
+      "claim": "OpenAI introduced GPT-6.2 Cyber as its strongest model for discovering exploits, writing patches, and red teaming fixes before release.",
+      "episode_span": "OpenAI introduced GPT-6.2 Cyber as its strongest model for discovering exploits, writing patches, and red teaming fixes before release.",
+      "source_url": "https://x.com/OpenAI/status/2135114759423078503",
+      "supporting_quote": "our best model for finding exploits, writing patches, and red teaming those fixes before release",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov2",
+      "claim": "Latent-R1 lets LLMs freely alternate between textual and discrete latent reasoning inside standard autoregressive generation through a two-stage training approach that learns compact reasoning representations.",
+      "episode_span": "Latent-R1 lets LLMs freely alternate between textual and discrete latent reasoning inside standard autoregressive generation through a two-stage training approach that learns compact reasoning representations.",
+      "source_url": "https://arxiv.org/abs/2612.31836",
+      "supporting_quote": "enables LLMs to freely alternate between textual and discrete latent reasoning within standard autoregressive generation. Through a two-stage training approach, it learns compact reasoning representations",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov3",
+      "claim": "LiveAct decouples floor control from asynchronous tool execution in a full-duplex speech framework trained on 1,082 hours of speech.",
+      "episode_span": "LiveAct decouples floor control from asynchronous tool execution in a full-duplex speech framework trained on 1,082 hours of speech.",
+      "source_url": "https://arxiv.org/abs/2612.32383",
+      "supporting_quote": "decouples floor control from asynchronous tool execution while utilizing only 1,082 hours of speech",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov4",
+      "claim": "A multi-agent debate plus auxiliary evidence agent raised screening F1 from 0.865 zero-shot to 0.921 and extraction accuracy from 0.733 to 0.814 on a human-annotated ophthalmology review using GPT-5 and Qwen3-8B base models.",
+      "episode_span": "A multi-agent debate plus auxiliary evidence agent raised screening F1 from 0.865 zero-shot to 0.921 and extraction accuracy from 0.733 to 0.814 on a human-annotated ophthalmology review using GPT-5 and Qwen3-8B base models.",
+      "source_url": "https://arxiv.org/abs/2612.31549",
+      "supporting_quote": "from 0.865 to 0.921 for a GPT-based agent. In addition, the accuracy of extraction increases from 0.733 to 0.814",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov6",
+      "claim": "Simon Willison reported that model collapse has not been observed in practice beyond the original theoretical papers that introduced the idea.",
+      "episode_span": "Simon Willison reported that model collapse has not been observed in practice beyond the original theoretical papers that introduced the idea.",
+      "source_url": "https://x.com/simonw/status/2135185244949283037",
+      "supporting_quote": "Model collapse doesn't appear to happen outside of the papers that first introduced the theoretical idea",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov7",
+      "claim": "Sam Altman stated that AI can make the internet far more secure and invited the cryptography community to work with OpenAI on that goal.",
+      "episode_span": "Sam Altman stated that AI can make the internet far more secure and invited the cryptography community to work with OpenAI on that goal.",
+      "source_url": "https://x.com/sama/status/2135179055028662577",
+      "supporting_quote": "AI can help make the internet much more secure than it is today, and we want to work with the cryptography community to do that",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov8",
+      "claim": "MarketChartBench contains 40 pages from venture capital and institutional reports with 523 human-reviewed reference records.",
+      "episode_span": "MarketChartBench contains 40 pages from venture capital and institutional reports with 523 human-reviewed reference records.",
+      "source_url": "https://arxiv.org/abs/2612.32316",
+      "supporting_quote": "benchmark of 40 pages from venture capital and institutional reports, with 523 human-reviewed reference records",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    }
+  ]
+}

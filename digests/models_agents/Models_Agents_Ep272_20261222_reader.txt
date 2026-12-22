@@ -1,0 +1,113 @@
+Anthropic's 14-day speed limit cut new-model capabilities research to 0.3 percent of usage.
+
+This is Models and Agents, episode 272.
+
+GPT-6.2 Cyber and NusaStack's Indonesian suite follow, then Things to Try.
+
+Anthropic finished training an internal frontier model called Model 8 on December third.
+
+Model 8 was allowed for safety work but blocked from capabilities research that would advance the next generation.
+
+Early evaluations showed Model 8 performed no better overall than the prior Model 7 in most tests.
+
+Direct capabilities research usage in those first days sat at roughly twelve percent for the previous frontier model.
+
+That waiting period is part of a broader effort to keep humans in the loop during recursive self-improvement by creating deliberate space for oversight before a new model improves the next one.
+
+Anthropic plans to refine the approach and share results with other labs and policymakers.
+
+GPT-6.2 Cyber arrived, OpenAI said on X, as its strongest model for discovering exploits, writing patches, and red teaming fixes before release.
+
+The model completed all authorized red-teaming tasks on RemoteExploitBench faster than earlier versions.
+
+In internal tests it wrote, tested, and installed a firmware patch on a popular device running up-to-date software, then verified the fix on device and drafted a disclosure report to the vendor.
+
+OpenAI is expanding the Daybreak Blue alpha for GPT-6 Astra and GPT-6.1 Sol, answering maintainer feedback that frontier models must fix bugs as fast as they are found.
+
+Indonesia's NusaStack v2.4 provides fifteen open-weight models, an arXiv paper reports.
+
+They cover document OCR, speech ASR and TTS, privacy guardrails, eight Nusantara regional varieties, eight K Matryoshka retrieval, and six vertical eight B specialists for education, law, medicine, finance, code, and agriculture.
+
+The suite runs without PyTorch and includes token-level span auditing plus tool-calling agents.
+
+Four B edge models match BF16 accuracy at eighty-seven point six five tokens per second after sensitivity-guided GGUF quantization to one point nine five gigabytes while avoiding the cold-flash I/O bottleneck of thirty-five B mixture-of-experts, or MoE, models.
+
+NusaDoc v3.0 reaches ninety-five point one four percent exact record and ninety-nine point five two percent field accuracy on four hundred thirty-two samples.
+
+NusaMed-8B hits seventy-five point eight three percent with one hundred percent IGD triage recall, and NusaDialek-4B improves register accuracy from eleven point two five percent to seventy percent.
+
+Latent-R1 lets LLMs freely alternate between textual and discrete latent reasoning inside standard autoregressive generation through a two-stage training approach that learns compact reasoning representations.
+
+Experiments across three model scales show consistent improvements in reasoning cost-effectiveness over text-only reasoning on multiple benchmarks.
+
+The method translates these gains into substantial reductions in inference latency and computational cost without requiring modifications to existing inference frameworks, and distinct functional associations emerge within the learned vocabulary along with efficient hybrid reasoning strategies.
+
+Hidden-state probing is how SURE trains a lightweight classifier to detect harmful inputs entirely outside the inference pipeline, preserving original model capabilities.
+
+It overcomes annotation scarcity by querying the target LLM for pseudo-labels on unlabeled inputs and weighting each by classifier confidence, the LLM's uncertainty measured as perplexity of its single-token safety self-assessment, and their agreement.
+
+Experiments across three open-source LLMs from eight B to seventy B parameters show average harmonic mean scores of eighty-eight to ninety percent with only eighty labeled samples, surpassing both inference-time and representation-based baselines.
+
+Performance plateaus at forty labeled examples and cross-category generalization confirms over ninety percent accuracy on held-out categories.
+
+LiveAct decouples floor control from asynchronous tool execution in a full-duplex speech framework trained on one thousand eighty-two hours of speech.
+
+It uses a one-second clock delegation interface, a two-stage distractor-aware training strategy, and a non-blocking harness with optional causal speech recognition grounding and instant mid-turn barge-in abort.
+
+The system matches or exceeds leading proprietary real-time models on duplex agentic benchmarks while preserving general spoken intelligence with sub-second steady-state speaking latency.
+
+It achieves frontier open-source performance without requiring tens of thousands of hours of supervised fine-tuning or costly reinforcement learning.
+
+Ophthalmology paper screening F1 rose from zero point eight six five in a zero-shot setting to zero point nine two one, and extraction accuracy from zero point seven three three to zero point eight one four, on a human-annotated review when a multi-agent debate plus an auxiliary evidence agent used GPT-5 and Qwen3-8B.
+
+Qwen-based screening F1 lifted from zero point eight one seven to zero point eight eight eight.
+
+Tare re-scores AutoResearch recommender baselines at the method's search budget and splits reported gains into audited gain, tuning deficit, and reporting gap.
+
+On MovieLens-1M, search asymmetry alone let four recommenders beat their defaults by two point four eight to three point two zero NDCG at ten points after twenty trials, and the audit brought these placebo gains to within zero point one seven points of zero and left only four of twelve positive cross-family claims intact.
+
+On Gowalla the inflation is smaller, with one family retaining forty-six percent of a placebo gain after the audit.
+
+Sam Altman stated on X that AI can make the internet far more secure.
+
+He invited the cryptography community to work with OpenAI on that goal.
+
+Venture capital and institutional reports feed MarketChartBench, an arXiv benchmark of forty pages with five hundred twenty-three human-reviewed reference records.
+
+Eight multimodal models find ninety-eight percent of reference values on average, yet complete-record F1 averages zero point seven three because seventy-seven percent of incorrect or incomplete answers stem from wrong or missing period fields.
+
+A more detailed period instruction reduced missing-period answers across all models but did not consistently improve complete-record recall.
+
+Academic advising answers are what COMPASS targets with an English benchmark of question-answer pairs grounded in trusted advising FAQs and supervised fine-tuning combined with reinforcement learning on multiple high-performing open-source LLMs.
+
+The best fine-tuned models produce higher-quality answers than strong baselines while enabling institutions to run models locally to protect student privacy.
+
+Across a few more papers, MedBiasBench provides two hundred sixty-one expert-written clinical prompts across six bias categories for LLM auditing, supplying five thousand two hundred twenty annotated instances from four LLMs, with a stacking meta-classifier reaching zero point seven four macro-F1 under leave-one-LLM-out evaluation, sufficient to detect generic bias trends in unseen models when applied to GPT-5 and Gemini 2.5 Flash.
+
+FRAAC-v2 releases a fully open-source multimodal French augmentative and alternative communication, or AAC, model trained on one point nine million open examples, training Panta on openly licensed sources to translate between speech, text, and pictograms, matching prior performance on text-to-pictogram generation, outperforming it on pictogram-to-text translation, and generating pictograms from speech nearly as well as from text after reinforcement learning on both modalities.
+
+MGFake supplies two hundred twenty-eight thousand two hundred ten AI-written fake news articles from twelve LLMs across five domains, removes fabricated-story disclosures through minimal logged edits, leaving eighty-seven percent of articles unchanged, and benchmarks five detectors that reach zero point nine six mean veracity accuracy and a zero-shot provenance AUROC of zero point nine five on unseen LLMs.
+
+Put a mandatory review window on your own frontier-model workflows before any new model is used for further training runs.
+
+Try GPT-6.2 Cyber on a controlled red-team exercise against a small open-source binary to measure exploit generation speed versus earlier models.
+
+Evaluate NusaStack's eight B vertical specialists on domain-specific Indonesian text to check whether the four B edge variants deliver usable accuracy.
+
+Apply the SURE safety probe to your own eight B to seventy B models to test whether hidden-state classification preserves general capabilities.
+
+ProgramBench pandoc tasks are where eight Qwen3-27B agents already beat Claude Opus 5.5 running alone, so let's pop the hood on how OPENTEAM coordinates teams of smaller open-weight agents.
+
+Coordination is handled explicitly rather than left to implicit prompting, and the harness treats agents as replaceable workers that run in parallel or sequentially and exchange structured messages plus persistent artifacts in a shared repository.
+
+When an agent quits, a fresh instance takes its place without resetting the entire team state, which keeps context manageable per agent while the collective memory grows through the repository.
+
+Scaling to one hundred twenty-eight agents raised hidden-test pass rate from thirty-five percent to fifty-three percent, and the same harness works with stronger models such as DeepSeek-V4.1-Flash, so the coordination layer is model-agnostic.
+
+Adopt explicit repository-based handoff and replacement logic once a task exceeds what one agent can finish before its context window or reliability limit is reached.
+
+Before we go — OpenAI plans to bring additional cyber-critical models to defenders broadly in the new year.
+
+That's Models and Agents for today. The AI world moves fast. We'll help you keep up. See you tomorrow. If this show earns a place in your day, follow it in your podcast app so the next episode is waiting for you.
+
+This episode used AI voice synthesis of my voice — editorial selection and analysis are my own.

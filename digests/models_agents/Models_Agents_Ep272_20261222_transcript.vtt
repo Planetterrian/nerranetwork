@@ -1,0 +1,364 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:29.980
+Anthropics 14-day speed limit cut, new model capabilities research to 0.3% of usage. This is Models &amp; Agents, episode 272. GPT 6.2, Cyber and NUSA stacks Indonesian Suite Follow, then things to try. Anthropic finished training an internal frontier model called Model 8 on December 3rd. Model 8 was allowed for safety work, but blocked from capabilities research that would advance the next generation. Early evaluations showed Model 8 performed no better overall
+
+00:00:29.980 --> 00:00:35.880
+than the prior Model 7 in most tests. Direct capabilities research usage in those first days
+
+00:00:35.880 --> 00:00:41.820
+sat at roughly 12% for the previous frontier model. That waiting period is part of a broader effort
+
+00:00:41.820 --> 00:00:47.220
+to keep humans in the loop during recursive self-improvement by creating deliberate space for oversight
+
+00:00:47.220 --> 00:00:53.000
+before a new model improves the next one. Anthropic plans to refine the approach and share results
+
+00:00:53.000 --> 00:00:54.840
+with other labs and policy makers.
+
+00:00:56.001 --> 00:01:02.321
+GPT 6.2 Cyber arrived, open AI set on X as its strongest model for discovering exploits,
+
+00:01:02.861 --> 00:01:05.641
+writing patches and red teaming fixes before release.
+
+00:01:06.301 --> 00:01:11.261
+The model completed all authorized red teaming tasks on remote exploit bench faster than
+
+00:01:11.261 --> 00:01:12.201
+earlier versions.
+
+00:01:12.661 --> 00:01:17.701
+In internal tests it wrote, tested, and installed a firmware patch on a popular device running
+
+00:01:17.701 --> 00:01:22.961
+up to date software, then verified the fix on device and drafted a disclosure report to
+
+00:01:22.961 --> 00:01:29.721
+the vendor. OpenAI is expanding the daybreak blue alpha for GPT-6 astra and GPT-6.1
+
+00:01:29.721 --> 00:01:35.161
+saw, answering maintainer feedback that frontier models must fix bugs as fast as they are
+
+00:01:35.161 --> 00:01:42.822
+found. Indonesia's NUSA stack B2.4 provides 15 open-weight models, and archive paper reports.
+
+00:01:43.442 --> 00:01:50.542
+They cover document OCR, speech ASR and TTS, privacy guardrails, 8 NUSA regional varieties,
+
+00:01:50.542 --> 00:01:57.442
+8K Matryoshka Retrieval and 6 Vertical 8B Specialists for Education, Law, Medicine, Finance,
+
+00:01:57.762 --> 00:01:58.822
+Code, and Agriculture.
+
+00:01:59.362 --> 00:02:04.862
+The suite runs without PyTorch and includes token-level span auditing plus tool-calling agents.
+
+00:02:05.382 --> 00:02:11.162
+4B Edge Models match BF-16 Accuracy at 87.65 tokens per second.
+
+00:02:11.402 --> 00:02:18.262
+After Sensitivity Guided, GGUF Quantization to 1.95 Gb, while avoiding the cold-flash
+
+00:02:18.262 --> 00:02:22.722
+IO bottleneck of 35B mixture of experts or MOE models.
+
+00:02:23.362 --> 00:02:33.082
+NUSA DOG V3.0 reaches 95.14% exact record, and 99.52% field accuracy on 432 samples.
+
+00:02:33.642 --> 00:02:42.362
+NUSA Med 8B hits 75.83% with 100% IGD triage recall, and NUSA dialect 4B improves register
+
+00:02:42.362 --> 00:02:46.503
+accuracy from 11.25% to 70%.
+
+00:02:46.503 --> 00:02:54.203
+Layton R1 lets LLMs freely alternate between textual and discrete latent reasoning inside standard auto-regressive generation
+
+00:02:54.203 --> 00:02:58.643
+through a two-stage training approach that learns compact reasoning representations.
+
+00:02:59.403 --> 00:03:07.283
+Experiments across three model scales show consistent improvements in reasoning cost effectiveness over text-only reasoning on multiple benchmarks.
+
+00:03:07.283 --> 00:03:12.983
+The method translates these gains into substantial reductions in inference latency and computational
+
+00:03:12.983 --> 00:03:18.663
+cost without requiring modifications to existing inference frameworks, and distinct functional
+
+00:03:18.663 --> 00:03:23.943
+associations emerge within the learned vocabulary along with efficient hybrid reasoning strategies.
+
+00:03:24.737 --> 00:03:29.597
+Hidden State probing is how sure trains a lightweight classifier to detect harmful inputs
+
+00:03:29.597 --> 00:03:34.337
+entirely outside the inference pipeline, preserving original model capabilities.
+
+00:03:34.337 --> 00:03:40.577
+It overcomes annotation scarcity by querying the target LLM for pseudo-labels on unlabeled
+
+00:03:40.577 --> 00:03:43.297
+inputs and waiting each by classifier confidence.
+
+00:03:43.577 --> 00:03:48.837
+The LLM's uncertainty measured as perplexity of its single token safety self-assessment,
+
+00:03:49.237 --> 00:03:50.177
+and their agreement.
+
+00:03:50.837 --> 00:03:56.537
+Experiments across three open-source LLMs from 8B to 70B parameters show average harmonic
+
+00:03:56.537 --> 00:04:03.257
+mean scores of 88-90%, with only 80 labeled samples, surpassing both inference time and
+
+00:04:03.257 --> 00:04:09.437
+representation-based baselines. Performance plateaus at 40 labeled examples and cross-category
+
+00:04:09.437 --> 00:04:13.777
+generalization confirms over 90% accuracy on held-out categories.
+
+00:04:14.761 --> 00:04:20.441
+Live Act decouples floor control from asynchronous tool execution in a full duplex speech framework
+
+00:04:20.441 --> 00:04:26.661
+trained on 1082 hours of speech. It uses a one-second clock delegation interface,
+
+00:04:27.221 --> 00:04:32.181
+a two-stage distractor-aware training strategy, and a non-blocking harness with optional
+
+00:04:32.181 --> 00:04:36.141
+causal speech recognition grounding and instant mid-turned-barge in a board.
+
+00:04:36.561 --> 00:04:42.221
+The system matches or exceeds leading proprietary real-time models on duplex-agentic benchmarks,
+
+00:04:42.581 --> 00:04:47.341
+while preserving general spoken intelligence with sub-second steady-state speaking latency.
+
+00:04:47.781 --> 00:04:52.121
+It achieves frontier open-source performance without requiring tens of thousands of
+
+00:04:52.121 --> 00:04:55.841
+hours of supervised fine-tuning or costly reinforcement learning.
+
+00:04:55.841 --> 00:05:03.508
+Ophthalmology paper screening F1 rose from 0.865 in a zero-shot setting to 0.921,
+
+00:05:04.268 --> 00:05:10.668
+an extraction accuracy from 0.733 to 0.814, on a human annotated review
+
+00:05:10.668 --> 00:05:16.968
+when a multi-agent debate plus an auxiliary evidence agent used GPT-5 and QN3-8B.
+
+00:05:17.588 --> 00:05:22.348
+QN-based screening F1 lifted from 0.817 to 0.88.
+
+00:05:22.348 --> 00:05:22.568
+8.
+
+00:05:23.595 --> 00:05:28.755
+Terror rescores auto research recommender baselines at the methods search budget and splits reported
+
+00:05:28.755 --> 00:05:32.515
+gains into audited gain, tuning deficit and reporting gap.
+
+00:05:32.835 --> 00:05:38.315
+On MovieLens 1M, search asymmetry alone let four recommenders beat their defaults by
+
+00:05:38.315 --> 00:05:46.235
+2.48 to 3.20 NDCG at 10 points after 20 trials, and the audit brought these placebo gains
+
+00:05:46.235 --> 00:05:52.815
+to within 0.17 points of zero, and left only 4 of 12 positive cross-family claims intact.
+
+00:05:53.355 --> 00:05:59.475
+On Gawalla, the inflation is smaller, with one family retaining 46% of a placebo gain after
+
+00:05:59.475 --> 00:06:06.192
+the audit. Sam Altman stated on X that AI can make the internet far more secure. He invited
+
+00:06:06.192 --> 00:06:11.792
+the cryptography community to work with OpenAI on that goal. Venture Capital and Institutional
+
+00:06:11.792 --> 00:06:18.152
+reports feed market chart bench, an archive bench mark of 40 pages with 523 human-reviewed
+
+00:06:18.152 --> 00:06:18.872
+reference records.
+
+00:06:19.472 --> 00:06:25.472
+Eight multimodal models find 98% of reference values on average, yet complete record F1
+
+00:06:25.472 --> 00:06:32.212
+averages 0.73 because 77% of incorrect or incomplete answers stem from wrong or missing
+
+00:06:32.212 --> 00:06:33.172
+period fields.
+
+00:06:33.792 --> 00:06:38.132
+A more detailed period instruction reduced missing period answers across all models,
+
+00:06:38.132 --> 00:06:41.412
+articles, but did not consistently improve complete record recall.
+
+00:06:42.517 --> 00:06:46.977
+Academic advising answers are what compass targets with an English benchmark of question
+
+00:06:46.977 --> 00:06:52.277
+answer pairs grounded in trusted advising FAQs, and supervised fine-tuning combined
+
+00:06:52.277 --> 00:06:56.337
+with reinforcement learning on multiple high-performing open-source LLMs.
+
+00:06:56.857 --> 00:07:01.457
+The best fine-tune models produce higher-quality answers than strong baselines while enabling
+
+00:07:01.457 --> 00:07:04.877
+institutions to run models locally to protect student privacy.
+
+00:07:04.877 --> 00:07:10.833
+across a few more papers Med bias bench provides 261 expert written clinical
+
+00:07:10.833 --> 00:07:17.273
+prompts across six bias categories for LLM auditing supplying 5,220 annotated
+
+00:07:17.273 --> 00:07:23.693
+instances from four LLMs with a stacking metaclassifier reaching 0.74 macro F1
+
+00:07:23.693 --> 00:07:28.953
+under leave one LLM out evaluation sufficient to detect generic bias trends in
+
+00:07:28.953 --> 00:07:33.373
+unseen models when applied to GPT-5 and Gemini 2.5 flash.
+
+00:07:33.373 --> 00:07:39.953
+FRAC V2 releases a fully open source multimodal French augmentative and alternative communication,
+
+00:07:40.453 --> 00:07:47.433
+or AAC, model trained on 1.9 million open examples, training Panta on openly licensed sources
+
+00:07:47.433 --> 00:07:53.193
+to translate between speech, text, and pictograms, matching prior performance on text to pictogram
+
+00:07:53.193 --> 00:07:58.893
+generation, outperforming it on pictogram to text translation, and generating pictograms
+
+00:07:58.893 --> 00:08:00.773
+from speech nearly as well as from text
+
+00:08:00.773 --> 00:08:03.453
+after reinforcement learning on both modalities.
+
+00:08:04.053 --> 00:08:09.033
+MG fake supplies 228,210 AI-written fake news articles
+
+00:08:09.033 --> 00:08:11.453
+from 12 LLMs across five domains,
+
+00:08:11.913 --> 00:08:14.033
+removes fabricated story disclosures
+
+00:08:14.033 --> 00:08:17.053
+through minimal logged edits, leaving 87%
+
+00:08:17.053 --> 00:08:20.253
+of articles unchanged, and benchmarks five detectors
+
+00:08:20.253 --> 00:08:23.393
+that reach 0.96 mean veracity accuracy,
+
+00:08:23.913 --> 00:08:27.313
+and a zero-shot provenance AUROC of 0.95
+
+00:08:27.313 --> 00:08:29.093
+5 on unseen LLMs.
+
+00:08:30.057 --> 00:08:34.857
+Put a mandatory review window on your own frontier model workflows before any new model is
+
+00:08:34.857 --> 00:08:36.397
+used for further training runs.
+
+00:08:36.857 --> 00:08:42.577
+Try GPT 6.2 Cyber on a controlled red team exercise against a small open-source binary
+
+00:08:42.577 --> 00:08:45.917
+to measure exploit generation speed versus earlier models.
+
+00:08:46.537 --> 00:08:51.777
+Evaluate NUSA STAC's 8B vertical specialists on domain-specific Indonesian text to check
+
+00:08:51.777 --> 00:08:54.837
+whether the 4B edge variants deliver usable accuracy.
+
+00:08:54.837 --> 00:09:00.517
+Apply the Sure Safety Probe to your own 8-B to 70-B models to test whether hidden state
+
+00:09:00.517 --> 00:09:02.937
+classification preserves general capabilities.
+
+00:09:03.937 --> 00:09:11.237
+Program Bench Pandoctasks are where 8 Quinn 3-27B agents already beat Claude Opus 5.5 running
+
+00:09:11.237 --> 00:09:11.557
+alone.
+
+00:09:12.137 --> 00:09:16.597
+So let's pop the hood on how OpenTeam coordinates teams of smaller open-weight agents.
+
+00:09:17.297 --> 00:09:21.117
+Coordination is handled explicitly rather than left to implicit prompting.
+
+00:09:21.117 --> 00:09:25.977
+and the Harness treats agents as replaceable workers that run in parallel or sequentially,
+
+00:09:26.497 --> 00:09:30.677
+and exchange structured messages plus persistent artifacts in a shared repository.
+
+00:09:31.337 --> 00:09:36.277
+When an agent quits, a fresh instance takes its place without resetting the entire team state,
+
+00:09:36.677 --> 00:09:41.617
+which keeps context manageable per agent while the collective memory grows through the repository.
+
+00:09:42.337 --> 00:09:48.277
+Scaling to 128 agents raised hidden test pass rate from 35% to 53%,
+
+00:09:48.277 --> 00:09:54.637
+And the same harness works with stronger models such as deep-seag V4.1 Flash, so the coordination
+
+00:09:54.637 --> 00:09:56.317
+layer is model agnostic.
+
+00:09:57.077 --> 00:10:02.857
+Adopt explicit repository-based handoff and replacement logic once a task exceeds what one agent can
+
+00:10:02.857 --> 00:10:06.477
+finish before its context window or reliability limit is reached.
+
+00:10:07.362 --> 00:10:12.502
+Before we go, open AI plans to bring additional cybercritical models to defenders broadly
+
+00:10:12.502 --> 00:10:13.262
+in the new year.
+
+00:10:13.842 --> 00:10:15.502
+That's models and agents for today.
+
+00:10:16.082 --> 00:10:17.462
+The AI world moves fast.
+
+00:10:17.462 --> 00:10:22.342
+will help you keep up. See you tomorrow. If this show earns a place in your day,
+
+00:10:22.642 --> 00:10:26.722
+follow it in your podcast app so the next episode is waiting for you. This
+
+00:10:26.722 --> 00:10:32.382
+episode used AI voice synthesis of my voice. Editorial selection and analysis are my own.

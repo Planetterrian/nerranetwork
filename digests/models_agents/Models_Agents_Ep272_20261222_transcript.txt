@@ -1,0 +1,121 @@
+Anthropics 14-day speed limit cut, new model capabilities research to 0.3% of usage. This is Models & Agents, episode 272. GPT 6.2, Cyber and NUSA stacks Indonesian Suite Follow, then things to try. Anthropic finished training an internal frontier model called Model 8 on December 3rd. Model 8 was allowed for safety work, but blocked from capabilities research that would advance the next generation. Early evaluations showed Model 8 performed no better overall
+than the prior Model 7 in most tests. Direct capabilities research usage in those first days
+sat at roughly 12% for the previous frontier model. That waiting period is part of a broader effort
+to keep humans in the loop during recursive self-improvement by creating deliberate space for oversight
+before a new model improves the next one. Anthropic plans to refine the approach and share results
+with other labs and policy makers.
+GPT 6.2 Cyber arrived, open AI set on X as its strongest model for discovering exploits,
+writing patches and red teaming fixes before release.
+The model completed all authorized red teaming tasks on remote exploit bench faster than
+earlier versions.
+In internal tests it wrote, tested, and installed a firmware patch on a popular device running
+up to date software, then verified the fix on device and drafted a disclosure report to
+the vendor. OpenAI is expanding the daybreak blue alpha for GPT-6 astra and GPT-6.1
+saw, answering maintainer feedback that frontier models must fix bugs as fast as they are
+found. Indonesia's NUSA stack B2.4 provides 15 open-weight models, and archive paper reports.
+They cover document OCR, speech ASR and TTS, privacy guardrails, 8 NUSA regional varieties,
+8K Matryoshka Retrieval and 6 Vertical 8B Specialists for Education, Law, Medicine, Finance,
+Code, and Agriculture.
+The suite runs without PyTorch and includes token-level span auditing plus tool-calling agents.
+4B Edge Models match BF-16 Accuracy at 87.65 tokens per second.
+After Sensitivity Guided, GGUF Quantization to 1.95 Gb, while avoiding the cold-flash
+IO bottleneck of 35B mixture of experts or MOE models.
+NUSA DOG V3.0 reaches 95.14% exact record, and 99.52% field accuracy on 432 samples.
+NUSA Med 8B hits 75.83% with 100% IGD triage recall, and NUSA dialect 4B improves register
+accuracy from 11.25% to 70%.
+Layton R1 lets LLMs freely alternate between textual and discrete latent reasoning inside standard auto-regressive generation
+through a two-stage training approach that learns compact reasoning representations.
+Experiments across three model scales show consistent improvements in reasoning cost effectiveness over text-only reasoning on multiple benchmarks.
+The method translates these gains into substantial reductions in inference latency and computational
+cost without requiring modifications to existing inference frameworks, and distinct functional
+associations emerge within the learned vocabulary along with efficient hybrid reasoning strategies.
+Hidden State probing is how sure trains a lightweight classifier to detect harmful inputs
+entirely outside the inference pipeline, preserving original model capabilities.
+It overcomes annotation scarcity by querying the target LLM for pseudo-labels on unlabeled
+inputs and waiting each by classifier confidence.
+The LLM's uncertainty measured as perplexity of its single token safety self-assessment,
+and their agreement.
+Experiments across three open-source LLMs from 8B to 70B parameters show average harmonic
+mean scores of 88-90%, with only 80 labeled samples, surpassing both inference time and
+representation-based baselines. Performance plateaus at 40 labeled examples and cross-category
+generalization confirms over 90% accuracy on held-out categories.
+Live Act decouples floor control from asynchronous tool execution in a full duplex speech framework
+trained on 1082 hours of speech. It uses a one-second clock delegation interface,
+a two-stage distractor-aware training strategy, and a non-blocking harness with optional
+causal speech recognition grounding and instant mid-turned-barge in a board.
+The system matches or exceeds leading proprietary real-time models on duplex-agentic benchmarks,
+while preserving general spoken intelligence with sub-second steady-state speaking latency.
+It achieves frontier open-source performance without requiring tens of thousands of
+hours of supervised fine-tuning or costly reinforcement learning.
+Ophthalmology paper screening F1 rose from 0.865 in a zero-shot setting to 0.921,
+an extraction accuracy from 0.733 to 0.814, on a human annotated review
+when a multi-agent debate plus an auxiliary evidence agent used GPT-5 and QN3-8B.
+QN-based screening F1 lifted from 0.817 to 0.88.
+8.
+Terror rescores auto research recommender baselines at the methods search budget and splits reported
+gains into audited gain, tuning deficit and reporting gap.
+On MovieLens 1M, search asymmetry alone let four recommenders beat their defaults by
+2.48 to 3.20 NDCG at 10 points after 20 trials, and the audit brought these placebo gains
+to within 0.17 points of zero, and left only 4 of 12 positive cross-family claims intact.
+On Gawalla, the inflation is smaller, with one family retaining 46% of a placebo gain after
+the audit. Sam Altman stated on X that AI can make the internet far more secure. He invited
+the cryptography community to work with OpenAI on that goal. Venture Capital and Institutional
+reports feed market chart bench, an archive bench mark of 40 pages with 523 human-reviewed
+reference records.
+Eight multimodal models find 98% of reference values on average, yet complete record F1
+averages 0.73 because 77% of incorrect or incomplete answers stem from wrong or missing
+period fields.
+A more detailed period instruction reduced missing period answers across all models,
+articles, but did not consistently improve complete record recall.
+Academic advising answers are what compass targets with an English benchmark of question
+answer pairs grounded in trusted advising FAQs, and supervised fine-tuning combined
+with reinforcement learning on multiple high-performing open-source LLMs.
+The best fine-tune models produce higher-quality answers than strong baselines while enabling
+institutions to run models locally to protect student privacy.
+across a few more papers Med bias bench provides 261 expert written clinical
+prompts across six bias categories for LLM auditing supplying 5,220 annotated
+instances from four LLMs with a stacking metaclassifier reaching 0.74 macro F1
+under leave one LLM out evaluation sufficient to detect generic bias trends in
+unseen models when applied to GPT-5 and Gemini 2.5 flash.
+FRAC V2 releases a fully open source multimodal French augmentative and alternative communication,
+or AAC, model trained on 1.9 million open examples, training Panta on openly licensed sources
+to translate between speech, text, and pictograms, matching prior performance on text to pictogram
+generation, outperforming it on pictogram to text translation, and generating pictograms
+from speech nearly as well as from text
+after reinforcement learning on both modalities.
+MG fake supplies 228,210 AI-written fake news articles
+from 12 LLMs across five domains,
+removes fabricated story disclosures
+through minimal logged edits, leaving 87%
+of articles unchanged, and benchmarks five detectors
+that reach 0.96 mean veracity accuracy,
+and a zero-shot provenance AUROC of 0.95
+5 on unseen LLMs.
+Put a mandatory review window on your own frontier model workflows before any new model is
+used for further training runs.
+Try GPT 6.2 Cyber on a controlled red team exercise against a small open-source binary
+to measure exploit generation speed versus earlier models.
+Evaluate NUSA STAC's 8B vertical specialists on domain-specific Indonesian text to check
+whether the 4B edge variants deliver usable accuracy.
+Apply the Sure Safety Probe to your own 8-B to 70-B models to test whether hidden state
+classification preserves general capabilities.
+Program Bench Pandoctasks are where 8 Quinn 3-27B agents already beat Claude Opus 5.5 running
+alone.
+So let's pop the hood on how OpenTeam coordinates teams of smaller open-weight agents.
+Coordination is handled explicitly rather than left to implicit prompting.
+and the Harness treats agents as replaceable workers that run in parallel or sequentially,
+and exchange structured messages plus persistent artifacts in a shared repository.
+When an agent quits, a fresh instance takes its place without resetting the entire team state,
+which keeps context manageable per agent while the collective memory grows through the repository.
+Scaling to 128 agents raised hidden test pass rate from 35% to 53%,
+And the same harness works with stronger models such as deep-seag V4.1 Flash, so the coordination
+layer is model agnostic.
+Adopt explicit repository-based handoff and replacement logic once a task exceeds what one agent can
+finish before its context window or reliability limit is reached.
+Before we go, open AI plans to bring additional cybercritical models to defenders broadly
+in the new year.
+That's models and agents for today.
+The AI world moves fast.
+will help you keep up. See you tomorrow. If this show earns a place in your day,
+follow it in your podcast app so the next episode is waiting for you. This
+episode used AI voice synthesis of my voice. Editorial selection and analysis are my own.
