@@ -111,6 +111,10 @@ class TestSameShowShift:
         assert "short_reach_d3_same_show_ratio_en" in out
 
 
+MOTION_OFF_2026_12_22 = ("ai_chips", "mag7", "models_agents", "modern_investing",
+                         "omni_view", "unintended_consequences")
+
+
 class TestHookMotionOnEveryEnShortShow:
     def test_every_en_show_that_uploads_a_hook_short_runs_the_clip(self):
         from engine.config import load_config
@@ -126,6 +130,10 @@ class TestHookMotionOnEveryEnShortShow:
             # The interview show is not a run_show show and the weekly
             # dialogue show renders no hook Short of its own.
             if cfg.slug in ("age_of_ai", "dp_pod"):
+                continue
+            # Dec 22 2026: the readout read MISS and the clip came off where
+            # the holdout matched it (tests/test_video_check_2026_12_22.py).
+            if cfg.slug in MOTION_OFF_2026_12_22:
                 continue
             if (getattr(cfg.youtube, "channel", "en") or "en") != "en":
                 continue

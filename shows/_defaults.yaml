@@ -665,7 +665,9 @@ youtube:
   # Dec 1 2026: the hook Short also skips "This is <Show>, episode N."
   # (3.1 s at the six-second mark) on half the episodes, by a hash arm.
   # off | ab | on. Experiment shorts-skip-identity-2026-12-01.
-  shorts_skip_identity: "off"
+  # Dec 22 2026: "ab" (it had shipped off and its Dec 22 readout had no
+  # Shorts to read). Readout Jan 12 2027.
+  shorts_skip_identity: ab
   # Nov 24 2026: the EN long-form skips the map on ODD episode numbers and
   # keeps it on even ones (the A/B; render-only, the episode keeps it).
   # Experiment long-form-skip-map-2026-11-24. "on" after a HIT, "off" to stop.
@@ -677,6 +679,12 @@ youtube:
   # map cut). Patrick, Dec 1 (15a). Experiment long-form-story-body-2026-12-01,
   # readout Jan 5 2027.
   long_form_story_body: ab
+  # Dec 22 2026: the long-form opens on its own first scene in motion on
+  # half the episodes (engine/long_form_motion.py, a hash arm, about $0.19 a
+  # clip; a shortfall opens on the still). Held since Dec 1 for the map-cut
+  # verdict, which read no difference on Dec 15. Experiment
+  # long-form-motion-open-2026-12-01, readout Jan 12 2027.
+  long_form_motion_open: ab
   description_prompt_file: shows/prompts/youtube_description_intro.txt
   pinned_comment_template: |
     🎧 Full episode + show notes: {show_page_url}

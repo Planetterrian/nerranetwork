@@ -9813,8 +9813,8 @@ experiments:
     title: "The EN long-form opens on its own first scene in motion (image to video), held for the map-cut readout"
     area: youtube
     shipped: 2026-12-01
-    readout: 2026-12-29
-    status: decide
+    readout: 2027-01-12
+    status: reading
     baseline: >
       Median of 141 EN long-form retention curves Sep 16 - Nov 21: 0.85 of
       viewers at 10 s, 0.47 at 30 s (docs/reviews/youtube_growth_review_2026_11_24.md).
@@ -9844,6 +9844,9 @@ experiments:
       schedule and every card are unchanged). Rehearsal
       scripts/rehearse_long_form_motion.py. Guards
       tests/test_long_form_motion_2026_12_01.py.
+    # Dec 22 2026: turned on as "ab" in shows/_defaults.yaml (it had shipped
+    # off and was never switched on); readout moved to Jan 12 2027.
+    # docs/reviews/video_check_2026_12_22.md.
   - id: long-form-story-body-2026-12-01
     title: "The EN long-form body shows each story its own pictures, sized to its airtime, with a label that names the story"
     area: youtube
@@ -9985,7 +9988,7 @@ experiments:
     area: youtube
     shipped: 2026-12-01
     readout: 2026-12-15
-    status: reading
+    status: done
     metric: short_reach_d3_same_show_ratio_en
     baseline: 1.12
     target: >
@@ -10011,6 +10014,15 @@ experiments:
       ($0.13 a clip, about $1.20 a day for the nine). Review
       docs/reviews/video_misses_2026_12_01.md; guards
       tests/test_video_misses_2026_12_01.py, tests/test_hook_short_motion.py.
+    outcome: >
+      READ 2026-12-22: MISS. short_reach_d3_same_show_ratio_en read 0.5 against
+      the 1.5 target. On the nine shows, hook Shorts sat at 0-5 views at day 3
+      with or without the clip, and the one-in-five holdout (3 Shorts a show)
+      matched or beat it on AI Chips, MAG 7, M&A, Omni View, Planetterrian and
+      UC. Clip off on AI Chips, MAG 7, M&A, MIT, Omni View and UC; kept on
+      FPD and MAB (clip ahead), on Planetterrian (its clip also opens the
+      RU/FR dub Shorts, where the reach is) and on the three flagships.
+      docs/reviews/video_check_2026_12_22.md.
   - id: youtube-release-ab-2026-12-01
     title: "Half the EN episodes go public on upload instead of waiting for the morning slot"
     area: youtube
@@ -10095,8 +10107,8 @@ experiments:
     title: "The hook Short skips \"This is <Show>, episode N.\" as well as the map (shipped off)"
     area: youtube
     shipped: 2026-12-01
-    readout: 2026-12-22
-    status: decide
+    readout: 2027-01-12
+    status: reading
     baseline: >
       Since the map was cut from the hook Short (Oct 30) the Short still
       says "This is <Show>, episode N." at about 5.8 s, for 3.1 s (median of
@@ -10130,6 +10142,9 @@ experiments:
       Investing keeps it); run_show._short_source. Checked on 105 committed
       episodes Nov 25 - Dec 1: the cut found on all but Modern Investing's
       disclaimer episodes. Guards tests/test_shorts_skip_identity_2026_12_01.py.
+    # Dec 22 2026: turned on as "ab" in shows/_defaults.yaml (it had shipped
+    # off and was never switched on); readout moved to Jan 12 2027.
+    # docs/reviews/video_check_2026_12_22.md.
   - id: dub-hook-motion-2026-11-29
     title: "The RU and FR hook Shorts open on the EN hook Short's motion clip, at no model cost"
     area: youtube

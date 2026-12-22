@@ -229,6 +229,63 @@ def _execute_with_retry(build_request, what: str):
             raise
 
 
+#: Dec 22 2026: the Analytics report returns a row only for a video that had
+#: activity in the window, so a Short nobody watched was simply ABSENT from
+#: api/youtube_stats.json, and api/youtube_early_reach.json never recorded it
+#: at age 3 — the day-3 medians were read over the videos that got views.
+#: On the Planetterrian dubs (live Dec 11) 7 of 8 RU hook Shorts were missing
+#: at day 3, so the same-episode read had n = 1. A video the index lists, old
+#: enough to be past the report's lag and missing from a batch whose query
+#: SUCCEEDED, is a measured zero. A failed batch fills nothing (unread is
+#: never 0).
+QUIET_MIN_AGE_DAYS = 3
+
+
+def quiet_video_zeros(rows: List[dict], batch: List[str], got: Dict[str, dict],
+                      start: str, end: str,
+                      min_age_days: int = QUIET_MIN_AGE_DAYS) -> Dict[str, dict]:
+    """Zero rows for the videos of a SUCCEEDED *batch* the report left out.
+
+    Only for a video published inside the window (``start`` .. ``end``) and
+    at least *min_age_days* before ``end``. Pure; the caller passes only a
+    batch whose query did not fail.
+    """
+    try:
+        last = (_dt.date.fromisoformat(end[:10])
+                - _dt.timedelta(days=min_age_days)).isoformat()
+    except ValueError:
+        return {}
+    by_id = {r.get("video_id"): r for r in rows}
+    out: Dict[str, dict] = {}
+    for vid in batch:
+        if vid in got:
+            continue
+        r = by_id.get(vid) or {}
+        pub = str(r.get("published") or "")[:10]
+        if not pub or pub < start[:10] or pub > last:
+            continue
+        out[vid] = {"views": 0, "estimatedMinutesWatched": 0,
+                    "averageViewDuration": 0, "averageViewPercentage": 0,
+                    "subscribersGained": 0, "subscribersLost": 0,
+                    "no_activity": True}
+    return out
+
+
+def covered_zeros(rows: List[dict], quiet: Dict[str, dict],
+                  answered: Dict[str, dict]) -> Dict[str, dict]:
+    """The *quiet* zeros whose publish day the report covers on this channel.
+
+    Covered = on or before the newest publish date among this channel's
+    *rows* that the report answered (``answered``, the metrics by video id).
+    Nothing answered = nothing covered.
+    """
+    pub = {r.get("video_id"): str(r.get("published") or "")[:10] for r in rows}
+    newest = max((pub[v] for v in pub if v in answered and pub[v]), default="")
+    if not newest:
+        return {}
+    return {vid: z for vid, z in quiet.items() if pub.get(vid, "") and pub[vid] <= newest}
+
+
 def _query_batch(service, video_ids: List[str], start: str, end: str) -> Dict[str, dict]:
     """Return {video_id: {metric: value}} for a batch of ids. {} on error."""
     try:
@@ -972,6 +1029,9 @@ def fetch(digests_dir: Path, days: int,
     long_curve_candidates: List[dict] = []
     short_curve_candidates: List[dict] = []
     any_data = False
+    # Dec 22 2026: measured zeros (quiet_video_zeros), joined after the curve
+    # queries so a video nobody watched never spends a curve.
+    quiet_rows: Dict[str, dict] = {}
     del _FAILED_QUERIES[:]
     for channel, rows in by_channel.items():
         creds = get_channel_credentials_from_env(channel)
@@ -999,12 +1059,20 @@ def fetch(digests_dir: Path, days: int,
                     })
             copy_rows.extend(channel_copy_rows)
         ids = [r["video_id"] for r in rows] + [r["video_id"] for r in channel_copy_rows]
+        channel_quiet: Dict[str, dict] = {}
         for i in range(0, len(ids), _BATCH):
             batch = ids[i:i + _BATCH]
+            _failed_before = len(_FAILED_QUERIES)
             got = _query_batch(service, batch, start, end)
             if got:
                 any_data = True
             metrics_by_video.update(got)
+            if len(_FAILED_QUERIES) == _failed_before:
+                channel_quiet.update(quiet_video_zeros(rows, batch, got, start, end))
+        # A zero only for a publish day the report demonstrably covers: some
+        # video on this channel published that day or later has a row (a
+        # night the whole report lags must not freeze zeros at age 3).
+        quiet_rows.update(covered_zeros(rows, channel_quiet, metrics_by_video))
         # Channel-level snapshot + 30-day day-series (subs growth).
         snap = _channel_snapshot(creds) or {}
         series = _channel_day_series(service)
@@ -1146,6 +1214,8 @@ def fetch(digests_dir: Path, days: int,
             return {"retention_curve": prev[0], "curve_fetched_at": prev[1]}
         return {}
 
+    for _vid, _zero in quiet_rows.items():
+        metrics_by_video.setdefault(_vid, _zero)
     shows: Dict[str, dict] = defaultdict(lambda: {"videos": []})
     for v in videos + copy_rows:
         m = metrics_by_video.get(v["video_id"])
@@ -1191,6 +1261,9 @@ def fetch(digests_dir: Path, days: int,
             "average_view_percentage": float(m.get("averageViewPercentage", 0) or 0),
             "subscribers_gained": int(float(m.get("subscribersGained", 0) or 0)),
             "subscribers_lost": int(float(m.get("subscribersLost", 0) or 0)),
+            # Dec 22 2026: true when the report had no row for it (a measured
+            # zero, see quiet_video_zeros); absent otherwise.
+            **({"no_activity": True} if m.get("no_activity") else {}),
             # Retention curve: fetched fresh tonight (every long of the
             # last RETENTION_CURVE_DAYS, the top Shorts), otherwise CARRIED
             # FORWARD from the previous stats file with the date it was

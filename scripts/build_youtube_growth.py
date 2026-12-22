@@ -83,6 +83,25 @@ def _analytics_week_views(day_series: Optional[list], end: _dt.date) -> Optional
     return sum(by_day[d] for d in days)
 
 
+def _analytics_week(day_series: Optional[list], end: _dt.date) -> Optional[tuple]:
+    """``(views, net_subscribers)`` for the seven days ending *end*, from the
+    Analytics ``day_series``; ``None`` unless all seven days are there."""
+    views = _analytics_week_views(day_series, end)
+    if views is None:
+        return None
+    by_day = {}
+    for row in day_series or []:
+        try:
+            by_day[str(row["day"])] = (int(row["subscribersGained"])
+                                       - int(row["subscribersLost"]))
+        except (KeyError, TypeError, ValueError):
+            continue
+    days = [(end - _dt.timedelta(days=i)).isoformat() for i in range(7)]
+    if not all(d in by_day for d in days):
+        return None
+    return views, sum(by_day[d] for d in days)
+
+
 def weekly_series(history: Optional[dict], weeks: int = WEEKS,
                   stats: Optional[dict] = None) -> Dict[str, List[dict]]:
     """Per channel: ``[{week_ending, subscribers, net_subscribers, views}]``.
@@ -113,6 +132,21 @@ def weekly_series(history: Optional[dict], weeks: int = WEEKS,
             end = last - _dt.timedelta(days=7 * i)
             a, b = days.get((end - _dt.timedelta(days=7)).isoformat()), days.get(end.isoformat())
             if not a or not b:
+                # Dec 22 2026: the nightly skipped a day (EN has no snapshot on
+                # Nov 9, 16, 23 or 30), and a week missing either end used to
+                # vanish. The Analytics day_series fills it when it covers all
+                # seven days; otherwise the week stays out.
+                filled_week = _analytics_week(
+                    (channel_stats.get(ch) or {}).get("day_series"), end)
+                if filled_week is None:
+                    continue
+                rows.append({
+                    "week_ending": end.isoformat(),
+                    "subscribers": int(b["subscribers"]) if b and b.get("subscribers") is not None else None,
+                    "net_subscribers": filled_week[1],
+                    "views": filled_week[0],
+                    "views_source": "analytics",
+                })
                 continue
             try:
                 views = int(b["total_views"]) - int(a["total_views"])
@@ -147,7 +181,20 @@ def growth_summary(series: List[dict]) -> dict:
             return None
         return sum(r[key] for r in rows)
 
-    recent, prior = series[-4:], series[-8:-4]
+    # Dec 22 2026: four ROWS are not four weeks. With the weeks ending Nov 9 -
+    # Dec 7 missing, "views_4w" summed Dec 21, Dec 14, Nov 2 and Oct 26. A
+    # block counts only when its weeks end seven days apart, the recent block
+    # ending on the newest week and the prior block the week before it.
+    def _block(rows, last_end):
+        if len(rows) != 4 or last_end is None:
+            return []
+        ends = [_dt.date.fromisoformat(r["week_ending"]) for r in rows]
+        want = [last_end - _dt.timedelta(days=7 * i) for i in (3, 2, 1, 0)]
+        return rows if ends == want else []
+
+    newest = _dt.date.fromisoformat(series[-1]["week_ending"]) if series else None
+    recent = _block(series[-4:], newest)
+    prior = _block(series[-8:-4], newest - _dt.timedelta(days=28) if newest else None)
     return {
         "net_subscribers_4w": _sum(recent, "net_subscribers"),
         "net_subscribers_prior_4w": _sum(prior, "net_subscribers"),

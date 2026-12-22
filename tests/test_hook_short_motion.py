@@ -317,10 +317,11 @@ class TestWiring:
         # Dec 1 2026: every EN show that uploads a hook Short runs the clip
         # (docs/reviews/video_misses_2026_12_01.md); the 1-in-5 holdout in
         # _defaults.yaml is the same-show control on every one of them.
-        for slug in ("tesla", "spacex", "fascinating_frontiers", "ai_chips",
-                     "first_principles", "mag7", "models_agents",
-                     "models_agents_beginners", "modern_investing",
-                     "omni_view", "planetterrian", "unintended_consequences"):
+        # Dec 22 2026: off again on six shows after the MISS readout
+        # (tests/test_video_check_2026_12_22.py pins those).
+        for slug in ("tesla", "spacex", "fascinating_frontiers",
+                     "first_principles", "models_agents_beginners",
+                     "planetterrian"):
             data = yaml.safe_load((ROOT / "shows" / f"{slug}.yaml").read_text(encoding="utf-8"))
             assert data["youtube"]["hook_short_motion"] is True, slug
             assert data["youtube"]["hook_short_motion_model"] in IMAGE_TO_VIDEO_MODELS, slug
