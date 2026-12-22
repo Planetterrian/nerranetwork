@@ -1465,6 +1465,7 @@ def parse_chapters(
     story_headlines: Optional[List[str]] = None,
     known_sections_only: bool = False,
     digest_text: str = "",
+    lead_title: str = "",
 ) -> List[Chapter]:
     """Parse a podcast script to identify section boundaries.
 
@@ -1482,6 +1483,11 @@ def parse_chapters(
         The episode digest. Used only by markers that set
         ``digest_section``: when such a marker's phrase is not spoken, the
         chapter starts where that digest section's content begins.
+    lead_title:
+        The episode's app title (``engine.app_title``) when it differs from
+        the hook. It names the lead chapter where the hook is too long to
+        title it whole and no headline of the lead's own fits, ahead of the
+        digest's bare section label ("Top Story"). "" keeps that label.
 
     Returns
     -------
@@ -1949,6 +1955,19 @@ def parse_chapters(
         head = chapters[0]
         _lead_heads = _title_candidates(story_headlines or [], digest_text)
         _lead_name, _lead_toks = _lead_section_for_hook(digest_text, _lead_heads)
+        # Dec 22 2026: the bare label titled the lead chapter on 31 of the
+        # last 40 episodes of AI Chips, Models & Agents, Beginners and
+        # Prediction Markets (their leads sit under "### Top Story" with no
+        # headline, and their hooks run past the 80-character budget), and
+        # the publish guard flagged every one. The episode's app title is
+        # a whole headline for the same story, so it replaces a GENERIC
+        # label only: a named section (Modern Investing's Strategy
+        # Spotlight, the narrative shows' structure) keeps its name.
+        from engine.publish_guards import lead_title_is_generic
+        _app_lead = _whole_title(lead_title or "")
+        if (_app_lead and len(_app_lead) <= HEADLINE_TITLE_MAX
+                and lead_title_is_generic(_lead_name)):
+            _lead_name = _app_lead
         _off_hook = _headlines_off_hook(story_ctx, _lead_heads, digest_text)
         found = _lead_story_split(lines, head, _lead_heads,
                                   max_chars=HEADLINE_TITLE_MAX,
