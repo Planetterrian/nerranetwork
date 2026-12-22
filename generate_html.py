@@ -5796,12 +5796,48 @@ def personal_front_payload(shows, *, gallery_root, now, root=None):
     }
 
 
-def write_personal_front(shows, *, gallery_root, now, output_dir=None):
+def developing_json(developing):
+    """The front page's Developing stories as plain rows for a reader that is
+    not the template (the iOS app, Dec 22 2026): the SAME threads
+    :func:`engine.newsroom.developing_stories` found for the page, so the
+    app never runs a second matcher. Each row: ``days``, ``shows`` (names),
+    ``latest`` and ``earlier`` tellings as ``{headline, url, show_name, day,
+    iso}``. ``url`` is the episode article or ''. Nothing here is written by
+    a model and nothing is clipped."""
+    def _telling(t):
+        stamp = t.get("stamp") or {}
+        return {"headline": str(t.get("headline") or ""),
+                "url": str(t.get("url") or ""),
+                "show_name": str(t.get("show_name") or ""),
+                "day": str(stamp.get("day") or ""),
+                "iso": str(stamp.get("iso") or "")}
+    rows = []
+    for thread in developing or []:
+        latest = thread.get("latest") or {}
+        if not latest.get("headline"):
+            continue
+        rows.append({
+            "days": int(thread.get("days") or 0),
+            "shows": [str(s.get("name") or "") for s in thread.get("shows") or [] if s.get("name")],
+            "latest": _telling(latest),
+            "earlier": [_telling(t) for t in thread.get("earlier") or [] if t.get("headline")],
+        })
+    return rows
+
+
+def write_personal_front(shows, *, gallery_root, now, output_dir=None, developing=None):
     """Write ``api/personal_front.json`` and the watch page built from the
     same rows; never raises (a member page's data is never worth the
-    homepage)."""
+    homepage).
+
+    *developing* (Dec 22 2026) is the homepage's own Developing stories
+    list; when the homepage build passes it, the file carries it as
+    ``developing`` (:func:`developing_json`) so the app shows the threads
+    the front page shows. A caller that passes nothing writes no key."""
     try:
         payload = personal_front_payload(shows, gallery_root=gallery_root, now=now)
+        if developing is not None:
+            payload["developing"] = developing_json(developing)
         out = (Path(output_dir) if output_dir else ROOT) / "api" / "personal_front.json"
         out.parent.mkdir(parents=True, exist_ok=True)
         # Oct 31 2026: a third of the day's rewrites changed only
@@ -6298,7 +6334,7 @@ def generate_network_page(*, dry_run=False, output_dir=None, all_shows=None,
     # Oct 28 2026: My Nerra lays out each member's own lineup from the same
     # story data, refreshed with every homepage build.
     write_personal_front(shows, gallery_root=gallery_root, now=now,
-                         output_dir=output_dir)
+                         output_dir=output_dir, developing=developing)
     return out_path
 
 
