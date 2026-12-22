@@ -1062,6 +1062,36 @@ if (which === "server_turns_advance_the_round") {
   out.lastInstructions = instructions[instructions.length - 1] || "";
   out.acks = __acksOut();
   out.feedback = run("guestFeedback");
+} else if (which === "steer_ready") {
+  // Dec 22 2026: the studio's buttons appear at her first real question.
+  out.steps = [];
+  const said = ["Hi Dennis, so glad you're here. How's your morning going?",
+                "Great to hear. I'm Mira, the AI host of the show.",
+                "So, what made you start working on creator retention?"];
+  said.forEach(function (line) {
+    miraFinishes(line); run("maybeSteerReady();");
+    out.steps.push(__acksOut().filter(function (a) { return a.room === "steer_ready"; }).length);
+  });
+  out.trace = trace.filter(function (x) { return x.e === "opening"; }).map(function (x) { return x.d; });
+} else if (which === "steer_ready_timer") {
+  run("maybeSteerReady();");
+  advance(119000);
+  out.before = __acksOut().filter(function (a) { return a.room === "steer_ready"; }).length;
+  advance(2000);
+  out.after = __acksOut().filter(function (a) { return a.room === "steer_ready"; }).length;
+} else if (which === "steer_before_opening") {
+  // Dec 22 2026 (Dennis Ksendzov's room): Repeat pressed before her opening.
+  run("openingFired = false; guestSteer = null;");
+  events.length = 0; notes.length = 0; instructions.length = 0;
+  ctx.__m = JSON.stringify({ nn: 1, kind: "repeat", text: "" });
+  run("onGuestFeedback(legs[0], __m);");
+  advance(2000);
+  out.events = events.slice();
+  out.instructions = instructions.slice();
+  out.acks = __acksOut();
+  out.feedback = run("guestFeedback");
+  out.steerQueued = run("guestSteer !== null");
+  out.trace = trace.filter(function (x) { return x.e === "feedback"; }).map(function (x) { return x.d; });
 } else if (which === "steer_while_she_speaks" || which === "steer_she_speaks_then_guest") {
   // Nov 5 2026 (Patrick's test room): a press made while she was talking
   // waited for the guest to answer the question being left.

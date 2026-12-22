@@ -116,7 +116,10 @@ class TestTheStudio:
     def test_join_waits_for_a_real_headphones_check(self):
         click = _body(STUDIO, 'document.getElementById("joinBtn").addEventListener("click"', "var joinStep")
         assert click.index("if (!isHost && !micOk && !joinOverride) return;") < click.index("echoCheck(resolve)")
-        assert "before.then(function () { return join(); })" in click
+        # Dec 22 2026: the join still runs only after the check settles; a
+        # speakers verdict now holds it once for headphones first.
+        then = click[click.index("before.then(function () {"):]
+        assert then.index('echoVerdict === "speakers"') < then.index("return join();")
         assert "finished();" in _body(STUDIO, "function echoCheck(onDone)", "document.getElementById(\"echoBtn\").addEventListener")
 
     def test_a_dropped_guest_is_offered_rejoin_not_a_wrap(self):

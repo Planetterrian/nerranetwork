@@ -4769,6 +4769,18 @@ async function handleUploadChunk(req: Request, env: Env): Promise<Response> {
 // reads R2 with its own credentials). Every listed chunk is HEADed; gaps
 // are reported in `missing` and recorded in the manifest so the pipeline
 // can decide to fall back to the Voximplant track.
+/** Dec 22 2026: the studio's "why are you leaving" answers, a closed list. */
+const LEAVE_REASON_LABELS: Record<string, string> = {
+  cant_hear_mira: "I can't hear Mira",
+  mira_cant_hear_me: "Mira can't hear me",
+  other: "Leave anyway",
+  stayed: "Stay",
+};
+function leaveReasons(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.filter((r) => typeof r === "string" && r in LEAVE_REASON_LABELS).slice(0, 8) as string[];
+}
+
 async function handleUploadDone(req: Request, env: Env): Promise<Response> {
   const body = await req.json<any>().catch(() => null);
   const runId = String(body?.run_id ?? "");
@@ -4822,7 +4834,27 @@ async function handleUploadDone(req: Request, env: Env): Promise<Response> {
     // room's own trace says only "disconnected". A closed vocabulary.
     ...(body?.ended_by === "guest_end" || body?.ended_by === "dropped"
       ? { ended_by: body.ended_by } : {}),
+    // Dec 22 2026: what the guest answered when they pressed End in the first
+    // five minutes (four of seven rooms from Nov 16 ended that early, and no
+    // record said why). A closed vocabulary, in the order they were pressed.
+    ...(leaveReasons(body?.leave_reasons).length
+      ? { leave_reasons: leaveReasons(body?.leave_reasons) } : {}),
   };
+  // Mailed only when the take itself was short: a guest who answered and
+  // stayed for the hour is in the record, not in Patrick's inbox.
+  if (kind !== "video" && gate.role === "guest" && leaveReasons(body?.leave_reasons).length
+      && manifest.duration_ms > 0 && manifest.duration_ms < 7 * 60 * 1000) {
+    try {
+      await email(env, operatorEmail(env),
+        `${gate.show.shortLabel}: the guest's answer when they pressed End early`,
+        `<p>Hi Patrick,</p><p>In run ${esc(runId)} the guest pressed End in the first
+         five minutes and the studio take ended within seven. They answered: <strong>${esc(leaveReasons(body?.leave_reasons)
+           .map((r) => LEAVE_REASON_LABELS[r]).join(", then "))}</strong>.</p>
+         <p>The studio stays open for a rejoin on the same link.</p><p>— Mira</p>`);
+    } catch (err: any) {
+      console.error("leave-reason email failed:", err?.message ?? err);
+    }
+  }
   await appendTake(env, runId, kind === "video" ? "local_video_takes" : "local_takes",
                    gate.role, take);
   if (kind === "video") {

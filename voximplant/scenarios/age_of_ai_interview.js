@@ -677,6 +677,12 @@ let agentGeneration = 0;    // 1 = first session, 2 = after the first hand-off..
 const transcript = [];      // rolling [who, text] for the hand-over note
 let sessionReady = false;   // Grok SessionUpdated received (media bridged)
 let openingFired = false;   // Mira opens exactly once
+// Dec 22 2026: the studio shows its steering buttons only once she has asked
+// her first real question (see maybeSteerReady).
+let steerReadySent = false;
+let openingQuestions = 0;    // her lines ending in a question since the opening
+let steerReadyTimer = null;
+let lastCountedLine = "";
 let cohostWaitTimer = null; // holding the open for a co-host who is coming
 let cohostWaitExpired = false;
 let anyoneHeard = false;    // first InputAudioBufferSpeechStarted
@@ -1103,6 +1109,37 @@ function topicSteer(text) {
     "Note: \u201c" + text + "\u201d";
 }
 
+/** Dec 22 2026 (Dennis Ksendzov's room, and three more since Nov 16 that
+ *  ended inside eighty seconds): the studio opened on the steering panel,
+ *  and a press landed before she had said a word. The page now keeps the
+ *  buttons hidden until the room says so: when she has asked her first real
+ *  question (her second question after the opening; the first is the easy
+ *  human one of beat 1), or STEER_READY_FALLBACK_MS after the opening,
+ *  whichever comes first. A page that joins later is told on arrival. */
+const STEER_READY_FALLBACK_MS = 120 * 1000;
+function tellPage(leg, msg) {
+  try { if (leg && leg.call && leg.call.sendMessage) leg.call.sendMessage(JSON.stringify(msg)); }
+  catch (ignored) { /* the page falls back to its own timer */ }
+}
+function sendSteerReady(why) {
+  if (steerReadySent || roomEnded) return;
+  steerReadySent = true;
+  if (steerReadyTimer) { clearTimeout(steerReadyTimer); steerReadyTimer = null; }
+  trace("opening", "steering buttons shown (" + why + ")");
+  legs.forEach(function (l) { tellPage(l, { nn: 1, room: "steer_ready" }); });
+}
+function maybeSteerReady() {
+  if (steerReadySent || !openingFired) return;
+  if (!steerReadyTimer) {
+    steerReadyTimer = setTimeout(function () { steerReadyTimer = null; sendSteerReady("time"); },
+                                 STEER_READY_FALLBACK_MS);
+  }
+  const line = lastMiraLine().trim();
+  if (line && line !== lastCountedLine && /\?\s*$/.test(line)) openingQuestions++;
+  lastCountedLine = line;
+  if (openingQuestions >= 2) sendSteerReady("her first real question");
+}
+
 /** Her most recent line in the room, for a "good question" mark. */
 function lastMiraLine() {
   for (let i = transcript.length - 1; i >= 0; i--) {
@@ -1187,6 +1224,18 @@ function onGuestFeedback(leg, raw) {
   if (kind === "wrap_up") {
     if (holdMode) { feedbackAck(leg, kind, "hold"); return; }
     typedWrapUp(leg, "", atMin, "wrap_up");
+    return;
+  }
+  // Dec 22 2026 (Dennis Ksendzov's room): a Repeat press landed under a
+  // second after he joined, before Mira had said a word. It took her first
+  // turn ("put your last question again, say nothing else"), the opening then
+  // read that line as her hello, and no greeting or AI disclosure was ever
+  // said; he left thirty seconds later. Until her opening has been said, a
+  // steering press is acknowledged as early and never takes her turn.
+  if ((kind === "repeat" || kind === "move_on" || kind === "topic") && !openingFired) {
+    guestFeedback.push({ kind: kind, by: leg.role, at_min: atMin, text: "", applied: false, held: true, early: true });
+    trace("feedback", leg.role + ": " + kind.replace("_", " ") + " before her opening; not steered");
+    feedbackAck(leg, kind, "early");
     return;
   }
   const text = kind === "topic" ? cleanFeedbackText(msg.text) : "";
@@ -1892,6 +1941,7 @@ function admitLeg(call, role) {
       guestJoins++;
     }
     trace("leg", role + " #" + leg.id + " joined (" + legs.length + " in room)");
+    if (steerReadySent) tellPage(leg, { nn: 1, room: "steer_ready" });
     if (role === "guest" && noShowTimer) {
       clearTimeout(noShowTimer); noShowTimer = null;
     }
@@ -2683,6 +2733,7 @@ async function createAgent(note) {
         rerouteCancelSettled();
         if (agent !== grokAgent || roomEnded) return;
         roundTurnDone();
+        maybeSteerReady();
         armDeadAir();
         // Oct 21 2026: the pause after her turn, before the guest's next
         // word, is where a due hand-over happens (never on a timer).

@@ -131,6 +131,8 @@
   .feedback { border: 1px solid var(--line); border-radius: 12px; padding: .9rem 1rem; margin: 0 0 1rem;
     background: rgba(255, 255, 255, .03); }
   .feedback .fb-head { margin: 0 0 .6rem; }
+  .fb-wait { border: 1px dashed var(--line); border-radius: 12px; padding: .8rem 1rem; margin: 0 0 1rem; color: var(--muted); }
+  .fb-wait b { color: var(--text); }
   .feedback .fb-head span { color: var(--muted); font-size: .88rem; font-weight: 400; }
   .feedback button { padding: .55rem 1rem; }
   #fbWrap { border-color: var(--err); }
@@ -312,6 +314,15 @@
       <p class="guest-only" id="joinGate" style="color:var(--muted);font-size:.9rem;margin:.5rem 0 0">
         Join unlocks once the microphone check passes.
         <button class="linkish hidden" id="joinAnyway" type="button">Join anyway</button></p>
+      <div class="banner hidden guest-only" id="speakersAsk" role="alert" style="margin-top:.6rem">
+        <p style="margin:0"><b>Put your headphones or earbuds on first.</b> Your microphone can hear
+        your speakers, so Mira would hear her own voice and talk over herself, and it ends up in
+        your recording.</p>
+        <div class="row" style="margin-top:.6rem;flex-wrap:wrap;gap:.5rem">
+          <button class="ghost" type="button" id="speakersRecheck">I've put them on, check again</button>
+          <button class="linkish" type="button" id="speakersJoin">Join without headphones</button>
+        </div>
+      </div>
       <!-- Day-before setup test (?test=1): nothing joins, nothing records. -->
       <div class="hidden check" id="testResult">
         <p id="testSummary">Run the microphone check and the headphones check above.</p>
@@ -392,6 +403,14 @@
     </div>
     <!-- Oct 23 2026: the guest can steer without saying it out loud. The
          page sends each press to the room on this call; the room answers. -->
+    <!-- Dec 22 2026 (Dennis Ksendzov's room, and three more since Nov 16
+         that ended inside eighty seconds): the call opened on these buttons,
+         and a press landed before Mira had said a word. They now appear once
+         she has asked her first real question (the room says so, with a
+         timer behind it); until then the guest only needs to talk. -->
+    <p class="fb-wait guest-only" id="fbWait" role="status">
+      <b>Mira will say hello in a moment.</b> Just talk to her the way you would
+      to any host. The steering buttons appear here once she asks her first question.</p>
     <div class="feedback" id="feedbackPanel">
       <p class="fb-head"><b>Steer the conversation</b>
         <span>Only Mira sees these. She acts on them quietly at her next line, as soon as she finishes speaking, and never says you sent them. They're kept with the interview's notes, never in the episode.</span></p>
@@ -435,6 +454,31 @@
         <button class="ghost" id="muteBtn">Mute</button>
         <button class="danger" id="hangupBtn">End interview</button>
       </div>
+    </div>
+    <!-- Dec 22 2026: four of the seven rooms a guest joined from Nov 16 ended
+         in the first minutes, none came back, and nothing said why. In the
+         first five minutes End asks first: the two sound problems are fixed
+         here without leaving, and every answer is kept with the take. -->
+    <div class="banner hidden guest-only" id="leaveAsk" role="alertdialog" aria-labelledby="leaveHead">
+      <p style="margin:0" id="leaveHead"><b>Leave the interview?</b> Mira will wait for you.
+      If something isn't working, tell us and we'll fix it with you.</p>
+      <div class="row" style="margin-top:.6rem;flex-wrap:wrap;gap:.5rem">
+        <button class="ghost" type="button" id="leaveCantHear">I can't hear Mira</button>
+        <button class="ghost" type="button" id="leaveNotHeard">Mira can't hear me</button>
+        <button class="ghost" type="button" id="leaveStay">Stay</button>
+        <button class="danger" type="button" id="leaveAnyway">Leave anyway</button>
+      </div>
+      <ol class="help hidden" id="leaveHelpHear">
+        <li>Turn your computer's volume up, and check this browser tab isn't muted.</li>
+        <li>Headphones or AirPods: make sure they're connected to this computer, not your phone.</li>
+        <li>Mac: System Settings, Sound, Output, pick the headphones you're wearing. Windows: Settings, System, Sound, Output.</li>
+        <li>Mira also waits for you to speak first: say hello and she'll answer.</li>
+      </ol>
+      <ol class="help hidden" id="leaveHelpMic">
+        <li>Watch the "Your microphone" bar below while you talk. If it doesn't move, Mira can't hear you.</li>
+        <li>Check the Mute button below and any mute switch on your headset.</li>
+        <li>Pick a different microphone from the Microphone list below. It switches straight away, no need to rejoin.</li>
+      </ol>
     </div>
     <div class="presence host-only hidden">
       <span id="presGuestCall">guest: not yet</span>
@@ -985,6 +1029,17 @@
     });
   }
   document.getElementById("echoBtn").addEventListener("click", function () { echoCheck(); });
+  var speakersAccepted = false;
+  document.getElementById("speakersRecheck").addEventListener("click", function () {
+    echoCheck(function () {
+      if (echoVerdict !== "speakers") document.getElementById("speakersAsk").classList.add("hidden");
+    });
+  });
+  document.getElementById("speakersJoin").addEventListener("click", function () {
+    speakersAccepted = true;
+    document.getElementById("speakersAsk").classList.add("hidden");
+    document.getElementById("joinBtn").click();
+  });
 
   // ---- 2c. Microphone check: Join waits for one real sentence ------------
   // Sept 28 2026, Elliot. His microphone sent -40 to -55 dB for the first
@@ -1297,7 +1352,19 @@
         setTimeout(resolve, 4000);
       });
     }
-    before.then(function () { return join(); }).catch(function (e) {
+    before.then(function () {
+      // Dec 22 2026: two of the four guests who left in the first minutes
+      // since Nov 16 were on speakers. A speakers verdict stops the join
+      // once and asks for headphones; the guest can still go ahead.
+      if (!isHost && echoVerdict === "speakers" && !speakersAccepted) {
+        joinInFlight = false;
+        btn.disabled = false; btn.textContent = "Join your interview";
+        document.getElementById("speakersAsk").classList.remove("hidden");
+        throw new Error("speakers_held");
+      }
+      return join();
+    }).catch(function (e) {
+      if (e && e.message === "speakers_held") return;
       console.error("[studio] join failed at step", joinStep, e);
       joinError = explainJoinError(e);
       btn.disabled = false; btn.textContent = isHost ? "Join the room" : "Join your interview";
@@ -1583,7 +1650,27 @@
     startLocalRecording();
     startLocalVideo();
     renderAgenda();
+    armSteerPanel();
+    leaveAsked = false;
+    document.getElementById("leaveAsk").classList.add("hidden");
     setTimeout(findRoomAudio, 1500);
+  }
+  // Dec 22 2026: the steering panel waits for the room's "steer_ready" (her
+  // first real question). The page's own timer is the fallback, longer than
+  // the room's, so a room that never says it still shows the buttons.
+  var STEER_PANEL_FALLBACK_MS = 150 * 1000;
+  var steerShown = false, steerTimer = null;
+  function showSteerPanel() {
+    steerShown = true;
+    if (steerTimer) { clearTimeout(steerTimer); steerTimer = null; }
+    document.getElementById("feedbackPanel").classList.remove("hidden");
+    document.getElementById("fbWait").classList.add("hidden");
+  }
+  function armSteerPanel() {
+    if (steerShown || isHost) { showSteerPanel(); return; }
+    document.getElementById("feedbackPanel").classList.add("hidden");
+    document.getElementById("fbWait").classList.remove("hidden");
+    if (!steerTimer) steerTimer = setTimeout(showSteerPanel, STEER_PANEL_FALLBACK_MS);
   }
   function onCallEnded() {
     if (timerHandle) clearInterval(timerHandle);
@@ -1697,7 +1784,42 @@
   });
   document.getElementById("hangupBtn").addEventListener("click", function () {
     if (isHost) leaving = true;
+    else if (askBeforeLeaving()) return;
     else guestEnded = true;
+    if (activeCall) activeCall.hangup();
+  });
+  // Dec 22 2026: in the first five minutes End asks why first (see #leaveAsk).
+  var LEAVE_ASK_MS = 5 * 60 * 1000;
+  var leaveAsked = false;
+  function noteLeave(reason) {
+    rec.leaveReasons = (rec.leaveReasons || []).concat([reason]).slice(-8);
+  }
+  function askBeforeLeaving() {
+    if (leaveAsked || !callStart || Date.now() - callStart >= LEAVE_ASK_MS) return false;
+    leaveAsked = true;
+    document.getElementById("leaveAsk").classList.remove("hidden");
+    document.getElementById("leaveAnyway").focus();
+    return true;
+  }
+  function leaveHelp(which) {
+    document.getElementById("leaveHelpHear").classList.toggle("hidden", which !== "hear");
+    document.getElementById("leaveHelpMic").classList.toggle("hidden", which !== "mic");
+  }
+  document.getElementById("leaveCantHear").addEventListener("click", function () {
+    noteLeave("cant_hear_mira"); leaveHelp("hear");
+  });
+  document.getElementById("leaveNotHeard").addEventListener("click", function () {
+    noteLeave("mira_cant_hear_me"); leaveHelp("mic");
+  });
+  document.getElementById("leaveStay").addEventListener("click", function () {
+    noteLeave("stayed"); leaveHelp("");
+    document.getElementById("leaveAsk").classList.add("hidden");
+    leaveAsked = false;
+  });
+  document.getElementById("leaveAnyway").addEventListener("click", function () {
+    noteLeave("other");
+    document.getElementById("leaveAsk").classList.add("hidden");
+    guestEnded = true;
     if (activeCall) activeCall.hangup();
   });
 
@@ -1828,6 +1950,7 @@
     empty: "Type what you'd like to talk about first.",
     full: "That's the limit for this interview. You can always just say it out loud.",
     not_in_room: "You're not in the room yet.",
+    early: "Mira hasn't started yet. She'll say hello in a moment.",
     timeout: "Mira didn't confirm that one. You can always just say it out loud; she'll hear you."
   };
   var fbWaiting = null, fbCooldown = 0;
@@ -1862,11 +1985,12 @@
     // Oct 27 2026: the room tells each leg it is closing, and why, before it
     // hangs up, so a dropped connection and a closed room read differently.
     if (m && m.nn === 1 && m.room === "ended") { roomEndReason = String(m.reason || "ended"); return; }
+    if (m && m.nn === 1 && m.room === "steer_ready") { showSteerPanel(); return; }
     if (!m || m.nn !== 1 || !m.status) return;
     if (fbWaiting) { clearTimeout(fbWaiting); fbWaiting = null; }
     var key = m.status === "queued" ? "queued_" + m.ack
       : (m.status === "applied" && FB_TEXT["applied_" + m.ack]) ? "applied_" + m.ack : m.status;
-    var warn = m.status === "closing" || m.status === "hold" || m.status === "empty" ||
+    var warn = m.status === "closing" || m.status === "hold" || m.status === "empty" || m.status === "early" ||
       m.status === "full" || m.status === "not_in_room";
     if (FB_TEXT[key]) fbStatus(FB_TEXT[key], warn);
   }
@@ -2076,7 +2200,7 @@
       // 26 minutes of 192 kbps audio. Every join gets its own id, so the
       // takes sit side by side instead of on top of each other.
       rec.sid = (Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
-      rec.seq = 0; rec.uploaded = 0; rec.failed = 0; rec.done = false; rec.endedBy = "";
+      rec.seq = 0; rec.uploaded = 0; rec.failed = 0; rec.done = false; rec.endedBy = ""; rec.leaveReasons = [];
       recorder.addEventListener("dataavailable", function (ev) {
         if (!ev.data || !ev.data.size) return;
         var seq = rec.seq++;
@@ -2100,6 +2224,7 @@
     // Nov 24 2026: the room only logs "disconnected", so an End press and a
     // dropped call looked the same. The take says which.
     if (rec.endedBy) payload.ended_by = rec.endedBy;
+    if (rec.leaveReasons && rec.leaveReasons.length) payload.leave_reasons = rec.leaveReasons;
     if (isHost && adminToken) payload.token = adminToken;
     return payload;
   }
