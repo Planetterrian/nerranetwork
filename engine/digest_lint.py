@@ -1576,16 +1576,30 @@ def _source_date(a: dict):
     return None
 
 
-def _dates_in(sentence: str, default_year: int):
+def _dates_in(sentence: str, near):
+    """The dates *sentence* names. One written without a year is read around
+    *near* (its source's date): "December 30" in a January source is last
+    month's, and "January 2" in a December source is next week's. Taken in
+    the source's own year, a finish on December 30 read as eleven months in
+    the future and the retry was told to write it as a plan."""
     import datetime as _dt
+
+    def _year_for(day: int, mon: int) -> int:
+        try:
+            ahead = (_dt.date(near.year, mon, day) - near).days
+        except ValueError:
+            return near.year
+        if ahead > 183:
+            return near.year - 1
+        return near.year + 1 if ahead < -300 else near.year
 
     found = []
     for m in _DATE_DM_RE.finditer(sentence):
         day, mon, yr = int(m.group(1)), _MONTHS.index(m.group(2).lower()) + 1, m.group(3)
-        found.append((day, mon, int(yr) if yr else default_year))
+        found.append((day, mon, int(yr) if yr else _year_for(day, mon)))
     for m in _DATE_MD_RE.finditer(sentence):
         mon, day, yr = _MONTHS.index(m.group(1).lower()) + 1, int(m.group(2)), m.group(3)
-        found.append((day, mon, int(yr) if yr else default_year))
+        found.append((day, mon, int(yr) if yr else _year_for(day, mon)))
     out = []
     for day, mon, yr in found:
         try:
@@ -1608,7 +1622,7 @@ def preview_result_items(digest: str, articles) -> List[Tuple[str, str]]:
         for sent in _SENT_SPLIT.split(_prose(text)):
             if _FORWARD_RE.search(sent):
                 continue
-            later = [d for d in _dates_in(sent, src_date.year) if d > src_date]
+            later = [d for d in _dates_in(sent, src_date) if d > src_date]
             if later:
                 out.append((_item_subject(text), later[0].strftime("%-d %B %Y")))
                 break
