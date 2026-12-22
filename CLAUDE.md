@@ -269,8 +269,8 @@ today's work, not just explain yesterday's):
   that lever: it fires only inside run_show's 60%-of-target skip band —
   where the alternative is losing the whole day (Tesla Ep564 skipped
   2026-08-06; the identical 2026-07-31 skip was recovered by a manual
-  rerun) — and regenerates the full prompt fresh instead of expanding the
-  short draft. Guarded by `tests/test_podcast_floor_reroll.py`; do not
+  rerun) — and makes one last call (fresh, or the full-target ask after a
+  fitted one). Guarded by `tests/test_podcast_floor_reroll.py`; do not
   remove it as a "banned retry", and do not widen it above the band.
 - **De-seed by shape, never with a quotable example.** Every seeded
   template tic in this network's history came from a prompt supplying the

@@ -1647,6 +1647,42 @@ def _podcast_expansion_retry_threshold(
 #: The narrative retry's upper bound, the narrative prompts' own ceiling.
 NARRATIVE_RETRY_CEILING_WORDS = 1900
 
+#: The retry's fitted ask starts this far above the retry threshold, so a
+#: script that lands a little short of it still publishes.
+RETRY_ASK_MARGIN = 1.2
+#: ...and stops this far above its own lower bound.
+RETRY_ASK_SPREAD = 1.15
+#: A digest with less prose than this was not measured, only mis-read: the
+#: retry then asks for the full target, as it did before Dec 22 2026.
+RETRY_FIT_MIN_DIGEST_WORDS = 200
+
+
+def _fit_retry_ask(min_words: int, threshold: int, digest: str) -> tuple:
+    """``(low, high)`` words the expansion retry asks for, or ``(min_words, 0)``.
+
+    Dec 22 2026: the retry fires when a draft is near the PUBLISH floor
+    (600-850 words on most shows) but it asked for the show's full TARGET
+    (1,000-1,800), whatever the digest held. On a thin day the only way there
+    is to say things again: since Dec 9 every one of the 16 retried episodes
+    whose script ran 1.3x its digest or longer was flagged Repetitive, and
+    11% of their sentences re-said a near neighbour against 1.4% on scripts
+    the retry never touched. The ask is now about the digest's own length,
+    and its lower bound is never under *threshold* plus a margin nor over the
+    target.
+
+    ``(min_words, 0)`` means "ask as before, no ceiling": the digest holds
+    enough for the full target, or could not be measured.
+    """
+    try:
+        digest_words = digest_prose_word_count(digest)
+        low = max(int(threshold * RETRY_ASK_MARGIN), digest_words)
+        if digest_words < RETRY_FIT_MIN_DIGEST_WORDS or low >= int(min_words):
+            return int(min_words), 0
+        return low, int(low * RETRY_ASK_SPREAD)
+    except Exception as exc:  # noqa: BLE001 — the ask must never cost the episode
+        logger.warning("Could not fit the retry's length to the digest: %s", exc)
+        return int(min_words), 0
+
 
 def _build_expansion_retry_prompt(
     word_count: int,
@@ -1656,9 +1692,13 @@ def _build_expansion_retry_prompt(
     *,
     narrative: bool = False,
     style: str = "",
+    max_words: int = 0,
 ) -> str:
     """Build the one-shot expansion-retry prompt for a too-short podcast
     script.
+
+    *max_words* (Dec 22 2026, ``_fit_retry_ask``) turns the length ask into a
+    range; 0 keeps the open-ended wording.
 
     Three flavors. The default (news) retry expands by COVERING MORE
     STORIES from the day's digest — the right move for a daily news show
@@ -1680,11 +1720,15 @@ def _build_expansion_retry_prompt(
     digest instead, never adding stories beyond the slate. Configured
     per show via ``llm.podcast_expansion_style: deepen``.
     """
+    length = (
+        f"between {min_words:,} and {max_words:,} words"
+        if max_words else f"at least {min_words} words"
+    )
     if style == "deepen" and not narrative:
         return (
             f"The script you just wrote is only {word_count} words — it "
-            f"under-covers the day's briefing. Rewrite it to at least "
-            f"{min_words} words by DEEPENING the stories already covered, "
+            f"under-covers the day's briefing. Rewrite it to "
+            f"{length} by DEEPENING the stories already covered, "
             f"using the complete digest below:\n"
             f"- Pull more facts, numbers, and NAMED-outlet perspectives from "
             f"the digest into each story you compressed — especially the lead "
@@ -1703,7 +1747,7 @@ def _build_expansion_retry_prompt(
         return (
             f"The script you just wrote is only {word_count} words — too short for "
             f"a long-form episode. Rewrite it to between {min_words} and "
-            f"{NARRATIVE_RETRY_CEILING_WORDS:,} words by DEEPENING the episode from the "
+            f"{max_words or NARRATIVE_RETRY_CEILING_WORDS:,} words by DEEPENING the episode from the "
             f"brief below — this episode covers ONE subject, so go deeper, do NOT "
             f"invent a second topic:\n"
             # Dec 1 2026 (Patrick's pick 9a): this branch used to ask for "two or
@@ -1741,7 +1785,7 @@ def _build_expansion_retry_prompt(
         )
     return (
         f"The script you just wrote is only {word_count} words — it under-covers "
-        f"the day's news. Rewrite it to at least {min_words} words by COVERING "
+        f"the day's news. Rewrite it to {length} by COVERING "
         f"MORE STORIES AT FULL DEPTH, using the complete digest below:\n"
         f"- Find every story in the digest that your script skipped or compressed "
         f"into one or two sentences, and cover it with every fact the digest "
@@ -4063,6 +4107,8 @@ def generate_podcast_script(
         ),
         publish_floor=int(getattr(config.llm, "min_podcast_publish_words", 0) or 0),
     )
+    _full_target_prompt = ""
+    _draft_text = text
     if word_count < _retry_threshold:
         logger.warning(
             "Podcast script for '%s' is very short (%d words, retry threshold %d). "
@@ -4084,11 +4130,26 @@ def generate_podcast_script(
         # ``podcast_expand_below_target`` flag did nothing — Ep002 953w,
         # Ep004 935w both stayed thin). For narrative shows the retry
         # instead DEEPENS the single topic's reasoning from the full brief.
-        retry_prompt = _build_expansion_retry_prompt(
-            word_count, min_words, _digest_for_retry, text,
-            narrative=bool(getattr(config, "narrative_mode", False)),
-            style=str(getattr(config.llm, "podcast_expansion_style", "") or ""),
-        )
+        _ask_low, _ask_high = _fit_retry_ask(
+            min_words, _retry_threshold, _digest_for_retry)
+
+        def _retry_prompt(low: int, high: int) -> str:
+            return _build_expansion_retry_prompt(
+                word_count, low, _digest_for_retry, _draft_text,
+                narrative=bool(getattr(config, "narrative_mode", False)),
+                style=str(getattr(config.llm, "podcast_expansion_style", "") or ""),
+                max_words=high,
+            )
+
+        retry_prompt = _retry_prompt(_ask_low, _ask_high)
+        if _ask_high:
+            # The rescue below asks for the full target when this falls short.
+            _full_target_prompt = _retry_prompt(min_words, 0)
+            logger.info(
+                "Expansion retry for '%s' asks for %d-%d words (target %d): "
+                "the digest holds no more", config.name, _ask_low, _ask_high,
+                min_words,
+            )
         text2, meta2 = _call_grok(
             retry_prompt,
             model=script_model,
@@ -4176,18 +4237,27 @@ def generate_podcast_script(
     # "the day is lost". Costs one extra LLM call, only on would-be-skipped
     # days. The longer candidate wins; a shorter or refused re-roll keeps
     # the original (and the runner's skip gate still has the final say).
+    #
+    # Dec 22 2026: when the expansion retry above asked for a length fitted to
+    # the digest and still fell short, this one call is the full-target
+    # expansion the retry used to be, not the fresh roll. The episode gets the
+    # same number of calls and the same rescue it had before the ask was
+    # fitted (that expansion cleared this band on 29 of 40 runs, Dec 14-22;
+    # the fresh roll recovered 1 of 11).
     _pub_band = max(600, int(_publication_floor_for(config, min_words) * 1.1))
     _current_words = len(text.split())
     if _current_words < _pub_band:
         logger.warning(
             "Podcast script for '%s' is still in the publication skip band "
-            "(%d words < %d) after the expansion retry \u2014 re-rolling the full "
-            "prompt once (fresh generation) to avoid losing the episode ...",
+            "(%d words < %d) after the expansion retry \u2014 %s once to avoid "
+            "losing the episode ...",
             config.name, _current_words, _pub_band,
+            "expanding to the full target" if _full_target_prompt
+            else "re-rolling the full prompt (fresh generation)",
         )
         try:
             text_fresh, meta_fresh = _call_grok(
-                prompt,
+                _full_target_prompt or prompt,
                 model=script_model,
                 system_prompt=system_prompt,
                 temperature=config.llm.podcast_temperature,
@@ -4214,6 +4284,10 @@ def generate_podcast_script(
             # doubled script can't "win" on raw length (same guard the
             # expansion retry uses; a clean script loses nothing here).
             text_fresh, _fresh_dups = _dedup_expansion_sentences(text_fresh)
+            if _full_target_prompt:
+                text_fresh, _fresh_restated = _strip_restated_sentences(
+                    text_fresh, _draft_text)
+                _fresh_dups += _fresh_restated
             if _fresh_dups:
                 logger.warning(
                     "Publication-floor re-roll for '%s' repeated itself — "
