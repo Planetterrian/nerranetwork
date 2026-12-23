@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 5,
+    "claims_anchored": 4,
+    "claims_verified": 2,
+    "shape_errors": [],
+    "dropped_claims": [
+      {
+        "id": "5",
+        "claim": "The ASTERISC 3U CubeSat used a film-type dust detector to identify particles in Earth orbit consistent with β-meteoroids.",
+        "reason": "episode_span not found in final episode text"
+      }
+    ],
+    "failed_verifications": [
+      {
+        "id": "1",
+        "url": "https://phys.org/news/2026-12-spacex-scores-starship-elon-musk.html",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": true,
+        "reason": "HTTP 403",
+        "via": "http"
+      },
+      {
+        "id": "3",
+        "url": "https://www.nasa.gov/universe/exoplanets/webb-discovers-methane-carbon-dioxide-in-atmosphere-of-k2-18-b/",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": false,
+        "reason": "HTTP 404",
+        "via": "http"
+      }
+    ],
+    "uncovered_shapes": [],
+    "reviewer_notes": [],
+    "verified_from_fetched": 2,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 0,
+    "repair_recovered": 0,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "SpaceX caught the Super Heavy booster minutes after liftoff on Monday and then caught the Starship upper stage 22 hours later after 14 orbits.",
+      "The James Webb Space Telescope observed K2-18 b, a sub-Neptune 8.6 times Earth’s mass orbiting in the habitable zone 120 light-years away. NIRISS and NIRSpec data revealed carbon-bearing molecules including methane and carbon dioxide along with a possible detection of dimethyl sulphide."
+    ],
+    "flagged_count": 2,
+    "verified_count": 2
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "SpaceX caught the Super Heavy booster minutes after liftoff on Monday and then caught the Starship upper stage 22 hours later after 14 orbits.",
+      "episode_span": "SpaceX caught the Super Heavy booster minutes after liftoff on Monday and then caught the Starship upper stage 22 hours later after 14 orbits.",
+      "source_url": "https://phys.org/news/2026-12-spacex-scores-starship-elon-musk.html",
+      "source_title": "SpaceX scores its first double catch of Starship in Elon Musk's drive for full rocket reusability",
+      "supporting_quote": "The dramatic grab came 22 hours after the first-stage booster accomplished the same feat, flying back to the Texas pad following Monday's liftoff.",
+      "confidence": "high",
+      "status": "unverified_unreachable",
+      "status_reason": "HTTP 403"
+    },
+    {
+      "id": "2",
+      "claim": "Rocket Lab launched an Electron rocket carrying the Photon spacecraft for Eta Space’s LOXSAT mission on December 23 from New Zealand, reaching a 450 km low Earth orbit.",
+      "episode_span": "Rocket Lab launched an Electron rocket carrying the Photon spacecraft for Eta Space’s LOXSAT mission on December 23 from New Zealand. The satellite reached a 450 km low Earth orbit to test liquid oxygen refueling technologies.",
+      "source_url": "https://www.quiverquant.com/news/Rocket+Lab+Successfully+Launches+Electron+and+Photon+for+Eta+Space%E2%80%99s+LOXSAT+Mission+for+NASA",
+      "source_title": "Rocket Lab Successfully Launches Electron and Photon for Eta Space’s LOXSAT Mission for NASA",
+      "supporting_quote": "Rocket Lab successfully launched an Electron rocket, deploying the Photon spacecraft for NASA’s liquid oxygen refueling technology demonstration.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "3",
+      "claim": "The James Webb Space Telescope observed K2-18 b, a sub-Neptune 8.6 times Earth’s mass orbiting in the habitable zone 120 light-years away, revealing methane and carbon dioxide.",
+      "episode_span": "The James Webb Space Telescope observed K2-18 b, a sub-Neptune 8.6 times Earth’s mass orbiting in the habitable zone 120 light-years away. NIRISS and NIRSpec data revealed carbon-bearing molecules including methane and carbon dioxide along with a possible detection of dimethyl sulphide.",
+      "source_url": "https://www.nasa.gov/universe/exoplanets/webb-discovers-methane-carbon-dioxide-in-atmosphere-of-k2-18-b/",
+      "supporting_quote": "Webb has revealed the presence of methane and carbon dioxide in the atmosphere of K2-18 b",
+      "status": "unverified_not_found",
+      "status_reason": "HTTP 404"
+    },
+    {
+      "id": "4",
+      "claim": "NASA’s Voyager 1 began returning science instrument data on December 19 after a pause that began November 14.",
+      "episode_span": "NASA’s Voyager 1 began returning science instrument data on December 19 after a pause that began November 14.",
+      "source_url": "https://www.jpl.nasa.gov/news/nasas-voyager-1-returns-science-data-to-earth-again",
+      "source_title": "NASA’s Voyager 1 Returns Science Data to Earth Again",
+      "supporting_quote": "For the first time in more than a month, NASA’s Voyager 1 is returning science data to ground controllers on Earth. The mission team commanded the spacecraft to begin transmitting data from its science instruments on Dec. 17, and the first of that data reached NASA’s Deep Space Network on Dec. 19.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    }
+  ]
+}
