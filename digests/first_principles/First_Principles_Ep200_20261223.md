@@ -1,0 +1,28 @@
+> **Henry Kaiser built a cargo ship in four days using methods no shipyard had tried.**
+
+### Segment 1 — The Cold Open
+On the night of November 8 1942, crews at Kaiser’s Richmond No. 2 yard in California began assembling the keel of the SS Robert E. Peary from pre-cut steel sections that had already been moved into place. Four days and fifteen and a half hours later the hull slid down the ways. The Maritime Commission needed ships faster than U-boats could sink them, and the clock on that need started the moment the first section touched the ground.
+
+### Segment 2 — The Old Way (Reasoning By Analogy)
+American shipyards had built freighters the same way for decades: skilled riveters worked on the slipway, driving hot rivets one by one into overlapping plates while the hull took shape in place. The method came from an era when each vessel was a custom order and the workforce consisted of men who had spent years learning the trade. That approach produced sturdy ships, yet it also locked in long schedules because every plate, frame, and fitting had to be fitted and fastened on the building site. The Maritime Commission’s pre-war expectation for a standard cargo ship was roughly five months from keel to delivery. When war orders arrived, established yards warned that shortcuts would produce weak hulls and that only experienced shipbuilders could be trusted with the work. Henry Kaiser had never built a ship; his background was roads and dams, and the shipbuilding establishment treated that record as proof he could not succeed.
+
+### Segment 3 — The First-Principles Move
+Kaiser asked what the job actually required: a watertight steel box that could carry cargo across an ocean, delivered in the shortest possible time. The answer pointed away from on-site riveting and toward welding and prefabrication. Welded joints needed fewer workers per foot and could be made in any weather once the sections were ready. Instead of erecting the hull on the ways, his yards cut and welded entire deckhouses, bulkheads, and double-bottom sections in indoor shops, then lifted the completed modules into place with cranes. At Richmond the workforce grew from almost nothing to tens of thousands; many had never worked in a shipyard, yet the modular system let them learn one repeated task rather than an entire trade. The first Liberty ships still took months, but each yard recorded the exact hours spent on every operation and moved the next set of sections to the point where the previous bottleneck had occurred. When the Maritime Commission ordered fourteen ships launched on a single day in September 1941, Kaiser’s Portland yard met the date by having the sections already welded and staged. The same logic produced the record on the Peary: 250,000 parts were pre-positioned, three shifts worked without pause, and the hull left the ways before most traditional yards would have finished the framing.
+
+### Segment 4 — The Result & The Limits
+Between 1941 and 1945 the Kaiser yards and yards using his methods delivered 2,751 Liberty ships. Average construction time fell from roughly 200 days to 14 days; the fastest ships after the Peary were launched in ten days. The ships cost the government about $1.75 million each, far below the inflation-adjusted cost of earlier emergency programs. Welding cracks appeared on some early hulls and required design fixes, yet the overall record showed that the time and labor savings outweighed the new problems once the details were corrected. Other yards adopted the same modular and welding practices; the method became the baseline for later emergency ship programs. What remained hard was scaling the same speed to more complex warships that could not be broken into identical modules.
+
+### Segment 5 — The Lesson
+When the sequence of steps is fixed by habit rather than by the physics of the material, the first useful question is which steps can be moved off the critical path entirely. Kaiser’s yards answered that question by completing most of the welding before the hull ever reached the water. The same move is open to anyone who can identify which operations in their own work must happen in sequence and which can be completed in parallel once the interfaces are standardized. What would change if the next project started with that separation already drawn?
+
+### Sources
+- [defensemedianetwork.com](https://www.defensemedianetwork.com/stories/henry-j-kaiser-and-the-liberty-ships/) — Henry J. Kaiser and the Liberty Ships
+- [bowdoin.edu](https://www.bowdoin.edu/news/2021/03/on-the-prow-of-liberty.html) — On the Prow of Liberty
+- [nps.gov](https://www.nps.gov/rori/learn/historyculture/henry-j-kaiser.htm) — Henry J. Kaiser
+- [history.navy.mil](https://www.history.navy.mil/research/histories/ship-histories/danfs/h/henry-j--kaiser--t-ao-187-.html) — Henry J. Kaiser (T-AO-187)
+- [hudson.org](https://www.hudson.org/national-security-defense/o-what-beautiful-morning-shipbuilding-lessons-henry-kaiser-part-ii-arthur-herman) — “O What a Beautiful Morning”: Shipbuilding Lessons from Henry Kaiser, Part II
+- [britannica.com](https://www.britannica.com/money/Henry-J-Kaiser) — Henry J. Kaiser
+- [about.kaiserpermanente.org](https://about.kaiserpermanente.org/who-we-are/our-history/henry-j-kaiser-americas-health-care-visionary) — Henry J. Kaiser: America’s Health Care Visionary
+- [pwencycl.kgbudge.com](https://pwencycl.kgbudge.com/L/i/Liberty_class.htm) — Liberty Ships
+- [time.com](https://time.com/archive/6897826/business-finance-renegotiation-standard/) — Business & Finance: Renegotiation Standard
+- [inventionandtech.com](https://inventionandtech.com/node/85350) — The Ships That Broke Hitler’s Blockade
