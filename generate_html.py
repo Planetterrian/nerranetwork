@@ -9856,7 +9856,10 @@ LEGAL_PAGES_UPDATED_LABEL = "October 18, 2026"
 #: policy names the first-touch details a signup keeps; Dec 15: the other
 #: podcasts a member follows). The others keep the
 #: shared label, so a page never says it was reviewed when it was not.
-LEGAL_PAGE_UPDATED_OVERRIDES = {"privacy_policy": "December 15, 2026"}
+LEGAL_PAGE_UPDATED_OVERRIDES = {
+    "privacy_policy": "December 23, 2026",
+    "terms_of_service": "December 23, 2026",
+}
 
 
 def generate_legal_page(key, *, dry_run=False, output_dir=None):
