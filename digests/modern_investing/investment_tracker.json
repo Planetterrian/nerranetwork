@@ -6,7 +6,7 @@
     "position_size": 1000,
     "currency": "USD",
     "created": "2026-03-16",
-    "last_updated": "2026-12-22",
+    "last_updated": "2026-12-23",
     "inception_date": "2026-03-16",
     "benchmark_symbol": "^IXIC",
     "nasdaq_inception_close": 22374.18,
@@ -6006,7 +6006,8 @@
         "sp500": -4.78,
         "tsx": -3.46
       },
-      "reviewed_in_episode": 264
+      "reviewed_in_episode": 264,
+      "callback_in_episode": 270
     },
     {
       "episode_num": 257,
@@ -6527,30 +6528,65 @@
         "LL-028"
       ],
       "resolved_symbol": "FTS.TO",
-      "pick_reference_price": 83.66
+      "pick_reference_price": 83.66,
+      "current_price": 83.66
+    },
+    {
+      "episode_num": 270,
+      "date": "2026-12-23",
+      "symbol": "CHWY",
+      "market": "NYSE",
+      "strategy": "Valuation entry on a name whose profits are expanding faster than revenue after the recent 28% post-earnings move.",
+      "confidence": "Medium",
+      "target_range": "+3% to +7% over the five-session window if breadth continues to improve.",
+      "invalidation": "A close below the 20-day moving average on volume above the 20-day average within the next five sessions.",
+      "structure": "long_equity",
+      "sector": "consumer",
+      "strategy_family": "valuation",
+      "trade_type": "weekly",
+      "policy_version": 2,
+      "horizon_sessions": 5,
+      "status": "open",
+      "entry_price": null,
+      "exit_price": null,
+      "pnl_pct": null,
+      "pnl_dollars": null,
+      "lesson": "",
+      "stop_loss": {
+        "pct": 8.0
+      },
+      "rules_in_effect": [
+        "LL-068",
+        "LL-067",
+        "LL-066",
+        "LL-002",
+        "LL-069"
+      ],
+      "resolved_symbol": "CHWY",
+      "pick_reference_price": 28.1
     }
   ],
   "benchmark": {
-    "current_close": 25017.28,
-    "inception_to_date_pct": 11.81,
-    "ytd_pct": 7.67,
-    "last_updated": "2026-12-22"
+    "current_close": 24745.98,
+    "inception_to_date_pct": 10.6,
+    "ytd_pct": 6.5,
+    "last_updated": "2026-12-23"
   },
   "alpha": {
-    "inception_to_date_pct": -11.28,
-    "ytd_pct": -7.14,
+    "inception_to_date_pct": -10.07,
+    "ytd_pct": -5.97,
     "monthly": {}
   },
   "sectors": {
-    "financials": {
-      "trade_count": 3,
-      "exposure_pct": 30.0,
-      "cumulative_pnl": 55.06
-    },
     "healthcare": {
       "trade_count": 1,
       "exposure_pct": 10.0,
       "cumulative_pnl": -53.88
+    },
+    "financials": {
+      "trade_count": 2,
+      "exposure_pct": 20.0,
+      "cumulative_pnl": 14.37
     },
     "utilities": {
       "trade_count": 3,
@@ -6563,8 +6599,8 @@
       "cumulative_pnl": 0.0
     },
     "consumer": {
-      "trade_count": 1,
-      "exposure_pct": 10.0,
+      "trade_count": 2,
+      "exposure_pct": 20.0,
       "cumulative_pnl": 0.0
     }
   },
@@ -6669,7 +6705,6 @@
     }
   ],
   "used_segment_ids": [
-    "mit_profile_buffett",
     "mit_profile_cathie_wood",
     "mit_risk_management",
     "mit_history_market_crashes",
@@ -6728,6 +6763,7 @@
     "mit_guide_first_10k",
     "mit_etf_strategies",
     "mit_technical_analysis",
-    "mit_options_basics"
+    "mit_options_basics",
+    "mit_sector_rotation"
   ]
 }
