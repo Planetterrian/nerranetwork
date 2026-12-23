@@ -237,6 +237,90 @@ reviews:
       rationale: Ep13 mechanism had no on-subject measures and the script collapsed to absence sentences while total words fell under 1200. Digest should refuse hollow shells so expand/skip and podcast honesty can work. A/B-listen.
       status: applied
     agent_cost_usd: 0.1282
+  - date: '2026-12-23'
+    pr: null
+    doc: docs/reviews/longevity_review_2026_12_23.md
+    generated_by: grok-4.5
+    summary: Post–Dec 16 fixes, ep14 cleared length and stock mechanism openers but Worth Knowing shifted to the successor framing “It is worth knowing that,” script fact-free stays high enough to keep earning Repetitive flags, and empty-spotlight weeks remain the real under-length risk.
+    scored_prior_predictions:
+    - metric: podcast _tts.txt word count ≥1200
+      verdict: partial
+      evidence: min_digest_words already 1600; ep14=1665 hit; ep13=1096 empty-mechanism miss; only one clear post-raise ep
+    - metric: Worth Knowing sentences opening with exact stem 'one thing worth knowing is that'
+      verdict: partial
+      evidence: ep13 still uses exact stem; ep14 drops it for successor 'It is worth knowing that'; 10-ep window still 8/10 pre-ban heavy
+    - metric: mechanism segment first sentence opening with stock 'this week's mechanism is'
+      verdict: partial
+      evidence: ep14 opens on Metformin name+fact; snapshot still 7/10 on older hinge/open forms
+    - metric: fetch-filter leakage rows for disease exclude_title_patterns
+      verdict: partial
+      evidence: 0 new leakage rows on ep8–14; only historical ep7 HIV covariate matches remain in table
+    - metric: 'successor tic: any new identical 6+ word Worth Knowing opener used in ≥5/10 episodes'
+      verdict: hit
+      evidence: '''It is worth knowing that'' only ep10+ep14 (2/10) — not a ≥5/10 freeze yet'
+    - metric: episodes with Mechanism of the Week body effectively empty (no findings, only absence)
+      verdict: partial
+      evidence: ep13 empty microbiome centre; ep14 full metformin mechanism; n<6 post-rule
+    shipped: []
+    deferred:
+    - 'Operator decision: prune or keep Ep1 (off-scope lead + hallmark recital + chapter gap) without breaking GUIDs'
+    - 'Operator decision: empty-spotlight weeks (PMC <2 on-subject abstracts) → skip episode or advance curriculum queue rather than ship hollow Mechanism (ep13 pattern); do not re-raise min_digest_words a third time'
+    - 'TTS brand garble restore for Longevity/Nerra/Patrick-in-Vancouver without phonetic prompt hacks (landmine #17)'
+    - YouTube enable only after medical-content policy review
+    - Dedicated music bed (still assets/music/oilers-pride.mp3)
+    - Per-episode claims-gate strip counter so launch strip prediction can score
+    - Re-grade RSS list via check_feeds.py longevity on a runner; prune dead X handles from live fetch logs
+    - Network-wide absence_sentence_filter default (precision not proven on all shows)
+    - Podcast-side length levers (min_podcast_words pressure / podcast_expand_below_target) — do_not_retry
+    - Phonetic respellings or speech-tag injection — do_not_retry
+    predictions:
+    - metric: Worth Knowing opens using hollow worth-knowing+that / 'another is that' framing family
+      baseline: ep14 'It is worth knowing that'; ep13 exact stem + Another/A third is that; pre-ban 8/10 exact stem
+      expected: ≤1/10 episodes on next ten after shape ban
+      verdict: pending
+      evidence: null
+    - metric: AI audit Repetitive flag on longevity episodes
+      baseline: ep11 and ep13 flagged Repetitive in last ~month
+      expected: ≤1 flagged on next 6 episodes after caveat-stack shape rule
+      verdict: pending
+      evidence: null
+    - metric: mechanism first sentence contains stock hinge/open 'this week's mechanism is'
+      baseline: ep14=0; older eps often hinge; snapshot 7/10 phrase family
+      expected: 0/6 next six first sentences
+      verdict: pending
+      evidence: null
+    - metric: podcast _tts.txt word count ≥1200 when Mechanism body has real findings
+      baseline: ep14=1665 with full mechanism; ep13=1096 empty mechanism
+      expected: ≥1200 on every next episode that has a non-empty Mechanism body
+      verdict: pending
+      evidence: null
+    - metric: fetch-filter leakage rows for disease exclude_title_patterns on digests after ep14
+      baseline: 0 rows ep8–14 except historical ep7
+      expected: 0 rows on next 6 digests
+      verdict: pending
+      evidence: null
+    - metric: 'successor tic after this ban: any new identical 6+ word Worth Knowing opener in ≥5/10'
+      baseline: n/a watch
+      expected: 0 such third-generation freeze on next ten
+      verdict: pending
+      evidence: null
+    proposed_changes_in_pr:
+    - file: shows/prompts/longevity_podcast.txt
+      kind: prompt
+      ab_listen_required: true
+      rationale: Exact-stem ban shipped Dec 16; ep14 elected successor framing 'It is worth knowing that' (also ep10) and ep13 still chains Another/A third is that. Shape ban + verbatim family, no specimen replacement (CLAUDE.md de-seed rules). A/B-listen.
+      status: applied
+    - file: shows/prompts/longevity_podcast.txt
+      kind: prompt
+      ab_listen_required: true
+      rationale: Script fact-free 51–69% and Repetitive flags on ep11/ep13 track pure-limit restatement stacks after evidence level was already said. Shape rule only — not a density % gate. A/B-listen.
+      status: applied
+    - file: shows/prompts/longevity_podcast.txt
+      kind: prompt
+      ab_listen_required: true
+      rationale: ep14 already opens clean; older eps still hinge first sentence on the stock clause (e.g. ep12/13). Tighten open+hinge by shape. A/B-listen.
+      status: applied
+    agent_cost_usd: 0.16
 do_not_retry:
   - idea: Podcast-side length levers for longevity (min_podcast_words pressure, podcast_expand_below_target true, or script expand-retries) — ep2 under-length re-diagnoses to digest ceiling; network length do_not_retry class
     evidence: flagged 2026-09-30 (Grok review)
