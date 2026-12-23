@@ -235,6 +235,10 @@ llm:
   # recorded as script_over_ceiling, never trimmed or retried).
   max_podcast_words: 1450
   min_podcast_publish_words: 540
+  # Dec 23 2026: run_show also has a hard floor, 600 unless a show sets this,
+  # so the 540 above never applied: the retry starts under 600, and a
+  # 600-word draft that lost a few words in cleanup was skipped.
+  min_podcast_word_floor: 540
   podcast_expand_below_target: false
   min_digest_words: 1150
   # Oct 10 2026: off — the expansion padded the digest with restated facts
