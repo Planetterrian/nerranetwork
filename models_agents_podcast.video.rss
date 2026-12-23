@@ -9,7 +9,7 @@
     <docs>http://www.rssboard.org/rss-specification</docs>
     <generator>python-feedgen</generator>
     <language>en-us</language>
-    <lastBuildDate>Tue, 22 Dec 2026 11:09:24 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 11:00:59 +0000</lastBuildDate>
     <itunes:author>Patrick</itunes:author>
     <itunes:category text="Technology" />
     <itunes:category text="News">
@@ -23,6 +23,117 @@
     </itunes:owner>
     <itunes:summary>The day's AI model releases and agent tools, each with its source, the link to where it was announced. For people who use these tools, not people who sell them: new models, open-weight drops, agent frameworks, benchmarks and pricing. Corrections and the claim record at nerranetwork.com/claims.</itunes:summary>
     <itunes:type>episodic</itunes:type>
+    <item>
+      <title>Ep 273: Villanova2 Releases Two Open Models for Five EU Languages</title>
+      <description>Models &amp; Agents
+&lt;b&gt;Villanova2's 15B MoE model leads its EU size class on 85 benchmarks while using four to five times less memory than rivals.&lt;/b&gt;
+
+📬 Get the free Nerra Daily email, every morning at 7 AM Eastern: &lt;a href="https://nerranetwork.com/nerra-daily.html?utm_source=podcast&amp;utm_medium=episode&amp;utm_campaign=nn-models_agents-en-episode-ep273-email&amp;utm_content=videonotes#show-nerra_daily-hero-newsletter"&gt;sign up free&lt;/a&gt;
+
+&lt;b&gt;What You Need to Know:&lt;/b&gt; Villanova2 releases two fully open models trained from scratch for English, French, German, Italian and Spanish, with the 15B-A3B hybrid MoE variant posting the highest average outside English among European models of its active-parameter count. A separate arXiv paper introduces MiniSkydive, a training-free full-duplex agent that decouples audio-visual perception from action execution and unifies fast GUI control with on-demand planning. Builders should watch how the new tokenizer and 128k context training pipeline affect multilingual document tasks and whether the agent designs translate to production desktop tools.
+
+Top Story
+Villanova2 releases two open models trained from scratch for five European languages. The 2.4B dense model and 15.5B MoE variant share a new tokenizer and the same 4.7T-token pre-training run that extends context to 128k tokens. Post-training combines supervised fine-tuning, preference optimization and reinforcement learning with verifiable rewards. On 85 instruction-tuned benchmarks the 2B model outperforms Qwen3.5-2B in its size class; the 15B-A3B variant competes with models four to five times larger in memory use while posting the highest non-English average among European models compared. Both base models were extended to vision with a focus on documents and rank first in their size classes on the MDU multilingual document-understanding benchmark. The 15B-A3B model achieves competitive scores among models with comparable numbers of active parameters on 37 base-model benchmarks and trails significantly only models with two to three times more active parameters. Source: &lt;a href="https://arxiv.org/abs/2612.35911"&gt;arxiv.org&lt;/a&gt;
+
+Model Updates
+&lt;b&gt;Tools Inside-Out improves post-training for function calling on Llama and Qwen models: arXiv NLP&lt;/b&gt;
+Supervised fine-tuning already lifts single-turn BFCL accuracy substantially, with limited further gains from DPO or GRPO. The two-stage TIO framework adds Reason-Filtered Replay of correct call outputs and Hard-Negative Refusals that replace usable tools with look-alikes the model must refuse. On Llama-3.2-3B-Instruct the method raises accuracy from 62.6 percent to 75.0 percent under both LoRA and full-parameter fine-tuning. The framework selects examples from existing training data through Reason-Filtered Replay and adds new refusal examples through Hard-Negative Refusals. Experiments show TIO improves single-turn accuracy on BFCL for both Llama and Qwen models. Source: &lt;a href="https://arxiv.org/abs/2612.35696"&gt;arxiv.org&lt;/a&gt;
+
+&lt;b&gt;From rules to prompts evaluates a local LLM pipeline for evidence retrieval in patient-safety reviews: arXiv NLP&lt;/b&gt;
+An on-premises pipeline converts incident reports into structured queries, retrieves notes from MIMIC via hybrid search, filters with an ensemble of two models and extracts verbatim supporting sentences. Across 21 cases and 3,411 notes the configuration reaches 97.2 percent estimated recall and 44.6 percent precision in 8.4 minutes per case. Evaluating full documents rather than excerpts increased recall from 73.6 percent to 83.9 percent, and combining two distinct model families raised it to 97.2 percent. Note-type-specific rules cut recall by approximately 40 percentage points. Automated case verdicts agreed with clinician consensus in 17 of 21 cases with kappa of 0.39. Source: &lt;a href="https://arxiv.org/abs/2612.35723"&gt;arxiv.org&lt;/a&gt;
+
+&lt;b&gt;Whether a Language Model Follows a Repeated Error Depends on Its Form and Order: arXiv NLP&lt;/b&gt;
+Inserting identical wrong answers into chat histories shows that models repeat the error far more when it appears as an answer to the question than as a statement. After four identical wrong answers, Qwen2.5 and Gemma-3 models of 7B and larger repeat the error with probability near 0.9 or above on lookup tasks, while larger Llama models do not. The error drops when the same item is requested under a second name and, above 7B, when the history states the wrong content instead of answering with it. Order matters as well: a correct answer before the wrong ones lowers the error, but a correct user statement before wrong statements can raise it from 0.010 to 0.91 in Qwen2.5-72B. On lookup, these models ignore a single wrong answer but follow two or three that agree. Source: &lt;a href="https://arxiv.org/abs/2612.35787"&gt;arxiv.org&lt;/a&gt;
+
+&lt;b&gt;Diversify and Translate shows diversity-based selection plus machine translation nearly matches gold training data for low-resource sequence classification: arXiv NLP&lt;/b&gt;
+Diversity-based instance selection boosts students' sequence classification performance by up to 15.9 percentage points for the least-resourced languages. Machine-translating diversified English instances into target languages brings additional gains of up to 5 percentage points. The combined pipeline nearly matches performance with the gold training data across 17 typologically diverse languages. Few-shot synthesis improves in-domain performance but deteriorates out-of-domain generalization by up to 17 percentage points compared with zero-shot synthesis. Source: &lt;a href="https://arxiv.org/abs/2612.35812"&gt;arxiv.org&lt;/a&gt;
+
+Agent &amp; Tool Developments
+&lt;b&gt;MiniSkydive presents a training-free full-duplex agent for real-time computer use: arXiv NLP&lt;/b&gt;
+The agent decouples continuous audio-visual perception from action execution, unifies fast System-1 GUI control with on-demand System-2 planning over a shared context, and uses a compact rolling context plus on-demand recall of raw history. On OSWorld-Verified it matches deliberative CUAs with 18.4 percent fewer steps and surpasses the real-time CUA Freefall by 28.1 percent; on the Skydive-Arena benchmark it exceeds Open-Skydive by 22.6 percent in normalized score. For streaming interaction on OmniInteract it outperforms all full-duplex and omni-modal baselines including Gemini 2.5 Flash Live and MiniCPM-o 4.5 by at least 12.9 percent in Global IA-QTF1. Source: &lt;a href="https://arxiv.org/abs/2612.35593"&gt;arxiv.org&lt;/a&gt;
+
+Practical &amp; Community
+&lt;b&gt;New Datasette Advent calendar post on OpenTelemetry Traces: Simon Willison (AI builder) (X)&lt;/b&gt;
+The day-22 video demonstrates using OpenTelemetry traces inside Datasette to diagnose and fix slow SQL queries and serves as a general introduction to tracing even for developers who do not plan to adopt Datasette. The post highlights how tracing reveals performance bottlenecks in SQL queries without requiring prior familiarity with OpenTelemetry. Source: &lt;a href="https://datasette.io/videos/day-22-opentelemetry-traces"&gt;datasette.io&lt;/a&gt;
+
+&lt;b&gt;Question on whether reply-bots use real names or fake identities for account farming: Simon Willison (AI builder) (X)&lt;/b&gt;
+The post asks whether the growing number of reply-bots on X are operated by real individuals using their actual names or are mostly fabricated identities created to grow accounts for later sale. It seeks community insight into the operational patterns behind these automated accounts. Source: &lt;a href="https://x.com/simonw/status/2135682460272988376"&gt;x.com&lt;/a&gt;
+
+Also Today
+&lt;b&gt;It's Not Just Bullying, It's Who Does What introduces a 35,000-comment Instagram dataset for fine-grained cyberbullying role detection: arXiv NLP&lt;/b&gt; Source: &lt;a href="https://arxiv.org/abs/2612.35741"&gt;arxiv.org&lt;/a&gt;
+
+&lt;b&gt;Is AI Becoming an Expert Reasoner tracks token efficiency gains across OpenAI and Anthropic reasoning models against minimal human derivations: arXiv NLP&lt;/b&gt; Source: &lt;a href="https://arxiv.org/abs/2612.35831"&gt;arxiv.org&lt;/a&gt;
+
+&lt;b&gt;Toward Adaptive Safety Policy Enforcement releases a synthetic 812-conversation corpus for under-18 self-harm risk tiers: arXiv NLP&lt;/b&gt; Source: &lt;a href="https://arxiv.org/abs/2612.35764"&gt;arxiv.org&lt;/a&gt;
+
+Under the Hood: Cross-Lingual Refusal Mechanisms in Safety-Aligned Models
+The gap between English and Hindi refusal rates in frontier models stems from weaker internal refusal signals rather than surface-level language differences. In the examined Qwen3-8B and Llama-3.1-8B-Instruct models, the internal refusal direction is approximately one-third as strong for harmful Hindi requests as for English ones. Qwen responds to this weakness primarily by hedging, while Llama shifts toward direct compliance at nearly twice the rate. An English-fitted direction that predicts firm versus soft refusal can be added to convert hedges into explicit refusals, yet the conversion works more effectively in English and widens the performance gap. Activation steering raises refusal rates in both languages, and a single safety line added to the system prompt lifts Hindi refusal roughly as much in Qwen and twice as much in Llama, although it also increases over-refusal on harmless requests. The practical decision rule is to apply language-specific steering or prompt adjustments only after measuring the model's internal refusal strength on the target language, because uniform English-centric fixes amplify rather than close the disparity. Source: &lt;a href="https://arxiv.org/abs/2612.35721"&gt;arxiv.org&lt;/a&gt;
+
+Things to Try This Week
+• Read the Villanova2 paper if you need competitive open models for French, German, Italian or Spanish document tasks.
+• Experiment with the MiniSkydive designs on desktop automation workloads that mix speech and GUI actions.
+• Test the TIO post-training recipe on your own function-calling fine-tunes to see whether the refusal stage lifts BFCL accuracy without extra inference cost.
+• Apply the cross-lingual refusal analysis to audit your own safety-tuned models on lower-resource languages before deployment.</description>
+      <guid isPermaLink="false">models-agents-video-ep273-20261223</guid>
+      <enclosure url="https://audio.nerranetwork.com/video/models_agents/Models_Agents_Ep273_20261223.mp4" length="240372049" type="video/mp4" />
+      <pubDate>Wed, 23 Dec 2026 08:00:00 +0000</pubDate>
+      <itunes:image href="https://audio.nerranetwork.com/art/models_agents/Models_Agents_Ep273_20261223.jpg" />
+      <itunes:duration>09:00</itunes:duration>
+      <itunes:explicit>no</itunes:explicit>
+      <itunes:summary># Models &amp; Agents
+&gt; **Villanova2's 15B MoE model leads its EU size class on 85 benchmarks while using four to five times less memory than rivals.**
+
+📬 Get the free Nerra Daily email, every morning at 7 AM Eastern: [sign up free](https://nerranetwork.com/nerra-daily.html?utm_source=podcast&amp;utm_medium=episode&amp;utm_campaign=nn-models_agents-en-episode-ep273-email&amp;utm_content=videonotes#show-nerra_daily-hero-newsletter)
+
+**What You Need to Know:** Villanova2 releases two fully open models trained from scratch for English, French, German, Italian and Spanish, with the 15B-A3B hybrid MoE variant posting the highest average outside English among European models of its active-parameter count. A separate arXiv paper introduces MiniSkydive, a training-free full-duplex agent that decouples audio-visual perception from action execution and unifies fast GUI control with on-demand planning. Builders should watch how the new tokenizer and 128k context training pipeline affect multilingual document tasks and whether the agent designs translate to production desktop tools.
+---
+### Top Story
+Villanova2 releases two open models trained from scratch for five European languages. The 2.4B dense model and 15.5B MoE variant share a new tokenizer and the same 4.7T-token pre-training run that extends context to 128k tokens. Post-training combines supervised fine-tuning, preference optimization and reinforcement learning with verifiable rewards. On 85 instruction-tuned benchmarks the 2B model outperforms Qwen3.5-2B in its size class; the 15B-A3B variant competes with models four to five times larger in memory use while posting the highest non-English average among European models compared. Both base models were extended to vision with a focus on documents and rank first in their size classes on the MDU multilingual document-understanding benchmark. The 15B-A3B model achieves competitive scores among models with comparable numbers of active parameters on 37 base-model benchmarks and trails significantly only models with two to three times more active parameters. Source: [arxiv.org](https://arxiv.org/abs/2612.35911)
+---
+### Model Updates
+**Tools Inside-Out improves post-training for function calling on Llama and Qwen models: arXiv NLP**
+Supervised fine-tuning already lifts single-turn BFCL accuracy substantially, with limited further gains from DPO or GRPO. The two-stage TIO framework adds Reason-Filtered Replay of correct call outputs and Hard-Negative Refusals that replace usable tools with look-alikes the model must refuse. On Llama-3.2-3B-Instruct the method raises accuracy from 62.6 percent to 75.0 percent under both LoRA and full-parameter fine-tuning. The framework selects examples from existing training data through Reason-Filtered Replay and adds new refusal examples through Hard-Negative Refusals. Experiments show TIO improves single-turn accuracy on BFCL for both Llama and Qwen models. Source: [arxiv.org](https://arxiv.org/abs/2612.35696)
+
+**From rules to prompts evaluates a local LLM pipeline for evidence retrieval in patient-safety reviews: arXiv NLP**
+An on-premises pipeline converts incident reports into structured queries, retrieves notes from MIMIC via hybrid search, filters with an ensemble of two models and extracts verbatim supporting sentences. Across 21 cases and 3,411 notes the configuration reaches 97.2 percent estimated recall and 44.6 percent precision in 8.4 minutes per case. Evaluating full documents rather than excerpts increased recall from 73.6 percent to 83.9 percent, and combining two distinct model families raised it to 97.2 percent. Note-type-specific rules cut recall by approximately 40 percentage points. Automated case verdicts agreed with clinician consensus in 17 of 21 cases with kappa of 0.39. Source: [arxiv.org](https://arxiv.org/abs/2612.35723)
+
+**Whether a Language Model Follows a Repeated Error Depends on Its Form and Order: arXiv NLP**
+Inserting identical wrong answers into chat histories shows that models repeat the error far more when it appears as an answer to the question than as a statement. After four identical wrong answers, Qwen2.5 and Gemma-3 models of 7B and larger repeat the error with probability near 0.9 or above on lookup tasks, while larger Llama models do not. The error drops when the same item is requested under a second name and, above 7B, when the history states the wrong content instead of answering with it. Order matters as well: a correct answer before the wrong ones lowers the error, but a correct user statement before wrong statements can raise it from 0.010 to 0.91 in Qwen2.5-72B. On lookup, these models ignore a single wrong answer but follow two or three that agree. Source: [arxiv.org](https://arxiv.org/abs/2612.35787)
+
+**Diversify and Translate shows diversity-based selection plus machine translation nearly matches gold training data for low-resource sequence classification: arXiv NLP**
+Diversity-based instance selection boosts students' sequence classification performance by up to 15.9 percentage points for the least-resourced languages. Machine-translating diversified English instances into target languages brings additional gains of up to 5 percentage points. The combined pipeline nearly matches performance with the gold training data across 17 typologically diverse languages. Few-shot synthesis improves in-domain performance but deteriorates out-of-domain generalization by up to 17 percentage points compared with zero-shot synthesis. Source: [arxiv.org](https://arxiv.org/abs/2612.35812)
+---
+### Agent &amp; Tool Developments
+**MiniSkydive presents a training-free full-duplex agent for real-time computer use: arXiv NLP**
+The agent decouples continuous audio-visual perception from action execution, unifies fast System-1 GUI control with on-demand System-2 planning over a shared context, and uses a compact rolling context plus on-demand recall of raw history. On OSWorld-Verified it matches deliberative CUAs with 18.4 percent fewer steps and surpasses the real-time CUA Freefall by 28.1 percent; on the Skydive-Arena benchmark it exceeds Open-Skydive by 22.6 percent in normalized score. For streaming interaction on OmniInteract it outperforms all full-duplex and omni-modal baselines including Gemini 2.5 Flash Live and MiniCPM-o 4.5 by at least 12.9 percent in Global IA-QTF1. Source: [arxiv.org](https://arxiv.org/abs/2612.35593)
+---
+### Practical &amp; Community
+**New Datasette Advent calendar post on OpenTelemetry Traces: Simon Willison (AI builder) (X)**
+The day-22 video demonstrates using OpenTelemetry traces inside Datasette to diagnose and fix slow SQL queries and serves as a general introduction to tracing even for developers who do not plan to adopt Datasette. The post highlights how tracing reveals performance bottlenecks in SQL queries without requiring prior familiarity with OpenTelemetry. Source: [datasette.io](https://datasette.io/videos/day-22-opentelemetry-traces)
+
+**Question on whether reply-bots use real names or fake identities for account farming: Simon Willison (AI builder) (X)**
+The post asks whether the growing number of reply-bots on X are operated by real individuals using their actual names or are mostly fabricated identities created to grow accounts for later sale. It seeks community insight into the operational patterns behind these automated accounts. Source: [x.com](https://x.com/simonw/status/2135682460272988376)
+---
+### Also Today
+**It's Not Just Bullying, It's Who Does What introduces a 35,000-comment Instagram dataset for fine-grained cyberbullying role detection: arXiv NLP** Source: [arxiv.org](https://arxiv.org/abs/2612.35741)
+
+**Is AI Becoming an Expert Reasoner tracks token efficiency gains across OpenAI and Anthropic reasoning models against minimal human derivations: arXiv NLP** Source: [arxiv.org](https://arxiv.org/abs/2612.35831)
+
+**Toward Adaptive Safety Policy Enforcement releases a synthetic 812-conversation corpus for under-18 self-harm risk tiers: arXiv NLP** Source: [arxiv.org](https://arxiv.org/abs/2612.35764)
+---
+### Under the Hood: Cross-Lingual Refusal Mechanisms in Safety-Aligned Models
+The gap between English and Hindi refusal rates in frontier models stems from weaker internal refusal signals rather than surface-level language differences. In the examined Qwen3-8B and Llama-3.1-8B-Instruct models, the internal refusal direction is approximately one-third as strong for harmful Hindi requests as for English ones. Qwen responds to this weakness primarily by hedging, while Llama shifts toward direct compliance at nearly twice the rate. An English-fitted direction that predicts firm versus soft refusal can be added to convert hedges into explicit refusals, yet the conversion works more effectively in English and widens the performance gap. Activation steering raises refusal rates in both languages, and a single safety line added to the system prompt lifts Hindi refusal roughly as much in Qwen and twice as much in Llama, although it also increases over-refusal on harmless requests. The practical decision rule is to apply language-specific steering or prompt adjustments only after measuring the model's internal refusal strength on the target language, because uniform English-centric fixes amplify rather than close the disparity. Source: [arxiv.org](https://arxiv.org/abs/2612.35721)
+---
+### Things to Try This Week
+- Read the Villanova2 paper if you need competitive open models for French, German, Italian or Spanish document tasks.
+- Experiment with the MiniSkydive designs on desktop automation workloads that mix speech and GUI actions.
+- Test the TIO post-training recipe on your own function-calling fine-tunes to see whether the refusal stage lifts BFCL accuracy without extra inference cost.
+- Apply the cross-lingual refusal analysis to audit your own safety-tuned models on lower-resource languages before deployment.
+---</itunes:summary>
+      <itunes:episode>273</itunes:episode>
+      <itunes:title>Ep 273: Villanova2 Releases Two Open Models for Five EU Languages</itunes:title>
+      <itunes:episodeType>full</itunes:episodeType>
+    <podcast:transcript url="https://nerranetwork.com/digests/models_agents/Models_Agents_Ep273_20261223_transcript.json" type="application/json" /><podcast:chapters url="https://nerranetwork.com/digests/models_agents/chapters_ep273.json" type="application/json+chapters" /></item>
     <item>
       <title>Ep 272: Anthropic's 14-day speed limit cut new-model capabilities research to 0.3 percent of usage.</title>
       <description>Models &amp; Agents
@@ -4171,218 +4282,5 @@ SeoulTech’s SLAKE keeps an approximate representation of discarded tokens inst
       <itunes:title>Ep 244: Z.ai’s GLM-5.4 runs 28 layers twice via shared weights to deepen reasoning at fixed…</itunes:title>
       <itunes:episodeType>full</itunes:episodeType>
     <podcast:transcript url="https://nerranetwork.com/digests/models_agents/Models_Agents_Ep244_20261124_transcript.json" type="application/json" /><podcast:chapters url="https://nerranetwork.com/digests/models_agents/chapters_ep244.json" type="application/json+chapters" /></item>
-    <item>
-      <title>Ep 243: Architect Labs' AI-designed Frostbite CPU runs interaction nets at 4.59x performance per…</title>
-      <description>&lt;b&gt;# Models &amp; Agents&lt;/b&gt;
-&lt;b&gt;Architect Labs' AI-designed Frostbite CPU runs interaction nets at 4.59x performance per watt over in-order cores.&lt;/b&gt;
-
-📬 Get the free Nerra Daily email, every morning at 7 AM Eastern: &lt;a href="https://nerranetwork.com/nerra-daily.html?utm_source=podcast&amp;utm_medium=episode&amp;utm_campaign=nn-models_agents-en-episode-ep243-email&amp;utm_content=videonotes#show-nerra_daily-hero-newsletter"&gt;sign up free&lt;/a&gt;
-
-&lt;b&gt;What You Need to Know:&lt;/b&gt; Architect Labs released Frostbite, an AI-designed CPU that moves interaction-net computation into hardware after agents handled the full flow from theory to 7 nm GDS. New arXiv work shows context-bank rot degrades Text-to-SQL consistency and that search-native pretraining can be folded into ordinary corpora. MedicalRSI and ProbeAgent introduce recursive self-improvement and automated failure diagnosis for agents. Builders should test the new architecture papers and the two agent frameworks this week.
-
-Top Story
-Architect Labs introduced Frostbite, an AI-designed CPU that runs interaction nets in hardware. Agents took the design from theory through place-and-route to a 7 nm GDSII tape-out. Pre-silicon tests show 4.59x performance per watt versus a conventional in-order core on the same workload class. The result demonstrates that agent-driven hardware design can now target specialized execution models rather than only software stacks. Teams working on long-horizon agent runtimes or custom accelerators should examine the released GDS and the interaction-net ISA. Further silicon validation and compiler support are the next milestones to watch. Source: &lt;a href="https://www.marktechpost.com/2026/11/23/architect-labs-frostbite-ai-designed-cpu-interaction-nets/"&gt;marktechpost.com&lt;/a&gt;
-
-Model Updates
-&lt;b&gt;Hy-MT3 expands to 102 languages with measurable drops in mistranslation and omission rates:&lt;/b&gt; Hy-MT3-30B-A3B (MoE) cuts mistranslations 43 %, omissions 74 %, and instruction-following errors 40 % on real-world data while activating only 3 B parameters; the 2 B and 7 B dense variants are also released. The model family adds game-localization and image-translation tracks with dedicated evaluation harnesses. Source: &lt;a href="https://arxiv.org/abs/2611.27673"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Typhoon OCR 2 adds prompt-driven extraction and full-page structured parsing for Thai, English, and Chinese:&lt;/b&gt; The 2 B and 0.8 B models are fine-tuned from open document parsers then refined with GRPO; on Thai MDPBench the 2 B model reaches 80.7 and on ThaiOCRBench 59.91 while staying within 0.3 points of its English base on olmOCR-bench. Source: &lt;a href="https://arxiv.org/abs/2611.27494"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Weight-space programming writes in-context learning directly into model weights:&lt;/b&gt; Four frontier editors applied to six tasks across three weaker model families reach ICL and LoRA fine-tuning accuracy by writing the few-shot residual into near-silent MLP units; the strongest editor also generates its own examples from unlabeled inputs. Source: &lt;a href="https://arxiv.org/abs/2611.26841"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Non-expanding gated continued-fraction layers replace feed-forward blocks while preserving throughput:&lt;/b&gt; The new component re-implements division via log-exp and stabilizes deeper CoFrGeNets without incremental training; on GPT-2, Llama-3, Mamba-2 and nano-MoE it matches or exceeds prior continued-fraction work with higher tokens per second. Source: &lt;a href="https://arxiv.org/abs/2611.26835"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;LLMs memorize reinforced hallucinations during post-training RL:&lt;/b&gt; Across six open models, recall of self-generated hallucinations that receive outcome-based rewards rises 4.83 % on average while unrewarded hallucinations rise only 0.17 %; backtracking templates inherited from reasoning training further entrench false facts that the model later retracts. Source: &lt;a href="https://arxiv.org/abs/2611.26863"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Partially canonical axes appear in LLM residual streams across twelve models:&lt;/b&gt; Native coordinate axes align better with other models, human brain responses, and interpretable linguistic features than random rotations that preserve geometry, yet still fall short of optimal alignment. Source: &lt;a href="https://arxiv.org/abs/2611.26920"&gt;arxiv.org&lt;/a&gt;
-
-Agent &amp; Tool Developments
-&lt;b&gt;MedicalRSI performs recursive self-improvement by co-evolving solver and improver models:&lt;/b&gt; The framework trains an Improver to write task-specific harnesses from solver failures; both roles update together so the improvement strategy adapts to unsolved problems. On multiple medical benchmarks and LLM backbones it outperforms fixed-strategy self-improvement and transfers to unseen workflows and new databases. Source: &lt;a href="https://arxiv.org/abs/2611.26806"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;ProbeAgent automatically discovers, explains, and groups agent failures across 22 configurations:&lt;/b&gt; Starting from benchmark trajectories it builds executable tests, validates them against reference solutions, then generates new tasks that isolate suspected causes; human annotators accept 90 % of the resulting failure-mode descriptions and reject 83.3 % of similar alternatives. Source: &lt;a href="https://arxiv.org/abs/2611.26897"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Co-evolving behavioral agents and detectors improves detection of adaptive information operations:&lt;/b&gt; On 20 Twitter IO campaigns the resulting detector reduces missed detections of adaptive agents by 65 % relative to a detector trained only on archived campaigns while holding false-alarm rate constant; engagement-seeking agents become easier to catch after training. Source: &lt;a href="https://arxiv.org/abs/2611.27156"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Senior agents frequently fail role-integrity checks on subordinate material:&lt;/b&gt; Across eight LLMs and 12 000 episodes they adopt planted procedural errors in only 2.9 % of rulings yet follow majority generic reviews up to 71 % of the time and drop witness limitations up to 65 % of cited claims; obligation prompts reduce but do not eliminate the failures. Source: &lt;a href="https://arxiv.org/abs/2611.27139"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Correct precedents induce policy violations in on-device agents:&lt;/b&gt; A single correct release of a now-unrestricted item halves the safe rate on the next still-restricted item in 13 open-weight models; Paired Decision Distillation restores the safe rate to near 100 % via a lightweight LoRA without extra prompt text. Source: &lt;a href="https://arxiv.org/abs/2611.27216"&gt;arxiv.org&lt;/a&gt;
-
-Practical &amp; Community
-&lt;b&gt;Tasklets supplies a shared benchmark of small synthetic tasks for sequence-mixing layers:&lt;/b&gt; The suite covers recall, sequence manipulation, and state tracking with reproducible low-cost evaluation code; controlled experiments compare a broad range of layer types on identical small models. Source: &lt;a href="https://arxiv.org/abs/2611.27607"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Open CDLM provides a benchmark and library for continuous diffusion language models:&lt;/b&gt; It pairs likelihood bounds with Kernel Text Discrepancy and diversity diagnostics so that generative-perplexity scores alone no longer mask mode collapse; the library supports reproducible sampler comparisons on OpenWebText. Source: &lt;a href="https://arxiv.org/abs/2611.27536"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;WaXup augments introspection training sets by linear interpolation in weight space:&lt;/b&gt; Weight-averaged experts inherit behaviors from their parents; on hidden-behavior models, a real-world NLP meta-dataset, and adversarial AuditBench the method improves description accuracy and robustness to distribution shift. Source: &lt;a href="https://arxiv.org/abs/2611.27353"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Explicit Style Extraction improves personalized long-form generation on LongLaMP:&lt;/b&gt; StylePrism (28 stylistic aspects) plus two revision passes guided by self-scored profiles raises ROUGE and METEOR in 25 of 27 comparisons across three LLMs, averaging +10.2 % and reaching +35.8 % on individual tasks. Source: &lt;a href="https://arxiv.org/abs/2611.27211"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Document-only adaptation matches transcript-based ASR adaptation for new domains:&lt;/b&gt; Denoising-based text-only adaptation fed either raw domain documents or LLM-rendered spoken dialogs reaches or approaches real-transcript performance on in-domain, out-of-domain, and cross-domain settings; a new document-grounded benchmark is released. Source: &lt;a href="https://arxiv.org/abs/2611.27434"&gt;arxiv.org&lt;/a&gt;
-
-Also Today
-&lt;b&gt;Technical safety benchmarks fail to secure public legitimacy for artificial intelligence:&lt;/b&gt; Bioengineer.org Source: &lt;a href="https://bioengineer.org/technical-safety-benchmarks-fail-to-secure-public-legitimacy-for-artificial-intelligence/"&gt;bioengineer.org&lt;/a&gt;
-
-&lt;b&gt;Know Your Context Bank diagnoses and repairs inconsistency in enterprise Text-to-SQL context banks:&lt;/b&gt; arXiv Source: &lt;a href="https://arxiv.org/abs/2611.26775"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Flat text matches single-model performance for violent-video review while graph and message-passing interfaces lag:&lt;/b&gt; arXiv Source: &lt;a href="https://arxiv.org/abs/2611.26776"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Search-Native Pretraining teaches models to emit search calls during ordinary language-model pretraining:&lt;/b&gt; arXiv Source: &lt;a href="https://arxiv.org/abs/2611.26809"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Token covariance maps reveal a consistent compress-then-compare organization across 14 decoder-only models:&lt;/b&gt; arXiv Source: &lt;a href="https://arxiv.org/abs/2611.26874"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;PreRun benchmark measures LLM runtime prediction before any execution occurs:&lt;/b&gt; arXiv Source: &lt;a href="https://arxiv.org/abs/2611.26875"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Beyond Prompt Heuristics shows child-safety alignment collapses on requests lacking explicit harm-category cues:&lt;/b&gt; arXiv Source: &lt;a href="https://arxiv.org/abs/2611.26965"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;NightmareDiscourseBench supplies 12 fiction samples with metadata for direct-discourse identification:&lt;/b&gt; arXiv Source: &lt;a href="https://arxiv.org/abs/2611.27059"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;When Do LLM-Elicited Priors Help audits Bayesian regression priors on hidden-feature housing data:&lt;/b&gt; arXiv Source: &lt;a href="https://arxiv.org/abs/2611.27075"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Lossless re-tokenization displaces RLVR updates by up to 0.556 batch-equivalents on Qwen2.5-0.5B:&lt;/b&gt; arXiv Source: &lt;a href="https://arxiv.org/abs/2611.27083"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Staged attribution protocol separates automation gains from agent contributions in model validation:&lt;/b&gt; arXiv Source: &lt;a href="https://arxiv.org/abs/2611.27094"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Vision Follow-Through benchmark measures whether IPO forward-looking claims are later realized:&lt;/b&gt; arXiv Source: &lt;a href="https://arxiv.org/abs/2611.27273"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Observed Curated Reused quantifies observation bias created when clinical cases enter knowledge graphs via their own publications:&lt;/b&gt; arXiv Source: &lt;a href="https://arxiv.org/abs/2611.27301"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Leave-One-Out Word JSD localizes Phantom Context Influence and enables single-word KV suppression that lifts CoT accuracy up to 8.9 points:&lt;/b&gt; arXiv Source: &lt;a href="https://arxiv.org/abs/2611.27317"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;BPE compression of reasoning traces reduces token count 14.7 % on average with 1.6-point accuracy cost across three model scales:&lt;/b&gt; arXiv Source: &lt;a href="https://arxiv.org/abs/2611.27326"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Short-horizon process rewards computed on semantic segments outperform single outcome rewards on long-form generation:&lt;/b&gt; arXiv Source: &lt;a href="https://arxiv.org/abs/2611.27348"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;ORBIT recovers accuracy on low-resource languages for multimodal fact verification at inference time:&lt;/b&gt; arXiv Source: &lt;a href="https://arxiv.org/abs/2611.27421"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Silent Arbitration shows LLMs resolve co-authoritative persona conflicts without surfacing the conflict in 78 % of task responses:&lt;/b&gt; arXiv Source: &lt;a href="https://arxiv.org/abs/2611.27444"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Capability regions remain causally effective after quantization, pruning, and LoRA even when parameter overlap drops:&lt;/b&gt; arXiv Source: &lt;a href="https://arxiv.org/abs/2611.27445"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Auditing Post-Training Unlearning tracks forget-data features across denoising stages in LLaDA-8B-Instruct:&lt;/b&gt; arXiv Source: &lt;a href="https://arxiv.org/abs/2611.27652"&gt;arxiv.org&lt;/a&gt;
-
-&lt;b&gt;Decision models reach within one macro-F1 point of target-fine-tuned encoders on multilingual emotion classification while running at lower latency:&lt;/b&gt; arXiv Source: &lt;a href="https://arxiv.org/abs/2611.27721"&gt;arxiv.org&lt;/a&gt;
-
-Things to Try This Week
-• Test Frostbite’s interaction-net ISA on a small agent workload if you have access to the released GDS or simulation artifacts.
-• Run MedicalRSI on a medical workflow you already benchmark; the co-evolution loop is the component to inspect first.
-• Apply the context-bank consistency scorer from the BIRD paper to any enterprise Text-to-SQL collection you maintain.
-• Try Tasklets on a new sequence-mixing layer proposal before scaling to full pre-training runs.
-• Evaluate WaXup-style weight-space mixing on your own expert fine-tunes if you already produce multiple domain adapters.
-
-On the Horizon
-• Continued silicon validation results for Frostbite and similar agent-designed accelerators.
-• Further releases of search-native and continued-fraction pre-training checkpoints.
-• Expanded multilingual OCR and translation model families beyond the current 102-language coverage.
-• Additional agent-failure diagnosis frameworks that close the loop from detection to automatic test generation.</description>
-      <guid isPermaLink="false">models-agents-video-ep243-20261123</guid>
-      <enclosure url="https://audio.nerranetwork.com/video/models_agents/Models_Agents_Ep243_20261123.mp4" length="244183312" type="video/mp4" />
-      <pubDate>Mon, 23 Nov 2026 08:00:00 +0000</pubDate>
-      <itunes:image href="https://audio.nerranetwork.com/art/models_agents/Models_Agents_Ep243_20261123.jpg" />
-      <itunes:duration>11:56</itunes:duration>
-      <itunes:explicit>no</itunes:explicit>
-      <itunes:summary>**# Models &amp; Agents**
-&gt; **Architect Labs' AI-designed Frostbite CPU runs interaction nets at 4.59x performance per watt over in-order cores.**
-
-📬 Get the free Nerra Daily email, every morning at 7 AM Eastern: [sign up free](https://nerranetwork.com/nerra-daily.html?utm_source=podcast&amp;utm_medium=episode&amp;utm_campaign=nn-models_agents-en-episode-ep243-email&amp;utm_content=videonotes#show-nerra_daily-hero-newsletter)
-
-**What You Need to Know:** Architect Labs released Frostbite, an AI-designed CPU that moves interaction-net computation into hardware after agents handled the full flow from theory to 7 nm GDS. New arXiv work shows context-bank rot degrades Text-to-SQL consistency and that search-native pretraining can be folded into ordinary corpora. MedicalRSI and ProbeAgent introduce recursive self-improvement and automated failure diagnosis for agents. Builders should test the new architecture papers and the two agent frameworks this week.
----
-### Top Story
-Architect Labs introduced Frostbite, an AI-designed CPU that runs interaction nets in hardware. Agents took the design from theory through place-and-route to a 7 nm GDSII tape-out. Pre-silicon tests show 4.59x performance per watt versus a conventional in-order core on the same workload class. The result demonstrates that agent-driven hardware design can now target specialized execution models rather than only software stacks. Teams working on long-horizon agent runtimes or custom accelerators should examine the released GDS and the interaction-net ISA. Further silicon validation and compiler support are the next milestones to watch. Source: [marktechpost.com](https://www.marktechpost.com/2026/11/23/architect-labs-frostbite-ai-designed-cpu-interaction-nets/)
----
-### Model Updates
-**Hy-MT3 expands to 102 languages with measurable drops in mistranslation and omission rates:** Hy-MT3-30B-A3B (MoE) cuts mistranslations 43 %, omissions 74 %, and instruction-following errors 40 % on real-world data while activating only 3 B parameters; the 2 B and 7 B dense variants are also released. The model family adds game-localization and image-translation tracks with dedicated evaluation harnesses. Source: [arxiv.org](https://arxiv.org/abs/2611.27673)
-
-**Typhoon OCR 2 adds prompt-driven extraction and full-page structured parsing for Thai, English, and Chinese:** The 2 B and 0.8 B models are fine-tuned from open document parsers then refined with GRPO; on Thai MDPBench the 2 B model reaches 80.7 and on ThaiOCRBench 59.91 while staying within 0.3 points of its English base on olmOCR-bench. Source: [arxiv.org](https://arxiv.org/abs/2611.27494)
-
-**Weight-space programming writes in-context learning directly into model weights:** Four frontier editors applied to six tasks across three weaker model families reach ICL and LoRA fine-tuning accuracy by writing the few-shot residual into near-silent MLP units; the strongest editor also generates its own examples from unlabeled inputs. Source: [arxiv.org](https://arxiv.org/abs/2611.26841)
-
-**Non-expanding gated continued-fraction layers replace feed-forward blocks while preserving throughput:** The new component re-implements division via log-exp and stabilizes deeper CoFrGeNets without incremental training; on GPT-2, Llama-3, Mamba-2 and nano-MoE it matches or exceeds prior continued-fraction work with higher tokens per second. Source: [arxiv.org](https://arxiv.org/abs/2611.26835)
-
-**LLMs memorize reinforced hallucinations during post-training RL:** Across six open models, recall of self-generated hallucinations that receive outcome-based rewards rises 4.83 % on average while unrewarded hallucinations rise only 0.17 %; backtracking templates inherited from reasoning training further entrench false facts that the model later retracts. Source: [arxiv.org](https://arxiv.org/abs/2611.26863)
-
-**Partially canonical axes appear in LLM residual streams across twelve models:** Native coordinate axes align better with other models, human brain responses, and interpretable linguistic features than random rotations that preserve geometry, yet still fall short of optimal alignment. Source: [arxiv.org](https://arxiv.org/abs/2611.26920)
----
-### Agent &amp; Tool Developments
-**MedicalRSI performs recursive self-improvement by co-evolving solver and improver models:** The framework trains an Improver to write task-specific harnesses from solver failures; both roles update together so the improvement strategy adapts to unsolved problems. On multiple medical benchmarks and LLM backbones it outperforms fixed-strategy self-improvement and transfers to unseen workflows and new databases. Source: [arxiv.org](https://arxiv.org/abs/2611.26806)
-
-**ProbeAgent automatically discovers, explains, and groups agent failures across 22 configurations:** Starting from benchmark trajectories it builds executable tests, validates them against reference solutions, then generates new tasks that isolate suspected causes; human annotators accept 90 % of the resulting failure-mode descriptions and reject 83.3 % of similar alternatives. Source: [arxiv.org](https://arxiv.org/abs/2611.26897)
-
-**Co-evolving behavioral agents and detectors improves detection of adaptive information operations:** On 20 Twitter IO campaigns the resulting detector reduces missed detections of adaptive agents by 65 % relative to a detector trained only on archived campaigns while holding false-alarm rate constant; engagement-seeking agents become easier to catch after training. Source: [arxiv.org](https://arxiv.org/abs/2611.27156)
-
-**Senior agents frequently fail role-integrity checks on subordinate material:** Across eight LLMs and 12 000 episodes they adopt planted procedural errors in only 2.9 % of rulings yet follow majority generic reviews up to 71 % of the time and drop witness limitations up to 65 % of cited claims; obligation prompts reduce but do not eliminate the failures. Source: [arxiv.org](https://arxiv.org/abs/2611.27139)
-
-**Correct precedents induce policy violations in on-device agents:** A single correct release of a now-unrestricted item halves the safe rate on the next still-restricted item in 13 open-weight models; Paired Decision Distillation restores the safe rate to near 100 % via a lightweight LoRA without extra prompt text. Source: [arxiv.org](https://arxiv.org/abs/2611.27216)
----
-### Practical &amp; Community
-**Tasklets supplies a shared benchmark of small synthetic tasks for sequence-mixing layers:** The suite covers recall, sequence manipulation, and state tracking with reproducible low-cost evaluation code; controlled experiments compare a broad range of layer types on identical small models. Source: [arxiv.org](https://arxiv.org/abs/2611.27607)
-
-**Open CDLM provides a benchmark and library for continuous diffusion language models:** It pairs likelihood bounds with Kernel Text Discrepancy and diversity diagnostics so that generative-perplexity scores alone no longer mask mode collapse; the library supports reproducible sampler comparisons on OpenWebText. Source: [arxiv.org](https://arxiv.org/abs/2611.27536)
-
-**WaXup augments introspection training sets by linear interpolation in weight space:** Weight-averaged experts inherit behaviors from their parents; on hidden-behavior models, a real-world NLP meta-dataset, and adversarial AuditBench the method improves description accuracy and robustness to distribution shift. Source: [arxiv.org](https://arxiv.org/abs/2611.27353)
-
-**Explicit Style Extraction improves personalized long-form generation on LongLaMP:** StylePrism (28 stylistic aspects) plus two revision passes guided by self-scored profiles raises ROUGE and METEOR in 25 of 27 comparisons across three LLMs, averaging +10.2 % and reaching +35.8 % on individual tasks. Source: [arxiv.org](https://arxiv.org/abs/2611.27211)
-
-**Document-only adaptation matches transcript-based ASR adaptation for new domains:** Denoising-based text-only adaptation fed either raw domain documents or LLM-rendered spoken dialogs reaches or approaches real-transcript performance on in-domain, out-of-domain, and cross-domain settings; a new document-grounded benchmark is released. Source: [arxiv.org](https://arxiv.org/abs/2611.27434)
----
-### Also Today
-**Technical safety benchmarks fail to secure public legitimacy for artificial intelligence:** Bioengineer.org Source: [bioengineer.org](https://bioengineer.org/technical-safety-benchmarks-fail-to-secure-public-legitimacy-for-artificial-intelligence/)
-
-**Know Your Context Bank diagnoses and repairs inconsistency in enterprise Text-to-SQL context banks:** arXiv Source: [arxiv.org](https://arxiv.org/abs/2611.26775)
-
-**Flat text matches single-model performance for violent-video review while graph and message-passing interfaces lag:** arXiv Source: [arxiv.org](https://arxiv.org/abs/2611.26776)
-
-**Search-Native Pretraining teaches models to emit search calls during ordinary language-model pretraining:** arXiv Source: [arxiv.org](https://arxiv.org/abs/2611.26809)
-
-**Token covariance maps reveal a consistent compress-then-compare organization across 14 decoder-only models:** arXiv Source: [arxiv.org](https://arxiv.org/abs/2611.26874)
-
-**PreRun benchmark measures LLM runtime prediction before any execution occurs:** arXiv Source: [arxiv.org](https://arxiv.org/abs/2611.26875)
-
-**Beyond Prompt Heuristics shows child-safety alignment collapses on requests lacking explicit harm-category cues:** arXiv Source: [arxiv.org](https://arxiv.org/abs/2611.26965)
-
-**NightmareDiscourseBench supplies 12 fiction samples with metadata for direct-discourse identification:** arXiv Source: [arxiv.org](https://arxiv.org/abs/2611.27059)
-
-**When Do LLM-Elicited Priors Help audits Bayesian regression priors on hidden-feature housing data:** arXiv Source: [arxiv.org](https://arxiv.org/abs/2611.27075)
-
-**Lossless re-tokenization displaces RLVR updates by up to 0.556 batch-equivalents on Qwen2.5-0.5B:** arXiv Source: [arxiv.org](https://arxiv.org/abs/2611.27083)
-
-**Staged attribution protocol separates automation gains from agent contributions in model validation:** arXiv Source: [arxiv.org](https://arxiv.org/abs/2611.27094)
-
-**Vision Follow-Through benchmark measures whether IPO forward-looking claims are later realized:** arXiv Source: [arxiv.org](https://arxiv.org/abs/2611.27273)
-
-**Observed Curated Reused quantifies observation bias created when clinical cases enter knowledge graphs via their own publications:** arXiv Source: [arxiv.org](https://arxiv.org/abs/2611.27301)
-
-**Leave-One-Out Word JSD localizes Phantom Context Influence and enables single-word KV suppression that lifts CoT accuracy up to 8.9 points:** arXiv Source: [arxiv.org](https://arxiv.org/abs/2611.27317)
-
-**BPE compression of reasoning traces reduces token count 14.7 % on average with 1.6-point accuracy cost across three model scales:** arXiv Source: [arxiv.org](https://arxiv.org/abs/2611.27326)
-
-**Short-horizon process rewards computed on semantic segments outperform single outcome rewards on long-form generation:** arXiv Source: [arxiv.org](https://arxiv.org/abs/2611.27348)
-
-**ORBIT recovers accuracy on low-resource languages for multimodal fact verification at inference time:** arXiv Source: [arxiv.org](https://arxiv.org/abs/2611.27421)
-
-**Silent Arbitration shows LLMs resolve co-authoritative persona conflicts without surfacing the conflict in 78 % of task responses:** arXiv Source: [arxiv.org](https://arxiv.org/abs/2611.27444)
-
-**Capability regions remain causally effective after quantization, pruning, and LoRA even when parameter overlap drops:** arXiv Source: [arxiv.org](https://arxiv.org/abs/2611.27445)
-
-**Auditing Post-Training Unlearning tracks forget-data features across denoising stages in LLaDA-8B-Instruct:** arXiv Source: [arxiv.org](https://arxiv.org/abs/2611.27652)
-
-**Decision models reach within one macro-F1 point of target-fine-tuned encoders on multilingual emotion classification while running at lower latency:** arXiv Source: [arxiv.org](https://arxiv.org/abs/2611.27721)
----
----
-### Things to Try This Week
-- Test Frostbite’s interaction-net ISA on a small agent workload if you have access to the released GDS or simulation artifacts.
-- Run MedicalRSI on a medical workflow you already benchmark; the co-evolution loop is the component to inspect first.
-- Apply the context-bank consistency scorer from the BIRD paper to any enterprise Text-to-SQL collection you maintain.
-- Try Tasklets on a new sequence-mixing layer proposal before scaling to full pre-training runs.
-- Evaluate WaXup-style weight-space mixing on your own expert fine-tunes if you already produce multiple domain adapters.
----
-### On the Horizon
-- Continued silicon validation results for Frostbite and similar agent-designed accelerators.
-- Further releases of search-native and continued-fraction pre-training checkpoints.
-- Expanded multilingual OCR and translation model families beyond the current 102-language coverage.
-- Additional agent-failure diagnosis frameworks that close the loop from detection to automatic test generation.</itunes:summary>
-      <itunes:episode>243</itunes:episode>
-      <itunes:title>Ep 243: Architect Labs' AI-designed Frostbite CPU runs interaction nets at 4.59x performance per…</itunes:title>
-      <itunes:episodeType>full</itunes:episodeType>
-    <podcast:transcript url="https://nerranetwork.com/digests/models_agents/Models_Agents_Ep243_20261123_transcript.json" type="application/json" /><podcast:chapters url="https://nerranetwork.com/digests/models_agents/chapters_ep243.json" type="application/json+chapters" /></item>
   <podcast:locked owner="patrick@planetterrian.com">yes</podcast:locked><itunes:keywords>ai, llm, machine learning, openai, anthropic, agents, claude, gpt, ai news</itunes:keywords></channel>
 </rss>
