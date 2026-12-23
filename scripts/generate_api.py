@@ -130,6 +130,18 @@ BASE_URL = "https://nerranetwork.com"
 REPO_ROOT = Path(__file__).parent.parent  # api/generate_api.py -> api -> nerra-app (repo root)
 
 
+# Shows whose page is not simply the show id with hyphens.
+SHOW_PAGES = {
+    "dp_pod": "thedppod.html",
+    "privet_russian": "ru/privet-russian.html",
+}
+
+
+def show_page_url(show_id: str) -> str:
+    """The public address of a show's own page."""
+    return f"{BASE_URL}/{SHOW_PAGES.get(show_id, show_id.replace('_', '-') + '.html')}"
+
+
 class APIGenerator:
     """Generates JSON API files for the Nerra Network mobile app."""
 
@@ -414,7 +426,7 @@ class APIGenerator:
                 "cover_url": f"{BASE_URL}/assets/covers/{show['cover_slug']}.jpg",
                 "rss_url": f"{BASE_URL}/{show['rss_file']}",
                 "blog_url": f"{BASE_URL}/blog/{show['digest_slug']}/",
-                "page_url": f"{BASE_URL}/{show['id'].replace('_', '-')}.html",
+                "page_url": show_page_url(show["id"]),
                 "category": show["category"],
             }
             shows_data["shows"].append(show_obj)
@@ -532,7 +544,7 @@ class APIGenerator:
             "cover_url": f"{BASE_URL}/assets/covers/{show['cover_slug']}.jpg",
             "rss_url": f"{BASE_URL}/{show['rss_file']}",
             "blog_url": f"{BASE_URL}/blog/{show['digest_slug']}/",
-            "page_url": f"{BASE_URL}/{show['id'].replace('_', '-')}.html",
+            "page_url": show_page_url(show["id"]),
             "category": show["category"],
             "updated": self.get_timestamp(),
             "episode_count": len(episodes),
