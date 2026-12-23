@@ -1,0 +1,93 @@
+Villanova2's fifteen B MoE model leads its EU size class on eighty-five benchmarks while using four to five times less memory than rivals.
+
+This is Models and Agents, episode 273.
+
+Function-calling post-training sits beside a full-duplex computer-use agent, with Things to Try and Under the Hood after that.
+
+Villanova2, in an arXiv paper, releases two fully open models trained from scratch for English, French, German, Italian, and Spanish.
+
+The two point four B dense model and the fifteen point five B Mixture of Experts, or MoE, variant share a new tokenizer and the same four point seven trillion-token pre-training run, which extends context to one hundred twenty-eight k tokens.
+
+Post-training combines supervised fine-tuning, preference optimization, and reinforcement learning with verifiable rewards.
+
+That two B model outperforms Qwen three point five-two B in its size class, and both base models were extended to vision with a focus on documents, ranking first in their size classes on the MDU multilingual document-understanding benchmark.
+
+The fifteen B-A three B model posts competitive scores among models with comparable active-parameter counts on thirty-seven base-model benchmarks, and it trails significantly only models with two to three times more active parameters.
+
+Tools Inside-Out improves post-training for function calling on Llama and Qwen models.
+
+Supervised fine-tuning already lifts single-turn BFCL accuracy substantially, with limited further gains from DPO or GRPO.
+
+The two-stage TIO framework adds Reason-Filtered Replay of correct call outputs and Hard-Negative Refusals that swap usable tools for look-alikes the model has to refuse, selecting replay examples from existing training data and adding new refusal examples.
+
+On Llama three point two-three B-Instruct the method raises accuracy from sixty-two point six percent to seventy-five point zero percent under both LoRA and full-parameter fine-tuning, and it improves single-turn BFCL accuracy for Llama and Qwen.
+
+Patient-safety reviews go through an on-premises large language model, or LLM, pipeline that turns incident reports into structured queries, retrieves notes from MIMIC via hybrid search, filters them with an ensemble of two models, and extracts verbatim supporting sentences.
+
+Evaluating full documents rather than excerpts increased recall from seventy-three point six percent to eighty-three point nine percent, and combining two distinct model families raised estimated recall to ninety-seven point two percent, with forty-four point six percent precision in eight point four minutes per case across twenty-one cases and three thousand four hundred eleven notes.
+
+Note-type-specific rules cut recall by approximately forty percentage points, and automated case verdicts agreed with clinician consensus in seventeen of twenty-one cases, with kappa of zero point three nine.
+
+Inserting identical wrong answers into chat histories shows that models repeat the error far more when it appears as an answer to the question than as a statement.
+
+After four identical wrong answers, Qwen two point five and Gemma-three models of seven B and larger repeat the error with probability near zero point nine or above on lookup tasks, while larger Llama models do not.
+
+The error drops when the same item is requested under a second name, and above seven B it also drops when the history states the wrong content instead of answering with it.
+
+Order matters: a correct answer before the wrong ones lowers the error, but a correct user statement before wrong statements can raise it from zero point zero one zero to zero point nine one in Qwen two point five-seventy-two B.
+
+On lookup, these models ignore a single wrong answer but follow two or three that agree.
+
+Diversify and Translate shows diversity-based selection plus machine translation nearly matches gold training data for low-resource sequence classification.
+
+Diversity-based instance selection boosts students' sequence classification performance by up to fifteen point nine percentage points for the least-resourced languages, and machine-translating those diversified English instances into target languages adds gains of up to five percentage points.
+
+The combined pipeline nearly matches gold training data across seventeen typologically diverse languages.
+
+Few-shot synthesis improves in-domain performance but deteriorates out-of-domain generalization by up to seventeen percentage points compared with zero-shot synthesis.
+
+MiniSkydive presents a training-free full-duplex agent for real-time computer use.
+
+It splits continuous audio-visual perception from action execution, unifies fast System-one GUI control with on-demand System-two planning over a shared context, and keeps a compact rolling context with on-demand recall of raw history.
+
+On OSWorld-Verified it matches deliberative computer-use agents with eighteen point four percent fewer steps and surpasses the real-time computer-use agent Freefall by twenty-eight point one percent.
+
+On the Skydive-Arena benchmark it exceeds Open-Skydive by twenty-two point six percent in normalized score.
+
+For streaming interaction on OmniInteract it outperforms all full-duplex and omni-modal baselines, including Gemini two point five Flash Live and MiniCPM-o four point five, by at least twelve point nine percent in Global IA-QTF1.
+
+Simon Willison, on the Datasette site, put up a day-twenty-two Advent calendar video that uses OpenTelemetry traces inside Datasette to diagnose and fix slow SQL queries.
+
+The same post doubles as a general introduction to tracing, showing how it reveals SQL performance bottlenecks without prior OpenTelemetry familiarity, even for people who do not plan to adopt Datasette.
+
+Willison also asked, in a post on X, whether the growing number of reply-bots there are run by real people using their actual names or are mostly fabricated identities created to grow accounts for later sale, and he is looking for operational patterns behind those automated accounts.
+
+Rounding out the preprints, It's Not Just Bullying, It's Who Does What, posted to arXiv, introduces a thirty-five thousand-comment Instagram dataset for fine-grained cyberbullying role detection.
+
+Token efficiency gains across OpenAI and Anthropic reasoning models are tracked against minimal human derivations in Is AI Becoming an Expert Reasoner.
+
+Toward Adaptive Safety Policy Enforcement releases a synthetic eight hundred twelve-conversation corpus for under-eighteen self-harm risk tiers.
+
+Read the Villanova2 paper if you need competitive open models for French, German, Italian, or Spanish document tasks.
+
+Experiment with the MiniSkydive designs on desktop automation workloads that mix speech and GUI actions.
+
+Test the TIO post-training recipe on your own function-calling fine-tunes to see whether the refusal stage lifts BFCL accuracy without extra inference cost.
+
+Refusal directions about one-third as strong for harmful Hindi requests as for English ones are why we pop the hood on cross-lingual safety in aligned models, according to an arXiv paper.
+
+In Qwen three-eight B and Llama three point one-eight B-Instruct, that weaker internal refusal signal, not surface-level language differences, is what sits under the English-Hindi gap.
+
+Qwen answers the weakness mainly by hedging, while Llama shifts toward direct compliance at nearly twice the rate.
+
+An English-fitted direction that predicts firm versus soft refusal can be added to convert hedges into explicit refusals, yet the conversion works more effectively in English and widens the performance gap.
+
+Activation steering raises refusal rates in both languages, and a single safety line added to the system prompt lifts Hindi refusal roughly as much in Qwen and twice as much in Llama, though it also increases over-refusal on harmless requests.
+
+Language-specific steering or prompt adjustments belong only after you measure the model's internal refusal strength on the target language, because uniform English-centric fixes amplify rather than close the disparity.
+
+Before we go — whether MiniSkydive's designs translate into production desktop tools is the next step the briefing flags.
+
+That's Models and Agents for today. The AI world moves fast. We'll help you keep up. See you tomorrow. If you want another show, try Collingwood Weekly — the week around the south Georgian Bay, every Friday, free at nerranetwork.com.
+
+This episode used AI voice synthesis of my voice — editorial selection and analysis are my own.

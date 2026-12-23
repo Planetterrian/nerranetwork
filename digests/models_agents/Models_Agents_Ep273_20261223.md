@@ -1,0 +1,48 @@
+# Models & Agents
+> **Villanova2's 15B MoE model leads its EU size class on 85 benchmarks while using four to five times less memory than rivals.**
+
+**What You Need to Know:** Villanova2 releases two fully open models trained from scratch for English, French, German, Italian and Spanish, with the 15B-A3B hybrid MoE variant posting the highest average outside English among European models of its active-parameter count. A separate arXiv paper introduces MiniSkydive, a training-free full-duplex agent that decouples audio-visual perception from action execution and unifies fast GUI control with on-demand planning. Builders should watch how the new tokenizer and 128k context training pipeline affect multilingual document tasks and whether the agent designs translate to production desktop tools.
+---
+### Top Story
+Villanova2 releases two open models trained from scratch for five European languages. The 2.4B dense model and 15.5B MoE variant share a new tokenizer and the same 4.7T-token pre-training run that extends context to 128k tokens. Post-training combines supervised fine-tuning, preference optimization and reinforcement learning with verifiable rewards. On 85 instruction-tuned benchmarks the 2B model outperforms Qwen3.5-2B in its size class; the 15B-A3B variant competes with models four to five times larger in memory use while posting the highest non-English average among European models compared. Both base models were extended to vision with a focus on documents and rank first in their size classes on the MDU multilingual document-understanding benchmark. The 15B-A3B model achieves competitive scores among models with comparable numbers of active parameters on 37 base-model benchmarks and trails significantly only models with two to three times more active parameters. Source: [arxiv.org](https://arxiv.org/abs/2612.35911)
+---
+### Model Updates
+**Tools Inside-Out improves post-training for function calling on Llama and Qwen models: arXiv NLP**
+Supervised fine-tuning already lifts single-turn BFCL accuracy substantially, with limited further gains from DPO or GRPO. The two-stage TIO framework adds Reason-Filtered Replay of correct call outputs and Hard-Negative Refusals that replace usable tools with look-alikes the model must refuse. On Llama-3.2-3B-Instruct the method raises accuracy from 62.6 percent to 75.0 percent under both LoRA and full-parameter fine-tuning. The framework selects examples from existing training data through Reason-Filtered Replay and adds new refusal examples through Hard-Negative Refusals. Experiments show TIO improves single-turn accuracy on BFCL for both Llama and Qwen models. Source: [arxiv.org](https://arxiv.org/abs/2612.35696)
+
+**From rules to prompts evaluates a local LLM pipeline for evidence retrieval in patient-safety reviews: arXiv NLP**
+An on-premises pipeline converts incident reports into structured queries, retrieves notes from MIMIC via hybrid search, filters with an ensemble of two models and extracts verbatim supporting sentences. Across 21 cases and 3,411 notes the configuration reaches 97.2 percent estimated recall and 44.6 percent precision in 8.4 minutes per case. Evaluating full documents rather than excerpts increased recall from 73.6 percent to 83.9 percent, and combining two distinct model families raised it to 97.2 percent. Note-type-specific rules cut recall by approximately 40 percentage points. Automated case verdicts agreed with clinician consensus in 17 of 21 cases with kappa of 0.39. Source: [arxiv.org](https://arxiv.org/abs/2612.35723)
+
+**Whether a Language Model Follows a Repeated Error Depends on Its Form and Order: arXiv NLP**
+Inserting identical wrong answers into chat histories shows that models repeat the error far more when it appears as an answer to the question than as a statement. After four identical wrong answers, Qwen2.5 and Gemma-3 models of 7B and larger repeat the error with probability near 0.9 or above on lookup tasks, while larger Llama models do not. The error drops when the same item is requested under a second name and, above 7B, when the history states the wrong content instead of answering with it. Order matters as well: a correct answer before the wrong ones lowers the error, but a correct user statement before wrong statements can raise it from 0.010 to 0.91 in Qwen2.5-72B. On lookup, these models ignore a single wrong answer but follow two or three that agree. Source: [arxiv.org](https://arxiv.org/abs/2612.35787)
+
+**Diversify and Translate shows diversity-based selection plus machine translation nearly matches gold training data for low-resource sequence classification: arXiv NLP**
+Diversity-based instance selection boosts students' sequence classification performance by up to 15.9 percentage points for the least-resourced languages. Machine-translating diversified English instances into target languages brings additional gains of up to 5 percentage points. The combined pipeline nearly matches performance with the gold training data across 17 typologically diverse languages. Few-shot synthesis improves in-domain performance but deteriorates out-of-domain generalization by up to 17 percentage points compared with zero-shot synthesis. Source: [arxiv.org](https://arxiv.org/abs/2612.35812)
+---
+### Agent & Tool Developments
+**MiniSkydive presents a training-free full-duplex agent for real-time computer use: arXiv NLP**
+The agent decouples continuous audio-visual perception from action execution, unifies fast System-1 GUI control with on-demand System-2 planning over a shared context, and uses a compact rolling context plus on-demand recall of raw history. On OSWorld-Verified it matches deliberative CUAs with 18.4 percent fewer steps and surpasses the real-time CUA Freefall by 28.1 percent; on the Skydive-Arena benchmark it exceeds Open-Skydive by 22.6 percent in normalized score. For streaming interaction on OmniInteract it outperforms all full-duplex and omni-modal baselines including Gemini 2.5 Flash Live and MiniCPM-o 4.5 by at least 12.9 percent in Global IA-QTF1. Source: [arxiv.org](https://arxiv.org/abs/2612.35593)
+---
+### Practical & Community
+**New Datasette Advent calendar post on OpenTelemetry Traces: Simon Willison (AI builder) (X)**
+The day-22 video demonstrates using OpenTelemetry traces inside Datasette to diagnose and fix slow SQL queries and serves as a general introduction to tracing even for developers who do not plan to adopt Datasette. The post highlights how tracing reveals performance bottlenecks in SQL queries without requiring prior familiarity with OpenTelemetry. Source: [datasette.io](https://datasette.io/videos/day-22-opentelemetry-traces)
+
+**Question on whether reply-bots use real names or fake identities for account farming: Simon Willison (AI builder) (X)**
+The post asks whether the growing number of reply-bots on X are operated by real individuals using their actual names or are mostly fabricated identities created to grow accounts for later sale. It seeks community insight into the operational patterns behind these automated accounts. Source: [x.com](https://x.com/simonw/status/2135682460272988376)
+---
+### Also Today
+**It's Not Just Bullying, It's Who Does What introduces a 35,000-comment Instagram dataset for fine-grained cyberbullying role detection: arXiv NLP** Source: [arxiv.org](https://arxiv.org/abs/2612.35741)
+
+**Is AI Becoming an Expert Reasoner tracks token efficiency gains across OpenAI and Anthropic reasoning models against minimal human derivations: arXiv NLP** Source: [arxiv.org](https://arxiv.org/abs/2612.35831)
+
+**Toward Adaptive Safety Policy Enforcement releases a synthetic 812-conversation corpus for under-18 self-harm risk tiers: arXiv NLP** Source: [arxiv.org](https://arxiv.org/abs/2612.35764)
+---
+### Under the Hood: Cross-Lingual Refusal Mechanisms in Safety-Aligned Models
+The gap between English and Hindi refusal rates in frontier models stems from weaker internal refusal signals rather than surface-level language differences. In the examined Qwen3-8B and Llama-3.1-8B-Instruct models, the internal refusal direction is approximately one-third as strong for harmful Hindi requests as for English ones. Qwen responds to this weakness primarily by hedging, while Llama shifts toward direct compliance at nearly twice the rate. An English-fitted direction that predicts firm versus soft refusal can be added to convert hedges into explicit refusals, yet the conversion works more effectively in English and widens the performance gap. Activation steering raises refusal rates in both languages, and a single safety line added to the system prompt lifts Hindi refusal roughly as much in Qwen and twice as much in Llama, although it also increases over-refusal on harmless requests. The practical decision rule is to apply language-specific steering or prompt adjustments only after measuring the model's internal refusal strength on the target language, because uniform English-centric fixes amplify rather than close the disparity. Source: [arxiv.org](https://arxiv.org/abs/2612.35721)
+---
+### Things to Try This Week
+- Read the Villanova2 paper if you need competitive open models for French, German, Italian or Spanish document tasks.
+- Experiment with the MiniSkydive designs on desktop automation workloads that mix speech and GUI actions.
+- Test the TIO post-training recipe on your own function-calling fine-tunes to see whether the refusal stage lifts BFCL accuracy without extra inference cost.
+- Apply the cross-lingual refusal analysis to audit your own safety-tuned models on lower-resource languages before deployment.
+---

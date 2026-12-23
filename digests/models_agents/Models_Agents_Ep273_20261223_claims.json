@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": true,
+    "ledger_present": true,
+    "claims_total": 9,
+    "claims_anchored": 8,
+    "claims_verified": 8,
+    "shape_errors": [],
+    "dropped_claims": [
+      {
+        "id": "4",
+        "claim": "Explicit refusal on 404 harmful requests drops 32.2 points for Qwen and 42.3 points for Llama when switching from English to Hindi.",
+        "reason": "episode_span not found in final episode text"
+      }
+    ],
+    "failed_verifications": [],
+    "uncovered_shapes": [],
+    "reviewer_notes": [],
+    "verified_from_fetched": 7,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 0,
+    "repair_recovered": 0,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [],
+    "flagged_count": 0,
+    "verified_count": 8
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "Villanova2-15B-A3B is the best-performing EU model in its size class on 85 instruction-tuned benchmarks and competes with models requiring 4-5x more memory.",
+      "episode_span": "On 85 instruction-tuned benchmarks the 2B model outperforms Qwen3.5-2B in its size class; the 15B-A3B variant competes with models four to five times larger in memory use while posting the highest non-English average among European models compared.",
+      "source_url": "https://arxiv.org/abs/2612.35911",
+      "source_title": "Villanova2: Building Competitive Open LLMs for Five European Languages",
+      "supporting_quote": "Across 85 benchmarks for instruction-tuned models, Villanova2-2B is the best-performing EU model in its size class, outperforming strong competitors such as Qwen3.5-2B. Villanova2-15B-A3B is likewise the best EU model in its size class, competing with Kolibri-1 (78.1B-A3.5B) and Apertus-v1.5-70B despite requiring 4-5x less memory.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "2",
+      "claim": "MiniSkydive matches deliberative CUAs on OSWorld-Verified with 18.4 percent fewer steps and surpasses Freefall by 28.1 percent.",
+      "episode_span": "On OSWorld-Verified it matches deliberative CUAs with 18.4 percent fewer steps and surpasses the real-time CUA Freefall by 28.1 percent; on the Skydive-Arena benchmark it exceeds Open-Skydive by 22.6 percent in normalized score.",
+      "source_url": "https://arxiv.org/abs/2612.35593",
+      "source_title": "MiniSkydive: Exploring Open-Source Full-Duplex Agents for Real-Time Computer Use and Interaction",
+      "supporting_quote": "On desktop tasks, MiniSkydive matches deliberative CUAs on OSWorld-Verified with 18.4% fewer steps while surpassing the real-time CUA Freefall by 28.1%.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "3",
+      "claim": "TIO two-stage training raises Llama-3.2-3B-Instruct BFCL accuracy from 62.6 percent to 75.0 percent.",
+      "episode_span": "On Llama-3.2-3B-Instruct the method raises accuracy from 62.6 percent to 75.0 percent under both LoRA and full-parameter fine-tuning.",
+      "source_url": "https://arxiv.org/abs/2612.35696",
+      "source_title": "Tools Inside-Out: Improving Post-Training of Large Language Models for Function Calling",
+      "supporting_quote": "For example, on Llama-3.2-3B-Instruct, our two-stage training improves accuracy from 62.6% on the original model to 75.0%, the highest score among the methods compared.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov1",
+      "claim": "An on-premises pipeline converts incident reports into structured queries, retrieves notes from MIMIC via hybrid search, filters with an ensemble of two models and extracts verbatim supporting sentences.",
+      "episode_span": "An on-premises pipeline converts incident reports into structured queries, retrieves notes from MIMIC via hybrid search, filters with an ensemble of two models and extracts verbatim supporting sentences.",
+      "source_url": "https://arxiv.org/abs/2612.35723",
+      "supporting_quote": "on-premises pipeline that converts incident reports into structured queries, retrieves candidate notes from MIMIC via hybrid search",
+      "confidence": "medium",
+      "status": "verified"
+    },
+    {
+      "id": "cov2",
+      "claim": "Inserting identical wrong answers into chat histories shows that models repeat the error far more when it appears as an answer to the question than as a statement.",
+      "episode_span": "Inserting identical wrong answers into chat histories shows that models repeat the error far more when it appears as an answer to the question than as a statement.",
+      "source_url": "https://arxiv.org/abs/2612.35787",
+      "supporting_quote": "same wrong content is followed far more as an answer to the question than as a statement",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov3",
+      "claim": "Diversity-based instance selection boosts students' sequence classification performance by up to 15.9 percentage points for the least-resourced languages.",
+      "episode_span": "Diversity-based instance selection boosts students' sequence classification performance by up to 15.9 percentage points for the least-resourced languages.",
+      "source_url": "https://arxiv.org/abs/2612.35812",
+      "supporting_quote": "diversity-based selection boosts students' sequence classification performance by up to 15.9 pp for the least-resourced languages",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov4",
+      "claim": "The day-22 video demonstrates using OpenTelemetry traces inside Datasette to diagnose and fix slow SQL queries and serves as a general introduction to tracing even for developers who do not plan to adopt Datasette.",
+      "episode_span": "The day-22 video demonstrates using OpenTelemetry traces inside Datasette to diagnose and fix slow SQL queries and serves as a general introduction to tracing even for developers who do not plan to adopt Datasette.",
+      "source_url": "https://datasette.io/videos/day-22-opentelemetry-traces",
+      "supporting_quote": "if you're unfamiliar with OpenTelemetry and tracing this is a great intro even if you don't plan to use it with Datasette yourself",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov5",
+      "claim": "The post asks whether the growing number of reply-bots on X are operated by real individuals using their actual names or are mostly fabricated identities created to grow accounts for later sale.",
+      "episode_span": "The post asks whether the growing number of reply-bots on X are operated by real individuals using their actual names or are mostly fabricated identities created to grow accounts for later sale.",
+      "source_url": "https://x.com/simonw/status/2135682460272988376",
+      "supporting_quote": "if these reply-bots are run by real (misguided) individuals using their actual names, or if they are mostly made up identities for the purpose of growing an account to sell later",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    }
+  ]
+}

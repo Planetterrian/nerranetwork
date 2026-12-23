@@ -1,0 +1,304 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:29.980
+Villanova 2's 15bmoe model leads its EU size class on 85 benchmarks while using 4 to 5 times less memory than rivals. This is Models &amp; Agents, Episode 273. Function calling, post-training, sits beside a full duplex computer use agent, with things to try and under the hood after that. Villanova 2, in an archive paper, releases two fully open models trained from scratch for English, French, German, Italian, and Spanish. The 2.4b dense model, and the 15.5b
+
+00:00:29.980 --> 00:00:36.340
+mixture of experts, or MOE, variant share a new tokenizer and the same 4.7 trillion token
+
+00:00:36.340 --> 00:00:43.880
+pre-training run, which extends context to 128,000 tokens. Post-training combines supervised fine-tuning,
+
+00:00:44.240 --> 00:00:49.780
+preference optimization, and reinforcement learning with verifiable rewards. That 2 billion
+
+00:00:49.780 --> 00:00:56.400
+model outperforms Quinn 3.52 billion in its size class, and both base models were extended to vision
+
+00:00:56.400 --> 00:01:01.560
+with a focus on documents, ranking first in their size classes on the M.D.U. multilingual
+
+00:01:01.560 --> 00:01:07.780
+document understanding benchmark. The 15BA3B model posts competitive scores among models with
+
+00:01:07.780 --> 00:01:13.360
+comparable active parameter counts on 37 base model benchmarks, and it trails significantly
+
+00:01:13.360 --> 00:01:19.766
+only models with two to three times more active parameters. Tools inside out improves post-training
+
+00:01:19.766 --> 00:01:25.246
+for function calling on llama and quen models. Supervised fine-tuning already lifts single-turn
+
+00:01:25.246 --> 00:01:30.826
+BFCL accuracy substantially, with limited further gains from DPO or GRPO.
+
+00:01:31.326 --> 00:01:36.986
+The two-stage TIO framework adds reason-filtered replay of correct call outputs and hard-negative
+
+00:01:36.986 --> 00:01:42.286
+refusals that swap usable tools for local likes the model has to refuse, selecting replay
+
+00:01:42.286 --> 00:01:46.006
+examples from existing training data and adding new refusal examples.
+
+00:01:46.006 --> 00:01:55.726
+On Lama 3.23B instruct, the method raises accuracy from 62.6% to 75.0% under both Laura and full
+
+00:01:55.726 --> 00:02:00.846
+parameter fine-tuning, and it improves single-turn BFCL accuracy for Lama and Quinn.
+
+00:02:01.959 --> 00:02:06.459
+Patient safety reviews go through an on-premises large language model, or LLM,
+
+00:02:06.799 --> 00:02:12.359
+pipeline that turns incident reports into structured queries, retrieves notes from mimic via hybrid
+
+00:02:12.359 --> 00:02:17.739
+search, filters them with an ensemble of two models and extracts verbatim supporting sentences.
+
+00:02:18.339 --> 00:02:25.739
+Evaluating full documents rather than excerpts increased recall from 73.6% to 83.9%,
+
+00:02:25.739 --> 00:02:30.959
+and combining two distinct model families raised estimated recall to 97.2%,
+
+00:02:30.959 --> 00:02:39.039
+with 44.6% precision in 8.4 minutes per case across 21 cases and 3,411 notes.
+
+00:02:39.039 --> 00:02:45.619
+Note-type specific rules cut recall by approximately 40 percentage points, and automated case verdicts
+
+00:02:45.619 --> 00:02:51.199
+agreed with clinician consensus in 17 of 21 cases, with Kappa of 0.39.
+
+00:02:52.421 --> 00:02:57.141
+Inserting identical wrong answers into chat histories shows that models repeat the error far
+
+00:02:57.141 --> 00:03:00.861
+more when it appears as an answer to the question than as a statement.
+
+00:03:01.421 --> 00:03:07.861
+After four identical wrong answers, Quinn 2.5 and Gemma 3 models of 7B and larger repeat
+
+00:03:07.861 --> 00:03:14.321
+the error with probability near 0.9 or above on lookup tasks, while larger llama models do not.
+
+00:03:14.921 --> 00:03:18.181
+The error drops when the same item is requested under a second name,
+
+00:03:18.681 --> 00:03:23.881
+and above 7b it also drops when the history states the wrong content instead of answering with it.
+
+00:03:24.441 --> 00:03:28.081
+Order matters, a correct answer before the wrong ones lowers the error,
+
+00:03:28.561 --> 00:03:34.981
+but a correct user statement before wrong statements can raise it from 0.010 to 0.91 in
+
+00:03:34.981 --> 00:03:37.041
+in Quen 2.572B.
+
+00:03:37.521 --> 00:03:40.441
+On lookup, these models ignore a single wrong answer,
+
+00:03:40.721 --> 00:03:42.301
+but follow two or three that agree.
+
+00:03:43.370 --> 00:03:46.390
+Diversify and Translate shows diversity-based selection
+
+00:03:46.390 --> 00:03:49.650
+plus machine translation nearly matches gold training data
+
+00:03:49.650 --> 00:03:51.710
+for low resource sequence classification.
+
+00:03:52.330 --> 00:03:54.310
+Diversity-based instance selection
+
+00:03:54.310 --> 00:03:56.930
+boosts students' sequence classification performance
+
+00:03:56.930 --> 00:03:59.210
+by up to 15.9 percentage points
+
+00:03:59.210 --> 00:04:00.850
+for the least resource languages
+
+00:04:01.170 --> 00:04:04.350
+and machine translating those diversified English instances
+
+00:04:04.350 --> 00:04:07.970
+into target languages adds gains of up to 5 percentage points.
+
+00:04:08.450 --> 00:04:11.370
+The combined pipeline nearly matches gold training data
+
+00:04:11.370 --> 00:04:14.090
+across 17 typologically diverse languages.
+
+00:04:14.770 --> 00:04:17.430
+Few-shot synthesis improves in-domain performance,
+
+00:04:17.690 --> 00:04:20.070
+but deteriorates out-of-domain generalization
+
+00:04:20.070 --> 00:04:23.590
+by up to 17 percentage points compared with zero-shot synthesis.
+
+00:04:24.659 --> 00:04:26.659
+Mini-Skydive presents a training-free,
+
+00:04:26.739 --> 00:04:29.319
+full-duplex agent for real-time computer use.
+
+00:04:29.759 --> 00:04:32.059
+It splits continuous audiovisual perception
+
+00:04:32.059 --> 00:04:38.099
+from action execution, unifies fast system 1 GUI control with on-demand system 2 planning
+
+00:04:38.099 --> 00:04:43.919
+over a shared context, and keeps a compact rolling context with on-demand recall of raw history.
+
+00:04:44.439 --> 00:04:50.299
+On OSworld verified, it matches deliberative computer use agents with 18.4% fewer steps,
+
+00:04:50.899 --> 00:04:55.579
+and surpasses the real-time computer use agent freefall by 28.1%.
+
+00:04:55.579 --> 00:05:01.979
+On the Skydive Arena Benchmark, it exceeds open Skydive by 22.6% in normalized score.
+
+00:05:02.639 --> 00:05:07.719
+For streaming interaction on Omni Interact, it outperforms all full duplex and Omni-modal
+
+00:05:07.719 --> 00:05:16.139
+baselines, including Gemini 2.5 Flash Live and Mini CPM 0 4.5, by at least 12.9% in Global
+
+00:05:16.139 --> 00:05:17.539
+IA QTF1.
+
+00:05:18.627 --> 00:05:24.427
+Simon Willison on the data set site put up a day 22 Advent Calendar video that uses open
+
+00:05:24.427 --> 00:05:29.167
+telemetry traces inside data set to diagnose and fix slow SQL queries.
+
+00:05:29.807 --> 00:05:35.427
+The same pose doubles as a general introduction to tracing, showing how it reveals SQL performance
+
+00:05:35.427 --> 00:05:40.967
+bottlenecks without prior open telemetry familiarity, even for people who do not plan to adopt
+
+00:05:40.967 --> 00:05:41.647
+data set.
+
+00:05:42.660 --> 00:05:47.700
+Willisson also asked, in a post on X, whether the growing number of reply bots there are
+
+00:05:47.700 --> 00:05:52.880
+run by real people using their actual names or are mostly fabricated identities created
+
+00:05:52.880 --> 00:05:58.140
+to grow accounts for later sale, and he is looking for operational patterns behind those automated
+
+00:05:58.140 --> 00:06:02.680
+accounts. Rounding out the preprints, it's not just bullying, it's who does what?
+
+00:06:03.220 --> 00:06:09.660
+Posted to archive, introduces a 35,000-common Instagram data set for fine-grained cyberbullying
+
+00:06:09.660 --> 00:06:15.580
+role detection. Token efficiency gains across open AI and anthropic reasoning models are tracked
+
+00:06:15.580 --> 00:06:21.500
+against minimal human derivations in eyes AI becoming an expert reasoner. Toward adaptive
+
+00:06:21.500 --> 00:06:25.600
+of Safety Policy Enforcement releases a synthetic 812 conversation
+
+00:06:25.600 --> 00:06:28.420
+corpus for under 18 self-harm risk tiers.
+
+00:06:29.441 --> 00:06:33.141
+Read the Villanova 2 paper if you need competitive open models for French,
+
+00:06:33.661 --> 00:06:36.381
+German, Italian, or Spanish document tasks.
+
+00:06:36.901 --> 00:06:40.981
+Experiment with the MiniSkydive designs on desktop automation workloads
+
+00:06:40.981 --> 00:06:43.301
+that mix speech and GUI actions.
+
+00:06:43.881 --> 00:06:48.021
+Test the TIO post-training recipe on your own function calling fine tunes
+
+00:06:48.021 --> 00:06:53.481
+to see whether the refusal stage lifts BFCL accuracy without extra inference cost.
+
+00:06:54.334 --> 00:06:59.234
+Refusal directions about one-third as strong for harmful Hindi requests as for English ones
+
+00:06:59.234 --> 00:07:05.114
+are why we pop the hood on cross-lingual safety in aligned models, according to an archive paper.
+
+00:07:05.754 --> 00:07:11.594
+In QN38B and LAMMA 3.18B instruct, that weaker internal refusal signal,
+
+00:07:11.954 --> 00:07:16.394
+not surface-level language differences, is what sits under the English Hindi gap.
+
+00:07:16.394 --> 00:07:22.034
+Qwen answers the weakness mainly by hedging, while Lama shifts toward direct compliance
+
+00:07:22.034 --> 00:07:23.354
+at nearly twice the rate.
+
+00:07:23.994 --> 00:07:28.514
+An English-fitted direction that predicts firm versus soft refusal can be added to convert
+
+00:07:28.514 --> 00:07:33.954
+hedges into explicit refusals, yet the conversion works more effectively in English and widens
+
+00:07:33.954 --> 00:07:34.874
+the performance gap.
+
+00:07:35.614 --> 00:07:40.954
+Activation steering raises refusal rates in both languages, and a single safety line added
+
+00:07:40.954 --> 00:07:46.194
+to the system prompt lifts Hindi refusal roughly as much in Qwen and twice as much in Lama.
+
+00:07:46.194 --> 00:07:50.054
+Though it also increases over refusal on harmless requests.
+
+00:07:50.634 --> 00:07:55.354
+Language-specific steering or prompt adjustments belong only after you measure the model's
+
+00:07:55.354 --> 00:08:00.814
+internal refusal strength on the target language, because uniform English-centric fixes amplify
+
+00:08:00.814 --> 00:08:02.434
+rather than close the disparity.
+
+00:08:03.397 --> 00:08:08.297
+Before we go, whether many Skydive's designs translate into production desktop tools is
+
+00:08:08.297 --> 00:08:12.157
+the next step the briefing flags, that's models and agents for today.
+
+00:08:12.717 --> 00:08:15.317
+The AI world moves fast, we'll help you keep up.
+
+00:08:15.317 --> 00:08:20.397
+up. See you tomorrow. If you want another show, try calling wood weekly, the week around
+
+00:08:20.397 --> 00:08:26.777
+the South Georgian Bay, every Friday, free at narennetwork.com. This episode used AI voice synthesis
+
+00:08:26.777 --> 00:08:30.517
+of my voice. Editorial selection and analysis are my own.
