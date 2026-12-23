@@ -59,6 +59,33 @@ A pruned post carries
 `<meta name="robots" content="noindex,follow" data-nn-index-policy="archive">`
 and is left out of `sitemap.xml`. It is still published and linked.
 
+## Dec 22 2026: what the rule left behind
+
+Read from the committed site, four days after the prune:
+
+- No two indexable episode posts share a fifth of their own wording (five-word
+  runs, each show's repeated furniture removed). The posts are templated, not
+  copies of each other.
+- The copies were the 31 `<show>-summaries.html` pages. Each prints its
+  show's newest posts in full: 95% of the words at the median were also on
+  those posts. `index_summaries: false` gives them the same robots tag and
+  takes them out of `sitemap.xml`. They stay published and linked.
+- 14 `earned` posts had no link from any page Google may index, because
+  archive pages from page 3 are `noindex`. Page 1 of a show's blog now lists
+  its older earned posts under "From the archive".
+- 43 indexable posts had a headline that was markup or a bare theme
+  (`# Models & Agents`, `- Russian (Cyrillic): космос`, `Weather`).
+  `engine.blog.clean_lead` and `lesson_words` own the repair. The weekly
+  Refresh Blog Archive job writes it into the older posts.
+- Page 2 of every show's blog repeated page 1's description.
+
+Oct 20 to Nov 5 2026, read again from the commit list: `robots.txt` gained
+one `Sitemap:` line (Nov 3), archive pages from page 3 became `noindex`
+(Oct 22), and sitemap `lastmod` began to follow content (Oct 28). No commit
+put `noindex`, a canonical or a redirect on episode posts.
+
+Do not read the two changes apart: the Dec 18 readout covers both.
+
 ## Rules that bind
 
 - Never write a post's robots tag anywhere else. The template gets it from
@@ -73,6 +100,9 @@ and is left out of `sitemap.xml`. It is still published and linked.
   pages as it recrawls them, which takes weeks.
 
 ## Undo
+
+Summaries pages alone: set `index_summaries: true`; the next render of each
+page drops the tag and the sitemap lists it again. The posts:
 
 Set `fresh_days` to a large number and run
 `python scripts/apply_index_policy.py --apply`; the next finalize puts the

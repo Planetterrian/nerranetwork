@@ -16,6 +16,10 @@ The rule (settings in shows/contracts/index_policy.yaml):
 
 A post that is not indexable carries ``ROBOTS_TAG`` and stays out of
 sitemap.xml. It is still published, linked and followed.
+
+Dec 22 2026: the ``*-summaries.html`` pages follow ``index_summaries`` (false).
+Each one prints the full text of a show's newest posts again, so 31 pages
+repeated posts that are, or were just, indexed at their own address.
 """
 
 from __future__ import annotations
@@ -51,6 +55,7 @@ def load_policy() -> dict:
     return {
         "fresh_days": fresh,
         "always_index": frozenset(data.get("always_index") or []),
+        "index_summaries": bool(data.get("index_summaries", True)),
         "earned": {slug: frozenset(int(n) for n in (nums or []))
                    for slug, nums in (data.get("earned") or {}).items()},
     }
@@ -82,6 +87,16 @@ def is_indexable(slug: str, episode_num: int, published, today: Optional[date] =
 def robots_meta(slug: str, episode_num: int, published, today: Optional[date] = None) -> str:
     """The post's robots tag, or "" when it is indexable."""
     return "" if is_indexable(slug, episode_num, published, today) else ROBOTS_TAG
+
+
+def earned_posts(slug: str) -> frozenset:
+    """Episode numbers of *slug* that stay indexed past ``fresh_days``."""
+    return load_policy()["earned"].get(slug, frozenset())
+
+
+def summaries_robots_meta() -> str:
+    """A summaries page's robots tag, or "" when they may be indexed."""
+    return "" if load_policy()["index_summaries"] else ROBOTS_TAG
 
 
 def has_tag(html: str) -> bool:

@@ -35,6 +35,7 @@ from engine import titles as _titles
 from engine import funnel as F
 from engine import blog as _blog
 from engine import brand as _brand
+from engine import index_policy as _index_policy
 from engine import summaries_ssr as _summaries_ssr
 from engine import show_lang as _show_lang
 from engine import public_dashboards as _public_dashboards
@@ -2787,6 +2788,9 @@ def generate_summaries_page(slug, *, dry_run=False, output_dir=None):
         "show_color": cfg["brand_color"],
         "show_color_dark": cfg.get("brand_color_dark", cfg["brand_color"]),
         "canonical_url": f"{GITHUB_RAW}/{cfg['summaries_page']}",
+        # Dec 22 2026: a full-text copy of the newest posts is not a page to
+        # rank against them (engine/index_policy.py, docs/index_policy.md).
+        "robots_tag": _index_policy.summaries_robots_meta(),
         "rss_url": f"{prefix}{cfg['rss_file']}",
         # A show registered before its first episode has a feed NAME but no
         # feed FILE; linking it 404s (Nerra Voices).
@@ -4491,11 +4495,18 @@ def generate_blog_index(slug, *, dry_run=False, posts=None, output_dir=None):
         if isinstance(c.get("episode"), int)
     }
 
+    # Older posts the index policy keeps in search, linked from page 1. The
+    # posts already on pages 1 and 2 (the indexable ones) are not repeated.
+    _earned = _index_policy.earned_posts(slug)
+    _shown = (BLOG_ARCHIVE_NOINDEX_FROM_PAGE - 1) * per_page
+    archive_picks = [p for p in posts_sorted[_shown:]
+                     if p.get("episode_num") in _earned]
+
     for page in range(1, total_pages + 1):
         chunk = posts_sorted[(page - 1) * per_page: page * per_page]
         html = generate_blog_index_html(
             chunk, cfg, env, page=page, total_pages=total_pages,
-            interview_cards=interview_cards)
+            interview_cards=interview_cards, archive_picks=archive_picks)
         out_path = blog_dir / Path(
             _blog.blog_index_page_path(slug, page)).name
 
@@ -6664,7 +6675,6 @@ def generate_sitemap(*, dry_run=False, out=None):
     from xml.sax.saxutils import escape as _esc
     from datetime import datetime, timezone
     from engine.show_memory import get_config as _sm_get_config
-    from engine import index_policy as _index_policy
 
     base = "https://nerranetwork.com"
     _dp_re = re.compile(r'"datePublished"\s*:\s*"(\d{4}-\d{2}-\d{2})')
@@ -6753,7 +6763,8 @@ def generate_sitemap(*, dry_run=False, out=None):
         show_lm = _show_newest_episode_date(slug)
         hubs.append((f"{base}/{cfg['show_page']}", "0.9", show_lm))
         hubs.append((f"{base}/blog/{slug}/index.html", "0.8", show_lm))
-        secondary.append((f"{base}/{cfg['summaries_page']}", "0.6", show_lm))
+        if not _index_policy.summaries_robots_meta():
+            secondary.append((f"{base}/{cfg['summaries_page']}", "0.6", show_lm))
         # Paginated archive: page 2 only. Page 3+ are noindex,follow thin
         # lists — advertising them wastes crawl budget (Oct 22 2026).
         for _page in sorted((ROOT / "blog" / slug).glob("page*.html")):
