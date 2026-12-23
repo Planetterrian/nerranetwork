@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 5,
+    "claims_anchored": 5,
+    "claims_verified": 2,
+    "shape_errors": [],
+    "dropped_claims": [],
+    "failed_verifications": [
+      {
+        "id": "2",
+        "url": "https://icsf.net/samudra/the-quota-conundrum/",
+        "resolved": true,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": false,
+        "reason": "supporting_quote not found in source",
+        "via": "http"
+      },
+      {
+        "id": "3",
+        "url": "https://www.oecd.org/content/dam/oecd/en/publications/reports/2017/12/sustaining-iceland-s-fisheries-through-tradeable-quotas_279cbe93/46f8d776-en.pdf",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": true,
+        "reason": "empty or non-text body",
+        "via": "http"
+      },
+      {
+        "id": "5",
+        "url": "https://icsf.net/samudra/the-quota-conundrum/",
+        "resolved": true,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": false,
+        "reason": "supporting_quote not found in source",
+        "via": "http"
+      }
+    ],
+    "uncovered_shapes": [],
+    "reviewer_notes": [],
+    "verified_from_fetched": 1,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 0,
+    "repair_recovered": 1,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "The National Association of Small Boat Owners later recorded that the exempt fleet grew from fewer than 900 boats, mostly older wooden craft, in 1984 to more than 2,000 vessels, mostly new fiberglass boats with younger skippers, by 1991.",
+      "their total share of the cod catch reached roughly 35 percent in the 1994–95 season.",
+      "When the government ended the exemption in 1991 and required 1,043 boats over six gross registered tons to enter the quota system, larger companies purchased about 700 of them and transferred the newly created shares."
+    ],
+    "flagged_count": 3,
+    "verified_count": 2
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "In 1984 Iceland introduced individual vessel quotas for demersal fisheries including cod based on historical participation from November 1981 to October 1983, with an exemption for vessels under 10 GRT.",
+      "episode_span": "In 1984, Icelandic fisheries minister Halldor Asgrimsson signed the vessel catch quota rules that applied only to larger boats. Small vessels under ten gross registered tons stayed outside the system",
+      "source_url": "https://www.fao.org/4/X8985E/x8985e03.htm",
+      "supporting_quote": "catch history over the preceding three years, from 1 November 1981 to 1 October 1983, with exceptions",
+      "status": "verified"
+    },
+    {
+      "id": "2",
+      "claim": "The small-boat sector grew from fewer than 900 boats in 1984 to over 2,000 by 1991 after the ITQ exemption.",
+      "episode_span": "The National Association of Small Boat Owners later recorded that the exempt fleet grew from fewer than 900 boats, mostly older wooden craft, in 1984 to more than 2,000 vessels, mostly new fiberglass boats with younger skippers, by 1991.",
+      "source_url": "https://icsf.net/samudra/the-quota-conundrum/",
+      "supporting_quote": "In 1984, the small-boat sector consisted of fewer than 900 boats... In 1991, the number of boats exceeded 2,000",
+      "status": "unverified_quote_mismatch",
+      "status_reason": "supporting_quote not found in source"
+    },
+    {
+      "id": "3",
+      "claim": "Small boats originally exempt from ITQs accounted for roughly 35 percent of cod catches in 1994/95.",
+      "episode_span": "their total share of the cod catch reached roughly 35 percent in the 1994–95 season.",
+      "source_url": "https://www.oecd.org/content/dam/oecd/en/publications/reports/2017/12/sustaining-iceland-s-fisheries-through-tradeable-quotas_279cbe93/46f8d776-en.pdf",
+      "source_title": "Sustaining Iceland’s fisheries through tradeable quotas",
+      "supporting_quote": "small boats originally exempt leading to substantial catches (~35% of cod in 1994/95)",
+      "confidence": "high",
+      "status": "unverified_unreachable",
+      "status_reason": "empty or non-text body"
+    },
+    {
+      "id": "4",
+      "claim": "Fishing capital in Icelandic fisheries rose more than 1,200 percent from 1945 to 1983 while real catch values rose only 300 percent.",
+      "episode_span": "domestic capital investment in fishing rose more than 1,200 percent from 1945 to 1983 while real catch values rose only 300 percent.",
+      "source_url": "https://www.fao.org/3/y2498e/y2498e04.htm",
+      "source_title": "The Effects of Introducing Transferable Property Rights on Fleet Capacity and Ownership of Harvesting Rights in Iceland’s Fisheries",
+      "supporting_quote": "The value of fishing capital employed in the Icelandic fisheries increased by well over 1200% from 1945 to 1983. Real catch-values, on the other hand, increased by only 300% during the same period.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "5",
+      "claim": "In 1991, 1,043 boats over 6 GRT were brought into the ITQ system and larger companies bought about 700 of them between 1991 and 1994.",
+      "episode_span": "When the government ended the exemption in 1991 and required 1,043 boats over six gross registered tons to enter the quota system, larger companies purchased about 700 of them and transferred the newly created shares.",
+      "source_url": "https://icsf.net/samudra/the-quota-conundrum/",
+      "supporting_quote": "force half of the small boats (1,043 boats, all above 6 tonnes GRT ) into the ITQ system... big seafood companies bought 700 of the 1,043 small boats",
+      "status": "unverified_quote_mismatch",
+      "status_reason": "supporting_quote not found in source"
+    }
+  ]
+}
