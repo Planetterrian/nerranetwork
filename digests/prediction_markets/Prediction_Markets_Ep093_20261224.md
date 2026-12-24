@@ -1,0 +1,60 @@
+# Prediction Markets Daily
+> **A Minnesota judge denied Kalshi and Polymarket a stay and ordered swap discovery in the state's suit.**
+
+**What You Need to Know:** A Minnesota judge denied Kalshi and Polymarket a stay and ordered swap discovery in the state's suit. Law360 reported on December 23, 2026 that both venues will face discovery there — a court order in the lawsuit, not a judgment on whether the contracts are legal. Kalshi has also cut a hedging map from 325 businesses to 27 after a Bloomberg probe.
+
+### Top Story
+Law360 reported on December 23, 2026 that Kalshi and Polymarket will face discovery in a Minnesota suit. RG.org reported that a judge denied a stay and ordered swap discovery in the Minnesota Kalshi lawsuits. The step is a court order in Minnesota litigation, not a final judgment on the legality of the contracts. Both venues are now in discovery in that suit rather than under a stay. Source: [law360.com](https://www.law360.com/tax-authority/state-local/articles/2570783/kalshi-polymarket-will-face-discovery-in-minn-suit) Source: [rg.org](https://rg.org/news/prediction-markets/minnesota-judge-schultz-orders-swap-discovery-kalshi-polymarket-cftc-le)
+
+### The Ecosystem
+**Kalshi cuts hedging map from 325 to 27 businesses after Bloomberg probe: Dealroom**
+Kalshi cut a hedging map from 325 businesses to 27 after a Bloomberg probe, Dealroom reported. Mediaite reported that Bloomberg News called out Kalshi for misleading the public about how many small businesses used the platform. PYMNTS reported that Kalshi pushed back on the Bloomberg Businessweek report over small-business hedging. Source: [app.dealroom.co](https://app.dealroom.co/news/note/kalshi-cuts-hedging-map-from-325-to-27-businesses-after-bloomberg-probe) Source: [mediaite.com](https://www.mediaite.com/media/news/bloomberg-news-calls-out-kalshi-for-misleading-public-about-how-many-small-businesses-used-the-platform/) Source: [pymnts.com](https://www.pymnts.com/smbs/2026/kalshi-pushes-back-bloomberg-businessweek-report-over-small-business-hedging/)
+
+**New Hampshire Bill Seeks to Classify Event Contracts as Sports Betting: Casino.com**
+A New Hampshire bill seeks to classify event contracts as sports betting, Casino.com reported. That is a proposal in New Hampshire, not an enacted statute. Source: [casino.com](https://www.casino.com/news/legal/new-hampshire-bill-seeks-to-classify-event-contracts-as-sports-betting/)
+
+**Bitcoin's Attention Vacuum: The Block**
+The Block reported that combined trading volume across Kalshi, Polymarket, and Polymarket US surpassed $600 billion through November, up more than 15-fold year over year. Combos, which let traders combine multiple markets into one position, were the largest trading category on Kalshi and Polymarket US. On Polymarket US, combo volume rose from $620 million in the four weeks ending September 6 to $9.2 billion in the four weeks ending November 8, nearly 15-fold, while standalone sports volume rose 37 percent. Combos accounted for 75 percent of incremental trading volume in that stretch, and sports and combos together were 88 percent of total activity by early November. In the week of the 2026 U.S. midterm elections, political markets were 3.5 percent of Polymarket US trading volume, against 62.6 percent for combos. Source: [theblock.co](https://www.theblock.co/newsletters/data-and-insights/2026-12-23-data-insights-predicting-2026-bitcoins-attention-vacuum-456563)
+
+**Outpoll's Dual-Track Breakthrough: Integrating Prediction Markets with Perpetual Contracts: Moomoo**
+Outpoll is integrating prediction markets with perpetual contracts, Moomoo reported. WEEX described the same pairing as prediction markets meeting perpetuals and opening new trading opportunities. Source: [moomoo.com](https://www.moomoo.com/news/post/1008473210/outpoll-s-dual-track-breakthrough-integrating-prediction-markets-with-perpetual) Source: [weex.com](https://www.weex.com/news/detail/when-prediction-markets-meet-perpetuals-how-is-outpoll-opening-up-new-trading-opportunities-ev320i10kpmw8mcxnqxdl8i1)
+
+### Also Today
+**NY Lawmaker Pre-Files 10% Prediction Market Tax Bill for Pre-K: RG.org**
+A New York lawmaker has pre-filed a 10 percent prediction-market tax bill to fund pre-K, a step past an earlier proposal that the markets could operate if Albany took a share. Source: [rg.org](https://rg.org/news/prediction-markets/new-york-hunter-pre-files-a161-futures-act-prediction-market-tax-ln)
+
+**Monster of 2026: News Outlets Partnering With Prediction Markets: Mother Jones**
+Mother Jones named news outlets partnering with prediction markets its monster of 2026; this show takes no money from any venue and holds no position. Source: [motherjones.com](https://www.motherjones.com/politics/2026/12/monster-of-2026-news-outlets-partnering-with-prediction-markets/)
+
+**Gemini Stock Jumps 8% After Sports Prediction Market Deal With JuiceX: Blockonomi**
+Gemini has a sports prediction-market deal with JuiceX, Blockonomi reported. Source: [blockonomi.com](https://blockonomi.com/gemini-stock-jumps-8-after-sports-prediction-market-deal-with-juicex/)
+
+**FINRA's 2027 Oversight Report: AI Agents, Prediction Markets And More: Legal 500**
+FINRA's 2027 oversight report takes up prediction markets along with AI agents, Legal 500 reported. Source: [legal500.com](https://www.legal500.com/intelligence/united-states/finance-and-banking/finras-2027-oversight-report-ai-agents-prediction-markets-and-more)
+
+**From Sports to Politics, Prediction Markets Are Expanding — Along with Their Risks, CSUN Prof Says: The San Fernando Valley Sun**
+A CSUN professor told The San Fernando Valley Sun that prediction markets are expanding from sports to politics along with their risks. Source: [sanfernandosun.com](https://sanfernandosun.com/2026/12/23/from-sports-to-politics-prediction-markets-are-expanding-along-with-their-risks-csun-prof-says/)
+
+**Better Collective CEO: Prediction markets an 'insane game changer': NEXTPredict**
+Better Collective's chief executive called prediction markets an insane game changer, NEXTPredict reported. Source: [nextpredict.io](https://nextpredict.io/market-news/industry/better-collective-prediction-markets-gamechanger/)
+
+### The Board
+Presidential Election Winner 2028: Jon Ossoff leads at a 15.1 percent implied probability on Polymarket; 24-hour volume $710,000; read at 2026-12-24 11:07 UTC.
+Which Millennium Prize Problem will be solved next: Birch and Swinnerton-Dyer Conjecture leads at a 91 percent implied probability on Kalshi, up 16.0 points from the previous day's price; 24-hour volume 13,000 contracts; read at 2026-12-24 11:07 UTC.
+Will the Collatz conjecture be resolved before 2030: that outcome is priced at a 73 percent implied probability on Kalshi, up 6.0 points from the previous day's price; 24-hour volume 21,000 contracts; read at 2026-12-24 11:07 UTC.
+When will P vs NP be resolved, before 2029: that outcome is priced at a 56 percent implied probability on Kalshi, down 5.0 points from the previous day's price; 24-hour volume 13,000 contracts; read at 2026-12-24 11:07 UTC.
+Will AI wipe out humanity by 2030, a question that resolves N/A in 2027: Yes is at a 19 percent implied probability on Manifold, which uses play money (mana), not dollars; 24-hour volume 54,000 mana; read at 2026-12-24 11:07 UTC.
+Access to Kalshi and Polymarket depends on where the listener lives; the rules differ by country, province and state and are changing. Source: [polymarket.com](https://polymarket.com/event/presidential-election-winner-2028) Source: [kalshi.com](https://kalshi.com/markets/kxmillenniumnext) Source: [kalshi.com](https://kalshi.com/markets/kxcollatz) Source: [kalshi.com](https://kalshi.com/markets/kxpnp) Source: [manifold.markets](https://manifold.markets/EliezerYudkowsky/will-ai-wipe-out-humanity-by-2030-r)
+
+### How It Works: Risk Against Uncertainty: Questions With No Base Rate
+Knightian uncertainty is the condition researchers name when a chooser cannot treat the future as a list of similar cases with a known distribution. Risk, in the split used by work that separates risk aversion from ambiguity aversion, is the case in which an agent can optimize against a distribution. Ambiguity is the case in which that distribution is what is missing. A prediction-market price still prints one implied probability either way. The print itself does not say which situation produced it.
+
+A review in Entrepreneurship Theory and Practice takes the idea after more than half a century at the center of entrepreneurship research and states that there is still no consensus on how to define it, apply it, or learn from it. The authors review 238 articles published over 60 years across seven disciplines. They find considerable congruity in how Knightian uncertainty is discussed within a discipline, and at a micro, meso, or macro level, but not across those lines. They find that cross-fertilization of interdisciplinary insights exists and that entrepreneurship researchers have not explored it enough. They find that progress is more likely to come from multi-level, interdisciplinary analysis. They find that entrepreneurship researchers may benefit from definitions and theories of uncertainty already used in economics and decision science.
+
+That missing consensus is the dispute, and it is the review's own result. If neighboring fields do not mean the same thing by uncertainty, a contract price can be asked to act as a frequency, a belief, and a number that clears a book. Those jobs come apart when no base rate exists.
+
+Motivated by the COVID-19 pandemic and Russia's war of aggression against Ukraine, it studies robustness under risk aversion and under ambiguity aversion, and it asks how information precision affects individual choices and chain-level preparedness for aggregate shocks. Individually optimizing upstream sourcing, for both risk-averse and ambiguity-averse agents, is efficient and can still leave the chain vulnerable to an aggregate shock. Coordination of downstream firms' sourcing decisions can qualitatively improve the robustness of the entire chain compared with that individual baseline. The coordinated rule is built so that, independently of how an aggregate shock is realized, part of the upstream suppliers survive and final goods are still supplied. Diversifying input sources extracts a cost in foregone efficiency.
+
+A paper on arXiv studies reinforcement learning when the environment is full of Knightian uncertainty. It writes an exploratory state-dynamics equation under that uncertainty and studies an entropy-regularized relaxed stochastic control problem. Using stochastic analysis and dynamic programming under nonlinear expectation, it derives a Hamilton-Jacobi-Bellman equation and a policy that trades exploration against exploitation. In the linear-quadratic case, the optimal randomized feedback control follows a Gaussian distribution, for both state-dependent and state-independent rewards. The degree of Knightian uncertainty affects the variance of that optimal feedback policy. The paper establishes a solvability equivalence between the non-exploratory and exploratory linear-quadratic problems under Knightian uncertainty and analyzes the associated exploration cost.
+
+A listener who keeps the split does not hear every implied probability as a frequency the world has already counted. On a question with many comparable cases, the price can sit next to that history and be read as a risk number. The review says the word for that condition is not stable across fields. The supply-chain paper says a choice that is efficient for one agent can still leave the system exposed, and that spreading sources is not free. The control paper says that when the model itself is uncertain, the optimal description randomizes, and the degree of that uncertainty changes how wide the randomization is. None of that is a reason to buy or sell any contract. Source: [doi.org](https://doi.org/10.1177/10422587251347062) Source: [doi.org](https://doi.org/10.1111/twec.13534) Source: [arxiv.org](https://arxiv.org/abs/2506.13207v2)
