@@ -102,6 +102,16 @@ is_regenerable() {
     # eight times running and the episodes went to recovery PRs #1792 and
     # #1794. Resolved by regeneration below, never by picking a side.
     *_podcast.??.rss|podcast.??.rss) LANG_FEED_RESOLVED=1; return 0 ;;
+    # The launch-library cache and the monthly metrics derived from it are
+    # a fresh read of The Space Devs API, never an edit: the SpaceX show
+    # run rewrites both (shows/hooks/spacex.py, beside the episode) and,
+    # since Dec 20, "Refresh launch schedule" commits them every hour. On
+    # 2026-12-24 that refresh landed at 10:45 UTC while SpaceX Ep202 was
+    # in flight; the two sides differed only by their updated_at stamp and
+    # the episode, already on R2, went to recovery PR #2032. The run's
+    # side is a read made minutes later; the next hourly refresh rewrites
+    # it either way.
+    api/spacex_launches.json|site/data/spacex_metrics.json) return 0 ;;
     *) return 1 ;;
   esac
 }
