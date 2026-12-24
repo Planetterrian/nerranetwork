@@ -351,13 +351,13 @@ campaign: that read could not tell "nobody clicked" from "unmeasured".
 Now, with no cookie and no identifier:
 
 - `assets/js/footer-subscribe.js` sends one beacon per tab to
-  `POST /api/land`, on the visitor's first scroll, tap or key press, when the page was opened from one of our own tagged links
+  `POST /api/land`, on the visitor's first tap, click, key press or turn of the wheel, when the page was opened from one of our own tagged links
   (an `nn-...` campaign or a cross-brand `<x>_x_<y>` campaign, with its
   `utm_content` placement) or from an address a show says on air typed in
   by hand (extensionless `/nerra-daily`, `/join`... with no referrer; every
   link on the site ends in `.html`). Nothing under Global Privacy Control.
 - The gallery Worker (`workers/gallery/src/landings.ts`) adds one to
-  `landt:<day>:<campaign>~<placement>` or `landt:<day>:spoken:<path>`, and a
+  `landh:<day>:<campaign>~<placement>` or `landh:<day>:spoken:<path>`, and a
   brand-new subscriber adds one to `landsub:<day>:<key>` for their first
   touch. Counts live in `SUB_COUNTS` when bound, else `RATE_LIMIT_KV`
   (which also turns on the old `subs:` counters that never had a namespace).
@@ -381,6 +381,29 @@ cached copy of the old script) and keeps the counts under `landt:`. The
 link and leaves without touching the page is not counted: the number is a
 floor on people, which is what a house ad or the email ask is judged on.
 Signup counts are unchanged.
+
+**A scroll is not a touch (Dec 23 2026).** The Dec 17 gate changed nothing:
+the file read 33 to 46 landings a day for a week, 62 of 100 links at exactly
+2, no sign-up. The gallery Worker's request logs (Workers Observability,
+`POST /api/land`, seven days) say who: 347 beacons, 346 of them between
+09:00 and 12:00 UTC when the shows publish; in pairs a second apart, from
+two addresses in one country that changes each day (Japan, Sweden, Canada,
+the United States), nearly all on home internet providers and every one a
+Windows Chrome; four in five within half a second of the page's first
+request. It got through the gate because every link we publish ends in
+`#show-nerra_daily-hero-newsletter`: the browser jumps to the anchor as the
+page loads and fires a `scroll` event with nobody there. So `scroll` is no
+longer one of the events. A landing needs a hand: `pointerdown`,
+`touchstart`, `mousedown`, `keydown` or `wheel` (a phone that scrolls sends
+`touchstart` first, a mouse sends `wheel`). The beacon carries `hand: 1`,
+the Worker ignores one without it, and the counts moved to `landh:`; the
+`landt:` days (Dec 17 to the merge) are never read. Cloudflare's own bot
+score called these visits human (99), so a score is not a gate.
+
+How to check a counter like this again: group the Worker's request logs by
+network, country and hour, and set each beacon against the same address's
+first request for the page. People do not arrive in pairs inside one
+second, and they do not touch a page in the half second it takes to load.
 
 The spoken path counts start without changing a word of audio: the promos
 already say `nerranetwork.com/nerra-daily` and `/join`. Guards:

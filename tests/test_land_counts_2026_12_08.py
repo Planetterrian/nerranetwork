@@ -71,32 +71,46 @@ class TestTwoCopies:
 class TestALandingTouchedThePage:
     """Dec 17 2026: day one of the counter held 125 landings on 69 keys, every
     link published that day opened once or twice by something that runs
-    JavaScript. A landing is now a visit that scrolled, tapped or typed."""
+    JavaScript. A landing became a visit that touched the page.
+
+    Dec 23 2026: it still read 33 to 46 a day. Our links end in an anchor, the
+    browser scrolls to it on load, and scroll was one of the touches. A
+    landing is now a visit where a hand did something."""
 
     def _body(self):
         src = _read("assets/js/footer-subscribe.js")
         return src[src.index("function landingCount"):src.index("landingCount();")]
 
-    def test_the_beacon_waits_for_a_touch(self):
+    def test_the_beacon_waits_for_a_hand(self):
         body = self._body()
         gate = body.index("onFirstTouch(")
         assert gate < body.index("navigator.sendBeacon(LAND_URL")
         assert body.count("navigator.sendBeacon(LAND_URL") == 1
-        assert "payload.touch = 1" in body and "landingAutomated()" in body
+        assert "payload.hand = 1" in body and "landingAutomated()" in body
+        assert "payload.touch" not in body
 
-    def test_load_is_never_one_of_the_events(self):
+    def test_nothing_a_page_does_to_itself_is_one_of_the_events(self):
         events = _js_list(_read("assets/js/footer-subscribe.js"), "LAND_TOUCH_EVENTS")
-        assert {"scroll", "pointerdown", "keydown"} <= events
-        assert not events & {"load", "DOMContentLoaded", "pageshow", "visibilitychange"}
+        assert {"pointerdown", "touchstart", "keydown", "wheel"} <= events
+        assert not events & {"scroll", "scrollend", "load", "DOMContentLoaded",
+                             "pageshow", "visibilitychange", "focus", "resize"}
 
-    def test_the_worker_refuses_an_untouched_beacon_and_reads_the_new_prefix(self):
+    def test_the_links_we_publish_do_scroll_on_load(self):
+        """The reason scroll cannot count: the ask's own link carries an anchor."""
+        from engine import funnel as F
+        url = F.nerra_daily_signup_link("tesla", 700, kind="long", placement="description")
+        assert "#" in url
+
+    def test_the_worker_refuses_a_beacon_without_a_hand_and_reads_the_new_prefix(self):
         ts = _read("workers/gallery/src/landings.ts")
         handler = ts[ts.index("export async function handleLanding("):ts.index("export async function countSignup")]
-        assert "touch !== 1" in handler
-        assert handler.index("touch !== 1") < handler.index("bump(")
-        assert 'LAND_PREFIX = "landt:"' in ts
-        # "landsub:" must never fall under the landing prefix scan.
-        assert not "landsub:".startswith("landt:")
+        assert "hand !== 1" in handler
+        assert handler.index("hand !== 1") < handler.index("bump(")
+        assert 'LAND_PREFIX = "landh:"' in ts
+        # Neither the signup counter nor the two retired prefixes may fall
+        # under the landing prefix scan.
+        for other in ("landsub:", "landt:", "land:"):
+            assert not other.startswith("landh:")
 
 
 class TestFunnelReadsThem:

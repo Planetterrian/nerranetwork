@@ -130,8 +130,8 @@
   // from a YouTube description or a podcast note (the visitor the email ask
   // is for) never becomes a GA4 session until they press Accept: a week of
   // the Nerra Daily ask read as 0 clicks, which could not be told from
-  // "unmeasured". One beacon per tab (on the first scroll, tap or key
-  // press: see below) when this page was opened from one of
+  // "unmeasured". One beacon per tab (on the first tap, click, key press
+  // or turn of the wheel: see below) when this page was opened from one of
   // our own tagged links, or from an address a show says on air typed in by
   // hand (links on the site always end in .html). It carries the campaign
   // id and its placement, or the spoken path: no cookie, no identifier, no
@@ -143,13 +143,20 @@
     '/start-here', '/data', '/thedppod', '/age-of-ai-apply'];
   var OUR_CAMPAIGN = /^(nn-[a-z0-9_]+-[a-z0-9_]+-[a-z0-9_]+-ep\d{1,5}(-[a-z0-9_]+)?|[a-z0-9]+_x_[a-z0-9]+(_[a-z0-9_]+)?)$/;
 
-  // Dec 17 2026: counted on the visitor's first scroll, tap or key press,
-  // never on load. On the counter's first live day something that runs
-  // JavaScript opened all 69 links published that day once or twice each
-  // (125 "landings" against about four real visits a day). A link scanner
-  // loads the page; it does not scroll it. The Worker ignores a beacon
-  // without touch: 1, so a cached copy of the old script counts nothing.
-  var LAND_TOUCH_EVENTS = ['pointerdown', 'touchstart', 'keydown', 'scroll', 'wheel'];
+  // Counted on the visitor's first tap, click, key press or turn of the
+  // wheel, never on load and never on a scroll alone. Dec 16 2026: on the
+  // counter's first live day something that runs JavaScript opened all 69
+  // links published that day once or twice each (125 "landings" against
+  // about four real visits a day), so a landing became a touch (Dec 17).
+  // Dec 23 2026: the same visitor still counted, 33 to 46 a day, because
+  // our own links end in "#show-nerra_daily-hero-newsletter": the browser
+  // scrolls to that anchor as the page loads and fires a scroll event with
+  // nobody there (four in five beacons left within half a second of the
+  // page's first request). A scroll is what a page does to itself; these
+  // events need a hand. A phone that scrolls sends touchstart first, a
+  // mouse sends wheel. The Worker ignores a beacon without hand: 1, so a
+  // cached copy of the old script counts nothing.
+  var LAND_TOUCH_EVENTS = ['pointerdown', 'touchstart', 'mousedown', 'keydown', 'wheel'];
 
   function landingAutomated() {
     try {
@@ -196,7 +203,7 @@
       try {
         if (window.sessionStorage.getItem(seen)) return;
       } catch (e) { /* storage blocked: may count a reload twice */ }
-      payload.touch = 1;
+      payload.hand = 1;
       onFirstTouch(function () {
         try {
           try {

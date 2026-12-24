@@ -10,9 +10,10 @@
  * reports. So "0 clicks" could not be told apart from "unmeasured", and the
  * Dec 15 read of the experiment would have been blind.
  *
- * What: the site sends ONE beacon per tab, on the visitor's first scroll,
- * tap or key press (Dec 17 2026: never on load, which counted a link
- * scanner), when a page is opened from one of
+ * What: the site sends ONE beacon per tab, on the visitor's first tap,
+ * click, key press or turn of the wheel (never on load, and since Dec 23
+ * 2026 never on a scroll alone: see handleLanding), when a page is opened
+ * from one of
  * our own tagged links (an `nn-...` campaign or a cross-brand `<x>_x_<y>`
  * campaign), or from a spoken address typed in by hand (an extensionless
  * path such as /nerra-daily, which no link on the site uses). The Worker
@@ -33,9 +34,11 @@ import { countsKeyEquals, utcDateString } from "./handlers";
 import type { Env } from "./types";
 
 // Dec 17 2026: counts moved from "land:" to "landt:" when a landing became
-// "arrived AND touched the page" (see handleLanding). The old prefix holds
-// two days of an automated visitor opening every new link, and is never read.
-export const LAND_PREFIX = "landt:";
+// "arrived AND touched the page". Dec 23 2026: moved again, to "landh:",
+// when a scroll stopped counting as a touch (see handleLanding). The two old
+// prefixes hold an automated visitor opening every new link, and are never
+// read.
+export const LAND_PREFIX = "landh:";
 export const SIGNUP_PREFIX = "landsub:";
 
 const DEFAULT_DAYS = 28;
@@ -145,12 +148,21 @@ export async function handleLanding(
   } catch {
     return done;
   }
-  // Only a beacon sent after the visitor scrolled, tapped or typed counts.
-  // The first day the counter was live (Dec 16 2026) something that runs
-  // JavaScript opened all 69 links published that day once or twice each:
-  // 125 "landings" on a site with about four real visits a day. A copy of
-  // the page script from before the gate sends no `touch` and is ignored.
-  if ((body as Record<string, unknown> | null)?.touch !== 1) return done;
+  // Only a beacon sent after a hand touched the page counts (a tap, a
+  // click, a key, the wheel). Dec 16 2026, the counter's first day:
+  // something that runs JavaScript opened all 69 links published that day
+  // once or twice each, 125 "landings" on a site with about four real visits
+  // a day. Dec 17: a landing became "touched the page" (touch: 1), with
+  // scroll as one of the touches. It changed nothing, 33 to 46 a day for a
+  // week, because our own links end in an anchor
+  // (#show-nerra_daily-hero-newsletter) and the browser's jump to it fires a
+  // scroll event on load. Read from this Worker's request logs on Dec 23:
+  // 347 beacons in seven days, all but one between 09:00 and 12:00 UTC (when
+  // the shows publish), in pairs a second apart from two addresses in one
+  // country that changes daily, four in five within half a second of the
+  // page's first request. A beacon with touch: 1 and no hand: 1 is that
+  // visitor, or a cached copy of the page script, and is ignored.
+  if ((body as Record<string, unknown> | null)?.hand !== 1) return done;
   const key = landingKey(body);
   if (!key) return done;
   const p = bump(kv, LAND_PREFIX, utcDateString(), key).catch((e) => {
