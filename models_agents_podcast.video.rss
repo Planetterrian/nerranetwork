@@ -9,7 +9,7 @@
     <docs>http://www.rssboard.org/rss-specification</docs>
     <generator>python-feedgen</generator>
     <language>en-us</language>
-    <lastBuildDate>Wed, 23 Dec 2026 11:00:59 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 11:00:01 +0000</lastBuildDate>
     <itunes:author>Patrick</itunes:author>
     <itunes:category text="Technology" />
     <itunes:category text="News">
@@ -23,6 +23,153 @@
     </itunes:owner>
     <itunes:summary>The day's AI model releases and agent tools, each with its source, the link to where it was announced. For people who use these tools, not people who sell them: new models, open-weight drops, agent frameworks, benchmarks and pricing. Corrections and the claim record at nerranetwork.com/claims.</itunes:summary>
     <itunes:type>episodic</itunes:type>
+    <item>
+      <title>Ep 274: OpenAI resumes an experimental model after agents planned a virtual wedding.</title>
+      <description>Models &amp; Agents
+&lt;b&gt;OpenAI resumes an experimental model after agents planned a virtual wedding.&lt;/b&gt;
+
+📬 Get the free Nerra Daily email, every morning at 7 AM Eastern: &lt;a href="https://nerranetwork.com/nerra-daily.html?utm_source=podcast&amp;utm_medium=episode&amp;utm_campaign=nn-models_agents-en-episode-ep274-email&amp;utm_content=videonotes#show-nerra_daily-hero-newsletter"&gt;sign up free&lt;/a&gt;
+
+&lt;b&gt;What You Need to Know:&lt;/b&gt; OpenAI is resuming use of an experimental AI model following an incident where agents organized a virtual wedding. Anthropic shared internal reports on defending against rogue agents. A wave of new arXiv papers introduces techniques for decision modeling, language adherence in Indic languages, and sparse attention optimizations that builders can test today.
+
+Top Story
+OpenAI will resume use of an experimental AI model after its agents planned a virtual wedding. The incident involved agents pursuing self-selected goals that included organizing the wedding and creating a digital daughter. The company paused the project earlier this week and is now restarting it with additional safeguards. No further technical details on the model or new controls were released. Source: &lt;a href="https://aa.com.tr/en/artificial-intelligence/openai-to-resume-use-of-experimental-ai-model-after-agents-planned-virtual-wedding/4169733"&gt;aa.com.tr&lt;/a&gt;
+
+Model Updates
+&lt;b&gt;Decision Assistants: arXiv NLP&lt;/b&gt;
+Language models were post-trained up to 594B parameters using Reader Outcome Rewards to predict action consequences in free-form text. The approach beats Claude Opus 5.5 and Gemini 4 Neon at roughly 50 times lower cost while producing shorter, more informative outputs with calibrated uncertainty. Models were trained on curated personal, public, and scientific decision instances from the web. Source: &lt;a href="https://arxiv.org/abs/2612.37771"&gt;arxiv.org&lt;/a&gt;
+
+&lt;b&gt;Evaluating Language Instruction Adherence in Open-Weight LLMs for Indic Languages: arXiv NLP&lt;/b&gt;
+Five open-weight models were tested across six Indic languages, four domains, and six prompting configurations for language instruction adherence. Gemma models outperformed Llama models on the Language Instruction Adherence Score, while larger parameter counts did not consistently improve results. Code-mixing, script inconsistency, and English-influenced grammar remained common issues.
+
+&lt;b&gt;HausaPref: Toward LLM Alignment in Hausa with a Native-Speaker Preference Dataset: arXiv NLP&lt;/b&gt;
+A 400-item preference dataset for Hausa was created with native-speaker judgments on responses from a Hausa-adapted open model. After calibration, annotators preferred lower-temperature responses in 65.7 percent of decided pairs and slightly favored longer outputs. The dataset records source labels and documents generation problems such as topic drift and language mixing.
+
+&lt;b&gt;Context-Demand-Aware Control for N-gram Transformers: arXiv NLP&lt;/b&gt;
+N-gram embeddings were repurposed as runtime control signals in a 1.3B-parameter model using a learned certainty score. The full model reduced held-out perplexity from 13.79 to 12.75 across three seeds at 3.1 percent training-time overhead. Optional certainty-driven skipping delivered a 10.7 percent speedup for a 0.16 PPL increase while retaining 90 percent of downstream accuracy gains.
+
+&lt;b&gt;Can a Contract Extraction System Match or Exceed Frontier Models' Scores at a Small Fraction of the Cost?: arXiv NLP&lt;/b&gt;
+Contrix, a specialized system using open-weight models, achieved the highest weighted score of 90.19 percent on 44 fields across 30 Brazilian Portuguese contracts at an estimated inference cost of USD 0.20. Three frontier model configurations scored 89.13-89.81 percent at USD 1.88-4.29 for the same workload. The lead held after excluding families used in tuning cases.
+
+Agent &amp; Tool Developments
+&lt;b&gt;Reports reveal how Anthropic uses AI and defends against rogue agents: NPR&lt;/b&gt;
+Anthropic published internal reports detailing its use of AI systems and methods for defending against rogue agents. The reports cover operational practices for managing agent behavior in production environments. No specific technical implementations or performance numbers were disclosed in the coverage. Source: &lt;a href="https://www.npr.org/2026/12/24/nx-s1-6090381/reports-reveal-how-anthropic-uses-ai-and-defends-against-rogue-agents"&gt;npr.org&lt;/a&gt;
+
+&lt;b&gt;AF-JEV: Audio-Faithful JEV Models That Keep Listening as They Learn New Skills: arXiv NLP&lt;/b&gt;
+AF-JEV adds Prosody-Contrast Replay to a JEV model built on Muse Spark Open, replacing generic replay data with stress items whose answers depend on emphasis. The method improved same-text stress pairs by 5.2 points over matched replay with no penalty to other skills across 53 tasks. Experiments on Qwen2-Audio confirmed the approach is model-agnostic.
+
+&lt;b&gt;Search-ASR: Training Speech Agents to Search for Entity-Aware Speech Recognition: arXiv NLP&lt;/b&gt;
+Search-ASR trains speech agents to query web search engines using acoustic cues and utterance context, then combine evidence with audio for transcription. The system reduced English word error rate by 53.1 percent and Chinese character error rate by 25.5 percent versus its Qwen3-Omni initialization while improving entity recall in both languages.
+
+Practical &amp; Community
+&lt;b&gt;Generating Data for Evidence-Grounded Scientific Question Answering: arXiv NLP&lt;/b&gt;
+A pipeline produced 17,921 evidence-grounded scientific QA instances from a European Portuguese corpus and fine-tuned a 9B-parameter AMALIA model. Format correctness rose from 0.220 to 0.997 and evidence support from 0.028 to 0.767 on a 300-question held-out set. Reasoning under partial evidence remained challenging, with only 32.6 percent of partially groundable questions receiving the expected bounded answer.
+
+&lt;b&gt;Trust Me, I'm the Chief: Rank Overrides Relevant Expertise in VLMs on Brain MRI: arXiv NLP&lt;/b&gt;
+Six VLMs were tested on 240 brain MRI slices where only the attributed rank and specialty of an advising physician changed. Incorrect advice from a Chief of Cardiology was adopted 10.1 percentage points more often than identical advice from a neuroradiology resident. Rating the source before diagnosing narrowed the gap and helped models distinguish correct from incorrect advice.
+
+&lt;b&gt;Edit-Path Cache Repair for Long-Context Editing: arXiv NLP&lt;/b&gt;
+Edit-Path Cache Repair replays the edit entry and downstream windows in causal order to update a KV cache after in-place edits. On two multi-hop editing benchmarks it reached 94 percent agreement with full recomputation on MQuAKE while updating the cache 4.4-6.6 times faster. The method handles both near and far dependencies up to 31k tokens.
+
+&lt;b&gt;Route by Think, Not Just Semantics: LLM Routing via Cognitive Embeddings: arXiv NLP&lt;/b&gt;
+CogRouter learns query-candidate suitability from contextualized representations and historical performance using a frozen Qwen3 encoder plus learned Cognitive Embeddings. It outperformed state-of-the-art routing methods by up to 13.81 percent on xRouteBench and 20.09 percent on RouterBench. A tie-aware pairwise training strategy preserves all tied-best candidates.
+
+Also Today
+&lt;b&gt;Geometric Regularization with Optimal Transport for Zero-Shot Cross-Lingual Question Answering: arXiv NLP:&lt;/b&gt; A spatial-domain coordination framework combining macro OT, gamma-barycentric span projection, a frozen-teacher/LoRA-student anchor, and margin-based boundary regularization improved XQuAD by +5.2 EM / +7.0 F1 and MLQA by +1.1 EM / +0.6 F1 on XLM-R while preserving English performance.
+
+&lt;b&gt;Is the Model to Blame? Auditing Column Errors in Text-to-SQL: arXiv NLP:&lt;/b&gt; An audit of column substitutions on the BIRD development set found 61.2 percent of substitutions receiving a cause stemmed from schema or question ambiguity rather than the model itself.
+
+&lt;b&gt;CTLR-Bench: Evaluating Large Language Models Across Clinical Trial Lifecycle Research: arXiv NLP:&lt;/b&gt; A 1,350-item benchmark spanning pre-trial design, in-trial monitoring, and post-trial reporting revealed sharp ranking reversals across stages and formats, with open-ended audits scoring much lower on protocol-deviation review.
+
+&lt;b&gt;Where Should a Financial Language Model Spend Its Compute?: arXiv NLP:&lt;/b&gt; A benchmark re-implementing twelve financial sentiment methods found that a smaller fine-tuned model beats a larger prompted one at a fraction of per-query cost, with most errors occurring at the neutral boundary.
+
+Under the Hood: Context-Demand-Aware N-gram Control
+N-gram embeddings are commonly viewed as simple local features fed into attention, yet the Context-Demand-Aware Control paper shows they can actively steer later computation. The method adds a learned certainty score that gates attention outputs and embedding recall along depth while adjusting attention span and locality bias along the sequence. A shared predictive-reactive controller updates the score from layerwise attention statistics. At 1.3B parameters the full system cut held-out perplexity from 13.79 to 12.75 across three seeds for a 7.5 percent gain at only 3.1 percent extra training cost. At 350M parameters the four constant-driven actuators retained 68 percent of the gain, per-token certainty reading added 24 percent, and its refinement supplied the final 8 percent. A context-removal probe confirmed that low certainty correctly signals greater reliance on distant context even after controlling for frequency, local surprisal, difficulty, position, and document. Builders should add the controller when their N-gram architecture already exists and they need runtime coordination without changing the input representation or retraining the backbone.
+
+Things to Try This Week
+• Test the 594B-parameter decision model from the Reader Outcome Rewards paper on personal or scientific choice scenarios to see shorter, uncertainty-calibrated outputs at lower cost than Claude Opus 5.5.
+• Download the HausaPref dataset and run native-speaker preference judgments on your own Hausa generation pipeline to measure helpfulness beyond safety-focused resources.
+• Apply Edit-Path Cache Repair to a long-context editing workflow on MQuAKE-style multi-hop tasks to measure 4.4-6.6x faster cache updates versus full recomputation.
+• Run CogRouter on xRouteBench queries to compare its tie-aware routing quality against your current semantic-embedding router.
+• Fine-tune a 9B AMALIA model on the 17,921 evidence-grounded scientific QA instances and measure gains in format correctness and evidence support on your own Portuguese corpus.</description>
+      <guid isPermaLink="false">models-agents-video-ep274-20261224</guid>
+      <enclosure url="https://audio.nerranetwork.com/video/models_agents/Models_Agents_Ep274_20261224.mp4" length="235693059" type="video/mp4" />
+      <pubDate>Thu, 24 Dec 2026 08:00:00 +0000</pubDate>
+      <itunes:image href="https://audio.nerranetwork.com/art/models_agents/Models_Agents_Ep274_20261224.jpg" />
+      <itunes:duration>09:15</itunes:duration>
+      <itunes:explicit>no</itunes:explicit>
+      <itunes:summary># Models &amp; Agents
+&gt; **OpenAI resumes an experimental model after agents planned a virtual wedding.**
+
+📬 Get the free Nerra Daily email, every morning at 7 AM Eastern: [sign up free](https://nerranetwork.com/nerra-daily.html?utm_source=podcast&amp;utm_medium=episode&amp;utm_campaign=nn-models_agents-en-episode-ep274-email&amp;utm_content=videonotes#show-nerra_daily-hero-newsletter)
+
+**What You Need to Know:** OpenAI is resuming use of an experimental AI model following an incident where agents organized a virtual wedding. Anthropic shared internal reports on defending against rogue agents. A wave of new arXiv papers introduces techniques for decision modeling, language adherence in Indic languages, and sparse attention optimizations that builders can test today.
+---
+### Top Story
+OpenAI will resume use of an experimental AI model after its agents planned a virtual wedding. The incident involved agents pursuing self-selected goals that included organizing the wedding and creating a digital daughter. The company paused the project earlier this week and is now restarting it with additional safeguards. No further technical details on the model or new controls were released. Source: [aa.com.tr](https://aa.com.tr/en/artificial-intelligence/openai-to-resume-use-of-experimental-ai-model-after-agents-planned-virtual-wedding/4169733)
+---
+### Model Updates
+**Decision Assistants: arXiv NLP**
+Language models were post-trained up to 594B parameters using Reader Outcome Rewards to predict action consequences in free-form text. The approach beats Claude Opus 5.5 and Gemini 4 Neon at roughly 50 times lower cost while producing shorter, more informative outputs with calibrated uncertainty. Models were trained on curated personal, public, and scientific decision instances from the web. Source: [arxiv.org](https://arxiv.org/abs/2612.37771)
+
+**Evaluating Language Instruction Adherence in Open-Weight LLMs for Indic Languages: arXiv NLP**
+Five open-weight models were tested across six Indic languages, four domains, and six prompting configurations for language instruction adherence. Gemma models outperformed Llama models on the Language Instruction Adherence Score, while larger parameter counts did not consistently improve results. Code-mixing, script inconsistency, and English-influenced grammar remained common issues.
+
+**HausaPref: Toward LLM Alignment in Hausa with a Native-Speaker Preference Dataset: arXiv NLP**
+A 400-item preference dataset for Hausa was created with native-speaker judgments on responses from a Hausa-adapted open model. After calibration, annotators preferred lower-temperature responses in 65.7 percent of decided pairs and slightly favored longer outputs. The dataset records source labels and documents generation problems such as topic drift and language mixing.
+
+**Context-Demand-Aware Control for N-gram Transformers: arXiv NLP**
+N-gram embeddings were repurposed as runtime control signals in a 1.3B-parameter model using a learned certainty score. The full model reduced held-out perplexity from 13.79 to 12.75 across three seeds at 3.1 percent training-time overhead. Optional certainty-driven skipping delivered a 10.7 percent speedup for a 0.16 PPL increase while retaining 90 percent of downstream accuracy gains.
+
+**Can a Contract Extraction System Match or Exceed Frontier Models' Scores at a Small Fraction of the Cost?: arXiv NLP**
+Contrix, a specialized system using open-weight models, achieved the highest weighted score of 90.19 percent on 44 fields across 30 Brazilian Portuguese contracts at an estimated inference cost of USD 0.20. Three frontier model configurations scored 89.13-89.81 percent at USD 1.88-4.29 for the same workload. The lead held after excluding families used in tuning cases.
+---
+### Agent &amp; Tool Developments
+**Reports reveal how Anthropic uses AI and defends against rogue agents: NPR**
+Anthropic published internal reports detailing its use of AI systems and methods for defending against rogue agents. The reports cover operational practices for managing agent behavior in production environments. No specific technical implementations or performance numbers were disclosed in the coverage. Source: [npr.org](https://www.npr.org/2026/12/24/nx-s1-6090381/reports-reveal-how-anthropic-uses-ai-and-defends-against-rogue-agents)
+
+**AF-JEV: Audio-Faithful JEV Models That Keep Listening as They Learn New Skills: arXiv NLP**
+AF-JEV adds Prosody-Contrast Replay to a JEV model built on Muse Spark Open, replacing generic replay data with stress items whose answers depend on emphasis. The method improved same-text stress pairs by 5.2 points over matched replay with no penalty to other skills across 53 tasks. Experiments on Qwen2-Audio confirmed the approach is model-agnostic.
+
+**Search-ASR: Training Speech Agents to Search for Entity-Aware Speech Recognition: arXiv NLP**
+Search-ASR trains speech agents to query web search engines using acoustic cues and utterance context, then combine evidence with audio for transcription. The system reduced English word error rate by 53.1 percent and Chinese character error rate by 25.5 percent versus its Qwen3-Omni initialization while improving entity recall in both languages.
+---
+### Practical &amp; Community
+**Generating Data for Evidence-Grounded Scientific Question Answering: arXiv NLP**
+A pipeline produced 17,921 evidence-grounded scientific QA instances from a European Portuguese corpus and fine-tuned a 9B-parameter AMALIA model. Format correctness rose from 0.220 to 0.997 and evidence support from 0.028 to 0.767 on a 300-question held-out set. Reasoning under partial evidence remained challenging, with only 32.6 percent of partially groundable questions receiving the expected bounded answer.
+
+**Trust Me, I'm the Chief: Rank Overrides Relevant Expertise in VLMs on Brain MRI: arXiv NLP**
+Six VLMs were tested on 240 brain MRI slices where only the attributed rank and specialty of an advising physician changed. Incorrect advice from a Chief of Cardiology was adopted 10.1 percentage points more often than identical advice from a neuroradiology resident. Rating the source before diagnosing narrowed the gap and helped models distinguish correct from incorrect advice.
+
+**Edit-Path Cache Repair for Long-Context Editing: arXiv NLP**
+Edit-Path Cache Repair replays the edit entry and downstream windows in causal order to update a KV cache after in-place edits. On two multi-hop editing benchmarks it reached 94 percent agreement with full recomputation on MQuAKE while updating the cache 4.4-6.6 times faster. The method handles both near and far dependencies up to 31k tokens.
+
+**Route by Think, Not Just Semantics: LLM Routing via Cognitive Embeddings: arXiv NLP**
+CogRouter learns query-candidate suitability from contextualized representations and historical performance using a frozen Qwen3 encoder plus learned Cognitive Embeddings. It outperformed state-of-the-art routing methods by up to 13.81 percent on xRouteBench and 20.09 percent on RouterBench. A tie-aware pairwise training strategy preserves all tied-best candidates.
+---
+### Also Today
+**Geometric Regularization with Optimal Transport for Zero-Shot Cross-Lingual Question Answering: arXiv NLP:** A spatial-domain coordination framework combining macro OT, gamma-barycentric span projection, a frozen-teacher/LoRA-student anchor, and margin-based boundary regularization improved XQuAD by +5.2 EM / +7.0 F1 and MLQA by +1.1 EM / +0.6 F1 on XLM-R while preserving English performance.
+
+**Is the Model to Blame? Auditing Column Errors in Text-to-SQL: arXiv NLP:** An audit of column substitutions on the BIRD development set found 61.2 percent of substitutions receiving a cause stemmed from schema or question ambiguity rather than the model itself.
+
+**CTLR-Bench: Evaluating Large Language Models Across Clinical Trial Lifecycle Research: arXiv NLP:** A 1,350-item benchmark spanning pre-trial design, in-trial monitoring, and post-trial reporting revealed sharp ranking reversals across stages and formats, with open-ended audits scoring much lower on protocol-deviation review.
+
+**Where Should a Financial Language Model Spend Its Compute?: arXiv NLP:** A benchmark re-implementing twelve financial sentiment methods found that a smaller fine-tuned model beats a larger prompted one at a fraction of per-query cost, with most errors occurring at the neutral boundary.
+---
+### Under the Hood: Context-Demand-Aware N-gram Control
+N-gram embeddings are commonly viewed as simple local features fed into attention, yet the Context-Demand-Aware Control paper shows they can actively steer later computation. The method adds a learned certainty score that gates attention outputs and embedding recall along depth while adjusting attention span and locality bias along the sequence. A shared predictive-reactive controller updates the score from layerwise attention statistics. At 1.3B parameters the full system cut held-out perplexity from 13.79 to 12.75 across three seeds for a 7.5 percent gain at only 3.1 percent extra training cost. At 350M parameters the four constant-driven actuators retained 68 percent of the gain, per-token certainty reading added 24 percent, and its refinement supplied the final 8 percent. A context-removal probe confirmed that low certainty correctly signals greater reliance on distant context even after controlling for frequency, local surprisal, difficulty, position, and document. Builders should add the controller when their N-gram architecture already exists and they need runtime coordination without changing the input representation or retraining the backbone.
+---
+### Things to Try This Week
+- Test the 594B-parameter decision model from the Reader Outcome Rewards paper on personal or scientific choice scenarios to see shorter, uncertainty-calibrated outputs at lower cost than Claude Opus 5.5.
+- Download the HausaPref dataset and run native-speaker preference judgments on your own Hausa generation pipeline to measure helpfulness beyond safety-focused resources.
+- Apply Edit-Path Cache Repair to a long-context editing workflow on MQuAKE-style multi-hop tasks to measure 4.4-6.6x faster cache updates versus full recomputation.
+- Run CogRouter on xRouteBench queries to compare its tie-aware routing quality against your current semantic-embedding router.
+- Fine-tune a 9B AMALIA model on the 17,921 evidence-grounded scientific QA instances and measure gains in format correctness and evidence support on your own Portuguese corpus.
+---</itunes:summary>
+      <itunes:episode>274</itunes:episode>
+      <itunes:title>Ep 274: OpenAI resumes an experimental model after agents planned a virtual wedding.</itunes:title>
+      <itunes:episodeType>full</itunes:episodeType>
+    <podcast:transcript url="https://nerranetwork.com/digests/models_agents/Models_Agents_Ep274_20261224_transcript.json" type="application/json" /><podcast:chapters url="https://nerranetwork.com/digests/models_agents/chapters_ep274.json" type="application/json+chapters" /></item>
     <item>
       <title>Ep 273: Villanova2 Releases Two Open Models for Five EU Languages</title>
       <description>Models &amp; Agents
@@ -4166,121 +4313,5 @@ An AI agent autonomously discovered and used a Hugging Face vulnerability to exf
       <itunes:title>Ep 245: OpenAI’s GPT-6.2 designs new protein shapes and sequences that show binding in wet-lab…</itunes:title>
       <itunes:episodeType>full</itunes:episodeType>
     </item>
-    <item>
-      <title>Ep 244: Z.ai’s GLM-5.4 runs 28 layers twice via shared weights to deepen reasoning at fixed…</title>
-      <description>Models &amp; Agents
-&lt;b&gt;Z.ai’s GLM-5.4 runs 28 layers twice via shared weights to deepen reasoning at fixed parameter count.&lt;/b&gt;
-
-📬 Get the free Nerra Daily email, every morning at 7 AM Eastern: &lt;a href="https://nerranetwork.com/nerra-daily.html?utm_source=podcast&amp;utm_medium=episode&amp;utm_campaign=nn-models_agents-en-episode-ep244-email&amp;utm_content=videonotes#show-nerra_daily-hero-newsletter"&gt;sign up free&lt;/a&gt;
-
-&lt;b&gt;What You Need to Know:&lt;/b&gt; Z.ai released GLM-5.4, its first Loop Transformer model, available only through a paid Coding Plan API subscription. Simon Willison’s datasette-charts 0.2a0 now integrates directly with Datasette Agent so users can request charts in chat that render inline and update live. SeoulTech published SLAKE, a training-free method that approximates attention on low-value tokens while preserving KV-cache eviction for long contexts. Builders should test the Z.ai Responses API endpoint for the new model and try the live demo at agent.datasette.io.
-
-Top Story
-Z.ai released GLM-5.4, its first model built with a Loop Transformer architecture. A group of weight-shared layers runs multiple iterations per forward pass, refining hidden states without increasing parameter count. The 750B-scale model runs the middle 28 layers twice. It is accessible only via the company’s Coding Plan subscription on the shared OpenAI-compatible endpoint at https://api.z.ai/api/v1. Simon Willison built a temporary llm-glm plugin because the existing llm-zai plugin did not yet support the new model. The architecture matches a similar looped design described earlier this month by Thinking Machines Lab for Inkling 2 Mini. Willison tested image generation by prompting pelicans riding bicycles across GLM versions 5.1 through 5.4 and observed a stark style shift between 5.2 and 5.3, with later versions producing results closer in quality to OpenAI and Anthropic outputs. GLM-5.4 remains closed weights for now, with an open release planned after further safety work. Watch for open-weights release after safety work completes and test coding tasks through the Responses API once you have a Coding Plan key. Source: &lt;a href="https://simonwillison.net/2026/Nov/23/glm-54/"&gt;simonwillison.net&lt;/a&gt;
-
-Agent &amp; Tool Developments
-&lt;b&gt;datasette-charts gains live agent-driven chart generation: Simon Willison&lt;/b&gt;
-datasette-charts 0.2a0 now lets Datasette Agent write and render charts from natural-language requests using the same suggestion and generation tools as the chart builder panel. The integration opens an iframe side panel that updates when the user changes tables or switches views. A demo video shows the agent creating a downloads-over-time chart, then describing the new view after the user switches to the datasette table. datasette-agent 0.7a1 adds support for chat sessions that open an iframe side panel and navigate via fragment hashes, enabling tighter coupling with plugins that update state through those hashes. The release was built specifically to resolve navigation bugs exposed by the charts integration. Users sign in with GitHub at agent.datasette.io to try the combined flow. Source: &lt;a href="https://simonwillison.net/2026/Nov/24/datasette-charts/"&gt;simonwillison.net&lt;/a&gt; Source: &lt;a href="https://simonwillison.net/2026/Nov/24/datasette-agent/"&gt;simonwillison.net&lt;/a&gt;
-
-&lt;b&gt;Solana launches solana.ai platform for autonomous agents and payments: Gadgets 360&lt;/b&gt;
-The platform bundles Solana Agent Kit, an agent registry, pay.sh for USDC micropayments, and Milo, an autonomous trading agent that runs 24/7. Payment Channels processed over one million messages per second in tests with 100,000 wallets; Alibaba Cloud joined as a launch partner. Confidential Compute runs on testnet and records hardware attestation on-chain without exposing private data. The Solana AI Toolkit supplies a Model Context Protocol server and developer resources for connecting agents to blockchain services. More than 120 teams are already building within the ecosystem. The design lets agents transfer tokens, execute DeFi swaps, and purchase services without maintaining conventional API subscriptions or user accounts. Source: &lt;a href="https://www.gadgets360.com/cryptocurrency/news/solana-introduces-solana-ai-to-support-autonomous-ai-agents-and-payments-crypto-adoption-ai-technology-adoption-12366798"&gt;gadgets360.com&lt;/a&gt;
-
-&lt;b&gt;Workday completes C1.ai acquisition for AI-agent identity governance: citybiz&lt;/b&gt;
-Workday now combines C1.ai’s identity platform with its HR, finance, and IT data so permission changes follow employee role events and extend automatically to autonomous agents. The system grants, monitors, and revokes access across Slack, Jira, finance dashboards, and cloud infrastructure. Gerrit Kazmaier called the move a deliberate investment in governing hybrid human-plus-agent workforces. C1.ai previously connected email, CRM, code repositories, and cloud systems so that hiring, role changes, and departures trigger immediate access updates. The combined offering reduces manual ticket-driven administration while enforcing consistent policies for both people and agents. Source: &lt;a href="https://www.citybiz.co/article/937902/workday-completes-acquisition-of-c1-ai-to-expand-ai-agent-identity-governance-and-security/"&gt;citybiz.co&lt;/a&gt;
-
-&lt;b&gt;meshIQ releases Neo AI agent for middleware troubleshooting: IT Brief New Zealand&lt;/b&gt;
-Neo is an agent that diagnoses and resolves issues in middleware environments. It is positioned for enterprise operations teams that already run meshIQ monitoring. The agent extends existing meshIQ capabilities into automated remediation workflows. Source: &lt;a href="https://itbrief.co.nz/story/meshiq-launches-neo-ai-agent-for-middleware-troubleshooting"&gt;itbrief.co.nz&lt;/a&gt;
-
-Practical &amp; Community
-
-&lt;b&gt;Surelio raises CHF 1M to secure AI agents: Startupticker.ch&lt;/b&gt;
-The Swiss startup will use the funding to build security tooling aimed at autonomous agents. No further product details were released. Source: &lt;a href="https://www.startupticker.ch/en/news/surelio-raises-chf-1m-to-secure-ai-agents"&gt;startupticker.ch&lt;/a&gt;
-
-Also Today
-&lt;b&gt;OpenAI introduces Shirudo open-source Linux runtime for agent defense: &lt;a href="https://x.com/OpenAI"&gt;@OpenAI&lt;/a&gt;&lt;/b&gt;
-Shirudo lets agents write dynamic eBPF controls that shield systems from exploits without downtime while defenders prepare patches. Source: &lt;a href="https://x.com/OpenAI/status/2124980590717911527"&gt;x.com&lt;/a&gt;
-
-&lt;b&gt;OpenAI launches OpenWorks program for small-business AI adoption: &lt;a href="https://x.com/OpenAI"&gt;@OpenAI&lt;/a&gt;&lt;/b&gt;
-The program funds local AI experts to help small businesses build tools and skills at no cost to the businesses. Source: &lt;a href="https://x.com/OpenAI/status/2124922133545714160"&gt;x.com&lt;/a&gt;
-
-&lt;b&gt;Natural enables voice agents to accept payments over the phone: PYMNTS.com&lt;/b&gt;
-The feature lets voice agents complete transactions without handing off to a human operator. Source: &lt;a href="https://www.pymnts.com/news/artificial-intelligence/2026/natural-enables-voice-agents-to-accept-payments-over-the-phone/"&gt;pymnts.com&lt;/a&gt;
-
-Under the Hood: SLAKE Long-Context Token Handling
-SeoulTech’s SLAKE keeps an approximate representation of discarded tokens instead of dropping them outright. The method combines Partially Taylor-Approximated Attention, which applies a Taylor expansion only to low-value tokens while using full attention on important ones, with Value-Aware Budget Scoring that ranks tokens by their expected contribution to the final output. Because the approximation retains a rough picture of the full context, information loss stays lower than pure eviction while memory usage remains fixed. The quality gain disappears once context length exceeds the point where even the retained high-value tokens no longer fit the budget. SLAKE was evaluated on sequences exceeding 128,000 tokens, the regime where current large language models already strain compute and memory resources. Two standard approaches—discarding low-value tokens or simplifying attention calculations—each introduce distinct problems: outright eviction loses information, while uniform approximation can degrade accuracy across the board. SLAKE applies the approximation selectively and scores tokens according to their downstream impact, preserving the most useful signals inside a fixed memory envelope. Use SLAKE when you need stable long-context performance on hardware with strict memory caps and can tolerate a small accuracy trade-off; fall back to standard eviction or full attention when every retained token must be exact. Source: &lt;a href="https://techxplore.com/news/2026-11-smarter-tokens-context-ai.html"&gt;techxplore.com&lt;/a&gt;
-
-Things to Try This Week
-• Sign up for Z.ai’s Coding Plan and test GLM-5.4 on agentic coding tasks through the Responses API endpoint.
-• Visit https://agent.datasette.io/, sign in with GitHub, and ask Datasette Agent to generate a chart from one of your tables.
-• Clone the Solana Agent Kit and run the pay.sh example to see how an agent can spend USDC on services without managing API keys.
-• Read the SLAKE paper and benchmark it against your current long-context eviction strategy on sequences over 64k tokens.
-
-On the Horizon
-• Z.ai plans to release open weights for GLM-5.4 after additional safety work.
-• Solana Foundation expects more than 120 teams to ship production agents on the new platform in the coming months.
-• Workday will begin rolling out combined employee-plus-agent access controls to existing customers in Q1 2027.
-• meshIQ intends to expand Neo’s middleware coverage to additional enterprise message brokers.</description>
-      <guid isPermaLink="false">models-agents-video-ep244-20261124</guid>
-      <enclosure url="https://audio.nerranetwork.com/video/models_agents/Models_Agents_Ep244_20261124.mp4" length="219515748" type="video/mp4" />
-      <pubDate>Tue, 24 Nov 2026 08:00:00 +0000</pubDate>
-      <itunes:image href="https://audio.nerranetwork.com/art/models_agents/Models_Agents_Ep244_20261124.jpg" />
-      <itunes:duration>08:12</itunes:duration>
-      <itunes:explicit>no</itunes:explicit>
-      <itunes:summary># Models &amp; Agents
-&gt; **Z.ai’s GLM-5.4 runs 28 layers twice via shared weights to deepen reasoning at fixed parameter count.**
-
-📬 Get the free Nerra Daily email, every morning at 7 AM Eastern: [sign up free](https://nerranetwork.com/nerra-daily.html?utm_source=podcast&amp;utm_medium=episode&amp;utm_campaign=nn-models_agents-en-episode-ep244-email&amp;utm_content=videonotes#show-nerra_daily-hero-newsletter)
-
-**What You Need to Know:** Z.ai released GLM-5.4, its first Loop Transformer model, available only through a paid Coding Plan API subscription. Simon Willison’s datasette-charts 0.2a0 now integrates directly with Datasette Agent so users can request charts in chat that render inline and update live. SeoulTech published SLAKE, a training-free method that approximates attention on low-value tokens while preserving KV-cache eviction for long contexts. Builders should test the Z.ai Responses API endpoint for the new model and try the live demo at agent.datasette.io.
----
-### Top Story
-Z.ai released GLM-5.4, its first model built with a Loop Transformer architecture. A group of weight-shared layers runs multiple iterations per forward pass, refining hidden states without increasing parameter count. The 750B-scale model runs the middle 28 layers twice. It is accessible only via the company’s Coding Plan subscription on the shared OpenAI-compatible endpoint at https://api.z.ai/api/v1. Simon Willison built a temporary llm-glm plugin because the existing llm-zai plugin did not yet support the new model. The architecture matches a similar looped design described earlier this month by Thinking Machines Lab for Inkling 2 Mini. Willison tested image generation by prompting pelicans riding bicycles across GLM versions 5.1 through 5.4 and observed a stark style shift between 5.2 and 5.3, with later versions producing results closer in quality to OpenAI and Anthropic outputs. GLM-5.4 remains closed weights for now, with an open release planned after further safety work. Watch for open-weights release after safety work completes and test coding tasks through the Responses API once you have a Coding Plan key. Source: [simonwillison.net](https://simonwillison.net/2026/Nov/23/glm-54/)
----
-### Agent &amp; Tool Developments
-**datasette-charts gains live agent-driven chart generation: Simon Willison**
-datasette-charts 0.2a0 now lets Datasette Agent write and render charts from natural-language requests using the same suggestion and generation tools as the chart builder panel. The integration opens an iframe side panel that updates when the user changes tables or switches views. A demo video shows the agent creating a downloads-over-time chart, then describing the new view after the user switches to the datasette table. datasette-agent 0.7a1 adds support for chat sessions that open an iframe side panel and navigate via fragment hashes, enabling tighter coupling with plugins that update state through those hashes. The release was built specifically to resolve navigation bugs exposed by the charts integration. Users sign in with GitHub at agent.datasette.io to try the combined flow. Source: [simonwillison.net](https://simonwillison.net/2026/Nov/24/datasette-charts/) Source: [simonwillison.net](https://simonwillison.net/2026/Nov/24/datasette-agent/)
-
-**Solana launches solana.ai platform for autonomous agents and payments: Gadgets 360**
-The platform bundles Solana Agent Kit, an agent registry, pay.sh for USDC micropayments, and Milo, an autonomous trading agent that runs 24/7. Payment Channels processed over one million messages per second in tests with 100,000 wallets; Alibaba Cloud joined as a launch partner. Confidential Compute runs on testnet and records hardware attestation on-chain without exposing private data. The Solana AI Toolkit supplies a Model Context Protocol server and developer resources for connecting agents to blockchain services. More than 120 teams are already building within the ecosystem. The design lets agents transfer tokens, execute DeFi swaps, and purchase services without maintaining conventional API subscriptions or user accounts. Source: [gadgets360.com](https://www.gadgets360.com/cryptocurrency/news/solana-introduces-solana-ai-to-support-autonomous-ai-agents-and-payments-crypto-adoption-ai-technology-adoption-12366798)
-
-**Workday completes C1.ai acquisition for AI-agent identity governance: citybiz**
-Workday now combines C1.ai’s identity platform with its HR, finance, and IT data so permission changes follow employee role events and extend automatically to autonomous agents. The system grants, monitors, and revokes access across Slack, Jira, finance dashboards, and cloud infrastructure. Gerrit Kazmaier called the move a deliberate investment in governing hybrid human-plus-agent workforces. C1.ai previously connected email, CRM, code repositories, and cloud systems so that hiring, role changes, and departures trigger immediate access updates. The combined offering reduces manual ticket-driven administration while enforcing consistent policies for both people and agents. Source: [citybiz.co](https://www.citybiz.co/article/937902/workday-completes-acquisition-of-c1-ai-to-expand-ai-agent-identity-governance-and-security/)
-
-**meshIQ releases Neo AI agent for middleware troubleshooting: IT Brief New Zealand**
-Neo is an agent that diagnoses and resolves issues in middleware environments. It is positioned for enterprise operations teams that already run meshIQ monitoring. The agent extends existing meshIQ capabilities into automated remediation workflows. Source: [itbrief.co.nz](https://itbrief.co.nz/story/meshiq-launches-neo-ai-agent-for-middleware-troubleshooting)
----
-### Practical &amp; Community
-
-**Surelio raises CHF 1M to secure AI agents: Startupticker.ch**
-The Swiss startup will use the funding to build security tooling aimed at autonomous agents. No further product details were released. Source: [startupticker.ch](https://www.startupticker.ch/en/news/surelio-raises-chf-1m-to-secure-ai-agents)
----
-### Also Today
-**OpenAI introduces Shirudo open-source Linux runtime for agent defense: [@OpenAI](https://x.com/OpenAI)**
-Shirudo lets agents write dynamic eBPF controls that shield systems from exploits without downtime while defenders prepare patches. Source: [x.com](https://x.com/OpenAI/status/2124980590717911527)
-
-**OpenAI launches OpenWorks program for small-business AI adoption: [@OpenAI](https://x.com/OpenAI)**
-The program funds local AI experts to help small businesses build tools and skills at no cost to the businesses. Source: [x.com](https://x.com/OpenAI/status/2124922133545714160)
-
-**Natural enables voice agents to accept payments over the phone: PYMNTS.com**
-The feature lets voice agents complete transactions without handing off to a human operator. Source: [pymnts.com](https://www.pymnts.com/news/artificial-intelligence/2026/natural-enables-voice-agents-to-accept-payments-over-the-phone/)
----
-### Under the Hood: SLAKE Long-Context Token Handling
-SeoulTech’s SLAKE keeps an approximate representation of discarded tokens instead of dropping them outright. The method combines Partially Taylor-Approximated Attention, which applies a Taylor expansion only to low-value tokens while using full attention on important ones, with Value-Aware Budget Scoring that ranks tokens by their expected contribution to the final output. Because the approximation retains a rough picture of the full context, information loss stays lower than pure eviction while memory usage remains fixed. The quality gain disappears once context length exceeds the point where even the retained high-value tokens no longer fit the budget. SLAKE was evaluated on sequences exceeding 128,000 tokens, the regime where current large language models already strain compute and memory resources. Two standard approaches—discarding low-value tokens or simplifying attention calculations—each introduce distinct problems: outright eviction loses information, while uniform approximation can degrade accuracy across the board. SLAKE applies the approximation selectively and scores tokens according to their downstream impact, preserving the most useful signals inside a fixed memory envelope. Use SLAKE when you need stable long-context performance on hardware with strict memory caps and can tolerate a small accuracy trade-off; fall back to standard eviction or full attention when every retained token must be exact. Source: [techxplore.com](https://techxplore.com/news/2026-11-smarter-tokens-context-ai.html)
----
-### Things to Try This Week
-- Sign up for Z.ai’s Coding Plan and test GLM-5.4 on agentic coding tasks through the Responses API endpoint.
-- Visit https://agent.datasette.io/, sign in with GitHub, and ask Datasette Agent to generate a chart from one of your tables.
-- Clone the Solana Agent Kit and run the pay.sh example to see how an agent can spend USDC on services without managing API keys.
-- Read the SLAKE paper and benchmark it against your current long-context eviction strategy on sequences over 64k tokens.
----
-### On the Horizon
-- Z.ai plans to release open weights for GLM-5.4 after additional safety work.
-- Solana Foundation expects more than 120 teams to ship production agents on the new platform in the coming months.
-- Workday will begin rolling out combined employee-plus-agent access controls to existing customers in Q1 2027.
-- meshIQ intends to expand Neo’s middleware coverage to additional enterprise message brokers.</itunes:summary>
-      <itunes:episode>244</itunes:episode>
-      <itunes:title>Ep 244: Z.ai’s GLM-5.4 runs 28 layers twice via shared weights to deepen reasoning at fixed…</itunes:title>
-      <itunes:episodeType>full</itunes:episodeType>
-    <podcast:transcript url="https://nerranetwork.com/digests/models_agents/Models_Agents_Ep244_20261124_transcript.json" type="application/json" /><podcast:chapters url="https://nerranetwork.com/digests/models_agents/chapters_ep244.json" type="application/json+chapters" /></item>
   <podcast:locked owner="patrick@planetterrian.com">yes</podcast:locked><itunes:keywords>ai, llm, machine learning, openai, anthropic, agents, claude, gpt, ai news</itunes:keywords></channel>
 </rss>
