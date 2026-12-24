@@ -91,3 +91,84 @@ reviews:
         baseline: "0 from oglobo/infobae (dead feeds)"
         expected: ">= 4 per episode on 5/7"
         verdict: pending
+  - date: '2026-12-24'
+    pr: null
+    doc: docs/reviews/omni_view_latam_review_2026_12_24.md
+    generated_by: grok-4.5
+    summary: LatAm desk is chronically short (9/10 scripts under 1650), and Both Sides plus Progress Watch have vanished from ep21–23 after holding through mid-October—format drift and thin digest substrate, not a podcast-side length lever.
+    scored_prior_predictions:
+    - metric: episodes (first 7) with an item whose subject is outside Central and South America and carries no stated consequence inside it
+      verdict: partial
+      evidence: ep14–23 mostly keep off-region items consequence-tied; original first-7 digests not in this context window
+    - metric: Mira claims a body, a home, a trip or an event witnessed (transcript read)
+      verdict: hit
+      evidence: 'ep14–23 transcripts: AI-host lines only; no embodied/witness claims'
+    - metric: Both Sides states or implies which side is stronger, or picks a party, government or people
+      verdict: hit
+      evidence: when Both Sides airs (ep14–18) both frames are attributed; no winner-call found
+    - metric: Progress Watch carries a promise or announcement of intent instead of a measured result
+      verdict: partial
+      evidence: ep15/18 use explicit none; ep17 is forward confidence survey; later eps often drop the section
+    - metric: Across the Region episodes (first 7) carrying an Also Today section on days with >= 8 qualifying articles
+      verdict: hit
+      evidence: Also Today chapter present in 10/10 of ep14–23
+    - metric: episodes with a Lead sourced only to x.com
+      verdict: hit
+      evidence: spoken Leads cite O Globo, La Nación, El País, Infobae, Folha — not X-only
+    - metric: digest_lints_fired_after_retry non-empty
+      verdict: miss
+      evidence: Ep22 generate_digest_structural_retry failed; Ep21 Incoherent; audit last-7 5.6
+    - metric: desk digest words vs min_digest_words on days with >= 12 full-text articles
+      verdict: miss
+      evidence: 9/10 scripts still 858–1478 words despite min_digest_words 1500 + expand
+    - metric: Progress Watch carrying a measured result or the explicit one-sentence none
+      verdict: miss
+      evidence: 'ep21–23: no Progress Watch chapter and no spoken sign-of-progress/none close'
+    - metric: episode run time
+      verdict: miss
+      evidence: sub-1200-word majority ≈5–7 min at desk wpm; only ep22 is long
+    - metric: ES/PT publisher articles in the fetch per episode (elpais, folha, oglobo, lanacion, reforma, infobae domains)
+      verdict: hit
+      evidence: O Globo, La Nación, El País, Infobae, Folha dominate sourcing across ep14–23
+    shipped: []
+    deferred:
+    - 'Shared omni_desk_digest_body / omni_desk_podcast_body: hard mandatory Both Sides + Progress Watch headers for all five regional desks'
+    - 'engine/digest_lint.py: both_sides_missing (section absent) distinct from thin-section lints; progress_watch absent ≠ thin'
+    - Re-run check_feeds.py omni_view_latam from a runner and replace any dead ES/PT URLs
+    - 'Operator: public-access vs members_only flip; second Nerra Daily desk edition; desk-specific music theme'
+    - Do not set podcast_expand_below_target true or raise min_podcast_words (network length-prediction miss class)
+    - 'Do not add phonetic respellings for ES/PT names (landmine #17)'
+    predictions:
+    - metric: episodes whose chapters include a Both Sides section (not folded into Lead)
+      baseline: 3/10 last ten (present ep14–18 only; absent or folded ep19–23)
+      expected: ≥6/7 of the next seven committed episodes
+      verdict: pending
+      evidence: null
+    - metric: episodes whose chapters include Progress Watch (measured result or explicit one-sentence none)
+      baseline: 6/10 last ten as chapter; 0/3 on ep21–23
+      expected: ≥6/7 of the next seven committed episodes
+      verdict: pending
+      evidence: null
+    - metric: generate_digest_structural_retry failures per week
+      baseline: 1 in last week (Ep22)
+      expected: 0 in the next seven episode attempts
+      verdict: pending
+      evidence: null
+    proposed_changes_in_pr:
+    - file: shows/prompts/omni_view_latam_system.txt
+      kind: prompt
+      ab_listen_required: true
+      rationale: ep21–23 shipped with no Both Sides and no Progress Watch chapters; ep19 folded Both Sides into the Lead. Per-show system gate restores the launch contract without touching shared desk files or podcast length levers.
+      status: applied
+    - file: shows/prompts/omni_view_latam_digest.txt
+      kind: prompt
+      ab_listen_required: true
+      rationale: Digest is the substrate; recent episodes lost Both Sides/Progress Watch before the podcast stage. Shape-only gate (no quotable example sentence) so the model cannot elect a prompt example as the next tic.
+      status: applied
+    - file: shows/prompts/omni_view_latam_podcast.txt
+      kind: prompt
+      ab_listen_required: true
+      rationale: Podcast stage has been dropping the two segments even when length allows (ep21 869 words with neither). Align spoken structure with chapter markers without adding a word-floor or expand-retry (length category ban).
+      status: applied
+    agent_cost_usd: 0.1211
+do_not_retry: []
