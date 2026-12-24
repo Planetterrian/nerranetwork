@@ -297,6 +297,9 @@ class TestNoSilentDataLoss:
             # Dec 15 2026: a show's own blog feed (Vancouver Ep084, #1961).
             "blog_*.rss) return 0 ;;",
             "*_podcast.??.rss|podcast.??.rss) LANG_FEED_RESOLVED=1; return 0 ;;",
+            # Dec 24 2026: the launch cache vs the hourly refresh
+            # (SpaceX Ep202, #2032).
+            "api/spacex_launches.json|site/data/spacex_metrics.json) return 0 ;;",
         ], patterns
 
 
@@ -337,3 +340,50 @@ class TestStaleRebase:
         assert not stale.exists()
         log = _git("log", "--oneline", "origin/main", cwd=work).stdout
         assert "omni_view_world ep26" in log and "spacex ep134" in log
+
+
+class TestTheLaunchCacheCollision:
+    """Dec 24 2026: "Refresh launch schedule" committed the launch cache at
+    10:45 UTC while SpaceX Ep202 was in flight. The run had rewritten the
+    same two files (they differed only by ``updated_at``), the rebase
+    stopped on both, and an episode already on R2 went to recovery PR
+    #2032."""
+
+    def test_the_hourly_refresh_no_longer_strands_the_episode(
+            self, remote_and_clone):
+        _, seed, work = remote_and_clone
+        for d in (seed, work):
+            (d / "api").mkdir(exist_ok=True)
+            (d / "site" / "data").mkdir(parents=True, exist_ok=True)
+        (seed / "api" / "spacex_launches.json").write_text(
+            '{"updated_at": "base"}\n')
+        (seed / "site" / "data" / "spacex_metrics.json").write_text(
+            '{"updated_at": "base"}\n')
+        _git("add", "-A", cwd=seed)
+        _git("commit", "-m", "seed cache", cwd=seed)
+        _git("push", "origin", "main", cwd=seed)
+        _git("pull", "--rebase", "origin", "main", cwd=work)
+
+        (work / "api" / "spacex_launches.json").write_text(
+            '{"updated_at": "10:47"}\n')
+        (work / "site" / "data" / "spacex_metrics.json").write_text(
+            '{"updated_at": "10:47"}\n')
+        (work / "ep202.md").write_text("SpaceX Daily Ep202\n")
+        _git("add", "-A", cwd=work)
+        _git("commit", "-m", "Auto-generated: spacex", cwd=work)
+
+        _git("pull", "--rebase", "origin", "main", cwd=seed)
+        (seed / "api" / "spacex_launches.json").write_text(
+            '{"updated_at": "10:45"}\n')
+        (seed / "site" / "data" / "spacex_metrics.json").write_text(
+            '{"updated_at": "10:45"}\n')
+        _git("add", "-A", cwd=seed)
+        _git("commit", "-m", "Auto-generated: launch schedule", cwd=seed)
+        _git("push", "origin", "main", cwd=seed)
+
+        result = _run_script(work)
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert "UNRESOLVABLE" not in result.stdout
+        _git("pull", "--rebase", "origin", "main", cwd=seed)
+        assert (seed / "ep202.md").exists()
+        assert "<<<<<<<" not in (seed / "api" / "spacex_launches.json").read_text()
