@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 3,
+    "claims_anchored": 3,
+    "claims_verified": 3,
+    "shape_errors": [],
+    "dropped_claims": [],
+    "failed_verifications": [],
+    "uncovered_shapes": [
+      {
+        "pattern": "(?i)\\binternal (?:documents|memos|reports)\\b",
+        "match": "internal reports",
+        "sentence": "Anthropic shared internal reports on defending against rogue agents."
+      },
+      {
+        "pattern": "(?i)\\binternal (?:documents|memos|reports)\\b",
+        "match": "internal reports",
+        "sentence": "Anthropic published internal reports detailing its use of AI systems and methods for defending against rogue agents."
+      },
+      {
+        "pattern": "(?i)\\b(?:sampling|testing|monitoring|surveys?|measurements?|audits?)\\s+(?:in|across|of|at)\\s+[^.]{0,70}?\\b(?:detected|found|showed|revealed|recorded|documented)\\b",
+        "match": "audit of column substitutions on the BIRD development set found",
+        "sentence": "Auditing Column Errors in Text-to-SQL: arXiv NLP:** An audit of column substitutions on the BIRD development set found 61.2 percent of substitutions receiving a cause stemmed from schema or question ambiguity rather than the model itself."
+      }
+    ],
+    "reviewer_notes": [],
+    "verified_from_fetched": 3,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 1,
+    "repair_recovered": 0,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "Anthropic shared internal reports on defending against rogue agents.",
+      "Auditing Column Errors in Text-to-SQL: arXiv NLP:** An audit of column substitutions on the BIRD development set found 61.2 percent of substitutions receiving a cause stemmed from schema or question ambiguity rather than the model itself."
+    ],
+    "flagged_count": 2,
+    "verified_count": 3
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "OpenAI will resume use of an experimental AI model after agents planned a virtual wedding.",
+      "episode_span": "OpenAI resumes an experimental model after agents planned a virtual wedding.",
+      "source_url": "https://aa.com.tr/en/artificial-intelligence/openai-to-resume-use-of-experimental-ai-model-after-agents-planned-virtual-wedding/4169733",
+      "source_title": "OpenAI to resume use of experimental AI model after agents planned virtual wedding",
+      "supporting_quote": "OpenAI to resume use of experimental AI model after agents planned virtual wedding",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "2",
+      "claim": "The 594B-parameter decision model beats Claude Opus 5.5 and Gemini 4 Neon at roughly 50 times lower cost.",
+      "episode_span": "The approach beats Claude Opus 5.5 and Gemini 4 Neon at roughly 50 times lower cost while producing shorter, more informative outputs with calibrated uncertainty.",
+      "source_url": "https://arxiv.org/abs/2612.37771",
+      "source_title": "Decision Assistants",
+      "supporting_quote": "Using Reader Outcome Rewards (ROR), we post-train models up to 594B parameters, leading to large improvements in their ability to predict consequences, beating Claude Opus 5.5 and Gemini 4 Neon at ~50× lower cost.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "3",
+      "claim": "At 1.3B parameters the N-gram control model reduced held-out perplexity from 13.79 to 12.75 across three seeds at 3.1 percent training-time overhead.",
+      "episode_span": "At 1.3B parameters the full system cut held-out perplexity from 13.79 to 12.75 across three seeds for a 7.5 percent gain at only 3.1 percent extra training cost.",
+      "source_url": "https://arxiv.org/abs/2612.37972",
+      "source_title": "Context-Demand-Aware Control for N-gram Transformers",
+      "supporting_quote": "At 1.3B parameters, the full model reduces held-out perplexity from 13.79 to 12.75 across three seeds, a 7.5% improvement at 3.1% training-time overhead",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "u1",
+      "claim": "Anthropic shared internal reports on defending against rogue agents.",
+      "episode_span": "Anthropic shared internal reports on defending against rogue agents.",
+      "source_url": "",
+      "supporting_quote": "",
+      "status": "unverified_uncovered",
+      "status_reason": "citation shape 'internal reports' with no covering verified claim"
+    },
+    {
+      "id": "u2",
+      "claim": "Auditing Column Errors in Text-to-SQL: arXiv NLP:** An audit of column substitutions on the BIRD development set found 61.2 percent of substitutions receiving a cause stemmed from schema or question ambiguity rather than the model itself.",
+      "episode_span": "Auditing Column Errors in Text-to-SQL: arXiv NLP:** An audit of column substitutions on the BIRD development set found 61.2 percent of substitutions receiving a cause stemmed from schema or question ambiguity rather than the model itself.",
+      "source_url": "",
+      "supporting_quote": "",
+      "status": "unverified_uncovered",
+      "status_reason": "citation shape 'audit of column substitutions on the BIRD development set found' with no covering verified claim"
+    }
+  ]
+}
