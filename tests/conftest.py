@@ -52,6 +52,14 @@ def _fresh_host_breaker():
     yield
 
 
+@pytest.fixture
+def prices_licensed(monkeypatch):
+    """Share prices on, for a test of how a quote is drawn (Dec 25 2026: the
+    site ships with ``engine.share_prices.PRICES_LICENSED`` off)."""
+    from engine import share_prices
+    monkeypatch.setattr(share_prices, "PRICES_LICENSED", True)
+
+
 # ---------------------------------------------------------------------------
 # Sample digest / transcript text
 # ---------------------------------------------------------------------------

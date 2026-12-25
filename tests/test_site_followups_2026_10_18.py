@@ -199,6 +199,7 @@ class TestShareImagesExist:
 # 4. The Tesla dashboard card says what the strip says
 # ---------------------------------------------------------------------------
 
+@pytest.mark.usefixtures("prices_licensed")  # off on the site: test_no_share_prices_2026_12_25.py
 class TestTeslaCardMatchesStrip:
     def test_quote_line_uses_the_close_basis_and_bar_date(self):
         strip = N.market_strip(

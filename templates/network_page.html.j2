@@ -418,12 +418,15 @@
 {#- Markets & launches: committed files only, each value under its as-of
     date (engine.newsroom.market_strip). A stale or undated value is absent. -#}
 {%- set mk = markets -%}
+{#- With no quotes to print (share prices need a licence: engine.share_prices)
+    the strip is the next launch on its own, and asks the Worker for nothing. -#}
+{%- set mk_quotes = mk and mk.groups -%}
 {% if mk and (mk.groups or mk.launch) %}
-<div class="container"><aside class="lt-markets" id="markets" aria-label="Markets and launches"{% if live_ticker %} data-live-markets="{{ live_ticker.markets_api }}" data-every="{{ live_ticker.quotes_every_s }}" data-account="{{ path_prefix }}account.html"{% endif %}>
-    <span class="lt-markets-h">Markets &amp; launches</span>
-    <button type="button" class="lt-tape-pause" hidden aria-pressed="false" data-pause="Pause" data-play="Play">Pause</button>
+<div class="container"><aside class="lt-markets{% if not mk_quotes %} lt-markets--launch{% endif %}" id="markets" aria-label="{% if mk_quotes %}Markets and launches{% else %}Next launch{% endif %}"{% if live_ticker and mk_quotes %} data-live-markets="{{ live_ticker.markets_api }}" data-every="{{ live_ticker.quotes_every_s }}" data-account="{{ path_prefix }}account.html"{% endif %}>
+    <span class="lt-markets-h">{% if mk_quotes %}Markets &amp; launches{% else %}Launches{% endif %}</span>
+    {% if mk_quotes %}<button type="button" class="lt-tape-pause" hidden aria-pressed="false" data-pause="Pause" data-play="Play">Pause</button>{% endif %}
     {#- A scrolling list a keyboard can reach (Nov 24 2026). -#}
-    <ul tabindex="0" aria-label="Market quotes and upcoming launches">
+    {% if mk_quotes %}<ul tabindex="0" aria-label="Market quotes and upcoming launches">{% else %}<ul aria-label="The next SpaceX launch">{% endif %}
         {% for g in mk.groups %}
         <li class="lt-mk-group" data-quotes><span class="lt-mk-label">{{ g.label }} · <time datetime="{{ g.as_of_iso }}">{{ g.as_of }}</time></span>
             {% for q in g.quotes %}<span class="lt-quote is-{{ q.direction }}" data-symbol="{{ q.symbol }}"><b class="lt-quote-sym">{{ q.symbol }}</b> <span class="lt-quote-px">{{ q.price }}</span>{% if q.change %} <span class="lt-quote-chg">{{ q.change }}</span>{% endif %}</span>{% endfor %}
@@ -1231,7 +1234,7 @@
 })();
 </script>
 {%- endif %}
-{#- Oct 19 2026: live quotes from the Worker, Latest headlines re-read from
+{#- Oct 19 2026: live quotes from the Worker (when the strip prints any), Latest headlines re-read from
     this page's newest build, and both rows moving as a tape. -#}
 <script src="{{ path_prefix }}{{ asset_v("assets/js/live-ticker.js") }}" defer></script>
 {#- Relative timestamps (BBC / Guardian convention): the server prints the

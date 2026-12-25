@@ -358,7 +358,7 @@ class TestTransformEmailBody:
     """Email-stage: applied AFTER transform_daily_body, layers in the
     inline HTML that would corrupt non-email surfaces."""
 
-    def test_tesla_renders_html_table_for_tsla_line(self):
+    def test_tesla_renders_html_table_for_tsla_line(self, prices_licensed):
         # Body comes in already canonical-transformed.
         body = (
             "# Tesla Shorts Time\n"
@@ -664,7 +664,7 @@ class TestCanonicalScrubIntegration:
         # X handle linkified.
         assert "[@teslashortstime](https://x.com/teslashortstime)" in cleaned
 
-    def test_email_stage_layers_html_on_top(self):
+    def test_email_stage_layers_html_on_top(self, prices_licensed):
         from engine.newsletter_sanitizer import scrub_scaffold
 
         cleaned = scrub_scaffold(self._raw_tst())

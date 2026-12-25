@@ -15,7 +15,7 @@ def _write(root: Path, rel: str, obj) -> None:
     p.write_text(json.dumps(obj), encoding="utf-8")
 
 
-def test_spacex_stats(tmp_path):
+def test_spacex_stats(tmp_path, prices_licensed):
     _write(tmp_path, "api/spcx.json", {"price": 160.95, "prev_close": None})
     _write(tmp_path, "api/spacex_launches.json",
            {"stats": {"launches_ytd": 70}, "fleet": {"starlink_active": 10544}})
@@ -27,7 +27,7 @@ def test_spacex_stats(tmp_path):
     assert len(stats) <= 3
 
 
-def test_tesla_stats(tmp_path):
+def test_tesla_stats(tmp_path, prices_licensed):
     _write(tmp_path, "api/tesla_dashboard.json", {"price": 406.43, "change_pct": 0.08})
     _write(tmp_path, "site/data/tesla_metrics.json",
            {"deliveries_annual": [{"year": "2023", "vehicles": 1808581},

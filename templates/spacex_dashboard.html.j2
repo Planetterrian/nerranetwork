@@ -1,6 +1,6 @@
 {% extends "base.html.j2" %}
 
-{% block title %}SpaceX Launch Dashboard — Next Launch Countdown, Cadence & SPCX | Nerra Network{% endblock %}
+{% block title %}SpaceX Launch Dashboard — Next Launch Countdown, Cadence & {% if prices_licensed %}SPCX{% else %}Fleet{% endif %} | Nerra Network{% endblock %}
 
 {% block og_type %}website{% endblock %}
 
@@ -171,7 +171,7 @@
     <div class="spx-container">
       <div class="spx-kicker"><span class="dot"></span> SpaceX Launch Dashboard · Live</div>
       <h1 class="spx-h1">Next SpaceX Launch</h1>
-      <p class="spx-sub">A live countdown to the next launch, time since the last one, cadence, and the SPCX market picture — the companion dashboard to <a href="{{ path_prefix }}spacex.html" style="color:var(--spx-cyan);">SpaceX Daily</a>.</p>
+      <p class="spx-sub">A live countdown to the next launch, time since the last one, {% if prices_licensed %}cadence, and the SPCX market picture{% else %}launch cadence, the fleet, and Starship{% endif %} — the companion dashboard to <a href="{{ path_prefix }}spacex.html" style="color:var(--spx-cyan);">SpaceX Daily</a>.</p>
 
       <div id="spxNext">
         <div class="spx-countdown" id="spxCountdown">
@@ -199,18 +199,21 @@
     </div>
   </div>
 
-  <div class="spx-grid">
+  <div class="spx-grid"{% if not prices_licensed %} style="grid-template-columns:minmax(0,1fr);"{% endif %}>
     <div class="spx-panel">
       <h2>Time since last launch</h2>
       <div class="spx-since" id="spxSince">—</div>
       <p class="spx-muted" id="spxLast" style="margin:0.4rem 0 0;">—</p>
     </div>
+    {#- Share prices only with a licence for them (engine.share_prices). -#}
+    {% if prices_licensed %}
     <div class="spx-panel">
       <h2>SPCX</h2>
       <div class="spx-spcx"><span class="px" id="spxPx">—</span><span class="ch" id="spxChg"></span></div>
       <p class="spx-muted" id="spxPxNote" style="margin:0.4rem 0 0;">Nasdaq: SPCX</p>
       <p class="spx-disclaimer">Not financial advice.</p>
     </div>
+    {% endif %}
   </div>
 
   <div class="spx-grid" style="grid-template-columns:minmax(0,1fr);">
@@ -783,6 +786,7 @@
     renderUpcoming(LL ? LL.upcomingAhead(data.upcoming) : data.upcoming);
   }
 
+  {% if prices_licensed %}
   // SPCX price — show the cached pipeline snapshot immediately, then upgrade
   // to a LIVE Yahoo quote so the dashboard reflects the current price during
   // the trading day instead of the pre-market run's closing snapshot. Mirrors
@@ -826,6 +830,7 @@
     }catch(_){}
   }
 
+  {% endif %}
   // PRIMARY: same-origin cache written by the pipeline. Fallback: live API.
   fetch('/api/spacex_launches.json',{cache:'no-cache'})
     .then(r=>r.ok?r.json():Promise.reject())
@@ -841,8 +846,10 @@
         }); }).catch(()=>{ document.getElementById('spxMission').textContent='Launch data is temporarily unavailable — check spacex.com/launches.'; });
     });
 
+  {% if prices_licensed %}
   loadSpcx();
   setInterval(loadSpcx, 300000);  // refresh live price every 5 min during the session
+  {% endif %}
 
   tick(); setInterval(tick, 1000);
   // While the page stays open the schedule is re-read as its kept answer ages out.

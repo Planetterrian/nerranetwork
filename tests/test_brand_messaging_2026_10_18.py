@@ -102,7 +102,7 @@ class TestHomepage:
         for h in hrefs:
             assert (ROOT / h).is_file(), h
 
-    def test_markets_strip_leads_with_the_flagship_ticker(self, tmp_path):
+    def test_markets_strip_leads_with_the_flagship_ticker(self, tmp_path, prices_licensed):
         # Oct 20 2026: the strip drops a quote more than three days old OR
         # dated after the page's clock, so a fixed NOW goes red the moment the
         # nightly commits newer bars (a guard that reads committed data must

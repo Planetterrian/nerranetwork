@@ -33,6 +33,8 @@ from __future__ import annotations
 import re
 from typing import List
 
+from engine.share_prices import strip_quote_displays
+
 
 # ---------------------------------------------------------------------------
 # Box-drawing horizontal rules → markdown / HTML
@@ -462,10 +464,15 @@ def transform_email_body(body: str, *, slug: str = "") -> str:
          literal markdown source text instead of as a clickable
          label, exposing the 600-char URL inline in the email body)
       3. Tesla ``**TSLA today:**`` line → styled stock-watch table
+         (only while share prices are licensed: with
+         ``engine.share_prices.PRICES_LICENSED`` off, the line, MAG 7's Tape
+         and SpaceX's quote sentence leave the body first)
       4. Privet vocab list → card-stack table
 
     Idempotent — repeated runs produce the same HTML output.
     """
+    # Before the rules become HTML: they end MAG 7's Tape section.
+    body = strip_quote_displays(body)
     body = upgrade_md_hr_to_html(body)
     body = render_source_links_as_html(body)
     if slug == "tesla":

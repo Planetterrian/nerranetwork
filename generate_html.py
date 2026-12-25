@@ -39,6 +39,7 @@ from engine import index_policy as _index_policy
 from engine import summaries_ssr as _summaries_ssr
 from engine import show_lang as _show_lang
 from engine import public_dashboards as _public_dashboards
+from engine import share_prices as _share_prices
 
 ROOT = Path(__file__).resolve().parent
 TEMPLATES_DIR = ROOT / "templates"
@@ -1818,6 +1819,7 @@ _NAV_T = {
 # (engine.newsroom.LIVE_MARKETS_API, the gallery Worker) for the live quote.
 # Nov 3 2026: it used to fall back to Yahoo Finance through two free CORS
 # proxies — every visitor's IP and URL to a third party, on every view.
+# Dec 25 2026: drawn only while engine.share_prices.PRICES_LICENSED is on.
 _STOCK_WIDGETS: dict = {
     "tesla": {"ticker": "TSLA", "json_path": "/api/tsla.json"},
     "spacex": {"ticker": "SPCX", "json_path": "/api/spcx.json"},
@@ -1909,7 +1911,7 @@ _SCAFFOLD_SHOW_RESOURCES: dict = {
             },
         ],
         "tools": [
-            {"name": "SpaceX Launch Dashboard", "url": "https://nerranetwork.com/spacex-dashboard.html", "desc": "Live next-launch countdown, cadence, fleet & payload stats, and SPCX", "badge": "Free"},
+            {"name": "SpaceX Launch Dashboard", "url": "https://nerranetwork.com/spacex-dashboard.html", "desc": "Live next-launch countdown, cadence, and fleet & payload stats", "badge": "Free"},
             {"name": "SPCX on TradingView", "url": "https://www.tradingview.com/symbols/NASDAQ-SPCX/", "desc": "Chart SPCX with technicals and alerts", "badge": "Free tier"},
             {"name": "SEC EDGAR Full-Text Search", "url": "https://efts.sec.gov/LATEST/search-index?q=%22space+exploration+technologies%22", "desc": "Search every word of every SpaceX filing", "badge": "Free"},
             {"name": "Next Spaceflight", "url": "https://nextspaceflight.com", "desc": "Never miss a launch — schedules and countdowns", "badge": "Free"},
@@ -2622,6 +2624,8 @@ def _get_jinja_env():
     # renders only while engine.brand.NERRA_APP_LIVE is on.
     from engine.brand import NERRA_APP_LIVE as _nerra_app_live
     from engine.funnel import APP_STORE_ID as _app_store_id
+    # May a page show a share price? (engine.share_prices, Dec 25 2026)
+    env.globals["prices_licensed"] = _share_prices.prices_shown()
     env.globals["nerra_app"] = {"live": _nerra_app_live, "id": _app_store_id}
     env.globals["mira"] = {
         "host_name": MIRA_HOST_NAME,
@@ -3047,8 +3051,8 @@ def generate_spacex_dashboard(*, dry_run=False):
     """Render the SpaceX Launch Dashboard (spacex-dashboard.html).
 
     A standalone themed page with a live next-launch countdown, time
-    since last launch, launch-cadence chart, SPCX price, and the upcoming
-    manifest. All data is read client-side from same-origin caches
+    since last launch, launch-cadence chart, SPCX price (only while share
+    prices are licensed, ``engine.share_prices``), and the upcoming manifest. All data is read client-side from same-origin caches
     (``api/spacex_launches.json`` + ``api/spcx.json``) with a live
     Launch Library 2 fallback, so the page itself carries no data and
     regenerates cheaply on every site build.
@@ -3065,8 +3069,11 @@ def generate_spacex_dashboard(*, dry_run=False):
         "page_title": "SpaceX Launch Dashboard | Nerra Network",
         "meta_description": (
             "Live SpaceX launch dashboard — countdown to the next launch, time "
-            "since the last one, launch cadence, the upcoming manifest, and the "
-            "SPCX market picture. The companion to the SpaceX Daily podcast."
+            "since the last one, launch cadence"
+            + (", the upcoming manifest, and the SPCX market picture. "
+               if _share_prices.prices_shown() else
+               ", the fleet, Starship flights and the upcoming manifest. ")
+            + "The companion to the SpaceX Daily podcast."
         ),
         "theme_color": cfg.get("brand_color", "#1A5CFF"),
         "brand_color": cfg.get("brand_color", "#1A5CFF"),
@@ -3091,7 +3098,8 @@ def generate_tesla_dashboard(*, dry_run=False):
     """Render the Tesla data dashboard (tesla-dashboard.html).
 
     Live TSLA market data + a 1-year price chart are read client-side from
-    ``api/tesla_dashboard.json``; the curated operating metrics
+    ``api/tesla_dashboard.json`` while share prices are licensed
+    (``engine.share_prices``; off since Dec 25 2026); the curated operating metrics
     (deliveries, energy storage, milestones) are baked in from
     ``site/data/tesla_metrics.json`` at generation time, so the page is
     cheap to regenerate and grows as the operator appends new years.
@@ -3113,11 +3121,17 @@ def generate_tesla_dashboard(*, dry_run=False):
         "path_prefix": "",
         "page_lang": "en",
         "show_name": "Tesla Shorts Time",
-        "page_title": "Tesla Dashboard — TSLA, Deliveries & Energy | Nerra Network",
+        "page_title": ("Tesla Dashboard — TSLA, Deliveries & Energy | Nerra Network"
+                       if _share_prices.prices_shown() else
+                       "Tesla Dashboard — Deliveries, Production & Energy | Nerra Network"),
         "meta_description": (
             "Live Tesla dashboard — TSLA price and 1-year chart, market cap and "
             "52-week range, plus annual vehicle deliveries and energy-storage "
             "deployments. The data companion to the Tesla Shorts Time podcast."
+            if _share_prices.prices_shown() else
+            "Tesla by the numbers — quarterly production and deliveries, "
+            "energy-storage deployments, Supercharger growth and the milestones "
+            "so far. The data companion to the Tesla Shorts Time podcast."
         ),
         "theme_color": cfg.get("brand_color", "#E31937"),
         "brand_color": cfg.get("brand_color", "#E31937"),
@@ -3540,6 +3554,7 @@ def _show_page_episode_payload(json_path: str) -> list:
         for key in ("content", "summary"):
             text = r.get(key)
             if isinstance(text, str) and text:
+                text = _share_prices.strip_quote_displays(text)
                 hook = re.search(r"(?m)^>\s*\S", text)
                 start = hook.start() if hook else 0
                 slim[key] = text[:start + _EPISODE_CONTENT_KEEP]
@@ -3811,7 +3826,7 @@ def generate_show_page(slug, *, dry_run=False, output_dir=None):
     # live quote comes from the network's markets route (Nov 3 2026 — the
     # Yahoo-Finance CORS-proxy fallback is gone). SPCX joined when SpaceX
     # IPO'd June 2026.
-    stock_widget = _STOCK_WIDGETS.get(slug)
+    stock_widget = _STOCK_WIDGETS.get(slug) if _share_prices.prices_shown() else None
     if stock_widget:
         from engine.newsroom import LIVE_MARKETS_API
         stock_widget = dict(stock_widget, markets_api=LIVE_MARKETS_API)
@@ -5469,7 +5484,9 @@ def _front_page_sections(shows, public, ranked, page, *, edition=None,
         (q for q in (markets or {}).get("quotes") or [] if q.get("symbol") == "TSLA"),
         None))
     _dash("tesla", "tesla-dashboard.html", "Tesla dashboard",
-          "The stock, deliveries and energy storage, quarter by quarter.", tsla_fact,
+          ("The stock, deliveries and energy storage, quarter by quarter."
+           if _share_prices.prices_shown() else
+           "Deliveries, production and energy storage, quarter by quarter."), tsla_fact,
           dash_stats.get("tesla"))
     # MIT's record sits beside the two market dashboards: the three that carry
     # numbers lead the band, the Offshore North pair follows.
@@ -8007,7 +8024,9 @@ def generate_data_hub_page(*, dry_run=False, output_dir=None):
         "page_title": "Data & Dashboards | Nerra Network",
         "meta_description": (
             "Live data dashboards from Nerra Network — SpaceX launch countdown "
-            "and fleet records, Tesla TSLA price and deliveries, the Offshore "
+            "and fleet records, Tesla "
+            + ("TSLA price and " if _share_prices.prices_shown() else "production and ")
+            + "deliveries, the Offshore "
             "North ocean-racing campaign dashboard, and the Modern Investing "
             "simulated-portfolio performance page."
         ),
