@@ -5,6 +5,7 @@
  */
 
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { handleRetiredMarkets, handleStockNews } from "../src/stocknews";
 import {
   DEFAULT_LINEUP,
   PERSONAL_ADDONS,
@@ -918,6 +919,58 @@ describe("member tickers (Oct 29 2026)", () => {
     expect((await account(env, "fan@example.com")).member.preferences.tickers).toEqual(["NVDA"]);
     await save(env, "fan@example.com", { shows: ["spacex", "tesla"], tickers: [] });
     expect((await account(env, "fan@example.com")).member.preferences.tickers).toEqual([]);
+  });
+
+  it("how often: daily until chosen, a closed set, untouched by an older page", async () => {
+    const env = envWith();
+    const prefs = async () => (await account(env, "fan@example.com")).member.preferences;
+    await save(env, "fan@example.com", { shows: ["spacex", "tesla"] });
+    expect((await prefs()).stock_news).toBe("daily");
+    await save(env, "fan@example.com", { shows: ["spacex", "tesla"], stock_news: "weekly" });
+    await save(env, "fan@example.com", { shows: ["spacex", "tesla"] });
+    await save(env, "fan@example.com", { shows: ["spacex", "tesla"], stock_news: "hourly" });
+    expect((await prefs()).stock_news).toBe("weekly");
+  });
+
+  it("stock news: the member's own list, their window, checked links only", async () => {
+    const files: Record<string, unknown> = {
+      "stock-news/v1/SHOP.TO.json": { symbol: "SHOP.TO", name: "Shopify", known: true, files_with_sec: true,
+        checked: { nerra: "2026-12-25T10:00:00Z", news: "2026-12-10T10:00:00Z", filings: "2026-12-25T10:00:00Z" }, items: [
+        { title: "Shopify opens a warehouse", source: "Reuters", url: "https://example.com/a", date: "2026-12-24", kind: "news" },
+        { title: "Bad link", source: "x", url: "javascript:alert(1)", date: "2026-12-24", kind: "news" },
+        { title: "Older", source: "x", url: "https://example.com/b", date: "2026-12-01", kind: "news" },
+      ] },
+      "stock-news/v1/ZZZ.json": { symbol: "ZZZ", name: "", known: false, items: [] },
+    };
+    const env = envWith();
+    (env as any).PERSONAL_BUCKET = { get: async (k: string) =>
+      files[k] ? { text: async () => JSON.stringify(files[k]) } : null };
+    await save(env, "fan@example.com", {
+      shows: ["spacex", "tesla"], tickers: ["SHOP.TO", "ZZZ", "NVDA"], stock_news: "weekly" });
+    const ask = async (cookie: string) => handleStockNews(new Request(
+      "https://api.example.com/api/account/stock-news", { headers: { Cookie: cookie } }), env);
+    expect((await ask("")).status).toBe(401);
+    const cookie = await memberCookie(env, "fan@example.com");
+    // A free account: said plainly, no list.
+    expect(await (await ask(cookie)).json()).toEqual({ ok: true, member: false, stocks: [] });
+    const kv = env.RATE_LIMIT_KV as unknown as FakeKV;
+    const rec = JSON.parse(kv.store.get("member:fan@example.com")!);
+    kv.store.set("member:fan@example.com", JSON.stringify({
+      ...rec, tier: "personal", status: "active", feed_token: "e".repeat(32) }));
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-25T18:00:00Z") });
+    try {
+      const body = await (await ask(await memberCookie(env, "fan@example.com"))).json() as any;
+      expect(body.every).toBe("weekly");
+      expect(body.stocks.map((s: any) => [s.symbol, s.pending, s.known, s.items.length]))
+        .toEqual([["SHOP.TO", false, true, 1], ["ZZZ", false, false, 0], ["NVDA", true, true, 0]]);
+      // The wider news last answered two weeks ago: a gap, never "nothing new".
+      expect(body.stocks[0].complete).toBe(false);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it("the retired price route answers with no quote", async () => {
+    const body = await handleRetiredMarkets(new Request("https://api.example.com/api/markets")).json() as any;
+    expect(body).toMatchObject({ ok: true, retired: true, quotes: [], unknown: [] });
   });
 
   it("admin specs carry them only when saved", async () => {

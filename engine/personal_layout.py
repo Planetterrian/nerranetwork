@@ -13,7 +13,7 @@ markets), then ran the shows. Now, in the show format:
 * **Your morning** — right after the greeting (and the rundown), one
   short piece with the KEY ITEM of each setting: the first sentence of
   each city brief (the measured weather, when it is on), the commute, the
-  topics round-up, the sports and the markets minute, each turned to in a
+  topics round-up, the sports and the stock news, each turned to in a
   few fixed words.
 * **The rest comes back between the shows.** What is left of each piece
   is spoken in a gap between two shows, just before Mira's hand-off, with
@@ -145,7 +145,7 @@ def _turn(kind: str, label: str) -> str:
     if kind == "local":
         return f"In {label}." if label else "Where you are."
     return {"commute": "On your commute.", "topics": "On your topics.",
-            "sports": "Your sports.", "markets": "Your markets."}.get(kind, "")
+            "sports": "Your sports.", "markets": "Your stocks."}.get(kind, "")
 
 
 def _back(kind: str, label: str) -> str:
@@ -155,13 +155,7 @@ def _back(kind: str, label: str) -> str:
     return {"commute": "More on your commute.",
             "topics": "Back to your topics.",
             "sports": "More from the sports you follow.",
-            "markets": "Back to your markets."}.get(kind, "")
-
-
-#: The markets minute's own label (engine.personal_edition.build_markets_line).
-MARKETS_LABEL = "Your markets minute:"
-#: Stocks the markets headline names; the rest come back later.
-MARKETS_HEADLINE_STOCKS = 2
+            "markets": "Back to your stocks."}.get(kind, "")
 
 
 def _strip_opener(kind: str, text: str) -> str:
@@ -170,26 +164,12 @@ def _strip_opener(kind: str, text: str) -> str:
         from engine.personal_sports import SEGMENT_OPENER
         if text.startswith(SEGMENT_OPENER):
             return text[len(SEGMENT_OPENER):].strip()
-    if kind == "markets" and text.startswith(MARKETS_LABEL):
-        rest = text[len(MARKETS_LABEL):].strip()
-        return rest[:1].upper() + rest[1:]
+    if kind == "markets":
+        from engine.stock_news import SPOKEN_LABELS
+        for label in SPOKEN_LABELS.values():
+            if text.startswith(label):
+                return text[len(label):].strip()
     return text
-
-
-def _split_markets(body: str) -> Tuple[str, str]:
-    """The markets minute is one list of stocks then one closing line: the
-    headline is its first stocks, the rest is the others and the line."""
-    sentences = split_sentences(body)
-    if not sentences:
-        return "", ""
-    stocks = sentences[0].rstrip(".").split("; ")
-    tail = " ".join(sentences[1:])
-    n = MARKETS_HEADLINE_STOCKS
-    if len(stocks) <= n + 1:
-        return body, ""
-    lead = "; ".join(stocks[:n]) + "."
-    rest = "; ".join(stocks[n:]) + "." + (f" {tail}" if tail else "")
-    return lead, rest
 
 
 def plan_layout(items: Sequence[Item], segment_count: int) -> Layout:
@@ -205,8 +185,7 @@ def plan_layout(items: Sequence[Item], segment_count: int) -> Layout:
     rests: Dict[str, str] = {}
     for it in ranked:
         body = _strip_opener(it.kind, it.text)
-        lead, rest = (_split_markets(body) if it.kind == "markets"
-                      else split_lead(body))
+        lead, rest = split_lead(body)
         if lead:
             heads.append(f"{_turn(it.kind, it.label)} {lead}".strip())
             covered.append(it.key)

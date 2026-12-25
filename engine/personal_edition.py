@@ -47,6 +47,7 @@ if TYPE_CHECKING:  # pragma: no cover
     from engine.personal_podcasts import OutsidePodcast
     from engine.personal_travel import Route, Trip
 
+from engine.stock_news import clean_cadence, company_for, names_company
 from engine.daily_edition import (
     EDITIONS,
     Segment,
@@ -125,15 +126,14 @@ _NAME_RE = re.compile(r"^[\w .,'’-]{1,40}$", re.UNICODE)
 #: sections exist: Personal gets the taster (one city, one item per
 #: section); Personal News Network gets up to three cities, up to three
 #: items per section, and the member's own topics — see
-#: :func:`tier_limits`. ``markets`` is deterministic — read from the
-#: pipeline's committed price caches (api/tsla.json, api/spcx.json),
-#: zero LLM cost.
+#: :func:`tier_limits`. ``markets`` is deterministic: news about
+#: the member's stocks (engine.stock_news), no model call and no prices.
 PERSONAL_ADDONS: Dict[str, Dict[str, str]] = {
     "weather":    {"tier": "personal", "label": "Local weather"},
     "local_news": {"tier": "personal", "label": "Local news"},
     "events":     {"tier": "personal", "label": "Local events"},
     "traffic":    {"tier": "personal", "label": "Traffic & transit"},
-    "markets":    {"tier": "personal", "label": "Markets minute"},
+    "markets":    {"tier": "personal", "label": "Your stocks"},
     # Oct 18 2026: trim a later show's retelling of a story an earlier show
     # in the member's lineup already told (engine.personal_stories). Not a
     # default — a member who never touched the toggles keeps whole episodes.
@@ -170,14 +170,14 @@ PROFILE_MAX_CHARS = 240
 #: Mirrored as TARGET_MINUTES in the Worker (drift-guarded).
 TARGET_MINUTES: Tuple[int, ...] = (20, 30, 45, 60)
 #: Member tickers (Oct 29 2026): the stocks a member follows on My Nerra,
-#: spoken in the markets minute and given to Mira's links call. The shape is
-#: Yahoo's chart-API symbol (a listing, an exchange suffix, an index ``^``, a
-#: pair ``=X``, a future ``=F``). Mirrored as MEMBER_SYMBOL_RE in
-#: workers/gallery/src/markets.ts and TICKERS_MAX in personal.ts
+#: whose news Mira reads (engine.stock_news; prices until Dec 25 2026, which
+#: Nerra holds no licence for). The shape is a listing, an exchange suffix, an
+#: index ``^``, a pair ``=X`` or a future ``=F``. Mirrored as MEMBER_SYMBOL_RE
+#: in workers/gallery/src/stocknews.ts and TICKERS_MAX in personal.ts
 #: (drift-guarded).
 TICKER_RE = re.compile(r"^\^?[A-Z0-9][A-Z0-9.\-]{0,9}(=[XF])?$")
 TICKERS_MAX = 8
-#: The markets minute before a member chooses their own stocks.
+#: The stocks followed before a member chooses their own.
 DEFAULT_TICKERS: Tuple[str, ...] = ("TSLA", "SPCX")
 
 
@@ -219,8 +219,11 @@ class PersonalSpec:
     #: Edition length budget in minutes (one of TARGET_MINUTES), or None.
     target_minutes: Optional[int] = None
     #: The stocks the member follows (validated, ≤ TICKERS_MAX), in their
-    #: order. None = never saved; the markets minute speaks DEFAULT_TICKERS.
+    #: order. None = never saved; the stock news covers DEFAULT_TICKERS.
     tickers: Optional[List[str]] = None
+    #: Dec 25 2026: how often Mira reads news about them (``daily`` |
+    #: ``weekly`` on Mondays | ``monthly`` on the 1st).
+    stock_news: str = "daily"
     #: Nov 13 2026 (engine.personal_travel): the routes the member travels
     #: (the traffic add-on follows them) and the trips they are taking.
     #: Personal data: prompt-only, never logged.
@@ -260,8 +263,7 @@ class PersonalSpec:
     def effective_addons(self) -> List[str]:
         chosen = DEFAULT_ADDONS if self.addons is None else self.addons
         # Oct 31 2026: a member who saved stocks and never touched the
-        # toggles hears them. My Nerra says a paid plan reads them; the
-        # markets minute was off by default, so it never did.
+        # toggles hears about them (the add-on is off by default).
         if self.addons is None and self.tickers:
             chosen = tuple(chosen) + ("markets",)
         # Dec 15 2026: the same for the sports they follow.
@@ -384,6 +386,7 @@ def validate_spec(raw: dict) -> Optional[PersonalSpec]:
                         cities=cities, topics=topics, profile=profile,
                         target_minutes=target_minutes,
                         tickers=clean_tickers(raw.get("tickers")),
+                        stock_news=clean_cadence(raw.get("stock_news")),
                         routes=clean_routes(raw.get("routes")),
                         trips=clean_trips(raw.get("trips"), today),
                         podcasts=clean_podcasts(raw.get("podcasts")),
@@ -517,44 +520,18 @@ def _and_list(items: List[str]) -> str:
 MAX_CONNECTIONS = 3
 
 
-def _mentions(content: str, symbol: str, quote: dict) -> bool:
-    """True when an episode's text names this stock: its ticker as written
-    (case-sensitive, never a lower-case word), or its listing name."""
-    core = re.split(r"[.\-=]", symbol.lstrip("^"))[0]
-    if len(core) >= 2 and re.search(rf"(?<![A-Za-z$]){re.escape(core)}(?![A-Za-z])", content):
-        return True
-    name = _FLAGSHIP_SPOKEN.get(symbol, "").split(",")[0] or listing_name(quote)
-    # A one-word name alone ("Nvidia"); a longer one whole, so "Advanced"
-    # never stands in for Advanced Micro Devices.
-    name = " ".join(name.split())
-    if len(name) < 4:
-        return False
-    return bool(re.search(rf"\b{re.escape(name)}\b", content, re.IGNORECASE))
-
-
-def market_notes(tickers: List[str], quotes: Dict[str, dict],
-                 segments: List["Segment"]) -> List[str]:
-    """Each stock the member follows that has a quote, with the shows in
-    today's edition whose episode names it."""
+def market_notes(tickers: List[str], segments: List["Segment"]) -> List[str]:
+    """Each stock the member follows that one of today's episodes names. No
+    headline from outside the network goes in: this reaches a model prompt."""
     out: List[str] = []
     for sym in tickers:
-        q = quotes.get(sym)
-        if not q:
+        company = company_for(sym)
+        if company is None:
             continue
-        label = quote_label(sym, q).split(",")[0]
-        pct = q.get("change_pct")
-        when = "today so far" if q.get("state") == "live" else "at the last close"
-        if pct is None:
-            move = "no change figure"
-        elif round(abs(float(pct)), 1) == 0:
-            move = "unchanged"
-        else:
-            move = f"{'up' if float(pct) > 0 else 'down'} {abs(float(pct)):.1f} percent"
-        shows = [seg.show_name for seg in segments if _mentions(seg.content or "", sym, q)]
-        line = f"{label} ({sym}): {move} {when}"
-        line += (" — named in today's " + _and_list(shows[:3])) if shows else \
-            " — not in today's episodes"
-        out.append(line + ".")
+        shows = [seg.show_name for seg in segments
+                 if names_company(seg.content or "", company)]
+        if shows:
+            out.append(f"{company.name} ({sym}): named in today's {_and_list(shows[:3])}.")
         if len(out) >= MAX_MARKET_NOTES:
             break
     return out
@@ -797,14 +774,14 @@ def personal_context_blocks(spec: PersonalSpec,
 
     if ctx.markets:
         markets = (
-            "THE STOCKS THEY FOLLOW (from their account page; the figures are "
-            "measured quotes, and their markets minute reads them out just after "
-            "your intro):\n" + _bullets(ctx.markets) + "\n"
+            "THE STOCKS THEY FOLLOW (from their account page):\n"
+            + _bullets(ctx.markets) + "\n"
             "Where a stock is named in an episode, the handoff into that show may "
             "connect the two in one clause — at most twice in the edition. Never "
-            "explain a move: the material does not say why a price moved.")
+            "give a share price or a move, and never say what to buy or sell: you "
+            "have no prices.")
     else:
-        markets = "(They follow no stocks, or none had a quote today.)"
+        markets = "(They follow no stocks, or none is in today's episodes.)"
     if ctx.connections:
         connections = (
             "NAMES THAT TURN UP IN MORE THAN ONE OF TODAY'S EPISODES (counted from "
@@ -1113,177 +1090,13 @@ def needs_research_call(spec: PersonalSpec,
     return bool(set(addons) & set(_ADDON_RESEARCH_LINES))
 
 
-#: The Worker route the site's markets strip reads (engine.newsroom owns
-#: the URL). The builder asks it once per run for every member's stocks.
-_MARKETS_API = "https://api.nerranetwork.com/api/markets"
-#: The closed list the route always serves; everything else goes in
-#: ``extra=`` (workers/gallery/src/markets.ts MEMBER_SYMBOLS_PER_REQUEST).
-_MARKETS_PER_REQUEST = 10
-
-#: Spoken names for the two stocks the network itself covers. A member's
-#: own stocks are named from the quote's listing name.
-_FLAGSHIP_SPOKEN = {
-    "TSLA": "Tesla",
-    # "Ess Pee See Ex", never "S P C X": Grok TTS's server-side text
-    # normalization merges the "S P" bigram into "S&P" (the Aug 29 SPCX
-    # fix — letter-name words are immune).
-    "SPCX": "SpaceX, ticker Ess Pee See Ex,",
-    "NVDA": "Nvidia", "AAPL": "Apple", "MSFT": "Microsoft",
-    "GOOGL": "Alphabet", "AMZN": "Amazon", "META": "Meta",
-}
-_LETTER_NAMES = {
-    "A": "Ay", "B": "Bee", "C": "See", "D": "Dee", "E": "Ee", "F": "Eff",
-    "G": "Gee", "H": "Aitch", "I": "Eye", "J": "Jay", "K": "Kay", "L": "El",
-    "M": "Em", "N": "En", "O": "Oh", "P": "Pee", "Q": "Cue", "R": "Ar",
-    "S": "Ess", "T": "Tee", "U": "You", "V": "Vee", "W": "Double-you",
-    "X": "Ex", "Y": "Why", "Z": "Zee",
-}
-#: Words that end a listing's name and never help a listener ("Shopify
-#: Inc." is spoken "Shopify").
-_NAME_SUFFIX_RE = re.compile(
-    r"(?:[\s,]+(?:inc|incorporated|corp|corporation|co|company|ltd|limited|plc|"
-    r"holdings?|group|sa|ag|nv|se|lp|llc|class [a-z]|cl [a-z]|common stock|"
-    r"ordinary shares|the))+\.?$", re.IGNORECASE)
-_CURRENCY_PREFIX = {"USD": "$", "CAD": "C$", "EUR": "€", "GBP": "£", "JPY": "¥"}
-
-
-def fetch_market_quotes(symbols: List[str], *, api: str = _MARKETS_API,
-                        timeout: float = 10.0, session=None) -> Dict[str, dict]:
-    """Quotes for *symbols* from the site's markets route, keyed by symbol.
-
-    One request per ten member symbols (the route's cap); the network's
-    own list rides the first. A symbol the route does not answer for is
-    simply absent: nothing is ever estimated. Never raises."""
-    want = [s for s in dict.fromkeys(symbols) if TICKER_RE.match(s)]
-    if not want:
-        return {}
-    import requests as _requests
-
-    http = session or _requests
-    closed = [s for s in want if s in DEFAULT_TICKERS or s in _NETWORK_SYMBOLS]
-    extra = [s for s in want if s not in closed]
-    batches = [extra[i:i + _MARKETS_PER_REQUEST]
-               for i in range(0, len(extra), _MARKETS_PER_REQUEST)] or [[]]
-    out: Dict[str, dict] = {}
-    for i, batch in enumerate(batches):
-        params = {"symbols": ",".join(closed) if (i == 0 and closed) else "none"}
-        if batch:
-            params["extra"] = ",".join(batch)
-        try:
-            resp = http.get(api, params=params, timeout=timeout,
-                            headers={"Accept": "application/json"})
-            if resp.status_code != 200:
-                logger.warning("markets route answered %s", resp.status_code)
-                continue
-            for q in (resp.json() or {}).get("quotes") or []:
-                if isinstance(q, dict) and q.get("symbol") in want and q.get("price"):
-                    out[str(q["symbol"])] = q
-        except Exception as exc:  # noqa: BLE001 — quotes never sink an edition
-            logger.warning("markets route unreachable: %s", exc)
-    return out
-
-
-#: The symbols the markets route serves without ``extra`` (mirrors
-#: engine.newsroom.MARKET_TICKERS + SPCX, the Worker's MARKET_SYMBOLS).
-_NETWORK_SYMBOLS = ("TSLA", "NVDA", "AAPL", "MSFT", "GOOGL", "AMZN", "META", "SPCX")
-
-
-def spoken_symbol(symbol: str) -> str:
-    """A ticker as words TTS reads letter by letter without merging pairs."""
-    core = re.split(r"[.\-=]", symbol.lstrip("^"))[0]
-    return " ".join(_LETTER_NAMES.get(ch, ch) for ch in core)
-
-
-def listing_name(quote: dict) -> str:
-    """The quote's listing name without its corporate suffix; "" when the
-    route gave none."""
-    name = " ".join(str(quote.get("name") or "").split())
-    prev = None
-    while name and name != prev:
-        prev = name
-        name = _NAME_SUFFIX_RE.sub("", name).strip(" ,.")
-    return name
-
-
-def quote_label(symbol: str, quote: dict) -> str:
-    """How the markets minute names a stock: the flagship names, else the
-    listing name, else the ticker spelled out."""
-    if symbol in _FLAGSHIP_SPOKEN:
-        return _FLAGSHIP_SPOKEN[symbol]
-    name = listing_name(quote)
-    return name or f"ticker {spoken_symbol(symbol)}"
-
-
-def _price_words(symbol: str, quote: dict) -> str:
-    price = float(quote["price"])
-    if symbol.startswith("^"):
-        return f"{price:,.2f} points"
-    if symbol.endswith("=X"):
-        return f"{price:,.4f}"
-    cur = str(quote.get("currency") or ("USD" if symbol in _NETWORK_SYMBOLS else ""))
-    prefix = _CURRENCY_PREFIX.get(cur)
-    if prefix:
-        return f"{prefix}{price:,.2f}"
-    return f"{price:,.2f}" + (f" {cur}" if cur else "")
-
-
-def quote_phrase(symbol: str, quote: dict) -> str:
-    """One stock, spoken: "Shopify at C$212.40, up 3.1 percent". The verb
-    follows the quote's own state (a live quote is "trading at")."""
-    pct = quote.get("change_pct")
-    if pct is None and quote.get("prev_close"):
-        prev = float(quote["prev_close"])
-        pct = (float(quote["price"]) - prev) / prev * 100 if prev else None
-    move = ""
-    if pct is not None:
-        pct = float(pct)
-        move = (", unchanged" if round(abs(pct), 1) == 0
-                else f", {'up' if pct > 0 else 'down'} {abs(pct):.1f} percent")
-    verb = "trading at" if quote.get("state") == "live" else "at"
-    return f"{quote_label(symbol, quote)} {verb} {_price_words(symbol, quote)}{move}"
+#: The stock news segment's chapter, in the app and the episode notes.
+STOCKS_CHAPTER_TITLE = "Your stocks"
 
 
 def member_tickers(spec: "PersonalSpec") -> List[str]:
-    """The stocks this member's markets minute speaks, in their order."""
+    """The stocks this member hears about, in their order."""
     return list(spec.tickers) if spec.tickers else list(DEFAULT_TICKERS)
-
-
-def _cached_quotes(root: Path) -> Dict[str, dict]:
-    """The pipeline's committed TSLA / SPCX caches, as quotes. Used only when
-    the markets route did not answer for them."""
-    import json as _json
-    out: Dict[str, dict] = {}
-    for sym, name in (("TSLA", "tsla.json"), ("SPCX", "spcx.json")):
-        path = root / "api" / name
-        try:
-            d = _json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-        except Exception:  # noqa: BLE001 — a bad cache never sinks an edition
-            continue
-        price, prev = d.get("price"), d.get("prev_close")
-        if price and prev:
-            out[sym] = {"symbol": sym, "price": float(price), "prev_close": float(prev),
-                        "currency": "USD", "state": "close"}
-    return out
-
-
-def build_markets_line(root: Path, tickers: Optional[List[str]] = None,
-                       quotes: Optional[Dict[str, dict]] = None) -> str:
-    """Deterministic 'markets minute' — zero LLM cost. Speaks the member's
-    own stocks (DEFAULT_TICKERS when they chose none) from the markets
-    route's quotes, falling back to the pipeline's committed caches for the
-    two flagship stocks; a stock with no quote is left out, and the line is
-    empty rather than ever inventing a number."""
-    symbols = list(tickers) if tickers else list(DEFAULT_TICKERS)
-    have = dict(quotes or {})
-    for sym, q in _cached_quotes(root).items():
-        have.setdefault(sym, q)
-    parts = [quote_phrase(s, have[s]) for s in symbols if s in have]
-    if not parts:
-        return ""
-    live = any(have[s].get("state") == "live" for s in symbols if s in have)
-    tail = ("Prices move through the day." if live
-            else "As always, prices are from the last market close.")
-    return "Your markets minute: " + "; ".join(parts) + ". " + tail
 
 
 def parse_local_brief(text: str, *, max_words: int = 220,
@@ -1746,7 +1559,7 @@ def _personal_chapter_pieces(
         from engine.personal_sports import CHAPTER_TITLE as SPORTS_TITLE
         pieces.append((SPORTS_TITLE, durations["sports"]))
     if durations.get("markets"):
-        pieces.append(("Your markets minute", durations["markets"]))
+        pieces.append((STOCKS_CHAPTER_TITLE, durations["markets"]))
     for i, seg in enumerate(segments):
         lead = durations.get(f"handoff_{i}", 0.0) if i > 0 else 0.0
         pieces.append((
@@ -1830,6 +1643,7 @@ def episode_notes(
     segments: Optional[List[Segment]] = None,
     trims: Optional[List[dict]] = None,
     absent: Optional[List[str]] = None,
+    stock_items: Optional[List[dict]] = None,
 ) -> Tuple[str, str]:
     """(plain description, HTML notes) for one edition.
 
@@ -1886,6 +1700,13 @@ def episode_notes(
             html.append(f'<li><a href="{_esc(url)}">{_esc(name)}: {_esc(hook)}</a></li>')
             lines.append(f"{name}: {url}")
         html.append("</ul>")
+    if stock_items:
+        # Dec 25 2026: the links behind "Your stocks", and GDELT's citation.
+        from engine.stock_news import GDELT_CREDIT, notes_html as stock_notes
+        html.append(stock_notes(stock_items, _esc))
+        lines += [f"{i['title']}: {i['url']}" for i in stock_items]
+        if any(i["kind"] == "news" for i in stock_items):
+            lines.append(f"{GDELT_CREDIT}: gdeltproject.org")
     if absent:
         html.append("<p>" + _esc(" ".join(absent)) + "</p>")
     html.append('<p>Spot an error? <a href="mailto:' + _esc(_contact_email()) +
@@ -2117,14 +1938,11 @@ __all__ = [
     "addons_for_tier",
     "build_chapters",
     "build_local_brief_prompt",
-    "build_markets_line",
     "absent_show_notes",
     "cross_show_connections",
     "market_notes",
     "clean_tickers",
-    "fetch_market_quotes",
     "member_tickers",
-    "quote_phrase",
     "DEFAULT_TICKERS",
     "TICKERS_MAX",
     "TICKER_RE",

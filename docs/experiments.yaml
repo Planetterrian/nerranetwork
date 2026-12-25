@@ -11756,6 +11756,30 @@ experiments:
       in both this entry and repetition-length-anchor-2026-12-21; MIT and
       Beginners too. Guards tests/test_retry_fits_digest_2026_12_22.py.
       ⚠️ AUDIO: thin days ship shorter.
+  - id: stock-news-not-prices-2026-12-25
+    title: "Members' stocks: news every day, week or month, and no share prices"
+    area: personal
+    shipped: 2026-12-25
+    readout: 2027-01-22
+    status: reading
+    metric: null
+    criteria: >
+      Read over the 28 days after merge, from the morning builder's log line
+      "stock news" and the stored records. HIT when at least 70% of followed
+      companies that have a US listing had one story or filing in a week AND no
+      spoken segment or page carries a share price. MISS when under 40% had
+      one, or any price appears. Else INCONCLUSIVE. With two paying members a
+      member-behaviour target would mean nothing, so none is set.
+    readout_plan: >
+      Count records under stock-news/v1/ with an item in the last seven days,
+      and the runs where GDELT refused. If GDELT refuses most mornings, say so
+      and judge the other two sources alone.
+    notes: >
+      Prices came from a Yahoo Finance address with no licence for commercial
+      display. Free plans that bar commercial use were ruled out. Guards
+      tests/test_stock_news_2026_12_25.py, workers/gallery/test/personal.test.ts.
+      ⚠️ AUDIO: the markets minute became a news segment, and one block of the
+      edition prompt changed.
   - id: day-only-feed-dates-2026-12-25
     title: "Planetterrian's journal feeds reach the daily run"
     area: shows

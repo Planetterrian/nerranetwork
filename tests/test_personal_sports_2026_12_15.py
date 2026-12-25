@@ -202,7 +202,7 @@ class TestEdition:
                        "markets": 10.0, "signoff": 4.0})
         titles = [t for t, _ in pieces]
         assert titles.index("Your sports") == titles.index("Your topics") + 1
-        assert titles.index("Your sports") < titles.index("Your markets minute")
+        assert titles.index("Your sports") < titles.index(pe.STOCKS_CHAPTER_TITLE)
 
     def test_builder_composes_without_a_member_call(self):
         spec_path = ROOT / "scripts" / "build_personal_feeds.py"

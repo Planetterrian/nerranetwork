@@ -80,14 +80,13 @@ from engine.personal_edition import (  # noqa: E402
     EditionContext,
     ensure_trim_mentions,
     MIRA_PERSONAL_DISCLOSURE,
+    STOCKS_CHAPTER_TITLE,
     PERSONAL_R2_PREFIX,
     PersonalSpec,
     build_chapters,
     build_local_brief_prompt,
     absent_show_notes,
-    build_markets_line,
     cross_show_connections,
-    fetch_market_quotes,
     market_notes,
     member_tickers,
     build_personal_feed_xml,
@@ -125,6 +124,7 @@ from engine import personal_travel as ptravel  # noqa: E402
 from engine import personal_sports as psports  # noqa: E402
 from engine import personal_show as pshow  # noqa: E402
 from engine import personal_podcasts as ppods  # noqa: E402
+from engine import stock_news as pstocks  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s",
                     stream=sys.stdout)
@@ -544,6 +544,27 @@ def _sports_fetch(prompt: str) -> str:
     return text
 
 
+def refresh_stock_news(symbols: List[str], target_date: dt.date, client) -> Dict[str, dict]:
+    """Each followed company's record, or {} when the pass failed: the
+    editions then ship without the segment."""
+    if not symbols:
+        return {}
+    import requests
+
+    def save(key: str, record: dict) -> None:
+        if client is not None:
+            _r2_put(client, key, json.dumps(record, ensure_ascii=False).encode("utf-8"),
+                    "application/json")
+
+    try:
+        return pstocks.refresh(
+            symbols, root=ROOT, today=target_date, http=requests.Session(),
+            load=lambda key: _r2_get_json(client, key) if client else None, save=save)
+    except Exception as exc:  # noqa: BLE001 — stock news never sinks an edition
+        logger.error("stock news failed: %s", exc)
+        return {}
+
+
 def make_sports_desk(target_date: dt.date, client,
                      specs: Optional[List[PersonalSpec]] = None) -> "psports.SportsDesk":
     """The run's shared sports research. With an R2 client the day's
@@ -701,7 +722,7 @@ def _plan_layout(spec: PersonalSpec, segments, local_texts, commute_text,
         items.append(playout.Item("sports", "sports", psports.CHAPTER_TITLE,
                                   sports_text))
     if markets_text:
-        items.append(playout.Item("markets", "markets", "Your markets minute",
+        items.append(playout.Item("markets", "markets", STOCKS_CHAPTER_TITLE,
                                   markets_text))
     if not items:
         return None
@@ -828,7 +849,6 @@ def plan_personalization(
     target_date: dt.date,
     episode_num: int,
     extra_mira_words: int = 0,
-    quotes: Optional[Dict[str, dict]] = None,
 ) -> Tuple[EditionContext, List["pstories.Cut"], List["pstories.SegmentStories"]]:
     """Everything personal about today's edition, before any audio is made:
     what this listener already heard, which stories two of their shows both
@@ -860,7 +880,7 @@ def plan_personalization(
             # Dec 15 2026 (proposal F): trims go least-theirs first — the
             # rundown's weights, "less like this" lowest — never the end
             # of whichever show is longest.
-            scores = pshow.story_scores(stories, spec, quotes=quotes or {},
+            scores = pshow.story_scores(stories, spec,
                                         past_rows=past_rows, target_date=target_date,
                                         repeats=repeats)
             cuts += pstories.plan_length_cuts(stories, target, overhead, silences,
@@ -992,7 +1012,6 @@ class ShowPlan:
 def plan_show(spec: PersonalSpec, segments: List[Segment],
               stories: List["pstories.SegmentStories"], context: EditionContext,
               past_rows: List[dict], target_date: dt.date,
-              quotes: Optional[Dict[str, dict]],
               segments_by_slug: Dict[str, Segment], cache: Dict[str, Path],
               spans: Dict[str, List[Tuple[float, float]]]) -> ShowPlan:
     """Rundown, asides, the elsewhere pick and the prompt block — no model
@@ -1001,7 +1020,7 @@ def plan_show(spec: PersonalSpec, segments: List[Segment],
     contents = {seg.slug: seg.content or "" for seg in segments_by_slug.values()}
     silences = {st.slug: _silences_for(st.slug, cache[st.slug]) for st in stories}
     hits = pshow.listener_hits(
-        stories, spec, quotes=quotes or {}, past_rows=past_rows,
+        stories, spec, past_rows=past_rows,
         target_date=target_date, repeats=context.repeat_objects,
         contents=contents, spans=spans)
     plan.rundown = pshow.plan_rundown(hits, [s.slug for s in segments])
@@ -1013,7 +1032,7 @@ def plan_show(spec: PersonalSpec, segments: List[Segment],
     except ValueError:
         salt = 0
     plan.elsewhere = pshow.pick_elsewhere(
-        others, stories, spec, quotes=quotes or {},
+        others, stories, spec,
         day_ordinal=target_date.toordinal() + salt, contents=contents)
     plan.block = pshow.show_prompt_block(plan.rundown, plan.asides,
                                          plan.elsewhere, len(segments))
@@ -1150,7 +1169,7 @@ def build_for_spec(
     dry_run: bool,
     replace: bool = False,
     sting: Optional[Path] = None,
-    quotes: Optional[Dict[str, dict]] = None,
+    stocks: Optional[Dict[str, dict]] = None,
     fmt: str = pshow.CLASSIC,
     cache_dir: Optional[Path] = None,
     outside_new: Optional[List[dict]] = None,
@@ -1209,9 +1228,18 @@ def build_for_spec(
                                             commute_ran=bool(commute_text))
         topics_text = generate_topics_brief(spec, target_date)
         sports_text = generate_sports(spec, sports_desk)
-        markets_text = ""
-        if "markets" in spec.effective_addons():
-            markets_text = build_markets_line(ROOT, member_tickers(spec), quotes)
+        # Dec 25 2026: news about their stocks, as often as they asked. A
+        # rebuild of the day it was heard says it again.
+        markets_text, stock_items = "", []
+        stocks_heard = str(state.get("stocks_heard") or "")
+        if "markets" in spec.effective_addons() and pstocks.is_due(
+                spec.stock_news, target_date,
+                "" if stocks_heard == date_iso else stocks_heard):
+            markets_text, stock_items = pstocks.spoken_segment(
+                member_tickers(spec), stocks or {}, spec.stock_news, target_date,
+                shows_today=[(s.slug, s.show_name, s.content or "") for s in segments])
+            if markets_text:
+                stocks_heard = date_iso
         # Trips: the history before today, so a rebuild of the day hears
         # the same segment again rather than skipping it.
         heard_before = {k: [h for h in v if h.get("date") != date_iso]
@@ -1231,15 +1259,14 @@ def build_for_spec(
         # trims, interests. The audio trims render before the links so a
         # failed render never leaves Mira naming a trim that did not happen.
         context, planned, stories = plan_personalization(
-            spec, segments, cache, episodes, target_date, episode_num, extra_words,
-            quotes=quotes)
+            spec, segments, cache, episodes, target_date, episode_num, extra_words)
         seg_paths, spans, kept = apply_cuts(planned, cache, stories, workdir)
         context = finish_context(context, stories, kept, spec, spans)
         # Oct 29 2026 — more of the edition is theirs, still no new model
         # call: their stocks and where today's episodes name them, names that
         # link two of their shows, and the shows absent today.
         if spec.tickers or "markets" in spec.effective_addons():
-            context.markets = market_notes(member_tickers(spec), quotes or {}, segments)
+            context.markets = market_notes(member_tickers(spec), segments)
         context.connections = cross_show_connections(segments, context.repeats)
         context.absent = absent_show_notes(spec, segments, target_date)
         context.outside = ppods.mira_lines(spec.podcasts, outside_new or [])
@@ -1250,7 +1277,7 @@ def build_for_spec(
         show_plan: Optional[ShowPlan] = None
         if fmt == pshow.SHOW:
             show_plan = plan_show(spec, segments, stories, context, episodes,
-                                  target_date, quotes, segments_by_slug, cache, spans)
+                                  target_date, segments_by_slug, cache, spans)
             context.show_block = show_plan.block
 
         links = generate_personal_links(spec, segments, target_date, context)
@@ -1479,7 +1506,8 @@ def build_for_spec(
             sources[trip_title] = named_sources(trip_text)
         description, notes_html = episode_notes(
             spec, chapters["chapters"], sources_by_chapter=sources,
-            segments=segments, trims=context.trims, absent=context.absent)
+            segments=segments, trims=context.trims, absent=context.absent,
+            stock_items=stock_items)
         cues = transcript_entries(_transcript_pieces(
             spec, segments, durations, links, local_texts, topics_text,
             markets_text, signoff_text, spans, commute_text, trip_text,
@@ -1549,6 +1577,9 @@ def build_for_spec(
                             # their current trips, so a removed trip
                             # leaves no trace.
                             "trips_heard": trips_heard,
+                            # Dec 25 2026: the edition that last carried
+                            # their stock news (weekly and monthly).
+                            "stocks_heard": stocks_heard,
                             # Dec 15 2026: other podcasts' rows and what
                             # was delivered (engine.personal_podcasts).
                             "outside": state.get("outside") or {}}
@@ -1777,14 +1808,13 @@ def main() -> int:
 
     sting = ensure_sting(cache_root)
 
-    # Oct 29 2026: every member's stocks in one pass over the site's markets
-    # route (no model call; a stock with no quote is left out, never guessed).
-    wanted = sorted({t for spec in specs for t in member_tickers(spec)
-                     if spec.tickers or "markets" in spec.effective_addons()})
-    quotes = fetch_market_quotes(wanted) if wanted else {}
-    logger.info("markets: %d of %d member stock(s) quoted", len(quotes), len(wanted))
-
     client = None if args.dry_run else _r2_client()
+    # Dec 25 2026: news about every company a member follows, once per
+    # company (engine.stock_news), kept in R2 for My Nerra and the app.
+    wanted = list(dict.fromkeys(
+        t for spec in specs if "markets" in spec.effective_addons() or spec.tickers
+        for t in member_tickers(spec)))
+    stocks = refresh_stock_news(wanted, target_date, client)
     # Dec 15 2026: other podcasts members follow — one read per feed.
     outside_feeds = read_outside_feeds(specs, client)
     # Dec 15 2026: one shared research pass per followed team per day.
@@ -1798,7 +1828,7 @@ def main() -> int:
             logger.error("%s…: other podcasts sync failed: %s", spec.token[:8], exc)
         if build_for_spec(spec, target_date, segments_by_slug, cache,
                           client, dry_run=args.dry_run,
-                          replace=args.replace, sting=sting, quotes=quotes,
+                          replace=args.replace, sting=sting, stocks=stocks,
                           fmt=fmt, cache_dir=cache_root,
                           outside_new=outside_new,
                           sports_desk=sports_desk):

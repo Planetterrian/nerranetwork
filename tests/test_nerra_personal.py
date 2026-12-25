@@ -431,24 +431,6 @@ class TestAddons:
         assert wants_local_brief(s)
         assert not needs_research_call(s)
 
-    def test_markets_line_is_deterministic_and_ticker_safe(self, tmp_path):
-        import json
-        from engine.personal_edition import build_markets_line
-        api = tmp_path / "api"
-        api.mkdir()
-        (api / "tsla.json").write_text(json.dumps(
-            {"price": 350.0, "prev_close": 340.0}))
-        (api / "spcx.json").write_text(json.dumps(
-            {"price": 140.0, "prev_close": 141.0}))
-        line = build_markets_line(tmp_path)
-        assert "Tesla at $350.00, up 2.9 percent" in line
-        assert "Ess Pee See Ex" in line
-        # Grok TTS text normalization merges an "S P" bigram into "S&P"
-        # (the Aug 29 SPCX pronunciation landmine) — the letter-name
-        # spelling must never regress to spaced letters.
-        assert "S P C X" not in line
-        assert build_markets_line(tmp_path / "nowhere") == ""
-
     def test_prompt_template_carries_the_new_placeholders(self):
         src = _read("shows/prompts/nerra_personal_local.txt")
         assert "{weather_block}" in src
@@ -477,8 +459,8 @@ class TestAddons:
         assert "needs_research_call(spec, addons)" in src
         assert "addons = spec.effective_addons() if addons is None else addons" in src
         assert "addons = local_brief_addons(spec, commute_ran)" in src
-        assert "build_markets_line(ROOT, member_tickers(spec), quotes)" in src
-        assert 'if "markets" in spec.effective_addons()' in src
+        assert "pstocks.spoken_segment(" in src
+        assert 'if "markets" in spec.effective_addons() and pstocks.is_due(' in src
 
 
 class TestTiers:

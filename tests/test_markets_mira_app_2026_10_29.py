@@ -39,7 +39,7 @@ def _seg(slug, name, content, num=1):
 
 class TestOneTickerShape:
     def test_python_worker_and_page_agree(self):
-        ts = _read("workers/gallery/src/markets.ts")
+        ts = _read("workers/gallery/src/stocknews.ts")
         worker = re.search(r"MEMBER_SYMBOL_RE = (/.*?/);", ts).group(1)
         page = re.search(r"var SHAPE = (/.*?/);", _read("assets/js/nn-markets.js")).group(1)
         assert worker == page
@@ -60,19 +60,14 @@ class TestOneTickerShape:
         assert pe.validate_spec({"token": "a" * 32, "shows": ["spacex", "tesla"]}).tickers is None
         assert pe.member_tickers(pe.validate_spec({"token": "a" * 32, "shows": ["spacex", "tesla"]})) == list(pe.DEFAULT_TICKERS)
 
-    def test_the_network_list_mirrors_the_worker(self):
-        ts = _read("workers/gallery/src/markets.ts")
-        block = re.search(r"MARKET_SYMBOLS\s*=\s*\[(.*?)\]", ts, re.S).group(1)
-        assert tuple(re.findall(r'"([A-Z]+)"', block)) == pe._NETWORK_SYMBOLS
-        js = re.search(r"var NETWORK = \[(.*?)\];", _read("assets/js/nn-markets.js")).group(1)
-        assert tuple(re.findall(r"'([A-Z]+)'", js)) == pe._NETWORK_SYMBOLS
 
-
-class TestMyNerraQuotesAreLive:
-    def test_no_committed_price_file_on_the_page(self):
+class TestMyNerraStocks:
+    def test_no_price_on_the_page(self):
+        """Dec 25 2026: Nerra holds no licence for prices; the block is news."""
         src = _read("templates/account_page.html.j2")
         assert "api/tsla.json" not in src and "api/spcx.json" not in src
-        assert "NNMarkets.get(myTickers())" in src
+        assert "NNMarkets.get(" not in src and "NNMarkets.price(" not in src
+        assert "/api/account/stock-news" in src
         assert 'id="nn-markets"' in src and 'id="nn-mkt-form"' in src
 
     def test_tickers_are_saved_with_the_preferences(self):
@@ -81,13 +76,9 @@ class TestMyNerraQuotesAreLive:
         assert "NNMarkets.stored()" in src
 
     def test_network_text_is_never_markup(self):
-        js = _read("assets/js/nn-markets.js")
-        assert "innerHTML" not in js
-        render = _read("templates/account_page.html.j2").split("function renderMarkets()", 1)[1].split("var mktTimer", 1)[0]
-        # The cards are built with textContent; only the header strip uses
-        # markup, through esc().
-        assert "nm.textContent = q ? NNMarkets.name(q)" in render
-        assert "esc(NNMarkets.price(q))" in render
+        assert "innerHTML" not in _read("assets/js/nn-markets.js")
+        render = _read("templates/account_page.html.j2").split("function renderMarkets()", 1)[1].split("function loadMarkets()", 1)[0]
+        assert "innerHTML" not in render and "a.textContent = it.title" in render
 
     def test_front_page_strip_adds_your_stocks(self):
         js = _read("assets/js/live-ticker.js")
@@ -96,44 +87,14 @@ class TestMyNerraQuotesAreLive:
         assert "document.addEventListener('DOMContentLoaded', start, {once: true})" in js
 
 
-class TestTheMarketsMinute:
-    def test_member_stocks_in_their_order(self):
-        quotes = {"SHOP.TO": {"symbol": "SHOP.TO", "price": 212.4, "change_pct": 3.12, "currency": "CAD",
-                              "name": "Shopify Inc.", "state": "close"},
-                  "NVDA": {"symbol": "NVDA", "price": 215.38, "change_pct": -1.17, "state": "close"}}
-        line = pe.build_markets_line(ROOT / "nowhere", ["SHOP.TO", "NVDA", "AMD"], quotes)
-        assert line == ("Your markets minute: Shopify at C$212.40, up 3.1 percent; Nvidia at $215.38, "
-                        "down 1.2 percent. As always, prices are from the last market close.")
-
-    def test_never_spaced_letters(self):
-        assert "S P C X" not in pe.quote_phrase("SPCX", {"price": 1, "change_pct": 0})
-        assert pe.quote_phrase("XYZW", {"price": 12, "change_pct": 0.01, "currency": "USD"}).startswith(
-            "ticker Ex Why Zee Double-you at $12.00, unchanged")
-
-    def test_a_live_quote_says_trading(self):
-        q = {"price": 10, "change_pct": 1, "state": "live", "currency": "USD", "name": "X Corp"}
-        assert pe.quote_phrase("XX", q).startswith("X trading at $10.00")
-        assert "Prices move through the day." in pe.build_markets_line(ROOT / "nowhere", ["XX"], {"XX": q})
-
-    def test_no_quote_no_line(self):
-        assert pe.build_markets_line(ROOT / "nowhere", ["ZZZZ"], {}) == ""
-
-    def test_the_builder_asks_once_for_every_member(self):
-        src = _read("scripts/build_personal_feeds.py")
-        assert "quotes = fetch_market_quotes(wanted) if wanted else {}" in src
-        assert "build_markets_line(ROOT, member_tickers(spec), quotes)" in src
-
-
 class TestMirasPersonalContext:
     def test_stock_notes_name_the_shows(self):
         segs = [_seg("ai_chips", "AI Chips", "Nvidia shipped racks to a new cloud."),
                 _seg("mag7", "MAG 7", "Apple fell; Advanced packaging rose.")]
-        notes = pe.market_notes(["NVDA", "AMD"], {
-            "NVDA": {"symbol": "NVDA", "price": 1, "change_pct": -1.2},
-            "AMD": {"symbol": "AMD", "price": 1, "change_pct": 2.0, "name": "Advanced Micro Devices, Inc."}}, segs)
-        assert notes[0] == "Nvidia (NVDA): down 1.2 percent at the last close — named in today's AI Chips."
-        # "Advanced" alone never stands in for Advanced Micro Devices.
-        assert notes[1].endswith("not in today's episodes.")
+        notes = pe.market_notes(["NVDA", "AMD"], segs)
+        # "Advanced" alone never stands in for Advanced Micro Devices, and a
+        # stock no episode names gives the prompt nothing to talk about.
+        assert notes == ["Nvidia (NVDA): named in today's AI Chips."]
 
     def test_connections_are_names_two_episodes_share(self):
         segs = [_seg("a", "Show A", "The deal with Microsoft closed, and analysts noted Pakistan."),
@@ -157,7 +118,7 @@ class TestMirasPersonalContext:
         ctx = pe.EditionContext(edition_number=50, markets=["Nvidia (NVDA): up"], connections=["X — in A and B."],
                                 absent=["P has no new episode in today's edition."])
         b = pe.personal_context_blocks(spec, ctx)
-        assert "THE STOCKS THEY FOLLOW" in b["markets_block"] and "Never explain a move" in b["markets_block"]
+        assert "THE STOCKS THEY FOLLOW" in b["markets_block"] and "Never give a share price" in b["markets_block"]
         assert "NAMES THAT TURN UP" in b["connections_block"]
         assert "50th edition" in b["edition_block"] and "do not announce" not in b["edition_block"]
         assert "WITH NO EPISODE TODAY" in b["edition_block"]
