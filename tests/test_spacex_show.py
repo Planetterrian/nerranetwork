@@ -1014,6 +1014,11 @@ class TestKnownSectionsOnlyChapters:
                 # ("Top News" on Ep134) — a label, never a clipped headline.
                 if lead_section_name(text):
                     allowed.add(lead_section_name(text))
+                # Dec 22 2026: the episode's own app title names the lead
+                # where that section name is a bare label ("Top News"), used
+                # whole. The file carries it as "Ep N: <title>".
+                allowed.add(_whole_title(
+                    re.sub(r"^Ep \d+:\s*", "", data.get("title") or "")))
             bad = [c["title"] for c in data.get("chapters", [])
                    if c.get("title") not in allowed]
             if bad:

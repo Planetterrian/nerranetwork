@@ -3359,6 +3359,7 @@ def run(args: argparse.Namespace) -> None:
             from engine.digest_lint import run_digest_lints
             _lint_ctx = _digest_lint_context(
                 config, articles, locals().get("template_vars") or {}, episode_num)
+            x_thread = _restore_item_sources(x_thread, articles, _lint_names, metrics)
             _lint_findings, _lint_metrics = run_digest_lints(
                 x_thread, _lint_names, context=_lint_ctx)
             for _lk, _lv in _lint_metrics.items():
@@ -3502,6 +3503,8 @@ def run(args: argparse.Namespace) -> None:
                     ):
                         _candidate = _dedupe_digest_sections(_x_struct, config, metrics)
                         _candidate = _promote_hook_item(_candidate, config, metrics)
+                        _candidate = _restore_item_sources(
+                            _candidate, articles, _lint_names, metrics)
                         _new_lints: list = []
                         if _lint_names:
                             from engine.digest_lint import run_digest_lints as _rdl
@@ -8143,6 +8146,24 @@ _SOURCE_INLINE_BRACKET_RE = re.compile(
     r"\s*(?:\*\*|__)?(?:Sources?|Источники?)(?:\*\*|__)?\s*:?\s*"
     r"\[[^\]\n]{1,80}\](?:\([^)\s]*\))?\.?"
 )
+
+
+def _restore_item_sources(x_thread, articles, lint_names, metrics):
+    """Give an item back the link the writer dropped, where its heading is one
+    fetched article's title (Dec 25 2026, ``engine.item_sources``). Runs before
+    the lints, so a day it settles does not spend the regeneration."""
+    if "items_without_source" not in (lint_names or []):
+        return x_thread
+    try:
+        from engine.item_sources import restore_item_sources
+        restored, count = restore_item_sources(x_thread, articles)
+    except Exception as exc:  # noqa: BLE001 — never cost the episode
+        logger.warning("Item source repair failed (non-fatal): %s", exc)
+        return x_thread
+    if count:
+        logger.info("Restored the Source line on %d digest item(s)", count)
+    metrics.record("item_sources_restored", count)
+    return restored
 
 
 def _promote_hook_item(x_thread, config, metrics):

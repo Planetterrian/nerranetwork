@@ -12,39 +12,49 @@ Language models were post-trained up to 594B parameters using Reader Outcome Rew
 
 **Evaluating Language Instruction Adherence in Open-Weight LLMs for Indic Languages: arXiv NLP**
 Five open-weight models were tested across six Indic languages, four domains, and six prompting configurations for language instruction adherence. Gemma models outperformed Llama models on the Language Instruction Adherence Score, while larger parameter counts did not consistently improve results. Code-mixing, script inconsistency, and English-influenced grammar remained common issues.
+Source: [arxiv.org](https://arxiv.org/abs/2612.37846)
 
 **HausaPref: Toward LLM Alignment in Hausa with a Native-Speaker Preference Dataset: arXiv NLP**
 A 400-item preference dataset for Hausa was created with native-speaker judgments on responses from a Hausa-adapted open model. After calibration, annotators preferred lower-temperature responses in 65.7 percent of decided pairs and slightly favored longer outputs. The dataset records source labels and documents generation problems such as topic drift and language mixing.
+Source: [arxiv.org](https://arxiv.org/abs/2612.37883)
 
 **Context-Demand-Aware Control for N-gram Transformers: arXiv NLP**
 N-gram embeddings were repurposed as runtime control signals in a 1.3B-parameter model using a learned certainty score. The full model reduced held-out perplexity from 13.79 to 12.75 across three seeds at 3.1 percent training-time overhead. Optional certainty-driven skipping delivered a 10.7 percent speedup for a 0.16 PPL increase while retaining 90 percent of downstream accuracy gains.
+Source: [arxiv.org](https://arxiv.org/abs/2612.37972)
 
 **Can a Contract Extraction System Match or Exceed Frontier Models' Scores at a Small Fraction of the Cost?: arXiv NLP**
 Contrix, a specialized system using open-weight models, achieved the highest weighted score of 90.19 percent on 44 fields across 30 Brazilian Portuguese contracts at an estimated inference cost of USD 0.20. Three frontier model configurations scored 89.13-89.81 percent at USD 1.88-4.29 for the same workload. The lead held after excluding families used in tuning cases.
 ---
+Source: [arxiv.org](https://arxiv.org/abs/2612.38005)
 ### Agent & Tool Developments
 **Reports reveal how Anthropic uses AI and defends against rogue agents: NPR**
 Anthropic published internal reports detailing its use of AI systems and methods for defending against rogue agents. The reports cover operational practices for managing agent behavior in production environments. No specific technical implementations or performance numbers were disclosed in the coverage. Source: [npr.org](https://www.npr.org/2026/12/24/nx-s1-6090381/reports-reveal-how-anthropic-uses-ai-and-defends-against-rogue-agents)
 
 **AF-JEV: Audio-Faithful JEV Models That Keep Listening as They Learn New Skills: arXiv NLP**
 AF-JEV adds Prosody-Contrast Replay to a JEV model built on Muse Spark Open, replacing generic replay data with stress items whose answers depend on emphasis. The method improved same-text stress pairs by 5.2 points over matched replay with no penalty to other skills across 53 tasks. Experiments on Qwen2-Audio confirmed the approach is model-agnostic.
+Source: [arxiv.org](https://arxiv.org/abs/2612.38166)
 
 **Search-ASR: Training Speech Agents to Search for Entity-Aware Speech Recognition: arXiv NLP**
 Search-ASR trains speech agents to query web search engines using acoustic cues and utterance context, then combine evidence with audio for transcription. The system reduced English word error rate by 53.1 percent and Chinese character error rate by 25.5 percent versus its Qwen3-Omni initialization while improving entity recall in both languages.
 ---
+Source: [arxiv.org](https://arxiv.org/abs/2612.38649)
 ### Practical & Community
 **Generating Data for Evidence-Grounded Scientific Question Answering: arXiv NLP**
 A pipeline produced 17,921 evidence-grounded scientific QA instances from a European Portuguese corpus and fine-tuned a 9B-parameter AMALIA model. Format correctness rose from 0.220 to 0.997 and evidence support from 0.028 to 0.767 on a 300-question held-out set. Reasoning under partial evidence remained challenging, with only 32.6 percent of partially groundable questions receiving the expected bounded answer.
+Source: [arxiv.org](https://arxiv.org/abs/2612.37856)
 
 **Trust Me, I'm the Chief: Rank Overrides Relevant Expertise in VLMs on Brain MRI: arXiv NLP**
 Six VLMs were tested on 240 brain MRI slices where only the attributed rank and specialty of an advising physician changed. Incorrect advice from a Chief of Cardiology was adopted 10.1 percentage points more often than identical advice from a neuroradiology resident. Rating the source before diagnosing narrowed the gap and helped models distinguish correct from incorrect advice.
+Source: [arxiv.org](https://arxiv.org/abs/2612.38134)
 
 **Edit-Path Cache Repair for Long-Context Editing: arXiv NLP**
 Edit-Path Cache Repair replays the edit entry and downstream windows in causal order to update a KV cache after in-place edits. On two multi-hop editing benchmarks it reached 94 percent agreement with full recomputation on MQuAKE while updating the cache 4.4-6.6 times faster. The method handles both near and far dependencies up to 31k tokens.
+Source: [arxiv.org](https://arxiv.org/abs/2612.38268)
 
 **Route by Think, Not Just Semantics: LLM Routing via Cognitive Embeddings: arXiv NLP**
 CogRouter learns query-candidate suitability from contextualized representations and historical performance using a frozen Qwen3 encoder plus learned Cognitive Embeddings. It outperformed state-of-the-art routing methods by up to 13.81 percent on xRouteBench and 20.09 percent on RouterBench. A tie-aware pairwise training strategy preserves all tied-best candidates.
 ---
+Source: [arxiv.org](https://arxiv.org/abs/2612.38295)
 ### Also Today
 **Geometric Regularization with Optimal Transport for Zero-Shot Cross-Lingual Question Answering: arXiv NLP:** A spatial-domain coordination framework combining macro OT, gamma-barycentric span projection, a frozen-teacher/LoRA-student anchor, and margin-based boundary regularization improved XQuAD by +5.2 EM / +7.0 F1 and MLQA by +1.1 EM / +0.6 F1 on XLM-R while preserving English performance.
 
