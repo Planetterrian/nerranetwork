@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 5,
+    "claims_anchored": 5,
+    "claims_verified": 2,
+    "shape_errors": [],
+    "dropped_claims": [],
+    "failed_verifications": [
+      {
+        "id": "3",
+        "url": "https://www.cabi.org/news-article/invasive-non-native-species-cost-uk-economy-an-estimated-4bn-a-year-new-cabi-led-study-reveals/",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": true,
+        "reason": "HTTP 403",
+        "via": "http"
+      },
+      {
+        "id": "4",
+        "url": "https://bsbi.org/assets/documents/journals/Watsonia/Vol23/Wats23p93.pdf",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": true,
+        "reason": "empty or non-text body",
+        "via": "http"
+      },
+      {
+        "id": "5",
+        "url": "https://www.gov.uk/guidance/prevent-japanese-knotweed-from-spreading",
+        "resolved": true,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": false,
+        "reason": "supporting_quote not found in source",
+        "via": "http"
+      }
+    ],
+    "uncovered_shapes": [
+      {
+        "pattern": "(?i)\\baccording to (?:a|an|the) [a-z]",
+        "match": "according to a C",
+        "sentence": "By the early twenty-first century the annual cost of managing Japanese knotweed in the United Kingdom reached an estimated £246.5 million, second only to ash dieback among invasive species, according to a CABI-led study funded by Defra."
+      },
+      {
+        "pattern": "(?i)\\baccording to (?:a|an|the) [a-z]",
+        "match": "according to the E",
+        "sentence": "Rhizomes can extend up to seven metres from visible growth, according to the Environment Agency, so even modest patches triggered full surveys."
+      }
+    ],
+    "reviewer_notes": [],
+    "verified_from_fetched": 2,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 0,
+    "repair_recovered": 0,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "By the early twenty-first century the annual cost of managing Japanese knotweed in the United Kingdom reached an estimated £246.5 million, second only to ash dieback among invasive species.",
+      "Jackson & Son nursery in Kingston-upon-Thames listed it for sale in April 1854, and other British nurseries followed soon after.",
+      "Rhizomes can extend up to seven metres from visible growth, according to the Environment Agency, so even modest patches triggered full surveys.",
+      "By the early twenty-first century the annual cost of managing Japanese knotweed in the United Kingdom reached an estimated £246.5 million, second only to ash dieback among invasive species, according to a CABI-led study funded by Defra."
+    ],
+    "flagged_count": 5,
+    "verified_count": 2
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "Philipp Franz von Siebold introduced Japanese knotweed to Kew Gardens in August 1850.",
+      "episode_span": "In August 1850 a crate of plants reached Kew Gardens from the Leiden nursery of Philipp Franz von Siebold.",
+      "source_url": "https://www.countrylife.co.uk/gardens/gardening-tips/japanese-knotweed-came-get-rid-good-185050",
+      "source_title": "Japanese knotweed: How a delicate bloom beloved of the Victorians became a modern British scourge",
+      "supporting_quote": "The Royal Botanic Gardens, Kew, received Japanese knotweed from Siebold in August 1850.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "2",
+      "claim": "The plant received a gold medal from the Utrecht Society of Agriculture and Horticulture in 1847.",
+      "episode_span": "One of them, listed as Polygonum sieboldii, carried the reputation of a vigorous ornamental that had already taken a gold medal in Utrecht three years earlier.",
+      "source_url": "https://www.countrylife.co.uk/gardens/gardening-tips/japanese-knotweed-came-get-rid-good-185050",
+      "source_title": "Japanese knotweed: How a delicate bloom beloved of the Victorians became a modern British scourge",
+      "supporting_quote": "it was awarded a gold medal by the Utrecht Society of Agriculture and Horticulture in 1847.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "3",
+      "claim": "Japanese knotweed costs the UK an estimated £246.5 million per year.",
+      "episode_span": "By the early twenty-first century the annual cost of managing Japanese knotweed in the United Kingdom reached an estimated £246.5 million, second only to ash dieback among invasive species.",
+      "source_url": "https://web.archive.org/web/20230323000000/https://www.cabi.org/news-article/invasive-non-native-species-cost-uk-economy-an-estimated-4bn-a-year-new-cabi-led-study-reveals/",
+      "supporting_quote": "Japanese knotweed (£246.5 million), second only to ash dieback",
+      "status": "unverified_unreachable",
+      "status_reason": "HTTP 403"
+    },
+    {
+      "id": "4",
+      "claim": "Jackson & Son nursery in Kingston-upon-Thames first offered Japanese knotweed for sale in Britain in 1854.",
+      "episode_span": "Jackson & Son nursery in Kingston-upon-Thames listed it for sale in April 1854, and other British nurseries followed soon after.",
+      "source_url": "https://web.archive.org/web/20200101000000/https://bsbi.org/assets/documents/journals/Watsonia/Vol23/Wats23p93.pdf",
+      "supporting_quote": "Jackson & Son of Kingston-upon-Thames offered it for sale in April 1854",
+      "status": "unverified_unreachable",
+      "status_reason": "empty or non-text body"
+    },
+    {
+      "id": "5",
+      "claim": "Rhizomes of Japanese knotweed can extend up to seven metres from visible growth.",
+      "episode_span": "Rhizomes can extend up to seven metres from visible growth, according to the Environment Agency, so even modest patches triggered full surveys.",
+      "source_url": "https://www.gov.uk/guidance/prevent-japanese-knotweed-from-spreading",
+      "supporting_quote": "rhizomes can extend up to 7 metres from the visible plant",
+      "status": "unverified_quote_mismatch",
+      "status_reason": "supporting_quote not found in source"
+    },
+    {
+      "id": "u1",
+      "claim": "By the early twenty-first century the annual cost of managing Japanese knotweed in the United Kingdom reached an estimated £246.5 million, second only to ash dieback among invasive species, according to a CABI-led study funded by Defra.",
+      "episode_span": "By the early twenty-first century the annual cost of managing Japanese knotweed in the United Kingdom reached an estimated £246.5 million, second only to ash dieback among invasive species, according to a CABI-led study funded by Defra.",
+      "source_url": "",
+      "supporting_quote": "",
+      "status": "unverified_uncovered",
+      "status_reason": "citation shape 'according to a C' with no covering verified claim"
+    },
+    {
+      "id": "u2",
+      "claim": "Rhizomes can extend up to seven metres from visible growth, according to the Environment Agency, so even modest patches triggered full surveys.",
+      "episode_span": "Rhizomes can extend up to seven metres from visible growth, according to the Environment Agency, so even modest patches triggered full surveys.",
+      "source_url": "",
+      "supporting_quote": "",
+      "status": "unverified_uncovered",
+      "status_reason": "citation shape 'according to the E' with no covering verified claim"
+    }
+  ]
+}
