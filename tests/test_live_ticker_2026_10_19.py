@@ -75,40 +75,6 @@ def hubs(tmp_path_factory):
             for p in G.generate_language_hub_pages(output_dir=out)}
 
 
-class TestTheWorkerRoute:
-    def test_symbols_mirror_the_strip(self):
-        ts = (WORKER / "markets.ts").read_text(encoding="utf-8")
-        block = re.search(r"MARKET_SYMBOLS\s*=\s*\[(.*?)\]", ts, re.S).group(1)
-        symbols = re.findall(r'"([A-Z]+)"', block)
-        assert symbols == list(N.MARKET_TICKERS) + [
-            s for s in N.SHOW_TICKERS.values() if s not in N.MARKET_TICKERS]
-
-    def test_the_router_serves_it(self):
-        index = (WORKER / "index.ts").read_text(encoding="utf-8")
-        assert 'case "GET /api/markets":' in index
-        assert 'import { handleMarkets } from "./markets";' in index
-
-    def test_previous_close_is_never_the_range_close(self):
-        # CLAUDE.md landmine #22: chartPreviousClose is the close before the
-        # RANGE ($445.27 for a $404.11 day).
-        code = _strip_comments((WORKER / "markets.ts").read_text(encoding="utf-8"))
-        assert "chartPreviousClose" not in code
-
-    def test_a_short_public_cache_and_the_site_cors(self):
-        code = _strip_comments((WORKER / "markets.ts").read_text(encoding="utf-8"))
-        assert "public, max-age=${maxAge}" in code
-        assert "corsHeaders(request)" in code
-        assert "no-store" not in code
-        assert "LIVE_TTL_S = 60" in code
-
-    def test_an_old_quote_is_never_live(self):
-        code = _strip_comments((WORKER / "markets.ts").read_text(encoding="utf-8"))
-        assert 'quotes.push({ ...old, state: "close" })' in code
-
-    def test_the_worker_has_its_own_tests(self):
-        assert (ROOT / "workers" / "gallery" / "test" / "markets.test.ts").is_file()
-
-
 class TestThePage:
     def test_the_strip_names_the_route_and_each_symbol(self, home):
         aside = home[home.index('id="markets"') - 80:]

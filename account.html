@@ -1081,28 +1081,24 @@ body.lt-player-open { overflow: hidden; }
         .me-stats dt { font-family: var(--font-ui); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--lt-muted); order: 2; }
         .me-stats dd { margin: 0; font-family: var(--lt-head); font-size: 1.9rem; font-weight: 700; line-height: 1.05; color: var(--nn-white); font-variant-numeric: tabular-nums; }
         .me-stats div { display: flex; flex-direction: column-reverse; }
-        .me-quotes { display: flex; flex-wrap: wrap; gap: 4px var(--sp-5); margin-left: auto; align-self: end; font-family: var(--font-ui); font-size: 0.84rem; }
-        .me-quotes a { color: var(--lt-ink); }
-        .me-quotes #nn-mkt { display: inline-flex; flex-wrap: wrap; gap: 4px var(--sp-5); }
-        .me-quotes a:hover .lt-quote-sym { text-decoration: underline; }
-        .me-quotes small { color: var(--lt-muted); font-size: 0.72rem; }
-
-        /* ---- Your markets (Oct 29 2026) ---- */
-        .me-mkt-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: var(--sp-3); }
+        /* ---- Your stocks (Dec 25 2026) ---- */
+        .me-mkt-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--sp-3); }
         .me-mkt { position: relative; border: 1px solid var(--lt-rule); border-radius: 14px; padding: 14px 16px; background: rgba(255,255,255,0.02); font-family: var(--font-ui); }
         .me-mkt .sym { font-weight: 800; letter-spacing: 0.04em; color: var(--nn-white); }
         .me-mkt .nm { display: block; color: var(--lt-muted); font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 26px; }
-        .me-mkt .px { display: block; font-family: var(--lt-head); font-size: 1.5rem; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; color: var(--nn-white); }
-        .me-mkt .chg { font-weight: 700; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
-        .me-mkt.is-up .chg { color: #34D399; } .me-mkt.is-down .chg { color: #F87171; } .me-mkt.is-flat .chg { color: var(--lt-muted); }
-        .me-mkt .when { display: block; color: var(--lt-muted); font-size: 0.74rem; margin-top: 4px; }
-        .me-mkt .in { display: block; font-size: 0.8rem; margin-top: 8px; color: var(--lt-ink); }
-        .me-mkt .in a { color: var(--nn-cyan); }
+        .me-mkt .note { display: block; color: var(--lt-muted); font-size: 0.86rem; margin-top: 8px; }
+        .me-mkt ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
+        .me-mkt li { font-size: 0.9rem; line-height: 1.4; }
+        .me-mkt li a { color: var(--lt-ink); overflow-wrap: anywhere; } .me-mkt li a:hover { color: var(--nn-cyan); }
+        .me-mkt li small { display: block; color: var(--lt-muted); font-size: 0.76rem; margin-top: 2px; }
+        .me-every { border: 0; margin: 0 0 var(--sp-4); padding: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-family: var(--font-ui); font-size: 0.92rem; }
+        .me-every[hidden] { display: none; }
+        .me-every legend { float: left; margin-right: 18px; padding: 0; color: var(--lt-muted); }
+        .me-every label { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; cursor: pointer; }
         .me-mkt .rm { position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--lt-rule); background: transparent; color: var(--lt-muted); cursor: pointer; line-height: 1; }
         .me-mkt .rm:hover, .me-mkt .rm:focus-visible { color: var(--nn-white); border-color: var(--nn-cyan); }
-        .me-mkt.is-missing .px { font-size: 1rem; color: var(--lt-muted); }
         .me-mkt-add { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: var(--sp-4); }
-        .me-mkt-add .me-input { max-width: 280px; text-transform: uppercase; }
+        .me-mkt-add .me-input { max-width: 280px; }
         .me-app { margin: var(--sp-6) 0 0; }
         .me-app .nn-app-card { margin: 0; }
         .me-code { margin-top: var(--sp-4); padding-top: var(--sp-4); border-top: 1px solid var(--lt-rule); }
@@ -1111,9 +1107,8 @@ body.lt-player-open { overflow: hidden; }
         .me-code-row .me-input { max-width: 160px; font-size: 1.2rem; letter-spacing: 0.2em; text-align: center; font-variant-numeric: tabular-nums; }
         .me-mkt-add [role="status"] { font-family: var(--font-ui); font-size: 0.86rem; color: var(--lt-muted); }
         @media (max-width: 560px) {
-            .me-mkt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
+            .me-mkt-grid { gap: var(--sp-2); }
             .me-mkt { padding: 12px; }
-            .me-mkt .px { font-size: 1.15rem; }
             .me-mkt-add .me-input { flex: 1 1 0; min-width: 0; }
         }
 
@@ -2178,7 +2173,6 @@ body.lt-player-open { overflow: hidden; }
                     <div><dt>Your shows</dt><dd id="nn-stat-shows">–</dd></div>
                     <div><dt>Followed</dt><dd id="nn-stat-topics">–</dd></div>
                 </dl>
-                <div class="me-quotes" id="nn-mkt-card" hidden><span id="nn-mkt"></span><small id="nn-mkt-asof"></small></div>
             </div>
         </header>
 
@@ -2238,13 +2232,6 @@ body.lt-player-open { overflow: hidden; }
                            off. Your lineup and settings are saved: restart any time and tomorrow's
                            edition picks up from them.</p>
                         
-                        <div class="me-ed-actions">
-                            <a href="https://buy.stripe.com/8x26oI4Ho7Lc6Qa1VB0Ba00" data-nn-tier="personal" data-checkout class="lt-btn me-btn-grad">Restart Personal · $4.99/mo</a>
-                            
-                            <a href="https://buy.stripe.com/dRm6oI7TAfdEgqK9o30Ba01" data-nn-tier="personal_local" data-checkout class="lt-btn">Personal News Network · $8.99/mo</a>
-                            
-                        </div>
-                        
                     </div><div id="nn-weekly" class="me-weekly" hidden>
                         <p class="lt-edition-label">Free with your account</p>
                         <h2 class="lt-hl">Your Sunday edition</h2>
@@ -2269,15 +2256,7 @@ body.lt-player-open { overflow: hidden; }
                                    you by name, and leaves out a story you already heard. It lands in your
                                    podcast app every morning.</p>
                                 
-                                <div class="me-ed-actions me-cta-stack">
-                                    <a href="https://buy.stripe.com/8x26oI4Ho7Lc6Qa1VB0Ba00" data-nn-tier="personal" data-checkout class="lt-btn me-btn-grad">Start 7 days free · then $4.99/mo</a>
-                                    
-                                    <a href="https://buy.stripe.com/dRm6oI7TAfdEgqK9o30Ba01" data-nn-tier="personal_local" data-checkout class="lt-btn">Personal News Network · $8.99/mo</a>
-                                    
-                                </div>
-                                <p class="me-fine">Your purchase attaches to this account, whichever card or
-                                   wallet you pay with. Cancel any time; the feed runs to the end of the
-                                   period you paid for.</p>
+                                <p class="me-fine">Personal feeds are launching soon. Your saved lineup will be ready on day one.</p>
                                 
                             </div>
                             
@@ -2321,23 +2300,30 @@ body.lt-player-open { overflow: hidden; }
             <div id="nn-topic-results"></div>
         </section>
 
-        <!-- Your markets (Oct 29 2026): the stocks they follow, live from the
-             markets route, the same list the markets minute reads aloud. -->
+        <!-- Your stocks (Dec 25 2026): news about the companies they follow,
+             the same stories Mira reads. No prices: we hold no licence. -->
         <section class="lt-block" id="nn-markets" aria-labelledby="nn-markets-h">
-            <div class="lt-block-head"><h2 id="nn-markets-h">Your markets</h2><span class="me-fine" style="margin:0;" id="nn-mkt-sub">Live while the market is open</span></div>
+            <div class="lt-block-head"><h2 id="nn-markets-h">Your stocks</h2><span class="me-fine" style="margin:0;" id="nn-mkt-sub"></span></div>
+            <fieldset class="me-every" id="nn-mkt-every" onchange="NN.setStockEvery(event)">
+                <legend>Mira reads the news on them</legend>
+                <label><input type="radio" name="nn-stock-every" value="daily" checked> Every day</label>
+                <label><input type="radio" name="nn-stock-every" value="weekly"> Weekly, on Mondays</label>
+                <label><input type="radio" name="nn-stock-every" value="monthly"> Monthly, on the 1st</label>
+            </fieldset>
             <ul class="me-mkt-grid" id="nn-mkt-grid" aria-live="polite"></ul>
             <form class="me-mkt-add" id="nn-mkt-form" onsubmit="NN.addTicker(event)">
-                <label class="sr-only" for="nn-mkt-input">Add a stock by its ticker</label>
-                <input type="text" id="nn-mkt-input" class="me-input" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"
-                       placeholder="Add a ticker, e.g. SHOP.TO" aria-describedby="nn-mkt-help">
+                <label class="sr-only" for="nn-mkt-input">Add a stock by company name or ticker</label>
+                <input type="text" id="nn-mkt-input" class="me-input" maxlength="60" autocomplete="off" spellcheck="false"
+                       list="nn-mkt-list" placeholder="Company or ticker, e.g. Shopify" aria-describedby="nn-mkt-help"
+                       onfocus="NN.stockNames()" oninput="NN.suggestStocks()">
+                <datalist id="nn-mkt-list"></datalist>
                 <button type="submit" class="lt-btn">Add</button>
                 <span id="nn-mkt-msg" role="status"></span>
             </form>
-            <p class="me-help" id="nn-mkt-help">Up to 8. Use the ticker as Yahoo Finance writes it: an exchange
-               suffix for listings outside the US (<code>.TO</code> Toronto, <code>.L</code> London, <code>.AX</code> Sydney),
-               <code>^GSPC</code> for an index, <code>BTC-USD</code> for a coin. Saved with your account. On a paid
-               plan Mira reads them in your markets minute (on once you save a stock; switch it off with
-               the Markets minute toggle) and tells you when one of your shows covers one.</p>
+            <p class="me-help" id="nn-mkt-help">Up to 8, saved with your account. The news comes from Nerra's shows,
+               the companies' own filings with the US SEC, and headlines from news sites found with the
+               <a href="https://www.gdeltproject.org/" rel="noopener">GDELT Project</a>. Each links to its source.
+               We show no share prices, and nothing here is investment advice.</p>
         </section>
 
         <!-- Watch --><section class="lt-block" id="nn-watch-block" hidden aria-labelledby="nn-watch-h">
@@ -2560,8 +2546,8 @@ body.lt-player-open { overflow: hidden; }
                            section. <strong>Personal News Network</strong> ($8.99/mo) goes to three items per
                            section, three locations, and Mira researching your five topics —
                            
-                           <a href="#" id="nn-switch-portal" hidden onclick="NN.portal();return false;">switch plans →</a><a href="https://buy.stripe.com/dRm6oI7TAfdEgqK9o30Ba01" data-nn-tier="personal_local" id="nn-switch-checkout" data-checkout hidden>start Personal News Network →</a>.
-                           The markets minute is included on every paid plan.</p>
+                           <a href="#" id="nn-switch-portal" hidden onclick="NN.portal();return false;">switch plans →</a>.
+                           News on your stocks is included on every paid plan.</p>
                     </div>
 
                     <div class="me-save-row">
@@ -2583,10 +2569,6 @@ body.lt-player-open { overflow: hidden; }
                             <p class="me-fine" style="margin-top:0;">Lengths are estimated from each show's
                                last three episodes. A weekly show joins on its day.</p>
                             <div id="nn-preview-cta" hidden>
-                                
-                                <div class="me-ed-actions" style="margin-top:var(--sp-3);">
-                                    <a href="https://buy.stripe.com/8x26oI4Ho7Lc6Qa1VB0Ba00" data-nn-tier="personal" data-checkout class="lt-btn me-btn-grad">Get this edition · 7 days free</a>
-                                </div>
                                 
                             </div>
                         </div>
@@ -2642,8 +2624,6 @@ body.lt-player-open { overflow: hidden; }
                         <button type="button" class="lt-btn" id="nn-pnn-switch" hidden onclick="NN.portal()">Switch to Personal News Network · $8.99/mo</button><p class="me-fine" id="nn-pnn-help" hidden>To switch plans, email
                            <a href="mailto:hello@nerranetwork.com?subject=Switch%20to%20Personal%20News%20Network">hello@nerranetwork.com</a>
                            and we move your subscription over, prorated.</p>
-                        
-                        <a href="https://buy.stripe.com/dRm6oI7TAfdEgqK9o30Ba01" data-nn-tier="personal_local" data-checkout id="nn-pnn-checkout" hidden class="lt-btn">Start Personal News Network · $8.99/mo</a>
                         
                         <p class="me-fine">Prorated; switch back any time.</p>
                     </div>
@@ -2722,7 +2702,7 @@ body.lt-player-open { overflow: hidden; }
                         <li><span>🎧</span><span><strong>Audiobooks included</strong>: the M4B editions in your library</span></li>
                         <li><span>🌅</span><span><strong>Before your morning</strong>: editions built ahead of your local commute</span></li>
                         <li><span>📌</span><span><strong>A real location picker</strong>: confirm the exact place</span></li>
-                        <li><span>⚽</span><span><strong>Sports scores</strong>: your teams in the markets-minute slot</span></li>
+                        <li><span>⚽</span><span><strong>Sports scores</strong>: your teams, beside your stocks</span></li>
                         <li><span>📊</span><span><strong>Listening stats</strong>: your streaks and hours, right here</span></li>
                         <li><span>🌍</span><span><strong>More languages</strong>: French and Russian editions</span></li>
                     </ul>
@@ -2755,13 +2735,13 @@ var NN = (function () {
   var FRONT_URL = 'api/personal_front.json';
   var SAMPLE_URL = "https://audio.nerranetwork.com/personal/sample/vancouver.mp3";
   var state = { shows: [], all: [], addons: null, addonsTouched: false, tier: 'none', active: false,
-                status: 'none', front: null, editions: [], feedUrl: '', tickers: null, quotes: {},
+                status: 'none', front: null, editions: [], feedUrl: '', tickers: null, stockEvery: 'daily', stocks: null,
                 podcasts: [], podHits: [], votes: null };
   var PODCASTS_MAX = 12;
   var SHOW_META = [{"access_note": "", "brand_color": "#1A5CFF", "cover": "assets/covers/spacex.jpg", "cover_webp": "assets/covers/spacex-400.webp", "name": "SpaceX Daily", "page": "spacex.html", "schedule": "Daily", "slug": "spacex", "tagline": "Follow SpaceX as a public company — launches, Starlink, Starship, and the SPCX market picture, every day."}, {"access_note": "", "brand_color": "#E31937", "cover": "assets/covers/tesla-shorts-time.jpg", "cover_webp": "assets/covers/tesla-shorts-time-400.webp", "name": "Tesla Shorts Time", "page": "tesla.html", "schedule": "Daily", "slug": "tesla", "tagline": "Every Tesla story that matters, every day."}, {"access_note": "", "brand_color": "#017A99", "cover": "assets/covers/planetterrian-daily.jpg", "cover_webp": "assets/covers/planetterrian-daily-400.webp", "name": "Planetterrian Daily", "page": "planetterrian.html", "schedule": "Daily", "slug": "planetterrian", "tagline": "Science, longevity, and the frontier of human health."}, {"access_note": "", "brand_color": "#7C3AED", "cover": "assets/covers/models-agents.jpg", "cover_webp": "assets/covers/models-agents-400.webp", "name": "Models \u0026 Agents", "page": "models-agents.html", "schedule": "Daily", "slug": "models_agents", "tagline": "Daily AI models, agents, and practical developments."}, {"access_note": "", "brand_color": "#6B47FF", "cover": "assets/covers/fascinating-frontiers.jpg", "cover_webp": "assets/covers/fascinating-frontiers-400.webp", "name": "Fascinating Frontiers", "page": "fascinating-frontiers.html", "schedule": "Daily", "slug": "fascinating_frontiers", "tagline": "Journey to the stars with today\u0027s discoveries."}, {"access_note": "", "brand_color": "#0B6FD6", "cover": "assets/covers/omni-view-world.jpg", "cover_webp": "assets/covers/omni-view-world-400.webp", "name": "Omni View Top World News", "page": "omni-view-world.html", "schedule": "Daily", "slug": "omni_view_world", "tagline": "The ten stories that matter most today, anywhere."}, {"access_note": "", "brand_color": "#334155", "cover": "assets/covers/mag7.jpg", "cover_webp": "assets/covers/mag7-400.webp", "name": "MAG 7 Daily", "page": "mag7.html", "schedule": "Daily", "slug": "mag7", "tagline": "Seven companies, one daily desk."}, {"access_note": "", "brand_color": "#047857", "cover": "assets/covers/modern-investing.jpg", "cover_webp": "assets/covers/modern-investing-400.webp", "name": "Modern Investing Techniques", "page": "modern-investing.html", "schedule": "Daily", "slug": "modern_investing", "tagline": "AI-Powered Market Intelligence"}, {"access_note": "", "brand_color": "#3F6212", "cover": "assets/covers/longevity.jpg", "cover_webp": "assets/covers/longevity-400.webp", "name": "Longevity Weekly", "page": "longevity.html", "schedule": "Weekly (Wednesday)", "slug": "longevity", "tagline": "The science of aging, read carefully."}, {"access_note": "", "brand_color": "#9D174D", "cover": "assets/covers/peptides.jpg", "cover_webp": "assets/covers/peptides-400.webp", "name": "Peptides Weekly", "page": "peptides.html", "schedule": "Weekly (Thursday)", "slug": "peptides", "tagline": "Peptides, with the evidence read carefully."}, {"access_note": "", "brand_color": "#0B3C5D", "cover": "assets/covers/offshore-north.jpg", "cover_webp": "assets/covers/offshore-north-400.webp", "name": "Offshore North", "page": "offshore-north.html", "schedule": "Weekly — Mondays", "slug": "offshore_north", "tagline": "One man. One boat. Around the world, alone."}, {"access_note": "", "brand_color": "#4338CA", "cover": "assets/covers/ai-chips.jpg", "cover_webp": "assets/covers/ai-chips-400.webp", "name": "AI Chips \u0026 Data Centres Daily", "page": "ai-chips.html", "schedule": "Daily", "slug": "ai_chips", "tagline": "The silicon, the buildings and the power behind AI."}, {"access_note": "", "brand_color": "#0F766E", "cover": "assets/covers/first-principles-daily.jpg", "cover_webp": "assets/covers/first-principles-daily-400.webp", "name": "First Principles Daily", "page": "first-principles.html", "schedule": "Daily", "slug": "first_principles", "tagline": "Reason from raw materials, not analogy."}, {"access_note": "", "brand_color": "#B45309", "cover": "assets/covers/unintended-consequences.jpg", "cover_webp": "assets/covers/unintended-consequences-400.webp", "name": "Unintended Consequences", "page": "unintended-consequences.html", "schedule": "Daily", "slug": "unintended_consequences", "tagline": "Good intentions. Surprising results. Real lessons."}, {"access_note": "", "brand_color": "#A21CAF", "cover": "assets/covers/prediction-markets.jpg", "cover_webp": "assets/covers/prediction-markets-400.webp", "name": "Prediction Markets Daily", "page": "prediction-markets.html", "schedule": "Daily", "slug": "prediction_markets", "tagline": "Where forecasting meets the market."}, {"access_note": "", "brand_color": "#C2410C", "cover": "assets/covers/models-agents-beginners.jpg", "cover_webp": "assets/covers/models-agents-beginners-400.webp", "name": "Models \u0026 Agents for Beginners", "page": "models-agents-beginners.html", "schedule": "Daily", "slug": "models_agents_beginners", "tagline": "AI explained simply — for beginners and teens."}, {"access_note": "", "brand_color": "#0D6E8C", "cover": "assets/covers/collingwood.jpg", "cover_webp": "assets/covers/collingwood-400.webp", "name": "Collingwood Weekly", "page": "collingwood.html", "schedule": "Weekly (Friday)", "slug": "collingwood", "tagline": "The week around the south Georgian Bay."}, {"access_note": "", "brand_color": "#1B5E20", "cover": "assets/covers/environmental-intelligence.jpg", "cover_webp": "assets/covers/environmental-intelligence-400.webp", "name": "Environmental Intelligence", "page": "env-intel.html", "schedule": "Weekly — Mondays", "slug": "env_intel", "tagline": "Environmental regulatory and compliance briefing."}, {"access_note": "", "brand_color": "#0B7A45", "cover": "assets/covers/dp-pod.jpg", "cover_webp": "assets/covers/dp-pod-400.webp", "name": "The DP Pod: The Do Positive Podcast", "page": "thedppod.html", "schedule": "Weekly — Mondays", "slug": "dp_pod", "tagline": "The club for people who do something about it — good news, honest numbers, one action a week."}, {"access_note": "", "brand_color": "#0B6FD6", "cover": "assets/covers/omni-view.jpg", "cover_webp": "assets/covers/omni-view-400.webp", "name": "Omni View", "page": "omni-view.html", "schedule": "Daily", "slug": "omni_view", "tagline": "See every side. Decide for yourself."}, {"access_note": "Members only", "brand_color": "#0B6FD6", "cover": "assets/covers/omni-view-north-america.jpg", "cover_webp": "assets/covers/omni-view-north-america-400.webp", "name": "Omni View North America", "page": "omni-view-north-america.html", "schedule": "Daily", "slug": "omni_view_north_america", "tagline": "North America, one region deep, every day."}, {"access_note": "Members only", "brand_color": "#0B6FD6", "cover": "assets/covers/omni-view-europe.jpg", "cover_webp": "assets/covers/omni-view-europe-400.webp", "name": "Omni View Europe", "page": "omni-view-europe.html", "schedule": "Daily", "slug": "omni_view_europe", "tagline": "Europe, one region deep, every day."}, {"access_note": "Members only", "brand_color": "#0B6FD6", "cover": "assets/covers/omni-view-asia-pacific.jpg", "cover_webp": "assets/covers/omni-view-asia-pacific-400.webp", "name": "Omni View Asia Pacific", "page": "omni-view-asia-pacific.html", "schedule": "Daily", "slug": "omni_view_asia_pacific", "tagline": "Asia Pacific, one region deep, every day."}, {"access_note": "Members only", "brand_color": "#0B6FD6", "cover": "assets/covers/omni-view-africa-mideast.jpg", "cover_webp": "assets/covers/omni-view-africa-mideast-400.webp", "name": "Omni View Africa \u0026 Middle East", "page": "omni-view-africa-mideast.html", "schedule": "Daily", "slug": "omni_view_africa_mideast", "tagline": "Africa and the Middle East, one region deep, every day."}, {"access_note": "Members only", "brand_color": "#0B6FD6", "cover": "assets/covers/omni-view-latam.jpg", "cover_webp": "assets/covers/omni-view-latam-400.webp", "name": "Omni View Central \u0026 South America", "page": "omni-view-latam.html", "schedule": "Daily", "slug": "omni_view_latam", "tagline": "Central and South America, one region deep, every day."}, {"access_note": "", "brand_color": "#0D6E8C", "cover": "assets/covers/vancouver.jpg", "cover_webp": "assets/covers/vancouver-400.webp", "name": "Vancouver Daily News", "page": "vancouver.html", "schedule": "Daily", "slug": "vancouver", "tagline": "The morning brief for Metro Vancouver."}];
   var META = {}; SHOW_META.forEach(function (s) { META[s.slug] = s; });
   var STARTER = ['spacex', 'tesla', 'models_agents', 'planetterrian', 'dp_pod'];
-  var ADDONS = [{"desc": "Measured Open-Meteo forecast for your location, read by Mira", "emoji": "🌤️", "id": "weather", "label": "Local weather", "tier": "personal"}, {"desc": "A local story a resident would care about, researched and sourced aloud — up to three on Personal News Network", "emoji": "📰", "id": "local_news", "label": "Local news", "tier": "personal"}, {"desc": "A notable local event coming up — up to three on Personal News Network", "emoji": "🎟️", "id": "events", "label": "Local events", "tier": "personal"}, {"desc": "A real closure, strike or disruption changing how you get around — on your own routes once you add them below", "emoji": "🚗", "id": "traffic", "label": "Traffic \u0026 transit", "tier": "personal"}, {"desc": "The stocks you add under Your markets (Tesla and SpaceX until you add one), read by Mira — on any paid tier", "emoji": "📈", "id": "markets", "label": "Markets minute", "tier": "personal"}, {"desc": "When a later show retells a story an earlier one told, Mira trims it — only at a clean story break, and she says so", "emoji": "✂️", "id": "skip_repeats", "label": "Skip repeated stories", "tier": "personal"}, {"desc": "How the teams, leagues and athletes you follow did, when they play next and one piece of news, sourced aloud — add them below", "emoji": "🏒", "id": "sports", "label": "Your sports", "tier": "personal"}];
+  var ADDONS = [{"desc": "Measured Open-Meteo forecast for your location, read by Mira", "emoji": "🌤️", "id": "weather", "label": "Local weather", "tier": "personal"}, {"desc": "A local story a resident would care about, researched and sourced aloud — up to three on Personal News Network", "emoji": "📰", "id": "local_news", "label": "Local news", "tier": "personal"}, {"desc": "A notable local event coming up — up to three on Personal News Network", "emoji": "🎟️", "id": "events", "label": "Local events", "tier": "personal"}, {"desc": "A real closure, strike or disruption changing how you get around — on your own routes once you add them below", "emoji": "🚗", "id": "traffic", "label": "Traffic \u0026 transit", "tier": "personal"}, {"desc": "News on the companies you add under Your stocks (Tesla and SpaceX until you add one), daily, weekly or monthly — on any paid tier", "emoji": "📈", "id": "markets", "label": "Your stocks", "tier": "personal"}, {"desc": "When a later show retells a story an earlier one told, Mira trims it — only at a clean story break, and she says so", "emoji": "✂️", "id": "skip_repeats", "label": "Skip repeated stories", "tier": "personal"}, {"desc": "How the teams, leagues and athletes you follow did, when they play next and one piece of news, sourced aloud — add them below", "emoji": "🏒", "id": "sports", "label": "Your sports", "tier": "personal"}];
   var DEFAULT_ADDONS = ["weather", "local_news", "events", "traffic"];
   // Mirrors engine.personal_sports.SPORTS_TIER_MAX.
   var SPORTS_TIER_MAX = {"personal": 3, "personal_local": 6};
@@ -3291,7 +3271,7 @@ var NN = (function () {
 
   // ------------------------------------------------------------- add-ons, places, topics
   // What the builder runs (engine.personal_edition.PersonalSpec.effective_addons):
-  // the defaults until the member chooses, plus the markets minute once they
+  // the defaults until the member chooses, plus their stock news once they
   // have saved stocks (Oct 31 2026).
   function chosenAddons() {
     if (state.addons !== null) { return state.addons; }
@@ -3590,7 +3570,7 @@ var NN = (function () {
       items.push('<li>Your sports: ' + esc(sportsOn.join(', ')) + (getSportsDetail() === 'no_scores' ? ', no scores' : '') + '</li>');
       total += 25 * sportsOn.length;
     }
-    if (addons.indexOf('markets') !== -1) { items.push('<li>Markets minute: ' + esc(myTickers().join(', ')) + '</li>'); total += 20 + 8 * myTickers().length; }
+    if (addons.indexOf('markets') !== -1) { items.push('<li>Your stocks: ' + esc(myTickers().map(stockName).join(', ')) + (state.stockEvery === 'daily' ? '' : state.stockEvery === 'weekly' ? ' (Mondays)' : ' (the 1st)') + '</li>'); if (state.stockEvery === 'daily') { total += 10 + 9 * myTickers().length; } }
     var off = [];
     shows.forEach(function (slug) {
       var e = showEntry(slug);
@@ -3834,30 +3814,23 @@ var NN = (function () {
     if (idx !== -1) { player.start(todays.map(storyItem), idx); } else { player.start([storyItem(s)], 0); }
   });
 
-  // ------------------------------------------------------------- markets
-  // ------------------------------------------------------------- markets
-  // Oct 29 2026: quotes come from the markets route (live while the session
-  // is open), never the once-a-morning committed files the card used to
-  // read — those printed yesterday's close as today's.
+  // ------------------------------------------------------------- your stocks
+  // Dec 25 2026: news, never prices. The stories come from the member's own
+  // route (workers/gallery/src/stocknews.ts), written each morning by
+  // engine/stock_news.py.
+  var STOCK_NAMES = {"ABX.TO": "Barrick Mining", "AC.TO": "Air Canada", "AMD": "AMD", "AMZN": "Amazon", "ARM": "Arm", "ASML": "ASML", "ASTS": "AST SpaceMobile", "ATD.TO": "Couche-Tard", "AVGO": "Broadcom", "BABA": "Alibaba", "BAC": "Bank of America", "BB": "BlackBerry", "BB.TO": "BlackBerry", "BBD-B.TO": "Bombardier", "BCE": "BCE", "BCE.TO": "BCE", "BMO": "Bank of Montreal", "BMO.TO": "Bank of Montreal", "BNS": "Scotiabank", "BNS.TO": "Scotiabank", "BRK-A": "Berkshire Hathaway", "BRK-B": "Berkshire Hathaway", "BTC-USD": "Bitcoin", "C": "Citigroup", "CCJ": "Cameco", "CCO.TO": "Cameco", "CL=F": "Oil prices", "CM": "CIBC", "CM.TO": "CIBC", "CNI": "Canadian National Railway", "CNQ.TO": "Canadian Natural Resources", "CNR.TO": "Canadian National Railway", "COIN": "Coinbase", "COST": "Costco", "CP": "Canadian Pacific Kansas City", "CP.TO": "Canadian Pacific Kansas City", "CRM": "Salesforce", "CSU.TO": "Constellation Software", "CVX": "Chevron", "DIS": "Disney", "DOL.TO": "Dollarama", "ENB.TO": "Enbridge", "ETH-USD": "Ethereum", "F": "Ford", "GC=F": "Gold prices", "GE": "GE Aerospace", "GM": "General Motors", "GOOG": "Alphabet", "GOOGL": "Alphabet", "GS": "Goldman Sachs", "HD": "Home Depot", "HOOD": "Robinhood", "IBM": "IBM", "INTC": "Intel", "JNJ": "Johnson \u0026 Johnson", "JPM": "JPMorgan", "KO": "Coca-Cola", "L.TO": "Loblaw", "LLY": "Eli Lilly", "LMT": "Lockheed Martin", "LUNR": "Intuitive Machines", "MA": "Mastercard", "MCD": "McDonald\u0027s", "META": "Meta", "MFC.TO": "Manulife Financial", "MRK": "Merck", "MS": "Morgan Stanley", "MSTR": "MicroStrategy", "MU": "Micron", "NA.TO": "National Bank of Canada", "NKE": "Nike", "NOC": "Northrop Grumman", "NVDA": "Nvidia", "NVO": "Novo Nordisk", "ORCL": "Oracle", "OTEX.TO": "Open Text", "PEP": "PepsiCo", "PLTR": "Palantir", "QCOM": "Qualcomm", "RTX": "RTX", "RY": "Royal Bank of Canada", "RY.TO": "Royal Bank of Canada", "SBUX": "Starbucks", "SHOP.TO": "Shopify", "SLF.TO": "SUN Life Financial", "SMCI": "Supermicro", "SNAP": "Snap", "SOL-USD": "Solana", "SPCX": "SpaceX", "SQ": "Block", "SU.TO": "Suncor Energy", "T": "AT\u0026T", "T.TO": "Telus", "TD": "TD Bank", "TD.TO": "TD Bank", "TRP.TO": "TC Energy", "TSLA": "Tesla", "TSM": "TSMC", "TU": "Telus", "TXN": "Texas Instruments", "UBER": "Uber", "V": "Visa", "WCN.TO": "Waste Connections", "WFC": "Wells Fargo", "WMT": "Walmart", "XOM": "Exxon Mobil", "XYZ": "Block", "^DJI": "Dow Jones", "^GSPC": "S\u0026P 500", "^GSPTSE": "S\u0026P/TSX", "^IXIC": "Nasdaq Composite"};
+  var allStocks = null;      // the full list, read on first use of the box
   function myTickers() { return (state.tickers && state.tickers.length) ? state.tickers.slice() : NNMarkets.DEFAULT.slice(); }
-  // The newest episode of a show (theirs first) whose hook or headlines name
-  // this stock: its ticker as written, or its name (a one-word name alone; a
-  // longer one whole, so "Advanced" never matches AMD).
-  function stockPattern(sym, q) {
-    var core = sym.replace(/^\^/, '').split(/[.\-=]/)[0].replace(/[^A-Z0-9]/g, '');
-    var name = (NNMarkets.name(q || { symbol: sym }) || '')
-      .replace(/[,.]?\s+(inc|incorporated|corp|corporation|co|company|ltd|limited|plc|holdings?|group)\.?$/i, '').trim();
-    var parts = [];
-    if (core.length >= 2) { parts.push('(?:^|[^A-Za-z$])' + core + '(?![A-Za-z])'); }
-    if (name && (name.split(/\s+/).length > 1 || name.length >= 4)) {
-      parts.push('\\b' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b');
-    }
-    return parts.length ? new RegExp(parts.join('|'), 'i') : null;
+  function stockName(sym) {
+    var rec = state.stocks && state.stocks[sym];
+    return STOCK_NAMES[sym] || (rec && rec.name) || (allStocks && allStocks[sym] && allStocks[sym][1].replace(/[,.]?\s+(inc|corp|corporation|co|company|ltd|limited|plc|holdings?|group)\.?$/i, '')) || sym;
   }
-  function storyFor(sym, q) {
-    var front = state.front && state.front.shows;
-    var re = stockPattern(sym, q);
-    if (!front || !re) { return null; }
+  // The newest episode of a show (theirs first) whose hook or headlines name
+  // this stock, for one the morning's news has not reached yet.
+  function storyFor(sym) {
+    var front = state.front && state.front.shows, name = stockName(sym);
+    if (!front || name === sym || name.length < 4) { return null; }
+    var re = new RegExp('\\b' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b');
     var shows = lineup().concat(Object.keys(front).filter(function (s) { return lineup().indexOf(s) === -1; }));
     for (var i = 0; i < shows.length; i++) {
       var e = front[shows[i]]; if (!e || e.members_only) { continue; }
@@ -3865,73 +3838,73 @@ var NN = (function () {
       if (!st) { continue; }
       var texts = [st.hook].concat(st.headlines || []);
       for (var j = 0; j < texts.length; j++) {
-        // The ticker matches as written (upper case); the name in any case.
-        var t = String(texts[j] || '');
-        if (re.test(t)) { return { show: e.name, story: st, text: t }; }
+        if (re.test(String(texts[j] || ''))) { return { title: String(texts[j]), show: e.name, url: storyHref(st), kind: 'nerra', date: '' }; }
       }
     }
     return null;
   }
+  function stockDay(iso) {
+    var d = new Date(iso + 'T12:00:00');
+    return isNaN(d) ? '' : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  }
   function renderMarkets() {
     var grid = el('nn-mkt-grid'); if (!grid) { return; }
-    var list = myTickers();
+    var span = { daily: 'since yesterday', weekly: 'in the past week', monthly: 'in the past month' }[state.stockEvery];
     grid.textContent = '';
-    var live = false, any = false;
-    list.forEach(function (sym) {
-      var q = state.quotes[sym];
-      var li = document.createElement('li');
-      li.className = 'me-mkt is-' + (q ? NNMarkets.dir(q) : 'flat') + (q ? '' : ' is-missing');
-      var top = document.createElement('span'); top.className = 'sym'; top.textContent = sym; li.appendChild(top);
-      var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = q ? NNMarkets.name(q) : ''; li.appendChild(nm);
-      var px = document.createElement('span'); px.className = 'px'; px.textContent = q ? NNMarkets.price(q) : 'No quote yet'; li.appendChild(px);
-      if (q) {
-        any = true; if (q.state === 'live') { live = true; }
-        var chg = document.createElement('span'); chg.className = 'chg'; chg.textContent = NNMarkets.change(q); li.appendChild(chg);
-        var w = document.createElement('span'); w.className = 'when'; w.textContent = NNMarkets.when(q); li.appendChild(w);
-        var hit = storyFor(sym, q);
-        if (hit) {
-          var inn = document.createElement('span'); inn.className = 'in';
-          inn.appendChild(document.createTextNode('In ' + hit.show + ': '));
-          var a = document.createElement('a'); a.href = storyHref(hit.story);
-          a.textContent = hit.text; inn.appendChild(a); li.appendChild(inn);
-        }
+    myTickers().forEach(function (sym) {
+      var rec = state.stocks && state.stocks[sym];
+      var li = document.createElement('li'); li.className = 'me-mkt';
+      var top = document.createElement('span'); top.className = 'sym'; top.textContent = stockName(sym); li.appendChild(top);
+      var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = stockName(sym) === sym ? '' : sym; li.appendChild(nm);
+      var items = (rec && rec.items) || [];
+      if (!items.length) { var own = storyFor(sym); if (own) { items = [own]; } }
+      if (items.length) {
+        var ul = document.createElement('ul');
+        items.forEach(function (it) {
+          if (it.date && !/^https?:\/\//.test(it.url)) { return; }
+          var row = document.createElement('li'), a = document.createElement('a'), sm = document.createElement('small');
+          a.href = it.url; a.textContent = it.title;
+          if (it.kind !== 'nerra') { a.target = '_blank'; a.rel = 'noopener nofollow'; }
+          sm.textContent = [it.show || it.source, it.date ? stockDay(it.date) : ''].filter(Boolean).join(' · ');
+          row.appendChild(a); row.appendChild(sm); ul.appendChild(row);
+        });
+        li.appendChild(ul);
+      } else {
+        var note = document.createElement('span'); note.className = 'note';
+        note.textContent = !state.stocks ? (state.stocksFailed ? 'The news is not answering right now.' : 'Loading…')
+          : !state.stocksMember ? 'Not in today’s episodes. Nerra Personal adds company filings and wider news.'
+          : (!rec || rec.pending) ? 'Its news starts with tomorrow morning’s edition.'
+          : !rec.known ? 'We do not know which company this is. Try its US ticker.'
+          : !rec.complete ? 'Nothing yet. Not every source is answering, so there may be more.'
+          : 'We found nothing new ' + span + '.';
+        li.appendChild(note);
       }
       if (state.tickers && state.tickers.length) {
         var rm = document.createElement('button'); rm.type = 'button'; rm.className = 'rm';
-        rm.setAttribute('aria-label', 'Stop following ' + sym); rm.textContent = '✕';
+        rm.setAttribute('aria-label', 'Stop following ' + stockName(sym)); rm.textContent = '✕';
         rm.onclick = function () { NN.removeTicker(sym); };
         li.appendChild(rm);
       }
       grid.appendChild(li);
     });
-    el('nn-mkt-sub').textContent = !state.tickers || !state.tickers.length
-      ? 'Tesla and SpaceX until you add your own'
-      : (live ? 'Live while the market is open' : (any ? 'Closing prices' : 'Waiting for quotes'));
-    // The header strip: the first four, compact.
-    var strip = '';
-    list.slice(0, 4).forEach(function (sym) {
-      var q = state.quotes[sym]; if (!q) { return; }
-      strip += '<a class="lt-quote is-' + NNMarkets.dir(q) + '" href="#nn-markets"><span class="lt-quote-sym">' + esc(sym) + '</span> '
-        + '<span class="lt-quote-px">' + esc(NNMarkets.price(q)) + '</span> <span class="lt-quote-chg">' + esc(NNMarkets.change(q)) + '</span></a>';
-    });
-    el('nn-mkt').innerHTML = strip;
-    var first = state.quotes[list[0]];
-    el('nn-mkt-asof').textContent = first ? NNMarkets.when(first) : '';
-    el('nn-mkt-card').hidden = !strip;
+    el('nn-mkt-sub').textContent = state.tickers && state.tickers.length
+      ? (state.active ? 'News ' + span : 'From today’s episodes') : 'Tesla and SpaceX until you add your own';
+    el('nn-mkt-every').hidden = !state.active;
+    var on = document.querySelector('input[name="nn-stock-every"][value="' + state.stockEvery + '"]');
+    if (on) { on.checked = true; }
   }
-  var mktTimer = null;
   function loadMarkets() {
-    clearTimeout(mktTimer);
-    if (!window.NNMarkets) { return; }
-    NNMarkets.get(myTickers()).then(function (r) {
-      Object.keys(r.quotes).forEach(function (k) { state.quotes[k] = r.quotes[k]; });
-      state.unknown = r.unknown; state.marketsAnswered = r.answered;
-      renderMarkets();
-      var live = Object.keys(r.quotes).some(function (k) { return r.quotes[k].state === 'live'; });
-      if (document.visibilityState !== 'hidden') { mktTimer = setTimeout(loadMarkets, live ? 60000 : 600000); }
-    });
+    fetch(API + '/api/account/stock-news', { credentials: 'include' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        state.stocksFailed = !d;
+        if (d) {
+          state.stocks = {}; state.stocksMember = d.member;
+          (d.stocks || []).forEach(function (r) { state.stocks[r.symbol] = r; });
+        }
+        renderMarkets();
+      }).catch(function () { state.stocksFailed = true; renderMarkets(); });
   }
-  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && state.shows) { loadMarkets(); } });
 
   function greet(name) {
     var h = new Date().getHours();
@@ -4072,6 +4045,7 @@ var NN = (function () {
         state.addons = (prefs.addons === undefined) ? null : prefs.addons;
         state.tickers = Array.isArray(prefs.tickers) ? NNMarkets.clean(prefs.tickers) : null;
         state.podcasts = Array.isArray(prefs.podcasts) ? prefs.podcasts.slice(0, PODCASTS_MAX) : [];
+        state.stockEvery = ['weekly', 'monthly'].indexOf(prefs.stock_news) !== -1 ? prefs.stock_news : 'daily';
         // Stocks a visitor added on the front page before signing in.
         if (!state.tickers) {
           var local = NNMarkets.stored();
@@ -4255,33 +4229,64 @@ var NN = (function () {
         })
         .catch(function () { btn.disabled = false; st.textContent = 'Could not check the code; try again.'; });
     },
+    // The list of US-listed companies, read once, when the box is first used.
+    stockNames: function () {
+      if (allStocks || state.stocksAsked) { return; }
+      state.stocksAsked = true;
+      fetch('data/stock_companies.json?v=0f37b391').then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { allStocks = d; NN.suggestStocks(); }).catch(function () {});
+    },
+    findStocks: function (text) {
+      var q = text.trim().toLowerCase(), hits = [];
+      if (!q) { return hits; }
+      function look(sym, name) {
+        var n = name.toLowerCase(), s = sym.toLowerCase();
+        var rank = s === q ? 0 : n === q ? 1 : n.indexOf(q) === 0 ? 2 : s.indexOf(q) === 0 ? 3 : (' ' + n).indexOf(' ' + q) !== -1 ? 4 : -1;
+        if (rank >= 0) { hits.push({ sym: sym, name: name, rank: rank }); }
+      }
+      Object.keys(STOCK_NAMES).forEach(function (s) { look(s, STOCK_NAMES[s]); });
+      Object.keys(allStocks || {}).forEach(function (s) { if (!STOCK_NAMES[s]) { look(s, allStocks[s][1]); } });
+      return hits.sort(function (a, b) { return a.rank - b.rank || a.name.length - b.name.length || a.sym.length - b.sym.length; });
+    },
+    suggestStocks: function () {
+      var list = el('nn-mkt-list'); list.textContent = '';
+      NN.findStocks(el('nn-mkt-input').value).slice(0, 8).forEach(function (h) {
+        var o = document.createElement('option'); o.value = h.sym; o.label = h.name + ' (' + h.sym + ')'; list.appendChild(o);
+      });
+    },
     addTicker: function (ev) {
       if (ev && ev.preventDefault) { ev.preventDefault(); }
       var inp = el('nn-mkt-input'), msg = el('nn-mkt-msg');
-      var sym = String(inp.value || '').trim().toUpperCase().replace(/^\$/, '');
-      if (!sym) { return; }
-      if (!NNMarkets.valid(sym)) { msg.textContent = sym + ' is not a ticker shape we know.'; return; }
+      var text = String(inp.value || '').trim().replace(/^\$/, '');
+      if (!text) { return; }
+      var best = NN.findStocks(text)[0];
+      // A ticker as typed, a full name, or the start of one; anything looser
+      // is a suggestion to pick, never a guess.
+      var sym = best && best.rank <= 2 ? best.sym : text.toUpperCase();
+      if (!(best && best.rank <= 2) && (allStocks || !NNMarkets.valid(sym))) {
+        msg.textContent = 'We do not know “' + text + '”. Try the company’s name or its US ticker.'; return;
+      }
       var list = state.tickers ? state.tickers.slice() : [];
-      if (list.indexOf(sym) !== -1) { msg.textContent = 'You already follow ' + sym + '.'; return; }
+      if (list.indexOf(sym) !== -1) { msg.textContent = 'You already follow ' + stockName(sym) + '.'; return; }
       if (list.length >= NNMarkets.MAX) { msg.textContent = 'You can follow up to ' + NNMarkets.MAX + '. Remove one first.'; return; }
-      msg.textContent = 'Looking up ' + sym + '…';
-      NNMarkets.get([sym]).then(function (r) {
-        if (r.unknown.indexOf(sym) !== -1) { msg.textContent = 'No quote found for ' + sym + '. Check the suffix (.TO, .L, -USD).'; return; }
-        if (r.quotes[sym]) { state.quotes[sym] = r.quotes[sym]; }
-        list.push(sym); state.tickers = list; inp.value = '';
-        renderAddons(); renderTomorrow();
-        msg.textContent = r.quotes[sym] ? 'Added ' + sym + '. Saving…' : 'Added ' + sym + '; its quote appears once the markets service answers. Saving…';
-        renderMarkets();
-        NN.save(function () { msg.textContent = 'Following ' + sym + '.'; });
-      });
+      list.push(sym); state.tickers = list; inp.value = ''; NN.suggestStocks();
+      renderAddons(); renderTomorrow(); renderMarkets();
+      msg.textContent = 'Added ' + stockName(sym) + '. Saving…';
+      NN.save(function () { msg.textContent = 'Following ' + stockName(sym) + '.'; loadMarkets(); });
     },
     removeTicker: function (sym) {
       state.tickers = (state.tickers || []).filter(function (t) { return t !== sym; });
       renderMarkets();
       renderAddons(); renderTomorrow();
-      el('nn-mkt-msg').textContent = 'Stopped following ' + sym + '. Saving…';
-      NN.save(function () { el('nn-mkt-msg').textContent = 'Stopped following ' + sym + '.'; loadMarkets(); });
+      el('nn-mkt-msg').textContent = 'Stopped following ' + stockName(sym) + '. Saving…';
+      NN.save(function () { el('nn-mkt-msg').textContent = 'Stopped following ' + stockName(sym) + '.'; loadMarkets(); });
       var first = document.querySelector('#nn-mkt-grid .rm'); if (first) { first.focus(); } else { el('nn-mkt-input').focus(); }
+    },
+    setStockEvery: function (ev) {
+      state.stockEvery = ev.target.value;
+      renderMarkets(); renderTomorrow();
+      el('nn-mkt-msg').textContent = 'Saving…';
+      NN.save(function () { el('nn-mkt-msg').textContent = 'Saved.'; loadMarkets(); });
     },
     findPodcast: function (ev) {
       if (ev) { ev.preventDefault(); }
@@ -4343,6 +4348,7 @@ var NN = (function () {
       };
       // Oct 29 2026: the stocks they follow (absent = never touched).
       if (state.tickers !== null) { body.tickers = state.tickers; }
+      body.stock_news = state.stockEvery;
       // Send addons only once the member has a real choice — an untouched
       // page must not overwrite "never saved" (defaults) with a snapshot.
       if (state.addonsTouched || state.addons !== null) { body.addons = state.addons; }

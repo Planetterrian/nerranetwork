@@ -36,8 +36,9 @@ TOPICS = ("Reuters reports that the European Union finalized its AI Act guidance
           "And NASA confirmed the Artemis three crew will train in Houston through March.")
 SPORTS = ("Now, the sports you follow. The Canucks beat the Oilers four to two last "
           "night, with Pettersson scoring twice. They host Calgary on Thursday at seven.")
-MARKETS = ("Your markets minute: Tesla up 2.1% at 412 dollars; SpaceX down 0.4%; "
-           "Nvidia up 1%; Apple flat. As always, prices are from the last market close.")
+MARKETS = ("Your stocks. On Tesla, from MAG 7 Daily: Tesla opens a battery plant in Nevada. "
+           "Nvidia filed its quarterly report with the SEC on December 14. "
+           "Nothing new that we found on Apple this week.")
 COMMUTE = ("On the Lions Gate route, the bridge is running normally this morning with "
            "no lane closures listed by the province. TransLink says the 250 bus is on a "
            "detour around Park Royal until noon because of utility work on Marine Drive.")
@@ -45,7 +46,7 @@ COMMUTE = ("On the Lions Gate route, the bridge is running normally this morning
 
 def _items():
     return [
-        pl.Item("markets", "markets", "Your markets minute", MARKETS),
+        pl.Item("markets", "markets", "Your stocks", MARKETS),
         pl.Item("sports", "sports", "Your sports", SPORTS),
         pl.Item("topics", "topics", "Your topics", TOPICS),
         pl.Item("commute", "commute", "Your commute", COMMUTE),
@@ -85,7 +86,7 @@ class TestPlan:
         m = lay.morning
         assert m.startswith(pl.MORNING_OPENER)
         order = [m.index("Expect rain"), m.index("Lions Gate"), m.index("Reuters"),
-                 m.index("Canucks"), m.index("Tesla up")]
+                 m.index("Canucks"), m.index("On Tesla")]
         assert order == sorted(order)
         assert lay.covered == ["local_1", "commute", "topics", "sports", "markets"]
         assert m.endswith(pl.MORNING_CLOSER)
@@ -96,11 +97,11 @@ class TestPlan:
         for text in (LOCAL, TOPICS, COMMUTE):
             for sentence in pl.split_sentences(text):
                 assert spoken.count(sentence) == 1, sentence
-        assert "Nvidia up 1%; Apple flat." in spoken
-        assert spoken.count("Tesla up 2.1%") == 1
+        assert "Nothing new that we found on Apple this week." in spoken
+        assert spoken.count("Tesla opens a battery plant") == 1
         # Their own labels are not said again under Mira's turn.
         assert "Now, the sports you follow" not in lay.morning
-        assert "Your markets minute" not in spoken
+        assert spoken.count("Your stocks.") == 1
 
     def test_commute_follows_at_once_and_the_rest_spreads_between_shows(self):
         lay = pl.plan_layout(_items(), 4)
@@ -130,11 +131,11 @@ class TestPlan:
         (d,) = lay.details
         assert d.gap == 1 and d.text == f"In Vancouver. {long_first}"
 
-    def test_markets_headline_is_its_first_stocks(self):
+    def test_stocks_headline_is_the_first_story(self):
         lay = pl.plan_layout([pl.Item("markets", "markets", "m", MARKETS)], 3)
-        assert "Your markets. Tesla up 2.1% at 412 dollars; SpaceX down 0.4%." in lay.morning
+        assert "Your stocks. On Tesla, from MAG 7 Daily: Tesla opens a battery plant in Nevada." in lay.morning
         (d,) = lay.details
-        assert d.text.startswith("Back to your markets. Nvidia up 1%; Apple flat.")
+        assert d.text.startswith("Back to your stocks. Nvidia filed its quarterly report")
 
     def test_no_model_words(self):
         """Every word spoken is the pieces' own or the module's fixed turns."""
@@ -142,9 +143,9 @@ class TestPlan:
         allowed = set(_words(" ".join([LOCAL, TOPICS, SPORTS, MARKETS, COMMUTE])))
         allowed |= set(_words(" ".join([
             pl.MORNING_OPENER, pl.MORNING_CLOSER, "In Vancouver. On your commute. "
-            "On your topics. Your sports. Your markets. Back to Vancouver for a moment. "
+            "On your topics. Your sports. Your stocks. Back to Vancouver for a moment. "
             "More on your commute. Back to your topics. More from the sports you follow. "
-            "Back to your markets."])))
+            "Back to your stocks."])))
         spoken = " ".join([lay.morning] + [d.text for d in lay.details])
         assert set(_words(spoken)) <= allowed
 
@@ -226,7 +227,9 @@ def test_end_to_end_edition(tmp_path, monkeypatch, fmt):
                         lambda spec, d, commute_ran=False: [("Vancouver", LOCAL)])
     monkeypatch.setattr(mod, "generate_topics_brief", lambda spec, d: TOPICS)
     monkeypatch.setattr(mod, "generate_sports", lambda spec, desk: SPORTS)
-    monkeypatch.setattr(mod, "build_markets_line", lambda root, t, q: MARKETS)
+    monkeypatch.setattr(mod.pstocks, "spoken_segment", lambda *a, **k: (MARKETS, [
+        {"title": "Tesla opens a battery plant", "source": "Reuters", "date": "2026-12-16",
+         "url": "https://example.com/plant", "kind": "news"}]))
 
     segs, cache = {}, {}
     for i, slug in enumerate(("tesla", "spacex", "mag7")):
@@ -266,7 +269,7 @@ def test_end_to_end_edition(tmp_path, monkeypatch, fmt):
     assert titles.index("Your morning") < first_show
     assert titles.index("Your commute") < first_show
     # The rest of the brief, topics and markets come back between shows.
-    for title in ("Your Vancouver brief", "Your topics", "Your markets minute"):
+    for title in ("Your Vancouver brief", "Your topics", "Your stocks"):
         assert titles.index(title) > first_show, title
     # Every sentence is heard exactly once.
     for text in (LOCAL, TOPICS, COMMUTE):
@@ -275,5 +278,10 @@ def test_end_to_end_edition(tmp_path, monkeypatch, fmt):
     # Transcript order matches the chapters: the morning cue precedes a show.
     first_body = next(b for b in bodies if b.startswith(pl.MORNING_OPENER))
     assert "Expect rain" in first_body
+    # The links behind the stock news, with GDELT's citation, and the date a
+    # weekly or monthly member last heard it.
+    assert "https://example.com/plant" in row["notes_html"]
+    assert "gdeltproject.org" in row["notes_html"] and "gdeltproject.org" in row["description"]
+    assert state["stocks_heard"] == "2026-12-16"
     # The notes still credit the outlets the researched pieces named.
     assert "CBC News" in row["notes_html"] and "Reuters" in row["notes_html"]

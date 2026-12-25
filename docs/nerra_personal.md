@@ -175,11 +175,10 @@ Rules that bind:
   writing addons into KV.
 - **Honesty per section**: an unverifiable requested section is silently
   omitted; a day with nothing verifiable and no weather SKIPs the brief.
-  Never filler. The markets line reads the committed price caches and
-  emits nothing when they're missing — never an invented number.
-- **SPCX is spoken "Ess Pee See Ex"** in the markets line — the spaced
-  "S P" bigram regresses to "S&P" under Grok TTS text normalization
-  (Aug 29 landmine).
+  Never filler. The stocks segment says "nothing new" only when every source
+  answered, and never a price (see "Your stocks" below).
+- **A company is spoken by name, never by its ticker** (Grok turned a spaced
+  "S P" into "S&P", Aug 29).
 - The dashboard's location field is free-text — "wherever you choose",
   not billing address; Open-Meteo geocodes it. Multiple locations per
   feed is roadmap, not yet schema.
@@ -705,7 +704,7 @@ reads: **full** (last result, next game, one piece of news), **scores** (result
 and next game) or **no scores** (next game and news, never a result, for a
 member who watches later). The `sports` add-on is the switch; naming a first
 team turns it on. The segment, "Your sports", runs after Your topics and
-before the markets minute. Code: `engine/personal_sports.py`; prompt
+before Your stocks. Code: `engine/personal_sports.py`; prompt
 `shows/prompts/nerra_personal_sports.txt`; guards
 `tests/test_personal_sports_2026_12_15.py`, `workers/gallery/test/personal.test.ts`.
 
@@ -743,7 +742,7 @@ detail is its own chapter, named for its setting, and carries the sting; the
 hand-off after it does not repeat it.
 
 **No new words from a model.** The headline is the piece's own first sentence
-(or, for the markets minute, its first two stocks) and the detail is the
+(or, for Your stocks, its first two companies) and the detail is the
 piece's own remaining sentences, so nothing is said twice and nothing is
 invented. A piece of 30 words or fewer is a headline whole; a first sentence
 outside 4 to 45 words is no headline, and that piece plays whole in its gap;
@@ -837,3 +836,38 @@ The review's ranked list (`docs/reviews/nerra_personal_review_2026_12_15.md`
   (operator).
 
 Needs `npx wrangler deploy` in `workers/gallery` for B, G and H.
+
+## Your stocks: news, not prices (Dec 25 2026)
+
+Nerra has no licence to show share prices (they came from a Yahoo Finance
+address with no licence behind it), so members get news about the companies
+they follow instead. No price is fetched, stored, shown or spoken.
+
+- **The member's choice.** Up to 8 tickers (`tickers`) and how often
+  (`stock_news`: `daily`, `weekly` on Mondays, `monthly` on the 1st; absent =
+  daily). A missed Monday or 1st is caught up at the next edition. The segment
+  plays when the `markets` add-on is on; the add-on kept its id and is now
+  labelled "Your stocks".
+- **Three sources, each with terms that allow this use.** Nerra's own published
+  stories; the company's filings from SEC EDGAR, which are public; and
+  headlines found through the GDELT Project, free for commercial use with a
+  credit and a link, which the page and the show notes carry. A free plan that
+  bars commercial use (Yahoo, Finnhub, Marketaux, Tiingo) is not a source.
+- **One read per company, never per member.** `refresh_stock_news` in
+  `scripts/build_personal_feeds.py` runs before the editions and writes
+  `stock-news/v1/<SYMBOL>.json` to the personal bucket: 35 days, no member data.
+  `GET /api/account/stock-news` reads those records and asks nobody.
+- **GDELT is a bonus.** It allows one request every five seconds per address and
+  refuses shared addresses often. The run spaces its requests, stops after two
+  refusals and never holds up an edition.
+- **SEC asks callers to name themselves.** The User-Agent carries the site's
+  published contact address (`engine.stock_news`), nothing about a member.
+- **Honesty.** "Nothing new" is said only when every source that covers the
+  company has answered in the last three days. Headlines about price moves are
+  dropped. A company that is not in the list is said to be unknown.
+- **No model call.** The spoken lines are the headlines with their source named.
+- **`data/stock_companies.json`** maps tickers to company names and SEC numbers
+  (SEC's public list, as shipped in the MIT-licensed `edgartools` package).
+
+Guards: `tests/test_stock_news_2026_12_25.py`,
+`workers/gallery/test/personal.test.ts`.

@@ -1519,8 +1519,8 @@ Items 4–13 in full: [history](docs/claude_md_history/2026_02_resolved_issues_4
 
 ### The front page's ticker is live (Oct 19 2026)
 
-[history](docs/claude_md_history/2026_10_19_live_ticker.md); register `live-ticker-2026-10-19`; guards `tests/test_live_ticker_2026_10_19.py`, `workers/gallery/test/markets.test.ts`.
-**`GET /api/markets` on the gallery Worker** fetches a CLOSED list (`MARKET_SYMBOLS` = `engine.newsroom.MARKET_TICKERS` + SPCX, drift-guarded) — **an old quote is never "live"**; the previous close is never `chartPreviousClose`. `assets/js/live-ticker.js` never moves under reduced motion and writes network data with `textContent` only.
+[history](docs/claude_md_history/2026_10_19_live_ticker.md); register `live-ticker-2026-10-19`; guards `tests/test_live_ticker_2026_10_19.py`.
+**Dec 25: `GET /api/markets` is retired** (no licence for prices; it answers with no quotes). `assets/js/live-ticker.js` writes network data with `textContent` only.
 
 ### The voice marks a story change; the music swell is gone (Oct 20 2026)
 
@@ -1905,8 +1905,8 @@ Guards `tests/test_handoff_2026_11_04.py`, `tests/test_times_are_pacific.py`.
 
 ### Your stocks, more of Mira, and the app on the Home Screen (Oct 29 2026)
 
-[history](docs/claude_md_history/2026_10_29_your_stocks_more.md); register `markets-mira-app-2026-10-29`; guards `tests/test_{markets_mira_app_2026_10_29,read_buttons_2026_10_29}.py`, `workers/gallery/test/{markets,personal,handlers}.test.ts`.
-**No page prints a price from api/tsla.json or api/spcx.json** (quotes come from the markets route). **One ticker shape in three places** (`engine.personal_edition.TICKER_RE`, the Worker's `MEMBER_SYMBOL_RE`, `nn-markets.js` `SHAPE`; `TICKERS_MAX` 8 in all three). **Mira's links call gets more of the listener, still one call**; memory notes say an edition CARRIED a story, never that the listener heard it. **A member's feed token never reaches analytics.** **The app is offered, not pushed** (never over the cookie choice, never in the app). **A template change to a static page commits the page it renders.** ⚠️ AUDIO.
+[history](docs/claude_md_history/2026_10_29_your_stocks_more.md); register `markets-mira-app-2026-10-29`; guards `tests/test_{markets_mira_app_2026_10_29,read_buttons_2026_10_29}.py`, `workers/gallery/test/{personal,handlers}.test.ts`.
+**Members get stock NEWS, never a price** (`engine/stock_news.py`; `docs/nerra_personal.md`, "Your stocks"): only sources whose terms allow it (own shows, SEC, GDELT with credit). **One ticker shape in three places** (`engine.personal_edition.TICKER_RE`, the Worker's `MEMBER_SYMBOL_RE`, `nn-markets.js` `SHAPE`; `TICKERS_MAX` 8 in all three). **Mira's links call gets more of the listener, still one call**; memory notes say an edition CARRIED a story, never that the listener heard it. **A member's feed token never reaches analytics.** **The app is offered, not pushed** (never over the cookie choice, never in the app). **A template change to a static page commits the page it renders.** ⚠️ AUDIO.
 
 ### Every episode player is the site's player (Oct 30 2026)
 

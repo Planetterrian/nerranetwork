@@ -38,10 +38,11 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from engine.daily_edition import EDITIONS, PIECE_SUFFIX, discover_segments  # noqa: E402
-from engine.personal_edition import (  # noqa: E402
+from engine import stock_news as pstocks
+from engine.personal_edition import (
+    DEFAULT_TICKERS,  # noqa: E402
     MIRA_PERSONAL_DISCLOSURE,
     PersonalSpec,
-    build_markets_line,
 )
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s",
@@ -96,7 +97,11 @@ def main() -> int:
         links = bpf.generate_personal_links(spec, segments, target_date)
         local_texts = bpf.generate_local_briefs(spec, target_date)
         topics_text = bpf.generate_topics_brief(spec, target_date)
-        markets_text = build_markets_line(ROOT)
+        # The shows' own stories only: a sample asks no outside service.
+        stocks = list(DEFAULT_TICKERS)
+        markets_text, _ = pstocks.spoken_segment(
+            stocks, pstocks.own_records(stocks, ROOT, target_date), "daily", target_date,
+            shows_today=[(s.slug, s.show_name, s.content or "") for s in segments])
 
         intro = bpf._mira_piece(
             links["intro"] + " This is a sample edition — every real one is built "

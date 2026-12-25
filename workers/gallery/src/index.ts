@@ -64,7 +64,7 @@ import {
   sessionFromCookie,
 } from "./personal";
 import * as resend from "./resend";
-import { handleMarkets } from "./markets";
+import { handleRetiredMarkets, handleStockNews } from "./stocknews";
 import {
   handlePodcastResolve,
   handlePodcastSearch,
@@ -177,8 +177,11 @@ export default {
           // Dec 15 2026: who to write to when an edition goes unplayed.
           return await handleSilentMembers(request, env);
         case "GET /api/markets":
-          // Oct 19 2026: live quotes for the front page's markets strip.
-          return await handleMarkets(request, ctx);
+          // Dec 25 2026: no licence for prices, so no quote is served. The
+          // route still answers for pages and app builds that ask it.
+          return handleRetiredMarkets(request);
+        case "GET /api/account/stock-news":
+          return await handleStockNews(request, env);
         // Dec 15 2026: other podcasts in Nerra Personal (podcasts.ts).
         case "GET /api/podcasts/search":
           return await handlePodcastSearch(request, env, signedIn);

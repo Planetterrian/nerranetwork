@@ -28,7 +28,7 @@
  *                                          feeds (Nov 6 2026; counts only)
  */
 
-import { MEMBER_SYMBOL_RE } from "./markets";
+import { MEMBER_SYMBOL_RE } from "./stocknews";
 import { cleanPodcasts, type MemberPodcast } from "./podcasts";
 import { applyEmailChange, EMAIL_SHOW_TAGS, readEmailState } from "./email";
 import {
@@ -135,10 +135,13 @@ const PROFILE_MAX = 240;
 // engine.personal_edition.TARGET_MINUTES — drift-guarded.
 export const TARGET_MINUTES = [20, 30, 45, 60] as const;
 // Member tickers (Oct 29 2026): the stocks a member follows, shown live on
-// My Nerra and spoken in the markets minute. Mirrors
+// My Nerra and read about in the edition. Mirrors
 // engine.personal_edition.TICKERS_MAX — drift-guarded. The shape check is
-// markets.ts MEMBER_SYMBOL_RE (one owner in the Worker).
+// stocknews.ts MEMBER_SYMBOL_RE (one owner in the Worker).
 export const TICKERS_MAX = 8;
+// How often Mira reads news about them (Dec 25 2026). Mirrors
+// engine.stock_news.CADENCES — drift-guarded.
+export const STOCK_NEWS = ["daily", "weekly", "monthly"] as const;
 
 /** A member's ticker list: upper-cased, valid shapes only, no duplicates,
  *  at most TICKERS_MAX, in the member's order. */
@@ -355,6 +358,7 @@ export interface MemberRecord {
   profile?: string;    // "Tell Mira about you", ≤ PROFILE_MAX (absent = never saved)
   target_minutes?: number | null; // one of TARGET_MINUTES; null/absent = no budget
   tickers?: string[];  // member-chosen symbols, ≤ TICKERS_MAX (absent = never saved)
+  stock_news?: (typeof STOCK_NEWS)[number]; // Dec 25 2026: absent = daily
   routes?: MemberRoute[]; // Nov 13 2026: routes the traffic add-on follows
   trips?: MemberTrip[];   // Nov 13 2026: places the member is going
   podcasts?: MemberPodcast[]; // Dec 15 2026: other podcasts, before/after the edition
@@ -654,6 +658,7 @@ export async function handleAccount(request: Request, env: Env): Promise<Respons
             profile: member.profile ?? "",
             target_minutes: member.target_minutes ?? null,
             tickers: member.tickers ?? null,
+            stock_news: member.stock_news ?? "daily",
             routes: member.routes ?? [],
             trips: cleanTrips(member.trips ?? []),
             podcasts: member.podcasts ?? [],
@@ -1007,6 +1012,8 @@ export async function handlePreferences(
   // replaces the stored list.
   let tickers: string[] | undefined;
   if (body?.tickers !== undefined) tickers = cleanTickers(body.tickers);
+  // Dec 25 2026 — how often: absent or unknown = untouched.
+  const stockNews = STOCK_NEWS.find((c) => c === body?.stock_news);
   // Nov 13 2026 — routes and trips: absent = untouched (an older page
   // never sends them); an array (even empty) replaces the stored list.
   const routes = body?.routes !== undefined ? cleanRoutes(body.routes) : undefined;
@@ -1039,6 +1046,7 @@ export async function handlePreferences(
     ...(profile !== undefined ? { profile } : {}),
     ...(targetMinutes !== undefined ? { target_minutes: targetMinutes } : {}),
     ...(tickers !== undefined ? { tickers } : {}),
+    ...(stockNews ? { stock_news: stockNews } : {}),
     ...(routes !== undefined ? { routes } : {}),
     ...(trips !== undefined ? { trips } : {}),
     ...(podcasts !== undefined ? { podcasts } : {}),
@@ -1068,6 +1076,7 @@ export async function handlePreferences(
     profile: rec.profile ?? "",
     target_minutes: rec.target_minutes ?? null,
     tickers: rec.tickers ?? null,
+    stock_news: rec.stock_news ?? "daily",
     routes: rec.routes ?? [],
     trips: rec.trips ?? [],
     podcasts: rec.podcasts ?? [],
@@ -1901,9 +1910,10 @@ export async function handleAdminSpecs(
           // builder re-scrubs and re-validates both (validate_spec).
           ...(rec.profile ? { profile: rec.profile } : {}),
           ...(rec.target_minutes ? { target_minutes: rec.target_minutes } : {}),
-          // Oct 29 2026: the stocks the markets minute speaks. The builder
+          // Oct 29 2026: the stocks they hear news about. The builder
           // re-validates the shapes (validate_spec).
           ...(rec.tickers !== undefined ? { tickers: rec.tickers } : {}),
+          ...(rec.stock_news ? { stock_news: rec.stock_news } : {}),
           // Nov 13 2026: routes and trips (personal data — this route is
           // bearer-only and carries no address). A finished trip is dropped
           // here too, so nothing past its date leaves the Worker.

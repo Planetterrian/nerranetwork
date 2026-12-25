@@ -143,16 +143,11 @@ def profile_matches(title: str, profile: str) -> List[str]:
     return [k for k in ps.profile_keywords(profile) if k in toks]
 
 
-def ticker_matches(title: str, tickers: Sequence[str],
-                   quotes: Dict[str, dict]) -> List[str]:
-    from engine.personal_edition import _mentions, quote_label
+def ticker_matches(title: str, tickers: Sequence[str]) -> List[str]:
+    from engine.stock_news import company_for, names_company
 
-    out = []
-    for sym in tickers or []:
-        q = quotes.get(sym) or {}
-        if _mentions(title, sym, q):
-            out.append(quote_label(sym, q).split(",")[0] if q else sym)
-    return out
+    companies = [c for c in map(company_for, tickers or []) if c is not None]
+    return [c.name for c in companies if names_company(title, c)]
 
 
 _SNIPPET_STRIP_RE = re.compile(r"\[([^\]]*)\]\([^)]*\)|https?://\S+|[*_#>`]")
@@ -191,8 +186,7 @@ def _story_title(s: ps.SegmentStories, c: ps.ShowChapter) -> str:
     return s.hook if (c.lead and c.kind != "headline" and s.hook) else c.title
 
 
-def show_subject_tickers(titles: Sequence[str], tickers: Sequence[str],
-                         quotes: Dict[str, dict]) -> set:
+def show_subject_tickers(titles: Sequence[str], tickers: Sequence[str]) -> set:
     """Stocks a show is ABOUT — named in at least half its stories (every
     Tesla Shorts Time story names Tesla). Following that stock is why they
     carry the show, not why one story is theirs."""
@@ -200,20 +194,20 @@ def show_subject_tickers(titles: Sequence[str], tickers: Sequence[str],
     if len(titles) < 2:
         return out
     for sym in tickers:
-        n = sum(1 for t in titles if ticker_matches(t, [sym], quotes))
+        n = sum(1 for t in titles if ticker_matches(t, [sym]))
         if n * 2 >= len(titles):
             out.add(sym)
     return out
 
 
-def _score_interests(hit: "StoryHit", title: str, spec, tickers: Sequence[str],
-                     quotes: Dict[str, dict]) -> None:
+def _score_interests(hit: "StoryHit", title: str, spec,
+                     tickers: Sequence[str]) -> None:
     """Topic, stock and note reasons (the note only when nothing else
     matched: a lone word from it is the weakest evidence)."""
     for t in topic_matches(title, spec.topics):
         hit.reasons.append(f'their topic "{t}"')
         hit.weight += W_TOPIC
-    for label in ticker_matches(title, tickers, quotes):
+    for label in ticker_matches(title, tickers):
         hit.reasons.append(f"a stock they follow ({label})")
         hit.weight += W_TICKER
     if not hit.reasons:
@@ -255,7 +249,6 @@ def _past_texts(past_rows: Sequence[dict], target_date) -> List[Tuple[str, str, 
 
 
 def listener_hits(stories: Sequence[ps.SegmentStories], spec, *,
-                  quotes: Optional[Dict[str, dict]] = None,
                   past_rows: Sequence[dict] = (),
                   target_date=None,
                   repeats: Sequence[ps.Repeat] = (),
@@ -269,10 +262,9 @@ def listener_hits(stories: Sequence[ps.SegmentStories], spec, *,
     edition history — nothing guessed. A trimmed chapter is never a hit."""
     from engine.personal_edition import member_tickers
 
-    quotes = quotes or {}
     contents = contents or {}
     spans = spans or {}
-    tickers = [t for t in member_tickers(spec) if t in quotes] if (
+    tickers = member_tickers(spec) if (
         spec.tickers or "markets" in spec.effective_addons()) else []
     past = _past_texts(past_rows, target_date) if target_date else []
     matcher = ps.StoryMatcher([t for s in stories for t in s.texts()]
@@ -282,10 +274,10 @@ def listener_hits(stories: Sequence[ps.SegmentStories], spec, *,
         body = [c for c in s.body_chapters()
                 if not ps.chapter_trimmed(c, spans.get(s.slug) or [])]
         titles = [_story_title(s, c) for c in body]
-        own = show_subject_tickers(titles, tickers, quotes)
+        own = show_subject_tickers(titles, tickers)
         for c, title in zip(body, titles):
             hit = StoryHit(s.slug, s.show_name, title, c, lead=c.lead)
-            _score_interests(hit, title, spec, [t for t in tickers if t not in own], quotes)
+            _score_interests(hit, title, spec, [t for t in tickers if t not in own])
             for date, show, text in past:
                 if matcher.same(title, text):
                     hit.reasons.append(
@@ -578,7 +570,7 @@ def extract_span(stories: ps.SegmentStories, chapter: ps.ShowChapter,
 
 
 def pick_elsewhere(others: Sequence[ps.SegmentStories], today: Sequence[ps.SegmentStories],
-                   spec, *, quotes: Optional[Dict[str, dict]] = None,
+                   spec, *,
                    day_ordinal: int = 0,
                    silences: Optional[Dict[str, Sequence[Tuple[float, float]]]] = None,
                    contents: Optional[Dict[str, str]] = None) -> Optional[ElsewherePick]:
@@ -588,10 +580,9 @@ def pick_elsewhere(others: Sequence[ps.SegmentStories], today: Sequence[ps.Segme
     today, never a chapter that fails :func:`extract_span`."""
     from engine.personal_edition import member_tickers
 
-    quotes = quotes or {}
     silences = silences or {}
     contents = contents or {}
-    tickers = [t for t in member_tickers(spec) if t in quotes] if (
+    tickers = member_tickers(spec) if (
         spec.tickers or "markets" in spec.effective_addons()) else []
     told = [t for s in today for t in s.texts()]
     matcher = ps.StoryMatcher(told + [t for s in others for t in s.texts()])
@@ -603,10 +594,10 @@ def pick_elsewhere(others: Sequence[ps.SegmentStories], today: Sequence[ps.Segme
     for s in others:
         body = s.body_chapters()
         titles = [_story_title(s, c) for c in body]
-        own = show_subject_tickers(titles, tickers, quotes)
+        own = show_subject_tickers(titles, tickers)
         for c, title in zip(body, titles):
             hit = StoryHit(s.slug, s.show_name, title, c, lead=c.lead)
-            _score_interests(hit, title, spec, [t for t in tickers if t not in own], quotes)
+            _score_interests(hit, title, spec, [t for t in tickers if t not in own])
             if not hit.weight or (best and best[0] >= hit.weight) or not fresh(title):
                 continue
             span = extract_span(s, c, silences.get(s.slug) or ())

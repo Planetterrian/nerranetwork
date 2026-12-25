@@ -8513,9 +8513,9 @@ def generate_account_page(*, dry_run=False, output_dir=None):
         "traffic": ("🚗", "A real closure, strike or disruption changing "
                           "how you get around — on your own routes once "
                           "you add them below"),
-        "markets": ("📈", "The stocks you add under Your markets (Tesla and "
-                          "SpaceX until you add one), read by Mira — on any "
-                          "paid tier"),
+        "markets": ("📈", "News on the companies you add under Your stocks "
+                          "(Tesla and SpaceX until you add one), daily, weekly "
+                          "or monthly — on any paid tier"),
         "skip_repeats": ("✂️", "When a later show retells a story an earlier "
                                "one told, Mira trims it — only at a clean "
                                "story break, and she says so"),
@@ -8529,6 +8529,10 @@ def generate_account_page(*, dry_run=False, output_dir=None):
         for aid, meta in PERSONAL_ADDONS.items()
     ]
     ctx["default_addons"] = list(DEFAULT_ADDONS)
+    # Dec 25 2026: names for the stock box; the full list is
+    # data/stock_companies.json, read by the page when the box is used.
+    from engine.stock_news import known_names
+    ctx["stock_names"] = known_names()
     # Oct 18 2026: "Tell Mira about you" + edition length — limits from the
     # engine (the Worker mirrors them; drift-guarded).
     from engine.personal_edition import PROFILE_MAX_CHARS, TARGET_MINUTES
