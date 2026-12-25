@@ -1,6 +1,6 @@
 {% extends "base.html.j2" %}
 
-{% block title %}Tesla Dashboard — TSLA Price, Deliveries & Energy | Nerra Network{% endblock %}
+{% block title %}{% if prices_licensed %}Tesla Dashboard — TSLA Price, Deliveries & Energy | Nerra Network{% else %}Tesla Dashboard — Deliveries, Production & Energy | Nerra Network{% endif %}{% endblock %}
 {% block og_type %}website{% endblock %}
 
 {% block head_extra %}
@@ -92,18 +92,22 @@
   <div class="tsl-hero-wrap">
     <canvas class="tsl-stars" id="tslStars"></canvas>
     <div class="tsl-container">
-      <div class="tsl-kicker"><span class="dot"></span> Tesla Dashboard · Live</div>
-      <h1 class="tsl-h1">TSLA &amp; Tesla, by the numbers</h1>
-      <p class="tsl-sub">The live TSLA market picture plus the operating metrics that move it — deliveries, energy storage, and the long-run growth story. The companion data page to <a href="{{ path_prefix }}tesla.html" style="color:var(--tsl-glow);">Tesla Shorts Time</a>.</p>
+      <div class="tsl-kicker"><span class="dot"></span> Tesla Dashboard{% if prices_licensed %} · Live{% endif %}</div>
+      <h1 class="tsl-h1">{% if prices_licensed %}TSLA &amp; {% endif %}Tesla, by the numbers</h1>
+      <p class="tsl-sub">{% if prices_licensed %}The live TSLA market picture plus the operating metrics that move it — deliveries, energy storage, and the long-run growth story.{% else %}How many cars Tesla builds and delivers, how much energy storage it installs, and how both have grown, from its own reports.{% endif %} The companion data page to <a href="{{ path_prefix }}tesla.html" style="color:var(--tsl-glow);">Tesla Shorts Time</a>.</p>
+      {#- Share prices only with a licence for them (engine.share_prices). -#}
+      {% if prices_licensed %}
       <div class="tsl-price-row">
         <span class="tsl-price" id="tslPrice">—</span>
         <span class="tsl-chg" id="tslChg"></span>
         <span class="tsl-muted" id="tslMcap"></span>
       </div>
       <p class="tsl-disc" id="tslUpdated">Not financial advice.</p>
+      {% endif %}
     </div>
   </div>
 
+  {% if prices_licensed %}
   <div class="tsl-grid" style="grid-template-columns:1fr;">
     <div class="tsl-panel">
       <h2>TSLA — last 12 months</h2>
@@ -125,9 +129,10 @@
         <div class="tsl-stat"><div class="n" id="tslMcap2">—</div><div class="l">Market cap</div></div>
         <div class="tsl-stat"><div class="n" id="tslVol">—</div><div class="l">Avg volume (10d)</div></div>
       </div>
-      <p class="tsl-disclaimer">Live market data via Yahoo Finance, refreshed each pipeline run. Not financial advice.</p>
+      <p class="tsl-disclaimer">Live market data, refreshed each pipeline run. Not financial advice.</p>
     </div>
   </div>
+  {% endif %}
 
   {% if latest_quarter %}
   {% set lq = latest_quarter %}
@@ -245,7 +250,7 @@
   </div>
   {% endif %}
   <p class="tsl-foot-note">
-    Live TSLA data via Yahoo Finance (refreshed each run). Operating metrics are from Tesla's published reports and operator-maintained. This is the data companion to <a href="{{ path_prefix }}tesla.html" style="color:var(--tsl-glow);">Tesla Shorts Time</a> — full resources on the <a href="{{ path_prefix }}tesla.html#resources" style="color:var(--tsl-glow);">show page</a>. Explore every dashboard at the <a href="{{ path_prefix }}data.html" style="color:var(--tsl-glow);">Nerra data hub</a>. Nothing here is financial advice.
+    {% if prices_licensed %}Live TSLA data, refreshed each run. {% endif %}Operating metrics are from Tesla's published reports and operator-maintained. This is the data companion to <a href="{{ path_prefix }}tesla.html" style="color:var(--tsl-glow);">Tesla Shorts Time</a> — full resources on the <a href="{{ path_prefix }}tesla.html#resources" style="color:var(--tsl-glow);">show page</a>. Explore every dashboard at the <a href="{{ path_prefix }}data.html" style="color:var(--tsl-glow);">Nerra data hub</a>.{% if prices_licensed %} Nothing here is financial advice.{% endif %}
   </p>
 </div>
 {% endblock %}
@@ -263,6 +268,7 @@
     resize(); draw(); window.addEventListener('resize',resize); }
 
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  {% if prices_licensed %}
   function countUp(id,target,fmt){ const el=document.getElementById(id); if(!el||target==null) return;
     fmt=fmt||(v=>Math.round(v).toLocaleString());
     if(reduce){ el.textContent=fmt(target); return; }
@@ -272,6 +278,8 @@
   const money=v=>'$'+Number(v).toFixed(2);
   const big=v=>{ v=Number(v); if(v>=1e12) return '$'+(v/1e12).toFixed(2)+'T'; if(v>=1e9) return '$'+(v/1e9).toFixed(1)+'B'; return '$'+Math.round(v).toLocaleString(); };
   const vol=v=>{ v=Number(v); if(v>=1e6) return (v/1e6).toFixed(1)+'M'; if(v>=1e3) return (v/1e3).toFixed(0)+'K'; return Math.round(v).toLocaleString(); };
+
+  {% endif %}
 
   // animate the server-rendered bars
   function animateBars(id){ const w=document.getElementById(id); if(!w) return;
@@ -286,6 +294,7 @@
     bars.forEach(b=>{ const h=Math.round((parseFloat(b.dataset.v)/max)*160)+3; if(reduce){ b.style.height=h+'px'; } else { requestAnimationFrame(()=>{ b.style.height=h+'px'; }); } });
   })();
 
+  {% if prices_licensed %}
   function renderArea(series){ const svg=document.getElementById('tslArea'); if(!svg||!series||series.length<2) return;
     const W=1000,H=210,padL=46,padR=10,padT=12,padB=22, xs=W-padL-padR, ys=H-padT-padB;
     const vals=series.map(p=>p.close), max=Math.max(...vals), min=Math.min(...vals)*0.97, n=series.length;
@@ -333,6 +342,7 @@
     .then(r=>r.ok?r.json():Promise.reject()).then(apply)
     .catch(()=>{ document.getElementById('tslPrice').textContent='—';
       document.getElementById('tslUpdated').textContent='Live market data temporarily unavailable.'; });
+  {% endif %}
 })();
 </script>
 {% endblock %}

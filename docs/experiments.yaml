@@ -6280,7 +6280,7 @@ experiments:
     area: site
     shipped: 2026-10-19
     readout: 2026-11-02
-    status: decide
+    status: done
     baseline: >
       Both rows were printed once per build: on Monday Oct 19 at 12:21 ET the
       strip read "Closes · Oct 16" while TSLA traded up 3.8%, and the Latest
@@ -6303,6 +6303,10 @@ experiments:
       between 10:00 and 15:00 ET and confirm the strip says Live; the
       homepage itself bounced 96% on 299 landings in the 28 days to Dec
       7.
+      CLOSED 2026-12-25 without a read: the operator decided the site shows no
+      share price until a licensed source feeds it, so the quote half of the
+      strip is off (engine/share_prices.py PRICES_LICENSED). The next
+      launch and the Latest row still update.
   - id: story-tags-and-map-2026-10-20
     title: "The voice marks a story change (speech tags), the music swell is off, a map opens the body"
     area: retention

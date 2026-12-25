@@ -298,6 +298,7 @@ LAUNCHES = {"updated_at": "2026-10-17T18:59:55+00:00",
                      "status_name": "Go for Launch"}}
 
 
+@pytest.mark.usefixtures("prices_licensed")  # off on the site: test_no_share_prices_2026_12_25.py
 class TestMarkets:
     def test_every_value_carries_its_as_of_date(self):
         m = N.market_strip(mag7=MAG7, spcx=SPCX, tsla=None, launches=LAUNCHES, now=NOW)

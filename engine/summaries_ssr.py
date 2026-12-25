@@ -34,6 +34,8 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from engine.share_prices import strip_quote_displays
+
 #: How many cards are rendered into the page. Twenty is the whole first
 #: screenful and several more, and it is where the size cost stops buying
 #: anything: the JSON holds ~30 episodes and the script replaces all of them
@@ -274,15 +276,14 @@ def summary_cards(
     cards = []
     for record in records[:max(0, limit)]:
         number = _episode_number(record)
+        text = strip_quote_displays(record.get("content") or record.get("summary") or "")
         cards.append({
             "date_raw": record.get("date", ""),
             "date": _display_date(record.get("date", "")),
             "title": (record.get("episode_title") or record.get("title")
                       or "").strip(),
-            "summary_html": summary_to_html(
-                record.get("content") or record.get("summary") or ""),
-            "summary_preview": plain_preview(
-                record.get("content") or record.get("summary") or ""),
+            "summary_html": summary_to_html(text),
+            "summary_preview": plain_preview(text),
             "audio_url": (record.get("audio_url") or "").strip(),
             "episode_num": number,
             "blog_url": (f"blog/{show_slug}/ep{number:03d}.html"

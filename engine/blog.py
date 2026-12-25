@@ -35,6 +35,7 @@ from engine.interviews import (
 from engine import show_lang as _show_lang
 from engine import brand as _brand
 from engine import index_policy as _index_policy
+from engine.share_prices import strip_quote_displays
 from engine.url_utils import strip_tracking
 
 logger = logging.getLogger(__name__)
@@ -1328,9 +1329,10 @@ def clean_digest_for_blog(md_text: str) -> str:
     """Strip podcast-specific formatting from digest markdown.
 
     Removes HOOK: labels, unicode box separators, and other podcast-only
-    markers while preserving all substantive content.
+    markers while preserving all substantive content. Share-price displays
+    go too while there is no licence for them (engine.share_prices).
     """
-    lines = md_text.split("\n")
+    lines = strip_quote_displays(md_text).split("\n")
     cleaned = []
     skip_hook_line = False
     in_sources = False

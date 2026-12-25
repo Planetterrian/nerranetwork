@@ -18,6 +18,9 @@ import math
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from engine.public_dashboards import tesla_latest_quarter
+from engine.share_prices import prices_shown
+
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -44,14 +47,18 @@ def _tile(value: str, label: str) -> Dict[str, str]:
 
 def _spacex_stats(root: Path) -> List[Dict[str, str]]:
     out: List[Dict[str, str]] = []
-    spcx = _load(root, "api/spcx.json") or {}
-    price = _finite(spcx.get("price"))
-    if price and price > 0:
-        out.append(_tile(f"${price:,.2f}", "SPCX price"))
+    if prices_shown():
+        spcx = _load(root, "api/spcx.json") or {}
+        price = _finite(spcx.get("price"))
+        if price and price > 0:
+            out.append(_tile(f"${price:,.2f}", "SPCX price"))
     launches = _load(root, "api/spacex_launches.json") or {}
     ytd = launches.get("stats", {}).get("launches_ytd") if isinstance(launches.get("stats"), dict) else None
     if isinstance(ytd, int) and ytd > 0:
         out.append(_tile(str(ytd), "Launches this year"))
+    recent = launches["stats"].get("launches_last_30d") if ytd else None
+    if not prices_shown() and isinstance(recent, int) and recent > 0:
+        out.append(_tile(str(recent), "In the last 30 days"))
     fleet = launches.get("fleet") if isinstance(launches.get("fleet"), dict) else {}
     starlink = fleet.get("starlink_active")
     if isinstance(starlink, int) and starlink > 0:
@@ -61,14 +68,24 @@ def _spacex_stats(root: Path) -> List[Dict[str, str]]:
 
 def _tesla_stats(root: Path) -> List[Dict[str, str]]:
     out: List[Dict[str, str]] = []
-    dash = _load(root, "api/tesla_dashboard.json") or {}
-    price = _finite(dash.get("price"))
-    if price and price > 0:
-        out.append(_tile(f"${price:,.2f}", "TSLA price"))
-    chg = _finite(dash.get("change_pct"))
-    if chg is not None:
-        out.append(_tile(f"{chg:+.2f}%", "TSLA today"))
     metrics = _load(root, "site/data/tesla_metrics.json") or {}
+    if prices_shown():
+        dash = _load(root, "api/tesla_dashboard.json") or {}
+        price = _finite(dash.get("price"))
+        if price and price > 0:
+            out.append(_tile(f"${price:,.2f}", "TSLA price"))
+        chg = _finite(dash.get("change_pct"))
+        if chg is not None:
+            out.append(_tile(f"{chg:+.2f}%", "TSLA today"))
+    else:
+        # The two places the price held go to the newest quarter Tesla has
+        # reported, the same numbers the dashboard leads with.
+        quarter = tesla_latest_quarter(metrics) or {}
+        delivered, energy = _finite(quarter.get("delivered")), _finite(quarter.get("energy_gwh"))
+        if delivered and delivered > 0:
+            out.append(_tile(f"{delivered:,.0f}", f"{quarter['label']} deliveries"))
+        if energy and energy > 0:
+            out.append(_tile(f"{energy:g} GWh", f"{quarter['label']} energy storage"))
     annual = metrics.get("deliveries_annual") if isinstance(metrics.get("deliveries_annual"), list) else []
     if annual:
         last = annual[-1]

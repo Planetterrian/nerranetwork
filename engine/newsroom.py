@@ -42,6 +42,7 @@ from collections import Counter, defaultdict
 from typing import Any, Dict, Iterable, List, Optional, Sequence
 from zoneinfo import ZoneInfo
 
+from engine.share_prices import prices_shown
 from engine.story_recurrence import salient_tokens
 
 EASTERN = ZoneInfo("America/New_York")
@@ -564,6 +565,9 @@ def market_strip(*, mag7: Optional[dict], spcx: Optional[dict], tsla: Optional[d
     * The next SpaceX launch is ``api/spacex_launches.json`` ``next``, shown
       only while its NET is still ahead of *now*.
 
+    Dec 25 2026: no quote at all while ``engine.share_prices.PRICES_LICENSED``
+    is off; the launch still stands on its own.
+
     Returns ``{"quotes": [...], "groups": [...], "launch": {...} | None}``
     (``groups`` are the quotes under one as-of label each); every part is
     empty when its data is missing or stale.
@@ -571,6 +575,8 @@ def market_strip(*, mag7: Optional[dict], spcx: Optional[dict], tsla: Optional[d
     now = _aware(now)
     today = now.astimezone(EASTERN).date()
     quotes: List[Dict[str, Any]] = []
+    if not prices_shown():
+        mag7 = spcx = tsla = None
 
     rows = (mag7 or {}).get("quotes") if isinstance(mag7, dict) else None
     by_ticker = {str(q.get("ticker") or "").upper(): q

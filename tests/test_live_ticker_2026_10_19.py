@@ -64,8 +64,13 @@ def _strip_comments(ts: str) -> str:
 
 @pytest.fixture(scope="module")
 def home(tmp_path_factory) -> str:
+    # The strip's quotes need the licence switch, off on the site since Dec 25
+    # 2026 (tests/test_no_share_prices_2026_12_25.py): this is the page with it on.
+    from engine import share_prices
     out = tmp_path_factory.mktemp("home")
-    return G.generate_network_page(output_dir=out, now=NOW).read_text(encoding="utf-8")
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(share_prices, "PRICES_LICENSED", True)
+        return G.generate_network_page(output_dir=out, now=NOW).read_text(encoding="utf-8")
 
 
 @pytest.fixture(scope="module")

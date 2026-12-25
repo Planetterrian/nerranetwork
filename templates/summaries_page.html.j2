@@ -213,6 +213,8 @@
         const JSON_URL = '{{ path_prefix }}{{ json_path }}';
         const JSON_FORMAT = '{{ json_format | default("wrapped") }}';
         const SHOW_NAME = {{ show_name | tojson }};
+        {% from "_macros.html.j2" import quote_filter_js %}
+{{ quote_filter_js(prices_licensed) }}
 
         document.addEventListener('DOMContentLoaded', function() {
             // Speed controls
@@ -357,7 +359,7 @@
 
                 function renderSummaryCard(s) {
                     const audioUrl = s.audio_url || '';
-                    const content = s.content || s.summary || '';
+                    const content = withoutQuotes(s.content || s.summary || '');
                     const title = s.episode_title || '';
                     const date = s.date || '';
 

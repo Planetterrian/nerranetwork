@@ -902,6 +902,9 @@ body.lt-player-open { overflow: hidden; }
   }
   .lt-markets ul::-webkit-scrollbar { display: none; }
   .lt-mk-group { flex-wrap: nowrap; flex: none; }
+  /* With no quotes the strip is one launch: it wraps, nothing to swipe to. */
+  .lt-markets--launch ul { flex-wrap: wrap; overflow: visible; white-space: normal; -webkit-mask-image: none; mask-image: none; }
+  .lt-markets--launch .lt-mk-group { flex: 1 1 auto; flex-wrap: wrap; }
   .lt-schedule li { grid-template-columns: 8.6rem minmax(0, 1fr); }
   .lt-book { grid-template-columns: 76px minmax(0, 1fr); }
   .lt-book-cover { width: 76px; }

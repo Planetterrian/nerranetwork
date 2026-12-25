@@ -1507,9 +1507,9 @@ Items 4–13 in full: [history](docs/claude_md_history/2026_02_resolved_issues_4
     validation (**sanity band `$200 – $1500`**, **25% deviation guard**) gates
     every source. **The HTTP source reads
     the previous close from `indicators.quote[0].close[-2]`, never
-    `meta.chartPreviousClose`** (`test_bar_close_array_is_authoritative`). X
-    posts are not an authoritative quote source. Failure never overwrites the
-    previous-good cache. Guards `tests/test_tesla_hook.py`.
+    `meta.chartPreviousClose`**. Failure never overwrites the good cache.
+    **No page or email shows a price unless `engine.share_prices.PRICES_LICENSED`**
+    (off since Dec 25). Guards `tests/test_{tesla_hook,no_share_prices_2026_12_25}.py`.
     [history](docs/claude_md_history/2026_05_landmine_22_tsla.md)
 
 ### Report the sourced news, never discard it (Oct 19 2026)
