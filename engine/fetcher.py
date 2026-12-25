@@ -288,6 +288,28 @@ def _parse_entry_date(entry) -> Optional[datetime.datetime]:
     return None
 
 
+#: A feed stamp that names a day and no time (Nature's ``<dc:date>2026-12-16``).
+_DAY_ONLY_STAMP_RE = re.compile(r"\s*\d{4}-\d{2}-\d{2}\s*$")
+
+
+def _latest_possible_time(entry, parsed: datetime.datetime) -> datetime.datetime:
+    """The latest moment *entry* can have been published, for the window check.
+
+    Dec 25 2026: a day-only stamp parses as midnight. The Nature journals
+    publish in the afternoon, so a paper stamped Wednesday read as 34 hours
+    old at Thursday's 10:02 UTC run and had not been published at Wednesday's:
+    no daily show could ever see it (Nature, Dec 16: 57 items out, one fetched
+    next morning). Read as the END of its day, like a day-dated URL path
+    (:func:`_url_path_date`). The article keeps the feed's own date.
+    """
+    # The same field, in the same order, that _parse_entry_date read.
+    used = "published" if getattr(entry, "published_parsed", None) else "updated"
+    stamp = entry.get(used) or ""
+    if _DAY_ONLY_STAMP_RE.match(str(stamp)):
+        return parsed + datetime.timedelta(days=1) - datetime.timedelta(seconds=1)
+    return parsed
+
+
 # ---------------------------------------------------------------------------
 # Retry-wrapped HTTP helper
 # ---------------------------------------------------------------------------
@@ -512,7 +534,7 @@ def _fetch_single_feed(
             published_time = _parse_entry_date(entry)
 
             # Skip articles older than the cutoff
-            if published_time and published_time < cutoff_time:
+            if published_time and _latest_possible_time(entry, published_time) < cutoff_time:
                 continue
 
             title = entry.get("title", "").strip()
@@ -767,6 +789,12 @@ def fetch_rss_articles(
             wh = 0
         feed_cutoff = now_utc - datetime.timedelta(hours=wh) if wh > 0 else cutoff_time
         url_cutoffs[fd["url"]] = min(feed_cutoff, cutoff_time)
+    # Per-feed cap (``max_articles`` on the source, 0 = the run's own cap): a
+    # journal that publishes its week in one day does not take the prompt.
+    url_caps = {
+        fd["url"]: int(fd.get("max_articles") or 0) or max_articles_per_feed
+        for fd in feed_urls
+    }
     logger.info("Fetching news from %d RSS feeds...", len(urls))
 
     all_articles: List[Dict] = []
@@ -783,7 +811,7 @@ def fetch_rss_articles(
                 keywords,
                 problematic_feeds,
                 problematic_feeds_lock,
-                max_articles_per_feed,
+                url_caps[url],
                 label=url_labels.get(url, ""),
             ): url
             for url in urls

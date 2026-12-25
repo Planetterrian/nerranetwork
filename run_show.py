@@ -1391,6 +1391,7 @@ def run(args: argparse.Namespace) -> None:
                 "label": s.label,
                 # Per-feed recency override (0 = the ladder's window).
                 "window_hours": int(getattr(s, "window_hours", 0) or 0),
+                "max_articles": int(getattr(s, "max_articles", 0) or 0),
             }
             for s in config.sources
         ]

@@ -70,6 +70,10 @@ description: "Science, longevity, and health discoveries — neuroscience, micro
 sources:
   - url: https://www.nature.com/nature.rss
     label: Nature
+    # Dec 25 2026: Nature publishes its week on Wednesday (57 items on Dec 16,
+    # about 19 on this show's subjects). A preferred publisher's articles are
+    # all kept, so without a cap they would take half the prompt on Thursday.
+    max_articles: 10
   - url: https://www.science.org/action/showFeed?type=etoc&feed=rss&jc=science
     label: Science Magazine
   - url: https://www.nature.com/nbt.rss
