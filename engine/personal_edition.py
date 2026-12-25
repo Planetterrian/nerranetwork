@@ -1943,7 +1943,6 @@ __all__ = [
     "market_notes",
     "clean_tickers",
     "member_tickers",
-    "quote_phrase",
     "DEFAULT_TICKERS",
     "TICKERS_MAX",
     "TICKER_RE",

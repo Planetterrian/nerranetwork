@@ -38,9 +38,9 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from engine.daily_edition import EDITIONS, PIECE_SUFFIX, discover_segments  # noqa: E402
-from engine import stock_news as pstocks
-from engine.personal_edition import (
-    DEFAULT_TICKERS,  # noqa: E402
+from engine import stock_news as pstocks  # noqa: E402
+from engine.personal_edition import (  # noqa: E402
+    DEFAULT_TICKERS,
     MIRA_PERSONAL_DISCLOSURE,
     PersonalSpec,
 )
