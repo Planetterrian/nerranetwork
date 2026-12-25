@@ -190,10 +190,13 @@ class TestPromptWiring:
 
 class TestPublicPage:
     @pytest.mark.parametrize("slug", MEMORY_SHOWS)
-    def test_page_renders(self, slug):
+    def test_page_renders(self, slug, tmp_path):
         import generate_html as gh
-        path = gh.generate_narrative_page(slug, dry_run=False)
-        assert path is not None and Path(path).exists()
+        # Into tmp_path: until Dec 25 2026 this rewrote the committed pages,
+        # which the tree guard in conftest.py fails in CI on any day a
+        # tracker moved after its page was built.
+        path = gh.generate_narrative_page(slug, output_dir=tmp_path)
+        assert path == tmp_path / Path(path).name and path.exists()
         html = Path(path).read_text(encoding="utf-8")
         assert "Narrative Tracker" in html
         assert "program-card" in html
