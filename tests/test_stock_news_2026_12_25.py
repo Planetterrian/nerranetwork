@@ -321,3 +321,12 @@ class TestOneRuleEverywhere:
         rows = json.loads(_read("data/stock_companies.json"))
         assert len(rows) > 9000
         assert all(isinstance(v[0], int) and v[1] and pe.TICKER_RE.match(k) for k, v in rows.items())
+
+
+def test_the_committed_pages_still_sell_the_plans():
+    """A render without the STRIPE_LINK_* settings drops the buy buttons; such
+    a page must not be committed."""
+    for page in ("account.html", "join.html"):
+        html = (ROOT / page).read_text(encoding="utf-8")
+        assert html.count("https://buy.stripe.com/") >= 2, page
+        assert "launching soon" not in html, page

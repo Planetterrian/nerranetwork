@@ -11780,3 +11780,34 @@ experiments:
       tests/test_stock_news_2026_12_25.py, workers/gallery/test/personal.test.ts.
       ⚠️ AUDIO: the markets minute became a news segment, and one block of the
       edition prompt changed.
+  - id: day-only-feed-dates-2026-12-25
+    title: "Planetterrian's journal feeds reach the daily run"
+    area: shows
+    shipped: 2026-12-25
+    readout: 2027-01-15
+    status: reading
+    metric: null
+    criteria: >
+      Read over the first ten weekday episodes from January 4 (journals are
+      quiet over the holidays), against December 9-18 (9 episodes: median 10
+      facts in the first draft, 107 articles fetched, 5 nature.com sources in
+      all of December). HIT when the four Nature feeds give at least 10
+      fetched articles a week AND the median first draft holds at least 12
+      facts. MISS when they give fewer than 3 a week, or the first draft's
+      facts fall. Else INCONCLUSIVE.
+    readout_plan: >
+      "Fetched N articles from Nature..." in the run logs;
+      digest_expansion_facts_before in digests/planetterrian/metrics_ep*.json;
+      nature.com links in the digests.
+    notes: >
+      A feed stamp with a day and no time was read as midnight, so a paper
+      stamped the day before was always outside the 24-hour window (Dec 16:
+      57 items out, one fetched next morning). It is now that day's end, as a
+      day-dated URL path already was. Nature is capped at 10 a run
+      (sources[].max_articles). The two bioRxiv feeds stamp days too: their
+      preprints sort last, so they fill thin days only. Also touches the
+      day-only feeds of Fascinating Frontiers (Nature Astronomy), MAG 7
+      (Apple's research blog) and Omni View Asia-Pacific (Taipei Times).
+      Not fixed: Science's weekly list is stamped 07:00 but arrives in the
+      evening, and carries no abstracts, so opening it would add 40 bare
+      titles. Guards tests/test_day_only_feed_dates_2026_12_25.py.

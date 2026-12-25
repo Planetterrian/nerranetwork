@@ -43,6 +43,10 @@ class SourceConfig:
     # the boat as still in Canada when it had crossed the Atlantic. 0 =
     # the ladder's window, exactly as before.
     window_hours: int = 0
+    # The most articles one run takes from THIS feed (Dec 25 2026,
+    # Planetterrian's Nature feed: 57 items on one Wednesday). 0 = the
+    # fetcher's own cap, exactly as before.
+    max_articles: int = 0
 
 
 @dataclass
@@ -1787,6 +1791,7 @@ def _build_sources(raw: list) -> List[SourceConfig]:
                 label=item.get("label", ""),
                 freshness_report=bool(item.get("freshness_report", False)),
                 window_hours=int(item.get("window_hours", 0) or 0),
+                max_articles=int(item.get("max_articles", 0) or 0),
             ))
     return sources
 
