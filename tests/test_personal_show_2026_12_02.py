@@ -107,8 +107,7 @@ class TestWhatIsTheirs:
     def test_topic_and_stock_reasons(self):
         spec = _spec(topics=["Nvidia"], tickers=["NVDA"])
         st = _stories()
-        quotes = {"NVDA": {"name": "NVIDIA Corporation"}}
-        hits = sh.listener_hits([st], spec, quotes=quotes)
+        hits = sh.listener_hits([st], spec)
         top = max(hits, key=lambda h: h.weight)
         assert "Nemotron" in top.title
         assert any("topic" in r for r in top.reasons)
@@ -122,7 +121,7 @@ class TestWhatIsTheirs:
                            100 + 50 * i, "headline") for i in range(4)]
         st = _stories("tesla", "Tesla Shorts Time", chapters=chapters)
         spec = _spec(tickers=["TSLA"])
-        hits = sh.listener_hits([st], spec, quotes={"TSLA": {"name": "Tesla, Inc."}})
+        hits = sh.listener_hits([st], spec)
         assert all(h.weight <= sh.W_LEAD for h in hits)
 
     def test_lead_story_is_the_floor(self):
