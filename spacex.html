@@ -912,13 +912,6 @@
 </a>
                 </div>
                 
-                <div class="stock-widget" id="stock-widget">
-                    <span class="ticker">SPCX</span>
-                    <span class="price" id="stock-price">--</span>
-                    <span class="change" id="stock-change">--</span>
-                    <div id="stock-updated" style="font-size:0.7rem;opacity:0.6;margin-top:2px;"></div>
-                </div>
-                
                 
                 <a href="spacex-dashboard.html" id="launch-teaser" style="display:none;margin-top:var(--sp-3);align-items:center;gap:12px;padding:10px 16px;border:1px solid rgba(120,160,255,0.3);border-radius:14px;background:linear-gradient(135deg,rgba(26,92,255,0.14),rgba(0,212,255,0.06));text-decoration:none;color:inherit;max-width:520px;">
                     <span aria-hidden="true" style="font-size:1.4rem;line-height:1;">🚀</span>
@@ -1499,7 +1492,7 @@
                 <a href="https://nerranetwork.com/spacex-dashboard.html" class="tool-card glass-card" target="_blank" rel="noopener">
                     <span class="tool-badge">Free</span>
                     <div class="tool-card-name">SpaceX Launch Dashboard</div>
-                    <div class="tool-card-desc">Live next-launch countdown, cadence, fleet & payload stats, and SPCX</div>
+                    <div class="tool-card-desc">Live next-launch countdown, cadence, and fleet & payload stats</div>
                 </a>
                 
                 <a href="https://www.tradingview.com/symbols/NASDAQ-SPCX/" class="tool-card glass-card" target="_blank" rel="noopener">
@@ -2646,124 +2639,6 @@
             }
         }
 
-        
-        // --- Stock widget (Tesla + SpaceX) ---
-        const STOCK_TICKER = "SPCX";
-        const STOCK_JSON = "/api/spcx.json";
-        const MARKETS_API = "https://api.nerranetwork.com/api/markets";
-        async function loadStock() {
-            // Tracks whether the same-origin snapshot already populated a
-            // valid price. If so, a later Yahoo-fallback failure must NOT
-            // overwrite it with "Market data unavailable" (the off-hours
-            // bug: proxies fail on weekends, but the pipeline snapshot is
-            // good). Yahoo only ever UPGRADES a shown price during the day.
-            let havePrimary = false;
-            function displayPrice(price, prev, marketState = null) {
-                const p = parseFloat(price), pc = parseFloat(prev);
-                // Validate: price should be in a reasonable range
-                if (isNaN(p) || isNaN(pc) || p <= 0 || pc <= 0 || p > 99999 || pc > 99999) {
-                    if (!havePrimary) showStockError('Invalid price data');
-                    return;
-                }
-                const ch = (p - pc).toFixed(2);
-                const pct = ((p - pc) / pc * 100).toFixed(2);
-                const isUp = parseFloat(ch) >= 0;
-                document.getElementById('stock-price').textContent = '$' + p.toFixed(2);
-                const changeEl = document.getElementById('stock-change');
-                let label = '';
-                if (marketState) {
-                    const ms = String(marketState).toUpperCase();
-                    if (ms === 'PRE') label = 'Pre-Market';
-                    else if (ms.includes('POST')) label = 'After Hours';
-                    else if (ms === 'REGULAR') label = '';
-                }
-                changeEl.textContent = (isUp ? '+' : '') + ch + ' (' + (isUp ? '+' : '') + pct + '%)' + (label ? ` · ${label}` : '');
-                changeEl.className = 'change ' + (isUp ? 'up' : 'down');
-            }
-            function showStockError(msg) {
-                const priceEl = document.getElementById('stock-price');
-                const changeEl = document.getElementById('stock-change');
-                const updatedEl = document.getElementById('stock-updated');
-                if (priceEl) priceEl.textContent = '\u2014';  // ticker label already says TSLA
-                if (changeEl) changeEl.textContent = msg || 'Market data unavailable';
-                if (updatedEl) updatedEl.textContent = '';
-            }
-
-            // PRIMARY source: same-origin JSON written by the show's
-            // pipeline hook every run.  No CORS proxy, no Yahoo-Finance
-            // flakiness.  Operator caught (May 14 2026) the previous
-            // Yahoo-only path showing "Market data unavailable" because
-            // every CORS proxy was failing — yet the pipeline knew the
-            // live price the whole time.  Tolerates both the Tesla schema
-            // (market_state/fetched_at) and the SpaceX schema
-            // (change_str/updated_at) — only price + prev_close are required.
-            try {
-                const resp = await fetch(STOCK_JSON, {
-                    cache: 'no-cache',
-                    signal: AbortSignal.timeout(4000),
-                });
-                if (resp.ok) {
-                    const cached = await resp.json();
-                    const price = parseFloat(cached.price);
-                    const prev = parseFloat(cached.prev_close);
-                    if (price > 0 && prev > 0) {
-                        displayPrice(price, prev, cached.market_state || null);
-                        havePrimary = true;
-                        const updatedEl = document.getElementById('stock-updated');
-                        const ts = cached.fetched_at || cached.updated_at;
-                        if (updatedEl && ts) {
-                            try {
-                                const d = new Date(ts);
-                                updatedEl.textContent = `Updated ${d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})} (snapshot)`;
-                            } catch (_) {}
-                        }
-                        // Do NOT return — fall through to the markets route.
-                        // A live quote upgrades the snapshot's price and
-                        // timestamp for visitors during the session.
-                    }
-                }
-            } catch { /* fall through to the markets route */ }
-
-            // LIVE: the network's own markets route (workers/gallery/src/
-            // markets.ts, the one quote source since Oct 29 2026). Nov 3
-            // 2026: this block used to send every visitor's browser to two
-            // free CORS proxies with a Yahoo Finance URL — a proxy sees the
-            // visitor's IP, can inject content and fails unpredictably.
-            // ``prev_close`` is the last bar dated before the quote's own
-            // day (landmine #22); ``state`` is "live" while the regular
-            // session is open, else "close".
-            try {
-                const resp = await fetch(MARKETS_API + '?symbols=' + encodeURIComponent(STOCK_TICKER), {
-                    mode: 'cors',
-                    credentials: 'omit',
-                    signal: AbortSignal.timeout(6000),
-                });
-                if (resp.ok) {
-                    const body = await resp.json();
-                    const q = (body && Array.isArray(body.quotes) ? body.quotes : [])
-                        .find(x => x && x.symbol === STOCK_TICKER);
-                    if (q && q.price > 0 && q.prev_close > 0 && q.as_of) {
-                        displayPrice(q.price, q.prev_close, q.state === 'live' ? 'REGULAR' : 'CLOSED');
-                        const updatedEl = document.getElementById('stock-updated');
-                        if (updatedEl) {
-                            try {
-                                const d = new Date(q.as_of);
-                                updatedEl.textContent = (q.state === 'live' ? 'Live ' : 'Close ') +
-                                    d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
-                            } catch (_) {}
-                        }
-                        return;
-                    }
-                }
-            } catch { /* the snapshot above stands */ }
-
-            // The route did not answer. Only show the error if the
-            // same-origin snapshot didn't already populate a good price.
-            if (!havePrimary) showStockError('Market data unavailable');
-        }
-        loadStock();
-        // Refresh stock price every 5 minutes during page session
-        setInterval(loadStock, 300000);
         
 
         

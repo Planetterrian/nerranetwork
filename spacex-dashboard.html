@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><meta name="description" content="Live SpaceX launch dashboard — countdown to the next launch, time since the last one, launch cadence, the upcoming manifest, and the SPCX market picture.">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><meta name="description" content="Live SpaceX launch dashboard — countdown to the next launch, time since the last one, launch cadence, the fleet, Starship flights and the upcoming manifest.">
     
-    <title>SpaceX Launch Dashboard — Next Launch Countdown, Cadence & SPCX | Nerra Network</title>
+    <title>SpaceX Launch Dashboard — Next Launch Countdown, Cadence & Fleet | Nerra Network</title>
     <meta name="theme-color" content="#1A5CFF"><!-- Open Graph -->
     <meta property="og:title" content="SpaceX Launch Dashboard | Nerra Network">
-    <meta property="og:description" content="Live SpaceX launch dashboard — countdown to the next launch, time since the last one, launch cadence, the upcoming manifest, and the SPCX market picture. The companion to the SpaceX Daily podcast.">
+    <meta property="og:description" content="Live SpaceX launch dashboard — countdown to the next launch, time since the last one, launch cadence, the fleet, Starship flights and the upcoming manifest. The companion to the SpaceX Daily podcast.">
     <meta property="og:type" content="website">
     <meta property="og:image" content="https://nerranetwork.com/assets/share/shows/spacex.jpg">
     <meta property="og:image:width" content="1200">
@@ -20,7 +20,7 @@
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="SpaceX Launch Dashboard | Nerra Network">
-    <meta name="twitter:description" content="Live SpaceX launch dashboard — countdown to the next launch, time since the last one, launch cadence, the upcoming manifest, and the SPCX market picture. The companion to the SpaceX Daily podcast.">
+    <meta name="twitter:description" content="Live SpaceX launch dashboard — countdown to the next launch, time since the last one, launch cadence, the fleet, Starship flights and the upcoming manifest. The companion to the SpaceX Daily podcast.">
     <meta name="twitter:image" content="https://nerranetwork.com/assets/share/shows/spacex.jpg">
     <meta name="twitter:image:alt" content="SpaceX Daily, a Nerra Network podcast: Follow SpaceX as a public company — launches, Starlink, Starship, and the SPCX market picture, every day."><meta name="twitter:site" content="@nerranetwork">
     <meta name="twitter:creator" content="@nerranetwork">
@@ -71,7 +71,7 @@
     <!-- Shared CSS -->
     <link rel="stylesheet" href="styles/main.css?v=7020043a">
     <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://nerranetwork.com/spacex-dashboard.html#webpage","url":"https://nerranetwork.com/spacex-dashboard.html","name":"SpaceX Launch Dashboard","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Nerra Network","url":"https://nerranetwork.com/"},"publisher":{"@type":"Organization","name":"Nerra Network","url":"https://nerranetwork.com/"},"description":"Live SpaceX launch dashboard — countdown to the next launch, time since the last one, launch cadence, the upcoming manifest, and the SPCX market picture. The companion to the SpaceX Daily podcast.","breadcrumb":{"@id":"https://nerranetwork.com/spacex-dashboard.html#breadcrumb"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Nerra Network","item":"https://nerranetwork.com/"},{"@type":"ListItem","position":2,"name":"SpaceX Launch Dashboard","item":"https://nerranetwork.com/spacex-dashboard.html"}],"@id":"https://nerranetwork.com/spacex-dashboard.html#breadcrumb"}]}
+{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://nerranetwork.com/spacex-dashboard.html#webpage","url":"https://nerranetwork.com/spacex-dashboard.html","name":"SpaceX Launch Dashboard","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Nerra Network","url":"https://nerranetwork.com/"},"publisher":{"@type":"Organization","name":"Nerra Network","url":"https://nerranetwork.com/"},"description":"Live SpaceX launch dashboard — countdown to the next launch, time since the last one, launch cadence, the fleet, Starship flights and the upcoming manifest. The companion to the SpaceX Daily podcast.","breadcrumb":{"@id":"https://nerranetwork.com/spacex-dashboard.html#breadcrumb"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Nerra Network","item":"https://nerranetwork.com/"},{"@type":"ListItem","position":2,"name":"SpaceX Launch Dashboard","item":"https://nerranetwork.com/spacex-dashboard.html"}],"@id":"https://nerranetwork.com/spacex-dashboard.html#breadcrumb"}]}
     </script>
 
     
@@ -942,7 +942,7 @@
     <div class="spx-container">
       <div class="spx-kicker"><span class="dot"></span> SpaceX Launch Dashboard · Live</div>
       <h1 class="spx-h1">Next SpaceX Launch</h1>
-      <p class="spx-sub">A live countdown to the next launch, time since the last one, cadence, and the SPCX market picture — the companion dashboard to <a href="spacex.html" style="color:var(--spx-cyan);">SpaceX Daily</a>.</p>
+      <p class="spx-sub">A live countdown to the next launch, time since the last one, launch cadence, the fleet, and Starship — the companion dashboard to <a href="spacex.html" style="color:var(--spx-cyan);">SpaceX Daily</a>.</p>
 
       <div id="spxNext">
         <div class="spx-countdown" id="spxCountdown">
@@ -970,17 +970,11 @@
     </div>
   </div>
 
-  <div class="spx-grid">
+  <div class="spx-grid" style="grid-template-columns:minmax(0,1fr);">
     <div class="spx-panel">
       <h2>Time since last launch</h2>
       <div class="spx-since" id="spxSince">—</div>
       <p class="spx-muted" id="spxLast" style="margin:0.4rem 0 0;">—</p>
-    </div>
-    <div class="spx-panel">
-      <h2>SPCX</h2>
-      <div class="spx-spcx"><span class="px" id="spxPx">—</span><span class="ch" id="spxChg"></span></div>
-      <p class="spx-muted" id="spxPxNote" style="margin:0.4rem 0 0;">Nasdaq: SPCX</p>
-      <p class="spx-disclaimer">Not financial advice.</p>
     </div>
   </div>
 
@@ -1924,49 +1918,7 @@
     renderUpcoming(LL ? LL.upcomingAhead(data.upcoming) : data.upcoming);
   }
 
-  // SPCX price — show the cached pipeline snapshot immediately, then upgrade
-  // to a LIVE Yahoo quote so the dashboard reflects the current price during
-  // the trading day instead of the pre-market run's closing snapshot. Mirrors
-  // the Tesla page's cache-primary + Yahoo-fallback widget.
-  function applyPrice(d, marketState){
-    if(!d || !(d.price>0)) return;
-    document.getElementById('spxPx').textContent='$'+Number(d.price).toFixed(2);
-    const prev=Number(d.prev_close)||0;
-    if(prev>0){
-      const ch=(d.price-prev), pct=(ch/prev*100);
-      const up=ch>=0; const el=document.getElementById('spxChg');
-      el.textContent=(up?'+':'')+ch.toFixed(2)+' ('+(up?'+':'')+pct.toFixed(2)+'%)';
-      el.className='ch '+(up?'up':'down');
-    }
-    const note=document.getElementById('spxPxNote');
-    if(note){
-      const ms=String(marketState||'').toUpperCase();
-      let suffix='';
-      if(ms==='PRE') suffix=' · Pre-Market';
-      else if(ms.includes('POST')) suffix=' · After Hours';
-      else if(ms==='REGULAR') suffix=' · Live';
-      note.textContent='Nasdaq: SPCX'+suffix;
-    }
-  }
-  async function loadSpcx(){
-    // PRIMARY: same-origin snapshot written each pipeline run (no CORS).
-    try{
-      const r=await fetch('/api/spcx.json',{cache:'no-cache',signal:AbortSignal.timeout(4000)});
-      if(r.ok){ const c=await r.json(); if(c.price>0) applyPrice(c, c.market_state||null); }
-    }catch(_){}
-    // UPGRADE: the network's own markets route (workers/gallery/src/
-    // markets.ts; Nov 3 2026 — this used to go to Yahoo through two free
-    // CORS proxies). Only overwrites when it returns a valid quote.
-    try{
-      const resp=await fetch('https://api.nerranetwork.com/api/markets?symbols=SPCX',{mode:'cors',credentials:'omit',signal:AbortSignal.timeout(6000)});
-      if(resp.ok){
-        const body=await resp.json();
-        const q=((body&&body.quotes)||[]).find(x=>x&&x.symbol==='SPCX');
-        if(q&&q.price>0&&q.prev_close>0){ applyPrice({price:q.price, prev_close:q.prev_close}, q.state==='live'?'REGULAR':'CLOSED'); }
-      }
-    }catch(_){}
-  }
-
+  
   // PRIMARY: same-origin cache written by the pipeline. Fallback: live API.
   fetch('/api/spacex_launches.json',{cache:'no-cache'})
     .then(r=>r.ok?r.json():Promise.reject())
@@ -1982,8 +1934,7 @@
         }); }).catch(()=>{ document.getElementById('spxMission').textContent='Launch data is temporarily unavailable — check spacex.com/launches.'; });
     });
 
-  loadSpcx();
-  setInterval(loadSpcx, 300000);  // refresh live price every 5 min during the session
+  
 
   tick(); setInterval(tick, 1000);
   // While the page stays open the schedule is re-read as its kept answer ages out.
