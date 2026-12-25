@@ -2977,12 +2977,14 @@ def _load_narrative_data(slug):
         return None
 
 
-def generate_narrative_page(slug, *, dry_run=False):
+def generate_narrative_page(slug, *, dry_run=False, output_dir=None):
     """Generate the public Narrative Tracker page for a memory-enabled show.
 
     Generic counterpart to generate_tesla_narrative_page (Tesla keeps its own,
     richer page). No-ops cleanly when the show has no memory config or no
     committed tracker yet.
+
+    *output_dir* redirects the write, as in ``generate_show_page``.
     """
     from engine import show_memory
     cfg = NETWORK_SHOWS.get(slug)
@@ -3031,7 +3033,8 @@ def generate_narrative_page(slug, *, dry_run=False):
         "all_shows": _build_all_shows_list(),
     }
     html = template.render(**context)
-    out_path = ROOT / cfg["show_page"].replace(".html", "-narrative.html")
+    out_path = (Path(output_dir) if output_dir else ROOT) / cfg["show_page"].replace(
+        ".html", "-narrative.html")
     if dry_run:
         print(f"[dry-run] Would write {out_path}")
         return out_path
