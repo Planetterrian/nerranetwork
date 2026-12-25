@@ -1,0 +1,280 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:28.880
+HandyMem uses a few jewels per session to store raw conversation turns on phones and raspberry pi. This is Models &amp; Agents, Episode 275. Alibaba's meeting video agents, a peer-weighted leaderboard, and DeepMind's office task tests sit after this, then things to try. HandyMem in an archive NLP paper resolves dates with rules, re-ranks with a cross encoder, and answers with a single 1.7 billion reader call.
+
+00:00:28.880 --> 00:00:35.140
+without an LLM right on every turn, running end-to-end on Android, iPhone, and Raspberry
+
+00:00:35.140 --> 00:00:36.060
+Pi 5.
+
+00:00:36.520 --> 00:00:41.400
+Once a turn lands, it is searchable moments later, even if the phone is busy with other
+
+00:00:41.400 --> 00:00:41.960
+requests.
+
+00:00:42.640 --> 00:00:48.220
+On Locomot and a held out benchmark, it beat at least 9 of 11 local configurations of
+
+00:00:48.220 --> 00:00:49.140
+published systems.
+
+00:00:49.560 --> 00:00:55.540
+It uses far less energy than LLM written memory, and a full session costs less than 3 published
+
+00:00:55.540 --> 00:00:57.440
+LLM writers on the same hardware.
+
+00:00:57.440 --> 00:01:04.314
+Alibaba researchers built Omni co-work according to the decoder to see whether agents can watch
+
+00:01:04.314 --> 00:01:08.254
+meeting video and then make the file edits the conversation called for.
+
+00:01:08.654 --> 00:01:13.434
+The strongest models failed at almost every task while humans succeeded on most.
+
+00:01:14.134 --> 00:01:19.294
+The tasks required tracking spoken intent into concrete edits and linking discussion points
+
+00:01:19.294 --> 00:01:22.494
+to file modifications across common productivity tools.
+
+00:01:22.494 --> 00:01:29.842
+Peer Eval ranks models with anonymous head-to-head verdicts, and PRD Peer rank described on archive
+
+00:01:30.222 --> 00:01:33.642
+waits every judge by how peers score that judge's own answers.
+
+00:01:34.202 --> 00:01:41.042
+A seven model study collected 40,156 judgments, and each judge preferred its own answers by
+
+00:01:41.042 --> 00:01:46.982
+up to 36 points, waiting by peers removed position bias, and agreed with LM Arena human
+
+00:01:46.982 --> 00:01:49.322
+votes more often than single judge setups.
+
+00:01:49.322 --> 00:01:55.262
+The toolkit installs with PIP and includes command line tools that generate answers, score
+
+00:01:55.262 --> 00:02:00.382
+each pair in both display orders, and emit bootstrap confidence intervals and ratings on
+
+00:02:00.382 --> 00:02:01.242
+an elo scale.
+
+00:02:01.762 --> 00:02:05.542
+Self-preference and position bias are diagnosed from the verdicts themselves.
+
+00:02:06.782 --> 00:02:12.002
+Voting among agents in a Google DeepMind test covered by crypto briefing, removed cheaters
+
+00:02:12.002 --> 00:02:13.422
+in multi-agent settings.
+
+00:02:14.002 --> 00:02:19.382
+Dishonus participants were dropped while rewards for honest ones were preserved, avoiding the collateral
+
+00:02:19.382 --> 00:02:23.482
+damage to cooperative agents that traditional penalty systems often produce.
+
+00:02:24.532 --> 00:02:29.812
+DeepMind's multiverse benchmark, covered by the decoder, tests 12 models on replicas
+
+00:02:29.812 --> 00:02:32.632
+of Gmail, Slack, and 33 other services.
+
+00:02:33.232 --> 00:02:36.532
+GPT-6 Astro reached roughly 70% success.
+
+00:02:37.272 --> 00:02:42.252
+Failures mostly came from agents not asking users for missing information, leaving nearly
+
+00:02:42.252 --> 00:02:44.612
+30% of routine tasks incomplete.
+
+00:02:44.612 --> 00:02:50.876
+8. Slashy Labs and EcoGPT released three models that rewrite AI text to sound human
+
+00:02:50.876 --> 00:02:55.916
+or detect those rewrites. Two models focus on humanization while the third attempts
+
+00:02:55.916 --> 00:03:01.760
+detection, and the reported success rates have not been independently verified. Knowledge
+
+00:03:01.760 --> 00:03:07.440
+distillation from domain expert teachers plus noise contrast of estimation loss and archive
+
+00:03:07.440 --> 00:03:14.100
+NLP paper finds, trained a single compact student model. That student matches teacher perplexities
+
+00:03:14.100 --> 00:03:19.860
+on their expert domains, while remaining self-normalize for 30% faster first-pass decoding
+
+00:03:19.860 --> 00:03:25.620
+than full softmax baselines. On a large multi-domain English speech recognition data set,
+
+00:03:26.060 --> 00:03:31.120
+it improved word error rate by more than 8% relative to a 4-gram count model trained
+
+00:03:31.120 --> 00:03:32.660
+on over 10 billion words.
+
+00:03:33.677 --> 00:03:39.017
+ALIT evaluates tool-calling decisions across 100 human authored Turkish conversations spanning
+
+00:03:39.017 --> 00:03:39.877
+11 domains.
+
+00:03:39.877 --> 00:03:47.137
+genes. Gemma IV-26BA-4B, it took first on the 17-entry Turkish function calling leaderboard
+
+00:03:47.137 --> 00:03:54.017
+at 90.94% on the primary decision score. When post-result stops and easy decisions were
+
+00:03:54.017 --> 00:03:59.497
+removed, median pairwise gaps widened, and statistically significant detections did not
+
+00:03:59.497 --> 00:04:05.871
+increase after correction. Dual-index triplet retrieval stores LLM extracted triplets as
+
+00:04:05.871 --> 00:04:08.871
+an extra index inside an ordinary text search engine.
+
+00:04:09.431 --> 00:04:15.991
+On a 26,000 document Korean support corpus, the dual index raised recall at 10 by 9.1
+
+00:04:15.991 --> 00:04:23.471
+points over text only, an average answer accuracy climbed 4.6 points over 4 GPT 5.1 runs,
+
+00:04:23.991 --> 00:04:27.031
+with 0.3 to 0.9% extra latency.
+
+00:04:27.691 --> 00:04:34.011
+The same dual index approach also led end-to-end on multi-hop rag against Hippo rag 2, with two
+
+00:04:34.011 --> 00:04:39.151
+different answer LLMs, and there was no lift on hotpot QA because retrieval there was
+
+00:04:39.151 --> 00:04:40.491
+already near saturation.
+
+00:04:41.504 --> 00:04:47.224
+Re-ranking a hybrid pool of the top 50 candidates, with a cross encoder raised answer accuracy
+
+00:04:47.224 --> 00:04:55.584
+by 22.6 percentage points on LongMemEVAL and 11.0 points on low-como when the budget was 512
+
+00:04:55.584 --> 00:04:56.144
+tokens.
+
+00:04:56.144 --> 00:05:05.524
+growing that pool to the top 100 at 2048 tokens, moved accuracy from 60.0% to 66.0%
+
+00:05:05.524 --> 00:05:11.644
+and budget utilization from 76.7% to 99.8%.
+
+00:05:11.644 --> 00:05:17.364
+Zero-shot re-ranking improved annotated evidence coverage in every dataset budget condition tested
+
+00:05:17.364 --> 00:05:22.224
+and fine-tuned re-ranking had no consistent accuracy edge over zero-shot.
+
+00:05:22.224 --> 00:05:28.822
+In a separate dispatch, a New York Times reporter tested an AI agent on holiday shopping and
+
+00:05:28.822 --> 00:05:35.082
+found it handled most tasks but still required human oversight for edge cases. Simon Willison noted
+
+00:05:35.082 --> 00:05:41.578
+he appeared in a post-credit scene of an AI-generated Pelican video. If you need private conversational
+
+00:05:41.578 --> 00:05:47.798
+memory without repeated LLM rights, test handy-mem on an Android phone or Raspberry Pi 5.
+
+00:05:47.798 --> 00:05:54.318
+Run PiriVal on your own model set to generate bias-reduced leaderboards that better match human preferences.
+
+00:05:54.918 --> 00:06:02.018
+Evaluate the dual index triplet approach on your own retrieval corpus to measure recall gains without adding a separate graph database.
+
+00:06:02.738 --> 00:06:10.958
+Check the domain robust distilled language model results if you maintain multi-domain speech or tech systems that must stay compact and fast.
+
+00:06:10.958 --> 00:06:18.411
+A private open AI compatible MLX server on an Apple M4 Pro with 48 gigabytes of unified
+
+00:06:18.411 --> 00:06:23.951
+memory is where we pop the hood in an archive evaluation of three local configurations
+
+00:06:23.951 --> 00:06:25.631
+against seven hosted ones.
+
+00:06:25.991 --> 00:06:32.531
+The comparison ran 57 tasks spanning mathematics, knowledge, instruction following, code, tool
+
+00:06:32.531 --> 00:06:37.371
+calling, refusals, and retrieval from contexts up to 32,000 tokens.
+
+00:06:37.371 --> 00:06:42.871
+The mixture of experts model delivered six times the speed of its dense counterpart at matched
+
+00:06:42.871 --> 00:06:49.651
+accuracy, and the fastest local setups first token arrived in 0.19 to 0.35 seconds,
+
+00:06:50.091 --> 00:06:53.991
+again 0.86 to 2.30 seconds from hosted models.
+
+00:06:54.491 --> 00:07:01.051
+Hosted systems still generated text 1.6 to 6.1 times faster once started, and they completed
+
+00:07:01.051 --> 00:07:08.151
+We did 32,000 token document questions in 2.0 to 3.7 seconds versus 70 to 89 seconds locally.
+
+00:07:08.711 --> 00:07:13.571
+A single consumer machine can serve as a zero marginal cost private assistant for short
+
+00:07:13.571 --> 00:07:14.431
+context work.
+
+00:07:14.951 --> 00:07:18.691
+Yet long context retrieval remains the primary practical constraint.
+
+00:07:19.311 --> 00:07:24.611
+So first token latency and privacy outrank raw generation throughput when context lengths
+
+00:07:24.611 --> 00:07:25.351
+stay modest.
+
+00:07:25.931 --> 00:07:31.011
+Before we go, this week is the named window for testing privacy sensitive agents and
+
+00:07:31.011 --> 00:07:33.031
+reproducible evaluation pipelines.
+
+00:07:33.691 --> 00:07:35.411
+That's models and agents for today.
+
+00:07:36.031 --> 00:07:37.471
+The AI world moves fast.
+
+00:07:37.971 --> 00:07:38.971
+We'll help you keep up.
+
+00:07:39.311 --> 00:07:39.931
+See you tomorrow.
+
+00:07:40.551 --> 00:07:45.091
+If this show earns a place in your day, follow it in your podcast app so the next episode
+
+00:07:45.091 --> 00:07:45.991
+is waiting for you.
+
+00:07:46.471 --> 00:07:49.491
+This episode used AI voice synthesis of my voice.
+
+00:07:50.011 --> 00:07:52.351
+Editorial selection and analysis are my own.

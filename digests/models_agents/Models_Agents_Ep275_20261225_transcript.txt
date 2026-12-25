@@ -1,0 +1,93 @@
+HandyMem uses a few jewels per session to store raw conversation turns on phones and raspberry pi. This is Models & Agents, Episode 275. Alibaba's meeting video agents, a peer-weighted leaderboard, and DeepMind's office task tests sit after this, then things to try. HandyMem in an archive NLP paper resolves dates with rules, re-ranks with a cross encoder, and answers with a single 1.7 billion reader call.
+without an LLM right on every turn, running end-to-end on Android, iPhone, and Raspberry
+Pi 5.
+Once a turn lands, it is searchable moments later, even if the phone is busy with other
+requests.
+On Locomot and a held out benchmark, it beat at least 9 of 11 local configurations of
+published systems.
+It uses far less energy than LLM written memory, and a full session costs less than 3 published
+LLM writers on the same hardware.
+Alibaba researchers built Omni co-work according to the decoder to see whether agents can watch
+meeting video and then make the file edits the conversation called for.
+The strongest models failed at almost every task while humans succeeded on most.
+The tasks required tracking spoken intent into concrete edits and linking discussion points
+to file modifications across common productivity tools.
+Peer Eval ranks models with anonymous head-to-head verdicts, and PRD Peer rank described on archive
+waits every judge by how peers score that judge's own answers.
+A seven model study collected 40,156 judgments, and each judge preferred its own answers by
+up to 36 points, waiting by peers removed position bias, and agreed with LM Arena human
+votes more often than single judge setups.
+The toolkit installs with PIP and includes command line tools that generate answers, score
+each pair in both display orders, and emit bootstrap confidence intervals and ratings on
+an elo scale.
+Self-preference and position bias are diagnosed from the verdicts themselves.
+Voting among agents in a Google DeepMind test covered by crypto briefing, removed cheaters
+in multi-agent settings.
+Dishonus participants were dropped while rewards for honest ones were preserved, avoiding the collateral
+damage to cooperative agents that traditional penalty systems often produce.
+DeepMind's multiverse benchmark, covered by the decoder, tests 12 models on replicas
+of Gmail, Slack, and 33 other services.
+GPT-6 Astro reached roughly 70% success.
+Failures mostly came from agents not asking users for missing information, leaving nearly
+30% of routine tasks incomplete.
+8. Slashy Labs and EcoGPT released three models that rewrite AI text to sound human
+or detect those rewrites. Two models focus on humanization while the third attempts
+detection, and the reported success rates have not been independently verified. Knowledge
+distillation from domain expert teachers plus noise contrast of estimation loss and archive
+NLP paper finds, trained a single compact student model. That student matches teacher perplexities
+on their expert domains, while remaining self-normalize for 30% faster first-pass decoding
+than full softmax baselines. On a large multi-domain English speech recognition data set,
+it improved word error rate by more than 8% relative to a 4-gram count model trained
+on over 10 billion words.
+ALIT evaluates tool-calling decisions across 100 human authored Turkish conversations spanning
+11 domains.
+genes. Gemma IV-26BA-4B, it took first on the 17-entry Turkish function calling leaderboard
+at 90.94% on the primary decision score. When post-result stops and easy decisions were
+removed, median pairwise gaps widened, and statistically significant detections did not
+increase after correction. Dual-index triplet retrieval stores LLM extracted triplets as
+an extra index inside an ordinary text search engine.
+On a 26,000 document Korean support corpus, the dual index raised recall at 10 by 9.1
+points over text only, an average answer accuracy climbed 4.6 points over 4 GPT 5.1 runs,
+with 0.3 to 0.9% extra latency.
+The same dual index approach also led end-to-end on multi-hop rag against Hippo rag 2, with two
+different answer LLMs, and there was no lift on hotpot QA because retrieval there was
+already near saturation.
+Re-ranking a hybrid pool of the top 50 candidates, with a cross encoder raised answer accuracy
+by 22.6 percentage points on LongMemEVAL and 11.0 points on low-como when the budget was 512
+tokens.
+growing that pool to the top 100 at 2048 tokens, moved accuracy from 60.0% to 66.0%
+and budget utilization from 76.7% to 99.8%.
+Zero-shot re-ranking improved annotated evidence coverage in every dataset budget condition tested
+and fine-tuned re-ranking had no consistent accuracy edge over zero-shot.
+In a separate dispatch, a New York Times reporter tested an AI agent on holiday shopping and
+found it handled most tasks but still required human oversight for edge cases. Simon Willison noted
+he appeared in a post-credit scene of an AI-generated Pelican video. If you need private conversational
+memory without repeated LLM rights, test handy-mem on an Android phone or Raspberry Pi 5.
+Run PiriVal on your own model set to generate bias-reduced leaderboards that better match human preferences.
+Evaluate the dual index triplet approach on your own retrieval corpus to measure recall gains without adding a separate graph database.
+Check the domain robust distilled language model results if you maintain multi-domain speech or tech systems that must stay compact and fast.
+A private open AI compatible MLX server on an Apple M4 Pro with 48 gigabytes of unified
+memory is where we pop the hood in an archive evaluation of three local configurations
+against seven hosted ones.
+The comparison ran 57 tasks spanning mathematics, knowledge, instruction following, code, tool
+calling, refusals, and retrieval from contexts up to 32,000 tokens.
+The mixture of experts model delivered six times the speed of its dense counterpart at matched
+accuracy, and the fastest local setups first token arrived in 0.19 to 0.35 seconds,
+again 0.86 to 2.30 seconds from hosted models.
+Hosted systems still generated text 1.6 to 6.1 times faster once started, and they completed
+We did 32,000 token document questions in 2.0 to 3.7 seconds versus 70 to 89 seconds locally.
+A single consumer machine can serve as a zero marginal cost private assistant for short
+context work.
+Yet long context retrieval remains the primary practical constraint.
+So first token latency and privacy outrank raw generation throughput when context lengths
+stay modest.
+Before we go, this week is the named window for testing privacy sensitive agents and
+reproducible evaluation pipelines.
+That's models and agents for today.
+The AI world moves fast.
+We'll help you keep up.
+See you tomorrow.
+If this show earns a place in your day, follow it in your podcast app so the next episode
+is waiting for you.
+This episode used AI voice synthesis of my voice.
+Editorial selection and analysis are my own.
