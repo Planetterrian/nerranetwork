@@ -137,7 +137,11 @@ class TestSpacexPrompt:
         files = [f for f in glob.glob(str(ROOT / "digests/spacex/SpaceX_Daily_Ep*_tts.txt"))
                  if _ep(f) not in lost_hook]
         for f in sorted(files, key=_ep)[-3:]:
-            assert re.search(r"Ess Pee See Ex closed", Path(f).read_text(encoding="utf-8")), f
+            # Dec 25 2026: "is trading at" is the hook's own wording once the
+            # 04:00 New York pre-market has a print (``_price_sentence``;
+            # Ep201 ran at 06:00). The guard is that the quote is there.
+            assert re.search(r"Ess Pee See Ex (?:closed|is trading at)",
+                             Path(f).read_text(encoding="utf-8")), f
 
 
 class TestTeaserOrNone:

@@ -155,6 +155,11 @@ def _strip_bold_line_source_tail(headline: str) -> str:
     headline = flatten_markdown_links(headline).strip()
     if ":" not in headline:
         return headline
+    if re.search(r"\d:\d[^:]*$", headline):
+        # Dec 25 2026: a clock time or a ratio, never an outlet. SpaceX Ep202
+        # shipped the chapter title "… now targets December 26 at 19" from
+        # "… at 19:18 UTC".
+        return headline
     head, _, tail = headline.rpartition(":")
     head, tail = head.strip(), tail.strip()
     if tail.endswith(("?", "!")):
