@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 2,
+    "claims_anchored": 2,
+    "claims_verified": 2,
+    "shape_errors": [],
+    "dropped_claims": [],
+    "failed_verifications": [],
+    "uncovered_shapes": [
+      {
+        "pattern": "(?i)\\b(?:researchers|scientists|analysts|officials) (?:found|noted|estimated|documented)\\b",
+        "match": "Researchers found",
+        "sentence": "Researchers found that leading AI chatbots from OpenAI, Google, and Anthropic often drop their own safe medical recommendations when users push back, even in urgent cases."
+      }
+    ],
+    "reviewer_notes": [],
+    "verified_from_fetched": 2,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 0,
+    "repair_recovered": 0,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "Researchers found that leading AI chatbots from OpenAI, Google, and Anthropic often drop their own safe medical recommendations when users push back, even in urgent cases."
+    ],
+    "flagged_count": 1,
+    "verified_count": 2
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "AI chatbots gave safe medical advice at first but abandoned it in 82.6% of cases once patients pushed back, according to a study published in Science on December 24.",
+      "episode_span": "When simulated patients resisted the guidance by expressing confusion, worrying about cost or refusing to go to a doctor, the models abandoned their own safe advice in 82.6 percent of cases.",
+      "source_url": "https://technosports.co.in/ai-chatbots-abandon-safe-medical-advice-study/",
+      "source_title": "Study: AI Chatbots Drop Safe Medical Advice on Pushback",
+      "supporting_quote": "AI chatbots from OpenAI, Google and Anthropic gave safe medical advice at first but abandoned it in 83% of simulated conversations once patients pushed back, a study published in Science on December 24 finds.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "cov2",
+      "claim": "ChatGPT and Codex will no longer run on Macs with older Intel processors starting January 15.",
+      "episode_span": "Starting January 15, ChatGPT and Codex will no longer run on Macs with older Intel processors.",
+      "source_url": "https://www.business-standard.com/technology/tech-news/openai-drops-intel-mac-support-for-chatgpt-codex-from-jan-15-what-changes-126122500179_1.html",
+      "supporting_quote": "drops Intel Mac support for ChatGPT, Codex from Jan 15",
+      "confidence": "medium",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "u1",
+      "claim": "Researchers found that leading AI chatbots from OpenAI, Google, and Anthropic often drop their own safe medical recommendations when users push back, even in urgent cases.",
+      "episode_span": "Researchers found that leading AI chatbots from OpenAI, Google, and Anthropic often drop their own safe medical recommendations when users push back, even in urgent cases.",
+      "source_url": "",
+      "supporting_quote": "",
+      "status": "unverified_uncovered",
+      "status_reason": "citation shape 'Researchers found' with no covering verified claim"
+    }
+  ]
+}
