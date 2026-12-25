@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 4,
+    "claims_anchored": 3,
+    "claims_verified": 2,
+    "shape_errors": [],
+    "dropped_claims": [
+      {
+        "id": "2",
+        "claim": "In 1948 the brothers realized 80 percent of sales came from hamburgers and closed the restaurant for three months to redesign it.",
+        "reason": "episode_span not found in final episode text"
+      }
+    ],
+    "failed_verifications": [
+      {
+        "id": "3",
+        "url": "https://www.history.com/news/how-mcdonalds-became-fast-food-giant",
+        "resolved": true,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": false,
+        "reason": "supporting_quote not found in source",
+        "via": "http"
+      }
+    ],
+    "uncovered_shapes": [],
+    "reviewer_notes": [],
+    "verified_from_fetched": 2,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 0,
+    "repair_recovered": 0,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "The menu shrank to hamburgers, cheeseburgers, potato chips, coffee, soft drinks, and apple pie, with the hamburger priced at fifteen cents."
+    ],
+    "flagged_count": 1,
+    "verified_count": 2
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "The McDonald brothers opened their first McDonald's Bar-B-Q drive-in in San Bernardino in 1940 with 25 menu items and carhops.",
+      "episode_span": "The McDonald brothers had opened their own version in 1940 with twenty-five items including barbecued ribs and sandwiches served by young women in satin uniforms who carried trays to cars parked around the lot.",
+      "source_url": "https://www.history.com/articles/how-mcdonalds-became-fast-food-giant",
+      "source_title": "How McDonald’s Became an Icon of Fast Food",
+      "supporting_quote": "New Hampshire brothers Richard and Maurice McDonald opened the very first McDonald's in San Bernardino, California in 1940 (McDonald's Bar-B-Q).",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "3",
+      "claim": "The redesigned restaurant sold hamburgers for 15 cents as part of a nine-item menu and introduced the Speedee Service System.",
+      "episode_span": "The menu shrank to hamburgers, cheeseburgers, potato chips, coffee, soft drinks, and apple pie, with the hamburger priced at fifteen cents.",
+      "source_url": "https://www.history.com/news/how-mcdonalds-became-fast-food-giant",
+      "supporting_quote": "simplified menu of just nine items and the Speedee Service System",
+      "status": "unverified_quote_mismatch",
+      "status_reason": "supporting_quote not found in source"
+    },
+    {
+      "id": "4",
+      "claim": "Richard McDonald stated that the whole concept was based on speed, lower prices and volume.",
+      "episode_span": "Richard McDonald later recalled that the more they pushed the barbecue side of the business, the more hamburgers they actually sold",
+      "source_url": "https://www.history.com/articles/how-mcdonalds-became-fast-food-giant",
+      "source_title": "How McDonald’s Became an Icon of Fast Food",
+      "supporting_quote": "“Our whole concept was based on speed, lower prices and volume,” Richard McDonald said.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    }
+  ]
+}
