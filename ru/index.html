@@ -984,6 +984,9 @@ body.lt-player-open { overflow: hidden; }
   }
   .lt-markets ul::-webkit-scrollbar { display: none; }
   .lt-mk-group { flex-wrap: nowrap; flex: none; }
+  /* With no quotes the strip is one launch: it wraps, nothing to swipe to. */
+  .lt-markets--launch ul { flex-wrap: wrap; overflow: visible; white-space: normal; -webkit-mask-image: none; mask-image: none; }
+  .lt-markets--launch .lt-mk-group { flex: 1 1 auto; flex-wrap: wrap; }
   .lt-schedule li { grid-template-columns: 8.6rem minmax(0, 1fr); }
   .lt-book { grid-template-columns: 76px minmax(0, 1fr); }
   .lt-book-cover { width: 76px; }
@@ -1311,7 +1314,7 @@ body.lt-player-open { overflow: hidden; }
 <div class="lt-front-top">
 <header class="lt-masthead container"><div class="lt-masthead-inner">
     <div class="lt-masthead-meta">
-        <time class="lt-dateline" datetime="2026-12-25">пятница, 25 декабря 2026</time>
+        <time class="lt-dateline" datetime="2026-12-26">суббота, 26 декабря 2026</time>
         <span>Обновлено <time datetime="2026-12-25T11:03:57Z">06:03 ET</time></span>
         <span>Новых выпусков сегодня: 4</span>
     </div>
@@ -1395,7 +1398,7 @@ body.lt-player-open { overflow: hidden; }
 </a>
         <div class="lt-lead-body">
             <div class="lt-meta">
-    <span class="lt-when"><span class="lt-today">Сегодня</span> <time datetime="2026-12-25T10:24:25Z">25 декабря 2026 · 05:24 ET</time></span>
+    <span class="lt-when"><time datetime="2026-12-25T10:24:25Z">25 декабря 2026 · 05:24 ET</time></span>
     
     
 </div>
@@ -1412,17 +1415,17 @@ body.lt-player-open { overflow: hidden; }
         <ol>
             
             <li style="--show-color:#1A5CFF;">
-                <p class="lt-kicker"><a href="../spacex.html">SpaceX Daily</a> <span class="lt-rail-when"><span class="lt-today">Сегодня</span> <time datetime="2026-12-25T10:55:51Z">25 декабря 2026 · 05:55 ET</time></span></p>
+                <p class="lt-kicker"><a href="../spacex.html">SpaceX Daily</a> <span class="lt-rail-when"><time datetime="2026-12-25T10:55:51Z">25 декабря 2026 · 05:55 ET</time></span></p>
                 <h3 class="lt-hl"><a href="../blog/spacex/ep203.html">Первый запуск Starship из Флориды теперь намечен на 27 января.</a></h3>
             </li>
             
             <li style="--show-color:#E31937;">
-                <p class="lt-kicker"><a href="../tesla.html">Tesla Shorts Time</a> <span class="lt-rail-when"><span class="lt-today">Сегодня</span> <time datetime="2026-12-25T11:03:57Z">25 декабря 2026 · 06:03 ET</time></span></p>
+                <p class="lt-kicker"><a href="../tesla.html">Tesla Shorts Time</a> <span class="lt-rail-when"><time datetime="2026-12-25T11:03:57Z">25 декабря 2026 · 06:03 ET</time></span></p>
                 <h3 class="lt-hl"><a href="../blog/tesla/ep706.html">Система безопасности Tesla Dual-Brain позволяет одному компьютеру взять управление при отказе другого, а простая схема-арбитр обеспечивает переключение.</a></h3>
             </li>
             
             <li style="--show-color:#017A99;">
-                <p class="lt-kicker"><a href="../planetterrian.html">Planetterrian Daily</a> <span class="lt-rail-when"><span class="lt-today">Сегодня</span> <time datetime="2026-12-25T10:16:23Z">25 декабря 2026 · 05:16 ET</time></span></p>
+                <p class="lt-kicker"><a href="../planetterrian.html">Planetterrian Daily</a> <span class="lt-rail-when"><time datetime="2026-12-25T10:16:23Z">25 декабря 2026 · 05:16 ET</time></span></p>
                 <h3 class="lt-hl"><a href="../blog/planetterrian/ep284.html">Исследователи Whitehead Institute выяснили, что одноклеточный паразит регулирует синтез белков иначе, чем клетки человека.</a></h3>
             </li>
             
@@ -1504,7 +1507,7 @@ body.lt-player-open { overflow: hidden; }
 </a>
             <h3 class="lt-hl"><a href="../blog/spacex/ep203.html">Первый запуск Starship из Флориды теперь намечен на 27 января.</a></h3>
             <div class="lt-meta">
-    <span class="lt-when"><span class="lt-today">Сегодня</span> <time datetime="2026-12-25T10:55:51Z">25 декабря 2026 · 05:55 ET</time></span>
+    <span class="lt-when"><time datetime="2026-12-25T10:55:51Z">25 декабря 2026 · 05:55 ET</time></span>
     
     
 </div>
@@ -1536,7 +1539,7 @@ body.lt-player-open { overflow: hidden; }
 </a>
             <h3 class="lt-hl"><a href="../blog/tesla/ep706.html">Система безопасности Tesla Dual-Brain позволяет одному компьютеру взять управление при отказе другого, а простая схема-арбитр обеспечивает переключение.</a></h3>
             <div class="lt-meta">
-    <span class="lt-when"><span class="lt-today">Сегодня</span> <time datetime="2026-12-25T11:03:57Z">25 декабря 2026 · 06:03 ET</time></span>
+    <span class="lt-when"><time datetime="2026-12-25T11:03:57Z">25 декабря 2026 · 06:03 ET</time></span>
     
     
 </div>
@@ -1569,7 +1572,7 @@ body.lt-player-open { overflow: hidden; }
 </p>
                 <h3 class="lt-hl"><a href="../blog/planetterrian/ep284.html">Исследователи Whitehead Institute выяснили, что одноклеточный паразит регулирует синтез белков иначе, чем клетки человека.</a></h3>
                 <div class="lt-meta">
-    <span class="lt-when"><span class="lt-today">Сегодня</span> <time datetime="2026-12-25T10:16:23Z">25 декабря 2026 · 05:16 ET</time></span>
+    <span class="lt-when"><time datetime="2026-12-25T10:16:23Z">25 декабря 2026 · 05:16 ET</time></span>
     <span class="lt-dot" aria-hidden="true">•</span><a href="../planetterrian.html">Слушать</a>
     <a class="nn-read" href="../blog/planetterrian/ep284.html"><span class="ic" aria-hidden="true"></span>Читать</a>
 </div>
