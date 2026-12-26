@@ -1232,17 +1232,6 @@ queue:
   produced: true
   episode_number: 95
   produced_date: '2026-12-26'
-- id: contract-types
-  title: Winner-Take-All, Index and Spread Contracts
-  brief: The main ways an event contract can be designed, from a contract paying a fixed amount if something happens, to one paying in proportion to a number such as a vote share, to one that pays only beyond a threshold, and what each design lets a price reveal, from a probability to an expected value or a median. Education only; never a recommendation, a pick or a strategy to follow.
-  category: mechanism
-  search: prediction markets contract design
-  require:
-  - prediction market|event contract|information market
-  exclude:
-  - cortical
-  arxiv: ti:"prediction market" AND abs:contract
-  produced: false
 - id: nowcasting
   title: 'Nowcasting: Measuring Today Before the Official Numbers'
   brief: How economists and epidemiologists estimate where things stand right now before the official numbers are published, using search queries, card payments and other fast data, what the published evaluations find about these nowcasts, and the well-known case of a search-based flu tracker that drifted off course. Education only; never a recommendation, a pick or a strategy to follow.
@@ -1275,37 +1264,16 @@ queue:
   - cortical
   arxiv: abs:"polling error"
   produced: false
-- id: expert-elicitation-versus-market-aggregation
-  title: Expert Elicitation versus Market Aggregation
-  brief: The segment reviews head-to-head comparisons of structured expert surveys and prediction-market prices. Studies measure calibration and resolution for both methods across domains. It highlights trade-offs in cost and timeliness. Education only; never a recommendation, a pick or a strategy to follow.
-  category: evidence
-  search: expert elicitation market comparison
-  require:
-  - expert elicitation
-  exclude:
-  - cortical
-  produced: false
-- id: the-policy-analysis-market-episode
-  title: The Policy Analysis Market Episode Revisited
-  brief: The segment recounts the design and rapid termination of a government-sponsored market on geopolitical events. Archival papers detail the contract structure and the public controversy that followed. It illustrates early institutional resistance to prediction markets inside the state. Education only; never a recommendation, a pick or a strategy to follow.
-  category: history
-  search: Policy Analysis Market
-  require:
-  - policy analysis
-  exclude:
-  - cortical
-  produced: false
-- id: question-design
-  title: How a Question Is Written Changes the Price
-  brief: 'Why the wording of a contract matters: deadlines, edge cases, which source decides, and what happens when an event almost happens. How venues write resolution criteria, the disputes that ambiguous wording has caused, and how a reader can check what a contract actually pays on before reading its price. Education only; never a recommendation, a pick or a strategy to follow.'
+- id: contract-types
+  title: Winner-Take-All, Index and Spread Contracts
+  brief: The main ways an event contract can be designed, from a contract paying a fixed amount if something happens, to one paying in proportion to a number such as a vote share, to one that pays only beyond a threshold, and what each design lets a price reveal, from a probability to an expected value or a median. Education only; never a recommendation, a pick or a strategy to follow.
   category: mechanism
-  search: prediction market question wording resolution criteria disputes ambiguity
+  search: prediction markets contract design
   require:
-  - resolution|criteria|wording|ambigu|dispute
-  - prediction market|event contract|Polymarket|Kalshi
+  - prediction market|event contract|information market
   exclude:
   - cortical
-  arxiv: abs:"prediction market" AND abs:resolution
+  arxiv: ti:"prediction market" AND abs:contract
   produced: false
 - id: clinical-versus-statistical
   title: 'Formulas Against Experts: Clinical Versus Statistical Prediction'
@@ -1340,58 +1308,17 @@ queue:
   - cortical
   arxiv: abs:"market selection" AND abs:beliefs
   produced: false
-- id: weather-derivative-markets-and-agricultural
-  title: Weather-Derivative Markets and Agricultural Hedging
-  brief: The segment reviews markets whose payoffs depend on temperature or rainfall indices. Empirical studies compare prices with meteorological forecasts. The work illustrates hedging use outside political events. Education only; never a recommendation, a pick or a strategy to follow.
-  category: evidence
-  search: weather derivative market
-  require:
-  - weather derivative
-  exclude:
-  - cortical
-  produced: false
-- id: the-iowa-electronic-markets-academic
-  title: The Iowa Electronic Markets Academic Series
-  brief: The segment traces the university-run markets that served as test beds for real-money election contracts. Published accounts describe rule evolution and regulatory accommodations obtained. It places these markets as the bridge between laboratory work and commercial venues. Education only; never a recommendation, a pick or a strategy to follow.
-  category: history
-  search: Iowa Electronic Markets history
-  require:
-  - iowa electronic
-  exclude:
-  - cortical
-  produced: false
-- id: logarithmic-market-scoring-rules-in
-  title: Logarithmic Market Scoring Rules in Practice
-  brief: The segment describes an automated market maker that updates prices with a logarithmic scoring function and keeps the book balanced. Published work examines how the rule bounds loss for the operator and shapes trader incentives. It shows why such makers suit thin or combinatorial event markets. Education only; never a recommendation, a pick or a strategy to follow.
+- id: question-design
+  title: How a Question Is Written Changes the Price
+  brief: 'Why the wording of a contract matters: deadlines, edge cases, which source decides, and what happens when an event almost happens. How venues write resolution criteria, the disputes that ambiguous wording has caused, and how a reader can check what a contract actually pays on before reading its price. Education only; never a recommendation, a pick or a strategy to follow.'
   category: mechanism
-  search: Logarithmic Market Scoring Rule
+  search: prediction market question wording resolution criteria disputes ambiguity
   require:
-  - scoring rule
+  - resolution|criteria|wording|ambigu|dispute
+  - prediction market|event contract|Polymarket|Kalshi
   exclude:
   - cortical
-  arxiv: ti:Logarithmic Market Scoring
-  produced: false
-- id: media-and-markets-odds-on-air
-  title: 'Odds on the News: When Broadcasters Show Market Prices'
-  brief: How news organisations have started displaying market prices, the commercial arrangements behind some of them, the newsroom ethics guidance on reporting a price as a forecast, and the difference between a price and a poll for a viewer. Education only; never a recommendation, a pick or a view on which side is mispriced.
-  category: people
-  search: news media prediction market prices journalism ethics
-  require:
-  - media|journalis|news
-  exclude:
-  - cortical
-  arxiv: abs:"prediction market" AND abs:media
-  produced: false
-- id: event-contracts-vs-gambling-law
-  title: Event Contract or Bet? The Legal Line
-  brief: Why the same contract can be a regulated derivative in one jurisdiction and unlicensed gambling in another; the federal-versus-state contest in the US, the provincial regime in Canada, and how other countries draw the line. Education only; never a recommendation, a pick or a view on which side is mispriced.
-  category: regulation
-  search: event contracts gambling law jurisdiction
-  require:
-  - gambling|gaming|jurisdiction
-  exclude:
-  - cortical
-  arxiv: abs:"prediction market" AND (abs:gambling OR abs:regulation)
+  arxiv: abs:"prediction market" AND abs:resolution
   produced: false
 - id: probability-words
   title: 'What Likely Means: Words Against Numbers'
@@ -1425,69 +1352,16 @@ queue:
   - cortical
   arxiv: ti:Dutch book
   produced: false
-- id: forecast-combination-and-ensemble-methods
-  title: Forecast Combination and Ensemble Methods
-  brief: The segment reviews statistical techniques that blend market prices with other models. Studies test whether ensembles reduce error relative to any single source. The results guide weighting choices. Education only; never a recommendation, a pick or a strategy to follow.
-  category: evidence
-  search: forecast combination ensemble market
-  require:
-  - forecast combination
-  exclude:
-  - cortical
-  produced: false
-- id: marine-insurance-origins-of-modern
-  title: Marine Insurance Origins of Modern Contracts
-  brief: The segment traces seventeenth-century coffee-house markets that wrote policies on ship arrivals and losses. Historical accounts document how underwriters aggregated dispersed information. The parallel illustrates continuity in risk-transfer institutions. Education only; never a recommendation, a pick or a strategy to follow.
-  category: history
-  search: marine insurance prediction
-  require:
-  - marine insurance
-  exclude:
-  - cortical
-  produced: false
-- id: taxes-on-event-contracts
-  title: 'The Tax Line: How a Payout Is Taxed'
-  brief: How the United States and Canada treat a payout from an event contract (capital gain, gambling winnings or ordinary income), what the venue reports, why the regulatory label of the contract decides the tax treatment, and the difference between a regulated exchange and an offshore venue for a filer. Education only; never a recommendation, a pick or a view on which side is mispriced.
-  category: law
-  search: event contracts tax treatment Kalshi 1099 capital gains Canada
-  require:
-  - tax|1099|capital gain|CRA|IRS
-  - event contract|prediction market|Kalshi
-  exclude:
-  - cortical
-  arxiv: abs:"prediction market" AND abs:tax
-  produced: false
-- id: margin-requirements-and-trader-default
-  title: Margin Requirements and Trader Default Risk
-  brief: The segment explains how exchanges set collateral levels to cover potential losses. Modeling papers simulate default cascades under different margin regimes. The analysis shows price effects of tighter or looser rules. Education only; never a recommendation, a pick or a strategy to follow.
+- id: logarithmic-market-scoring-rules-in
+  title: Logarithmic Market Scoring Rules in Practice
+  brief: The segment describes an automated market maker that updates prices with a logarithmic scoring function and keeps the book balanced. Published work examines how the rule bounds loss for the operator and shapes trader incentives. It shows why such makers suit thin or combinatorial event markets. Education only; never a recommendation, a pick or a strategy to follow.
   category: mechanism
-  search: margin requirement prediction market
+  search: Logarithmic Market Scoring Rule
   require:
-  - margin requirement
+  - scoring rule
   exclude:
   - cortical
-  produced: false
-- id: public-perception-of-market-based
-  title: Public Perception of Market-Based Forecasts
-  brief: The segment reviews survey evidence on how audiences interpret and trust prices shown in news segments. Work measures whether viewers treat prices as predictions or as bets. It informs media presentation choices. Education only; never a recommendation, a pick or a strategy to follow.
-  category: people
-  search: public perception prediction market
-  require:
-  - public perception
-  exclude:
-  - cortical
-  produced: false
-- id: canada-event-contracts
-  title: Event Contracts in Canada
-  brief: 'Where a Canadian stands: provincial gambling regulators, the securities regulators'' view of event contracts, which venues accept Canadian traders and under what rules, and how the Criminal Code''s betting provisions apply. Education only; never a recommendation, a pick or a view on which side is mispriced.'
-  category: regulation
-  search: Canada prediction markets event contracts legal provincial regulator
-  require:
-  - Canad|Ontario|Quebec|British Columbia|AGCO|OSC
-  - prediction market|event contract|Polymarket|Kalshi
-  exclude:
-  - cortical
-  arxiv: abs:"prediction market" AND abs:Canada
+  arxiv: ti:Logarithmic Market Scoring
   produced: false
 - id: bayesian-truth-serum-for-honest
   title: Bayesian Truth Serum for Honest Reporting
@@ -1520,4 +1394,352 @@ queue:
   exclude:
   - cortical
   arxiv: ti:combinatorial prediction market
+  produced: false
+- id: expert-elicitation-versus-market-aggregation
+  title: Expert Elicitation versus Market Aggregation
+  brief: The segment reviews head-to-head comparisons of structured expert surveys and prediction-market prices. Studies measure calibration and resolution for both methods across domains. It highlights trade-offs in cost and timeliness. Education only; never a recommendation, a pick or a strategy to follow.
+  category: evidence
+  search: expert elicitation market comparison
+  require:
+  - expert elicitation
+  exclude:
+  - cortical
+  produced: false
+- id: the-policy-analysis-market-episode
+  title: The Policy Analysis Market Episode Revisited
+  brief: The segment recounts the design and rapid termination of a government-sponsored market on geopolitical events. Archival papers detail the contract structure and the public controversy that followed. It illustrates early institutional resistance to prediction markets inside the state. Education only; never a recommendation, a pick or a strategy to follow.
+  category: history
+  search: Policy Analysis Market
+  require:
+  - policy analysis
+  exclude:
+  - cortical
+  produced: false
+- id: margin-requirements-and-trader-default
+  title: Margin Requirements and Trader Default Risk
+  brief: The segment explains how exchanges set collateral levels to cover potential losses. Modeling papers simulate default cascades under different margin regimes. The analysis shows price effects of tighter or looser rules. Education only; never a recommendation, a pick or a strategy to follow.
+  category: mechanism
+  search: margin requirement prediction market
+  require:
+  - margin requirement
+  exclude:
+  - cortical
+  produced: false
+- id: event-contracts-vs-gambling-law
+  title: Event Contract or Bet? The Legal Line
+  brief: Why the same contract can be a regulated derivative in one jurisdiction and unlicensed gambling in another; the federal-versus-state contest in the US, the provincial regime in Canada, and how other countries draw the line. Education only; never a recommendation, a pick or a view on which side is mispriced.
+  category: regulation
+  search: event contracts gambling law jurisdiction
+  require:
+  - gambling|gaming|jurisdiction
+  exclude:
+  - cortical
+  arxiv: abs:"prediction market" AND (abs:gambling OR abs:regulation)
+  produced: false
+- id: peer-prediction-mechanisms-for-binary
+  title: Peer Prediction Mechanisms for Binary Events
+  brief: The segment presents scoring rules that elicit truthful reports without an observable ground truth by comparing answers across agents. Theoretical derivations show incentive compatibility under stochastic relevance. The material indicates how platforms can crowdsource forecasts when verification is delayed or impossible. Education only; never a recommendation, a pick or a strategy to follow.
+  category: research
+  search: peer prediction mechanism
+  require:
+  - peer prediction
+  exclude:
+  - cortical
+  arxiv: ti:peer prediction
+  produced: false
+- id: liquidity-withdrawal-during-high-uncertainty
+  title: Liquidity Withdrawal During High-Uncertainty Events
+  brief: The segment describes how market makers reduce quote sizes or exit when news arrival variance spikes. Experimental and observational studies document resulting price gaps and temporary mispricing. The explanation shows why thin books can produce misleading snapshots of belief. Education only; never a recommendation, a pick or a strategy to follow.
+  category: risk
+  search: liquidity withdrawal prediction market
+  require:
+  - liquidity
+  exclude:
+  - cortical
+  arxiv: ti:liquidity shock market
+  produced: false
+- id: risk-neutral-versus-physical-probabilities
+  title: Risk-Neutral versus Physical Probabilities in Event Prices
+  brief: The segment distinguishes the risk adjustment embedded in observed prices from the actual probability an event occurs. Asset-pricing models derive the wedge between the two measures. The explanation indicates why a price cannot be read directly as a physical forecast without further assumptions. Education only; never a recommendation, a pick or a strategy to follow.
+  category: theory
+  search: risk neutral probability prediction market
+  require:
+  - risk-neutral
+  exclude:
+  - cortical
+  arxiv: ti:risk-neutral probability
+  produced: false
+- id: weather-derivative-markets-and-agricultural
+  title: Weather-Derivative Markets and Agricultural Hedging
+  brief: The segment reviews markets whose payoffs depend on temperature or rainfall indices. Empirical studies compare prices with meteorological forecasts. The work illustrates hedging use outside political events. Education only; never a recommendation, a pick or a strategy to follow.
+  category: evidence
+  search: weather derivative market
+  require:
+  - weather derivative
+  exclude:
+  - cortical
+  produced: false
+- id: the-iowa-electronic-markets-academic
+  title: The Iowa Electronic Markets Academic Series
+  brief: The segment traces the university-run markets that served as test beds for real-money election contracts. Published accounts describe rule evolution and regulatory accommodations obtained. It places these markets as the bridge between laboratory work and commercial venues. Education only; never a recommendation, a pick or a strategy to follow.
+  category: history
+  search: Iowa Electronic Markets history
+  require:
+  - iowa electronic
+  exclude:
+  - cortical
+  produced: false
+- id: conditional-event-contracts-and-branching
+  title: Conditional Event Contracts and Branching Resolution
+  brief: The segment describes contracts whose payoff depends on an earlier outcome, creating sequential dependencies among prices. Empirical papers examine whether traders correctly propagate information across linked instruments. The explanation clarifies how a listener should interpret the implied joint distribution. Education only; never a recommendation, a pick or a strategy to follow.
+  category: mechanism
+  search: conditional prediction market
+  require:
+  - conditional
+  exclude:
+  - cortical
+  arxiv: ti:conditional market
+  produced: false
+- id: media-and-markets-odds-on-air
+  title: 'Odds on the News: When Broadcasters Show Market Prices'
+  brief: How news organisations have started displaying market prices, the commercial arrangements behind some of them, the newsroom ethics guidance on reporting a price as a forecast, and the difference between a price and a poll for a viewer. Education only; never a recommendation, a pick or a view on which side is mispriced.
+  category: people
+  search: news media prediction market prices journalism ethics
+  require:
+  - media|journalis|news
+  exclude:
+  - cortical
+  arxiv: abs:"prediction market" AND abs:media
+  produced: false
+- id: canada-event-contracts
+  title: Event Contracts in Canada
+  brief: 'Where a Canadian stands: provincial gambling regulators, the securities regulators'' view of event contracts, which venues accept Canadian traders and under what rules, and how the Criminal Code''s betting provisions apply. Education only; never a recommendation, a pick or a view on which side is mispriced.'
+  category: regulation
+  search: Canada prediction markets event contracts legal provincial regulator
+  require:
+  - Canad|Ontario|Quebec|British Columbia|AGCO|OSC
+  - prediction market|event contract|Polymarket|Kalshi
+  exclude:
+  - cortical
+  arxiv: abs:"prediction market" AND abs:Canada
+  produced: false
+- id: eliciting-continuous-distributions-with-binning
+  title: Eliciting Continuous Distributions with Binning
+  brief: The segment reviews techniques that ask participants to assign probabilities to intervals rather than point estimates. Validation studies compare recovered densities with realized outcomes. The account illustrates how researchers convert binned responses into usable density forecasts. Education only; never a recommendation, a pick or a strategy to follow.
+  category: research
+  search: binning elicitation forecast
+  require:
+  - binning
+  exclude:
+  - cortical
+  arxiv: ti:binning forecast
+  produced: false
+- id: crowding-out-of-informed-traders
+  title: Crowding-Out of Informed Traders by Noise
+  brief: The segment reviews models and evidence on how uninformed volume can raise adverse-selection costs and drive informed participants away. Field data from prediction platforms illustrate the resulting price distortions. The material clarifies when observed volume may reduce rather than improve information aggregation. Education only; never a recommendation, a pick or a strategy to follow.
+  category: risk
+  search: noise trader prediction market
+  require:
+  - noise trader
+  exclude:
+  - cortical
+  arxiv: ti:noise trader
+  produced: false
+- id: common-knowledge-and-price-formation
+  title: Common Knowledge and Price Formation
+  brief: The segment reviews how iterated elimination of non-rationalizable actions affects equilibrium prices when traders observe one another's trades. Theoretical papers formalize the conditions for prices to reveal all private information. The discussion shows the logical steps required for a price to become common knowledge. Education only; never a recommendation, a pick or a strategy to follow.
+  category: theory
+  search: common knowledge prediction market
+  require:
+  - common knowledge
+  exclude:
+  - cortical
+  arxiv: ti:common knowledge market
+  produced: false
+- id: forecast-combination-and-ensemble-methods
+  title: Forecast Combination and Ensemble Methods
+  brief: The segment reviews statistical techniques that blend market prices with other models. Studies test whether ensembles reduce error relative to any single source. The results guide weighting choices. Education only; never a recommendation, a pick or a strategy to follow.
+  category: evidence
+  search: forecast combination ensemble market
+  require:
+  - forecast combination
+  exclude:
+  - cortical
+  produced: false
+- id: marine-insurance-origins-of-modern
+  title: Marine Insurance Origins of Modern Contracts
+  brief: The segment traces seventeenth-century coffee-house markets that wrote policies on ship arrivals and losses. Historical accounts document how underwriters aggregated dispersed information. The parallel illustrates continuity in risk-transfer institutions. Education only; never a recommendation, a pick or a strategy to follow.
+  category: history
+  search: marine insurance prediction
+  require:
+  - marine insurance
+  exclude:
+  - cortical
+  produced: false
+- id: taxes-on-event-contracts
+  title: 'The Tax Line: How a Payout Is Taxed'
+  brief: How the United States and Canada treat a payout from an event contract (capital gain, gambling winnings or ordinary income), what the venue reports, why the regulatory label of the contract decides the tax treatment, and the difference between a regulated exchange and an offshore venue for a filer. Education only; never a recommendation, a pick or a view on which side is mispriced.
+  category: law
+  search: event contracts tax treatment Kalshi 1099 capital gains Canada
+  require:
+  - tax|1099|capital gain|CRA|IRS
+  - event contract|prediction market|Kalshi
+  exclude:
+  - cortical
+  arxiv: abs:"prediction market" AND abs:tax
+  produced: false
+- id: syndicated-liquidity-providers-in-prediction
+  title: Syndicated Liquidity Providers in Prediction Platforms
+  brief: The segment covers professional participants who post two-sided quotes across multiple contracts simultaneously. Studies of dealer behavior document inventory management and adverse-selection controls. The material shows why observed spreads reflect both risk bearing and information differences. Education only; never a recommendation, a pick or a strategy to follow.
+  category: mechanism
+  search: market maker prediction market
+  require:
+  - market maker
+  exclude:
+  - cortical
+  arxiv: ti:market maker AND prediction
+  produced: false
+- id: public-perception-of-market-based
+  title: Public Perception of Market-Based Forecasts
+  brief: The segment reviews survey evidence on how audiences interpret and trust prices shown in news segments. Work measures whether viewers treat prices as predictions or as bets. It informs media presentation choices. Education only; never a recommendation, a pick or a strategy to follow.
+  category: people
+  search: public perception prediction market
+  require:
+  - public perception
+  exclude:
+  - cortical
+  produced: false
+- id: state-level-restrictions-on-event
+  title: State-Level Restrictions on Event-Contract Trading
+  brief: The segment surveys statutes and enforcement actions that limit resident participation in prediction markets. Comparative analysis shows variation in definitions of illegal gambling. The account indicates how regulatory heterogeneity fragments liquidity across jurisdictions. Education only; never a recommendation, a pick or a strategy to follow.
+  category: regulation
+  search: state regulation prediction market
+  require:
+  - state regulation
+  exclude:
+  - cortical
+  produced: false
+- id: incentivized-confidence-intervals-in-forecasting
+  title: Incentivized Confidence Intervals in Forecasting Tournaments
+  brief: The segment examines tournament designs that reward both accuracy and stated precision through proper scoring of interval forecasts. Field experiments measure over- and under-confidence under different payment rules. The discussion shows how interval width conveys information beyond a central forecast. Education only; never a recommendation, a pick or a strategy to follow.
+  category: research
+  search: confidence interval forecasting tournament
+  require:
+  - confidence interval
+  exclude:
+  - cortical
+  arxiv: ti:confidence interval forecast
+  produced: false
+- id: counterparty-default-in-decentralized-platforms
+  title: Counterparty Default in Decentralized Platforms
+  brief: The segment outlines custody and collateral arrangements on blockchain-based exchanges and the settlement failures that can occur. Case studies track loss allocation after platform freezes or exploits. The discussion shows how custody structure affects the reliability of a displayed price. Education only; never a recommendation, a pick or a strategy to follow.
+  category: risk
+  search: counterparty risk decentralized prediction
+  require:
+  - counterparty
+  exclude:
+  - cortical
+  arxiv: ti:counterparty risk prediction
+  produced: false
+- id: higher-order-beliefs-in-prediction
+  title: Higher-Order Beliefs in Prediction Prices
+  brief: The segment explains how traders must forecast the forecasts of others, producing prices that embed beliefs about beliefs. Experimental designs isolate the effect of these layers on convergence. The account clarifies what an observer can and cannot recover from the final price. Education only; never a recommendation, a pick or a strategy to follow.
+  category: theory
+  search: higher order belief prediction market
+  require:
+  - higher-order
+  exclude:
+  - cortical
+  arxiv: ti:higher-order belief
+  produced: false
+- id: cross-market-arbitrage-after-regulatory
+  title: Cross-Market Arbitrage After Regulatory Shocks
+  brief: The segment reviews episodes in which trading venues faced sudden rule changes and how prices realigned across borders. Empirical work quantifies the speed and completeness of arbitrage flows. The material helps a listener judge whether a price discrepancy signals persistent mispricing. Education only; never a recommendation, a pick or a strategy to follow.
+  category: evidence
+  search: arbitrage prediction market regulation
+  require:
+  - arbitrage
+  exclude:
+  - cortical
+  produced: false
+- id: the-role-of-bucket-shops
+  title: The Role of Bucket Shops in Early Price Discovery
+  brief: The segment describes off-exchange venues that allowed small traders to bet on stock and commodity prices without owning the underlying. Historical studies examine how these markets influenced official exchange quotations. The discussion illustrates early regulatory responses that still shape today's venue rules. Education only; never a recommendation, a pick or a strategy to follow.
+  category: history
+  search: bucket shop prediction history
+  require:
+  - bucket shop
+  exclude:
+  - cortical
+  produced: false
+- id: cross-border-enforcement-of-prediction
+  title: Cross-Border Enforcement of Prediction-Market Judgments
+  brief: The segment examines conflicts-of-law problems when a platform is domiciled in one jurisdiction and traders reside in another. Case studies illustrate recognition or non-recognition of settlement rulings. The discussion shows how enforcement risk affects participant behavior and venue choice. Education only; never a recommendation, a pick or a strategy to follow.
+  category: law
+  search: cross border prediction market enforcement
+  require:
+  - cross-border
+  exclude:
+  - cortical
+  produced: false
+- id: price-discovery-in-low-probability
+  title: Price Discovery in Low-Probability Tail Contracts
+  brief: The segment examines how thin books for rare-event contracts still incorporate dispersed private signals. Laboratory and field experiments compare convergence speed under different information structures. The account indicates what a low price conveys when trading interest is sparse. Education only; never a recommendation, a pick or a strategy to follow.
+  category: mechanism
+  search: tail risk prediction market
+  require:
+  - tail
+  exclude:
+  - cortical
+  produced: false
+- id: narrative-use-of-prediction-prices
+  title: Narrative Use of Prediction Prices in Political Commentary
+  brief: The segment analyzes how pundits incorporate market movements into causal stories about campaigns or policy. Discourse studies identify patterns of post-hoc rationalization. The discussion shows how prices become inputs to broader interpretive frameworks rather than standalone statistics. Education only; never a recommendation, a pick or a strategy to follow.
+  category: people
+  search: narrative prediction market politics
+  require:
+  - narrative
+  exclude:
+  - cortical
+  produced: false
+- id: know-your-customer-rules-applied
+  title: Know-Your-Customer Rules Applied to Prediction Platforms
+  brief: The segment reviews anti-money-laundering and customer-identification requirements imposed on operators of event-contract venues. Implementation studies document onboarding friction and its effect on participation. The discussion shows how compliance shapes the observable trader population. Education only; never a recommendation, a pick or a strategy to follow.
+  category: regulation
+  search: KYC prediction market regulation
+  require:
+  - KYC
+  exclude:
+  - cortical
+  produced: false
+- id: automated-text-analysis-of-prediction
+  title: Automated Text Analysis of Prediction-Market Commentary
+  brief: The segment covers natural-language processing methods applied to trader forums and news feeds to extract sentiment signals. Validation papers compare extracted measures with subsequent price movements. The material indicates how researchers supplement price data with textual information. Education only; never a recommendation, a pick or a strategy to follow.
+  category: research
+  search: text analysis prediction market
+  require:
+  - text analysis
+  exclude:
+  - cortical
+  arxiv: ti:text analysis market
+  produced: false
+- id: deadline-effects-and-last-minute
+  title: Deadline Effects and Last-Minute Price Swings
+  brief: The segment examines whether approaching resolution produces exaggerated revisions as traders close positions. Empirical tests compare price paths in final hours against earlier periods. The account warns listeners against treating end-of-period prices as representative of steady-state beliefs. Education only; never a recommendation, a pick or a strategy to follow.
+  category: risk
+  search: deadline effect prediction market
+  require:
+  - deadline
+  exclude:
+  - cortical
+  produced: false
+- id: walrasian-equilibrium-in-prediction-markets
+  title: Walrasian Equilibrium in Prediction Markets
+  brief: The segment derives conditions under which a single clearing price aggregates heterogeneous beliefs in a one-shot call auction. Comparative statics show how changes in the distribution of information shift that price. The material provides a benchmark for interpreting prices formed under sequential trading. Education only; never a recommendation, a pick or a strategy to follow.
+  category: theory
+  search: walrasian prediction market
+  require:
+  - walrasian
+  exclude:
+  - cortical
   produced: false
