@@ -483,7 +483,7 @@ def _policy_plan(config) -> Dict[str, object]:
 
 
 def _window_short_headline(excerpt: str, opening_text: str, lang: str,
-                           limit: int) -> str:
+                           limit: int, *, script: str = "") -> str:
     """A complete headline for a non-hook dub Short, or ``""``.
 
     Oct 3 2026: the excerpt handed to ``headline_from_excerpt`` was the
@@ -495,21 +495,33 @@ def _window_short_headline(excerpt: str, opening_text: str, lang: str,
     that still reads as a fragment (``engine.titles.is_fragment_title``) is
     refused, as is the raw clause-trim of a fragment. ``""`` tells the
     caller to use its whole-episode headline fallback — never a slice.
+
+    Dec 26 2026: *script* is the written dub script. The helper is given the
+    sentences the window was read from, and a result naming someone the
+    script never names (a name only Whisper heard) is refused.
     """
+    from engine.caption_text import unknown_names, written_passage
     from engine.titles import is_fragment_title
     body = ""
     source = (excerpt or "").strip() or (opening_text or "").strip()
     try:
         from engine.translate import headline_from_excerpt
-        body = headline_from_excerpt(source, lang, max_chars=limit)
+        written = written_passage(source, script)
+        body = headline_from_excerpt(
+            source, lang, max_chars=limit,
+            **({"written": written} if written else {}))
     except Exception:  # noqa: BLE001 — title-only metadata, best-effort
         body = ""
     if body:
         body = _clause_trim(body, limit, lang)
+    if body and unknown_names(body, script):
+        logger.warning("dub Short title refused, not in the script: %s (%s)",
+                       body, ", ".join(unknown_names(body, script)))
+        body = ""
     if body and not is_fragment_title(body):
         return body
     raw = _clause_trim((opening_text or "").rstrip("…").rstrip(), limit, lang)
-    if raw and not is_fragment_title(raw):
+    if raw and not is_fragment_title(raw) and not unknown_names(raw, script):
         return raw
     return ""
 
@@ -844,6 +856,7 @@ def publish_ru_dub(
             # engaging-beat starts + per-word Cyrillic ASS captions.
             # Every piece is best-effort — a Short still ships without them.
             tr_json = None
+            _dub_script = ""
             windows: list = []
             try:
                 from engine.transcripts import generate_transcript
@@ -861,6 +874,18 @@ def publish_ru_dub(
                         audio, tmp, f"ru_ep{episode_num:03d}", language="ru")
                     if tr and tr.json_path.exists():
                         tr_json = tr.json_path
+                # Dec 26 2026: the Shorts (window choice, titles, burned-in
+                # captions) read the transcript as the script spells it, like
+                # the long-form track. They used Whisper's own words, and
+                # titles shipped «…стоит 1990 долларов» for $29,990 and a
+                # president's name nobody has.
+                if tr_json is not None:
+                    from engine.multilingual import (
+                        dub_caption_transcript, track_script_text)
+                    _dub_script = track_script_text(
+                        PROJECT_ROOT / config.episode.output_dir, episode_num, "ru") or ""
+                    tr_json = dub_caption_transcript(
+                        config, tr_json, episode_num, "ru", tmp)
                 if tr_json is not None:
                     total_dur = get_audio_duration(audio) or 0.0
                     windows = pick_top_n_engaging_windows(
@@ -885,10 +910,8 @@ def publish_ru_dub(
                     from engine.captions import transcript_to_srt
                     from engine.youtube import upload_caption_track
                     _srt = tmp / f"ru_ep{episode_num:03d}_long.srt"
-                    from engine.multilingual import dub_caption_transcript
                     transcript_to_srt(
-                        dub_caption_transcript(config, tr_json, episode_num, "ru", tmp),
-                        _srt, audio_offset_seconds=base_offset)
+                        tr_json, _srt, audio_offset_seconds=base_offset)
                     if _srt.exists() and _srt.stat().st_size > 0:
                         _cc_ok = upload_caption_track(
                             credentials=creds, video_id=long_video_id,
@@ -1030,7 +1053,8 @@ def publish_ru_dub(
                                   if short_idx < len(short_window_texts)
                                   else "")
                         body = _window_short_headline(
-                            _wtext, opening_text, "ru", _limit)
+                            _wtext, opening_text, "ru", _limit,
+                            script=_dub_script)
                         if body:
                             _window_body = body
                             short_title = f"{body}{_SHORTS_SUFFIX}".strip()

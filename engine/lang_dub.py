@@ -557,6 +557,7 @@ def publish_lang_dub(
             base_offset = float(getattr(yt, "shorts_start_offset", 0.0) or 0.0)
 
             tr_json = None
+            _dub_script = ""
             windows: list = []
             try:
                 from engine.audio import get_audio_duration
@@ -577,6 +578,18 @@ def publish_lang_dub(
                         language=lang.whisper_language)
                     if tr and tr.json_path.exists():
                         tr_json = tr.json_path
+                # Dec 26 2026: the Shorts (window choice, titles, burned-in
+                # captions) read the transcript as the script spells it, like
+                # the long-form track. They used Whisper's own words, and
+                # titles shipped «…стоит 1990 долларов» for $29,990 and a
+                # president's name nobody has.
+                if tr_json is not None:
+                    from engine.multilingual import (
+                        dub_caption_transcript, track_script_text)
+                    _dub_script = track_script_text(
+                        PROJECT_ROOT / config.episode.output_dir, episode_num, lang.code) or ""
+                    tr_json = dub_caption_transcript(
+                        config, tr_json, episode_num, lang.code, tmp)
                 if tr_json is not None:
                     total_dur = get_audio_duration(audio) or 0.0
                     windows = pick_top_n_engaging_windows(
@@ -600,11 +613,8 @@ def publish_lang_dub(
                     from engine.captions import transcript_to_srt
                     from engine.youtube import upload_caption_track
                     _srt = tmp / f"{lang.code}_ep{episode_num:03d}_long.srt"
-                    from engine.multilingual import dub_caption_transcript
                     transcript_to_srt(
-                        dub_caption_transcript(config, tr_json, episode_num,
-                                               lang.code, tmp),
-                        _srt, audio_offset_seconds=base_offset)
+                        tr_json, _srt, audio_offset_seconds=base_offset)
                     if _srt.exists() and _srt.stat().st_size > 0:
                         _cc_ok = upload_caption_track(
                             credentials=creds, video_id=long_video_id,
@@ -749,7 +759,8 @@ def publish_lang_dub(
                                   if short_idx < len(short_window_texts)
                                   else "")
                         body = _window_short_headline(
-                            _wtext, opening_text, lang.code, _limit)
+                            _wtext, opening_text, lang.code, _limit,
+                            script=_dub_script)
                         if body:
                             _window_body = body
                             st = f"{body}{_SHORTS_SUFFIX}".strip()
