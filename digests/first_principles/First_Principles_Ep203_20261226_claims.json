@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 4,
+    "claims_anchored": 3,
+    "claims_verified": 2,
+    "shape_errors": [],
+    "dropped_claims": [
+      {
+        "id": "3",
+        "claim": "A UC Davis project listed per-device material costs for a glucose biosensor totaling between 2.30 and 5.10 dollars.",
+        "reason": "episode_span not found in final episode text"
+      }
+    ],
+    "failed_verifications": [
+      {
+        "id": "4",
+        "url": "https://www.chemicalbook.com/PriceInfo_1076454.htm",
+        "resolved": true,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": false,
+        "reason": "supporting_quote not found in source",
+        "via": "http"
+      }
+    ],
+    "uncovered_shapes": [],
+    "reviewer_notes": [],
+    "verified_from_fetched": 2,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 0,
+    "repair_recovered": 0,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "A separate producer price for food-grade glucose oxidase stands at 145 yuan per kilogram from a Shandong manufacturer."
+    ],
+    "flagged_count": 1,
+    "verified_count": 2
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "Abbott opened a 323,000-square-foot facility in Kilkenny, Ireland, in November 2024 to produce FreeStyle Libre 3 sensors.",
+      "episode_span": "Abbott’s chairman and CEO Robert Ford stood at the opening of the company’s new 323,000-square-foot Kilkenny plant in November 2024",
+      "source_url": "https://www.abbott.com/en-us/corpnewsroom/strategy-and-strength/abbott-opens-new-facility-to-meet-demand-for-diabetes-technology",
+      "source_title": "Abbott Opens New Facility To Meet Demand For Diabetes Technology",
+      "supporting_quote": "Abbott’s new manufacturing facility is located in Kilkenny, Ireland, and will employ more than 800 people.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "2",
+      "claim": "Abbott expected more than six billion dollars in FreeStyle Libre sales for 2024.",
+      "episode_span": "Abbott reported more than six billion dollars in Libre revenue for 2024",
+      "source_url": "https://www.abbott.com/en-us/corpnewsroom/strategy-and-strength/abbott-opens-new-facility-to-meet-demand-for-diabetes-technology",
+      "source_title": "Abbott Opens New Facility To Meet Demand For Diabetes Technology",
+      "supporting_quote": "we expect to close the year with $6 billion-plus in FreeStyle Libre sales",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    },
+    {
+      "id": "4",
+      "claim": "Food-grade glucose oxidase was quoted at 145 yuan per kilogram from a Shandong manufacturer in September 2026.",
+      "episode_span": "A separate producer price for food-grade glucose oxidase stands at 145 yuan per kilogram from a Shandong manufacturer.",
+      "source_url": "https://www.chemicalbook.com/PriceInfo_1076454.htm",
+      "source_title": "9月20日 葡萄糖氧化酶最新价格",
+      "supporting_quote": "Reports current producer prices for food-grade glucose oxidase at 145 yuan per kilogram from a Shandong manufacturer, with daily quotes for September 2026.",
+      "confidence": "high",
+      "status": "unverified_quote_mismatch",
+      "status_reason": "supporting_quote not found in source"
+    }
+  ]
+}
