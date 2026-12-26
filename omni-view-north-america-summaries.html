@@ -1970,6 +1970,43 @@
         const JSON_URL = 'digests/omni_view_north_america/summaries_omni_view_north_america.json';
         const JSON_FORMAT = 'wrapped';
         const SHOW_NAME = "Omni View North America";
+        
+function withoutQuotes(md) {
+            const TSLA = /^\s*[^A-Za-z0-9_]{0,3}\s*\*\*(?:REAL-TIME\s+)?TSLA\s+(?:today|price)\s*:?\s*\*\*|^\s*<table\b.*\bTSLA today<\/div>/i;
+            const TAPE = /^\s*#{1,6}\s+\**The Tape\**:?\s*$/i;
+            const WATCH = /^\s*#{1,6}\s+\**Market Watch\**:?\s*$/i;
+            const SPCX = /^\s*SPCX\s+(?:is|was|closed|opened|ended|finished|traded|last\s+traded)\b(?=(?:[^.]|\.(?=\d))*(?:\d|dollars))(?:[^.]|\.(?=\d))*\.(?=\s|$)\s*/i;
+            const ENDS = /^\s*(?:#{1,6}\s+\S.*|-{3,}\s*|\*{3,}\s*|[\u2501\u2500\u2550]{3,}\s*)$/;
+            const lines = (md || '').split('\n');
+            const out = [];
+            let tape = false, watch = false;
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i];
+                if (tape) { if (!ENDS.test(line)) continue; tape = false; }
+                if (TAPE.test(line)) { tape = true; continue; }
+                if (TSLA.test(line)) continue;
+                if (WATCH.test(line)) { watch = true; out.push(line); continue; }
+                if (watch && line.trim()) {
+                    watch = false;
+                    const rest = line.replace(SPCX, '');
+                    if (rest !== line) {
+                        if (rest.trim()) { out.push(rest); continue; }
+                        let sourced = false;
+                        for (let j = i + 1; j < lines.length && !ENDS.test(lines[j]); j++) {
+                            if (lines[j].indexOf('http') !== -1) { sourced = true; break; }
+                        }
+                        if (!sourced) {
+                            while (out.length && !out[out.length - 1].trim()) out.pop();
+                            out.pop();
+                            out.push('');
+                        }
+                        continue;
+                    }
+                }
+                out.push(line);
+            }
+            return out.join('\n');
+        }
 
         document.addEventListener('DOMContentLoaded', function() {
             // Speed controls
@@ -2114,7 +2151,7 @@
 
                 function renderSummaryCard(s) {
                     const audioUrl = s.audio_url || '';
-                    const content = s.content || s.summary || '';
+                    const content = withoutQuotes(s.content || s.summary || '');
                     const title = s.episode_title || '';
                     const date = s.date || '';
 
