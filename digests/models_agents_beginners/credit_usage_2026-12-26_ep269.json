@@ -4,7 +4,7 @@
   "episode_number": 269,
   "services": {
     "grok_api": {
-      "model": "grok-4.6",
+      "model": "grok-4.3",
       "x_thread_generation": {
         "prompt_tokens": 14728,
         "completion_tokens": 1054,
@@ -25,13 +25,13 @@
         "reasoning_tokens": 15383,
         "billed_calls": 1
       },
-      "total_tokens": 67064,
-      "total_cost_usd": 0.15908255,
+      "total_tokens": 77616,
+      "total_cost_usd": 0.20151565,
       "models": [
         "grok-4.3",
         "grok-4.6"
       ],
-      "cached_tokens": 16128,
+      "cached_tokens": 17408,
       "x_thread_generation_expansion": {
         "prompt_tokens": 16285,
         "completion_tokens": 1319,
@@ -61,6 +61,26 @@
         "model": "grok-4.3",
         "reasoning_tokens": 1165,
         "billed_calls": 1
+      },
+      "youtube_titles": {
+        "prompt_tokens": 3059,
+        "completion_tokens": 85,
+        "total_tokens": 8774,
+        "cached_tokens": 1152,
+        "estimated_cost_usd": 0.03868,
+        "model": "grok-4.6",
+        "reasoning_tokens": 5630,
+        "billed_calls": 1
+      },
+      "scene_briefs": {
+        "prompt_tokens": 446,
+        "completion_tokens": 87,
+        "total_tokens": 1778,
+        "cached_tokens": 128,
+        "estimated_cost_usd": 0.0037531,
+        "model": "grok-4.3",
+        "reasoning_tokens": 1245,
+        "billed_calls": 1
       }
     },
     "tts_api": {
@@ -75,9 +95,9 @@
     },
     "image_api": {
       "provider": "grok-imagine",
-      "model": "",
-      "images_generated": 0,
-      "estimated_cost_usd": 0.0
+      "model": "grok-imagine-image",
+      "images_generated": 6,
+      "estimated_cost_usd": 0.12
     },
     "search_api": {
       "provider": "xai",
@@ -95,15 +115,21 @@
       "provider": "grok",
       "characters": 4649,
       "estimated_cost_usd": 0.06973499999999999
+    },
+    "motion_api": {
+      "provider": "grok-imagine-video",
+      "model": "grok-imagine-video-1.5-lite",
+      "clips_generated": 1,
+      "estimated_cost_usd": 0.13
     }
   },
   "render": {
-    "video_seconds": 0.0
+    "video_seconds": 728.5
   },
   "refusal_fallbacks": {
     "count": 0,
     "events": []
   },
-  "total_estimated_cost_usd": 0.32547155,
-  "newly_counted_usd": 0.116868
+  "total_estimated_cost_usd": 0.61790465,
+  "newly_counted_usd": 0.153761
 }
