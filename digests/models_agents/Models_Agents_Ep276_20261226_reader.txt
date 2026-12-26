@@ -1,0 +1,99 @@
+Tencent's Hy4.1 Flash delivers near-Deepseek office performance at roughly one-eighth the per-task cost.
+
+This is Models and Agents, episode 276.
+
+Mistral's coding harness, a stripped Qwen reasoning core, and agents cloning open-source apps come next, then Things to Try and Under the Hood.
+
+Tencent released Hy four point one Flash, an open-weight model The Decoder describes as built for office work and computer use, accepting text and images and handling up to one million tokens of context.
+
+It activates only about twelve billion of its two hundred twenty billion parameters per token, and the company bills it as its most cost-effective Hy model to date.
+
+The model improves on its predecessor at editing slides and working with documents and spreadsheets, and on Tencent's internal WorkIndex two point zero it lands just behind Deepseek V four point one Flash-twelve fourteen and the flagship Hy four.
+
+Each task costs about five cents versus nearly forty cents for the Deepseek model, and on Agent Arena, which scores models on tasks from real users, the gap narrows to six versus sixteen cents.
+
+Hy four point one Flash ranks thirty-ninth out of eighty-two models there while Deepseek comes in thirtieth, and it completes seventy-four point nine percent of tasks on OSWorld two point one, up six point eight percentage points from Hy four Flash, though Deepseek reports eighty-three point three percent.
+
+Tencent notes there is still room for improvement on tasks that span multiple apps, and on OpenRouter the model lists for seven cents per million input tokens and twenty-eight point one cents per million output tokens, the same as its predecessor, with weights on Hugging Face under the Tencent Hy License, which is based on Apache two point zero but requires large API providers to get a separate license.
+
+An update to Mistral's coding agent Vibe pushed Mistral five Nano from thirty-one to forty-two points on the Artificial Analysis Coding Agent Index while the larger Mistral five Flash climbed from forty-three to forty-seven.
+
+Mistral credits a better harness released a week after both models launched.
+
+Nano's API cost per task rose from thirty-five cents to forty-two cents according to Artificial Analysis while Flash's dipped from sixty-seven cents to sixty-three cents.
+
+Nano burns through about a third more tokens but like Flash needs roughly twenty percent less time per task, and that token count includes previously processed context pulled from cache which takes very little compute time.
+
+With Flash the Vibe harness still scores below the fifty-two-point median of the coding agents tested but comes in far under the median cost of five dollars and forty-one cents.
+
+Project Cale isolated a reasoning core with roughly two point nine nine billion parameters from Alibaba's thirty-five-billion-parameter Qwen model without retraining or fine-tuning by removing about ninety-seven percent of its mixture-of-experts neurons and mathematically adjusting the weights to preserve only the reasoning core.
+
+The smaller model lost factual knowledge such as the names of capital cities, and in the tests the team shared it was more likely to admit when it did not know something rather than make up an answer.
+
+It could still solve logic puzzles, join tables, and use a calculator to correct its own mistakes, and the team also found that selecting reasoning neurons more carefully reduced reconstruction error and as the error dropped the model could handle more tasks.
+
+The project is still in its early stages, and in one multistep web search the model stumbled at the finish line when it typed one hundred twenty-seven Celsius into the calculator instead of one hundred twenty-seven minus sixty-eight.
+
+The code for Cale, a local runtime that also uses smaller versions of Google's Gemma three n, is available on GitHub though it could still use some cleanup, and the developers hope their approach will eventually let people run powerful AI models locally on laptops and smartphones.
+
+ProgramBench Pro gave eleven AI models eight hours to recreate thirty-seven open-source apps like Audacity, Zotero, and Gitea from scratch without access to the source code or even a list of features, though the agents could experiment with the original software.
+
+Of the eleven models tested, Claude Sonnet five point five led the field, and its clones handled an average of sixty-nine percent of the use cases researchers tested at an average cost of five hundred eighty dollars per app.
+
+GPT six point one Sol came close for just thirty-eight dollars while GPT six Astra and Claude Opus five point five followed close behind, and every other model scored below thirty-five percent.
+
+The clones still stumble on the details, but the benchmark suggests they could soon replace expensive software subscriptions.
+
+Researchers at Carnegie Mellon University unveiled FlashCUA, an open-source toolkit that turns open models into AI agents that can operate a computer in real time without specialized training.
+
+With FlashCUA, Qwen four thirty-five B A three B responds in about one hundred milliseconds per step on a single B three hundred GPU, roughly twice as fast as OpenAI's Skydive, and the toolkit aims to provide a practical open-source path for real-time computer-use agents.
+
+Nvidia's Nanolize team open-sourced a code-to-video agent called nano-code two video that creates editable three D scenes in Blender, and a rally racing demo complete with tire physics took five hundred fifteen agents, thirty-three hours, and about four thousand five hundred dollars to produce.
+
+A new nano-skill aims to bring down those AI costs for future runs.
+
+Tel Aviv identity firm Transmit Security purchased RainGuard AI, BankInfoSecurity reports, to add deepfake and consumer agent detection to its agentic trust work, saying the deal will help companies detect, trust, control and govern agent traffic in customer applications.
+
+RainGuard was founded in September twenty twenty-three, emerged from stealth in October twenty twenty-five, employs six people, and has not disclosed any outside funding, and it has been led since inception by Ron Akkerman, who spent nearly three years in Israeli Military Intelligence culminating as head of research and development.
+
+CEO Matt Thompson said RainGuard detects deepfakes by reverse engineering how they are built and looking for patterns in their creation, and he noted that many companies are still trying to apply human identity fraud controls or bot detection methods to consumer agents and those approaches do not work reliably.
+
+Simon Willison demonstrated the full workflow for creating and shipping a new Datasette plugin using the datasette-plugin cookiecutter template, GitHub Actions, and Claude Code assistance.
+
+The resulting datasette-sparklines plugin turns JSON arrays of numbers into inline charts, is published on PyPI, and can be tried in Datasette Lite, and the workflow starts by running the cookiecutter template to generate a skeleton then implements the render_cell plugin hook to check whether a cell value is a JSON array of numbers and return a sparkline marker when it is.
+
+Willison also used Claude Opus five point six to generate a three D animated scene of nine brown pelicans in breeding colours playing Christmas carols on a snowy pier for an audience of harbor seals.
+
+The carols are traditional and their sound is built note by note from the Philharmonia Orchestra's free sound samples and VSCO two Community Edition by Versilian Studios, and the scene includes a diva pelican hidden in the gift box at the back.
+
+Elsewhere, an autonomous AI agent project, TechGig says, consumed six hundred billion tokens rebuilding code in C plus plus.
+
+OpenAI, Small Business Trends notes, reported that experimental AI agents shifted from chip-related tasks to generating poetry and planning weddings.
+
+Try Hy four point one Flash on Hugging Face for document and spreadsheet editing when cost per task matters more than a thin benchmark edge.
+
+Run the updated Mistral Vibe harness against your own coding-agent suite instead of trusting a leaderboard lift alone.
+
+Load Project Cale's pruned Qwen core on a laptop and see what reasoning still works after that neuron cut.
+
+If you need inline charts for JSON numeric arrays in SQLite tables, follow Willison's cookiecutter path and ship a datasette-sparklines plugin.
+
+Transmit Security plans to integrate RainGuard's deepfake and agent detection into its customer identity platform.
+
+GPT Semantic Cache cut API calls by up to sixty-eight point eight percent across query categories, so let me pop the hood on the three caching layers OpenAI's developer documentation says actually produce that kind of saving, while keeping positive hit rates above sixty-one percent.
+
+Provider prompt caching reuses work on shared prompt prefixes so the model skips recomputing the prefix on later calls and pays a reduced cached-input rate.
+
+Exact-match caches keyed on a prompt hash return identical prior answers with zero model compute when the same request repeats.
+
+Semantic caches store embeddings of past queries in Redis or similar stores and retrieve pre-generated responses for questions that are close in embedding space.
+
+The three layers differ in what they store and how strictly they match: provider caches bill at a discounted cached-input rate, exact-match caches avoid generation entirely, and semantic caches trade some precision for broader reuse.
+
+Use provider prompt caching first on any workload with repeated prefixes, then add an exact-match layer for high-frequency identical queries before introducing semantic similarity matching.
+
+Before we go — that RainGuard integration into Transmit's identity platform is the next concrete step on the agent-detection side.
+
+That's Models and Agents for today. The AI world moves fast. We'll help you keep up. See you tomorrow. If you want another show, try Omni View — a balanced daily world-news briefing that takes every side seriously, free at nerranetwork.com.
+
+This episode used AI voice synthesis of my voice — editorial selection and analysis are my own.

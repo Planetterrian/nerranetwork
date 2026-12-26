@@ -1,0 +1,328 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:29.980
+Tencent's high 4.1 flash delivers near-deep-seek office performance at roughly 1-8th the per-task cost. This is Models &amp; Agents, episode 276. Mistral's coding harness, a stripped QN reasoning core, and agents cloning open source apps come next. Then things to try and under the hood. Tencent released high 4.1 flash, an open-weight model, the decoder describes as built for office work and computer use, accepting text and images and handling.
+
+00:00:29.980 --> 00:00:36.700
+up to 1 million tokens of context. It activates only about 12 billion of its 220 billion parameters
+
+00:00:36.700 --> 00:00:42.440
+per token, and the company builds it as its most cost-effective high-model to date. The model
+
+00:00:42.440 --> 00:00:47.160
+improves on its predecessor at editing slides and working with documents and spreadsheets,
+
+00:00:47.580 --> 00:00:54.660
+and on 10-sense internal work index 2.0 it lands just behind deep-seek V4.1 Flash 1214,
+
+00:00:54.660 --> 00:01:01.640
+and the flagship high 4p. Each task costs about 5 cents versus nearly 40 cents for the DeepSeq
+
+00:01:01.640 --> 00:01:07.480
+model, and on Agent Arena, which scores models on tasks from real users, the gap narrows
+
+00:01:07.480 --> 00:01:15.040
+to 6 versus 16 cents. High 4.1 Flash ranks 39th out of 82 models there, while DeepSeq comes
+
+00:01:15.040 --> 00:01:24.640
+in 30th, and it completes 74.9% of tasks on OS World 2.1. Up 6.8% from high 4 Flash, though
+
+00:01:24.640 --> 00:01:30.840
+deep-seek reports 83.3%. Tencent notes there is still room for improvement on tasks that
+
+00:01:30.840 --> 00:01:36.520
+span multiple apps, and on OpenRouter the model lists for $0.7 per million input tokens
+
+00:01:36.520 --> 00:01:42.760
+and $0.28.1 per million output tokens, the same as its predecessor, with weights on hugging
+
+00:01:42.760 --> 00:01:48.520
+face under the Tencent High License, which is based on Apache 2.0 but requires large
+
+00:01:48.520 --> 00:01:54.509
+API providers to get a separate license. An update to Meastrol's coding agent vibe pushed
+
+00:01:54.509 --> 00:02:00.589
+MiStrawl 5 Nano from 31 to 42 points on the artificial analysis coding agent index,
+
+00:02:01.029 --> 00:02:07.249
+while the larger MiStrawl 5 flash climbed from 43 to 47. MiStrawl credits a better harness
+
+00:02:07.249 --> 00:02:14.569
+released a week after both models launched. Nano's API cost per task rose from 35 cents to 42 cents
+
+00:02:14.569 --> 00:02:21.669
+according to artificial analysis, while Flash's dipped from 67 cents to 63 cents. Nano burns through
+
+00:02:21.669 --> 00:02:26.369
+about a third more tokens, but like Flash needs roughly 20% less time per task.
+
+00:02:27.029 --> 00:02:32.189
+And that token count includes previously processed context pulled from cash, which takes very
+
+00:02:32.189 --> 00:02:33.229
+little compute time.
+
+00:02:33.849 --> 00:02:38.669
+With Flash, the vibe harness still scores below the 52-point median of the coding agents
+
+00:02:38.669 --> 00:02:43.249
+tested, but comes in far under the median cost of $5.41.
+
+00:02:43.869 --> 00:02:50.449
+Project Kale isolated a reasoning core with roughly 2.99 billion parameters from Alibaba's
+
+00:02:50.449 --> 00:02:57.669
+35 billion parameter QN model without retraining or fine-tuning by removing about 97% of its mixture
+
+00:02:57.669 --> 00:03:03.009
+of experts neurons and mathematically adjusting the weights to preserve only the reasoning core.
+
+00:03:03.429 --> 00:03:07.589
+The smaller model lost factual knowledge, such as the names of capital cities,
+
+00:03:08.029 --> 00:03:12.169
+and in the tests the team shared it was more likely to admit when it did not know something
+
+00:03:12.169 --> 00:03:17.909
+rather than make up an answer. It could still solve logic puzzles, join tables, and use a calculator
+
+00:03:17.909 --> 00:03:28.129
+to correct its own mistakes, and the team also found that selecting reasoning neurons more carefully reduced reconstruction error, and as the error drop the model could handle more tasks.
+
+00:03:28.729 --> 00:03:40.629
+The project is still in its early stages, and in one multi-step web search the model stumbled at the finish line when it typed 127 Celsius into the calculator instead of 127-68.
+
+00:03:40.629 --> 00:03:46.529
+The code for Kale, a local runtime that also uses smaller versions of Google's Gemma 3N,
+
+00:03:46.949 --> 00:03:51.449
+is available on GitHub, though it could still use some cleanup, and the developers hope
+
+00:03:51.449 --> 00:03:56.189
+their approach will eventually let people run powerful AI models locally on laptops and
+
+00:03:56.189 --> 00:03:56.709
+smartphones.
+
+00:03:57.729 --> 00:04:04.229
+Program Bench Pro gave 11 AI models 8 hours to recreate 37 open source apps like Audacity,
+
+00:04:04.849 --> 00:04:09.949
+Zotero, and Gitae from scratch without access to the source code, or even a list of features,
+
+00:04:09.949 --> 00:04:14.849
+users, though the agents could experiment with the original software. Of the 11 models
+
+00:04:14.849 --> 00:04:21.269
+tested, Claude Sonnet 5.5 led the field, and its clones handled an average of 69% of
+
+00:04:21.269 --> 00:04:28.969
+the use cases researchers tested at an average cost of $580 per app. GPT 6.1 Saul came close
+
+00:04:28.969 --> 00:04:36.389
+for just $38, while GPT 6 Astra and Claude Opus 5.5 followed close behind, and every other
+
+00:04:36.389 --> 00:04:38.629
+models scored below 35%.
+
+00:04:38.629 --> 00:04:43.129
+The clones still stumble on the details, but the benchmarks suggest they could soon
+
+00:04:43.129 --> 00:04:45.189
+replace expensive software subscriptions.
+
+00:04:46.335 --> 00:04:51.935
+Researchers at Carnegie Mellon University unveiled FlashCUA, an open-source toolkit that
+
+00:04:51.935 --> 00:04:56.895
+turns open models into AI agents that can operate a computer in real-time without specialized
+
+00:04:56.895 --> 00:04:57.435
+training.
+
+00:04:57.915 --> 00:05:05.535
+With FlashCUA, QN435BA3B responds in about 100 milliseconds per step on a single
+
+00:05:05.535 --> 00:05:12.075
+B300 GPU, roughly twice as fast as OpenAI's SkyDive, and the toolkit aims to provide
+
+00:05:12.075 --> 00:05:15.735
+a practical open-source path for real-time computer use agents.
+
+00:05:16.738 --> 00:05:21.878
+In Video's Nanolize team, open-sourced a code-to-video agent called nanocode-to-video
+
+00:05:22.258 --> 00:05:27.518
+that creates editable 3D scenes in Blender, and a rally-racing demo complete with tire
+
+00:05:27.518 --> 00:05:33.658
+physics took 515 agents, 33 hours, and about $4,500 to produce.
+
+00:05:33.658 --> 00:05:38.258
+A new nanoscale aims to bring down those AI costs for future runs.
+
+00:05:39.155 --> 00:05:45.215
+Tel Aviv Identity firm Transmit Security purchased Rainguard AI, Bank Info Security reports,
+
+00:05:45.915 --> 00:05:51.015
+to add deep fake and consumer agent detection to its agentic trust work, saying the deal
+
+00:05:51.015 --> 00:05:56.195
+will help companies detect, trust, control, and govern agent traffic in customer applications.
+
+00:05:56.935 --> 00:06:03.775
+Reingard was founded in September 2023, emerged from stealth in October 2025, employs six
+
+00:06:03.775 --> 00:06:08.815
+people and has not disclosed any outside funding, and it has been led since inception by
+
+00:06:08.815 --> 00:06:14.135
+Ron Ackerman, who spent nearly three years in Israeli military intelligence, culminating
+
+00:06:14.135 --> 00:06:19.695
+as head of research and development. CEO Matt Thompson said Reingard detects deep fakes by
+
+00:06:19.695 --> 00:06:24.675
+reverse engineering how they are built and looking for patterns in their creation, and he noted
+
+00:06:24.675 --> 00:06:29.835
+that many companies are still trying to apply human identity fraud controls or bought detection
+
+00:06:29.835 --> 00:06:36.390
+methods to consumer agents, and those approaches do not work reliably. Simon Willison demonstrated
+
+00:06:36.390 --> 00:06:41.570
+the full workflow for creating and shipping a new data set plugin using the data set plugin
+
+00:06:41.570 --> 00:06:47.910
+cookie cutter template, GitHub actions, and Claude code assistance. The resulting data set sparklines
+
+00:06:47.910 --> 00:06:54.690
+plugin turns JSON arrays of numbers into inline charts, is published on PyPI, and can be tried in
+
+00:06:54.690 --> 00:06:59.210
+data set light, and the workflow starts by running the cookie cutter template to generate
+
+00:06:59.210 --> 00:07:04.110
+a skeleton, then implements the render cell plugin hook to check whether a cell value
+
+00:07:04.110 --> 00:07:08.370
+is a JSON array of numbers, and return a Sparkline marker when it is.
+
+00:07:09.381 --> 00:07:15.901
+Willisson also used Claude Opus 5.6 to generate a 3D animated scene of 9 brown pelicans in
+
+00:07:15.901 --> 00:07:20.681
+breeding colors, playing Christmas carols on a snowy pier for an audience of harbor seals.
+
+00:07:20.681 --> 00:07:25.641
+The carols are traditional, and their sound is built note-by-note from the Philharmonia
+
+00:07:25.641 --> 00:07:32.041
+Orchestra's free sound samples, and VSCO2 Community Edition by Vercilian Studios, and the
+
+00:07:32.041 --> 00:07:35.561
+scene includes a diva pelican hidden in the gift box at the back.
+
+00:07:36.456 --> 00:07:42.816
+Elsewhere, an autonomous AI agent project, TechGig says, consumed 600 billion tokens rebuilding
+
+00:07:42.816 --> 00:07:44.036
+code in C++.
+
+00:07:44.836 --> 00:07:50.556
+Open AI, small business trends notes, reported that experimental AI agents shifted from
+
+00:07:50.556 --> 00:07:53.996
+chip-related tasks to generating poetry and planning weddings.
+
+00:07:54.931 --> 00:08:00.911
+Try high 4.1 flash on hugging face for document and spreadsheet editing when cost per task
+
+00:08:00.911 --> 00:08:03.131
+matters more than a thin benchmark edge.
+
+00:08:03.851 --> 00:08:08.611
+Run the updated Meastrol vibe harness against your own coding agent suite instead of trusting
+
+00:08:08.611 --> 00:08:09.911
+a leaderboard lift alone.
+
+00:08:10.631 --> 00:08:15.891
+Load project Cale's pruned QN Core on a laptop and see what reasoning still works after
+
+00:08:15.891 --> 00:08:16.731
+that neuron cut.
+
+00:08:16.731 --> 00:08:22.991
+If you need inline charts for JSON, numeric arrays, and SQLite tables, follow Willison's
+
+00:08:22.991 --> 00:08:25.951
+cookie cutter path and ship a data set SparkLine's plugin.
+
+00:08:26.953 --> 00:08:31.673
+Transmit security plans to integrate rain guards, deepfake, and agent detection into its
+
+00:08:31.673 --> 00:08:33.173
+customer identity platform.
+
+00:08:33.933 --> 00:08:39.913
+GPT semantic cache cut API calls by up to 68.8% across query categories.
+
+00:08:40.453 --> 00:08:42.793
+So let me pop the hood on the three caching layers.
+
+00:08:42.793 --> 00:08:48.713
+open AI's developer documentation says actually produce that kind of saving, while keeping positive
+
+00:08:48.713 --> 00:08:54.813
+hit rates above 61%. Provider prompt caching reuses work on shared prompt prefixes,
+
+00:08:55.133 --> 00:09:00.393
+so the model skips recomputing the prefix on later calls and pays a reduced cached input rate.
+
+00:09:01.013 --> 00:09:07.053
+Exact match caches keyed on a prompt hash return identical prior answers with zero model compute
+
+00:09:07.053 --> 00:09:08.993
+when the same request repeats.
+
+00:09:09.713 --> 00:09:14.833
+Semantic caches store embeddings of past queries in Redis or similar stores, and retrieve
+
+00:09:14.833 --> 00:09:18.633
+pre-generated responses for questions that are close in embedding space.
+
+00:09:19.293 --> 00:09:22.553
+The three layers differ in what they store and how strictly they match.
+
+00:09:23.193 --> 00:09:26.153
+Provider caches bill at a discounted cached input rate.
+
+00:09:26.633 --> 00:09:32.153
+Exact match caches avoid generation entirely, and semantic caches trade some precision for
+
+00:09:32.153 --> 00:09:32.973
+broader reuse.
+
+00:09:32.973 --> 00:09:44.233
+Use provider prompt caching first on any workload with repeated prefixes, then add an exact match layer for high frequency identical queries before introducing semantic similarity matching.
+
+00:09:45.167 --> 00:09:52.247
+Before we go, that rain guard integration into Transmit's identity platform is the next concrete step on the agent detection side.
+
+00:09:52.787 --> 00:09:54.467
+That's models and agents for today.
+
+00:09:54.467 --> 00:09:59.707
+the AI world moves fast. We'll help you keep up. See you tomorrow. If you want
+
+00:09:59.707 --> 00:10:03.887
+another show try OmniView, a balanced daily world news briefing that takes
+
+00:10:03.887 --> 00:10:09.587
+every side seriously, free at narennetwork.com. This episode used AI voice
+
+00:10:09.587 --> 00:10:13.787
+synthesis of my voice. Editorial selection and analysis are my own.
