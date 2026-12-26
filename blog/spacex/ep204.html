@@ -129,11 +129,28 @@
     },
     "image": "https://nerranetwork.com/assets/covers/spacex.jpg",
     "transcript": "https://nerranetwork.com/blog/spacex/ep204.html#transcript",
-    "associatedMedia": {
-      "@type": "MediaObject",
-      "contentUrl": "https://op3.dev/e/audio.nerranetwork.com/spacex/SpaceX_Daily_Ep204_20261226.mp3",
-      "inLanguage": "en"
-    }
+    "associatedMedia": [
+      {
+        "@type": "MediaObject",
+        "contentUrl": "https://op3.dev/e/audio.nerranetwork.com/spacex/SpaceX_Daily_Ep204_20261226.mp3",
+        "inLanguage": "en"
+      },
+      {
+        "@type": "MediaObject",
+        "contentUrl": "https://audio.nerranetwork.com/spacex/SpaceX_Daily_Ep204_20261226.fr.mp3",
+        "inLanguage": "fr"
+      },
+      {
+        "@type": "MediaObject",
+        "contentUrl": "https://audio.nerranetwork.com/spacex/SpaceX_Daily_Ep204_20261226.ru.mp3",
+        "inLanguage": "ru"
+      }
+    ],
+    "availableLanguage": [
+      "en",
+      "fr",
+      "ru"
+    ]
   }
 ]
     </script>
@@ -1148,21 +1165,30 @@
     
 
     
-    
-    <section class="nn-episode-listen" id="listen" aria-label="Listen to this episode">
+    <section class="nn-i18n" id="listen" aria-label="Listen in another language">
         <div class="nn-i18n-inner">
             <div class="nn-i18n-row">
                 <span class="nn-i18n-label">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                    Listen to this episode
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                    Listen in
                 </span>
+                <button type="button" class="nn-i18n-pill" data-lang="en" aria-pressed="true">English</button>
+                
+                <button type="button" class="nn-i18n-pill" data-lang="fr" aria-pressed="false">Français</button>
+                
+                <button type="button" class="nn-i18n-pill" data-lang="ru" aria-pressed="false">Русский</button>
+                
             </div>
-            <audio id="nn-i18n-audio" class="nn-i18n-audio" controls preload="none" src="https://op3.dev/e/audio.nerranetwork.com/spacex/SpaceX_Daily_Ep204_20261226.mp3" data-nn-card data-title="SpaceX caught both the Super Heavy booster and Ship sequentially in one mission, proving full orbital recovery is now operational." data-show="SpaceX Daily" data-cover="../../assets/covers/spacex.jpg">
-                <a href="https://op3.dev/e/audio.nerranetwork.com/spacex/SpaceX_Daily_Ep204_20261226.mp3">Download the audio</a>
-            </audio>
+            <audio id="nn-i18n-audio" class="nn-i18n-audio" controls preload="none" src="https://op3.dev/e/audio.nerranetwork.com/spacex/SpaceX_Daily_Ep204_20261226.mp3" data-nn-card data-title="SpaceX caught both the Super Heavy booster and Ship sequentially in one mission, proving full orbital recovery is now operational." data-show="SpaceX Daily" data-cover="../../assets/covers/spacex.jpg"></audio>
         </div>
+        <script type="application/json" id="nn-i18n-tracks">
+{
+  "en": {"url": "https://op3.dev/e/audio.nerranetwork.com/spacex/SpaceX_Daily_Ep204_20261226.mp3", "title": "SpaceX caught both the Super Heavy booster and Ship sequentially in one mission, proving full orbital recovery is now operational.", "desc": "SpaceX caught both the Super Heavy booster and Ship sequentially in one mission, proving full orbital recovery is now operational."},
+  "fr": {"url": "https://audio.nerranetwork.com/spacex/SpaceX_Daily_Ep204_20261226.fr.mp3", "title": "Ép. 204 : SpaceX : première capture séquentielle de Starship", "desc": "SpaceX a attrapé le booster Super Heavy et le Ship successivement lors d\u0027une même mission, prouvant que la récupération orbitale complète est désormais opérationnelle."},
+  "ru": {"url": "https://audio.nerranetwork.com/spacex/SpaceX_Daily_Ep204_20261226.ru.mp3", "title": "Эп. 204: SpaceX: первая последовательная поимка Starship", "desc": "SpaceX последовательно поймала бустер Super Heavy и корабль Ship в одной миссии, доказав, что полное орбитальное возвращение уже работает."}
+}
+        </script>
     </section>
-    
 
     <!-- Article with TOC sidebar -->
     <div class="blog-article-wrap">
@@ -1264,6 +1290,65 @@
 <h3 id="engineering-deep-dive">Engineering Deep Dive</h3>
 <p>SpaceX maintains its high-fidelity 6DOF vehicle simulation software entirely in-house, incorporating real flight telemetry, CFD loads, and multi-body dynamics that public tools cannot replicate at the same fidelity. Open-source alternatives such as the browser-based Starship Simulator on GitHub provide accessible 6DOF physics with hot-staging and tower-catch mechanics, while RocketPy offers validated multi-stage Python modeling under an open license. These public options allow developers to explore trajectories and catch sequences using real Starbase terrain data, yet they lack the proprietary sensor models and actuator response curves that SpaceX uses to certify flight software before hardware tests. The gap illustrates a classic first-principles ratio: raw physics equations are free, but the integration of flight-validated data, thermal models, and real-time hardware-in-the-loop testing multiplies the effective cost and capability of the internal tool. Public simulators therefore serve as useful training and visualization aids without replacing the closed-loop accuracy required for operational decisions.</p>
 <p>SpaceX completed the first full recovery of an orbital rocket.</p>
+            </div>
+            
+            <div class="blog-body-lang" data-lang="fr" hidden>
+                <p class="blog-translated-note">Français — AI-translated from the English episode.</p>
+                <p>SpaceX a attrapé le propulseur Super Heavy et le vaisseau l&#x27;un après l&#x27;autre au cours d&#x27;une même mission, prouvant que la récupération orbitale complète est désormais opérationnelle.</p>
+<p>Ici Space X Daily, épisode deux cent quatre.</p>
+<p>Limites Starlink, opérations de lancement et calcul d&#x27;entraînement, puis le Contrepoint et une plongée technique.</p>
+<p>Le vaisseau de dix-sept étages, rapporte Daily Star, est redescendu à travers l&#x27;atmosphère après une orbite de vingt-deux heures. Il s&#x27;est redressé à la verticale, et les bras de la tour de lancement l&#x27;ont attrapé.</p>
+<p>Les atterrissages par capture du propulseur Super Heavy et du vaisseau avaient été des essais séparés, jusqu&#x27;à ce que ce vol les enchaîne.</p>
+<p>Elon Musk a salué l&#x27;équipe de SpaceX pour avoir mené à bien quelque chose de difficile.</p>
+<p>Des responsables de l&#x27;armée de l&#x27;air américaine confirment, rapporte London Insider, que les plafonds de débit Starlink en Ukraine correspondaient aux termes du contrat.<br>Le service a imposé un plafond par défaut d&#x27;environ cent trente kilomètres à l&#x27;heure sur les lignes militaires après avoir détecté du trafic de drones non autorisé via les Mini Starlink grand public.</p>
+<p>Les opérations de drones avaient été exclues du contrat, et SpaceX a ensuite levé le plafond sur les lignes hors contrat pour protéger l&#x27;accès des civils.</p>
+<p>Vandenberg, rapporte KSBY, c&#x27;est là que SpaceX a visé un lancement Starlink samedi depuis le complexe de lancement spatial 4 Est.<br>Le vol emportera vingt-sept satellites.</p>
+<p>Starlink mobile en liaison directe avec les téléphones, rapporte TeslaNorth, est désormais couvert par un brevet SpaceX, de sorte que les téléphones ordinaires peuvent joindre la constellation sans matériel spécialisé.</p>
+<p>Les responsables de Cape Canaveral conseillent aux résidents, rapporte ClickOrlando, de documenter leur logement avant les lancements de Starship.<br>La consigne vise à enregistrer l&#x27;état des lieux avant le lancement, au cas où des bangs soniques ou des débris viendraient des vols au départ de la Floride.</p>
+<p>Elon Musk affirme, rapporte TradingView, qu&#x27;une pile C C++ gère désormais une charge d&#x27;entraînement que les cadres JAX ne parviennent pas à déployer à l&#x27;échelle sur le même parc de G-P-U.<br>Il a dit que deux cent vingt mille G-P-U GB300 entraînent un modèle de trois virgule six mille milliards de paramètres en environ vingt jours, alors que JAX ne peut pas monter au-delà d&#x27;environ quarante-cinq mille G-P-U pour la même charge.</p>
+<p>Dans le fil sur le calcul, SpaceX a amélioré la consommation électrique du calcul d&#x27;entraînement, note Digg, essai après essai, après que Musk a fait état de gains d&#x27;efficacité.<br>Les actions de Bloom Energy ont grimpé sur une note de Jefferies, rapporte 247 Wall St, qui désigne SpaceX comme un catalyseur énergétique pour la demande des centres de données liée au déploiement du calcul.</p>
+<p>NASASpaceflight a partagé l&#x27;angle de caméra de Starship qu&#x27;il a le plus aimé à Noël, en racontant que des membres de la famille ont tenu le coup pendant des heures d&#x27;images de chargement d&#x27;ergols.<br>Le média a aussi demandé un montage composite de lancement et de capture de Starship à afficher sur un mur d&#x27;écrans.</p>
+<p>À surveiller de près, le représentant Jimmy Panetta a demandé une audition au Congrès, rapporte Soap Central, sur les restrictions Starlink de SpaceX en Ukraine.<br>Il s&#x27;est demandé pourquoi l&#x27;entreprise n&#x27;avait pas divulgué son rôle plus tôt, et des responsables ukrainiens ont fait état d&#x27;impacts sur la coordination de la défense antiaérienne.<br>Une issue exigerait soit des avenants au contrat, soit une séparation plus nette entre les terminaux militaires et civils.</p>
+<p>Attraper un vaisseau au retour, du point de vue de l&#x27;ingénierie, se répète dans la simulation de véhicule à six degrés de liberté et de haute fidélité propre à SpaceX, un logiciel que l&#x27;entreprise garde entièrement en interne.<br>Cet outil interne intègre la télémétrie de vol réelle, les charges de mécanique des fluides numérique, ou C-F-D, et la dynamique multi-corps, à une fidélité que les codes publics n&#x27;égalent pas.<br>Un simulateur Starship dans le navigateur sur GitHub permet de faire tourner de la physique à six degrés de liberté, y compris la mécanique de la séparation à chaud et de l&#x27;attrapage par la tour.<br>RocketPy modélise des véhicules à plusieurs étages en Python avec validation, et il est sous licence ouverte.<br>Ces options publiques permettent d&#x27;essayer des trajectoires et des séquences de capture sur le vrai terrain de Starbase.<br>Elles omettent tout de même les modèles de capteurs privés de SpaceX et les courbes de réponse des actionneurs, les données utilisées pour certifier le logiciel de vol avant un essai matériel.<br>Les équations du mouvement ne coûtent rien. Les données validées en vol, les modèles thermiques et les tests en temps réel avec le matériel dans la boucle, voilà ce qui multiplie le coût de l&#x27;outil interne et ce qu&#x27;il peut faire.<br>Les codes publics aident encore à s&#x27;entraîner et à visualiser. Ils ne remplacent pas la précision en boucle fermée quand la décision est opérationnelle.</p>
+<p>Voilà vos nouvelles SpaceX pour aujourd&#x27;hui. S-P-C-X a clôturé jeudi à cent cinquante-cinq dollars et quinze cents, en hausse de zéro virgule deux pour cent. Ici Patrick, à Vancouver. Merci d&#x27;avoir écouté — à demain. Si SpaceX Daily vous aide à rester curieux sans le brouhaha, une note rapide sur Apple Podcasts ou Spotify aide d&#x27;autres personnes à le trouver. Aucune pression — l&#x27;émission reste gratuite de toute façon.</p>
+<p>Cet épisode a été traduit de l&#x27;anglais par intelligence artificielle et lu par une synthèse de ma voix ; la sélection éditoriale et l&#x27;analyse sont les miennes.</p>
+            </div>
+            
+            <div class="blog-body-lang" data-lang="ru" hidden>
+                <p class="blog-translated-note">Русский — AI-translated from the English episode.</p>
+                <p>Спейс-Экс в одной миссии последовательно поймал и ускоритель Супер Хэви, и корабль, доказав, что полное возвращение с орбиты уже работает штатно.</p>
+<p>Это «Спейс-Экс Дейли», выпуск двести четвёртый.</p>
+<p>Ограничения Старлинк, пусковые операции и вычислительные мощности для обучения, затем Контрапункт и глубокий инженерный разбор.</p>
+<p>Как сообщает «Дейли Стар», корабль высотой в семнадцать этажей сошёл через атмосферу после двадцати двух часов на орбите. Он перевернулся в вертикаль, и руки стартовой башни его поймали.</p>
+<p>Посадки с захватом для ускорителя Супер Хэви и для корабля раньше шли как отдельные испытания — пока этот полёт не провёл их подряд.</p>
+<p>Илон Маск похвалил команду Спейс-Экс за то, что они довели до конца очень сложную задачу.</p>
+<p>Как сообщает «Лондон Инсайдер», представители военно-воздушных сил США подтверждают: ограничения скорости Старлинк в Украине совпали с условиями контракта.</p>
+<p>Сервис по умолчанию поставил на военные линии потолок около ста тридцати километров в час после того, как обнаружил несанкционированный трафик дронов через розничные мини-терминалы Старлинк.</p>
+<p>Работа дронов была исключена из контракта, и позже Спейс-Экс снял ограничение с линий вне контракта, чтобы сохранить гражданский доступ.</p>
+<p>Как сообщает Кей-Эс-Би-Уай, именно на Ванденберге Спейс-Экс наметил на субботу пуск Старлинк с восточного стартового комплекса номер четыре.</p>
+<p>В этом полёте будет двадцать семь спутников.</p>
+<p>Как сообщает «Тесла Норт», мобильная связь Старлинк напрямую на сотовый теперь защищена патентом Спейс-Экс, так что обычные телефоны смогут выходить на группировку без специального оборудования.</p>
+<p>Как сообщает «Клик Орландо», власти мыса Канаверал советуют жителям задокументировать свои дома перед пусками Старшип.</p>
+<p>Рекомендация нужна, чтобы зафиксировать состояние до старта — до возможных звуковых ударов или обломков от пусков из Флориды.</p>
+<p>Как сообщает «Трейдинг Вью», Илон Маск заявляет, что стек на си и си-плюс-плюс теперь справляется с учебной нагрузкой, которую фреймворки Джакс не могут масштабировать на том же парке джи-пи-ю.</p>
+<p>Он сказал, что двести двадцать тысяч джи-пи-ю джи-би триста обучают модель на три целых шесть десятых триллиона параметров примерно за двадцать дней, тогда как Джакс не масштабируется дальше примерно сорока пяти тысяч джи-пи-ю на той же нагрузке.</p>
+<p>Как отмечает «Дигг», в ветке про вычисления Спейс-Экс от прогона к прогону улучшал использование энергии на обучение — после того как Маск сообщил о приросте эффективности.</p>
+<p>Как сообщает «Двести сорок семь Уолл-стрит», акции «Блум Энерджи» выросли на фоне записки «Джеффриз», где Спейс-Экс назван энергетическим катализатором спроса дата-центров, связанного с наращиванием вычислительных мощностей.</p>
+<p>«НАСА Спейсфлайт» поделился ракурсом камеры Старшип, который им больше всего понравился на Рождество, и рассказал, что члены семьи просидели часами за кадрами заправки топливом.</p>
+<p>Издание также попросило сборный ролик пуска и захвата Старшип, чтобы повесить его на видеостену.</p>
+<p>Стоит следить: как сообщает «Соуп Сентрал», конгрессмен Джимми Панетта потребовал дачи показаний в Конгрессе по ограничениям Старлинк компании Спейс-Экс в Украине.</p>
+<p>Он спросил, почему компания раньше не раскрыла свою роль, а украинские официальные лица сообщили о последствиях для координации противовоздушной обороны.</p>
+<p>Чтобы закрыть вопрос, понадобятся либо поправки к контракту, либо более чёткое разделение военных и гражданских терминалов.</p>
+<p>С инженерной точки зрения захват возвращающегося корабля отрабатывают в собственной высокоточной модели аппарата Спейс-Экс с шестью степенями свободы — это программа, которую компания полностью держит у себя.</p>
+<p>Этот внутренний инструмент включает реальную полётную телеметрию, нагрузки вычислительной гидродинамики, или си-эф-ди, и динамику системы нескольких тел — с точностью, которой публичные коды не достигают.</p>
+<p>Браузерный симулятор Старшип на Гитхабе позволяет прогонять физику с шестью степенями свободы, включая горячее разделение ступеней и механику захвата башней.</p>
+<p>«РокетПай» моделирует многоступенчатые аппараты на Пайтоне с проверкой, и лицензия у него открытая.</p>
+<p>Эти открытые инструменты позволяют людям пробовать траектории и последовательности захвата на реальном рельефе Старбейса.</p>
+<p>Но в них по-прежнему нет закрытых моделей датчиков Спейс-Экс и кривых отклика приводов — тех данных, по которым сертифицируют полётное программное обеспечение до испытания железа.</p>
+<p>Уравнения движения ничего не стоят. Данные, подтверждённые в полёте, тепловые модели и испытания в реальном времени с железом в контуре — вот что умножает и стоимость внутреннего инструмента, и то, на что он способен.</p>
+<p>Публичные коды всё равно помогают людям учиться и визуализировать. Они не заменяют точность замкнутого контура, когда решение уже штатное.</p>
+<p>Это ваши новости Спейс-Экс на сегодня. Эс-Пи-Си-Экс в четверг закрылась на отметке сто пятьдесят пять долларов и пятнадцать центов, плюс ноль целых две десятых процента. Я Патрик, я в Ванкувере. Спасибо, что слушали — до завтра. Если «Спейс-Экс Дейли» помогает вам оставаться любопытными без лишнего шума, короткая оценка в «Эппл Подкастс» или «Спотифай» поможет другим людям найти шоу. Не обязательно — программа в любом случае остаётся бесплатной.</p>
+<p>Этот выпуск переведён с английского с помощью искусственного интеллекта и озвучен синтезом моего голоса; отбор тем и анализ — мои.</p>
             </div>
             
 
@@ -1704,17 +1789,17 @@ This episode used AI voice synthesis of my voice — editorial selection and ana
                         
                     </a>
                     
-                    <a href="../../blog/unintended_consequences/ep215.html" class="blog-related-card" style="--card-show-color: #B45309">
+                    <a href="../../blog/models_agents/ep276.html" class="blog-related-card" style="--card-show-color: #7C3AED">
                         
-                        <span class="blog-related-show" style="color: color-mix(in srgb, #B45309, white 35%)">Unintended Consequences</span>
-                        <h3>Carter's steel import price floors meant to save big mills instead let mini-mills using scrap undercut them on price.</h3>
+                        <span class="blog-related-show" style="color: color-mix(in srgb, #7C3AED, white 35%)">Models & Agents</span>
+                        <h3>Tencent's Hy4.1 Flash delivers near-Deepseek office performance at roughly one-eighth the per-task cost.</h3>
                         
                     </a>
                     
-                    <a href="../../blog/omni_view/ep277.html" class="blog-related-card" style="--card-show-color: #0B6FD6">
+                    <a href="../../blog/ai_chips/ep096.html" class="blog-related-card" style="--card-show-color: #4338CA">
                         
-                        <span class="blog-related-show" style="color: color-mix(in srgb, #0B6FD6, white 35%)">Omni View</span>
-                        <h3>Trump will decide within the next couple of weeks if Cuba faces US military action.</h3>
+                        <span class="blog-related-show" style="color: color-mix(in srgb, #4338CA, white 35%)">AI Chips & Data Centres Daily</span>
+                        <h3>Xingyao Photonics starts a $165 million Suzhou line that can make 1.6T optical links without EUV.</h3>
                         
                     </a>
                     
