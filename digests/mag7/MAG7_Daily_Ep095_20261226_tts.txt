@@ -1,0 +1,67 @@
+AWS claims up to 50 percent savings versus gp3 on gp3a volumes larger than 250 gigabytes.
+
+This is Mag Seven Daily, episode ninety-five.
+
+Gemini's model picker, Copilot on the Isle of Man, and loans for Nvidia chips follow that storage change, then the case against the savings, Amazon's store talks, and the calendar.
+
+Adaptive Volumes, gp3a and io2a, bill the bytes you actually store and keep the performance traits of gp3 and io2, and AWS also claims up to 25 percent savings for io2a versus io2. A separate Multi-AZ volume copies data synchronously across two Availability Zones so a failover loses nothing, but you cannot combine that with Adaptive Volumes, and Multi-AZ is only on gp3 and io2 for now.
+
+CloudWatch tracks consumption as VolumeConsumedBytes. TRIM is already on for new volumes; an old volume needs one detach and reattach, and the space comes back only if the operating system discards it, such as a periodic fstrim on Linux.
+
+Marc Olson, senior principal engineer at AWS, wrote that TRIM is on for every volume, not only the adaptive ones, so snapshot savings reach all of them, and that cross-server ordering plus snapshot tombstones make deletion trustworthy all the way down to S3.
+
+Same re:Invent window: S3 Tables can ingest a stream directly through a PutRows A P I, and S3 Files now covers agents running in Bedrock AgentCore Runtime and in AWS Lambda MicroVMs without a VPC.
+
+Paying Gemini subscribers, Notebookcheck reports, pick Helium or Neon and still get Auto, or they set thinking to Medium or High and watch it fall to Low. Forum complaints start on December 18, the day Google announced Helium. Android Authority traces the reports to Google A I Plus, Pro and Ultra, on the web and in the Android and iOS apps. Several people see it only in Temporary Chats.
+
+One of them tested more than ten of those chats and got Auto every time, while ordinary chats held the model he chose. A Reddit user found that simply turning chat history off is enough to trip it. Google's help page says Auto picks Helium or a fast lightweight model to save usage, that Neon is not in that mix, and that a manual choice is supposed to stick for the rest of that conversation.
+
+A volunteer Product Expert called it a known regression in Temporary Chats. That is not Google confirming anything. As of December 26 there is no official statement and no fix date. The workaround is to turn history on, ask in a normal chat, and delete the chat after. Google split history from A I training in November, so you can still keep chats out of training.
+
+One Plus subscriber says that workaround may hold only for the first prompt, and some affected users cannot find the switch that turns automatic model selection off.
+
+Alfred Cannan asked the Isle of Man government, in a question Windows Forum draws from Tynwald, whether money was pushing a move from local servers onto SharePoint and Copilot, and what had been done about long-term cost, operations, cybersecurity and data sovereignty if one vendor sits underneath. The question was published December seventh, twenty twenty-six.
+
+The answer came December 16, before a December 21 deadline. Those dates are parliamentary scrutiny, not a go-live. Thomas described a hybrid: each service picks its technology and its hosting for operations, security, resilience, sovereignty and value for money. Island file servers stay. SharePoint and Copilot arrive beside what is already there, not as a policy to move everything to Microsoft.
+
+He said financial constraints were not the main reason. The 2025/26 Efficiencies and Change Programme annual report, which is not a December headcount, said nearly 500 employees had taken the full Copilot licence after a Cabinet Office pilot and after baseline access for every desk-based worker.
+
+Early findings in that report suggested more than 30 minutes a person a day, with no sample size and no method. Access is not the same thing as daily use, and a time estimate is not a smaller budget. Showing Microsoft is not the only supplier is also a different test from whether a team can finish the day's work if Microsoft is down.
+
+Small A I cloud providers, The Information reported, are borrowing at interest rates as high as 15 percent to buy Nvidia chips. The loans sit on multiyear contracts with customers that are often unproven startups themselves. If demand for compute softens, those firms can be left holding expensive chips and expensive debt, and the lenders can be left holding hardware worth less than the loans.
+
+Mashable's test of Amazon's Alexa Tablet 8, the basic Android tablet in the line that replaced Fire, starts at 4 gigabytes of RAM and 64 gigabytes of storage. The dearest configuration is two hundred ninety-nine dollars and ninety-nine cents.
+
+The cheapest list price is two hundred twenty-nine dollars and ninety-nine cents, and Mashable says December has put it at one hundred three dollars and ninety-nine cents. The screen is 1340 by 800, 180 pixels per inch, against 300 on a Kindle Paperwhite. The front camera is 5 megapixels, the rear is 8, and both shoot 1080p.
+
+Geekbench scored 731 single-core and two thousand one hundred sixty-two multi-core, and that single-core number sat below the Boox Palma 2, an E Ink reader. Amazon claimed 14 hours of video or 19 hours of Kindle reading. Mashable's own video rundown ran 19 hours and 16 minutes, past the Samsung Galaxy Tab S11 Ultra at 16 hours and 6 minutes. Day one lagged on downloads, streams, games and even Substack.
+
+The lag eased once the tablet had settled. The fuzzy text at 180 pixels per inch did not.
+
+Yahoo Finance adds a training bar to the Dutch glasses case: the court directed Meta to stop using recordings of Dutch residents, taken on Ray-Ban and Oakley smart glasses, to train its A I models. The same order halts sales of those glasses in the Netherlands, on privacy grounds and alleged GDPR breaches tied to audio and video capture.
+
+Yahoo calls it the first Dutch court ban covering both the sales and that use of the recordings.
+
+Also today, Amazon's AgentCore preview, announced December first, twenty twenty-six, prices span-level usage off the public list to estimate cost by agent, session, trace, span and component. Forkast News says those figures skip customer discounts, do not match the bill, stay blank until ADOT telemetry is on, and land the runtime cost about 15 to 35 minutes after the session stops.
+
+NVIDIA unveiled PRQ for llama.cpp with weights from 1 bit to 3.5 bits for a new Nemotron. The Financial Times says Amazon's satellite internet push remains heavily dependent on Jeff Bezos's Blue Origin.
+
+Corey Quinn, chief cloud economist at The Duckbill Group, says the adaptive volumes and the multi-AZ option are paired with a remarkably poor explanation of what they cost. On Reddit, globalnamespace put real competitiveness at 500 gigabytes and up, where a 28 percent discount applies at the same IOPS, not at the empty-disk break-even.
+
+InfoQ says the early argument is also about weaker baseline performance than ordinary gp3, not only about the savings line.
+
+Amazon, the Financial Times reports, is partnering with an agent named Instinct to recommend Amazon products, and it is discussing tie-ins with Meta and with Open A I, a pairing that runs across the seven at the storefront. Dealroom puts the same idea as Amazon weighing an opening of the store to Open A I and Meta agents. Those are different stages.
+
+Instinct recommending Amazon's own goods is a partnership the Financial Times states as underway. Meta and Open A I are in the discussing column there, and in the weighing column at Dealroom. Amazon owns the catalog and the checkout. Meta and Open A I, on these accounts, would stand outside as agents that send a shopper in, not as sellers with their own aisles.
+
+Neither piece names a fee, a traffic share, a launch date, or which Meta or Open A I product would be allowed to buy for someone. The Financial Times headline sets an ad-revenue threat on that door. If another company's agent makes the recommendation, the suggestion is no longer only an Amazon search result or an Amazon ad.
+
+Amazon would be letting an agent it does not own stand between shopper and listing, while still wanting the sale. Meta's stake, as far as the text goes, is a path into that recommendation. Open A I's is the same kind of tie-in, discussed rather than signed. Until one account names a closed deal, the store is a place outside agents might shop, not a place they already do.
+
+Neither report names a next date.
+
+On the calendar, gifts bought or received from November 6 through December 25 can go back to Apple until January 8, and an online Apple Store return comes back as an electronic Apple Gift Card. Workspace Business accounts start the Gems-to-Skills switch no earlier than March first, twenty twenty-seven. Google Vids lifts the monthly A I video cap from four to 25 through January thirty-first, twenty twenty-seven, for any Google account.
+
+That's Mag Seven Daily for today. Nothing in this show is financial advice. I'm Patrick in Vancouver — see you tomorrow. If you want another show, try First Principles Daily — reasoning from raw materials, not analogy, on the breakthroughs that actually cut cost, free at nerranetwork dot com.
+
+This episode used AI voice synthesis of my voice — editorial selection and analysis are my own.
