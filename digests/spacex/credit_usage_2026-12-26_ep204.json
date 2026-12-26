@@ -4,7 +4,7 @@
   "episode_number": 204,
   "services": {
     "grok_api": {
-      "model": "grok-4.6",
+      "model": "grok-4.3",
       "x_thread_generation": {
         "prompt_tokens": 32858,
         "completion_tokens": 3234,
@@ -25,13 +25,13 @@
         "reasoning_tokens": 23210,
         "billed_calls": 1
       },
-      "total_tokens": 82839,
-      "total_cost_usd": 0.2349815,
+      "total_tokens": 93854,
+      "total_cost_usd": 0.2722142,
       "models": [
         "grok-4.3",
         "grok-4.6"
       ],
-      "cached_tokens": 1664,
+      "cached_tokens": 3072,
       "app_title_followup": {
         "prompt_tokens": 923,
         "completion_tokens": 7,
@@ -61,6 +61,36 @@
         "model": "grok-4.3",
         "reasoning_tokens": 573,
         "billed_calls": 1
+      },
+      "youtube_titles": {
+        "prompt_tokens": 3096,
+        "completion_tokens": 67,
+        "total_tokens": 7236,
+        "cached_tokens": 1152,
+        "estimated_cost_usd": 0.029304,
+        "model": "grok-4.6",
+        "reasoning_tokens": 4073,
+        "billed_calls": 1
+      },
+      "scene_briefs": {
+        "prompt_tokens": 524,
+        "completion_tokens": 133,
+        "total_tokens": 2070,
+        "cached_tokens": 128,
+        "estimated_cost_usd": 0.0043856,
+        "model": "grok-4.3",
+        "reasoning_tokens": 1413,
+        "billed_calls": 1
+      },
+      "fact_card_labels": {
+        "prompt_tokens": 476,
+        "completion_tokens": 13,
+        "total_tokens": 1709,
+        "cached_tokens": 128,
+        "estimated_cost_usd": 0.0035431,
+        "model": "grok-4.3",
+        "reasoning_tokens": 1220,
+        "billed_calls": 1
       }
     },
     "tts_api": {
@@ -70,14 +100,14 @@
     },
     "x_api": {
       "search_calls": 3,
-      "post_calls": 0,
-      "total_calls": 3
+      "post_calls": 1,
+      "total_calls": 4
     },
     "image_api": {
       "provider": "grok-imagine",
-      "model": "",
-      "images_generated": 0,
-      "estimated_cost_usd": 0.0
+      "model": "grok-imagine-image",
+      "images_generated": 12,
+      "estimated_cost_usd": 0.24
     },
     "search_api": {
       "provider": "xai",
@@ -96,15 +126,21 @@
       "provider": "grok",
       "characters": 4544,
       "estimated_cost_usd": 0.06815999999999998
+    },
+    "motion_api": {
+      "provider": "grok-imagine-video",
+      "model": "grok-imagine-video-1.5-lite",
+      "clips_generated": 1,
+      "estimated_cost_usd": 0.13
     }
   },
   "render": {
-    "video_seconds": 0.0
+    "video_seconds": 549.8
   },
   "refusal_fallbacks": {
     "count": 0,
     "events": []
   },
-  "total_estimated_cost_usd": 1.0407485,
-  "newly_counted_usd": 0.633316
+  "total_estimated_cost_usd": 1.4479812,
+  "newly_counted_usd": 0.664336
 }
