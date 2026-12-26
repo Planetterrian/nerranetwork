@@ -1,0 +1,81 @@
+Xingyao Photonics starts a $165 million Suzhou line that can make 1.6T optical links without EUV.
+
+This is AI Chips and Data Centres, episode 96.
+
+After that fab, a memory-share forecast, a training cluster’s rack draw, and the export statute waiting on a signature.
+
+Wccftech, citing The Paper, says the 8-inch, 90-nanometer silicon-photonics line in Taihu Science City goes live today, December 26. Ground broke in March, so the consortium went from start of construction to a running line in nine months, on a 1.2 billion RMB plant. Everbright Photonics, Hengtong Optic-Electric, and Donghui Optics back it.
+
+The process is a heterogeneous integration platform, and the operating model they call one-plus-three-X adds an incubator, an angel fund, and a bench for domestic tools and materials. That sits inside Taihu Optical Valley, put at more than 101 billion RMB and nearly 600 companies.
+
+Infrared waveguides still need to be roughly 400 to 500 nanometers wide or the light leaks, which is why 90-nanometer lithography is already fine for the optical parts and why the line does not need an EUV scanner. Wccftech says that is enough to build the 800G transceivers those clusters use, alongside the faster class named up front.
+
+The gap that remains is wafer size and the electronics on the photonic die: a 12-inch wafer has about 2.25 times the area of an 8-inch wafer, and GlobalFoundries and TSMC use 45-nanometer and 65-nanometer nodes to put high-speed drivers on that die.
+
+Counterpoint Research, in figures Seoul Economic Daily published today, now puts Samsung at 40 percent of global high-bandwidth memory next year by shipment volume, 9 points above 31 percent this year, and drops SK hynix from 46 percent to 37.
+
+On full-year DRAM revenue, commodity parts included, the same firm has Samsung at 38 percent this year and SK hynix at 28, reversing last year, when SK hynix led 35 to 34. The process split under those stacks is concrete. Samsung builds the HBM4 base die on 4-nanometer logic. TSMC builds SK hynix’s HBM4 base die on 12-nanometer.
+
+Samsung’s plan is HBM4E in mass production early next year, then HBM5 on a 2-nanometer-class base die in 2028. Pricing, from Eugene Investment and Securities in that report, still has Samsung HBM at 1 dollar 61 cents per gigabit this year, under commodity DRAM at 1 dollar 82 cents.
+
+Next year the forecast crosses: HBM at 3 dollars 52 cents, commodity DRAM at 2 dollars 36 cents, and HBM4E about twice HBM4. The capacity spend attached to that race is Pyeongtaek P5 plants one and two at more than 120 trillion won, Yongin at 360 trillion, Gwangju at 400 trillion, plus another 130 trillion won for a first US advanced-packaging plant.
+
+SK hynix is cited at Yongin 600 trillion won, Gwangju 400 trillion, Indiana about 5 trillion, with more sites in Japan still under review.
+
+ADATA is taking its enterprise brand TRUSTA to CES, January 6 through 9 in Las Vegas, booth Titian 2204 at the Venetian, and the part that matters for a rack is a PCIe Gen 6 SSD.
+
+TechPowerUp’s account of the announcement gives sequential read and write up to 28,500 and 26,500 megabytes per second, and 4K random read and write up to 6.9 million and 1.1 million IOPS, which ADATA calls more than twice a Gen 5 drive overall. A second enterprise SSD is a 9.5-millimeter E1.S built to sit flat on a cold plate, so a fanless dense server can liquid-cool the drive.
+
+Also on the booth: DDR5 registered DIMMs up to 8,000 megatransfers per second, and two new server boot drives. That is a show floor claim, not a volume ship date.
+
+Meta engineer Kiryl Shutsemau wrote a Linux patch that Intel’s Dave Hansen suggested, and it landed in Linux 7.5 on December 22 by deleting 67 lines. TechPowerUp and Tom’s Hardware both report the Zen 4 result: freeing 1 gibibyte got 6 percent faster for ordinary anonymous memory and 8 percent faster for shared memory, and unmapping improved 5 percent.
+
+Tom’s Hardware places that run in a KVM guest with Safe RET on, ties the 8 percent figure to MADV_DONTNEED on shared memory, and notes no gain on transparent huge pages. The deleted check was empty on a normal kernel and still returned. On Zen 1 through Zen 4, Safe RET — the mitigation for the 2023 Inception bug — mispredicts every one of those empty returns. Zen 5 and Zen 6 do not change.
+
+The security mitigation stays; only the wasted calls go.
+
+Elon Musk says SpaceX is training on 220,000 Nvidia GPUs, and BlockBeats identifies those parts as GB300s, on a job he expects to finish in about 20 days. Tokenpost and EconoTimes put the load at roughly 130 trillion tokens and about 2.5 times 10 to the 26 floating-point operations, with the same network layers run twice from the first step.
+
+He said the old JAX stack would have stopped the cluster near 45,000 GPUs and pushed a comparable job past six months, so the team rewrote the training code in C and C++. The network path is Starlink software, which he credited for living with links that drop and with packet overhead. He also named the other limiter: chips that run slower than the pack and have to be pulled.
+
+The run is at least 16-bit floating point; he said selective 4-bit quantization could shrink the transfers. On power, Tokenpost says he posted two months of readings from eight data halls, and that median draw per rack while training a 1.6 trillion-parameter model was 91 kilowatts.
+
+Inzai City residents are suing the private company that approved a 170-foot data centre, Tom’s Hardware reports, because they want it treated as a factory that does not belong next to homes. The complaints named are black smoke and heat. The government, in that account, has left the call to the developers.
+
+A lawsuit, again via Tom’s Hardware, alleges Cerebras wafer-scale chips are wearing out much faster than the IPO filings told investors. A short-seller in that report puts real life at one and a half to two and a half years. The same piece says a wafer-scale system was measured idling at 80 percent of its rated power, against 20 percent for Nvidia GPUs.
+
+Those are allegations and a short-seller’s figures, not a Cerebras admission.
+
+A day after he told NBC News he would sign and not veto, Donald Trump said at Mar-a-Lago on December 24 that he will sign the Export Controls Modernization Act, that many of the details sit with the president, and that lead chips should be guarded while more standard chips should be sold.
+
+The Ritz Herald identifies the bill as S. 6088, through the Senate by unanimous consent on December 20 and the House 331 to 0 on December 21. Countries of concern are Commerce Country Group D:5, plus Hong Kong and Macau. A restricted tier starts at total processing performance of 21,000, and those parts get no general license.
+
+Advanced chips shipped abroad need a security mechanism within one year. The civil penalty ceiling moves from roughly 374,000 dollars to 1.2 million dollars per violation, or four times the deal. Associated Press reporting adds congressional notice on export licenses, anti-smuggling features, and a push on allies, including the Netherlands, not to sell China advanced chipmaking tools.
+
+A Noahpinion reading says that allied piece works by diplomacy, with US controls behind it if talks fail, and does not itself order those countries to rewrite their laws.
+
+International Business Times, via Taiwan’s Central News Agency and Counterpoint, says foundries such as TSMC that mostly serve US customers take a limited direct hit, and that the firms to watch are Taiwanese companies with more customers in China and Southeast Asia.
+
+Taiwan’s economics ministry has said local foundries build to the customer’s design and generally do not sell the finished chip, and that it will keep tracking the US rules. China’s commerce ministry said carrying the law out would throw international supply chains into massive disruption, and that Beijing will answer with resolute countermeasures.
+
+The foreign ministry called it a serious break with what Trump and Xi had understood; spokesman Guo Jiakun said Friday that nobody, the United States included, gains. The European Union and Japan have criticized the controls. ASML warned of further disruption to semiconductor supply chains and of shortages getting worse.
+
+The statute lands in the week Washington and Beijing extended their trade truce, first struck in late 2025 and described by UPI as announced December 9, through July 10, 2027, with tariffs kept relatively low and Chinese rare-earth restrictions eased. Trump said he thinks Beijing understands, that the relationship is sound, and that he is not worried about retaliation.
+
+TradingView’s note, marked there as an AI-generated summary that may be wrong, adds two claims on top of the 5 to 10 percent advanced-node price rise and 97 percent utilization already reported: surcharges when high-performance computing orders run past committed capacity, and 2-nanometer and 3-nanometer capacity booked through 2027.
+
+Static memory on the compute die never crosses a package pin to fetch a bit. Dynamic memory, including the DRAM inside a high-bandwidth stack, does. Asia Economy uses that split to explain why a new class of inference chips is stuffing the fast array on-die and still refusing to drop the external stack. The static cell is simply bigger, so a better process barely moves capacity.
+
+Microsoft’s Maia 300, announced in October 2026, is drawn as an inference accelerator with SRAM on the chip and high-bandwidth memory off it. Google’s TPUv8 Inference is listed at 384 megabytes of that on-die SRAM, and the piece expects both chips to add HBM4 outside. Cerebras is the opposite bet, a wafer used as one chip.
+
+The next part in development, WSE-3 Turbo, is described with 44 gigabytes of SRAM. Set that against the generation already named: WSE-2 at 40 gigabytes, WSE-3 capped at 44, about a 10 percent gain after a process improvement. That increment is the density wall. Designs that try to skip HBM still invent a second memory. d-Matrix puts DRAM under the SRAM die on a part called Raptor.
+
+Fractile stacks DRAM above the chip. OLIX wants optics between SRAM chips, arguing that thousands of small arrays could sum to stack-scale capacity. Asia Economy puts those three in research and test, with launches aimed at next year, and says large agent jobs on SRAM chips still lean on HBM. A move from 40 gigabytes to 44 does not retire the stack.
+
+At 384 megabytes, the on-die array on TPUv8 Inference is a fast buffer beside HBM4, which is why that chip and Maia 300 are still drawn with the external memory attached.
+
+SpaceX Daily is the companion for the company running that GPU cluster.
+
+That's AI Chips and Data Centres for today. I'm Patrick in Vancouver. Thanks for listening — see you tomorrow. If this show earns a place in your day, follow it in your podcast app so the next episode is waiting for you.
+
+This episode used AI voice synthesis of my voice — editorial selection and analysis are my own.
