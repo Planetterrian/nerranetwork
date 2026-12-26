@@ -20,6 +20,8 @@
 #   promotion, never a sponsor's) and states only what the product does today.
 # - ``spoken_every`` is 0 everywhere: a spoken read changes shipped audio
 #   (landmine #17). Set it per pairing only after one rehearsal listen.
+#   On an English show the read stands in for that episode's one ask
+#   (engine/closing_tail.py), so the tail stays about twenty seconds.
 # - Copy never uses wagering words (odds, bet, wager, gamble, pay out) and
 #   never names a show's own subject as the brand's (Prediction Markets Daily
 #   reports markets; Super Pools is a game for friends, never money).
@@ -137,6 +139,10 @@ _superpools_nfl: &superpools_nfl
         Super Pools, free pools for your group: NFL playoff pick'em, Super Bowl
         squares, March Madness brackets. Supercoins, never money.
       button: Start an NFL playoff pool
+      spoken: >-
+        From the studio behind Nerra: if your group chat watches the
+        playoffs, Super Pools runs a free N F L playoff pool for your
+        friends, in Supercoins, never money. It's at superpools A I dot com.
 
 _superpools_standing: &superpools_standing
   brand: superpools

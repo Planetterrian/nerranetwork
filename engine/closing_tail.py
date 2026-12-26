@@ -18,9 +18,13 @@ Owner rules:
   the same day usually ask for different things.
 * A sentence that carries a figure (Tesla's closing price line) is never an
   ask and is never removed.
-* SpaceX's CMO-approved Ask A end sting is that show's one ask, always.
+* SpaceX's CMO-approved Ask A end sting is that show's one ask, unless
+  Patrick switches on a sister-brand read for it.
 * Russian closings, a dialogue closing and any show outside the English
   promo roster keep the old tail: :func:`one_ask_closing` returns ``None``.
+* A sister-brand read (``engine.sister_brands.spoken_read``, off unless a
+  pairing sets ``spoken_every``) takes the ask's place on its episode, never
+  a second ask beside it.
 * ``CLOSING_ONE_ASK = False`` restores the old tail everywhere.
 
 Changes shipped audio on every English show (landmine #17).
@@ -112,8 +116,12 @@ def the_ask(show_slug: str, date: _dt.date) -> str:
     return ""
 
 
-def one_ask_closing(closing: str, show_slug: str, date: _dt.date) -> Optional[str]:
-    """The compact closing, or ``None`` when this show keeps the old tail."""
+def one_ask_closing(closing: str, show_slug: str, date: _dt.date,
+                    read: str = "") -> Optional[str]:
+    """The compact closing, or ``None`` when this show keeps the old tail.
+
+    *read* is a sister-brand read due on this episode: it is the one ask.
+    """
     if not CLOSING_ONE_ASK:
         return None
     from engine.intros import _RUSSIAN_CLOSING_SHOWS
@@ -124,7 +132,9 @@ def one_ask_closing(closing: str, show_slug: str, date: _dt.date) -> Optional[st
             or show_slug in _RUSSIAN_CLOSING_SHOWS or "\n" in text):
         return None
     base = strip_asks(text)
-    if show_slug == "spacex":
+    if (read or "").strip():
+        ask = read.strip()
+    elif show_slug == "spacex":
         from engine.intros import SPACEX_ASK_A_END_STING
         ask = SPACEX_ASK_A_END_STING
     else:

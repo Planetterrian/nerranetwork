@@ -723,6 +723,9 @@ def _one_ask_patterns() -> List[re.Pattern]:
         # ``engine.intros.SPACEX_ASK_A_END_STING``). Whisper writes the
         # name "SpaceX" or "Space X".
         re.compile(r"\bif space\s?x daily helps you stay curious\b"),
+        # A sister-brand read takes the ask's place on its episode; every one
+        # opens on the same label (shows/contracts/sister_brands.yaml).
+        re.compile(r"\bfrom the studio behind\s+(?:nerra|nera|narra|narrow|nare|narin)\b"),
         # Dec 6 2026: the surface lines' first four words are spoken
         # pipeline text, but Whisper broke both of that day's asks — "Prefer
         # reading. USING today's full write-up" (Models & Agents Ep256) and

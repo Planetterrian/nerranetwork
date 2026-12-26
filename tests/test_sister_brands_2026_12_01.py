@@ -269,6 +269,64 @@ class TestSpokenRead:
             for ep in range(1, 15):
                 assert SB.spoken_read(slug, ep, on=AFTER) == ""
 
+    @staticmethod
+    def _closing(monkeypatch, slug, episode, every):
+        """The closing the runner builds, with *slug*'s pairings set to *every*."""
+        import dataclasses
+        import datetime
+        from types import SimpleNamespace
+
+        from engine import pipeline
+
+        shows = {k: tuple(dataclasses.replace(p, spoken_every=every) if k == slug else p
+                          for p in v) for k, v in CFG.shows.items()}
+        monkeypatch.setattr(SB, "_config", lambda: dataclasses.replace(CFG, shows=shows))
+
+        class _Day(datetime.date):
+            @classmethod
+            def today(cls):
+                return cls(2027, 1, 11)
+
+        monkeypatch.setattr(pipeline.datetime, "date", _Day)
+        close = "Patrick: That's your news for today. A quick rating helps. I'm Patrick in Vancouver."
+        cfg = SimpleNamespace(slug=slug, name=slug, narrative_mode=False, tts=None)
+        out = pipeline.build_podcast_template_vars(
+            cfg, episode_num=episode, today_str="January 11, 2027", effective_hook="h",
+            extra_context={"closing_block": close})
+        return out["closing_block"]
+
+    def test_switched_on_it_takes_the_ask_s_place(self, monkeypatch):
+        # Until Dec 26 the one-ask closing skipped the read, so the switch did
+        # nothing on any English show.
+        for slug in ("tesla", "spacex", "prediction_markets"):
+            due = self._closing(monkeypatch, slug, 10, 2)
+            assert due.count("From the studio behind Nerra") == 1, (slug, due)
+            assert "playoff pool" in due and "rating" not in due, (slug, due)
+            assert "nerranetwork.com" not in due, (slug, due)
+            assert len(due.split()) <= 60, (slug, due)
+            assert "From the studio" not in self._closing(monkeypatch, slug, 11, 2), slug
+
+    def test_switched_off_the_closing_is_untouched(self, monkeypatch):
+        from engine.closing_tail import one_ask_closing
+
+        close = "Patrick: That's your news for today. A quick rating helps. I'm Patrick in Vancouver."
+        for slug in ("tesla", "spacex", "prediction_markets"):
+            assert self._closing(monkeypatch, slug, 10, 0) == \
+                one_ask_closing(close, slug, dt.date(2027, 1, 11))
+
+    def test_every_read_opens_on_the_label_the_daily_cuts_at(self):
+        # Nerra Daily trims each show's outro at the words of its ask.
+        from engine.daily_edition import _one_ask_patterns
+
+        pats = _one_ask_patterns()
+        reads = [b.copy["en"]["spoken"] for b in CFG.brands.values() if "en" in b.copy]
+        reads += [p.copy["en"]["spoken"] for v in CFG.shows.values() for p in v
+                  if p.copy.get("en", {}).get("spoken")]
+        assert len(reads) > 3
+        for read in reads:
+            heard = " ".join(read.lower().replace(":", "").split())
+            assert any(p.search(heard) for p in pats), read
+
 
 class TestWiring:
     def test_youtube_long_form_carries_the_line_from_the_start_date(self):
