@@ -147,7 +147,8 @@ def _fr_number_prefix(ss: Sequence[str]) -> int:
     return k
 
 
-def _number_fix(ws: Sequence[str], ss: Sequence[str]) -> Optional[str]:
+def _number_fix(ws: Sequence[str], ss: Sequence[str],
+                after: Sequence[str] = ()) -> Optional[str]:
     if not ws or len(ws) > MAX_NUMBER_RUN:
         return None
     joined = " ".join(ws)
@@ -156,6 +157,13 @@ def _number_fix(ws: Sequence[str], ss: Sequence[str]) -> Optional[str]:
         return None
     k = _fr_number_prefix(ss)
     if k == 0 or k > MAX_NUMBER_RUN or len(ss) - k > 1:
+        return None
+    # Dec 26 2026: the number may go on past the words read here. "Le 143e
+    # lancement" («cent quarante-troisième») was captioned "100e", and
+    # "151 $ et" («cent cinquante et un», its "et" matched elsewhere) "150 $".
+    rest = [t.lower() for t in list(ss[k:]) + list(after)][:2]
+    if rest and (rest[0].endswith("ième") or rest[0] in _FR_NUMBER_WORDS - {"et"}
+                 or (rest[0] == "et" and rest[1:2] in (["un"], ["une"], ["onze"]))):
         return None
     value = french_number_value(ss[:k])
     if value is None:
@@ -166,13 +174,207 @@ def _number_fix(ws: Sequence[str], ss: Sequence[str]) -> Optional[str]:
     return joined.replace(groups[0], str(value), 1)
 
 
+# Dec 26 2026: what a dub script writes FOR THE VOICE is not what a viewer
+# should read. The Russian script spells acronyms by sound («Эф-Эс-Ди»,
+# «Джей-Дабл-Ю-Эс-Ти») and transliterates brands («Спейс-Экс»), and the
+# French one letter by letter ("J-P-L", "Phys point org"). Measured on 64
+# episodes per language (Dec 10-25), 926 of 1,905 Russian swaps replaced a
+# name Whisper had written correctly in Latin letters with its sounded form.
+_RU_LETTER_SOUNDS = {
+    "эй": "A", "би": "B", "си": "C", "ди": "D", "и": "E", "эф": "F", "джи": "G",
+    "эйч": "H", "ай": "I", "джей": "J", "кей": "K", "эл": "L", "эм": "M",
+    "эн": "N", "о": "O", "пи": "P", "кью": "Q", "ар": "R", "эс": "S", "ти": "T",
+    "ю": "U", "ви": "V", "дабл": "W", "экс": "X", "икс": "X", "уай": "Y",
+    "зет": "Z", "зи": "Z",
+}
+_RU_LONE_LETTERS = {"игрек": "Y", "икс": "X"}
+_ACRONYM_CASE = {"XAI": "xAI"}
+_LATIN = re.compile(r"[A-Za-z]")
+_CYRILLIC = re.compile(r"[А-Яа-яЁё]")
+
+
+def letters_from_sounds(token: str) -> Optional[str]:
+    """«Эф-Эс-Ди» or "F-S-D" as the acronym it spells ("FSD"), else None."""
+    parts = [p for p in re.split(r"-", (token or "").strip(_TRAIL)) if p]
+    if len(parts) < 2:
+        return None
+    if all(re.fullmatch(r"[A-Z]", p) for p in parts):
+        word = "".join(parts)
+        return _ACRONYM_CASE.get(word, word)
+    out: List[str] = []
+    k = 0
+    while k < len(parts):
+        low = parts[k].lower()
+        letter = _RU_LETTER_SOUNDS.get(low)
+        if letter is None:
+            return None
+        if low == "дабл":   # «Дабл-Ю» is one letter
+            if k + 1 >= len(parts) or parts[k + 1].lower() != "ю":
+                return None
+            k += 1
+        out.append(letter)
+        k += 1
+    word = "".join(out)
+    return _ACRONYM_CASE.get(word, word)
+
+
+def _on_screen(ws: Sequence[str], ss: Sequence[str]) -> Optional[str]:
+    """The dub script's run *ss* as a viewer should read it, or ``None``
+    when Whisper's own words *ws* are the better spelling."""
+    if any(re.fullmatch(r"[A-Za-z]['’][A-Z]", t) for t in ss):
+        return None   # "l'E" is a cut-off letter run, not a name
+    toks = [letters_from_sounds(t) or t for t in ss]
+    if len(toks) == 1:
+        toks = [_RU_LONE_LETTERS.get(toks[0].lower(), toks[0])]
+    from engine.translate import restore_brand_names
+    rep = restore_brand_names(" ".join(toks))
+    rep = re.sub(r"(?<=\w) point (?=(?:org|com|net|ca|io|ai|fr)\b)", ".", rep)
+    if re.search(r"\bточка\b", rep, re.IGNORECASE):
+        return None
+    heard = " ".join(ws)
+    if _LATIN.search(heard) and not _CYRILLIC.search(heard) and _CYRILLIC.search(rep):
+        return None   # "SpaceX Daily" is never rewritten «Спейс-Экс Дейли»
+    return rep
+
+
+# Russian numbers. Whisper writes «29 1990 долларов» for «двадцать девять
+# тысяч девятьсот девяносто», and a Short was titled «…стоит 1990 долларов»
+# (Tesla, Dec 19 2026). The script's words are read back as digits. A year
+# («две тысячи тридцать шестой») ends in an ordinal, which is not read.
+_RU_UNITS = {
+    1: "один одна одно одного одной одну одному одним", 2: "два две двух двум двумя",
+    3: "три трёх трех трём трем", 4: "четыре четырёх четырех четырём четырем",
+    5: "пять пяти", 6: "шесть шести", 7: "семь семи", 8: "восемь восьми",
+    9: "девять девяти", 10: "десять десяти", 11: "одиннадцать одиннадцати",
+    12: "двенадцать двенадцати", 13: "тринадцать тринадцати",
+    14: "четырнадцать четырнадцати", 15: "пятнадцать пятнадцати",
+    16: "шестнадцать шестнадцати", 17: "семнадцать семнадцати",
+    18: "восемнадцать восемнадцати", 19: "девятнадцать девятнадцати",
+    20: "двадцать двадцати", 30: "тридцать тридцати", 40: "сорок сорока",
+    50: "пятьдесят пятидесяти", 60: "шестьдесят шестидесяти",
+    70: "семьдесят семидесяти", 80: "восемьдесят восьмидесяти",
+    90: "девяносто девяноста", 100: "сто ста", 200: "двести двухсот",
+    300: "триста трёхсот трехсот", 400: "четыреста четырёхсот четырехсот",
+    500: "пятьсот пятисот", 600: "шестьсот шестисот", 700: "семьсот семисот",
+    800: "восемьсот восьмисот", 900: "девятьсот девятисот",
+}
+_RU_NUMBER = {w: n for n, ws in _RU_UNITS.items() for w in ws.split()}
+_RU_THOUSAND = {"тысяча", "тысячи", "тысяч", "тысячу"}
+#: A script word that means the number goes on in a form not read here: an
+#: ordinal, a fraction, a half.
+_RU_NUMBERISH = re.compile(
+    r"^(?:перв|втор|трет|четв[её]рт|пят|шест|седьм|восьм|девят|десят|сот|тысяч|"
+    r"одинн|двен|трин|четырн|семн|семид|двадц|тридц|сорок|девян|цел|с половиной|"
+    r"и$|на$)", re.IGNORECASE)
+_RU_SPLIT_TENS = re.compile(r"(?<![\d-])([2-9])0-([1-9])(?![\d-])")
+
+
+def russian_number_value(tokens: Sequence[str]) -> Optional[int]:
+    """0..999,999 from Russian number words (nominative or genitive)."""
+    def _group(ts: Sequence[str]) -> Optional[int]:
+        total, floor = 0, 1000
+        for t in ts:
+            n = _RU_NUMBER.get(t)
+            if n is None:
+                return None
+            size = 100 if n >= 100 else 10 if n >= 20 else 1
+            if size >= floor or (n in range(10, 20) and floor <= 10):
+                return None
+            total, floor = total + n, size
+        return total
+    low = [t.lower() for t in tokens]
+    if not low:
+        return None
+    cuts = [i for i, t in enumerate(low) if t in _RU_THOUSAND]
+    if len(cuts) > 1:
+        return None
+    if not cuts:
+        return _group(low)
+    head, tail = low[:cuts[0]], low[cuts[0] + 1:]
+    thousands = _group(head) if head else 1
+    rest = _group(tail) if tail else 0
+    return None if thousands is None or rest is None else thousands * 1000 + rest
+
+
+def _ru_number_fix(ws: Sequence[str], ss: Sequence[str],
+                   after: str = "") -> Optional[str]:
+    """*ws* with its one figure set to the value the script spells, or None."""
+    joined = " ".join(ws)
+    groups = re.findall(r"\d[\d\u202f\u00a0 ]*\d|\d", joined)
+    if len(groups) != 1 or re.search(r"\d[.,:%-]\d|\d-[а-яё]|тысяч", joined):
+        return None
+    k = 0
+    while k < len(ss) and (ss[k].lower() in _RU_NUMBER or ss[k].lower() in _RU_THOUSAND):
+        k += 1
+    if k == 0 or len(ss) - k > 1:
+        return None
+    following = ss[k] if k < len(ss) else after
+    if following and _RU_NUMBERISH.search(following):
+        return None
+    value = russian_number_value(ss[:k])
+    heard = int(re.sub(r"\D", "", groups[0]))
+    if value is None or value == heard:
+        return None
+    text = f"{value:,}".replace(",", " ") if value >= 10000 else str(value)
+    return joined.replace(groups[0], text, 1)
+
+
+def unknown_names(headline: str, script: Optional[str]) -> List[str]:
+    """Capitalised Cyrillic words of *headline* (past its first word) whose
+    stem the written script never uses: names only the machine heard.
+    Russian declines names, so four letters are compared."""
+    if not script:
+        return []
+    known = script.lower().replace("ё", "е")
+    out = []
+    for t in script_tokens(headline)[1:]:
+        for part in t.split("-"):
+            if len(part) >= 3 and part[0].isupper() and _CYRILLIC.search(part) \
+                    and part.lower().replace("ё", "е")[:4] not in known:
+                out.append(t)
+                break
+    return out
+
+
+def written_passage(spoken: str, script: Optional[str], *,
+                    min_share: float = 0.5, max_chars: int = 700) -> str:
+    """The sentences of *script* that *spoken* (a machine transcript of part
+    of it) was read from, or ``""`` when no passage clearly matches."""
+    heard = [w for w in (_norm(t) for t in script_tokens(spoken)) if len(w) > 2]
+    if not script or len(heard) < 4:
+        return ""
+    sents = [s.strip() for s in re.split(r"(?<=[.!?…])\s+|\n+", script) if s.strip()]
+    bags = [[w for w in (_norm(t) for t in script_tokens(s)) if len(w) > 2] for s in sents]
+    from collections import Counter
+    want = Counter(heard)
+    best, best_score = (0, 0), 0.0
+    for i in range(len(sents)):
+        got: Counter = Counter()
+        size = 0
+        for j in range(i, min(len(sents), i + 14)):
+            got.update(bags[j])
+            size += len(bags[j])
+            hit = sum((got & want).values())
+            score = 2 * hit / (size + len(heard))
+            if score > best_score:
+                best, best_score = (i, j + 1), score
+    i, j = best
+    hit = sum((Counter(w for b in bags[i:j] for w in b) & want).values())
+    if hit < min_share * len(heard):
+        return ""
+    return " ".join(sents[i:j])[:max_chars]
+
+
 def correct_words(words: Sequence[str], script: str,
                   lang: Optional[str] = None) -> Tuple[List[str], List[Tuple[str, str]]]:
     """``(words, swaps)``: Whisper's words (each with its own leading space)
     with name runs spelled as the script spells them; a run's later slots
     become ``""``. Same length as *words*, so timings are kept. With
-    ``lang="fr"`` a misheard number takes the script's value too."""
+    ``lang`` (a dub) a misheard number takes the script's value too, and a
+    name is written as a viewer reads it, never as the voice sounds it."""
     out = list(words)
+    if lang == "ru":   # «40-9 лет»: Whisper's split of «сорок девять»
+        out = [_RU_SPLIT_TENS.sub(r"\1\2", w) for w in out]
     swaps: List[Tuple[str, str]] = []
     stoks = script_tokens(script)
     initial = _initial_flags(script)
@@ -187,7 +389,18 @@ def correct_words(words: Sequence[str], script: str,
         ws = [w.strip() for w in words[i1:i2]]
         ss = stoks[j1:j2]
         if lang == "fr":
-            fixed = _number_fix(ws, ss)
+            fixed = _number_fix(ws, ss, stoks[j2:j2 + 2])
+            if fixed is not None:
+                lead = " " if str(words[i1]).startswith(" ") else ""
+                out[i1] = lead + fixed
+                for k in range(i1 + 1, i2):
+                    out[k] = ""
+                swaps.append((" ".join(ws), fixed))
+                continue
+        if lang == "ru":
+            near = [words[k] for k in (i1 - 1, i2) if 0 <= k < len(words)]
+            fixed = None if any(re.search(r"\d", w) for w in near) else _ru_number_fix(
+                ws, ss, stoks[j2] if j2 < len(stoks) else "")
             if fixed is not None:
                 lead = " " if str(words[i1]).startswith(" ") else ""
                 out[i1] = lead + fixed
@@ -197,9 +410,14 @@ def correct_words(words: Sequence[str], script: str,
                 continue
         if not _takes_script(ws, ss, initial[j1:j2]):
             continue
+        shown = " ".join(ss)
+        if lang:
+            shown = _on_screen(ws, ss)
+            if shown is None or _norm(shown) == _norm("".join(ws)):
+                continue
         last = ws[-1]
         trail = last[len(last.rstrip(_TRAIL)):]
-        rep = " ".join(ss).rstrip(".") + trail
+        rep = shown.rstrip(".") + trail
         lead = " " if str(words[i1]).startswith(" ") else ""
         out[i1] = lead + rep
         for k in range(i1 + 1, i2):

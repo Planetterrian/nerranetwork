@@ -846,6 +846,7 @@ def headline_from_excerpt(
     *,
     max_chars: int = 70,
     model: str = _TRANSLATION_MODEL,
+    written: str = "",
 ) -> str:
     """Turn a mid-sentence transcript excerpt into a complete headline.
 
@@ -872,9 +873,17 @@ def headline_from_excerpt(
     if len(excerpt) < 15 or (lang != "en" and lang not in LANGUAGE_NAMES):
         return ""
     name = "English" if lang == "en" else language_name(lang)
+    # Dec 26 2026: *written* is the script the moment was read from. The
+    # excerpt is a machine's hearing of it, wrong on names and long numbers.
+    source_note = (
+        f"The same moment in the written {name} script, which is RIGHT "
+        "wherever the two differ on a name or a number (it spells numbers "
+        "and acronyms out for the voice; write numbers in digits and "
+        f"acronyms and brands in their usual letters):\n\n\"{written}\"\n\n"
+    ) if written else ""
     prompt = (
         f"This is an excerpt from a {name} podcast transcript; it may begin "
-        f"mid-sentence:\n\n\"{excerpt[:400]}\"\n\n"
+        f"mid-sentence:\n\n\"{excerpt[:400]}\"\n\n{source_note}"
         f"Write ONE natural, complete {name} headline for a YouTube Short "
         f"made from this exact moment. Requirements: at most {max_chars} "
         "characters; a grammatical, self-contained phrase or sentence that "

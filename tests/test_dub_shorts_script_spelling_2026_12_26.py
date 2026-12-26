@@ -1,0 +1,140 @@
+"""Dub Shorts read the written script's names and numbers (Dec 26 2026).
+
+@NerraRU draws about half the network's YouTube views, nearly all from
+Shorts, and its window Shorts were titled from Whisper's hearing of the dub:
+«…стоит 1990 долларов» for a $29,990 car, «Президент Косымжом Артакайев».
+"""
+from pathlib import Path
+
+import pytest
+
+from engine import ru_dub
+from engine import translate as tr
+from engine.caption_text import (
+    correct_words, letters_from_sounds, russian_number_value, unknown_names,
+    written_passage)
+
+ROOT = Path(__file__).resolve().parent.parent
+SCRIPT = (
+    "Президент Касым-Жомарт Токаев в тот же день встретился с Джаредом Айзекманом. "
+    "Речь шла о совместных запусках с космодрома в две тысячи двадцать седьмом году.\n"
+    "Первые покупатели Киберкаба уже выходят вперёд за двадцать девять тысяч "
+    "девятьсот девяносто долларов за двухместную машину без руля и педалей."
+)
+HEARD = ("Президент Косымжом Артакайев в тот же день встретился с Джаредом "
+         "Айзикманом. Речь шла о совместных запусках с космодрома в 2027 году.")
+
+
+def _fix(heard: str, script: str, lang: str) -> str:
+    words = [(" " if i else "") + w for i, w in enumerate(heard.split())]
+    return " ".join("".join(correct_words(words, script, lang)[0]).split())
+
+
+class TestWhatAViewerReads:
+    @pytest.mark.parametrize("heard,script,lang,want", [
+        # Whisper had the brand right; the script only sounds it out.
+        ("компания SpaceX готовит пуск", "компания Спейс-Экс готовит пуск", "ru", "компания SpaceX готовит пуск"),
+        ("данные NASA говорят", "данные НАСА говорят", "ru", "данные NASA говорят"),
+        ("версия FSD вышла", "версия Эф-Эс-Ди вышла", "ru", "версия FSD вышла"),
+        # Whisper misheard it: the acronym, not its sounds.
+        ("версия ФСД, вышла", "версия Эф-Эс-Ди вышла", "ru", "версия FSD, вышла"),
+        ("снимок GWST показал", "снимок Джей-Дабл-Ю-Эс-Ти показал", "ru", "снимок JWST показал"),
+        ("le GPL, a dit", "le J-P-L a dit", "fr", "le JPL, a dit"),
+        ("selon FIS.org, le", "selon Phys point org le", "fr", "selon Phys.org, le"),
+        # A name only the script has right.
+        ("в районе моями, где", "в районе Майами где", "ru", "в районе Майами, где"),
+    ])
+    def test_dub_spelling(self, heard, script, lang, want):
+        assert _fix(heard, script, lang) == want
+
+    def test_english_is_unchanged(self):
+        assert correct_words(["per", "Tesla", "Roddy"], "per Teslarati")[0] == ["per", "Teslarati", ""]
+
+    def test_letter_names(self):
+        assert letters_from_sounds("Эс-Пи-Си-Экс") == "SPCX"
+        assert letters_from_sounds("Дабл-Ю") is None or letters_from_sounds("Дабл-Ю") == "W"
+        assert letters_from_sounds("X-A-I") == "xAI"
+        for word in ("Спейс-Экс", "Марс-один", "Касым-Жомарт", "Falcon-9", "Тесла"):
+            assert letters_from_sounds(word) is None
+
+
+class TestRussianNumbers:
+    @pytest.mark.parametrize("words,value", [
+        ("двадцать девять тысяч девятьсот девяносто", 29990),
+        ("восьми тысяч восьмисот сорока семи", 8847),
+        ("сто девять тысяч девятьсот девяносто", 109990),
+        ("тысяча", 1000), ("семнадцать", 17), ("сорока девяти", 49),
+        ("пять двадцать", None), ("тысяча тысяча", None), ("девятнадцать два", None),
+    ])
+    def test_value(self, words, value):
+        assert russian_number_value(words.split()) == value
+
+    @pytest.mark.parametrize("heard,script,want", [
+        ("уже за 29 1990 долларов", "уже за двадцать девять тысяч девятьсот девяносто долларов",
+         "уже за 29 990 долларов"),
+        ("всего 18 миллионов лет", "всего семнадцать миллионов лет", "всего 17 миллионов лет"),
+        ("на протяжении 40-9 лет", "на протяжении сорока девяти лет", "на протяжении 49 лет"),
+        # Ordinals, decimals and joined words are not read, so nothing changes.
+        ("декабря 1970 года", "декабря тысяча девятьсот семидесятого года", "декабря 1970 года"),
+        ("в 2036 году", "в две тысячи тридцать шестом году", "в 2036 году"),
+        ("смещение 3,74 внутри", "смещение три целых семьдесят четыре сотых внутри", "смещение 3,74 внутри"),
+        ("более 700 тысячамен уже", "более семисот тысяч имён уже", "более 700 тысячамен уже"),
+    ])
+    def test_on_screen(self, heard, script, want):
+        assert _fix(heard, script, "ru") == want
+
+
+class TestFrenchNumbersThatGoOn:
+    @pytest.mark.parametrize("heard,script", [
+        ("le 143e lancement", "le cent quarante-troisième lancement"),
+        ("à 151 $ et 77 cents", "à cent cinquante et un dollars et soixante-dix-sept cents"),
+        ("les 21 et 22 décembre", "les vingt et un et vingt-deux décembre"),
+    ])
+    def test_left_alone(self, heard, script):
+        assert _fix(heard, script, "fr") == heard
+
+
+class TestTitles:
+    def test_the_passage_the_moment_was_read_from(self):
+        got = written_passage(HEARD, SCRIPT)
+        assert got.startswith("Президент Касым-Жомарт Токаев") and "Киберкаба" not in got
+        assert written_passage("совсем другой текст про погоду и урожай яблок", SCRIPT) == ""
+        assert written_passage(HEARD, "") == ""
+
+    def test_names_only_the_machine_heard(self):
+        assert unknown_names("Встреча: Косымжом Артакайев и NASA", SCRIPT) == ["Косымжом", "Артакайев"]
+        assert unknown_names("Встреча Касым-Жомарта Токаева с Джаредом Айзекманом", SCRIPT) == []
+        assert unknown_names("Встреча Косымжома", "") == []
+
+    def test_the_model_is_shown_the_written_sentences(self, monkeypatch):
+        seen = {}
+
+        def _gen(prompt, model, max_tokens):
+            seen["p"] = prompt
+            return "Президент Токаев обсудил с Айзекманом совместные запуски"
+        monkeypatch.setattr(tr, "_generate", _gen)
+        out = ru_dub._window_short_headline(HEARD, "Президент", "ru", 70, script=SCRIPT)
+        assert out == "Президент Токаев обсудил с Айзекманом совместные запуски"
+        assert "Касым-Жомарт Токаев" in seen["p"] and "is RIGHT" in seen["p"]
+
+    def test_a_title_naming_nobody_in_the_script_is_refused(self, monkeypatch):
+        monkeypatch.setattr(tr, "_generate", lambda *a: "Президент Косымжом Артакайев встретился с главой NASA")
+        assert ru_dub._window_short_headline(
+            HEARD, "Президент Косымжом Артакайев встретился с Джаредом Айзикманом.",
+            "ru", 70, script=SCRIPT) == ""
+
+    def test_without_a_script_the_prompt_is_as_before(self, monkeypatch):
+        seen = {}
+        monkeypatch.setattr(tr, "_generate", lambda p, *a: seen.setdefault("p", p) and "Готовый заголовок про запуски")
+        ru_dub._window_short_headline(HEARD, "Президент", "ru", 70)
+        assert "is RIGHT" not in seen["p"]
+
+
+@pytest.mark.parametrize("name", ["ru_dub.py", "lang_dub.py"])
+def test_the_shorts_read_the_respelled_transcript(name):
+    """Respelled before the windows are chosen, so titles and burned-in
+    captions carry it, and only once."""
+    src = (ROOT / "engine" / name).read_text(encoding="utf-8")
+    assert src.count("dub_caption_transcript(") == 1
+    assert src.index("dub_caption_transcript(") < src.index("windows = pick_top_n_engaging_windows(")
+    assert "script=_dub_script" in src
