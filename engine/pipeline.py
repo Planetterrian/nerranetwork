@@ -826,8 +826,12 @@ def build_podcast_template_vars(
     if _show_slug:
         try:
             from engine.closing_tail import one_ask_closing
+            from engine.sister_brands import spoken_read
+            # Off unless a pairing sets spoken_every (a rehearsal listen first,
+            # landmine #17). It stands in for the ask, never beside it.
             _one_ask = one_ask_closing(
-                str(pod_vars.get("closing_block", "")), _show_slug, _promo_date)
+                str(pod_vars.get("closing_block", "")), _show_slug, _promo_date,
+                read=spoken_read(_show_slug, int(episode_num or 0), on=_promo_date))
         except Exception as exc:  # noqa: BLE001 — never break a run
             logger.warning("One-ask closing failed (non-fatal): %s", exc)
             _one_ask = None
