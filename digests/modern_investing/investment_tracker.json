@@ -6,7 +6,7 @@
     "position_size": 1000,
     "currency": "USD",
     "created": "2026-03-16",
-    "last_updated": "2026-12-25",
+    "last_updated": "2026-12-26",
     "inception_date": "2026-03-16",
     "benchmark_symbol": "^IXIC",
     "nasdaq_inception_close": 22374.18,
@@ -6168,7 +6168,8 @@
         "sp500": 3.1,
         "tsx": 0.2
       },
-      "reviewed_in_episode": 267
+      "reviewed_in_episode": 267,
+      "callback_in_episode": 273
     },
     {
       "episode_num": 261,
@@ -6432,7 +6433,8 @@
         "nasdaq": 3.23,
         "sp500": 3.22,
         "tsx": 2.94
-      }
+      },
+      "reviewed_in_episode": 273
     },
     {
       "episode_num": 266,
@@ -6688,14 +6690,49 @@
         "LL-028"
       ],
       "resolved_symbol": "KXS.TO",
-      "pick_reference_price": 247.61
+      "pick_reference_price": 247.61,
+      "current_price": 247.61
+    },
+    {
+      "episode_num": 273,
+      "date": "2026-12-26",
+      "symbol": "MU",
+      "market": "NASDAQ",
+      "strategy": "Mean reversion entry after post-earnings price drop and analyst target cuts.",
+      "confidence": "Medium",
+      "target_range": "+3% to +7%",
+      "invalidation": "Next session close below the 50-day moving average.",
+      "structure": "long_equity",
+      "sector": "tech",
+      "strategy_family": "mean_reversion",
+      "trade_type": "weekly",
+      "policy_version": 2,
+      "horizon_sessions": 5,
+      "status": "open",
+      "entry_price": null,
+      "exit_price": null,
+      "pnl_pct": null,
+      "pnl_dollars": null,
+      "lesson": "",
+      "stop_loss": {
+        "pct": 8.0
+      },
+      "rules_in_effect": [
+        "LL-068",
+        "LL-067",
+        "LL-066",
+        "LL-002",
+        "LL-069"
+      ],
+      "resolved_symbol": "MU",
+      "pick_reference_price": 760.19
     }
   ],
   "benchmark": {
     "current_close": 25187.15,
     "inception_to_date_pct": 12.57,
     "ytd_pct": 8.4,
-    "last_updated": "2026-12-25"
+    "last_updated": "2026-12-26"
   },
   "alpha": {
     "inception_to_date_pct": -11.93,
@@ -6703,11 +6740,6 @@
     "monthly": {}
   },
   "sectors": {
-    "utilities": {
-      "trade_count": 3,
-      "exposure_pct": 30.0,
-      "cumulative_pnl": 84.4
-    },
     "financials": {
       "trade_count": 2,
       "exposure_pct": 20.0,
@@ -6723,9 +6755,14 @@
       "exposure_pct": 20.0,
       "cumulative_pnl": 0.0
     },
+    "utilities": {
+      "trade_count": 2,
+      "exposure_pct": 20.0,
+      "cumulative_pnl": 0.0
+    },
     "tech": {
-      "trade_count": 1,
-      "exposure_pct": 10.0,
+      "trade_count": 2,
+      "exposure_pct": 20.0,
       "cumulative_pnl": 0.0
     }
   },
@@ -6830,7 +6867,6 @@
     }
   ],
   "used_segment_ids": [
-    "mit_history_market_crashes",
     "mit_contrarian_passive_vs_active",
     "mit_tfsa_investing",
     "mit_ai_investing_tools",
@@ -6889,6 +6925,7 @@
     "mit_options_basics",
     "mit_sector_rotation",
     "mit_dividend_investing",
-    "mit_profile_buffett"
+    "mit_profile_buffett",
+    "mit_profile_cathie_wood"
   ]
 }
