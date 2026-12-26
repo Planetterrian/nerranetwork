@@ -74,6 +74,12 @@ test.describe("Consent follow-ups (PR1 evidence)", () => {
       }
     });
 
+    // Seen, never delivered: a test run must not be counted as a visitor.
+    const delivered: string[] = [];
+    page.on("requestfinished", (req: Request) => {
+      if (isGoogleCollect(req.url())) delivered.push(req.url());
+    });
+
     await clearConsent(page);
     await page.goto("/personal-interest.html", { waitUntil: "domcontentloaded" });
 
@@ -137,6 +143,7 @@ test.describe("Consent follow-ups (PR1 evidence)", () => {
     await acceptBtn.click();
     await page.waitForTimeout(3500);
 
+    expect(delivered, "no analytics request may leave the test browser").toEqual([]);
     const acceptHits = [...collectHits];
     const acceptGcs = acceptHits.map((h) => h.gcs).filter(Boolean);
     expect(

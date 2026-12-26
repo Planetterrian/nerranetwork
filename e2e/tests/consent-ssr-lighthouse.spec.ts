@@ -42,6 +42,12 @@ test.describe("SSR consent lighthouse evidence", () => {
       }
     });
 
+    // Seen, never delivered: a test run must not be counted as a visitor.
+    const delivered: string[] = [];
+    page.on("requestfinished", (req: Request) => {
+      if (isGoogleCollect(req.url())) delivered.push(req.url());
+    });
+
     // Clear once before first paint — do NOT use addInitScript (it would
     // wipe the choice again on reload and falsely re-show the banner).
     await context.clearCookies();
@@ -100,6 +106,7 @@ test.describe("SSR consent lighthouse evidence", () => {
 
     await page.reload({ waitUntil: "domcontentloaded" });
     await expect(page.locator("#nn-consent-banner")).toBeHidden();
+    expect(delivered, "no analytics request may leave the test browser").toEqual([]);
     const storedAccept = await page.evaluate(() =>
       localStorage.getItem("nn_consent_v1"),
     );
