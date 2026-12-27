@@ -337,7 +337,7 @@
       <h2>Season calendar <span class="sm">2026 → 12 November 2028 · states computed from the official dates, by today</span></h2>
       <ul class="on-cal">
         {% for e in d.get('calendar', []) %}
-        <li><span class="d">{{ e.date }}</span><span class="{{ 'emira' if e.get('emira') else '' }}"><a href="{{ e.url }}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">{{ e.label }}</a><span class="st {{ e.status }}" data-start="{{ e.get('start', '') }}" data-end="{{ e.get('end', '') }}" data-result="{{ 'yes' if e.get('results_key') in result_keys else ('no' if e.get('results_key') else '') }}">{{ e.status }}</span></span></li>
+        <li><span class="d">{{ e.date }}</span><span class="{{ 'emira' if e.get('emira') else '' }}"><a href="{{ e.url }}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">{{ e.label }}</a><span class="st {{ e.status }}" data-start="{{ e.get('start', '') }}" data-date="{{ e.date if e.status == 'upcoming' and e.date | length == 10 else '' }}" data-end="{{ e.get('end', '') }}" data-result="{{ 'yes' if e.get('results_key') in result_keys else ('no' if e.get('results_key') else '') }}">{{ e.status }}</span></span></li>
         {% endfor %}
       </ul>
     </div>
@@ -447,9 +447,10 @@
 
   // Calendar state pills: the same NOT STARTED / RUNNING / FINISHED arithmetic
   // the show's CAMPAIGN STATUS block does, from the official dates, by today.
-  // A start with no finish date on record is "started", never "finished".
+  // A row with no finish date on record has no start/end window: its label counts
+  // to its own date, then says "started", never "finished".
   document.querySelectorAll('.on-cal .st[data-start]').forEach(function(st){
-    var s = st.dataset.start, e = st.dataset.end; if (!s) return;
+    var s = st.dataset.start || st.dataset.date, e = st.dataset.end; if (!s) return;
     var start = Date.parse(s + 'T00:00:00'), end = e ? Date.parse(e + 'T23:59:59') : start + 86400000;
     if (isNaN(start)) return;
     var now = Date.now();

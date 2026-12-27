@@ -8,6 +8,7 @@ read changes nothing) and its wiring into the launch fetcher and dashboard.
 
 from __future__ import annotations
 
+import datetime as dt
 import importlib.util
 import json
 from pathlib import Path
@@ -268,10 +269,13 @@ class TestPartialHistory:
 
     def test_a_complete_read_recounts(self, monkeypatch, tmp_path):
         prior = {"stats": {"launches_ytd": 139}}
+        # This year's launches, whatever the year: "2026-12" would count as
+        # none of them from January 1 2027.
+        year = dt.datetime.now(dt.timezone.utc).year
         pages = {
             "/upcoming/": {"results": [self._launch(0, "2999-01-01T00:00:00Z")]},
             "/previous/": {"count": 5, "next": None,
-                           "results": [self._launch(i, "2026-12-0%dT00:00:00Z" % (i + 1)) for i in range(5)]},
+                           "results": [self._launch(i, f"{year}-01-0{i + 1}T00:00:00Z") for i in range(5)]},
         }
         _, payload, _, _ = self._run(monkeypatch, tmp_path, pages, prior)
         assert payload["stats"]["launches_ytd"] == 5 and "history_as_of" not in payload
