@@ -403,8 +403,11 @@ def ensure_listener_titles(pkg: dict, guest: str, show=None, off_limits: str = "
     return listener_titles({"social_copy": {"titles": titles}}, guest)
 
 
+#: Up to the first full stop that is not an abbreviation's or an initial's.
 _FIRST_SENTENCE = re.compile(
-    r".+?(?<!\bDr)(?<!\bMr)(?<!\bMs)(?<!\bMrs)(?<!\bSt)(?<!\b[A-Z])[.!?][\"\u201d\u2019)]?(?=\s|$)")
+    ".+?" + "".join(rf"(?<!\b{short})" for short in (
+        "Dr", "Mr", "Ms", "Mrs", "Prof", "Jr", "Sr", "St", "Inc", "Corp", "Co", "Ltd", "No", "vs", "[A-Z]"))
+    + r"[.!?][\"\u201d\u2019)]?(?=\s|$)")
 #: A sentence about the episode, not one from it.
 _ANNOUNCES = re.compile(r"\b(?:most surprising|surprised listeners|in this (?:episode|conversation|interview))\b", re.I)
 HOOK_MIN = 30

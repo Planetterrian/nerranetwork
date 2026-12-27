@@ -142,8 +142,10 @@ def for_copy(found: Optional[List[Dict[str, str]]], off_limits: Any = "") -> str
               "anything like them that the list missed: what something does for a body, a purse or a court case, however "
               "you attribute it, and in the guest's own quoted words too. That holds for a title, a takeaway, a pull "
               "quote, the moment a clip is cut from and a post written for the guest. Say what they went through, what "
-              "they are building and what is still open. Nobody here has seen a guest's records, results or papers, so "
-              "never say that anything is proven, documented or backed up.")
+              "they are building and what is still open. What ended an illness or a pain is one of these even when it was "
+              "their own: say that they went through it, never what ended it. Nobody here has seen a guest's records, "
+              "results or papers, so never say that anything is proven, documented or backed up. And never say that "
+              "something was left out, or what the conversation kept to.")
 
 
 def _stems(text: str) -> set:

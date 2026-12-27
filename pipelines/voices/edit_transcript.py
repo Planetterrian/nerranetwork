@@ -563,6 +563,24 @@ def _fit_clip(quote: str, title: str, lines: List[Tuple[float, str, str]], a: fl
     return b, "", True
 
 
+LINE_QUOTE_WORDS = 5            # fewer than this is in every transcript
+
+
+def line_fault(line: str, quote: str, transcript: str) -> str:
+    """What is wrong with one sentence about the guest, written from their words
+    *quote*; "" when nothing is. It stands as a page's headline, and of the first
+    ten tried (Dec 27 2026) one had somebody waking at six who had been up until
+    six, and one gave a number only Mira had said."""
+    from engine.claims import fuzzy_contains
+    said = " ".join(text for _at, who, text in parse_lines(transcript) if who.lower() != "mira")
+    if len(quote.split()) < LINE_QUOTE_WORDS or not fuzzy_contains(quote, said, CLIP_QUOTE_SHARE):
+        return "its quote is not a sentence the guest says in the transcript"
+    figures = _figures(line)
+    if figures and not figures <= _figures(said):
+        return "it has a number in it that the guest never says"
+    return ""
+
+
 def normalise_clips(clips, transcript: str = "") -> Tuple[Any, List[str]]:
     """``(clips, faults)``: suggested clips with their stamps as seconds on the
     room's clock. A clip's title goes out on a Short, a post and the link a guest

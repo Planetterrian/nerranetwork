@@ -101,7 +101,9 @@ def passes(monkeypatch):
         "Write the episode notes": ["Rowan bakes on a ferry. " * 30],
         "Pick the strongest short-clip": [json.dumps([{"start": 10, "end": 40, "title": "One oven", "why": "vivid"}])],
         "Write launch social copy": [json.dumps({"twitter": "A ferry. {episode_url}", "linkedin": "Listen: {episode_url}",
-                                                 "instagram": "A ferry.", "titles": ["What does one oven feed?"]})],
+                                                 "instagram": "A ferry.", "titles": ["What does one oven feed?"],
+                                                 "hook_quote": "On a ferry, with one oven.",
+                                                 "hook": "Rowan Example started baking on a ferry, with one oven."})],
         "Write cross-show callouts": ["{}"],
         "episode newsletter": ["Rowan and the ferry\n\n" + "The first loaves went to the crew. " * 40],
     }
@@ -159,9 +161,13 @@ class TestAskedOnceMore:
         assert package["episode_notes"] == self.HE and len(self._notes_calls(sent)) == 1
 
 
+CLOSE = ("My thanks to Rowan. The Nerra Network is at nerranetwork.com, and anyone with a story can apply to be a guest. "
+         "I'm Mira. Until next time — the next voice could be yours.")
+
+
 class TestWhatMiraSaysOutLoud:
-    HE = json.dumps({"intro": "That's Rowan, who bakes on a ferry. He has one oven.", "outro": "My thanks to Rowan."})
-    THEY = json.dumps({"intro": "That's Rowan, who bakes on a ferry, with one oven.", "outro": "My thanks to Rowan."})
+    HE = json.dumps({"intro": "That's Rowan, who bakes on a ferry. He has one oven.", "outro": CLOSE})
+    THEY = json.dumps({"intro": "That's Rowan, who bakes on a ferry, with one oven.", "outro": CLOSE})
 
     def _plan(self, monkeypatch, replies, app=NOBODY_SAID, run=None):
         import auto_edit as ae
@@ -193,7 +199,7 @@ class TestWhatMiraSaysOutLoud:
 
     def test_the_co_hosts_he_is_not_the_guests(self, monkeypatch):
         fine = json.dumps({"intro": "That's Rowan, who bakes on a ferry. Patrick Novak built this network, and he hears every episode first.",
-                           "outro": "My thanks to Rowan."})
+                           "outro": CLOSE})
         _got, sent = self._plan(monkeypatch, [fine])
         assert len(sent) == 1
 

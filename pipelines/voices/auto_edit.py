@@ -626,9 +626,10 @@ def _what_mira_says(out: dict) -> list:
     return [out["intro"], out["outro"], lead]
 
 
-def plan(ctx: dict, way_in: str = "") -> dict:
+def plan(ctx: dict, way_in: str = "", unchecked: list | None = None) -> dict:
     """What the model decides about this episode. ``way_in``, how the close
-    begins, is the one whose turn it is unless a bench names one."""
+    begins, is the one whose turn it is, and ``unchecked`` the list kept for
+    this interview, unless a bench names them."""
     run, interview, app, package = (ctx["run"], ctx["interview"],
                                     ctx["app"], ctx["package"])
     show = show_for(interview, app)
@@ -636,10 +637,11 @@ def plan(ctx: dict, way_in: str = "") -> dict:
     if len(transcript) < 2000:
         raise SystemExit("transcript too short to cut from")
     # Dec 26 2026: what nobody has checked is not the show's to say.
-    unchecked = claims_to_check.kept(str(interview.get("id") or ""))
+    if unchecked is None:
+        unchecked = claims_to_check.kept(str(interview.get("id") or ""))
     cohost = run.get("cohost_name") or interview.get("cohost_name") or "Patrick Novak"
     closes = closing_words.before(show.slug, str(interview.get("id") or ""))
-    way_in = way_in or closing_words.next_way(closes)
+    way_in = way_in or closing_words.next_way(closes, unchecked)
     prompt = load_prompt("auto_edit.txt", show=show,
                          guest_name=app.get("name", ""),
                          guest_address=spoken_address(app),
@@ -660,6 +662,8 @@ def plan(ctx: dict, way_in: str = "") -> dict:
     if worn := closing_words.worn(out["outro"], closes):
         wrong.append("in the close, a sentence opens the way it did in several of the last episodes "
                      f"({'; '.join(worn)}): say that part another way")
+    if gone := closing_words.missing(out["outro"]):
+        wrong.append(f"the close has no {' and no '.join(gone)}")
     if wrong:
         # She says it out loud, in the guest's own episode: asked for once more
         # (Dec 27 2026), and the first plan stands when that does not come.
@@ -674,6 +678,7 @@ def plan(ctx: dict, way_in: str = "") -> dict:
     out = on_the_room_clock(out, transcript)
     for key in ("intro", "outro"):
         out[key] = claims_to_check.out_of_narration(only_their_domains(str(out.get(key) or ""), app), unchecked)
+    out["outro"] = closing_words.with_invitation(out["outro"])
     if isinstance(out.get("cold_open"), dict) and out["cold_open"].get("lead"):
         out["cold_open"]["lead"] = only_their_domains(str(out["cold_open"]["lead"]), app)
     return out
@@ -794,20 +799,30 @@ def _registrable(host: str) -> str:
     return host
 
 
+def _spoken_hosts(words: str, tld: str) -> list:
+    """The addresses "the network at nerra network dot com" can be naming. Up
+    to four words stand before "dot", and only the last of them are the name:
+    glued whole they were an address nobody has, and from Oct 27 to Dec 27 2026
+    a close that said our own address that way lost the sentence it was in, the
+    invitation to be a guest."""
+    said = [{"dash": "-", "hyphen": "-", "dot": "."}.get(w, w) for w in words.lower().split()]
+    return [_registrable("".join(said[n:]) + "." + tld) for n in range(len(said))]
+
+
 def only_their_domains(text: str, app: dict) -> str:
     """``text`` with any sentence that names a website the guest never gave us
     replaced by where they can actually be found (their profile, through the
-    episode notes), or dropped when they gave us nothing."""
+    episode notes), or dropped when they gave us nothing or it is said already."""
     if not text:
         return text
     from urllib.parse import urlparse
     links = guest_links(app or {})
-    allowed = {"nerranetwork.com"}
+    theirs = set()
     social = None
     for link in links:
         host = _registrable(urlparse(str(link.get("url") or "")).netloc)
         if host:
-            allowed.add(host)
+            theirs.add(host)
             if host in _SOCIAL and social is None:
                 social = _SOCIAL[host]
     first = (str((app or {}).get("name") or "").split() or ["them"])[0]
@@ -815,23 +830,29 @@ def only_their_domains(text: str, app: dict) -> str:
                 if social else
                 (f"You can find {first} through the links in the episode notes." if links else ""))
 
+    def one_of(host: str, hosts: set) -> bool:
+        return host in hosts or any(host.endswith("." + h) for h in hosts)
+
     def named(sentence: str) -> list:
-        found = [m.group(1) for m in _DOMAIN.finditer(sentence)]
-        found += ["".join(m.group(1).split()).lower() + "." + m.group(2).lower()
-                  for m in _SPOKEN.finditer(sentence)]
-        return [_registrable(d) for d in found]
-    out = []
+        """Every address in it, as the hosts it can be read as."""
+        return ([[_registrable(m.group(1))] for m in _DOMAIN.finditer(sentence)]
+                # Said aloud, "growth x dot com" is not their profile on X.
+                + [[h for h in _spoken_hosts(*m.groups()) if h not in _SOCIAL] or [""]
+                   for m in _SPOKEN.finditer(sentence)])
+    kept, gone_at = [], None
     for sentence in re.split(r"(?<=[.!?])\s+", text):
-        bad = [d for d in named(sentence) if d not in allowed
-               and not any(d.endswith("." + a) for a in allowed)]
+        bad = [hosts[-1] for hosts in named(sentence)
+               if not any(one_of(h, theirs | {"nerranetwork.com"}) for h in hosts)]
         if bad:
             logger.warning("auto_edit: narration named %s, which is not one of the "
                            "guest's links — replaced", ", ".join(bad))
-            if fallback and fallback not in out:
-                out.append(fallback)
+            gone_at = len(kept) if gone_at is None else gone_at
             continue
-        out.append(sentence)
-    return " ".join(x for x in out if x).strip()
+        kept.append(sentence)
+    if gone_at is not None and fallback and not any(
+            "episode notes" in s.lower() or any(one_of(h, theirs) for hosts in named(s) for h in hosts) for s in kept):
+        kept.insert(gone_at, fallback)
+    return " ".join(x for x in kept if x).strip()
 
 
 def _spoken(transcript: str, until_sec: float = 180.0) -> list[str]:

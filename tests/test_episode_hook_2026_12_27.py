@@ -42,6 +42,15 @@ class TestWhereItComesFrom:
         for copy in (None, "not json", {"twitter": "x"}, {"hook": ""}, {"hook": "Too short."}, {"hook": "long " * 60}):
             assert pe.episode_hook({"social_copy": copy, "episode_notes": "## Summary\n\n" + NOTES}, PLAN) == first
 
+    @pytest.mark.parametrize("first", [
+        "Rowan Example left Harbour Bread Inc. with one oven and a lifeboat to put it in.",
+        "Rowan Example weighed No. 4 flour against sea water and kept the sea water.",
+        "Rowan Example asked J. T. Baker for a bigger oven.",
+        "Rowan Example paid $1.5 million for a ferry that would not start!",
+    ])
+    def test_an_abbreviation_does_not_end_it(self, first):
+        assert pe.episode_hook({"episode_notes": first + " The oven came later."}, PLAN) == first
+
     @pytest.mark.parametrize("about_the_episode", [
         "The most surprising thing Rowan Example said is that the gulls slept through it all.",
         "Rowan Example surprised listeners by saying that bread is mostly a way to stay awake.",
@@ -113,9 +122,61 @@ class TestThePlanIsOnlyThePlan:
     def test_the_posts_pass_writes_the_line(self):
         from validators.schema_validators import validate_pass_output
         prompt = (self.PASSES / "06_social_copy.txt").read_text(encoding="utf-8")
-        assert '"hook": "..."}' in prompt and "- hook: the one sentence printed under the title" in prompt
+        assert '"hook_quote": "...", "hook": "..."}' in prompt and "- hook: the one sentence printed under the title" in prompt
+        assert "how many are the guest's, never Mira's" in prompt and "never what something did for a body" in prompt
         good = {"twitter": "a {episode_url}", "linkedin": "b {episode_url}", "instagram": "c"}
         validate_pass_output("social_copy", {**good, "hook": HOOK})
         validate_pass_output("social_copy", good)
         with pytest.raises(ValueError):
             validate_pass_output("social_copy", {**good, "hook": ["x"]})
+
+
+class TestTheLineIsTheGuestsOwn:
+    """Of the first ten written, one had somebody waking at six who had been up
+    until six, and one gave a number only Mira had said."""
+    TAPE = ("[00:10] Mira: You have baked on that ferry for thirty years. What did the first night look like?\n"
+            "[00:20] Rowan: I was up until six, because the gulls had eaten the first sixty loaves on the deck.\n"
+            "[00:40] Rowan: So I baked them again, and nobody asked me why.")
+    QUOTE = "I was up until six, because the gulls had eaten the first sixty loaves on the deck."
+
+    def _fault(self, line, quote=QUOTE):
+        from edit_transcript import line_fault
+        return line_fault(line, quote, self.TAPE)
+
+    def test_from_their_words_and_with_their_numbers(self):
+        assert self._fault("Rowan Example was up until 6 baking the 60 loaves the gulls had eaten.") == ""
+        assert self._fault("Rowan Example baked every loaf twice on the first night.") == ""
+        assert self._fault("Rowan Example baked them again.", "so I baked them again and nobody asked me why") == ""
+
+    @pytest.mark.parametrize("quote", ["", "I was up until", "What did the first night look like?",
+                                       "The gulls taught me more about bread than any harbour did."])
+    def test_words_the_guest_did_not_say_are_no_ground_for_it(self, quote):
+        assert "quote" in self._fault("Rowan Example was up until six.", quote)
+
+    def test_nor_is_a_number_of_miras(self):
+        assert "number" in self._fault("Rowan Example has baked on a ferry for thirty years.")
+
+    def _pass(self, monkeypatch, *replies):
+        import post_interview
+        sent = []
+
+        def llm(prompt, **_kw):
+            sent.append(prompt)
+            return json.dumps({"twitter": "a {episode_url}", "linkedin": "b {episode_url}", "instagram": "c",
+                               **replies[min(len(sent), len(replies)) - 1]})
+        monkeypatch.setattr(post_interview, "llm", llm)
+        got = post_interview.run_editorial_passes(self.TAPE, {"id": "i", "show": "nerra_voices"}, {"name": "Rowan Example"},
+                                                  only=("social_copy",), unchecked=[])
+        return got["social_copy"], sent
+
+    def test_the_pass_is_asked_again_and_the_quote_is_kept_nowhere(self, monkeypatch):
+        good = {"hook": "Rowan Example was up until six baking the first sixty loaves again.", "hook_quote": self.QUOTE}
+        copy, sent = self._pass(monkeypatch, good)
+        assert len(sent) == 1 and copy["hook"] == good["hook"] and "hook_quote" not in copy
+        copy, sent = self._pass(monkeypatch, {**good, "hook": "Rowan Example has baked for thirty years."}, good)
+        assert len(sent) == 2 and "a number in it that the guest never says" in sent[1] and copy["hook"] == good["hook"]
+
+    def test_one_that_stays_wrong_is_not_printed(self, monkeypatch):
+        copy, sent = self._pass(monkeypatch, {"hook": "Rowan Example has baked for thirty years.", "hook_quote": self.QUOTE})
+        assert len(sent) == 2 and copy["hook"] == "" and copy["linkedin"] == "b {episode_url}"
+        assert pe.episode_hook({"social_copy": copy, "episode_notes": NOTES}, PLAN).startswith("Dr. Rowan Example sold")

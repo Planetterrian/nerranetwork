@@ -1447,6 +1447,13 @@ def run_editorial_passes(transcript: str, interview: dict, app: dict,
                 if field == "clip_suggestions":
                     from edit_transcript import normalise_clips
                     candidate, wrong = normalise_clips(candidate, package.get("transcript_cleaned") or transcript)
+                if field == "social_copy" and isinstance(candidate, dict):
+                    from edit_transcript import line_fault
+                    fault = line_fault(str(candidate.get("hook") or ""), str(candidate.pop("hook_quote", None) or ""),
+                                       package.get("transcript_cleaned") or transcript)
+                    if fault:               # without one the page opens on the first sentence of the notes
+                        candidate["hook"] = ""
+                        wrong.append(f"the hook: {fault}")
                 validate_pass_output(field, candidate,
                                      raw=transcript if field == "transcript_cleaned" else None)
                 if field in COPY_PASSES:

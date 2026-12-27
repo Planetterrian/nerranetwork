@@ -32,12 +32,14 @@ TALK = "\n".join([
 ])
 SAID = {"start": "00:35", "end": "01:05", "quote": "We fed the loaves to the gulls for a month", "title": "Gulls", "why": "w"}
 ELSEWHERE = {**SAID, "start": "01:10", "end": "02:00", "title": "Harbour"}
-PLAN = {"intro": "Rowan Example bakes on a ferry.", "outro": "That was Rowan Example.", "summary": "Bread.",
+CLOSE = "Thanks to Rowan for the gulls. The Nerra Network is at nerranetwork.com, and anyone with a story can apply. I'm Mira."
+PLAN = {"intro": "Rowan Example bakes on a ferry.", "outro": CLOSE, "summary": "Bread.",
         "cold_open": {"from_sec": 35, "to_sec": 60, "quote": SAID["quote"], "lead": "Rowan baked for gulls."}}
 HOOK = "Rowan Example fed the bread nobody bought to the gulls, and nobody slept for a month."
 COPY = {"Write the episode notes": "Rowan Example baked on a ferry for thirty nights. " + "The gulls ate well that month. " * 20,
         "Write launch social copy": json.dumps({"twitter": "a {episode_url}", "linkedin": "b {episode_url}", "instagram": "c",
-                                                "titles": ["What do gulls do with sixty loaves?"], "hook": HOOK}),
+                                                "titles": ["What do gulls do with sixty loaves?"], "hook": HOOK,
+                                                "hook_quote": "We fed the loaves to the gulls for a month and nobody slept."}),
         "Write cross-show callouts": "{}",
         "Draft the": "The gulls slept badly.\n\n" + "And then the ferry came in again. " * 40}
 
@@ -100,9 +102,11 @@ def test_what_is_written_about_the_episode(record, capsys):
     assert pass_bench.main(["copy", "--runs", "r2, r3", "--label", "w1"]) == 0
     out, kept = capsys.readouterr().out, _kept(writes)
     assert (f"room 1, 5 min: plan given no, times asked 4, characters in the first line {len(HOOK)}, written for it yes, "
-            "titles that can be used 1") in out and "room 2, 45 min: plan given yes" in out
+            "times the posts were asked 1, titles that can be used 1") in out and "room 2, 45 min: plan given yes" in out
     assert "gulls" not in out.lower() and "rowan" not in out.lower()
     assert kept["rooms"][0]["wrote"]["first line"] == HOOK and "newsletter_draft" in kept["rooms"][0]["wrote"]
+    assert kept["rooms"][0]["first"][0]["hook_quote"].startswith("We fed the loaves"), "the words it was written from, to read it by"
+    assert kept["rooms"][0]["unchecked"][0]["claim"] == "seawater cured a cough"
     assert not any("Lighthouses" in p for p in asked[:4]) and all("Lighthouses" in p for p in asked[4:])
 
 
@@ -115,17 +119,29 @@ def test_the_introduction_of_a_named_room(record, capsys):
     assert kept["rooms"][0]["wrote"]["intro"] == PLAN["intro"] and kept["rooms"][0]["wrote"]["lead"] == "Rowan baked for gulls."
     # Nothing a bench writes is kept as an episode, so it takes the ways into the close in turn itself.
     assert [r["wrote"]["way_in"] for r in kept["rooms"]] == list(closing_words.WAYS_IN)[:2]
+    assert out.count("times asked 1") == 2 and out.count("left out at first 0, left out in the end 0") == 2
+
+
+def test_what_a_close_left_out_is_counted_and_the_first_one_kept(record, capsys, monkeypatch):
+    writes, _asked = record
+    monkeypatch.setitem(PLAN, "outro", "That was Rowan Example. I'm Mira.")
+    monkeypatch.setattr(claims_to_check, "find", lambda *_a: [{"claim": "seawater cured a cough", "at": "01:10", "kind": "health"}])
+    assert pass_bench.main(["intro", "--rooms", "3"]) == 0
+    out, kept = capsys.readouterr().out, _kept(writes)
+    assert out.count("times asked 2") == 3 and out.count("left out at first 2, left out in the end 1") == 3
+    assert kept["rooms"][0]["first"][0] == PLAN["outro"] and closing_words.INVITATION in kept["rooms"][0]["wrote"]["outro"]
+    assert "the listener" not in [r["wrote"]["way_in"] for r in kept["rooms"]], "an hour with a health claim gives no tip"
 
 
 def test_a_room_that_fails_says_so_and_costs_nobody_the_rest(record, capsys, monkeypatch):
     import auto_edit
     real = auto_edit.plan
-    monkeypatch.setattr(auto_edit, "plan", lambda ctx, way_in="": real(ctx) if ctx["run"]["id"] == "r1" else (_ for _ in ()).throw(
+    monkeypatch.setattr(auto_edit, "plan", lambda ctx, **_kw: real(ctx) if ctx["run"]["id"] == "r1" else (_ for _ in ()).throw(
         ValueError("Rowan said something")))
     assert pass_bench.main(["intro", "--rooms", "2"]) == 0
     out = capsys.readouterr().out
     assert "room 2, 5 min: not asked (ValueError)" in out and "Rowan" not in out
-    monkeypatch.setattr(auto_edit, "plan", lambda _ctx, way_in="": (_ for _ in ()).throw(SystemExit("no")))
+    monkeypatch.setattr(auto_edit, "plan", lambda _ctx, **_kw: (_ for _ in ()).throw(SystemExit("no")))
     assert pass_bench.main(["intro", "--rooms", "2"]) == 1
 
 
