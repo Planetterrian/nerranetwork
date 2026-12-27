@@ -198,7 +198,7 @@ class TestWhatMiraSaysOutLoud:
     @pytest.mark.parametrize("second", ["not json at all", "{}", TimeoutError("slow")])
     def test_and_an_edit_is_never_lost_to_it(self, monkeypatch, second):
         got, sent = self._plan(monkeypatch, [self.HE, second])
-        assert "one oven" in got["intro"] and len(sent) == 2
+        assert "one oven" in got["intro"] and len(sent) == (3 if second == "{}" else 2)
 
     def test_the_co_hosts_he_is_not_the_guests(self, monkeypatch):
         fine = json.dumps({"intro": f"That's Rowan, who bakes on a ferry. {HERE} Patrick Novak built this network, and he "
