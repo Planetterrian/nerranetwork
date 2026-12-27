@@ -10,9 +10,9 @@ body. The second try also wrote the whole plan again, so a part that had been
 right could come back wrong, and the cut could move.
 
 So each part is read by itself (``Room.wrong_with``). One with something wrong
-is written again, once, with what it said and what was wrong with it in front
-of the writer, and is kept only when less is wrong with it (``mended``). What a
-listener must hear, and is still not there, is put in (``finished``).
+is written again, twice at most, with what it said and what was wrong with it in
+front of the writer, and is kept only when less is wrong with it (``mended``).
+What a listener must hear, and is still not there, is put in (``finished``).
 
 An edit is never lost to any of this, and the log carries counts, never words:
 Actions logs are public and the episode is not published yet.
@@ -130,11 +130,17 @@ _AS_JSON = {"lead": '"lead": "..."', "intro": '"intro": "..."',
             "outro": '"outro": {' + ", ".join(f'"{part}": "..."' for part in closing_words.PARTS) + "}"}
 
 
-def _again(plan: Dict[str, Any], parts: Parts, wrong: Dict[str, List[str]]) -> str:
+#: How often what is wrong is asked for again. After one more try, two of five
+#: past rooms still had a sentence nobody had said, and taking it out left a close
+#: without its opening, or "My guest is ..." and nothing more before the clip.
+ASKS = 2
+
+
+def _again(parts: Dict[str, Any], wrong: Dict[str, List[str]]) -> str:
     """What the writer is told, after the whole of the first prompt."""
     said = "\n".join(
-        f"- {part}: {json.dumps(plan['outro'] if part == 'outro' else parts[part], ensure_ascii=False)}\n"
-        f"  Wrong with it: {'. And '.join(faults)}." for part, faults in wrong.items())
+        f"- {part}: {json.dumps(parts[part], ensure_ascii=False)}\n"
+        f"  Wrong with it, or with a try before it: {'. And '.join(faults)}." for part, faults in wrong.items())
     return ("\n\nSTRICT RETRY. The plan is made and the cut stays as it is. This is what you wrote for Mira to say, "
             f"and what is wrong with it:\n{said}\nWrite {'that' if len(wrong) == 1 else 'those'} again by the rules "
             "above. Change what is wrong, keep what is not, and add nothing the transcript does not say. Return one "
@@ -142,24 +148,32 @@ def _again(plan: Dict[str, Any], parts: Parts, wrong: Dict[str, List[str]]) -> s
 
 
 def mended(plan: Dict[str, Any], room: Room, write: Callable[[str], str]) -> Dict[str, Any]:
-    """*plan* with every part that had something wrong with it asked for once
-    more, by *write*. One that comes back no better, or not at all, stays."""
-    parts = parts_of(plan)
-    wrong = room.wrong_with(parts)
-    if not wrong:
-        return _with(plan, parts)
-    try:
-        from common import parse_json_lenient
-        got = parse_json_lenient(write(_again(plan, parts, wrong)))
-        new = parts_of({"intro": got.get("intro"), "cold_open": {"lead": got.get("lead")}, "outro": got.get("outro")})
-        new = {part: new[part] or parts[part] for part in wrong}
-        still = room.wrong_with({**parts, **new})
-    except (Exception, SystemExit):  # noqa: BLE001
-        logger.exception("what Mira says was not written again (non-fatal)")
-        return _with(plan, parts)
-    better = [part for part in wrong if len(still.get(part, [])) < len(wrong[part])]
-    logger.info("asked again for %d of the 3 things Mira says; %d came back better", len(wrong), len(better))
-    return _with(plan, {**parts, **{part: new[part] for part in better}})
+    """*plan* with every part that has something wrong with it asked for again, by
+    *write*, ``ASKS`` times at most. One that comes back no better, or not at
+    all, stays, and the next time the writer hears what was wrong with that try
+    too: one had come back as the same claim in other words."""
+    parts, outro = parts_of(plan), plan.get("outro")            # the close as it was written, in its four parts
+    wrong, tried = room.wrong_with(parts), {part: [] for part in parts}
+    for _ in range(ASKS):
+        if not wrong:
+            break
+        told = {part: list(dict.fromkeys([*faults, *tried[part]])) for part, faults in wrong.items()}
+        try:
+            from common import parse_json_lenient
+            got = parse_json_lenient(write(_again({**parts, "outro": outro}, told)))
+            new = parts_of({"intro": got.get("intro"), "cold_open": {"lead": got.get("lead")}, "outro": got.get("outro")})
+            new = {part: new[part] or parts[part] for part in wrong}
+            still = room.wrong_with({**parts, **new})
+        except (Exception, SystemExit):  # noqa: BLE001
+            logger.exception("what Mira says was not written again (non-fatal)")
+            break
+        better = [part for part in wrong if len(still.get(part, [])) < len(wrong[part])]
+        logger.info("asked again for %d of the 3 things Mira says; %d came back better", len(wrong), len(better))
+        parts.update({part: new[part] for part in better})
+        outro = got.get("outro") if "outro" in better else outro
+        tried.update({part: [*told[part], *still.get(part, [])] for part in wrong})
+        wrong = {part: faults for part in wrong if (faults := still.get(part, []) if part in better else wrong[part])}
+    return _with(plan, parts)
 
 
 def finished(plan: Dict[str, Any], room: Room, only_theirs: Callable[[str], str]) -> Dict[str, Any]:
