@@ -31,17 +31,8 @@ published surface outside `engine/funnel.py`.** Import
 `capture_tags()`. A new surface adds itself to that module's closed
 vocabularies; it does not hand-roll a query string.
 
-Same shape as the titles rule, same cause. Three surfaces each invented
-their own scheme and the result was that **nothing the network published
-could be joined to anything it measured**: `video_metadata` wrote
-`utm_campaign=ep45` with no show slug (every show's episode 45 became
-one GA4 row), `ru_dub` linked the bare English homepage with no UTM at
-all (@NerraRU — the network's HIGHEST-reach surface at ~25,800
-views/30d — was invisible), and Buttondown captured one undifferentiated
-`gallery-subscriber` tag. Four live analytics systems, no shared key, so
-the July 18 2026 audit's central finding (world-class factory, funnel is
-the product gap: 3,900 downloads/30d, 3 subscribers) could not be acted
-on.
+Three surfaces each invented their own scheme, so nothing published could be
+joined to anything measured. [history](docs/claude_md_history/2026_08_rule_origins_links_and_sources.md)
 
 `campaign_id()` and `parse_campaign_id()` must stay exact inverses —
 `scripts/build_funnel.py` attributes GA4 rows purely by parsing them, so
@@ -64,17 +55,8 @@ and mark" below); `strip` and `block` remain selectable per show but are
 no longer the network policy. Never turn a flagged claim's status into a
 silent pass, and never render a surface that hides the flag.
 
-Same shape as the two rules above, discovered Aug 2026: three functions
-in `run_show.py` stripped every attribution the model produced (each for
-a good reason — Offshore North Ep001 read its sources block ALOUD) while
-nothing anywhere verified that an asserted fact traced to anything, so
-**fabricated citations were the expected output** — three unrelated
-chapters in two published book volumes each cited "a 1962 paper in
-*Nature*" for findings actually published elsewhere (Wagner 1960
-*Br J Ind Med*; Fryer 1960 *E Afr Agric J*) or nowhere (the Huxley/Aswan
-paper does not exist). True facts wearing false provenance: the model
-supplied the citation SHAPE, the pipeline deleted the citation, nothing
-checked the difference.
+The pipeline deleted the model's citations and nothing checked them, so
+**fabricated citations were the expected output**. [history](docs/claude_md_history/2026_08_rule_origins_links_and_sources.md)
 
 Now: digest generation emits a fenced `claims` JSON ledger (extracted
 before any published surface sees it), the gate verifies every entry
