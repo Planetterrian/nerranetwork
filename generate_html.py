@@ -3367,6 +3367,30 @@ def generate_offshore_north_glossary(*, dry_run=False):
     return out_path
 
 
+def _next_start_line(countdowns, now=None):
+    """The race the "Next start line" cards count to: the nearest start still
+    ahead, else the last one on record ({} when there is none).
+
+    One entry used to be marked by hand, so both pages went on counting to the
+    Route du Rhum for two months after it started on 1 November 2026. A start
+    with no published time (``date_only``) stays next until its day is over."""
+    from datetime import datetime, timedelta, timezone
+
+    now = now or datetime.now(timezone.utc)
+    starts = []
+    for c in countdowns or []:
+        if not c.get("start_line"):
+            continue
+        try:
+            when = datetime.fromisoformat(c["when"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        starts.append((when + timedelta(days=1) if c.get("date_only") else when, c))
+    starts.sort(key=lambda x: x[0])
+    ahead = [c for until, c in starts if until > now]
+    return ahead[0] if ahead else (starts[-1][1] if starts else {})
+
+
 def _offshore_north_campaign_strip():
     """Next start line + last dated fix for the show page hero, from the
     curated record (None when the record is missing — the page renders
@@ -3376,7 +3400,7 @@ def _offshore_north_campaign_strip():
         d = _json.loads((ROOT / "site" / "data" / "offshore_north_dashboard.json").read_text(encoding="utf-8"))
     except Exception:  # noqa: BLE001
         return None
-    primary = next((c for c in d.get("countdowns", []) if c.get("primary")), None)
+    primary = _next_start_line(d.get("countdowns", []))
     log = [p for p in d.get("position_log", []) if p.get("date")]
     if not primary or not log:
         return None
@@ -3438,6 +3462,7 @@ def generate_offshore_north_dashboard(*, dry_run=False):
         "rss_url": f"{cfg['rss_file']}",
         "show_page": cfg.get("show_page", "offshore-north.html"),
         "d": curated,
+        "next_start": _next_start_line(curated.get("countdowns", [])),
         "recent_episodes": _offshore_north_recent_episodes(),
         "t": _NAV_T,
         "all_shows": _build_all_shows_list(),

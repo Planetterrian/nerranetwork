@@ -355,7 +355,7 @@ class TestRound2FleetAndRecord:
         import generate_html as gh
 
         strip = gh._offshore_north_campaign_strip()
-        assert strip and strip["label"].startswith("Route du Rhum") and strip["fix_date"] == d_last_fix_date()
+        assert strip and strip["label"] == gh._next_start_line(_curated()["countdowns"])["label"] and strip["fix_date"] == d_last_fix_date()
         assert "campaign_strip" in _read("templates/show_page.html.j2")
         assert "onStripDays" in _read("offshore-north.html")
 

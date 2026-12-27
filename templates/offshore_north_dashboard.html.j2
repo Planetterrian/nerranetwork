@@ -188,7 +188,7 @@
 {% block content %}
 {% set camp = d.get('campaign', {}) %}
 {% set boat = camp.get('boat', {}) %}
-{% set primary = (d.get('countdowns', []) | selectattr('primary') | list | first) or {} %}
+{% set primary = next_start or {} %}
 {% set result_keys = d.get('results', []) | map(attribute='key') | list %}
 <div class="on-dash">
   <div class="on-hero">
@@ -199,16 +199,18 @@
 
       <div class="on-cd-card">
         <div class="on-kicker" style="margin-bottom:.2rem;"><span class="dot"></span> Next start line</div>
-        <h3>{{ primary.get('label', 'Route du Rhum – Destination Guadeloupe start') }}</h3>
-        <div class="when" id="onPrimaryWhen" data-when="{{ primary.get('when', '') }}">{{ primary.get('sub', '') }}</div>
+        <h3>{{ primary.get('label', '') }}</h3>
+        <div class="when" id="onPrimaryWhen" data-when="{{ primary.get('when', '') }}"{% if primary.get('date_only') %} data-date-only="1"{% endif %}>{{ primary.get('sub', '') }}</div>
         <div class="on-cd" id="onCountdown" data-when="{{ primary.get('when', '') }}">
           <div class="on-cd-unit"><div class="on-cd-num" id="cd-d">--</div><div class="on-cd-label">Days</div></div>
+          {% if not primary.get('date_only') %}{# no start time on record: count days only #}
           <div class="on-cd-unit"><div class="on-cd-num" id="cd-h">--</div><div class="on-cd-label">Hours</div></div>
           <div class="on-cd-unit"><div class="on-cd-num" id="cd-m">--</div><div class="on-cd-label">Min</div></div>
           <div class="on-cd-unit"><div class="on-cd-num" id="cd-s">--</div><div class="on-cd-label">Sec</div></div>
+          {% endif %}
         </div>
         <div class="on-chips">
-          {% for c in d.get('countdowns', []) if not c.get('primary') %}
+          {% for c in d.get('countdowns', []) if c != primary %}
           <a class="on-chip" href="{{ c.url }}" target="_blank" rel="noopener" data-when="{{ c.when }}" data-end="{{ c.get('end', '') }}" title="{{ c.get('sub', '') }}"><span>{{ c.label }}</span><b class="days">…</b></a>
           {% endfor %}
         </div>
@@ -429,13 +431,17 @@
   var cd = document.getElementById('onCountdown');
   var target = cd && cd.dataset.when ? Date.parse(cd.dataset.when) : NaN;
   var whenEl = document.getElementById('onPrimaryWhen');
+  var dateOnly = whenEl && whenEl.dataset.dateOnly;
   if (whenEl && !isNaN(target)) {
     try {
+      if (dateOnly) whenEl.textContent += ' · ' + new Date(target).toLocaleDateString([], {weekday:'short', year:'numeric', month:'short', day:'numeric', timeZone:'UTC'});
+      else
       whenEl.textContent = whenEl.textContent + ' · ' + new Date(target).toLocaleString([], {weekday:'short', year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'}) + ' your time';
     } catch (_) {}
   }
   function tick(){
     if (isNaN(target)) return;
+    if (dateOnly) { set('cd-d', Math.max(0, Math.ceil((target - Date.now())/86400000))); return; }
     var diff = Math.max(0, target - Date.now());
     var d = Math.floor(diff/86400000); diff -= d*86400000;
     var h = Math.floor(diff/3600000); diff -= h*3600000;
