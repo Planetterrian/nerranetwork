@@ -373,7 +373,7 @@ def listener_titles(pkg: dict, guest: str = "") -> list:
     return out
 
 
-def ensure_listener_titles(pkg: dict, guest: str, show=None, off_limits: str = "") -> list:
+def ensure_listener_titles(pkg: dict, guest: str, show=None, off_limits: str = "", app: dict | None = None) -> list:
     """``listener_titles``, written now for a package from before the social
     pass carried them (the five edits waiting at gate 1 on Dec 18 2026 among
     them). One model call over the edit; any failure is an empty list and the
@@ -386,9 +386,11 @@ def ensure_listener_titles(pkg: dict, guest: str, show=None, off_limits: str = "
         return []
     try:
         import claims_to_check
+        from address import pronoun_rule
         from common import llm, load_prompt, parse_json_lenient
         unchecked = claims_to_check.kept(str((pkg or {}).get("interview_id") or ""))
         raw = llm(load_prompt("listener_title.txt", show=show, guest_name=guest,
+                              guest_pronouns=pronoun_rule(app or {"name": guest}),
                               episode_notes=(pkg or {}).get("episode_notes") or "",
                               unchecked=claims_to_check.for_copy(unchecked, off_limits),
                               transcript=transcript[:60000]),
@@ -1013,7 +1015,7 @@ def publish_one(interview_id: str) -> int:
         episode_num, app["name"], interview.get("episode_thesis") or show.name,
         topics=application_topics(app),
         role=", ".join(x for x in (app.get("title"), app.get("organization")) if x),
-        listener=ensure_listener_titles(pkg, app["name"], show, app.get("off_limits") or ""))
+        listener=ensure_listener_titles(pkg, app["name"], show, app.get("off_limits") or "", app))
     description = pkg.get("episode_notes") or interview.get("episode_thesis") or ""
     # The guest gave us an hour; the least the episode owes them is a working
     # link. The notes pass is asked for this block too, so only add it here if

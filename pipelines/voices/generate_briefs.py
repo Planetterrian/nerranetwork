@@ -21,7 +21,7 @@ from common import (  # noqa: E402  (sys.path bootstrapped in common)
     parse_json_lenient, render_email, sb_insert, sb_select, sb_update,
     send_email, show_for, guest_audio_html, studio_steps_html,
 )
-from address import first_name  # noqa: E402
+from address import first_name, pronoun_rule  # noqa: E402
 from interview_shape import (  # noqa: E402  (after common: it bootstraps sys.path)
     planned_minutes, question_count, shape_block,
 )
@@ -459,7 +459,7 @@ def generate_brief(interview: dict, app: dict) -> dict:
     thesis = llm(
         load_prompt("episode_thesis.txt", show=show,
                     name=app["name"], bio_research=bio_research,
-                    topics=topics, show_memory=memory,
+                    topics=topics, show_memory=memory, guest_pronouns=pronoun_rule(app),
                     thesis_for_listeners=_block("thesis_for_listeners.txt", v2)),
         temperature=0.5, max_tokens=600,
     )

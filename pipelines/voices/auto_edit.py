@@ -40,7 +40,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import claims_to_check  # noqa: E402
-from address import spoken as spoken_address  # noqa: E402
+from address import GUESSED, guessed, pronoun_rule, spoken as spoken_address  # noqa: E402
 from common import (  # noqa: E402
     guest_links, llm, load_prompt, logger, parse_json_lenient, sb_insert,
     sb_select, sb_update, show_for,
@@ -612,6 +612,18 @@ def _after_the_line(transcript: str, end_sec: float,
     return float(until) if until else spoken
 
 
+def _read_plan(raw: str) -> dict:
+    out = parse_json_lenient(raw)
+    if not isinstance(out, dict) or "intro" not in out or "outro" not in out:
+        raise SystemExit("auto_edit pass did not return intro and outro")
+    return out
+
+
+def _what_mira_says(out: dict) -> list:
+    lead = out["cold_open"].get("lead") if isinstance(out.get("cold_open"), dict) else ""
+    return [out["intro"], out["outro"], lead]
+
+
 def plan(ctx: dict) -> dict:
     run, interview, app, package = (ctx["run"], ctx["interview"],
                                     ctx["app"], ctx["package"])
@@ -621,26 +633,30 @@ def plan(ctx: dict) -> dict:
         raise SystemExit("transcript too short to cut from")
     # Dec 26 2026: what nobody has checked is not the show's to say.
     unchecked = claims_to_check.kept(str(interview.get("id") or ""))
-    raw = llm(
-        load_prompt("auto_edit.txt", show=show,
-                    guest_name=app.get("name", ""),
-                    guest_address=spoken_address(app),
-                    guest_title=app.get("title", ""),
-                    guest_organization=app.get("organization", "") or "",
-                    guest_bio=app.get("bio", "") or "",
-                    guest_links="\n".join(f"- {link['label']}: {link['url']}"
-                                          for link in guest_links(app)) or "(none)",
-                    cohost_name=(run.get("cohost_name")
-                                 or interview.get("cohost_name") or "Patrick Novak"),
-                    episode_thesis=interview.get("episode_thesis", "") or "",
-                    previous=_previous(app),
-                    unchecked=claims_to_check.for_narration(unchecked, app.get("off_limits")),
-                    transcript=transcript),
-        temperature=0.4, max_tokens=6000,
-    )
-    out = parse_json_lenient(raw)
-    if not isinstance(out, dict) or "intro" not in out or "outro" not in out:
-        raise SystemExit("auto_edit pass did not return intro and outro")
+    cohost = run.get("cohost_name") or interview.get("cohost_name") or "Patrick Novak"
+    prompt = load_prompt("auto_edit.txt", show=show,
+                         guest_name=app.get("name", ""),
+                         guest_address=spoken_address(app),
+                         guest_pronouns=pronoun_rule(app),
+                         guest_title=app.get("title", ""),
+                         guest_organization=app.get("organization", "") or "",
+                         guest_bio=app.get("bio", "") or "",
+                         guest_links="\n".join(f"- {link['label']}: {link['url']}"
+                                               for link in guest_links(app)) or "(none)",
+                         cohost_name=cohost,
+                         episode_thesis=interview.get("episode_thesis", "") or "",
+                         previous=_previous(app),
+                         unchecked=claims_to_check.for_narration(unchecked, app.get("off_limits")),
+                         transcript=transcript)
+    out = _read_plan(llm(prompt, temperature=0.4, max_tokens=6000))
+    if guessed(_what_mira_says(out), app, cohost):
+        # She says it out loud, in the guest's own episode: asked for once more
+        # (Dec 27 2026), and the first plan stands when that does not come.
+        try:
+            out = _read_plan(llm(f"{prompt}\n\nSTRICT RETRY: in your last version, what Mira says was wrong in one way: "
+                                 f"{GUESSED}. Return the whole JSON object again.", temperature=0.4, max_tokens=6000))
+        except (Exception, SystemExit):  # noqa: BLE001
+            logger.exception("the second plan did not come (non-fatal)")
     out["intro"] = _drop_borrowed_open(str(out["intro"]), transcript)
     out = on_the_room_clock(out, transcript)
     for key in ("intro", "outro"):

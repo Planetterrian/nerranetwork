@@ -46,7 +46,7 @@ from common import (  # noqa: E402
 )
 
 sys.path.insert(0, str(Path(__file__).parent))
-from address import first_name, written as written_address  # noqa: E402
+from address import GUESSED, first_name, guessed, pronoun_rule, written as written_address  # noqa: E402
 from audio.local_tracks import (  # noqa: E402
     ROOM_MIN_WINDOWS, ROOM_RESIDUAL_SEC, align_by_sessions, align_to_reference, align_to_room,
     clock_residuals,
@@ -92,6 +92,8 @@ JSON_PASSES = {"chapter_markers", "topical_show_fits", "clip_suggestions",
 #: none of it says what nobody has checked (claims_to_check.for_copy).
 COPY_PASSES = {"episode_notes", "clip_suggestions", "social_copy",
                "cross_show_callouts", "newsletter_draft"}
+#: And what calls the guest he, she or they (address.pronoun_rule, Dec 27 2026).
+ABOUT_THE_GUEST = COPY_PASSES | {"chapter_markers"}
 
 
 def guest_rating_columns(run_id: str) -> dict:
@@ -1414,6 +1416,7 @@ def run_editorial_passes(transcript: str, interview: dict, app: dict) -> dict:
             cleaned_transcript=package.get("transcript_cleaned", transcript),
             cohost_name=cohost_name(),
             unchecked=claims_to_check.for_copy(unchecked, app.get("off_limits")),
+            guest_pronouns=pronoun_rule(app),
         )
         output, error, spare = None, None, None
         for attempt, strictness in enumerate((
@@ -1436,13 +1439,19 @@ def run_editorial_passes(transcript: str, interview: dict, app: dict) -> dict:
                     candidate = normalise_chapters(candidate, transcript)
                 validate_pass_output(field, candidate,
                                      raw=transcript if field == "transcript_cleaned" else None)
+                wrong = []
                 if field in COPY_PASSES:
                     kept = claims_to_check.out_of_copy(candidate, unchecked)
                     if kept != candidate:
                         # Written again without it; what still says it is cut.
-                        candidate = spare = _still_valid(field, kept, candidate)
-                        if attempt == 0:
-                            raise ValueError("it says something listed under WHAT NOBODY HAS CHECKED")
+                        candidate = _still_valid(field, kept, candidate)
+                        wrong.append("it says something listed under WHAT NOBODY HAS CHECKED")
+                if field in ABOUT_THE_GUEST and guessed(candidate, app, cohost_name()):
+                    wrong.append(GUESSED)
+                if wrong:
+                    spare = candidate
+                    if attempt == 0:
+                        raise ValueError("; and ".join(wrong))
                 output = candidate
                 break
             except Exception as exc:  # noqa: BLE001
