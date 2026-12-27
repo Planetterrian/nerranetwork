@@ -44,6 +44,7 @@ from common import (  # noqa: E402
     guest_links_markdown,
     send_email, mira_signature_html, kits_html, x_handle,
 )
+from guest_thanks import plan_of  # noqa: E402
 from profile_photo import ensure_photo  # noqa: E402
 
 
@@ -373,7 +374,7 @@ def listener_titles(pkg: dict, guest: str = "") -> list:
     return out
 
 
-def ensure_listener_titles(pkg: dict, guest: str, show=None, off_limits: str = "") -> list:
+def ensure_listener_titles(pkg: dict, guest: str, show=None, off_limits: str = "", app: dict | None = None) -> list:
     """``listener_titles``, written now for a package from before the social
     pass carried them (the five edits waiting at gate 1 on Dec 18 2026 among
     them). One model call over the edit; any failure is an empty list and the
@@ -386,9 +387,11 @@ def ensure_listener_titles(pkg: dict, guest: str, show=None, off_limits: str = "
         return []
     try:
         import claims_to_check
+        from address import pronoun_rule
         from common import llm, load_prompt, parse_json_lenient
         unchecked = claims_to_check.kept(str((pkg or {}).get("interview_id") or ""))
         raw = llm(load_prompt("listener_title.txt", show=show, guest_name=guest,
+                              guest_pronouns=pronoun_rule(app or {"name": guest}),
                               episode_notes=(pkg or {}).get("episode_notes") or "",
                               unchecked=claims_to_check.for_copy(unchecked, off_limits),
                               transcript=transcript[:60000]),
@@ -398,6 +401,40 @@ def ensure_listener_titles(pkg: dict, guest: str, show=None, off_limits: str = "
         logger.exception("listener titles not written (non-fatal)")
         return []
     return listener_titles({"social_copy": {"titles": titles}}, guest)
+
+
+#: Up to the first full stop that is not an abbreviation's or an initial's.
+_FIRST_SENTENCE = re.compile(
+    ".+?" + "".join(rf"(?<!\b{short})" for short in (
+        "Dr", "Mr", "Ms", "Mrs", "Prof", "Jr", "Sr", "St", "Inc", "Corp", "Co", "Ltd", "No", "vs", "[A-Z]"))
+    + r"[.!?][\"\u201d\u2019)]?(?=\s|$)")
+#: A sentence about the episode, not one from it.
+_ANNOUNCES = re.compile(r"\b(?:most surprising|surprised listeners|in this (?:episode|conversation|interview))\b", re.I)
+HOOK_MIN = 30
+
+
+def episode_hook(pkg: dict, plan: str = "", titles=()) -> str:
+    """The line under the episode's title: what the guest said in the room.
+
+    Dec 27 2026: on all 25 published interviews it was the plan, written
+    before the room opened, and it goes on the page, the front page, the email
+    and to the pass that writes the YouTube title. The social pass writes one
+    from the transcript now. An older package has the first sentence of its
+    notes, which the guest has read, then a title from the talk; the plan is
+    what is left when there is neither."""
+    from engine.titles import INTERVIEW_HOOK_MAX
+    copy = (pkg or {}).get("social_copy")
+    if isinstance(copy, str):
+        try:
+            copy = json.loads(copy)
+        except ValueError:
+            copy = None
+    first = _FIRST_SENTENCE.match(notes_lede((pkg or {}).get("episode_notes") or ""))
+    for line in ((copy or {}).get("hook") if isinstance(copy, dict) else "", first.group(0) if first else "", *titles):
+        line = " ".join(str(line or "").split()).strip("*_ ")
+        if HOOK_MIN <= len(line) <= INTERVIEW_HOOK_MAX and not _ANNOUNCES.search(line):
+            return line
+    return (plan or "").strip()
 
 
 def interview_episode_title(episode_num: int, guest: str, thesis: str, *,
@@ -602,7 +639,7 @@ def _host_name(cfg) -> str:
 
 def write_episode_digest(show, episode_num: int, when: dt.date, title: str,
                          interview: dict, app: dict, pkg: dict,
-                         audio_url: str) -> Path:
+                         audio_url: str, hook: str = "") -> Path:
     """The episode's blog post, as the digest markdown every other show writes.
 
     Sept 17 2026. The interview shows bypass run_show, so they never wrote a
@@ -612,7 +649,7 @@ def write_episode_digest(show, episode_num: int, when: dt.date, title: str,
     reads, so an interview episode gets the same page as everything else on
     the network, with the guest's own links on it.
     """
-    thesis = (interview.get("episode_thesis") or "").strip()
+    hook = hook or (interview.get("episode_thesis") or "").strip()
     notes = (pkg.get("episode_notes") or "").strip()
     bio = (app.get("bio") or "").strip()
     materials = (pkg.get("guest_materials") or "").strip()
@@ -627,10 +664,12 @@ def write_episode_digest(show, episode_num: int, when: dt.date, title: str,
     role = ", ".join(x for x in (app.get("title"), app.get("organization")) if x)
 
     parts = [f"# {show.name}"]
-    if thesis:
-        parts.append(f"> **{thesis}**")
+    if hook:
+        parts.append(f"> **{hook}**")
     parts.append(f"*Episode {episode_num} · {when:%B %-d, %Y}*")
     lede = notes_lede(notes)
+    if hook and " ".join(lede.split()).startswith(hook):
+        lede = " ".join(lede.split())[len(hook):].strip()      # it stands right above already
     if lede:
         parts.append(f"**What You Need to Know:** {lede}")
     parts.append("---")
@@ -1009,12 +1048,15 @@ def publish_one(interview_id: str) -> int:
 
     episode_num = _next_episode_number(show)
     today = dt.date.today()
+    plan = plan_of(run, interview)
+    titles = ensure_listener_titles(pkg, app["name"], show, app.get("off_limits") or "", app)
     title = interview_episode_title(
-        episode_num, app["name"], interview.get("episode_thesis") or show.name,
+        episode_num, app["name"], plan or show.name,
         topics=application_topics(app),
         role=", ".join(x for x in (app.get("title"), app.get("organization")) if x),
-        listener=ensure_listener_titles(pkg, app["name"], show, app.get("off_limits") or ""))
-    description = pkg.get("episode_notes") or interview.get("episode_thesis") or ""
+        listener=titles)
+    hook = episode_hook(pkg, plan, titles)
+    description = pkg.get("episode_notes") or hook
     # The guest gave us an hour; the least the episode owes them is a working
     # link. The notes pass is asked for this block too, so only add it here if
     # the model left it out — belt and braces, because the feed and the site
@@ -1132,7 +1174,7 @@ def publish_one(interview_id: str) -> int:
         "episode": episode_num,
         "date": today.isoformat(),
         "title": title,
-        "hook": interview.get("episode_thesis") or "",
+        "hook": hook,
         "summary": description,
         "audio_url": audio_url,
         "guest": app["name"],
@@ -1150,7 +1192,7 @@ def publish_one(interview_id: str) -> int:
     digest_path = None
     try:
         digest_path = write_episode_digest(show, episode_num, today, title,
-                                          interview, app, pkg, audio_url)
+                                          interview, app, pkg, audio_url, hook=hook)
     except Exception:  # noqa: BLE001 — the episode still publishes
         logger.exception("episode post not written (non-fatal)")
 
@@ -1172,15 +1214,12 @@ def publish_one(interview_id: str) -> int:
     # after the episode is recorded as published: the audio in the feed is the
     # product, and a failed email or upload must never cost the episode or
     # make the sweep re-publish it.
-    maybe_send_newsletter(show, cfg, episode_num, today,
-                          interview.get("episode_thesis") or "",
-                          digest_path)
+    maybe_send_newsletter(show, cfg, episode_num, today, hook, digest_path)
     yt_outcome: dict = {}
     long_id = maybe_publish_youtube(show, cfg, episode_num, today, title, description,
                                     audio_url, app.get("name") or "", video_url=video,
                                     pkg=pkg, app=app, photo=photo,
-                                    thesis=interview.get("episode_thesis") or "",
-                                    outcome=yt_outcome)
+                                    thesis=hook, outcome=yt_outcome)
     shorts = episode_shorts(run, pkg)
     maybe_publish_shorts(show, cfg, episode_num, today, shorts,
                          app.get("name") or "", long_video_id=long_id or "")
@@ -1902,7 +1941,8 @@ def refresh_post(interview_id: str) -> int:
             json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
     when = dt.date.fromisoformat(str(entry["date"])[:10])
     write_episode_digest(show, episode_num, when, entry["title"],
-                         interview, app, pkg, entry["audio_url"])
+                         interview, app, pkg, entry["audio_url"],
+                         hook=entry.get("hook") or "")
     subprocess.run(
         ["python", "generate_html.py", "--show", show.slug, "--blogs"],
         cwd=ROOT, check=True, timeout=1200,

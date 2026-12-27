@@ -25,6 +25,10 @@ KINDS = {"health": "health", "money": "money", "law": "law", "person": "about so
 MIRA = {"repeated": "Mira said it back as if it were settled.", "said_it": "Mira said it herself.",
         "asked": "Mira asked how they know.", "let_stand": ""}
 CLAIMS_MAX = 8
+#: A claim of one of these kinds is one a listener acts on.
+ACTED_ON = frozenset({"health", "money", "law"})
+#: So many sentences of ours are read for claims at a time (``ours``).
+OURS_MAX = 120
 #: An application's own words are a line or two; this is for the one that is not.
 OFF_LIMITS_WORDS = 120
 #: A time the transcript does not have within this many seconds is invented.
@@ -142,8 +146,10 @@ def for_copy(found: Optional[List[Dict[str, str]]], off_limits: Any = "") -> str
               "anything like them that the list missed: what something does for a body, a purse or a court case, however "
               "you attribute it, and in the guest's own quoted words too. That holds for a title, a takeaway, a pull "
               "quote, the moment a clip is cut from and a post written for the guest. Say what they went through, what "
-              "they are building and what is still open. Nobody here has seen a guest's records, results or papers, so "
-              "never say that anything is proven, documented or backed up.")
+              "they are building and what is still open. What ended an illness or a pain is one of these even when it was "
+              "their own: say that they went through it, never what ended it. Nobody here has seen a guest's records, "
+              "results or papers, so never say that anything is proven, documented or backed up. And never say that "
+              "something was left out, or what the conversation kept to.")
 
 
 def _stems(text: str) -> set:
@@ -159,8 +165,64 @@ def _says(sentence: str, claims: List[set]) -> bool:
     return any(len(c & mine) / len(c) >= NARRATION_SAYS for c in claims)
 
 
-def _sentences(text: str) -> List[str]:
-    return re.split(r"(?:(?<=[.!?])|(?<=[.!?][\"\u201d\u2019')]))\s+", str(text or "").strip())
+_ENDS = re.compile("".join(rf"(?<!\b{short}\.)" for short in ("Dr", "Mr", "Ms", "Mrs", "Prof", "St", "[A-Z]"))
+                   + r"(?:(?<=[.!?])|(?<=[.!?][\"\u201d\u2019')]))\s+")
+#: What stands in front of the words on a line: a bullet, a quote mark, a number.
+_LEAD = re.compile(r"\s*(?:(?:[-*>]|\d+\.)\s+)*")
+
+
+def sentences_of(text: str) -> List[str]:
+    """Where a sentence ends, and "Dr." is not one."""
+    return _ENDS.split(str(text or "").strip())
+
+
+def on_the_list(sentence: str, found: Optional[List[Dict[str, str]]]) -> bool:
+    """Whether *sentence* says one of *found*: what ``out_of_narration`` and
+    ``out_of_copy`` take out."""
+    return _says(sentence, _claims(found))
+
+
+def lines_of(value: Any) -> List[str]:
+    """Every sentence of a piece of copy, cut the way ``out_of_copy`` takes them
+    out. A clip is what is written about it: the words in it are the guest's."""
+    if isinstance(value, str):
+        return [s for line in value.splitlines() for s in sentences_of(line[_LEAD.match(line).end():]) if s]
+    if isinstance(value, dict) and "start" in value:
+        return [f"{value.get('title') or ''}. {value.get('why') or ''}"]
+    return [s for v in (value.values() if isinstance(value, dict) else value if isinstance(value, list) else ())
+            for s in lines_of(v)]
+
+
+def ours(value: Any, found: Optional[List[Dict[str, str]]], show: Any, guest: str) -> List[Dict[str, str]]:
+    """What *value*, written in the show's own voice, claims beyond the list, as
+    more of the same list.
+
+    Told to leave out "anything like them that the list missed", the writers did
+    not. Tried on past rooms on Dec 27 2026, the close of an hour about health
+    said what a movement does for a body, the newsletter what a session does,
+    and neither was among the eight things the list can hold. Whether one
+    sentence is such a claim is a much easier question than never writing one,
+    so a second reader answers it.
+
+    Asked only after an hour with a claim in it that somebody acts on, or whose
+    list could not be made. Never raises, and the log carries a count."""
+    if found is not None and not any(c.get("kind") in ACTED_ON for c in found):
+        return []
+    lines = list(dict.fromkeys(lines_of(value)))[:OURS_MAX]
+    if not lines:
+        return []
+    try:
+        from common import llm, load_prompt, parse_json_lenient
+        said = parse_json_lenient(llm(
+            load_prompt("claims_in_our_words.txt", show=show, show_name=show.name, guest_name=guest,
+                        lines="\n".join(f"[{n}] {line}" for n, line in enumerate(lines, 1))),
+            temperature=0.1, max_tokens=800, step="claims_to_check"))
+        named = {int(n) for n in said.get("lines") or [] if str(n).isdigit()}
+    except Exception:  # noqa: BLE001 — the list and the person who reads it are still there
+        logger.exception("our own words were not read for claims (non-fatal)")
+        return []
+    logger.info("%d of %d sentence(s) of ours claim something", len(named), len(lines))
+    return [{"claim": line, "kind": ""} for n, line in enumerate(lines, 1) if n in named]
 
 
 def out_of_narration(text: str, found: List[Dict[str, str]]) -> str:
@@ -169,7 +231,7 @@ def out_of_narration(text: str, found: List[Dict[str, str]]) -> str:
     The guest may say it on the tape. Read out by Mira, even as something they
     said, it is the show telling a listener. Dec 26 2026: a close written for
     the edit did that, and then gave the address of the guest's site."""
-    claims, sentences = _claims(found), _sentences(text)
+    claims, sentences = _claims(found), sentences_of(text)
     left = [s for s in sentences if not _says(s, claims)]
     if len(left) == len(sentences):
         return text
@@ -187,10 +249,10 @@ def _prose_without(text: str, claims: List[set]) -> str:
     out: List[str] = []
     quote_gone = False
     for line in str(text or "").splitlines():
-        lead = re.match(r"\s*(?:(?:[-*>]|\d+\.)\s+)*", line).group(0)
+        lead = _LEAD.match(line).group(0)
         if quote_gone and lead.strip() == ">" and re.match(r"[-\u2013\u2014]", line[len(lead):]):
             continue                      # the name under a quote that is no longer there
-        said = _sentences(line[len(lead):])
+        said = sentences_of(line[len(lead):])
         left = [x if not _says(x, claims) else ("{episode_url}" if "{episode_url}" in x else "") for x in said]
         quote_gone = left != said and not any(left) and lead.strip() == ">"
         if left == said:
@@ -208,7 +270,7 @@ def out_of_copy(value: Any, found: Optional[List[Dict[str, str]]]) -> Any:
     if not found or not value:
         return value
     if isinstance(value, str):
-        return _prose_without(value, claims) if any(_says(x, claims) for x in _sentences(value)) else value
+        return _prose_without(value, claims) if any(_says(x, claims) for x in sentences_of(value)) else value
     if isinstance(value, list):
         if any(isinstance(x, dict) and "start" in x for x in value):
             times = [t for t in (_seconds(c.get("at")) for c in found) if t is not None]

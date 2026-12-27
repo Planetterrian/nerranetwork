@@ -20,24 +20,48 @@ the Voices database, and every step below reads them from there.
    the words first: Actions → *Nerra Voices — rehearsal*, tier `word_times`,
    `bench_args` `<run id> --at 6:20-7:00,600-612`. It takes about three
    minutes, the words are kept in `producer_runs` (job `word_times`) and the
-   log prints counts.
+   log prints counts. Where she says a line twice or breaks off and starts
+   again, ask for ten seconds around the place and start a second before it: in
+   a longer window the transcriber tidies the first try away. A short sound of
+   hers a second or two before a line is usually that line, broken off. The
+   transcriber can end a word a fifth of a second early, so a cut inside a
+   sentence goes in one of the stops kept beside the words, under `talk`.
 4. **One of Mira's own opening sentences** comes off without word times:
    `"skip_ack": {"line_at": <where her line starts>, "until_sec": <where that
    sentence ends>, "ack": "<the sentence itself>"}`. The assembler starts the
    piece after the pause nearest `until_sec`. When it finds none it starts at
-   the piece's own `start`, so put the question's first word there. `ack` has to
-   be the sentence as the transcript has it: that is how the edit's transcript
-   leaves it out. The log prints only how many words it had.
-5. **A guest whose voice switches off to nothing between words** (their own
+   the piece's own `start`, so put the question's first word there. `line_at` has
+   to be within half a second of the line's stamp in the transcript, and `ack` has
+   to be the sentence as the transcript has it: that is how the edit's transcript
+   leaves it out. The log prints only how many words it had. To skip only a false
+   start, leave `ack` empty: the line stays in the transcript whole.
+5. **Check that the opening clip plays the words under it**: `<run id> --clip`
+   finds the sentence on the guest's own track and keeps the times it should
+   have. The transcript's times for a line can be ten seconds out. The automatic
+   edit has done this itself since Dec 27 2026 (`opening_clip.py`).
+6. **A guest whose voice switches off to nothing between words** (their own
    noise suppression) can have a faint, even room put under the whole episode:
    `"room_bed_db": -64` beside `cuts`. The number that shows it is
    `episode_metrics.notes.shipped.digital_zero_sec`, normally under 80 seconds
    an episode. Nothing sets it by itself: it is a change to how an episode
    sounds, so it is heard first.
-6. **Record, then assemble.** *Voice a narration pickup* with the slug, if the
+7. **Record, then assemble.** Copy the package row into `producer_runs` (job
+   `package_backup`) first: assembling writes the edit's transcript afresh, over
+   any correction made by hand. *Voice a narration pickup* with the slug, if the
    recorded text changed, and then *Assemble edited episode* with the slug. The
    second puts the new file on both review pages and emails Patrick.
-7. **Check it by its words** before anybody listens: tier `word_times`,
+8. **Check it by its words** before anybody listens: tier `word_times`,
    `<run id> --edit`. Then read the written copy in the package (notes, titles,
    posts, plugs, clips, newsletter, chapters) against what is still in the edit.
    A clip or a quote from a passage that was cut has to go too.
+9. **Read the edit's transcript too**, at every seam: it is what the guest
+   approves. It is cut by the transcript's lines, and the audio by the second,
+   so a line half cut is printed whole or not at all. In an interview recorded
+   before Dec 27 2026, look also for an answer that stands before its question:
+   about one line an hour was stamped up to 40 seconds early
+   (`heard_words.py`). `<run id> --lines` gives the lines as they are stamped
+   today. Correct the words in `editorial_packages.edit_transcript`.
+10. **He, she or they.** Copy written before Dec 27 2026 took it from the guest's
+    first name. If the application does not say (`address.pronouns`), look for the
+    guest's own page, and without one use the name or "they". `Pronouns: she/her` in
+    the application's private `notes` settles it for everything written later.

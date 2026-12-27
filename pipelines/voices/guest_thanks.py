@@ -295,6 +295,14 @@ def cut_short(run: Dict[str, Any], interview: Dict[str, Any]) -> bool:
     return dur < CUT_SHORT_SHARE * planned * 60
 
 
+def plan_of(run: Dict[str, Any], interview: Dict[str, Any]) -> str:
+    """What the hour was planned to be about, for whoever writes about the
+    episode, and "" for a room cut short. Dec 27 2026: both rooms a guest left
+    early were introduced by the plan, with subjects nobody had reached, and
+    the notes of one stated a piece of it as said."""
+    return "" if cut_short(run, interview) else str(interview.get("episode_thesis") or "")
+
+
 def cut_short_alert(run: Dict[str, Any], interview: Dict[str, Any],
                     app: Dict[str, Any]) -> Tuple[str, str]:
     """``(subject, html)`` of the note to Patrick in place of the thank-you."""

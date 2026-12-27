@@ -89,7 +89,7 @@ class TestTheCleanPathIsChosenByMirasAudio:
 
 class TestTheNarrationIsWrittenNotOverheard:
     def test_the_guard_runs_on_every_plan(self):
-        assert 'out["intro"] = _drop_borrowed_open(str(out["intro"]), transcript)' in AUTO
+        assert 'out["intro"] = _drop_borrowed_open(out["intro"], transcript)' in AUTO
 
     def test_it_takes_viktors_own_words_off_the_front(self):
         import auto_edit

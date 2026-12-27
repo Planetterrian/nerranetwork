@@ -190,6 +190,13 @@ X_ITEM_TITLE_MAX = 110
 #: ``clip_words`` with a smaller limit — never a slice of its own.
 SHARE_CARD_HOOK_MAX = 160
 
+#: The one line under an interview's title (Dec 27 2026,
+#: ``pipelines/voices/publish_episode.episode_hook``). A FIT gate, never a
+#: clip. The pass that writes it is asked for 60 to 150 characters, which
+#: every surface prints whole; the first sentence of an older episode's notes
+#: may run as long as the plan it stands in for did.
+INTERVIEW_HOOK_MAX = 240
+
 ELLIPSIS = "…"
 
 # Trailing characters that read as debris once the tail is gone.

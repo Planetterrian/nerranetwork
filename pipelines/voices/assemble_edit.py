@@ -146,10 +146,14 @@ TRIM = ("silenceremove=start_periods=1:start_threshold=-45dB:"
 # stretch where Mira was asking her next question on a track that does not
 # carry her, and the episode sat in silence before her introduction). TRIM
 # below would also close up his pauses mid-sentence; this leaves them alone.
+# Dec 27 2026: with a short fade at both ends, which changes nothing in a
+# pause. A sentence can run straight into the next one, and then the start of
+# a word that is not in the clip was the last thing heard of it.
 EDGE_TRIM = ("silenceremove=start_periods=1:start_threshold=-45dB:"
              "start_silence=0.1:detection=rms,areverse,"
              "silenceremove=start_periods=1:start_threshold=-45dB:"
-             "start_silence=0.25:detection=rms,areverse")
+             "start_silence=0.25:detection=rms,afade=t=in:d=0.2,areverse,"
+             "afade=t=in:d=0.03")
 CHANNEL_FILTERS = {
     "left": "pan=mono|c0=c0",
     "right": "pan=mono|c0=c1",

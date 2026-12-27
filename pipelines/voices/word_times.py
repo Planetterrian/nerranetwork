@@ -10,10 +10,18 @@ Run (Actions "Nerra Voices — rehearsal", tier ``word_times``)::
 
     python pipelines/voices/word_times.py <run id> --at 6:20-7:00,600-612
     python pipelines/voices/word_times.py <run id> --edit
+    python pipelines/voices/word_times.py <run id> --lines
+    python pipelines/voices/word_times.py <run id> --clip
 
 The first is on the room's clock, every voice on its own track: the clock an
-EDL's ``start`` and ``end`` use. The second is the edit as it stands, on its
-own clock, to check a new cut by its words before anybody listens to it.
+EDL's ``start`` and ``end`` use. It also keeps ``talk``, where each voice is
+heard and where it stops: a cut inside somebody's sentence goes in a stop. The
+second is the edit as it stands, on its own clock, to check a new cut by its
+words before anybody listens to it. The third is the transcript's lines as
+post-production would stamp them today, with the passages ``heard_words`` put
+back where they were said, every word as the transcriber had placed it, and
+where each voice is talking. The last says, for every stored edit of the
+interview, where the words of its opening clip are (``opening_clip``).
 """
 from __future__ import annotations
 
@@ -38,6 +46,7 @@ logger = logging.getLogger("word_times")
 JOB = "word_times"
 MODEL = "small"          # the size the interview's own transcript is made with
 RATE = 16000
+STOP_SEC = 0.05          # the shortest stop inside a sentence worth cutting in
 
 
 def seconds(text: str) -> float:
@@ -90,21 +99,72 @@ def words_of(model: Any, audio: Any, offset: float = 0.0) -> List[List[Any]]:
     return [[round(offset + w.start, 2), round(offset + w.end, 2), w.word.strip()] for s in segments for w in (s.words or [])]
 
 
-def measure(run: Dict[str, Any], at: Sequence[Tuple[float, float]], edit: bool, model: Any, work: Path) -> Dict[str, List[List[Any]]]:
+def measure(run: Dict[str, Any], at: Sequence[Tuple[float, float]], edit: bool, model: Any, work: Path) -> Tuple[Dict[str, List[List[Any]]], Dict[str, List[List[float]]]]:
+    """``(words, talk)`` of every voice, in the windows asked for."""
+    import heard_words
     from assemble_edit import _fetch
     heard: Dict[str, List[List[Any]]] = {}
+    talk: Dict[str, List[List[float]]] = {}
     for role, url, channel in sources(run, edit):
         path = _fetch(url, work / f"{role}.bin", {})
-        heard[role] = [w for one in (at or [None])
-                       for w in words_of(model, decode(path, one, channel), one[0] if one else 0.0)]
-    return heard
+        heard[role], talk[role] = [], []
+        for one in (at or [None]):
+            samples, offset = decode(path, one, channel), one[0] if one else 0.0
+            heard[role] += words_of(model, samples, offset)
+            talk[role] += [[round(offset + a, 2), round(offset + b, 2)] for a, b in heard_words.talk(samples, join=STOP_SEC)]
+    return heard, talk
 
 
-def keep(run_id: str, edit: bool, heard: Dict[str, List[List[Any]]]) -> None:
+def lines(run: Dict[str, Any], work: Path) -> Dict[str, Dict[str, List[List[Any]]]]:
+    """Each track transcribed the way ``post_interview.diarized_tracks`` does
+    it: ``said`` is ``{voice: [[second, text]]}``, ``moved`` the passages put
+    back, ``heard`` the words before that, ``talk`` where the voice is."""
+    import wave
+    import heard_words
+    from assemble_edit import _fetch
+    from engine.transcripts import generate_transcript
+    from post_interview import _is_hallucination, split_on_pauses
+    out: Dict[str, Dict[str, List[List[Any]]]] = {"said": {}, "moved": {}, "heard": {}, "talk": {}}
+    for role, url, channel in sources(run):
+        samples = decode(_fetch(url, work / f"{role}.bin", {}), None, channel)
+        wav = work / f"{role}.wav"
+        with wave.open(str(wav), "wb") as f:
+            f.setparams((1, 2, RATE, 0, "NONE", ""))
+            f.writeframes((samples.clip(-1, 1) * 32767).astype("<i2").tobytes())
+        result = generate_transcript(wav, work / "transcripts", role, model_size=MODEL, language="en")
+        if result is None:
+            raise SystemExit(f"the {role} track could not be transcribed")
+        segments = [s for s in json.loads(result.json_path.read_text(encoding="utf-8")).get("segments", [])
+                    if (s.get("text") or "").strip() and not _is_hallucination(s, s["text"].strip())]
+        out["heard"][role] = [[w["start"], w["end"], str(w.get("word") or "").strip()] for seg in segments for w in seg.get("words") or []]
+        out["talk"][role] = heard_words.talk(samples)
+        out["moved"][role] = []
+        heard_words.place(segments, samples, moves=out["moved"][role])
+        out["said"][role] = [[round(at, 2), text] for seg in segments for at, text in split_on_pauses(seg)]
+    return out
+
+
+def clips(run: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """``{"was", "now", "heard"}`` for the opening clip of every stored edit of
+    this interview; ``now`` is None when its words are not on the track."""
+    import opening_clip
+    from common import sb_select
+    out = []
+    for row in sb_select("episode_edits", f"interview_run_id=eq.{run['id']}&select=edl&order=created_at"):
+        was = next((c for c in (row.get("edl") or {}).get("cuts") or []
+                    if str(c.get("from", "")).startswith("track:") and c.get("text")), None)
+        if was:
+            reach = opening_clip.REACH_SEC
+            heard = opening_clip.heard(run, max(0.0, float(was["start"]) - reach), float(was["end"]) + reach)
+            out.append({"was": was, "now": opening_clip.on_its_words(was, heard), "heard": heard})
+    return out
+
+
+def keep(run_id: str, clock: str, words: Dict[str, List[List[Any]]], **more: Any) -> None:
     from common import sb_insert
     now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     sb_insert("producer_runs", {"job": JOB, "finished_at": now, "cost_usd": 0, "notes": json.dumps(
-        {"label": os.environ.get("GITHUB_RUN_ID") or now, "run": run_id, "clock": "edit" if edit else "room", "words": heard},
+        {"label": os.environ.get("GITHUB_RUN_ID") or now, "run": run_id, "clock": clock, "words": words, **more},
         ensure_ascii=False)})
 
 
@@ -113,17 +173,31 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("run_id")
     ap.add_argument("--at", default="", help="windows, e.g. 6:20-7:00,600-612; empty = everything")
     ap.add_argument("--edit", action="store_true", help="the edit as it stands, on its own clock")
+    ap.add_argument("--lines", action="store_true", help="the transcript's lines as post-production stamps them today")
+    ap.add_argument("--clip", action="store_true", help="where the words of each stored edit's opening clip are")
     args = ap.parse_args(argv)
     at = windows(args.at)
     from common import sb_select
     rows = sb_select("interview_runs", f"id=eq.{args.run_id}&select=id,grok_session_log")
     if not rows or not sources(rows[0], args.edit):
         raise SystemExit("no such run, or nothing recorded for it yet")
-    from faster_whisper import WhisperModel
-    model = WhisperModel(MODEL, device="cpu", compute_type="int8")
+    if args.clip:
+        got = clips(rows[0])
+        keep(args.run_id, "clip", {}, clips=got)
+        for one in got:
+            print("opening clip: " + " -> ".join(f"{c['start']}-{c['end']}" if c else "its words are not there" for c in (one["was"], one["now"])))
+        return 0
     with tempfile.TemporaryDirectory() as tmp:
-        heard = measure(rows[0], at, args.edit, model, Path(tmp))
-    keep(args.run_id, args.edit, heard)
+        if args.lines:
+            got = lines(rows[0], Path(tmp))
+            keep(args.run_id, "lines", got.pop("said"), **got)
+            for role, moved in got["moved"].items():
+                print(f"{role}: {len(got['heard'][role])} words, {len(moved)} passage(s) put back where they were said")
+            return 0
+        from faster_whisper import WhisperModel
+        model = WhisperModel(MODEL, device="cpu", compute_type="int8")
+        heard, talk = measure(rows[0], at, args.edit, model, Path(tmp))
+    keep(args.run_id, "edit" if args.edit else "room", heard, talk=talk)
     for role, got in heard.items():        # counts only: this log is public
         print(f"{role}: {len(got)} words" + (f" in {len(at)} window(s)" if at else ""))
     print(f"Kept in the private Voices database: producer_runs, job {JOB}.")

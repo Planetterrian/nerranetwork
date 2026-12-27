@@ -214,7 +214,7 @@ class TestTheShapeReachesMira:
                 "show_name", "show_premise", "guest_name", "guest_title",
                 "guest_organization", "guest_links", "episode_thesis",
                 "episode_notes", "transcript", "show_memory",
-                "guest_address",
+                "guest_address", "guest_pronouns",
             },
         }
         show_tokens = set(common.show_prompt_subs(common.get_show("age_of_ai")))

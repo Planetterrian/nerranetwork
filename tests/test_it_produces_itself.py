@@ -172,7 +172,8 @@ class TestTheEpisodeCutsItself:
     def test_the_prompt_asks_for_speech_not_prose(self):
         assert "no headings or lists" in AUTO_PROMPT
         assert "Every quoted word must be verbatim" in AUTO_PROMPT
-        assert 'EXACTLY: "I\'m Mira. Until next time' in AUTO_PROMPT
+        # Dec 27 2026: the sign-off is ours, put after the close by the code.
+        assert '"I\'m Mira. Until next time" is added after them' in AUTO_PROMPT
 
     def test_nothing_is_invented(self):
         assert "Invent nothing" in AUTO_PROMPT

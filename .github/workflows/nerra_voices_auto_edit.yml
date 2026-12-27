@@ -29,6 +29,9 @@ jobs:
           python-version: '3.14'
           requirements-file: 'pipelines/requirements.txt'
           skip-checkout: 'true'
+      # Dec 27 2026: the opening clip is put on its words, which are heard
+      # again on the guest's own track.
+      - uses: ./.github/actions/setup-ffmpeg
       - name: Cut it
         run: python pipelines/voices/auto_edit.py "${IN_RUN_ID}"
         env:

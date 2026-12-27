@@ -667,13 +667,31 @@ for them in the wrong place.
 
 | Piece | State |
 |---|---|
-| Reader marks each new interview; the review email lists claims to check and the weakest stretches; nothing written in the show's voice repeats a claim; weekly exam | On when merged. None touches a room |
-| The writer, the producer and the shorter brief that goes with them | On for a guest once this is merged **and** the scenario is deployed, in either order (`LINE_WRITER_LIVE`; the fire step reads the deployed script first). The repo variable `VOICES_LINE_WRITER` = `0` turns all three off from the next room |
-| The question set | On when merged, for every brief written after that. The Jan 4 guest was sent their questions on Dec 20, so those stay |
-| The guest who was speaking when her session was replaced is answered; closing question handed again; longer memory | In the scenario file; live only after a Voximplant deploy |
+| Reader marks each new interview; the review email lists claims to check and the weakest stretches; nothing written in the show's voice repeats a claim; weekly exam | On since Dec 27. None touches a room |
+| The writer, the producer and the shorter brief that goes with them | On since Dec 27 (`LINE_WRITER_LIVE`; the fire step reads the deployed script first). The repo variable `VOICES_LINE_WRITER` = `0` turns all three off from the next room |
+| The question set | On since Dec 27, for every brief written after that. The Jan 4 guest was sent their questions on Dec 20, so those stay |
+| The guest who was speaking when her session was replaced is answered; closing question handed again; longer memory | On since the Dec 27 deploy |
 
-The rehearsals with real voices have passed (section 7.9), so what is left is the
-deploy, which Claude runs after the merge. The next booked room is Jan 4.
+**Live since Dec 27.** The pull request was merged, and the scenario was deployed at
+5:05 AM Vancouver time and read back out of the account: it holds exactly the script
+that passed in section 7.9. The first guest to hear it is Jan 4.
+
+**Found after the merge, checking two waiting edits by their words.** None of it is in
+the live room. All of it is what a listener hears or a guest reads afterwards.
+
+| What was wrong | How often | What stops it now |
+|---|---|---|
+| The clip an episode opens on began in an earlier sentence, stopped inside one or missed the sentence | Five of the seven openings checked | It is placed by the words on the guest's own track (`opening_clip.py`) |
+| A line of the transcript stood about half a minute early, an answer in front of its question | One line in each of the two recordings checked | It is moved to where its speaker was heard (`heard_words.py`). Eight transcriptions made to bring the fault back did not, so this one is proven on made-up sound only |
+| The written copy guessed "he" or "she" | 31 of 46 applications never say, and one guest's copy had it wrong | Their own words decide. Otherwise it is the name or "they" (`address.pronouns`) |
+| Our own booking text stood as the guest's biography | Six guests who booked without applying | It is not read any more, and the six were cleared |
+| Mira's introduction promised subjects the talk never reached, and one set of notes stated one as said | Both rooms that ended inside seven minutes | The plan for the hour is left out when the guest left early, and everywhere else the writers are told it is only the plan (`guest_thanks.plan_of`) |
+| The title of a suggested clip stood over a passage about something else | At least five of 186 | The clip quotes the guest's sentence its title is about. It is dropped when the guest does not say that in it, or when the title gives a number nobody says there. It ends on the guest, inside the 90 seconds a Short is cut off at (`edit_transcript.normalise_clips`) |
+| Mira's closing words began the same way every time | All 36 on what had stayed with her, and 33 went on to the tension left open | One of five ways in, the least recently used, picked by the code (`closing_words.py`) |
+| Her invitation to apply as a guest was deleted from the close. The filter for invented web addresses took "the Nerra Network at nerranetwork dot com" for one long address of a stranger's | 5 of the 13 interviews edited since Oct 27, two of them published. One of those says where to find the guest twice in a row | The filter reads only the last words before "dot" as the name (`auto_edit.only_their_domains`), and the code puts the invitation in when a close still has none (`closing_words.complete`) |
+| An introduction left out the show's name or Mira's, a close thanked nobody or spoke the guest's words as if they were hers | In the second trial below, on ten past interviews: three introductions, three closes, two closes | The close is asked for in four named parts. Each of the pieces she reads is checked by itself and asked for once more with its own fault in front of the writer, and what is still missing is put in (`mira_says.py`) |
+| The show's own words told a listener what something does for a body or a purse, though the list of unchecked claims did not have it | Two of the seven interviews in that trial whose list had such a claim | After an interview like that a second reader reads every sentence of ours. What it names is asked for once more, and then left out (`claims_to_check.ours`) |
+| The line under an episode's title, which is also the page's headline in search, was the plan written before the talk | All 25 published interviews | The next ones take it from what the guest said, and it has to come with the guest's own sentence, which is looked for in the transcript (`publish_episode.episode_hook`, `edit_transcript.line_fault`) |
 
 **The wait, taken apart.** The largest piece of it is a number in our own code.
 On Dec 26 the middle wait was 4.1 seconds:

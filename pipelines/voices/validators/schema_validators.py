@@ -132,6 +132,8 @@ def validate_social_copy(value: Any) -> None:
         _require(isinstance(value["titles"], list)
                  and all(isinstance(t, str) for t in value["titles"]),
                  "titles must be a list of strings")
+    # Dec 27 2026: the line under the episode's title (optional, like titles).
+    _require(isinstance(value.get("hook") or "", str), "hook must be a string")
     if str(value.get("guest_post") or "").strip():
         _require("{episode_url}" in str(value["guest_post"]),
                  "guest_post has no {episode_url} for the episode's link")

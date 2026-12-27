@@ -46,7 +46,7 @@ from common import (  # noqa: E402
 )
 
 sys.path.insert(0, str(Path(__file__).parent))
-from address import first_name, written as written_address  # noqa: E402
+from address import GUESSED, first_name, guessed, pronoun_rule, written as written_address  # noqa: E402
 from audio.local_tracks import (  # noqa: E402
     ROOM_MIN_WINDOWS, ROOM_RESIDUAL_SEC, align_by_sessions, align_to_reference, align_to_room,
     clock_residuals,
@@ -70,6 +70,7 @@ import audio_metrics  # noqa: E402
 import claims_to_check  # noqa: E402
 import room_reader  # noqa: E402
 from fire_interviews import is_closing_session  # noqa: E402
+from guest_thanks import plan_of  # noqa: E402
 from validators.schema_validators import validate_pass_output  # noqa: E402
 
 SHORT_CALL_THRESHOLD_SEC = 10 * 60
@@ -92,6 +93,8 @@ JSON_PASSES = {"chapter_markers", "topical_show_fits", "clip_suggestions",
 #: none of it says what nobody has checked (claims_to_check.for_copy).
 COPY_PASSES = {"episode_notes", "clip_suggestions", "social_copy",
                "cross_show_callouts", "newsletter_draft"}
+#: And what calls the guest he, she or they (address.pronoun_rule, Dec 27 2026).
+ABOUT_THE_GUEST = COPY_PASSES | {"chapter_markers"}
 
 
 def guest_rating_columns(run_id: str) -> dict:
@@ -1054,7 +1057,8 @@ def diarized_tracks(tracks: list[tuple[str, Path]], workdir: Path,
     clock) collects the per-word timestamps the same pass already produces,
     so the audio metrics (``audio_metrics.measure_audio``) read the tape
     rather than estimating from the transcript's line starts."""
-    from engine.transcripts import generate_transcript
+    from engine.transcripts import generate_transcript, load_whisper_audio
+    import heard_words
     merged: list[tuple[float, str, str]] = []
     confidences: list[float] = []
     offsets = offsets or {}
@@ -1071,10 +1075,15 @@ def diarized_tracks(tracks: list[tuple[str, Path]], workdir: Path,
                 "(faster-whisper unavailable or audio unreadable)"
             )
         data = json.loads(result.json_path.read_text(encoding="utf-8"))
-        for seg in data.get("segments", []):
-            text = (seg.get("text") or "").strip()
-            if not text or _is_hallucination(seg, text):
-                continue
+        segments = [seg for seg in data.get("segments", [])
+                    if (seg.get("text") or "").strip()
+                    and not _is_hallucination(seg, seg["text"].strip())]
+        # Dec 27 2026: a sentence said after a long silence can come back
+        # stamped before it; the track says where it was said.
+        moved = heard_words.place(segments, load_whisper_audio(wav))
+        if moved:
+            logger.info("%d passage(s) of one track put back where they were said", moved)
+        for seg in segments:
             for at, part in split_on_pauses(seg):
                 merged.append((at + shift, label, part))
             if words_out is not None:
@@ -1391,11 +1400,21 @@ def strip_echo_lines(transcript: str, host_label: str = "Mira") -> tuple[str, in
     return "\n".join(kept), dropped
 
 
-def run_editorial_passes(transcript: str, interview: dict, app: dict) -> dict:
+class WriteAgain(ValueError):
+    """Copy that could be used, with something in it that is wrong. What is
+    wrong quotes the copy, so the log, which is public, does not print it."""
+
+
+def run_editorial_passes(transcript: str, interview: dict, app: dict,
+                         only: tuple = (), unchecked: "list | None" = None) -> dict:
+    """The eight passes. ``only`` some of them, with the claims list as it was
+    kept, is for trying a prompt on a past room (``pass_bench.py``)."""
     show = show_for(interview, app)
     package: dict = {}
-    unchecked = None          # claims_to_check.find: None until, or unless, it is made
+    # unchecked: claims_to_check.find; None until, or unless, it is made.
     for prompt_file, field in EDITORIAL_PASSES:
+        if only and field not in only:
+            continue
         base_prompt = load_prompt(
             f"editorial_passes/{prompt_file}",
             show=show,
@@ -1408,6 +1427,7 @@ def run_editorial_passes(transcript: str, interview: dict, app: dict) -> dict:
             cleaned_transcript=package.get("transcript_cleaned", transcript),
             cohost_name=cohost_name(),
             unchecked=claims_to_check.for_copy(unchecked, app.get("off_limits")),
+            guest_pronouns=pronoun_rule(app),
         )
         output, error, spare = None, None, None
         for attempt, strictness in enumerate((
@@ -1423,26 +1443,44 @@ def run_editorial_passes(transcript: str, interview: dict, app: dict) -> dict:
                 budget = max(6000, min(32000, len(transcript) // 2))
             text = llm(base_prompt + strictness.format(error=error),
                        temperature=0.3, max_tokens=budget, step="editorial_passes")
+            wrong: list = []
             try:
                 candidate = parse_json_lenient(text) if field in JSON_PASSES else text
                 if field == "chapter_markers":
                     from edit_transcript import normalise_chapters
                     candidate = normalise_chapters(candidate, transcript)
+                if field == "clip_suggestions":
+                    from edit_transcript import normalise_clips
+                    candidate, wrong = normalise_clips(candidate, package.get("transcript_cleaned") or transcript)
+                if field == "social_copy" and isinstance(candidate, dict):
+                    from edit_transcript import line_fault
+                    fault = line_fault(str(candidate.get("hook") or ""), str(candidate.pop("hook_quote", None) or ""),
+                                       package.get("transcript_cleaned") or transcript)
+                    if fault:               # without one the page opens on the first sentence of the notes
+                        candidate["hook"] = ""
+                        wrong.append(f"the hook: {fault}")
                 validate_pass_output(field, candidate,
                                      raw=transcript if field == "transcript_cleaned" else None)
                 if field in COPY_PASSES:
-                    kept = claims_to_check.out_of_copy(candidate, unchecked)
+                    ours = claims_to_check.ours(candidate, unchecked, show, app["name"])
+                    kept = claims_to_check.out_of_copy(candidate, [*(unchecked or []), *ours])
                     if kept != candidate:
                         # Written again without it; what still says it is cut.
-                        candidate = spare = _still_valid(field, kept, candidate)
-                        if attempt == 0:
-                            raise ValueError("it says something listed under WHAT NOBODY HAS CHECKED")
+                        candidate = _still_valid(field, kept, candidate)
+                        wrong.append("it says something listed under WHAT NOBODY HAS CHECKED"
+                                     + "".join(f", or like it: \"{c['claim']}\"" for c in ours[:4]))
+                if field in ABOUT_THE_GUEST and guessed(candidate, app, cohost_name()):
+                    wrong.append(GUESSED)
+                if wrong:
+                    spare = candidate
+                    if attempt == 0:
+                        raise WriteAgain("; and ".join(wrong))
                 output = candidate
                 break
             except Exception as exc:  # noqa: BLE001
                 error = str(exc)
-                logger.warning("Pass %s attempt %d invalid: %s",
-                               field, attempt + 1, exc)
+                logger.warning("Pass %s attempt %d invalid: %s", field, attempt + 1,
+                               "something it says is wrong" if isinstance(exc, WriteAgain) else exc)
         output = spare if output is None else output
         if output is None:
             # Spec §7: surface to Patrick for a manual editorial draft.
@@ -1741,7 +1779,9 @@ def main() -> int:
         sb_update("interviews", f"id=eq.{interview['id']}",
                   {"status": "editorial_review"})
 
-        package = run_editorial_passes(transcript, interview, app)
+        measured = {**run, "duration_sec": int(duration), "grok_session_log": session_log}
+        package = run_editorial_passes(
+            transcript, {**interview, "episode_thesis": plan_of(measured, interview)}, app)
 
         flags = []
         if duration < SHORT_CALL_THRESHOLD_SEC:

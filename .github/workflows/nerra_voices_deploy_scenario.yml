@@ -34,7 +34,9 @@ jobs:
           from pathlib import Path
           from voximplant.api_clients.voximplant_client import upload_scenario, SCENARIO_NAME
           path = Path("voximplant/scenarios/age_of_ai_interview.js")
-          result = upload_scenario(path)
+          # Read back, like a rehearsal's candidate: the job fails when the
+          # account does not hold the script that was just sent.
+          result = upload_scenario(path, verify=True)
           print(f"deployed {SCENARIO_NAME} ({path.stat().st_size} bytes): {result}")
           PY
         env:
@@ -95,3 +97,19 @@ jobs:
           VOXIMPLANT_ACCOUNT_ID: ${{ secrets.VOXIMPLANT_ACCOUNT_ID }}
           VOXIMPLANT_API_KEY: ${{ secrets.VOXIMPLANT_API_KEY }}
           ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
+      # Dec 27 2026: the firing step gives a guest the line writer only when
+      # the switch is on AND the deployed scenario has it. Same two questions,
+      # asked here so the deploy's own log answers them.
+      - name: Say whether the next guest gets the line writer
+        run: |
+          python - <<'PY'
+          import sys
+          sys.path.insert(0, "pipelines/voices")
+          from fire_interviews import line_writer_live, scenario_has_writer
+          print(f"line writer: switch {'on' if line_writer_live() else 'off'}, deployed scenario "
+                f"{'has it' if scenario_has_writer() else 'does not have it'}")
+          PY
+        env:
+          VOICES_LINE_WRITER: ${{ vars.VOICES_LINE_WRITER }}
+          VOXIMPLANT_ACCOUNT_ID: ${{ secrets.VOXIMPLANT_ACCOUNT_ID }}
+          VOXIMPLANT_API_KEY: ${{ secrets.VOXIMPLANT_API_KEY }}
