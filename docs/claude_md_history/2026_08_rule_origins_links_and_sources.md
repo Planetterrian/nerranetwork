@@ -1,7 +1,6 @@
 # Where two standing rules came from (July and August 2026)
 
-Moved verbatim from `CLAUDE.md` on December 27, 2026 to keep that file under
-its size cap. The rules themselves stay there.
+Moved verbatim from CLAUDE.md on 2026-12-27; the rules that still bind stay there.
 
 ## Funnel links: one module owns every campaign id
 
