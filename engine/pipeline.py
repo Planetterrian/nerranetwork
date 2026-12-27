@@ -781,6 +781,8 @@ def build_podcast_template_vars(
     # Modern Investing (Oct 13 2026): {nasdaq_benchmark_line} in the
     # podcast prompt's Market Pulse; empty when the hook did not run.
     pod_vars.setdefault("nasdaq_benchmark_line", "")
+    # The day a weekend episode's closes belong to (Dec 27 2026).
+    pod_vars.setdefault("weekend_close_day", "Friday")
     # Tesla's bespoke memory module injects three placeholders of its own
     # (the generalized shows share {narrative_memory_section} above). A
     # tesla hook-load failure would KeyError the podcast prompt exactly

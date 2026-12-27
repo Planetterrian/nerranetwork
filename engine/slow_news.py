@@ -25,7 +25,7 @@ logger = logging.getLogger(__name__)
 # Variation hints cycled round-robin to encourage diverse LLM output
 # when a segment is reused after its cooldown period.
 _VARIATION_HINTS = [
-    "Focus on the most recent 2026 developments and breaking trends.",
+    "Focus on the most recent developments and breaking trends.",
     "Compare international approaches and perspectives.",
     "Use a beginner-friendly lens — explain concepts as if to a new investor or listener.",
     "Highlight contrarian or underappreciated viewpoints.",

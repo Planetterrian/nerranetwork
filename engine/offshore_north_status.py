@@ -74,11 +74,13 @@ def _fmt(d: _dt.date) -> str:
 
 def race_state(when: Optional[_dt.datetime], end: Optional[_dt.datetime],
                now: _dt.datetime) -> str:
-    """NOT STARTED / RUNNING / FINISHED for an event window, by the clock.
+    """NOT STARTED / RUNNING / FINISHED / STARTED for an event, by the clock.
 
     ``end`` is the last day the event is still "on" (a finish window for a
-    race, the last day of a regatta). Without an ``end`` a passed start is
-    FINISHED the day after it.
+    race, the last day of a regatta). Without an ``end`` the clock cannot
+    know a finish: a day after the start the race is STARTED, never FINISHED.
+    The RORC Transatlantic (start 10 January 2027, about ten days at sea) has
+    no end on record, and Monday 11 January would have read "FINISHED".
     """
     if when is None:
         return "DATE UNKNOWN"
@@ -86,7 +88,7 @@ def race_state(when: Optional[_dt.datetime], end: Optional[_dt.datetime],
         return "NOT STARTED"
     if end is not None:
         return "RUNNING" if now <= end else "FINISHED"
-    return "RUNNING" if (now - when) < _dt.timedelta(days=1) else "FINISHED"
+    return "RUNNING" if (now - when) < _dt.timedelta(days=1) else "STARTED"
 
 
 def _host(url: str) -> str:
@@ -236,9 +238,12 @@ def build_campaign_status(curated: Dict[str, Any], *, live: Optional[Dict[str, A
             detail = f"started {_days_word((today - when.date()).days)} ago"
             if end:
                 detail += f", window closes {end.date().isoformat()}"
+        elif state == "STARTED":
+            detail = (f"started {_days_word((today - when.date()).days)} ago; no finish date on record. "
+                      "Treat it as still racing: never call it finished and give no result unless a "
+                      "this-week source reports the finish, attributed")
         else:
-            ref = end.date() if end else when.date()
-            detail = f"ended {_days_word((today - ref).days)} ago"
+            detail = f"ended {_days_word((today - end.date()).days)} ago"
         entered = (f" {_entered_word(c.get('emira_entered'), c.get('emira_entry_text', ''))}."
                    if "emira_entered" in c else "")
         pending = ""

@@ -1172,7 +1172,7 @@
         
         <li><span class="d">2026-11-06</span><span class=""><a href="https://www.routedurhum.com/en" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">Route du Rhum finish village opens, Pointe-à-Pitre (first Ultims expected within days)</a><span class="st upcoming" data-start="2026-11-06" data-end="2026-11-30" data-result="">upcoming</span></span></li>
         
-        <li><span class="d">2027-01-10</span><span class="emira"><a href="https://www.canadaoceanracing.com/back-in-the-race-rorc-transatlantic-2027/" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">RORC Transatlantic Race, Marina Lanzarote → Antigua — Scott Shawyer and Alan Roberts, double-handed on EMIRA IV (team announcement, 23 October). Not a Vendée Globe qualifier</a><span class="st upcoming" data-start="" data-end="" data-result="">upcoming</span></span></li>
+        <li><span class="d">2027-01-10</span><span class="emira"><a href="https://www.canadaoceanracing.com/back-in-the-race-rorc-transatlantic-2027/" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">RORC Transatlantic Race, Marina Lanzarote → Antigua — Scott Shawyer and Alan Roberts, double-handed on EMIRA IV (team announcement, 23 October). Not a Vendée Globe qualifier</a><span class="st upcoming" data-start="2027-01-10" data-end="" data-result="">upcoming</span></span></li>
         
         <li><span class="d">2027</span><span class=""><a href="https://www.imoca.org/en" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">Transat Café L'OR + the crewed calendar — dates to be confirmed</a><span class="st tbc" data-start="" data-end="" data-result="">tbc</span></span></li>
         
@@ -1770,6 +1770,7 @@
 
   // Calendar state pills: the same NOT STARTED / RUNNING / FINISHED arithmetic
   // the show's CAMPAIGN STATUS block does, from the official dates, by today.
+  // A start with no finish date on record is "started", never "finished".
   document.querySelectorAll('.on-cal .st[data-start]').forEach(function(st){
     var s = st.dataset.start, e = st.dataset.end; if (!s) return;
     var start = Date.parse(s + 'T00:00:00'), end = e ? Date.parse(e + 'T23:59:59') : start + 86400000;
@@ -1777,6 +1778,7 @@
     var now = Date.now();
     if (now < start) { var dd = Math.ceil((start - now)/86400000); st.textContent = 'in ' + dd + (dd === 1 ? ' day' : ' days'); st.className = 'st upcoming'; }
     else if (now <= end) { st.textContent = 'on now'; st.className = 'st upcoming'; }
+    else if (!e) { st.textContent = 'started'; st.className = 'st upcoming'; }
     else if (st.dataset.result === 'no') { st.textContent = 'finished · result pending'; st.className = 'st tbc'; }
     else { st.textContent = 'finished'; st.className = 'st done'; }
   });
@@ -1812,7 +1814,7 @@
     var b = chip.querySelector('.days'); if (!b || isNaN(w)) return;
     var now = Date.now();
     if (!isNaN(e) && now >= w && now <= e) { b.textContent = 'on now'; chip.classList.add('live'); return; }
-    if (now > (isNaN(e) ? w : e)) { b.textContent = 'done'; return; }
+    if (now > (isNaN(e) ? w : e)) { b.textContent = isNaN(e) ? 'started' : 'done'; return; }
     var days = Math.ceil((w - now)/86400000);
     b.textContent = days + (days === 1 ? ' day' : ' days');
   });
