@@ -10,10 +10,13 @@ Run (Actions "Nerra Voices — rehearsal", tier ``word_times``)::
 
     python pipelines/voices/word_times.py <run id> --at 6:20-7:00,600-612
     python pipelines/voices/word_times.py <run id> --edit
+    python pipelines/voices/word_times.py <run id> --lines
 
 The first is on the room's clock, every voice on its own track: the clock an
 EDL's ``start`` and ``end`` use. The second is the edit as it stands, on its
-own clock, to check a new cut by its words before anybody listens to it.
+own clock, to check a new cut by its words before anybody listens to it. The
+third is the transcript's lines as post-production would stamp them today,
+with how many passages ``heard_words`` put back where they were said.
 """
 from __future__ import annotations
 
@@ -100,11 +103,37 @@ def measure(run: Dict[str, Any], at: Sequence[Tuple[float, float]], edit: bool, 
     return heard
 
 
-def keep(run_id: str, edit: bool, heard: Dict[str, List[List[Any]]]) -> None:
+def lines(run: Dict[str, Any], work: Path) -> Tuple[Dict[str, List[List[Any]]], Dict[str, int]]:
+    """``({voice: [[second, text]]}, {voice: passages moved})``: each track
+    transcribed the way ``post_interview.diarized_tracks`` does it."""
+    import wave
+    import heard_words
+    from assemble_edit import _fetch
+    from engine.transcripts import generate_transcript
+    from post_interview import _is_hallucination, split_on_pauses
+    said: Dict[str, List[List[Any]]] = {}
+    moved: Dict[str, int] = {}
+    for role, url, channel in sources(run):
+        samples = decode(_fetch(url, work / f"{role}.bin", {}), None, channel)
+        wav = work / f"{role}.wav"
+        with wave.open(str(wav), "wb") as f:
+            f.setparams((1, 2, RATE, 0, "NONE", ""))
+            f.writeframes((samples.clip(-1, 1) * 32767).astype("<i2").tobytes())
+        result = generate_transcript(wav, work / "transcripts", role, model_size=MODEL, language="en")
+        if result is None:
+            raise SystemExit(f"the {role} track could not be transcribed")
+        segments = [s for s in json.loads(result.json_path.read_text(encoding="utf-8")).get("segments", [])
+                    if (s.get("text") or "").strip() and not _is_hallucination(s, s["text"].strip())]
+        moved[role] = heard_words.place(segments, samples)
+        said[role] = [[round(at, 2), text] for seg in segments for at, text in split_on_pauses(seg)]
+    return said, moved
+
+
+def keep(run_id: str, clock: str, heard: Dict[str, List[List[Any]]], **more: Any) -> None:
     from common import sb_insert
     now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     sb_insert("producer_runs", {"job": JOB, "finished_at": now, "cost_usd": 0, "notes": json.dumps(
-        {"label": os.environ.get("GITHUB_RUN_ID") or now, "run": run_id, "clock": "edit" if edit else "room", "words": heard},
+        {"label": os.environ.get("GITHUB_RUN_ID") or now, "run": run_id, "clock": clock, "words": heard, **more},
         ensure_ascii=False)})
 
 
@@ -113,17 +142,24 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("run_id")
     ap.add_argument("--at", default="", help="windows, e.g. 6:20-7:00,600-612; empty = everything")
     ap.add_argument("--edit", action="store_true", help="the edit as it stands, on its own clock")
+    ap.add_argument("--lines", action="store_true", help="the transcript's lines as post-production stamps them today")
     args = ap.parse_args(argv)
     at = windows(args.at)
     from common import sb_select
     rows = sb_select("interview_runs", f"id=eq.{args.run_id}&select=id,grok_session_log")
     if not rows or not sources(rows[0], args.edit):
         raise SystemExit("no such run, or nothing recorded for it yet")
-    from faster_whisper import WhisperModel
-    model = WhisperModel(MODEL, device="cpu", compute_type="int8")
     with tempfile.TemporaryDirectory() as tmp:
+        if args.lines:
+            said, moved = lines(rows[0], Path(tmp))
+            keep(args.run_id, "lines", said, moved=moved)
+            for role, got in said.items():
+                print(f"{role}: {len(got)} lines, {moved[role]} passage(s) put back where they were said")
+            return 0
+        from faster_whisper import WhisperModel
+        model = WhisperModel(MODEL, device="cpu", compute_type="int8")
         heard = measure(rows[0], at, args.edit, model, Path(tmp))
-    keep(args.run_id, args.edit, heard)
+    keep(args.run_id, "edit" if args.edit else "room", heard)
     for role, got in heard.items():        # counts only: this log is public
         print(f"{role}: {len(got)} words" + (f" in {len(at)} window(s)" if at else ""))
     print(f"Kept in the private Voices database: producer_runs, job {JOB}.")

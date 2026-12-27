@@ -557,4 +557,5 @@ class TestTheTranscriptStopsInventingSpeech:
         assert not f({"avg_logprob": -0.99}, long_ghost)
 
     def test_the_filter_is_wired_into_the_merge(self):
-        assert "if not text or _is_hallucination(seg, text):" in self.SRC
+        # What comes out of the merge: tests/test_heard_words_2026_12_27.py.
+        assert "not _is_hallucination(seg" in self.SRC[self.SRC.index("\ndef diarized_tracks"):]

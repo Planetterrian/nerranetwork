@@ -1054,7 +1054,8 @@ def diarized_tracks(tracks: list[tuple[str, Path]], workdir: Path,
     clock) collects the per-word timestamps the same pass already produces,
     so the audio metrics (``audio_metrics.measure_audio``) read the tape
     rather than estimating from the transcript's line starts."""
-    from engine.transcripts import generate_transcript
+    from engine.transcripts import generate_transcript, load_whisper_audio
+    import heard_words
     merged: list[tuple[float, str, str]] = []
     confidences: list[float] = []
     offsets = offsets or {}
@@ -1071,10 +1072,15 @@ def diarized_tracks(tracks: list[tuple[str, Path]], workdir: Path,
                 "(faster-whisper unavailable or audio unreadable)"
             )
         data = json.loads(result.json_path.read_text(encoding="utf-8"))
-        for seg in data.get("segments", []):
-            text = (seg.get("text") or "").strip()
-            if not text or _is_hallucination(seg, text):
-                continue
+        segments = [seg for seg in data.get("segments", [])
+                    if (seg.get("text") or "").strip()
+                    and not _is_hallucination(seg, seg["text"].strip())]
+        # Dec 27 2026: a sentence said after a long silence can come back
+        # stamped before it; the track says where it was said.
+        moved = heard_words.place(segments, load_whisper_audio(wav))
+        if moved:
+            logger.info("%d passage(s) of one track put back where they were said", moved)
+        for seg in segments:
             for at, part in split_on_pauses(seg):
                 merged.append((at + shift, label, part))
             if words_out is not None:

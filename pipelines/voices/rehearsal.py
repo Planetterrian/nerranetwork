@@ -772,10 +772,9 @@ def wait_for_room(run_id: str, minutes: int) -> Dict[str, Any]:
 # Measuring a room: the same transcription post-production uses
 # ---------------------------------------------------------------------------
 
-def _words_from(json_path: Path, shift: float) -> List[Dict[str, Any]]:
-    data = json.loads(json_path.read_text(encoding="utf-8"))
+def _words_from(segments: List[Dict[str, Any]], shift: float) -> List[Dict[str, Any]]:
     out = []
-    for seg in data.get("segments", []):
+    for seg in segments:
         for w in seg.get("words") or []:
             try:
                 out.append({"start": float(w["start"]) + shift,
@@ -861,7 +860,8 @@ def transcribe_run(run: Dict[str, Any], workdir: Path) -> Dict[str, Any]:
     from post_interview import (fetch_recording, fetch_leg_recording, room_offsets,
                                 split_on_pauses, tidy_lines, _is_hallucination, _track_durations)
     from audio.mix_tracks import split_channels, duration_seconds
-    from engine.transcripts import generate_transcript
+    from engine.transcripts import generate_transcript, load_whisper_audio
+    import heard_words
 
     raw = fetch_recording(run, workdir)                      # longest guest leg
     left_wav, right_wav = split_channels(raw, workdir / "channels")
@@ -888,17 +888,20 @@ def transcribe_run(run: Dict[str, Any], workdir: Path) -> Dict[str, Any]:
         if result is None:
             raise RuntimeError(f"transcription failed for the {role} track")
         shift = float(offsets.get(role, 0.0))
-        words_by_role[role] = _words_from(result.json_path, shift)
-        data = json.loads(result.json_path.read_text(encoding="utf-8"))
+        # As a real interview's track is read (post_interview.diarized_tracks):
+        # nothing the transcriber made up out of a silence, and every passage
+        # where the track has it.
+        said = [seg for seg in json.loads(result.json_path.read_text(encoding="utf-8")).get("segments", [])
+                if (seg.get("text") or "").strip() and not _is_hallucination(seg, seg["text"].strip())]
+        heard_words.place(said, load_whisper_audio(src))
+        words_by_role[role] = _words_from(said, shift)
         # The lines are cut as a real interview's are. Until Dec 27 2026 they
         # were Whisper's own segments, and one of those often runs across the
         # other speaker's turn: the end of one question and the start of the
         # next came out as one line, the shorter her turns the oftener, and the
         # reader marked 6 of 13 questions as two at once.
-        for seg in data.get("segments", []):
-            text = (seg.get("text") or "").strip()
-            if text and not _is_hallucination(seg, text):
-                lines.extend((at + shift, label, part) for at, part in split_on_pauses(seg))
+        for seg in said:
+            lines.extend((at + shift, label, part) for at, part in split_on_pauses(seg))
     lines = tidy_lines(sorted(lines, key=lambda s: s[0]))
     transcript = "\n".join(f"[{int(s // 60):02d}:{int(s % 60):02d}] {label}: {text}"
                            for s, label, text in lines)
