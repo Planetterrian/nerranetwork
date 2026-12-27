@@ -52,6 +52,22 @@ def test_the_words_go_to_the_database_and_the_log_gets_counts(monkeypatch, capsy
     assert note["words"]["guest"] == [[10.5, 10.9, "secret"], [11.0, 11.4, "word"]]       # on the room's clock
 
 
+def test_a_cut_inside_a_sentence_can_be_put_in_a_stop(monkeypatch, tmp_path):
+    """The words say which sentence; where the voice stops says where to cut."""
+    import assemble_edit
+    import numpy as np
+    rng = np.random.default_rng(3)
+    x = rng.normal(0, 0.0005, 4 * word_times.RATE).astype(np.float32)
+    for a, b in ((0.5, 1.5), (1.62, 3.0)):
+        i, j = int(a * word_times.RATE), int(b * word_times.RATE)
+        x[i:j] = rng.normal(0, 0.1, j - i)
+    monkeypatch.setattr(assemble_edit, "_fetch", lambda url, dest, cache: dest)
+    monkeypatch.setattr(word_times, "decode", lambda *_a: x)
+    model = SimpleNamespace(transcribe=lambda audio, **kw: ([], None))
+    _words, talk = word_times.measure(RUN, [(100.0, 104.0)], False, model, tmp_path)
+    assert talk["guest"] == [pytest.approx([100.5, 101.5], abs=0.03), pytest.approx([101.62, 103.0], abs=0.03)]
+
+
 def test_a_short_take_is_logged_by_its_length_never_by_its_words(monkeypatch):
     """Mira's introduction to an unpublished episode names the guest, and the
     job that records it runs in public Actions logs."""

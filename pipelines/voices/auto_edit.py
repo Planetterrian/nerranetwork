@@ -1259,6 +1259,12 @@ def build(run_id: str) -> dict:
     # from Mira before it (Sept 25 2026). Needs the guest's own track, which
     # only the clean bed has; without it the introduction stands alone.
     lead, clip = _cold_open(decided, clean, leg, start, end)
+    if clip:
+        from opening_clip import place
+        clip = place(run, clip, start, end, drops)
+        if clip is None:
+            rationale += (" No opening clip: the sentence picked for it was not "
+                          "found on the guest's own track.")
     intro = str(decided["intro"]).strip()
     segments = []
     cuts = []
