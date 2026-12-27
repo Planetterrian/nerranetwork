@@ -383,8 +383,9 @@ class TestCampaignDashboard:
         for fix in d["position_log"]:
             assert fix["date"] and fix["url"].startswith("https://"), fix
         assert any("heading back to Europe" in f["text"] for f in d["position_log"])
-        primary = [c for c in d["countdowns"] if c.get("primary")]
-        assert len(primary) == 1 and primary[0]["when"].startswith("2026-11-01T13:02")
+        # The next start is picked by date from these (generate_html._next_start_line).
+        starts = [c["when"][:10] for c in d["countdowns"] if c.get("start_line")]
+        assert starts == ["2026-11-01", "2027-01-10", "2028-11-12"]
         assert any(e.get("canada") for e in d["rdr_imoca_entries"]["entries"])
         groups = {g["group"] for g in d["follow"]}
         assert "The campaign" in groups and "Class and race organisers" in groups
