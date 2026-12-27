@@ -114,6 +114,19 @@ class TestTheEditTeachesHer:
                          {"from": "mix:clean", "start": 45.0, "end": 300.0}]}
         assert learning.editor_cut_lines(spec, "[00:40] Mira: Where are you calling from?") == []
 
+    def test_a_line_cut_at_its_front_is_not_a_line_cut(self):
+        """Dec 27 2026: "Of course. You refuse them, why?" lost its first two
+        words, and the grader was told the editor cut the question."""
+        import learning
+        piece = {"from": "mix:clean", "start": 306.0, "end": 400.0}
+        spec = {"cuts": [{"from": "mix:clean", "start": 0, "end": 300.0},
+                         {**piece, "skip_ack": {"line_at": 304.3, "until_sec": 305.8, "ack": "Of course."}}]}
+        tape = "[05:04] Mira: Of course. You refuse them, why?"
+        assert learning.editor_cut_lines(spec, tape) == [(304, "Of course.", "cut")]
+        # A start she broke off that the transcript does not print: nothing on it was cut.
+        spec["cuts"][1]["skip_ack"]["ack"] = ""
+        assert learning.editor_cut_lines(spec, tape) == []
+
     def test_assembly_reports_and_grading_reads(self):
         assert "record_editor_cuts(show.slug, iid, spec," in ASSEMBLE
         assert "transcript_raw" in ASSEMBLE[ASSEMBLE.index("record_editor_cuts"):][:600] or \

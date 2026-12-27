@@ -729,10 +729,19 @@ def editor_cut_lines(spec: dict, transcript: str,
     spans = _cut_spans(spec)
     if not spans or not transcript:
         return []
+    # Dec 27 2026: a piece that starts part-way into her line (``skip_ack``)
+    # took only the line's first words out, and the whole line, a question the
+    # episode keeps, was stored as one an editor had cut.
+    fronts = [(float(c["skip_ack"].get("line_at") or 0.0), str(c["skip_ack"].get("ack") or "").strip())
+              for c in spec.get("cuts") or [] if isinstance(c, dict) and isinstance(c.get("skip_ack"), dict)]
     out: List[Tuple[float, str, str]] = []
     for t, speaker, text in parse_transcript(transcript):
         if speaker.lower() != host_label.lower() or not text.strip():
             continue
+        text = next((front for at, front in fronts
+                     if abs(at - t) < 0.5 and text.strip().startswith(front)), text)
+        if not text:
+            continue            # the words taken out are not in the transcript: the line is all there
         # Stamps are whole seconds, floored: the line began somewhere in
         # [t, t+1). It was removed if that second sits inside the span; the
         # line the edit resumes on starts at the span's end and is kept.
