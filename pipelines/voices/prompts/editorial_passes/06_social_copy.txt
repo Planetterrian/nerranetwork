@@ -4,7 +4,8 @@ The show's premise: {{show_premise}}
 
 Guest: {{guest_name}}, {{guest_title}} at {{guest_organization}}
 {{guest_pronouns}}
-Episode thesis: {{episode_thesis}}
+What the hour was planned to be about, written before the room opened (blank when the guest left early): {{episode_thesis}}
+Write about what was said. A subject that was planned and is not in the transcript stays out.
 Links the guest gave us:
 {{guest_links}}
 
@@ -14,14 +15,15 @@ Cleaned transcript:
 {{unchecked}}
 
 Output a JSON object only:
-{"twitter": "...", "linkedin": "...", "instagram": "...", "guest_post": "...", "titles": ["...", "...", "..."]}
+{"twitter": "...", "linkedin": "...", "instagram": "...", "guest_post": "...", "titles": ["...", "...", "..."], "hook": "..."}
 
 Rules:
 - twitter: under 280 chars, leads with the guest's most striking VERBATIM line (quoted) that is not one of those above, names the guest, no hashtag spam (max 2).
-- linkedin: 60-120 words, professional register, the thesis + one concrete moment, ends with a listen invitation whose link is written exactly {episode_url} (the episode's address, filled in when it publishes).
+- linkedin: 60-120 words, professional register, what the hour turned out to be about + one concrete moment, ends with a listen invitation whose link is written exactly {episode_url} (the episode's address, filled in when it publishes).
 - instagram: 40-80 words, conversational, 3-5 relevant hashtags at the end.
 - guest_post: a draft the GUEST can post on their own LinkedIn, in the first person, 50-90 words: what they talked about with Mira, the AI host of {{show_name}}, and the one idea from the hour they would most want a colleague to hear, put the way they put it in the transcript. Plain and specific, no hype, no hashtags, no claim about the show, no thanks to the show. It ends with the episode link written exactly {episode_url}. The guest edits it before posting, so never invent an experience, a number or an opinion they did not voice.
 - titles: three candidate episode titles, best first, each at most 60 characters and a complete thought. The feed prints "Ep N: <guest name> — <title>", so a title never contains the guest's name, the show's name or an episode number. A title is what a stranger scrolling a podcast app would stop for: the question this hour answers, or the most surprising claim the guest made in it that is not one of those above, in plain words taken from what was actually said in the transcript. It is never a description of the guest's career or job, never a term the guest coined or a product name, never a colon-and-subtitle, and it never ends on an ellipsis. No quotation marks around it.
+- hook: the one sentence printed under the title on the episode's page, on the front page and in the email, 60 to 150 characters. One thing the guest said, did or saw, told with the guest's name, that makes a stranger want the rest of it. Taken from the transcript, and not one of those above. The thing itself: never a description of the episode, of a career or of what is discussed, and never a word that calls it surprising.
 - The host is an AI and the show is proud of it — say "an AI interviews" naturally where it fits; never hide it.
 - Quote the guest only verbatim. No invented stats.
 

@@ -18,6 +18,7 @@ for _p in (str(ROOT), str(ROOT / "pipelines" / "voices")):
         sys.path.insert(0, _p)
 
 import claims_to_check  # noqa: E402
+import closing_words  # noqa: E402
 import common  # noqa: E402
 import pass_bench  # noqa: E402
 
@@ -33,6 +34,12 @@ SAID = {"start": "00:35", "end": "01:05", "quote": "We fed the loaves to the gul
 ELSEWHERE = {**SAID, "start": "01:10", "end": "02:00", "title": "Harbour"}
 PLAN = {"intro": "Rowan Example bakes on a ferry.", "outro": "That was Rowan Example.", "summary": "Bread.",
         "cold_open": {"from_sec": 35, "to_sec": 60, "quote": SAID["quote"], "lead": "Rowan baked for gulls."}}
+HOOK = "Rowan Example fed the bread nobody bought to the gulls, and nobody slept for a month."
+COPY = {"Write the episode notes": "Rowan Example baked on a ferry for thirty nights. " + "The gulls ate well that month. " * 20,
+        "Write launch social copy": json.dumps({"twitter": "a {episode_url}", "linkedin": "b {episode_url}", "instagram": "c",
+                                                "titles": ["What do gulls do with sixty loaves?"], "hook": HOOK}),
+        "Write cross-show callouts": "{}",
+        "Draft the": "The gulls slept badly.\n\n" + "And then the ferry came in again. " * 40}
 
 
 @pytest.fixture()
@@ -52,6 +59,9 @@ def record(monkeypatch):
 
     def llm(prompt, **_kw):
         asked.append(prompt)
+        for head, text in COPY.items():
+            if prompt.startswith(head):
+                return text
         return json.dumps(PLAN if '"cold_open"' in prompt else [ELSEWHERE, SAID])
     import auto_edit
     import post_interview
@@ -85,6 +95,17 @@ def test_the_clips_are_asked_again_the_way_the_pipeline_asks(record, capsys):
     assert len(asked) == 4 and "{{" not in asked[0] and "seawater cured a cough" in asked[0]
 
 
+def test_what_is_written_about_the_episode(record, capsys):
+    writes, asked = record
+    assert pass_bench.main(["copy", "--runs", "r2, r3", "--label", "w1"]) == 0
+    out, kept = capsys.readouterr().out, _kept(writes)
+    assert (f"room 1, 5 min: plan given no, times asked 4, characters in the first line {len(HOOK)}, written for it yes, "
+            "titles that can be used 1") in out and "room 2, 45 min: plan given yes" in out
+    assert "gulls" not in out.lower() and "rowan" not in out.lower()
+    assert kept["rooms"][0]["wrote"]["first line"] == HOOK and "newsletter_draft" in kept["rooms"][0]["wrote"]
+    assert not any("Lighthouses" in p for p in asked[:4]) and all("Lighthouses" in p for p in asked[4:])
+
+
 def test_the_introduction_of_a_named_room(record, capsys):
     writes, asked = record
     assert pass_bench.main(["intro", "--runs", "r2, r3"]) == 0
@@ -92,17 +113,19 @@ def test_the_introduction_of_a_named_room(record, capsys):
     assert "room 1, 5 min: left early yes" in out and "room 2, 45 min: left early no" in out and "ferry" not in out
     assert "Lighthouses" not in asked[0] and "Lighthouses" in asked[1]
     assert kept["rooms"][0]["wrote"]["intro"] == PLAN["intro"] and kept["rooms"][0]["wrote"]["lead"] == "Rowan baked for gulls."
+    # Nothing a bench writes is kept as an episode, so it takes the ways into the close in turn itself.
+    assert [r["wrote"]["way_in"] for r in kept["rooms"]] == list(closing_words.WAYS_IN)[:2]
 
 
 def test_a_room_that_fails_says_so_and_costs_nobody_the_rest(record, capsys, monkeypatch):
     import auto_edit
     real = auto_edit.plan
-    monkeypatch.setattr(auto_edit, "plan", lambda ctx: real(ctx) if ctx["run"]["id"] == "r1" else (_ for _ in ()).throw(
+    monkeypatch.setattr(auto_edit, "plan", lambda ctx, way_in="": real(ctx) if ctx["run"]["id"] == "r1" else (_ for _ in ()).throw(
         ValueError("Rowan said something")))
     assert pass_bench.main(["intro", "--rooms", "2"]) == 0
     out = capsys.readouterr().out
     assert "room 2, 5 min: not asked (ValueError)" in out and "Rowan" not in out
-    monkeypatch.setattr(auto_edit, "plan", lambda _ctx: (_ for _ in ()).throw(SystemExit("no")))
+    monkeypatch.setattr(auto_edit, "plan", lambda _ctx, way_in="": (_ for _ in ()).throw(SystemExit("no")))
     assert pass_bench.main(["intro", "--rooms", "2"]) == 1
 
 

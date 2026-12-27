@@ -187,6 +187,12 @@ def recurring_frames(
     return found[:max_frames]
 
 
+def worn_openers(text: str, before: Sequence[str]) -> List[str]:
+    """The openers in *text* that already recur across the texts *before* it."""
+    worn = {opener for opener, _count, _example in recurring_frames(before)}
+    return [op for op in dict.fromkeys(_opener(s) for s in _sentences(text)) if op in worn]
+
+
 def _exempt_patterns_for(config: Any) -> List[str]:
     """Chapter-anchor patterns plus the show's own ``frame_memory_exempt``
     list (wording its prompt requires, e.g. a disclosure)."""

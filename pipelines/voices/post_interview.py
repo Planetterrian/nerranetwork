@@ -70,6 +70,7 @@ import audio_metrics  # noqa: E402
 import claims_to_check  # noqa: E402
 import room_reader  # noqa: E402
 from fire_interviews import is_closing_session  # noqa: E402
+from guest_thanks import plan_of  # noqa: E402
 from validators.schema_validators import validate_pass_output  # noqa: E402
 
 SHORT_CALL_THRESHOLD_SEC = 10 * 60
@@ -1764,7 +1765,9 @@ def main() -> int:
         sb_update("interviews", f"id=eq.{interview['id']}",
                   {"status": "editorial_review"})
 
-        package = run_editorial_passes(transcript, interview, app)
+        measured = {**run, "duration_sec": int(duration), "grok_session_log": session_log}
+        package = run_editorial_passes(
+            transcript, {**interview, "episode_thesis": plan_of(measured, interview)}, app)
 
         flags = []
         if duration < SHORT_CALL_THRESHOLD_SEC:

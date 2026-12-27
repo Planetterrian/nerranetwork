@@ -182,7 +182,7 @@ live numbers. In-call research is off (it needs the Worker).
 | change | tier |
 |---|---|
 | the writer's brief, the producer's note, the question set | `line_bench` or `question_bench` first (below), then a table read |
-| a prompt that runs after the interview (clips, the edit plan) | `pass_bench` on past rooms, and read what it wrote; no room needed |
+| a prompt that runs after the interview (clips, notes, posts, the edit plan) | `pass_bench` on past rooms, and read what it wrote; no room needed |
 | the brief, a lesson, the question set, the closing round's words | table read to iterate; one voice room before it meets a booked guest |
 | a room decision (plan moves, round logic, holds, stop rules) | table read to iterate; one voice room with `candidate_scenario` before deploy |
 | a timing constant, the VAD or `turn_detection`, barge-in or cancelled replies, hand-overs, the recorder, voice or reasoning settings | voice room: the table read simulates exactly these |
@@ -203,7 +203,7 @@ log prints counts, never a guest's words.
 | `line_bench` | Replays real moments from past interviews. Two readers (a show producer, a first-time listener) each compare the line that aired with a new one, unlabelled and in balanced order | `--arms writer --moments 60 --label x --readers judge,listener` | about $2 to $3 |
 | `question_bench` | Two sets of prepared questions for the same past guests, compared the same way | `--guests 30 --was 2 --now 3@grok-4.7 --label x` | about $1 |
 | `room_reader` | Marks every question of an hour on one ruler: what it took from the answer, what it got back, thirteen faults, a score out of 100 | `past --save`, or `table --label <table read run id> --save` | about 3 cents a room |
-| `pass_bench` | A post-interview prompt asked again on past rooms, the way the pipeline asks it: `clips` (the suggested short clips) or `intro` (what Mira says before and after). Changes no episode; what it wrote is kept in `producer_runs`, job `pass_bench` | `clips --rooms 6 --label x`, or `intro --runs <run id>,<run id>` | a few cents a room |
+| `pass_bench` | A post-interview prompt asked again on past rooms, the way the pipeline asks it: `clips` (the suggested short clips), `copy` (notes, posts, titles, the first line, the newsletter) or `intro` (what Mira says before and after, each room with the next way into the close). Changes no episode; what it wrote is kept in `producer_runs`, job `pass_bench` | `clips --rooms 6 --label x`, or `intro --runs <run id>,<run id>` | a few cents a room |
 | `table_read` | Whole practice hours with the room's own code (section above) | see below | about 60 cents a room, 45 minutes, with the writer and producer on |
 
 Two inputs of a rehearsal's **proposed** arm (voice and table read):

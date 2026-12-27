@@ -6,7 +6,10 @@ the first time on the next guest's episode. This asks the pass again, the way
 the pipeline asks it, on past rooms. It changes no episode and emails nobody.
 
     clips   the suggested short clips (editorial_passes/05_suggest_clips.txt)
-    intro   the edit plan: what Mira says before and after (auto_edit.txt)
+    copy    what is written about the episode: notes, posts, titles, the first
+            line, the plugs, the newsletter (03, 06, 07 and 08 beside it)
+    intro   the edit plan: what Mira says before and after (auto_edit.txt),
+            each room with the next way into the close (closing_words.py)
 
 Usage (Actions "Nerra Voices — rehearsal", tier pass_bench)::
 
@@ -27,7 +30,7 @@ import logging
 import os
 import sys
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Sequence
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -68,18 +71,28 @@ def _listening(module: Any, answers: List[str], ask: Callable[[], Any]) -> Any:
             module.notify_operator = tell
 
 
-def clips(ctx: Dict[str, Any]) -> Dict[str, Any]:
+def _written(ctx: Dict[str, Any], only: Sequence[str]) -> Tuple[Dict[str, Any], str, List[str]]:
+    """``(package, transcript, answers)``: those passes, asked as the pipeline asks them."""
     import post_interview
     from claims_to_check import find, kept
-    from common import parse_json_lenient, show_for
-    from edit_transcript import normalise_clips, parse_lines
+    from common import show_for
+    from guest_thanks import plan_of
     package, app, answers = ctx["package"], ctx["app"], []
+    interview = {**ctx["interview"], "episode_thesis": plan_of(ctx["run"], ctx["interview"])}
     transcript = package.get("transcript_cleaned") or package.get("transcript_raw") or ""
     # A room from before the claims list existed gets one, as a new room would.
-    unchecked = kept(str(ctx["interview"].get("id") or "")) or find(
-        transcript, show_for(ctx["interview"], app), app["name"], app.get("off_limits") or "")
+    unchecked = kept(str(interview.get("id") or "")) or find(
+        transcript, show_for(interview, app), app["name"], app.get("off_limits") or "")
     got = _listening(post_interview, answers, lambda: post_interview.run_editorial_passes(
-        transcript, ctx["interview"], app, only=("clip_suggestions",), unchecked=unchecked))["clip_suggestions"]
+        transcript, interview, app, only=tuple(only), unchecked=unchecked))
+    return got, transcript, answers
+
+
+def clips(ctx: Dict[str, Any], _n: int = 1) -> Dict[str, Any]:
+    from common import parse_json_lenient
+    from edit_transcript import normalise_clips, parse_lines
+    package, transcript, answers = _written(ctx, ["clip_suggestions"])
+    got = package["clip_suggestions"]
     try:
         first = parse_json_lenient(answers[0])
     except ValueError:
@@ -92,19 +105,39 @@ def clips(ctx: Dict[str, Any]) -> Dict[str, Any]:
             "wrote": [{**c, "said": text} for c, text in zip(got, said)], "first": first}
 
 
-def intro(ctx: Dict[str, Any]) -> Dict[str, Any]:
+def copy(ctx: Dict[str, Any], _n: int = 1) -> Dict[str, Any]:
+    from guest_thanks import plan_of
+    from publish_episode import episode_hook, listener_titles
+    passes = ["episode_notes", "social_copy", "cross_show_callouts", "newsletter_draft"]
+    package, _transcript, answers = _written(ctx, passes)
+    posts = package["social_copy"] if isinstance(package["social_copy"], dict) else {}
+    line = episode_hook(package)
+    return {"numbers": {"plan given": "yes" if plan_of(ctx["run"], ctx["interview"]) else "no",
+                        "times asked": len(answers), "characters in the first line": len(line),
+                        "written for it": "yes" if line and line == " ".join(str(posts.get("hook") or "").split()) else "no",
+                        "titles that can be used": len(listener_titles(package, ctx["app"]["name"]))},
+            "wrote": {"first line": line, **{k: package[k] for k in passes}}}
+
+
+def intro(ctx: Dict[str, Any], n: int = 1) -> Dict[str, Any]:
     import auto_edit
+    import closing_words
+    from common import show_for
     from guest_thanks import cut_short
     answers: List[str] = []
-    out = _listening(auto_edit, answers, lambda: auto_edit.plan(ctx))
+    # A bench keeps nothing, so every room would draw the same way in.
+    ways = list(closing_words.WAYS_IN)
+    out = _listening(auto_edit, answers, lambda: auto_edit.plan(ctx, way_in=ways[(n - 1) % len(ways)]))
+    closes = closing_words.before(show_for(ctx["interview"], ctx["app"]).slug, str(ctx["interview"].get("id") or ""))
     lead = (out.get("cold_open") or {}).get("lead") if isinstance(out.get("cold_open"), dict) else ""
     return {"numbers": {"left early": "yes" if cut_short(ctx["run"], ctx["interview"]) else "no",
                         "times asked": len(answers), "introduction words": len(str(out["intro"]).split()),
-                        "lead words": len(str(lead or "").split())},
-            "wrote": {"lead": lead, **{k: out.get(k) for k in ("intro", "outro", "summary", "rationale")}}}
+                        "lead words": len(str(lead or "").split()), "close words": len(str(out["outro"]).split()),
+                        "worn openings left in the close": len(closing_words.worn(out["outro"], closes))},
+            "wrote": {"lead": lead, **{k: out.get(k) for k in ("intro", "way_in", "outro", "summary", "rationale")}}}
 
 
-PASSES = {"clips": clips, "intro": intro}
+PASSES = {"clips": clips, "copy": copy, "intro": intro}
 
 
 def spent() -> float:
@@ -127,7 +160,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     for n, ctx in enumerate(rooms(args.runs, args.rooms), 1):
         minutes = round((ctx["run"].get("duration_sec") or 0) / 60)
         try:
-            got = PASSES[args.which](ctx)
+            got = PASSES[args.which](ctx, n)
         except (Exception, SystemExit) as exc:  # noqa: BLE001 — one room is not the bench
             print(f"room {n}, {minutes} min: not asked ({type(exc).__name__})")
             continue

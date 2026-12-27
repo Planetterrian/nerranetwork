@@ -40,12 +40,13 @@ sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import claims_to_check  # noqa: E402
+import closing_words  # noqa: E402
 from address import GUESSED, guessed, pronoun_rule, spoken as spoken_address  # noqa: E402
 from common import (  # noqa: E402
     guest_links, llm, load_prompt, logger, parse_json_lenient, sb_insert,
     sb_select, sb_update, show_for,
 )
-from guest_thanks import cut_short  # noqa: E402
+from guest_thanks import plan_of  # noqa: E402
 
 NARRATION_DIR = Path(__file__).parent / "narration"
 EDL_DIR = Path(__file__).parent / "edl"
@@ -625,7 +626,9 @@ def _what_mira_says(out: dict) -> list:
     return [out["intro"], out["outro"], lead]
 
 
-def plan(ctx: dict) -> dict:
+def plan(ctx: dict, way_in: str = "") -> dict:
+    """What the model decides about this episode. ``way_in``, how the close
+    begins, is the one whose turn it is unless a bench names one."""
     run, interview, app, package = (ctx["run"], ctx["interview"],
                                     ctx["app"], ctx["package"])
     show = show_for(interview, app)
@@ -635,9 +638,8 @@ def plan(ctx: dict) -> dict:
     # Dec 26 2026: what nobody has checked is not the show's to say.
     unchecked = claims_to_check.kept(str(interview.get("id") or ""))
     cohost = run.get("cohost_name") or interview.get("cohost_name") or "Patrick Novak"
-    # Dec 27 2026: both rooms a guest left early were introduced by the plan,
-    # with subjects nobody had reached.
-    planned = "" if cut_short(run, interview) else str(interview.get("episode_thesis") or "")
+    closes = closing_words.before(show.slug, str(interview.get("id") or ""))
+    way_in = way_in or closing_words.next_way(closes)
     prompt = load_prompt("auto_edit.txt", show=show,
                          guest_name=app.get("name", ""),
                          guest_address=spoken_address(app),
@@ -648,19 +650,26 @@ def plan(ctx: dict) -> dict:
                          guest_links="\n".join(f"- {link['label']}: {link['url']}"
                                                for link in guest_links(app)) or "(none)",
                          cohost_name=cohost,
-                         episode_thesis=planned,
+                         episode_thesis=plan_of(run, interview),
                          previous=_previous(app),
+                         way_in=closing_words.brief(way_in),
                          unchecked=claims_to_check.for_narration(unchecked, app.get("off_limits")),
                          transcript=transcript)
     out = _read_plan(llm(prompt, temperature=0.4, max_tokens=6000))
-    if guessed(_what_mira_says(out), app, cohost):
+    wrong = [GUESSED] if guessed(_what_mira_says(out), app, cohost) else []
+    if worn := closing_words.worn(out["outro"], closes):
+        wrong.append("in the close, a sentence opens the way it did in several of the last episodes "
+                     f"({'; '.join(worn)}): say that part another way")
+    if wrong:
         # She says it out loud, in the guest's own episode: asked for once more
         # (Dec 27 2026), and the first plan stands when that does not come.
         try:
-            out = _read_plan(llm(f"{prompt}\n\nSTRICT RETRY: in your last version, what Mira says was wrong in one way: "
-                                 f"{GUESSED}. Return the whole JSON object again.", temperature=0.4, max_tokens=6000))
+            out = _read_plan(llm(f"{prompt}\n\nSTRICT RETRY: this was wrong with what Mira says in your last version: "
+                                 f"{'. And '.join(wrong)}. Return the whole JSON object again.",
+                                 temperature=0.4, max_tokens=6000))
         except (Exception, SystemExit):  # noqa: BLE001
             logger.exception("the second plan did not come (non-fatal)")
+    out["way_in"] = way_in
     out["intro"] = _drop_borrowed_open(str(out["intro"]), transcript)
     out = on_the_room_clock(out, transcript)
     for key in ("intro", "outro"):
@@ -1313,6 +1322,7 @@ def build(run_id: str) -> dict:
         "show": show_for(interview, app).slug,
         "voice": run.get("voice_preset") or "ara",
         "note": f"Written by auto_edit from the {app.get('name')} interview.",
+        "way_in": decided.get("way_in") or "",      # how the close begins (closing_words.py)
         "segments": segments,
     }
     edl = {
