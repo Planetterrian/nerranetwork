@@ -1,16 +1,16 @@
 {
-  "date": "2026-12-26",
-  "generated_at": "2026-12-26T16:26:13.778802+00:00",
+  "date": "2026-12-27",
+  "generated_at": "2026-12-27T16:29:16.951584+00:00",
   "summary": {
     "episodes_reviewed": 15,
-    "critical_issues": 12,
-    "warning_issues": 16,
+    "critical_issues": 9,
+    "warning_issues": 15,
     "missed_episodes": 0,
     "skipped_episodes": 0,
     "ai_reviewed": 15,
     "ai_scored": 15,
-    "quality_score_mean": 7.0,
-    "audit_flags_grounded": 16,
+    "quality_score_mean": 6.87,
+    "audit_flags_grounded": 12,
     "audit_flags_ungrounded": 0,
     "audit_flags_grounded_share": 1.0
   },
@@ -22,55 +22,42 @@
   "episodes": [
     {
       "show": "tesla",
-      "episode_num": 707,
-      "date": "2026-12-26",
-      "critical": 1,
-      "warnings": 2,
-      "quality_score": 6,
+      "episode_num": 708,
+      "date": "2026-12-27",
+      "critical": 0,
+      "warnings": 1,
+      "quality_score": 7,
       "flags": {
         "FACTUAL_ERRORS": false,
-        "INCOHERENT": true,
+        "INCOHERENT": false,
         "REPETITIVE": false,
         "OFF_TOPIC": false,
         "TONE_BREAK": false,
-        "INCOMPLETE": true,
+        "INCOMPLETE": false,
         "FACTUAL_DOUBT": false
       },
-      "grounded_flags": [
-        "INCOHERENT",
-        "INCOMPLETE"
-      ],
+      "grounded_flags": [],
       "ungrounded_flags": [],
       "issues": [
         {
           "severity": "warning",
-          "title": "Podcast script below target (975 words)",
-          "detail": "Script has 975 words (target: 1400+). Episode may feel shorter than usual."
-        },
-        {
-          "severity": "critical",
-          "title": "AI review: Incoherent",
-          "detail": "\"Testers said lane changes were super smooth, and that when they changed to have the system back in, it did a great job of not freaking out.\" \u2014 the clause has no clear action or referent, so a listener cannot tell what the testers changed or what \u201cback in\u201d means."
-        },
-        {
-          "severity": "warning",
-          "title": "AI review: Incomplete",
-          "detail": "\"Cybercab insurance questions, a fluid-free brake patent, then First Principles.\" \u2014 the episode promises Cybercab insurance questions and never returns to insurance."
+          "title": "Podcast script below target (1165 words)",
+          "detail": "Script has 1165 words (target: 1400+). Episode may feel shorter than usual."
         },
         {
           "severity": "info",
-          "title": "AI quality score: 6/10",
-          "detail": "Most of the episode is a coherent Tesla news rundown with internally consistent figures, but a garbled tester quote and a teased Cybercab insurance segment that never appears keep it from feeling fully finished."
+          "title": "AI quality score: 7/10",
+          "detail": "A dense but coherent Tesla roundup with sourced items, an internally consistent charging deep-dive, and a normal close. The lede overreaches the parking-rule detail that follows, which keeps it short of a stronger score."
         }
       ]
     },
     {
       "show": "omni_view",
-      "episode_num": 278,
-      "date": "2026-12-26",
+      "episode_num": 279,
+      "date": "2026-12-27",
       "critical": 0,
       "warnings": 0,
-      "quality_score": 8,
+      "quality_score": 7,
       "flags": {
         "FACTUAL_ERRORS": false,
         "INCOHERENT": false,
@@ -85,46 +72,59 @@
       "issues": [
         {
           "severity": "info",
-          "title": "AI quality score: 8/10",
-          "detail": "A well-sourced roundup that keeps competing claims distinct, checks out against its own figures, and closes cleanly. The segue from Iran prices into last year\u2019s death-toll methods is strained, but the episode remains clear and publishable."
+          "title": "AI quality score: 7/10",
+          "detail": "A dense, sourced news roundup that stays internally consistent with its cited figures and verified claims. It is publishable, though several items are only a sentence or two and the Gulf shipping line lands abruptly."
         }
       ]
     },
     {
       "show": "fascinating_frontiers",
-      "episode_num": 295,
-      "date": "2026-12-26",
-      "critical": 0,
+      "episode_num": 296,
+      "date": "2026-12-27",
+      "critical": 2,
       "warnings": 1,
-      "quality_score": 8,
+      "quality_score": 6,
       "flags": {
         "FACTUAL_ERRORS": false,
-        "INCOHERENT": false,
-        "REPETITIVE": false,
+        "INCOHERENT": true,
+        "REPETITIVE": true,
         "OFF_TOPIC": false,
         "TONE_BREAK": false,
         "INCOMPLETE": false,
         "FACTUAL_DOUBT": false
       },
-      "grounded_flags": [],
+      "grounded_flags": [
+        "INCOHERENT",
+        "REPETITIVE"
+      ],
       "ungrounded_flags": [],
       "issues": [
         {
           "severity": "warning",
-          "title": "Podcast script below target (1027 words)",
-          "detail": "Script has 1027 words (target: 1400+). Episode may feel shorter than usual."
+          "title": "Podcast script below target (1214 words)",
+          "detail": "Script has 1214 words (target: 1400+). Episode may feel shorter than usual."
+        },
+        {
+          "severity": "critical",
+          "title": "AI review: Incoherent",
+          "detail": "\"What measurement would most clearly distinguish between biological and abiotic sources of any detected gases?\" \u2014 the question is never answered, and the next sentence does not respond to it or name any measurement."
+        },
+        {
+          "severity": "critical",
+          "title": "AI review: Repetitive",
+          "detail": "\"DAVINCI, VERITAS, and EnVision will deliver new global data, yet none will linger inside the atmosphere for the durations Phantom targets.\" \u2014 this restates the immediately preceding point that upcoming missions will not operate inside the clouds for extended periods the way Phantom is meant to."
         },
         {
           "severity": "info",
-          "title": "AI quality score: 8/10",
-          "detail": "A clear, well-paced science roundup that develops each item without internal contradictions, repetition, or a broken close. Claims that match the verified list are left alone; nothing in the script fails the stated error tests."
+          "title": "AI quality score: 6/10",
+          "detail": "A sourced space-news roundup that is mostly coherent, but the Venus aerobot section repeats the same altitude and mission-gap points, and a dangling unanswered question breaks the script before the week-in-review close."
         }
       ]
     },
     {
       "show": "planetterrian",
-      "episode_num": 285,
-      "date": "2026-12-26",
+      "episode_num": 286,
+      "date": "2026-12-27",
       "critical": 1,
       "warnings": 1,
       "quality_score": 6,
@@ -144,78 +144,35 @@
       "issues": [
         {
           "severity": "warning",
-          "title": "Podcast script below target (834 words)",
-          "detail": "Script has 834 words (target: 1600+). Episode may feel shorter than usual."
+          "title": "Podcast script below target (871 words)",
+          "detail": "Script has 871 words (target: 1600+). Episode may feel shorter than usual."
         },
         {
           "severity": "critical",
           "title": "AI review: Repetitive",
-          "detail": "\"Most people assume the nose uses one molecular code for every scent, yet detection depends on the type of smell.\" \u2014 This closing section retells the Physical Review E odor story already fully reported in the body."
+          "detail": "\"Tufts University scientists found that Borrelia burgdorferi infection produced lasting epigenetic changes inside bone marrow cells that give rise to macrophages.\" \u2014 This deep-dive restates the earlier report that the same infection altered gene regulation in mouse bone marrow macrophages for at least fifteen weeks, including after antibiotics."
         },
         {
           "severity": "info",
           "title": "AI review: Factual Doubt (reviewer memory only)",
-          "detail": "\"In a separate report, consulting firm Anova examined one thousand damaged buildings and estimated the June death toll for twin earthquakes in Venezuela at nearly five times the official figure, nearly thirty-five thousand.\" \u2014 Twin quakes in Venezuela with an official toll near 7,000 and an outside estimate near 35,000 are not a disaster I can place; nothing in the episode contradicts the line."
+          "detail": "\"Mathematician Levent Alp\u00f6ge, in a ScienceDaily account, used AI to generate a claimed proof of the Generalized Riemann Hypothesis.\" \u2014 A 17-million-line AI \u201cproof\u201d of the Generalized Riemann Hypothesis that experts treat as highly likely correct, with no human verification of every step, contradicts what I know of that still-open problem and of how mathematical proofs are accepted."
         },
         {
           "severity": "info",
           "title": "AI quality score: 6/10",
-          "detail": "A mostly coherent science roundup that matches its verified study claims, but the odor piece is told twice and an unverified Venezuela death-toll item sits awkwardly in the briefing. Publishable with those caveats."
+          "detail": "A coherent science roundup with a clear sign-off, but the Lyme segment is told twice in nearly the same terms and the week-in-review is telegraphic. The GRH item is extraordinary relative to known mathematics and should be treated cautiously even though it is sourced in the script."
         }
       ]
     },
     {
       "show": "models_agents",
-      "episode_num": 276,
-      "date": "2026-12-26",
-      "critical": 1,
+      "episode_num": 277,
+      "date": "2026-12-27",
+      "critical": 0,
       "warnings": 1,
       "quality_score": 7,
       "flags": {
         "FACTUAL_ERRORS": false,
-        "INCOHERENT": false,
-        "REPETITIVE": true,
-        "OFF_TOPIC": false,
-        "TONE_BREAK": false,
-        "INCOMPLETE": false,
-        "FACTUAL_DOUBT": true
-      },
-      "grounded_flags": [
-        "REPETITIVE"
-      ],
-      "ungrounded_flags": [],
-      "issues": [
-        {
-          "severity": "warning",
-          "title": "Possible story duplication (2 block pairs)",
-          "detail": "Found 2 pairs of non-adjacent paragraph blocks with high proper-noun overlap. The same story may be covered twice."
-        },
-        {
-          "severity": "critical",
-          "title": "AI review: Repetitive",
-          "detail": "\"Before we go \u2014 that RainGuard integration into Transmit's identity platform is the next concrete step on the agent-detection side.\" \u2014 restates the purchase story and the Things to Try line with no new detail."
-        },
-        {
-          "severity": "info",
-          "title": "AI review: Factual Doubt (reviewer memory only)",
-          "detail": "\"so let me pop the hood on the three caching layers OpenAI's developer documentation says actually produce that kind of saving, while keeping positive hit rates above sixty-one percent.\" \u2014 the 68.8% / 61% figures are tied to GPT Semantic Cache, not to a three-layer stack described in OpenAI\u2019s docs."
-        },
-        {
-          "severity": "info",
-          "title": "AI quality score: 7/10",
-          "detail": "A dense, usable roundup with clear segments and internally consistent cost math. The close repeats the RainGuard item, and the hood segment loosely attributes a research cache result to OpenAI\u2019s documentation."
-        }
-      ]
-    },
-    {
-      "show": "models_agents_beginners",
-      "episode_num": 269,
-      "date": "2026-12-26",
-      "critical": 0,
-      "warnings": 2,
-      "quality_score": 7,
-      "flags": {
-        "FACTUAL_ERRORS": true,
         "INCOHERENT": false,
         "REPETITIVE": false,
         "OFF_TOPIC": false,
@@ -223,38 +180,147 @@
         "INCOMPLETE": false,
         "FACTUAL_DOUBT": false
       },
-      "grounded_flags": [
-        "FACTUAL_ERRORS"
-      ],
+      "grounded_flags": [],
       "ungrounded_flags": [],
       "issues": [
         {
           "severity": "warning",
-          "title": "Podcast script below target (822 words)",
-          "detail": "Script has 822 words (target: 1000+). Episode may feel shorter than usual."
-        },
-        {
-          "severity": "warning",
-          "title": "AI review: Factual Errors",
-          "detail": "\"They removed ninety-seven percent of Qwen's parts with no extra teaching, and what remained was a reasoning core, a small inner piece for logic and tool use, of roughly three billion parameters, the tiny knobs that store what a model learned, down from thirty-five billion.\" \u2014 3 billion of 35 billion is about 8.6 percent left, so about 91 percent removed, not 97 percent."
+          "title": "Possible story duplication (3 block pairs)",
+          "detail": "Found 3 pairs of non-adjacent paragraph blocks with high proper-noun overlap. The same story may be covered twice."
         },
         {
           "severity": "info",
           "title": "AI quality score: 7/10",
-          "detail": "Clear beginner-friendly episode with a solid story arc, but the Qwen compression numbers do not add up. That arithmetic slip is the main caveat before publish."
+          "detail": "A dense, well-structured episode with consistent internal numbers and a complete show arc. The Goodfire segment is a hard-to-follow laundry list and a few sentences are extremely long for audio, but nothing rises to a clear error or structural break."
+        }
+      ]
+    },
+    {
+      "show": "models_agents_beginners",
+      "episode_num": 270,
+      "date": "2026-12-27",
+      "critical": 0,
+      "warnings": 2,
+      "quality_score": 7,
+      "flags": {
+        "FACTUAL_ERRORS": false,
+        "INCOHERENT": false,
+        "REPETITIVE": false,
+        "OFF_TOPIC": false,
+        "TONE_BREAK": false,
+        "INCOMPLETE": false,
+        "FACTUAL_DOUBT": false
+      },
+      "grounded_flags": [],
+      "ungrounded_flags": [],
+      "issues": [
+        {
+          "severity": "warning",
+          "title": "Podcast script below target (818 words)",
+          "detail": "Script has 818 words (target: 1000+). Episode may feel shorter than usual."
+        },
+        {
+          "severity": "warning",
+          "title": "Excessive repetition: 'chat g p' (7x)",
+          "detail": "The phrase 'chat g p' appears 7 times, suggesting possible LLM hallucination or loop."
+        },
+        {
+          "severity": "info",
+          "title": "AI quality score: 7/10",
+          "detail": "A coherent beginner-level AI news roundup with a clear arc from the Waterloo sightline story through detectors, the ChatGPT recap, campus tools, and a short week in review. Coverage is a bit thin and some phrasing is awkward, but nothing rises to a factual, structural, or tone failure."
         }
       ]
     },
     {
       "show": "modern_investing",
-      "episode_num": 273,
-      "date": "2026-12-26",
+      "episode_num": 274,
+      "date": "2026-12-27",
+      "critical": 0,
+      "warnings": 1,
+      "quality_score": 6,
+      "flags": {
+        "FACTUAL_ERRORS": false,
+        "INCOHERENT": false,
+        "REPETITIVE": false,
+        "OFF_TOPIC": false,
+        "TONE_BREAK": false,
+        "INCOMPLETE": false,
+        "FACTUAL_DOUBT": true
+      },
+      "grounded_flags": [],
+      "ungrounded_flags": [],
+      "issues": [
+        {
+          "severity": "warning",
+          "title": "Podcast script below target (1277 words)",
+          "detail": "Script has 1277 words (target: 1800+). Episode may feel shorter than usual."
+        },
+        {
+          "severity": "info",
+          "title": "AI review: Factual Doubt (reviewer memory only)",
+          "detail": "\"Wall Street closed Friday with the S&P 500 at seven thousand four hundred thirty-one, up zero point seven percent.\" \u2014 27 Dec 2026 is a Sunday, so that Friday is 25 Dec, Christmas Day, when US cash equities do not print a regular close. Separately, McDonald\u2019s increase streak dates from 1976, so \u201csixty-four consecutive years\u201d is far too high."
+        },
+        {
+          "severity": "info",
+          "title": "AI quality score: 6/10",
+          "detail": "A usable daily roundup (index recap, dividend-growth explainer, simulated Pembina hold, tax and options prompts) with clear disclaimers, but it is jumpy and includes at least one holiday-calendar claim a listener would notice. Publishable with that caveat, not strong."
+        }
+      ]
+    },
+    {
+      "show": "spacex",
+      "episode_num": 205,
+      "date": "2026-12-27",
       "critical": 2,
-      "warnings": 3,
-      "quality_score": 5,
+      "warnings": 1,
+      "quality_score": 6,
+      "flags": {
+        "FACTUAL_ERRORS": false,
+        "INCOHERENT": true,
+        "REPETITIVE": true,
+        "OFF_TOPIC": false,
+        "TONE_BREAK": false,
+        "INCOMPLETE": false,
+        "FACTUAL_DOUBT": false
+      },
+      "grounded_flags": [
+        "INCOHERENT",
+        "REPETITIVE"
+      ],
+      "ungrounded_flags": [],
+      "issues": [
+        {
+          "severity": "warning",
+          "title": "Podcast script below target (849 words)",
+          "detail": "Script has 849 words (target: 1300+). Episode may feel shorter than usual."
+        },
+        {
+          "severity": "critical",
+          "title": "AI review: Incoherent",
+          "detail": "\"The super intelligence division shifted from a two point five billion dollar operating loss in the first quarter to a four hundred thirty-one million dollar profit in the third quarter.\" \u2014 no prior referent, so it is unclear whose division this is."
+        },
+        {
+          "severity": "critical",
+          "title": "AI review: Repetitive",
+          "detail": "\"In Ukraine, the US Air Force confirmed an eighty miles per hour default cap on military Starlink lines, matching contract terms, after unauthorized drone traffic routed through retail Starlink minis.\" \u2014 restates the earlier Ukraine speed-cap and retail-drone story without new development."
+        },
+        {
+          "severity": "info",
+          "title": "AI quality score: 6/10",
+          "detail": "Sourced and on-topic, but the week-in-review retells stories already covered, and the AI profit line has no clear subject. Publishable only with those caveats."
+        }
+      ]
+    },
+    {
+      "show": "first_principles",
+      "episode_num": 204,
+      "date": "2026-12-27",
+      "critical": 1,
+      "warnings": 1,
+      "quality_score": 7,
       "flags": {
         "FACTUAL_ERRORS": true,
-        "INCOHERENT": true,
+        "INCOHERENT": false,
         "REPETITIVE": true,
         "OFF_TOPIC": false,
         "TONE_BREAK": false,
@@ -263,128 +329,38 @@
       },
       "grounded_flags": [
         "FACTUAL_ERRORS",
-        "INCOHERENT",
         "REPETITIVE"
       ],
       "ungrounded_flags": [],
       "issues": [
-        {
-          "severity": "warning",
-          "title": "Podcast script below target (1402 words)",
-          "detail": "Script has 1402 words (target: 1800+). Episode may feel shorter than usual."
-        },
-        {
-          "severity": "warning",
-          "title": "AI review: Factual Errors",
-          "detail": "\"Year-end cash sessions have posted positive returns in the final week in nineteen of nineteen years since nineteen fifty, a streak that historically precedes above-average January performance.\" \u2014 \u201cnineteen of nineteen years since nineteen fifty\u201d cannot describe the period since 1950, which is far longer than 19 years."
-        },
-        {
-          "severity": "critical",
-          "title": "AI review: Incoherent",
-          "detail": "\"FINRA, the Financial Industry Regulatory Authority, prints total outstanding margin debt at one point five trillion dollars, and a margin ticket on a recent AI name would hit that figure before it hits the bid.\" \u2014 a single margin order cannot \u201chit\u201d aggregate outstanding margin debt before a bid; the referent does not make sense."
-        },
-        {
-          "severity": "critical",
-          "title": "AI review: Repetitive",
-          "detail": "\"Medium is the grade that fit mixed factors on the last closed hold, so this pick stays Medium rather than stretching to High while rotation risk is still open.\" \u2014 this restates the Medium-confidence rationale already given for the same Micron hold."
-        },
-        {
-          "severity": "warning",
-          "title": "AI quality score: 5/10",
-          "detail": "Grok rated this episode 5/10. The episode is structured and several internal trade calculations check out, but a self-contradictory seasonal statistic, a nonsensical margin-debt line, and repeated confidence grading keep it below a clean publishable standard."
-        }
-      ]
-    },
-    {
-      "show": "spacex",
-      "episode_num": 204,
-      "date": "2026-12-26",
-      "critical": 0,
-      "warnings": 1,
-      "quality_score": 7,
-      "flags": {
-        "FACTUAL_ERRORS": false,
-        "INCOHERENT": false,
-        "REPETITIVE": false,
-        "OFF_TOPIC": false,
-        "TONE_BREAK": false,
-        "INCOMPLETE": false,
-        "FACTUAL_DOUBT": false
-      },
-      "grounded_flags": [],
-      "ungrounded_flags": [],
-      "issues": [
-        {
-          "severity": "warning",
-          "title": "Podcast script below target (690 words)",
-          "detail": "Script has 690 words (target: 1300+). Episode may feel shorter than usual."
-        },
-        {
-          "severity": "info",
-          "title": "AI quality score: 7/10",
-          "detail": "A sourced, list-style daily that covers Starlink limits, launches, compute, and a simulation deep dive without internal contradictions or broken structure. The lede overclaims \u201coperational\u201d recovery from one sequential catch, and one compute sentence is clumsy, but it remains publishable."
-        }
-      ]
-    },
-    {
-      "show": "first_principles",
-      "episode_num": 203,
-      "date": "2026-12-26",
-      "critical": 1,
-      "warnings": 2,
-      "quality_score": 7,
-      "flags": {
-        "FACTUAL_ERRORS": false,
-        "INCOHERENT": false,
-        "REPETITIVE": true,
-        "OFF_TOPIC": false,
-        "TONE_BREAK": false,
-        "INCOMPLETE": false,
-        "FACTUAL_DOUBT": true
-      },
-      "grounded_flags": [
-        "REPETITIVE"
-      ],
-      "ungrounded_flags": [],
-      "issues": [
-        {
-          "severity": "warning",
-          "title": "Podcast script below target (1019 words)",
-          "detail": "Script has 1019 words (target: 1200+). Episode may feel shorter than usual."
-        },
-        {
-          "severity": "warning",
-          "title": "Possible story duplication (2 block pairs)",
-          "detail": "Found 2 pairs of non-adjacent paragraph blocks with high proper-noun overlap. The same story may be covered twice."
-        },
         {
           "severity": "info",
           "title": "Significant story overlap with unintended_consequences",
           "detail": "Found 3 overlapping stories with unintended_consequences. Example: 'segment 1 \u2014 the cold open...'"
         },
         {
-          "severity": "critical",
-          "title": "AI review: Repetitive",
-          "detail": "\"At the launch, Robert Ford said the site will have the highest production of Libre sensors in the world to help meet the growing global demand.\" \u2014 this restates the earlier claim that Ford described Kilkenny as the world's highest-volume Libre sensor factory."
+          "severity": "warning",
+          "title": "AI review: Factual Errors",
+          "detail": "\"Productivity rose at least twentyfold.\" \u2014 The episode\u2019s own ratios (2\u20133 looms per worker versus 30\u201350) imply about 10\u00d7 to 25\u00d7, so \u201cat least twentyfold\u201d overstates the minimum those numbers support."
         },
         {
-          "severity": "info",
-          "title": "AI review: Factual Doubt (reviewer memory only)",
-          "detail": "\"No public source supplies an exact retail price per sensor, so the First Principles Ratio against that two-dollar-and-thirty-cent to five-dollar-and-ten-cent floor cannot be calculated from public figures.\" \u2014 pharmacy and list prices for Libre sensors are widely published, so this overstates the absence of public price data."
+          "severity": "critical",
+          "title": "AI review: Repetitive",
+          "detail": "\"A machine earns its keep by refusing to perform work that no longer serves its purpose.\" \u2014 This restates the already-completed point that the loom should stop or swap when the weft is gone rather than keep a person on that step."
         },
         {
           "severity": "info",
           "title": "AI quality score: 7/10",
-          "detail": "A clear, well-structured first-principles cost breakdown with correct internal arithmetic and a coherent close. The main caveats are a repeated factory claim and an overstated assertion that no public sensor price exists."
+          "detail": "A clear, well-shaped first-principles story about the Type G loom, with a strong through-line from failed trial to mechanism to commercial consequence. The closing moral is restated more than once, and the \u201cat least twentyfold\u201d productivity claim does not follow from the staffing ranges given in the episode."
         }
       ]
     },
     {
       "show": "unintended_consequences",
-      "episode_num": 215,
-      "date": "2026-12-26",
+      "episode_num": 216,
+      "date": "2026-12-27",
       "critical": 0,
-      "warnings": 1,
+      "warnings": 2,
       "quality_score": 8,
       "flags": {
         "FACTUAL_ERRORS": false,
@@ -393,115 +369,32 @@
         "OFF_TOPIC": false,
         "TONE_BREAK": false,
         "INCOMPLETE": false,
-        "FACTUAL_DOUBT": true
+        "FACTUAL_DOUBT": false
       },
       "grounded_flags": [],
       "ungrounded_flags": [],
       "issues": [
         {
           "severity": "warning",
-          "title": "Podcast script below target (842 words)",
-          "detail": "Script has 842 words (target: 1100+). Episode may feel shorter than usual."
+          "title": "Podcast script below target (781 words)",
+          "detail": "Script has 781 words (target: 1100+). Episode may feel shorter than usual."
         },
         {
-          "severity": "info",
-          "title": "AI review: Factual Doubt (reviewer memory only)",
-          "detail": "\"Mini-mills such as Nucor ran electric-arc furnaces, bought scrap well below the integrated mills' raw-material costs, and needed roughly fifty dollars per ton of new capacity instead of the several hundred dollars a blast furnace required.\" \u2014 roughly $50 per ton of new electric-arc capacity is far below commonly cited late-1970s minimill capital costs, which were still in the low hundreds of dollars per annual ton."
+          "severity": "warning",
+          "title": "Audio below minimum (281s)",
+          "detail": "Audio is 281s (4.7 min), below the 300s minimum."
         },
         {
           "severity": "info",
           "title": "AI quality score: 8/10",
-          "detail": "A clear, complete short episode with a coherent arc from the Trigger Price Mechanism to the minimill side effect. The only caveat is one capital-cost figure that looks too low against standard industry numbers and is not resolved inside the script."
+          "detail": "A clear, well-paced account of Finnish mire drainage that moves from the timber shortfall to measured carbon loss and a concrete ledger lesson. Numbers stay internally consistent with the verified ranges, and the close is a format outro rather than a broken ending."
         }
       ]
     },
     {
       "show": "ai_chips",
-      "episode_num": 96,
-      "date": "2026-12-26",
-      "critical": 2,
-      "warnings": 0,
-      "quality_score": 7,
-      "flags": {
-        "FACTUAL_ERRORS": false,
-        "INCOHERENT": true,
-        "REPETITIVE": true,
-        "OFF_TOPIC": false,
-        "TONE_BREAK": false,
-        "INCOMPLETE": false,
-        "FACTUAL_DOUBT": false
-      },
-      "grounded_flags": [
-        "INCOHERENT",
-        "REPETITIVE"
-      ],
-      "ungrounded_flags": [],
-      "issues": [
-        {
-          "severity": "critical",
-          "title": "AI review: Incoherent",
-          "detail": "\"Zen 5 and Zen 6 do not change.\" \u2014 \"do not change\" has no clear referent, so it is unclear whether the chips, the Safe RET misprediction, or the patch is meant."
-        },
-        {
-          "severity": "critical",
-          "title": "AI review: Repetitive",
-          "detail": "\"At 384 megabytes, the on-die array on TPUv8 Inference is a fast buffer beside HBM4, which is why that chip and Maia 300 are still drawn with the external memory attached.\" \u2014 this restates, in the same SRAM segment, that TPUv8 Inference\u2019s 384 MB on-die SRAM still sits beside external HBM and that Maia 300 keeps the stack."
-        },
-        {
-          "severity": "info",
-          "title": "AI quality score: 7/10",
-          "detail": "A dense, well-sourced chips-and-data-centres episode with sound internal arithmetic and no contradicted verified claims. A muddy Zen sentence and a closing restatement of the SRAM-versus-HBM point are the only noticeable script issues."
-        }
-      ]
-    },
-    {
-      "show": "mag7",
-      "episode_num": 95,
-      "date": "2026-12-26",
-      "critical": 2,
-      "warnings": 0,
-      "quality_score": 7,
-      "flags": {
-        "FACTUAL_ERRORS": false,
-        "INCOHERENT": true,
-        "REPETITIVE": true,
-        "OFF_TOPIC": false,
-        "TONE_BREAK": false,
-        "INCOMPLETE": false,
-        "FACTUAL_DOUBT": true
-      },
-      "grounded_flags": [
-        "INCOHERENT",
-        "REPETITIVE"
-      ],
-      "ungrounded_flags": [],
-      "issues": [
-        {
-          "severity": "critical",
-          "title": "AI review: Incoherent",
-          "detail": "\"Thomas described a hybrid: each service picks its technology and its hosting for operations, security, resilience, sovereignty and value for money.\" \u2014 \u201cThomas\u201d is never named or introduced after Alfred Cannan\u2019s question, so the speaker has no referent."
-        },
-        {
-          "severity": "critical",
-          "title": "AI review: Repetitive",
-          "detail": "\"Until one account names a closed deal, the store is a place outside agents might shop, not a place they already do.\" \u2014 the same underway-versus-discussing distinction is restated several times in the Amazon-agent section."
-        },
-        {
-          "severity": "info",
-          "title": "AI review: Factual Doubt (reviewer memory only)",
-          "detail": "\"NVIDIA unveiled PRQ for llama.cpp with weights from 1 bit to 3.5 bits for a new Nemotron.\" \u2014 unsourced, and \u201cPRQ\u201d does not match any NVIDIA quantization or llama.cpp release I know; it reads like a garbled claim rather than a checked one."
-        },
-        {
-          "severity": "info",
-          "title": "AI quality score: 7/10",
-          "detail": "A mostly clear, well-sourced Mag 7 roundup with a proper close, but a nameless \u201cThomas,\u201d an orphan NVIDIA sentence, and a store-talk section that repeats the same deal-status point drag it below a strong episode."
-        }
-      ]
-    },
-    {
-      "show": "vancouver",
-      "episode_num": 95,
-      "date": "2026-12-26",
+      "episode_num": 97,
+      "date": "2026-12-27",
       "critical": 0,
       "warnings": 0,
       "quality_score": 8,
@@ -512,77 +405,28 @@
         "OFF_TOPIC": false,
         "TONE_BREAK": false,
         "INCOMPLETE": false,
-        "FACTUAL_DOUBT": true
+        "FACTUAL_DOUBT": false
       },
       "grounded_flags": [],
       "ungrounded_flags": [],
       "issues": [
         {
           "severity": "info",
-          "title": "AI review: Factual Doubt (reviewer memory only)",
-          "detail": "\"Players went home for the holidays and come back to a short break: the regular season opens February twentieth, and the Cup is handed out in May after a fourteen-game sprint.\" \u2014 A December Cup win followed by a 14-game season and a May championship conflicts with the MLS calendar I know; nothing in the episode disagrees, and this claim is not on the verified list."
-        },
-        {
-          "severity": "info",
           "title": "AI quality score: 8/10",
-          "detail": "A dense, well-structured local newscast with consistent weather numbers, a clear rundown, and a clean sign-off. The only caveat is the unverified Whitecaps season-structure claim, which does not break the script."
+          "detail": "A dense, well-hedged episode that keeps HBM, Rubin, foundry share, export controls, and analog compute internally consistent and on topic. The week-in-review adds distinct figures rather than merely retelling, and the sign-off is complete."
         }
       ]
     },
     {
-      "show": "prediction_markets",
-      "episode_num": 95,
-      "date": "2026-12-26",
-      "critical": 2,
-      "warnings": 1,
+      "show": "mag7",
+      "episode_num": 96,
+      "date": "2026-12-27",
+      "critical": 1,
+      "warnings": 0,
       "quality_score": 7,
       "flags": {
         "FACTUAL_ERRORS": false,
         "INCOHERENT": true,
-        "REPETITIVE": true,
-        "OFF_TOPIC": false,
-        "TONE_BREAK": false,
-        "INCOMPLETE": false,
-        "FACTUAL_DOUBT": false
-      },
-      "grounded_flags": [
-        "INCOHERENT",
-        "REPETITIVE"
-      ],
-      "ungrounded_flags": [],
-      "issues": [
-        {
-          "severity": "warning",
-          "title": "Podcast script below target (1385 words)",
-          "detail": "Script has 1385 words (target: 1400+). Episode may feel shorter than usual."
-        },
-        {
-          "severity": "critical",
-          "title": "AI review: Incoherent",
-          "detail": "\"Intrade is a case about custody, and how it works is that the screen price and the cash that would have to pay it live in different places.\" \u2014 \"it\" has no clear referent, and the Intrade case is never actually explained."
-        },
-        {
-          "severity": "critical",
-          "title": "AI review: Repetitive",
-          "detail": "\"Rise or fall, the question that matters is who was holding the money.\" \u2014 restates, in new words, the custody point already made several times in the same section."
-        },
-        {
-          "severity": "info",
-          "title": "AI quality score: 7/10",
-          "detail": "The news and board segments are clear, sourced, and internally consistent. The custody deep-dive is padded and opens on an unexplained Intrade reference, which a listener would notice."
-        }
-      ]
-    },
-    {
-      "show": "omni_view_world",
-      "episode_num": 95,
-      "date": "2026-12-26",
-      "critical": 0,
-      "warnings": 1,
-      "quality_score": 7,
-      "flags": {
-        "FACTUAL_ERRORS": true,
-        "INCOHERENT": false,
         "REPETITIVE": false,
         "OFF_TOPIC": false,
         "TONE_BREAK": false,
@@ -590,19 +434,138 @@
         "FACTUAL_DOUBT": false
       },
       "grounded_flags": [
-        "FACTUAL_ERRORS"
+        "INCOHERENT"
+      ],
+      "ungrounded_flags": [],
+      "issues": [
+        {
+          "severity": "critical",
+          "title": "AI review: Incoherent",
+          "detail": "\"A live link between the Amazon and Microsoft clouds, an edge-software release, and a flaw in Amazon's agent deployment tool, with on the calendar at the end.\" \u2014 the clause \"with on the calendar\" is missing a noun or verb, so the sentence does not parse."
+        },
+        {
+          "severity": "info",
+          "title": "AI quality score: 7/10",
+          "detail": "A dense, well-sourced Mag 7 briefing with a complete close, but the cold open is a broken sentence a listener would notice. Pricing and product detail are otherwise coherent and internally consistent."
+        }
+      ]
+    },
+    {
+      "show": "vancouver",
+      "episode_num": 96,
+      "date": "2026-12-27",
+      "critical": 1,
+      "warnings": 1,
+      "quality_score": 7,
+      "flags": {
+        "FACTUAL_ERRORS": true,
+        "INCOHERENT": true,
+        "REPETITIVE": false,
+        "OFF_TOPIC": false,
+        "TONE_BREAK": false,
+        "INCOMPLETE": false,
+        "FACTUAL_DOUBT": false
+      },
+      "grounded_flags": [
+        "FACTUAL_ERRORS",
+        "INCOHERENT"
       ],
       "ungrounded_flags": [],
       "issues": [
         {
           "severity": "warning",
           "title": "AI review: Factual Errors",
-          "detail": "\"Sirens went off just after midnight, and the first explosions followed moments later.\" \u2014 this places the first Kyiv explosions after midnight, which contradicts the previous sentence that ballistic missiles reached the capital within minutes of an 11 p.m. end time."
+          "detail": "\"Canucks Army says Vancouver has never had this many players in the event, seven, and after day one lists Brooks Rogowski with no points, Lucian Bernat with no points because Slovakia has not played, Aaram-Olsen with one assist, Novotny with one goal, Malhotra with a goal and an assist, and Cootes with three.\" \u2014 it says seven players, then names only six."
+        },
+        {
+          "severity": "critical",
+          "title": "AI review: Incoherent",
+          "detail": "\"That same wire lists Elias Pettersson with seven goals and eighteen assists, and Jonathan Lekkerimaki with four goals and one assist in the past ten games, while also listing an Elias Pettersson out with a head injury, alongside Thatcher Demko out with a hip, Filip Chytil and Jake DeBrusk out with upper-body injuries, Zeev Buium out with a lower-body injury, and Guillaume Brisebois and Mackenzie MacEachern out, both undisclosed.\" \u2014 the same name is given recent points and listed as injured, with no way to tell if this is the defenceman who played or a different Pettersson."
         },
         {
           "severity": "info",
           "title": "AI quality score: 7/10",
-          "detail": "A sourced, well-structured three-story news episode with clear arithmetic on the ceasefire tally and careful separation of conflicting death counts. The only clear flaw is an internal contradiction about whether the post-truce Kyiv strikes hit minutes after 11 p.m. or just after midnight."
+          "detail": "A full, listenable Vancouver daily with a clear sign-off, but the World Juniors player count does not add up and the Elias Pettersson lines leave the listener unsure who played, who scored, and who is hurt."
+        }
+      ]
+    },
+    {
+      "show": "prediction_markets",
+      "episode_num": 96,
+      "date": "2026-12-27",
+      "critical": 1,
+      "warnings": 2,
+      "quality_score": 7,
+      "flags": {
+        "FACTUAL_ERRORS": true,
+        "INCOHERENT": true,
+        "REPETITIVE": false,
+        "OFF_TOPIC": false,
+        "TONE_BREAK": false,
+        "INCOMPLETE": false,
+        "FACTUAL_DOUBT": false
+      },
+      "grounded_flags": [
+        "FACTUAL_ERRORS",
+        "INCOHERENT"
+      ],
+      "ungrounded_flags": [],
+      "issues": [
+        {
+          "severity": "warning",
+          "title": "Excessive repetition: 'commodity futures trading' (5x)",
+          "detail": "The phrase 'commodity futures trading' appears 5 times, suggesting possible LLM hallucination or loop."
+        },
+        {
+          "severity": "warning",
+          "title": "AI review: Factual Errors",
+          "detail": "\"Wang says a tie was wrongly declared in an April eighteenth XRP market, and the same thing in at least two hundred seventy-five fifteen-minute crypto markets from December twenty twenty-five through October twenty twenty-six, before a rounding rule showed up on or about April thirtieth.\" \u2014 markets running through October 2026 cannot all have occurred before an April 30 rule in the same cycle."
+        },
+        {
+          "severity": "critical",
+          "title": "AI review: Incoherent",
+          "detail": "\"Nowcasting is how economists and epidemiologists estimate today before the official number is published, and that lag is how it works.\" \u2014 \"that lag\" has no antecedent in the sentence."
+        },
+        {
+          "severity": "info",
+          "title": "AI quality score: 7/10",
+          "detail": "A dense, well-structured prediction-markets briefing with sourced figures and a clear sign-off, but one timeline contradicts itself and the nowcasting opener has a dangling referent. Publishable with those caveats."
+        }
+      ]
+    },
+    {
+      "show": "omni_view_world",
+      "episode_num": 96,
+      "date": "2026-12-27",
+      "critical": 0,
+      "warnings": 1,
+      "quality_score": 7,
+      "flags": {
+        "FACTUAL_ERRORS": false,
+        "INCOHERENT": false,
+        "REPETITIVE": false,
+        "OFF_TOPIC": false,
+        "TONE_BREAK": false,
+        "INCOMPLETE": false,
+        "FACTUAL_DOUBT": true
+      },
+      "grounded_flags": [],
+      "ungrounded_flags": [],
+      "issues": [
+        {
+          "severity": "warning",
+          "title": "Podcast script below target (1278 words)",
+          "detail": "Script has 1278 words (target: 1750+). Episode may feel shorter than usual."
+        },
+        {
+          "severity": "info",
+          "title": "AI review: Factual Doubt (reviewer memory only)",
+          "detail": "\"Israel's prime minister, Gadi Eisenkot, is meeting today on what he called violence and incitement of hatred, after supporters of former prime minister Benjamin Netanyahu clashed with police in Tel Aviv.\" \u2014 This treats Eisenkot as prime minister and Netanyahu as his predecessor, which contradicts my knowledge and is not in the verified-claims list."
+        },
+        {
+          "severity": "info",
+          "title": "AI quality score: 7/10",
+          "detail": "A dense, well-structured world-news roundup with a clear hook, sourced items, and a week-in-review close. The main caveat is the unsourced claim that Gadi Eisenkot is Israel's prime minister; otherwise the script is publishable, if occasionally run-on."
         }
       ]
     }
