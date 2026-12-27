@@ -71,6 +71,7 @@ def test_a_sentence_comes_back_with_the_words_that_show_it(reader):
     assert "{{" not in prompt and TALK in prompt and "Bakes on a ferry." in prompt and "https://rowanbakes.com" in prompt
     assert "[1] Rowan spent years carrying loaves by hand.\n[2] Rowan thinks ovens are a mistake.\n[3] {episode_url}" in prompt, (
         "every sentence once, and the one the posts share is not asked about twice")
+    assert "nobody has told us which Rowan uses" in prompt, "what it says is wrong goes back to the writer"
     assert kw["model"] == tt.MODEL == "grok-4.7", "a pinned model, never a floating alias"
 
 

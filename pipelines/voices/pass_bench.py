@@ -250,7 +250,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return cost
 
     began, cost = time.monotonic(), 0.0
-    for n, ctx in enumerate(rooms(",".join(before) or args.runs, args.rooms), 1):
+    for n, ctx in enumerate(rooms(args.runs or ",".join(before), args.rooms), 1):
         if time.monotonic() - began > ENOUGH_SEC:
             print(f"room {n} and after: not asked, the time is nearly up")
             break

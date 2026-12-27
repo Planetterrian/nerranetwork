@@ -170,6 +170,9 @@ def test_what_an_earlier_bench_wrote_is_read_against_the_talk(record, capsys, mo
     assert "not what was said 1" in out and "not what was said not read" in out, "a room that was not read has not passed"
     assert set(read[0][0]) == {"lead", "intro", "outro"} and read[0][1] == TALK, "what she says, not the plan's own notes"
     assert pass_bench.main(["facts", "--of", "c2"]) == 1 and len(looked) == 2
+    writes.clear()
+    assert pass_bench.main(["facts", "--of", "c 1", "--runs", "r3"]) == 0
+    assert [r["run"] for r in _kept(writes)["rooms"]] == ["r3"], "one room of it can be read again"
 
 
 def test_what_the_second_reader_names_is_kept_to_be_read(record, capsys, monkeypatch):

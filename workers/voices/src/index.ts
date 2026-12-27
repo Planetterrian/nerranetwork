@@ -2291,6 +2291,49 @@ export function operatorReviewState(pkg: any, guestName: string, guestEmail: str
     detail: "Approve sends the guest their review email from Mira. Kill and Archive send them nothing." };
 }
 
+// -- What the guest is owed a word about (Dec 27 2026) -------------------------
+// Mira's thank-you note names a day the episode will reach them, and a
+// listener's cut can be half the length of the talk. Five interviews waited at
+// gate 1 that day, four of them two to six weeks past the day they were told,
+// cut from 42 minutes to 22 and the like; the standard mail mentioned neither.
+// Both facts are on record, so the gate-1 page starts the note with them and
+// Patrick changes it, clears it or sends it.
+
+/** pipelines/voices/guest_thanks.py EDIT_REACHES_YOU_DAYS: what Mira told
+ *  the guest in the hour after the room. */
+export const EDIT_REACHES_YOU_DAYS = 7;
+/** "By about Friday" is still kept a couple of days later. */
+export const LATE_GRACE_DAYS = 2;
+/** An episode under this share of the talk is worth a sentence. */
+export const SHORTER_SHARE = 0.85;
+
+/** The talk and the episode in whole minutes, when the episode is clearly
+ *  the shorter of the two; null when it is not, or when either is unknown. */
+export function cutLengths(run: any): { talk: number; episode: number } | null {
+  const talk = Number(run?.duration_sec ?? 0);
+  const episode = Number(run?.grok_session_log?.tracks?.edit?.duration_sec ?? 0);
+  if (!(talk > 0) || !(episode > 0) || episode >= talk * SHORTER_SHARE) return null;
+  return { talk: Math.round(talk / 60), episode: Math.round(episode / 60) };
+}
+
+/** The first draft of the word to the guest: sorry it is late, when it is,
+ *  and why it is shorter than the talk, when it is. "" when neither is so. */
+export function suggestedNoteToGuest(pkg: any, run: any, now = Date.now()): string {
+  const parts: string[] = [];
+  const thanked = Date.parse(String(pkg?.thanks_sent_at ?? ""));
+  const promised = thanked + EDIT_REACHES_YOU_DAYS * 864e5;
+  if (Number.isFinite(promised) && now > promised + LATE_GRACE_DAYS * 864e5) {
+    parts.push(`I told you your episode would reach you by about ${dayOf(new Date(promised).toISOString())}. ` +
+      "It took longer than that, and I'm sorry for the wait.");
+  }
+  const cut = cutLengths(run);
+  if (cut) {
+    parts.push(`We talked for ${cut.talk} minutes and the episode runs ${cut.episode}. I kept what a listener will ` +
+      "get the most from. If something you said should go back in, tell me on the page and say which part.");
+  }
+  return parts.join("\n\n");
+}
+
 const STATE_COLORS: Record<string, [string, string]> = {
   waiting: ["#fffbeb", "#b45309"], with_patrick: ["#f7fafc", "#4a5568"], with_guest: ["#eff6ff", "#1d4ed8"],
   correction_pending: ["#fff7ed", "#c2410c"], changes_pending: ["#fff7ed", "#c2410c"],
@@ -2376,8 +2419,9 @@ async function handleGuestReviewPage(env: Env, token: string): Promise<Response>
   // publication (Sept 10 2026). They approve the audio too, so give them
   // the audio: the same mixed recording Patrick listens to at gate 1.
   const run = (await sb(env, "GET",
-    `interview_runs?id=eq.${pkg.interview_run_id}&select=recording_mixed_url,grok_session_log`))?.[0] ?? {};
+    `interview_runs?id=eq.${pkg.interview_run_id}&select=recording_mixed_url,duration_sec,grok_session_log`))?.[0] ?? {};
   const listenUrl = reviewAudioUrl(run);
+  const cut = cutLengths(run);
   // Oct 5 2026: the only outside opinion on how Mira interviews was the
   // question she asks at the end of the hour, live, which a guest who was
   // cut off or hung up never heard. Asked again here, after they have heard
@@ -2422,6 +2466,8 @@ ${stateBoxHtml(state)}
 <p>Here is the recording and the transcript: this is what would be published.
 Listen, read, and then make your choice at the bottom of the page.
 You have ${deadline ? `until ${esc(deadline)}` : "a week"} to approve it, cut from it or refuse it; after that it goes ahead as sent, and a takedown stays available afterwards.</p>
+${cut ? `<p>The talk ran ${cut.talk} minutes and this edit runs ${cut.episode}: it keeps what a listener will get the most from.
+If something you said should go back in, choose “Ask for changes” at the bottom and say which part.</p>` : ""}
 ${listenUrl
   ? `<audio controls preload="none" src="${esc(listenUrl)}" style="width:100%;margin:1rem 0"></audio>`
   : `<p><em>The audio is still being processed — the transcript below is final. Check back shortly, or choose on the transcript alone.</em></p>`}
@@ -2458,7 +2504,7 @@ ${videoChoice ? VIDEO_CHOICE_HTML : ""}
 <small>A name said wrong, a figure or a title to fix. Your approval stands once the correction is made, and you won't need to review again.</small>
 <div class="extra"><textarea id="correction" placeholder="What should be corrected? For example: my company Aampe is said 'amp', not 'am-pee'."></textarea></div></label>
 <label class="choice"><input type="radio" name="decision" value="changes"><b>Ask for changes before it is published</b>
-<small>Something should come out, or be redone. Mark lines in the transcript and/or describe it here. You'll hear the new cut before anything is published.</small>
+<small>Something should come out, go back in, or be redone. Mark lines in the transcript and/or describe it here. You'll hear the new cut before anything is published.</small>
 <div class="extra"><textarea id="redactions" placeholder="Anything a marked line cannot say: quote a passage, or describe the change, with a word on why if you like."></textarea></div></label>
 </div>
 <p id="problem"></p>
@@ -3676,6 +3722,8 @@ async function handleAdminReview(req: Request, env: Env, id: string): Promise<Re
   const approveLabel = opState.code === "changes_pending"
     ? "Changes made: send the guest the new cut" : "Approve: email the guest their review link";
   const editTx = String(pkg.edit_transcript ?? "").trim();
+  // Only before the guest has been written to: afterwards they know both.
+  const word = opState.code === "waiting" ? suggestedNoteToGuest(pkg, run) : "";
   const lessonRow = (l: any, kind: "proposed" | "active") => `
     <li style="margin:.5rem 0">
       <b>${esc(String(l.category ?? ""))}</b> — ${esc(String(l.lesson ?? ""))}
@@ -3714,8 +3762,10 @@ ${activeLessons.length
 <h3>Decision</h3>
 <textarea id="notes" placeholder="Editorial notes (kept on the package, nobody else sees them)"></textarea>
 <p>Anything you want said to the guest goes here, and Mira puts it at the top
-of the mail she sends them. Leave it empty for the standard note.</p>
-<textarea id="to_guest" placeholder="A word to the guest — an apology, a thank-you, what changed since they recorded"></textarea>
+of the mail she sends them. ${word
+  ? "She has started it from what is on record: the day she said it would arrive, and how long the talk and the episode are. Change it, or clear it for the standard note alone."
+  : "Leave it empty for the standard note."}</p>
+<textarea id="to_guest" rows="${word ? 7 : 3}" placeholder="A word to the guest — an apology, a thank-you, what changed since they recorded">${esc(word)}</textarea>
 <p id="buttons">
 ${opState.code === "correction_pending"
   ? `<button id="b_correction_made" onclick="decide('correction_made')">Correction made: their approval stands</button>` : ""}

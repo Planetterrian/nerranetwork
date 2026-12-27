@@ -85,11 +85,13 @@ class Talk:
 
     def _reader(self, lines: List[str]) -> Optional[Dict[str, Dict[str, str]]]:
         try:
+            from address import pronoun_rule
             from common import llm, load_prompt, parse_json_lenient
             from engine.claims import fuzzy_contains
             said = parse_json_lenient(llm(
                 load_prompt("true_to_the_talk.txt", show=self.show, show_name=self.show.name,
-                            guest_name=self.app.get("name") or "", about_them=_about(self.app),
+                            guest_name=self.app.get("name") or "", guest_pronouns=pronoun_rule(self.app),
+                            about_them=_about(self.app),
                             lines="\n".join(f"[{n}] {line}" for n, line in enumerate(lines, 1)),
                             transcript=self.transcript),
                 temperature=0.1, max_tokens=8000, step="true_to_the_talk", model=MODEL))

@@ -95,3 +95,13 @@ hearing: about 111 minutes in place of 173. The five plans are in
   in a stretch that was cut runs on into whatever comes next.
 * **Then compare the finished file's words with the printed transcript,** all of
   it (`<run id> --edit`), before Patrick is told that it is ready.
+* **Look up the figures a guest gives as facts about the world,** and tell him
+  which hold, with the page that shows it, and which do not. A wrong one is still
+  the guest's own sentence: they can correct it when they get the transcript, and
+  nothing we write repeats it.
+* **The mail to the guest owes them two facts,** and the review page now starts the
+  word to the guest with them: an apology when the day Mira named in her thank-you
+  note is past, and how long the talk and the episode are when the episode is
+  clearly the shorter. Patrick changes it or clears it, and his Approve sends it.
+  The guest's own page gives both lengths too, and says how to ask for something to
+  go back in.
