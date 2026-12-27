@@ -165,9 +165,12 @@ CLOSE = ("My thanks to Rowan. The Nerra Network is at nerranetwork.com, and anyo
          "I'm Mira. Until next time — the next voice could be yours.")
 
 
+HERE = "This is Nerra Voices, and I'm Mira, an AI."
+
+
 class TestWhatMiraSaysOutLoud:
-    HE = json.dumps({"intro": "That's Rowan, who bakes on a ferry. He has one oven.", "outro": CLOSE})
-    THEY = json.dumps({"intro": "That's Rowan, who bakes on a ferry, with one oven.", "outro": CLOSE})
+    HE = json.dumps({"intro": f"That's Rowan, who bakes on a ferry. He has one oven. {HERE}", "outro": CLOSE})
+    THEY = json.dumps({"intro": f"That's Rowan, who bakes on a ferry, with one oven. {HERE}", "outro": CLOSE})
 
     def _plan(self, monkeypatch, replies, app=NOBODY_SAID, run=None):
         import auto_edit as ae
@@ -198,8 +201,8 @@ class TestWhatMiraSaysOutLoud:
         assert "one oven" in got["intro"] and len(sent) == 2
 
     def test_the_co_hosts_he_is_not_the_guests(self, monkeypatch):
-        fine = json.dumps({"intro": "That's Rowan, who bakes on a ferry. Patrick Novak built this network, and he hears every episode first.",
-                           "outro": CLOSE})
+        fine = json.dumps({"intro": f"That's Rowan, who bakes on a ferry. {HERE} Patrick Novak built this network, and he "
+                                    "hears every episode first.", "outro": CLOSE})
         _got, sent = self._plan(monkeypatch, [fine])
         assert len(sent) == 1
 

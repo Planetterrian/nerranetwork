@@ -1,0 +1,186 @@
+"""Dec 27 2026: what Mira says around an interview is checked part by part.
+
+Asked the way the pipeline asks, on ten past rooms, three introductions never
+said the show's name or hers, three closes thanked nobody after a second try,
+and after an hour about health the close said what a movement does for a body.
+The second try wrote the whole plan again, the cut with it. Now a part with
+something wrong is asked for again by itself, and what must be heard is put in
+(``pipelines/voices/mira_says.py``). The guests and the words here are made up.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+V = ROOT / "pipelines" / "voices"
+for _p in (str(ROOT), str(V)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+import claims_to_check as ck  # noqa: E402
+import closing_words as cw  # noqa: E402
+import common  # noqa: E402
+import mira_says as ms  # noqa: E402
+
+LEAD = "Rowan Example bakes for whoever is steering."
+INTRO = "That's Rowan, who bakes on a ferry. This is Nerra Voices, and I'm Mira, an AI. Rowan has one oven. Let's begin."
+OPENING = "Rowan has one oven, and it faces the wrong way."
+THANKS = "Thanks to Rowan for the tour of the galley."
+CLOSE = {"opening": OPENING, "thanks": THANKS, "find_them": "", "invitation": cw.INVITATION}
+HEALS = "The bread clears a cough in a week."
+HEALTH = [{"at": "02:14", "kind": "health", "claim": "Seawater cured a cough"}]
+
+
+def plan(**over):
+    return {"start_sec": 30.0, "end_sec": 2400.0, "drop": [], "intro": INTRO, "outro": dict(CLOSE),
+            "cold_open": {"from_sec": 60, "to_sec": 72, "quote": "I bake for whoever is steering.", "lead": LEAD}, **over}
+
+
+@pytest.fixture()
+def room(monkeypatch):
+    """A room whose second reader names every sentence with "cough" in it."""
+    read = []
+
+    def ours(lines, found, _show, _guest):
+        read.append(list(lines))
+        return [{"claim": line, "kind": ""} for line in lines if "cough" in line] if found else []
+    monkeypatch.setattr(ck, "ours", ours)
+
+    def make(show="nerra_voices", unchecked=(), closes=(), **app):
+        r = ms.Room(show=common.get_show(show), app={"name": "Rowan Example", **app}, cohost="Pat Host", closes=closes,
+                    unchecked=list(unchecked), theirs=lambda s: s == "I bake for whoever is steering.")
+        return r
+    make.read = read
+    return make
+
+
+def writer(*replies):
+    told = []
+
+    def write(text):
+        told.append(text)
+        got = replies[min(len(told), len(replies)) - 1]
+        if isinstance(got, BaseException):
+            raise got
+        return got if isinstance(got, str) else json.dumps(got)
+    write.told = told
+    return write
+
+
+class TestEachPartByItself:
+    def test_a_plan_with_nothing_wrong_is_asked_for_once(self, room):
+        write = writer({})
+        got = ms.mended(plan(), room(), write)
+        assert write.told == [] and got["outro"] == f"{OPENING} {THANKS} {cw.INVITATION} {cw.SIGN_OFF}"
+        assert got["intro"] == INTRO and got["cold_open"]["lead"] == LEAD
+
+    def test_only_what_is_wrong_is_written_again(self, room):
+        write = writer({"outro": CLOSE, "intro": "That's a different introduction.", "start_sec": 900})
+        got = ms.mended(plan(outro={**CLOSE, "thanks": ""}), room(), write)
+        (told,) = write.told
+        assert OPENING in told and "it has no thank-you" in told, "what she said, and what is wrong with it"
+        assert INTRO not in told and '"intro"' not in told and '"lead"' not in told
+        assert THANKS in got["outro"] and got["intro"] == INTRO and got["start_sec"] == 30.0, "the cut is not asked again"
+
+    def test_two_things_wrong_are_one_question(self, room):
+        write = writer({"lead": LEAD, "outro": CLOSE})
+        bad = plan(outro={**CLOSE, "opening": "They have one oven."})
+        bad["cold_open"]["lead"] = "He bakes for whoever is steering."
+        got = ms.mended(bad, room(), write)
+        assert len(write.told) == 1 and got["cold_open"]["lead"] == LEAD and got["outro"].startswith(OPENING)
+        assert "begins without saying whose words" in write.told[0] and "he or she" in write.told[0]
+
+    @pytest.mark.parametrize("second", [
+        "no json", "[]", TimeoutError("slow"), {"intro": ""}, {"intro": "That's Rowan. Something else, and no better."}])
+    def test_one_that_comes_back_no_better_stays_as_it_was(self, room, second):
+        lost = "That's Rowan, who bakes on a ferry. Let's begin."
+        got = ms.mended(plan(intro=lost), room(), writer(second))
+        assert got["intro"] == lost and got["end_sec"] == 2400.0
+
+    def test_one_that_is_better_and_not_right_is_kept(self, room):
+        got = ms.mended(plan(intro="Rowan bakes."), room(), writer({"intro": "That's Rowan. I'm Mira, an AI."}))
+        assert got["intro"] == "That's Rowan. I'm Mira, an AI."
+
+
+class TestWhoIsSpeaking:
+    @pytest.mark.parametrize("show, intro, gone", [
+        ("nerra_voices", INTRO, 0),
+        ("nerra_voices", "That's Rowan. This is Nerra Voices. Let's begin.", 1),
+        ("nerra_voices", "That's Rowan. I'm Mira, an artificial intelligence. Let's begin.", 1),
+        ("nerra_voices", "That's Rowan. Let's begin.", 2),
+        # The other show's own name says AI, and does not say that she is one.
+        ("age_of_ai", "That's Rowan. This is The Age of AI, and I'm Mira.", 1),
+        ("age_of_ai", "That's Rowan. This is The Age of AI. I'm Mira, the AI who asks.", 0)])
+    def test_the_show_and_that_she_is_an_ai_are_said(self, show, intro, gone):
+        name = common.get_show(show).name
+        assert len(ms.unsaid(intro, name)) == gone
+        said = ms.with_the_show(intro, name)
+        assert ms.unsaid(said, name) == {} and (said == intro) is (gone == 0)
+        assert said.startswith("That's Rowan") and said.endswith(intro.rsplit(". ", 1)[-1])
+
+    def test_it_is_put_in_after_the_guest_is_named(self, room):
+        got = ms.finished(plan(intro="That's Dr. Rowan Example, who bakes. Rowan has one oven."), room(), str)
+        assert got["intro"] == ("That's Dr. Rowan Example, who bakes. This is Nerra Voices, from the Nerra Network. "
+                                "I'm Mira, an AI. Rowan has one oven.")
+
+
+class TestWhatIsNotHersToSay:
+    def test_a_sentence_like_the_ones_nobody_checked_is_written_again(self, room):
+        r, write = room(unchecked=HEALTH), writer({"outro": CLOSE})
+        got = ms.mended(plan(outro={**CLOSE, "opening": f"{OPENING} {HEALS}"}), r, write)
+        assert f"not the show's to say, however it is attributed: {HEALS}" in write.told[0]
+        assert HEALS not in got["outro"]
+
+    def test_and_taken_out_when_it_is_still_there(self, room):
+        r = room(unchecked=HEALTH)
+        got = ms.finished(ms.mended(plan(outro={**CLOSE, "opening": f"{OPENING} {HEALS}"}), r, writer("no")), r, str)
+        assert got["outro"] == f"{OPENING} {THANKS} {cw.INVITATION} {cw.SIGN_OFF}"
+
+    def test_whose_voice_it_is_survives_that(self, room):
+        first = "That's Rowan, whose bread clears a cough."
+        got = ms.finished(plan(intro=f"{first} {INTRO.split('. ', 1)[1]}", cold_open={"lead": HEALS}), room(unchecked=HEALTH), str)
+        assert got["intro"].startswith("That's Rowan Example. This is Nerra Voices") and "cough" not in got["intro"]
+        assert got["cold_open"]["lead"] == "My guest is Rowan Example."
+
+    def test_no_sentence_is_read_twice(self, room):
+        r = room(unchecked=HEALTH)
+        ms.finished(ms.mended(plan(outro={**CLOSE, "thanks": ""}), r, writer({"outro": CLOSE})), r, str)
+        lines = [line for asked in room.read for line in asked]
+        assert len(lines) == len(set(lines)) and THANKS in lines and "" not in lines
+
+
+def test_no_address_but_the_guests_own_is_read_out(room):
+    got = ms.finished(plan(), room(), lambda text: text.replace("oven", "stove"))
+    assert "stove" in got["intro"] and "stove" in got["outro"] and "oven" not in got["intro"] + got["outro"]
+
+
+def test_a_plan_without_a_clip_is_one(room):
+    for clip in (None, {}, {"from_sec": 1, "to_sec": 9}):
+        got = ms.finished(ms.mended(plan(cold_open=clip), room(unchecked=HEALTH), writer({})), room(), str)
+        assert not (got["cold_open"] or {}).get("lead") and got["intro"] == INTRO
+
+
+def test_the_public_log_has_no_words_in_it(room, caplog):
+    caplog.set_level(logging.DEBUG)
+    r = room(unchecked=HEALTH)
+    ms.finished(ms.mended(plan(outro={**CLOSE, "opening": HEALS, "thanks": ""}), r, writer({"outro": CLOSE})), r, str)
+    assert "asked again for 1 of the 3 things Mira says; 1 came back better" in caplog.text
+    assert "cough" not in caplog.text and "Rowan" not in caplog.text and "oven" not in caplog.text
+
+
+def test_the_writer_is_told_that_her_question_is_not_their_view():
+    """A premise of hers was written up as the guest's position, where the guest had put it right."""
+    both = " ".join((V / "prompts" / "auto_edit.txt").read_text(encoding="utf-8").split("RULES FOR BOTH.", 1)[1].split())
+    assert "What you put to them in a question is yours" in both
+    for name in ("03_episode_notes", "06_social_copy", "07_generate_callouts", "08_newsletter_draft"):
+        told = (V / "prompts" / "editorial_passes" / f"{name}.txt").read_text(encoding="utf-8")
+        assert "What Mira puts in a question is hers: the guest's view is the answer" in told, name
+        assert "A story they had from somebody else is told as one" in told, name
+    for name in ("03_episode_notes", "06_social_copy", "08_newsletter_draft"):
+        assert "slip of grammar" in (V / "prompts" / "editorial_passes" / f"{name}.txt").read_text(encoding="utf-8"), name

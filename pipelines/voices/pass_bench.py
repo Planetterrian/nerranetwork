@@ -137,25 +137,28 @@ def copy(ctx: Dict[str, Any], _n: int = 1) -> Dict[str, Any]:
 def intro(ctx: Dict[str, Any], n: int = 1) -> Dict[str, Any]:
     import auto_edit
     import closing_words
+    import mira_says
+    from address import first_name, surname
     from common import show_for
     from guest_thanks import cut_short
     answers: List[str] = []
-    unchecked = _unchecked(ctx)
+    unchecked, app, show = _unchecked(ctx), ctx["app"], show_for(ctx["interview"], ctx["app"])
     # A bench keeps nothing, so every room would draw the same way in.
     ways = closing_words.ways_for(unchecked)
     out = _listening(auto_edit, answers, lambda: auto_edit.plan(
         ctx, way_in=ways[(n - 1) % len(ways)], unchecked=unchecked))
-    closes = closing_words.before(show_for(ctx["interview"], ctx["app"]).slug, str(ctx["interview"].get("id") or ""))
-    lead = (out.get("cold_open") or {}).get("lead") if isinstance(out.get("cold_open"), dict) else ""
-    asked = [str((_json(a) or {}).get("outro") or "") for a in answers]
+    closes = closing_words.before(show.slug, str(ctx["interview"].get("id") or ""))
+    first, last = mira_says.parts_of(_json(answers[0]) or {}), mira_says.parts_of(out)
+
+    def lacks(parts: Dict[str, str]) -> int:
+        return (len(mira_says.unsaid(parts["intro"], show.name)) + len(closing_words.missing(parts["outro"]))
+                + closing_words.nameless(parts["outro"], [first_name(app), surname(app)]))
     return {"numbers": {"left early": "yes" if cut_short(ctx["run"], ctx["interview"]) else "no",
-                        "times asked": len(answers), "introduction words": len(str(out["intro"]).split()),
-                        "lead words": len(str(lead or "").split()), "close words": len(str(out["outro"]).split()),
-                        "left out at first": len(closing_words.missing(asked[0])),
-                        "left out in the end": len(closing_words.missing(out["outro"])),
-                        "worn openings left in the close": len(closing_words.worn(out["outro"], closes))},
-            "wrote": {"lead": lead, **{k: out.get(k) for k in ("intro", "way_in", "outro", "summary", "rationale")}},
-            "first": asked, "unchecked": unchecked}
+                        "times asked": len(answers), **{f"{part} words": len(last[part].split()) for part in last},
+                        "left out at first": lacks(first), "left out in the end": lacks(last),
+                        "worn openings left in the close": len(closing_words.worn(last["outro"], closes))},
+            "wrote": {**last, **{k: out.get(k) for k in ("way_in", "summary", "rationale")}},
+            "first": [first, *map(_json, answers[1:])], "unchecked": unchecked}
 
 
 PASSES = {"clips": clips, "copy": copy, "intro": intro}

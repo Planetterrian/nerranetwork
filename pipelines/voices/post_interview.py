@@ -1400,6 +1400,11 @@ def strip_echo_lines(transcript: str, host_label: str = "Mira") -> tuple[str, in
     return "\n".join(kept), dropped
 
 
+class WriteAgain(ValueError):
+    """Copy that could be used, with something in it that is wrong. What is
+    wrong quotes the copy, so the log, which is public, does not print it."""
+
+
 def run_editorial_passes(transcript: str, interview: dict, app: dict,
                          only: tuple = (), unchecked: "list | None" = None) -> dict:
     """The eight passes. ``only`` some of them, with the claims list as it was
@@ -1438,12 +1443,12 @@ def run_editorial_passes(transcript: str, interview: dict, app: dict,
                 budget = max(6000, min(32000, len(transcript) // 2))
             text = llm(base_prompt + strictness.format(error=error),
                        temperature=0.3, max_tokens=budget, step="editorial_passes")
+            wrong: list = []
             try:
                 candidate = parse_json_lenient(text) if field in JSON_PASSES else text
                 if field == "chapter_markers":
                     from edit_transcript import normalise_chapters
                     candidate = normalise_chapters(candidate, transcript)
-                wrong = []
                 if field == "clip_suggestions":
                     from edit_transcript import normalise_clips
                     candidate, wrong = normalise_clips(candidate, package.get("transcript_cleaned") or transcript)
@@ -1457,23 +1462,25 @@ def run_editorial_passes(transcript: str, interview: dict, app: dict,
                 validate_pass_output(field, candidate,
                                      raw=transcript if field == "transcript_cleaned" else None)
                 if field in COPY_PASSES:
-                    kept = claims_to_check.out_of_copy(candidate, unchecked)
+                    ours = claims_to_check.ours(candidate, unchecked, show, app["name"])
+                    kept = claims_to_check.out_of_copy(candidate, [*(unchecked or []), *ours])
                     if kept != candidate:
                         # Written again without it; what still says it is cut.
                         candidate = _still_valid(field, kept, candidate)
-                        wrong.append("it says something listed under WHAT NOBODY HAS CHECKED")
+                        wrong.append("it says something listed under WHAT NOBODY HAS CHECKED"
+                                     + "".join(f", or like it: \"{c['claim']}\"" for c in ours[:4]))
                 if field in ABOUT_THE_GUEST and guessed(candidate, app, cohost_name()):
                     wrong.append(GUESSED)
                 if wrong:
                     spare = candidate
                     if attempt == 0:
-                        raise ValueError("; and ".join(wrong))
+                        raise WriteAgain("; and ".join(wrong))
                 output = candidate
                 break
             except Exception as exc:  # noqa: BLE001
                 error = str(exc)
-                logger.warning("Pass %s attempt %d invalid: %s",
-                               field, attempt + 1, exc)
+                logger.warning("Pass %s attempt %d invalid: %s", field, attempt + 1,
+                               "something it says is wrong" if isinstance(exc, WriteAgain) else exc)
         output = spare if output is None else output
         if output is None:
             # Spec §7: surface to Patrick for a manual editorial draft.

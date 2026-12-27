@@ -32,8 +32,9 @@ TALK = "\n".join([
 ])
 SAID = {"start": "00:35", "end": "01:05", "quote": "We fed the loaves to the gulls for a month", "title": "Gulls", "why": "w"}
 ELSEWHERE = {**SAID, "start": "01:10", "end": "02:00", "title": "Harbour"}
-CLOSE = "Thanks to Rowan for the gulls. The Nerra Network is at nerranetwork.com, and anyone with a story can apply. I'm Mira."
-PLAN = {"intro": "Rowan Example bakes on a ferry.", "outro": CLOSE, "summary": "Bread.",
+CLOSE = {"opening": "Rowan fed the gulls for a month.", "thanks": "Thanks to Rowan for the gulls.", "find_them": "",
+         "invitation": closing_words.INVITATION}
+PLAN = {"intro": "Rowan Example bakes on a ferry. This is Nerra Voices, and I'm Mira, an AI.", "outro": CLOSE, "summary": "Bread.",
         "cold_open": {"from_sec": 35, "to_sec": 60, "quote": SAID["quote"], "lead": "Rowan baked for gulls."}}
 HOOK = "Rowan Example fed the bread nobody bought to the gulls, and nobody slept for a month."
 COPY = {"Write the episode notes": "Rowan Example baked on a ferry for thirty nights. " + "The gulls ate well that month. " * 20,
@@ -120,16 +121,20 @@ def test_the_introduction_of_a_named_room(record, capsys):
     # Nothing a bench writes is kept as an episode, so it takes the ways into the close in turn itself.
     assert [r["wrote"]["way_in"] for r in kept["rooms"]] == list(closing_words.WAYS_IN)[:2]
     assert out.count("times asked 1") == 2 and out.count("left out at first 0, left out in the end 0") == 2
+    assert kept["rooms"][0]["wrote"]["outro"] == closing_words.whole(CLOSE), "as she reads it out"
 
 
-def test_what_a_close_left_out_is_counted_and_the_first_one_kept(record, capsys, monkeypatch):
+def test_what_was_left_out_is_counted_and_the_first_answer_kept(record, capsys, monkeypatch):
     writes, _asked = record
-    monkeypatch.setitem(PLAN, "outro", "That was Rowan Example. I'm Mira.")
+    monkeypatch.setitem(PLAN, "outro", {"opening": "They fed the gulls."})
     monkeypatch.setattr(claims_to_check, "find", lambda *_a: [{"claim": "seawater cured a cough", "at": "01:10", "kind": "health"}])
+    monkeypatch.setattr(claims_to_check, "ours", lambda *_a: [])
     assert pass_bench.main(["intro", "--rooms", "3"]) == 0
     out, kept = capsys.readouterr().out, _kept(writes)
-    assert out.count("times asked 2") == 3 and out.count("left out at first 2, left out in the end 1") == 3
-    assert kept["rooms"][0]["first"][0] == PLAN["outro"] and closing_words.INVITATION in kept["rooms"][0]["wrote"]["outro"]
+    # No name, no thank-you, no invitation; the last two are put in.
+    assert out.count("times asked 2") == 3 and out.count("left out at first 3, left out in the end 1") == 3
+    first, last = kept["rooms"][0]["first"][0]["outro"], kept["rooms"][0]["wrote"]["outro"]
+    assert first == f"They fed the gulls. {closing_words.SIGN_OFF}" and closing_words.INVITATION in last
     assert "the listener" not in [r["wrote"]["way_in"] for r in kept["rooms"]], "an hour with a health claim gives no tip"
 
 

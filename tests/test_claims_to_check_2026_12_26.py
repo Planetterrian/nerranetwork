@@ -181,6 +181,7 @@ class TestWhatIsWrittenForStrangers:
         monkeypatch.setattr(pi, "load_prompt", lambda name, show=None, **kw: f"{name.split('/')[1]}|{kw['unchecked']}|")
         monkeypatch.setattr(pi, "llm", llm)
         monkeypatch.setattr(ck, "find", lambda text, *_a: calls.append(("find", text, False)) or self.FOUND)
+        monkeypatch.setattr(ck, "ours", lambda *_a: [])
 
         def run(interview=None, app=None, **over):
             replies.update({f"{k}.txt": v for k, v in over.items()})
@@ -302,6 +303,7 @@ class TestTheShowsOwnVoice:
         import auto_edit as ae
         sent = {}
         monkeypatch.setattr(ck, "kept", lambda interview_id: self.FOUND if interview_id == "i-1" else [])
+        monkeypatch.setattr(ck, "ours", lambda *_a: [])
         monkeypatch.setattr(ae, "load_prompt", lambda name, show=None, **kw: sent.update(kw) or "prompt")
         monkeypatch.setattr(ae, "llm", lambda *_a, **_k: json.dumps({"intro": "That's Ada, who boils a powder.", "outro": self.CLOSE}))
         got = ae.plan({"run": {}, "interview": {"id": "i-1", "show": "nerra_voices"}, "app": {"name": "Ada Example"},
@@ -316,3 +318,73 @@ class TestTheShowsOwnVoice:
     def test_a_list_that_cannot_be_read_never_stops_the_edit(self, monkeypatch):
         monkeypatch.setattr(common, "sb_select", lambda *_a, **_k: (_ for _ in ()).throw(RuntimeError("down")))
         assert ck.kept("i-1") == [] and ck.kept("") == []
+
+
+class TestASecondReader:
+    """Dec 27 2026, tried on past rooms: told to leave out anything like what
+    was listed, the writers did not, and the list holds eight. What the show
+    itself wrote is read once more, sentence by sentence."""
+
+    WRITTEN = {"twitter": "Dr. Ada Example boils a powder. It clears a cough. {episode_url}",
+               "titles": ["Who comes back for a second jar?", "The powder that clears a cough"]}
+
+    @pytest.fixture()
+    def reader(self, monkeypatch):
+        asked = []
+
+        def answers(reply):
+            def llm(prompt, **kw):
+                asked.append((prompt, kw))
+                if isinstance(reply, BaseException):
+                    raise reply
+                return reply
+            monkeypatch.setattr(common, "llm", llm)
+            return asked
+        return answers
+
+    def test_it_names_the_sentences_and_they_come_out(self, reader):
+        asked = reader('{"lines": [2, "5", 99, 0, "x"]}')
+        got = ck.ours(self.WRITTEN, [claim()], Show, "Ada Example")
+        ((prompt, kw),) = asked
+        assert "[1] Dr. Ada Example boils a powder.\n[2] It clears a cough.\n[3] {episode_url}\n" in prompt and "{{" not in prompt
+        assert [c["claim"] for c in got] == ["It clears a cough.", "The powder that clears a cough"]
+        assert kw["step"] == "claims_to_check", "its cost is counted with the list's"
+        assert ck.out_of_copy(self.WRITTEN, got)["titles"] == ["Who comes back for a second jar?"]
+
+    @pytest.mark.parametrize("found, times", [([claim(kind="fact")], 0), ([], 0), ([claim(kind="money")], 1), (None, 1)])
+    def test_it_is_asked_when_somebody_might_act_on_what_was_said(self, reader, found, times):
+        asked = reader('{"lines": []}')
+        assert ck.ours(self.WRITTEN, found, Show, "Ada Example") == [] and len(asked) == times
+
+    @pytest.mark.parametrize("reply", ["no", '{"lines": "all"}', "[]", TimeoutError("slow")])
+    def test_a_reader_that_fails_costs_nothing(self, reader, reply, caplog):
+        reader(reply)
+        assert ck.ours(self.WRITTEN, None, Show, "Ada Example") == [] and "cough" not in caplog.text
+
+    def test_nothing_written_is_nothing_to_read(self, reader):
+        asked = reader("{}")
+        assert ck.ours({}, None, Show, "Ada") == ck.ours("", None, Show, "Ada") == ck.ours([], None, Show, "Ada") == [] and asked == []
+
+    def test_it_reads_the_copy_in_the_pieces_it_is_cut_in(self):
+        clip = {"start": 10, "end": 60, "title": "The powder clears a cough", "why": "bold"}
+        for value in (NOTES, self.WRITTEN, [clip]):
+            for line in ck._lines(value):
+                if len(ck._stems(line)) >= 3:
+                    assert ck.out_of_copy(value, [{"claim": line, "kind": ""}]) != value, line
+        assert ck.sentences_of('Mr. J. Example said "stop." Dr. Ada went on. Why?') == ['Mr. J. Example said "stop."', "Dr. Ada went on.", "Why?"]
+
+    def test_what_it_names_is_written_again_and_then_cut(self, monkeypatch, caplog):
+        import post_interview as pi
+        sent = []
+
+        def llm(prompt, **_kw):
+            sent.append(prompt)
+            return NOTES
+        monkeypatch.setattr(pi, "llm", llm)
+        named = "The first batch burned, and her sister paid for the second one with a borrowed van."
+        monkeypatch.setattr(ck, "ours", lambda value, *_a: [{"claim": named, "kind": ""}] if named in value else [])
+        got = pi.run_editorial_passes(TAPE, {"id": "i-1", "show": "nerra_voices"}, {"name": "Ada Example"},
+                                      only=("episode_notes",), unchecked=[])["episode_notes"]
+        assert len(sent) == 2 and f'or like it: "{named}"' in sent[1]
+        assert named not in got and "She sold the first jars from a ferry" in got
+        assert "something it says is wrong" in caplog.text and "borrowed van" not in caplog.text, "the job log is public"

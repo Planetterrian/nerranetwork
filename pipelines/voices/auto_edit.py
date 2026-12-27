@@ -41,7 +41,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import claims_to_check  # noqa: E402
 import closing_words  # noqa: E402
-from address import GUESSED, guessed, pronoun_rule, spoken as spoken_address  # noqa: E402
+import mira_says  # noqa: E402
+from address import pronoun_rule, spoken as spoken_address  # noqa: E402
 from common import (  # noqa: E402
     guest_links, llm, load_prompt, logger, parse_json_lenient, sb_insert,
     sb_select, sb_update, show_for,
@@ -621,11 +622,6 @@ def _read_plan(raw: str) -> dict:
     return out
 
 
-def _what_mira_says(out: dict) -> list:
-    lead = out["cold_open"].get("lead") if isinstance(out.get("cold_open"), dict) else ""
-    return [out["intro"], out["outro"], lead]
-
-
 def plan(ctx: dict, way_in: str = "", unchecked: list | None = None) -> dict:
     """What the model decides about this episode. ``way_in``, how the close
     begins, is the one whose turn it is, and ``unchecked`` the list kept for
@@ -657,31 +653,15 @@ def plan(ctx: dict, way_in: str = "", unchecked: list | None = None) -> dict:
                          way_in=closing_words.brief(way_in),
                          unchecked=claims_to_check.for_narration(unchecked, app.get("off_limits")),
                          transcript=transcript)
+    room = mira_says.Room(show=show, app=app, cohost=cohost, closes=closes, unchecked=unchecked,
+                          theirs=lambda sentence: _find_quote(sentence, transcript) is not None)
     out = _read_plan(llm(prompt, temperature=0.4, max_tokens=6000))
-    wrong = [GUESSED] if guessed(_what_mira_says(out), app, cohost) else []
-    if worn := closing_words.worn(out["outro"], closes):
-        wrong.append("in the close, a sentence opens the way it did in several of the last episodes "
-                     f"({'; '.join(worn)}): say that part another way")
-    if gone := closing_words.missing(out["outro"]):
-        wrong.append(f"the close has no {' and no '.join(gone)}")
-    if wrong:
-        # She says it out loud, in the guest's own episode: asked for once more
-        # (Dec 27 2026), and the first plan stands when that does not come.
-        try:
-            out = _read_plan(llm(f"{prompt}\n\nSTRICT RETRY: this was wrong with what Mira says in your last version: "
-                                 f"{'. And '.join(wrong)}. Return the whole JSON object again.",
-                                 temperature=0.4, max_tokens=6000))
-        except (Exception, SystemExit):  # noqa: BLE001
-            logger.exception("the second plan did not come (non-fatal)")
+    # She says it out loud, in the guest's own episode (mira_says.py).
+    out = mira_says.mended(out, room, lambda told: llm(prompt + told, temperature=0.4, max_tokens=6000))
     out["way_in"] = way_in
-    out["intro"] = _drop_borrowed_open(str(out["intro"]), transcript)
+    out["intro"] = _drop_borrowed_open(out["intro"], transcript)
     out = on_the_room_clock(out, transcript)
-    for key in ("intro", "outro"):
-        out[key] = claims_to_check.out_of_narration(only_their_domains(str(out.get(key) or ""), app), unchecked)
-    out["outro"] = closing_words.with_invitation(out["outro"])
-    if isinstance(out.get("cold_open"), dict) and out["cold_open"].get("lead"):
-        out["cold_open"]["lead"] = only_their_domains(str(out["cold_open"]["lead"]), app)
-    return out
+    return mira_says.finished(out, room, lambda text: only_their_domains(text, app))
 
 
 # ---------------------------------------------------------------------------

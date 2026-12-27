@@ -7,8 +7,10 @@ three of the last six closes did (``pipelines/voices/closing_words.py``).
 
 Trying it on past rooms showed that the filter for invented web addresses had
 been deleting the invitation to be a guest wherever our own address was written
-the way it is said, from Oct 27 on: in 5 of 13 interviews. The guests and the
-closes here are made up.
+the way it is said, from Oct 27 on: in 5 of 13 interviews. And three of ten
+closes still thanked nobody after a second try, so the plan gives the close in
+four named parts. What is checked of her other lines is in
+``test_mira_says_2026_12_27.py``. The guests and the closes here are made up.
 """
 
 from __future__ import annotations
@@ -34,7 +36,9 @@ SIGN_OFF = "I'm Mira. Until next time — the next voice could be yours."
 INVITED = ("The Nerra Network is at nerranetwork dot com, where this show lives, and anyone with a story can apply to "
            "be a guest. ")
 END = "Thanks to Rowan for the tour of the galley. " + INVITED + SIGN_OFF
-OLD = ["The thing I keep is the oven on the ferry. The question left hanging is who eats the bread. " + END,
+OVEN = "Rowan has one oven on the ferry. "
+INTRO = "That's Rowan, who bakes on a ferry. This is Nerra Voices, and I'm Mira, an AI."
+OLD = ["The thing I keep is Rowan's oven on the ferry. The question left hanging is who eats the bread. " + END,
        "The thing I keep is a baker asleep at noon. The question left hanging is what a harbour is for. " + END,
        "The thing I keep is flour in the engine room. The question left hanging is who pays the pilot. " + END]
 TAPE = "\n".join(f"[{m:02d}:00] Rowan Example: I bake on a ferry, and the {n} loaf goes to whoever is steering that night."
@@ -96,7 +100,7 @@ class TestTheEdit:
 
         def llm(prompt, **_kw):
             sent.append(prompt)
-            return json.dumps({"intro": "That's Rowan, who bakes on a ferry.", "outro": replies[min(len(sent), len(replies)) - 1]})
+            return json.dumps({"intro": INTRO, "outro": replies[min(len(sent), len(replies)) - 1]})
         monkeypatch.setattr(auto_edit, "llm", llm)
         monkeypatch.setattr(auto_edit.claims_to_check, "kept", lambda _id: [])
         monkeypatch.setattr(common, "sb_select", lambda t, _q: list(table) if t == "episode_edits" else [])
@@ -105,27 +109,32 @@ class TestTheEdit:
         return auto_edit.plan(ctx, **kw), sent
 
     def test_the_writer_is_given_one_way_in(self, monkeypatch):
-        got, sent = self._plan(monkeypatch, ["On the ferry there is one oven. " + END], rows(("a scene", OLD[0])))
+        got, sent = self._plan(monkeypatch, [OVEN + END], rows(("a scene", OLD[0])))
         assert got["way_in"] == "their line" and cw.brief("their line") in sent[0] and "{{" not in sent[0]
         assert not any(cw.WAYS_IN[w] in sent[0] for w in cw.WAYS_IN if w != "their line") and len(sent) == 1
 
     def test_a_worn_opening_is_asked_for_again_once(self, monkeypatch):
         table = rows(*(("", t) for t in OLD))
-        got, sent = self._plan(monkeypatch, [OLD[0], "On the ferry there is one oven. " + END], table)
-        assert len(sent) == 2 and got["outro"].startswith("On the ferry")
-        assert "the thing i keep; the question left hanging" in sent[1]
+        got, sent = self._plan(monkeypatch, [OLD[0], OVEN + END], table)
+        assert len(sent) == 2 and got["outro"] == OVEN + END
+        assert "(the thing i keep)" in sent[1] and "(the question left hanging)" in sent[1]
         got, sent = self._plan(monkeypatch, [OLD[0]], table)
         assert len(sent) == 2 and got["outro"] == OLD[0], "an edit with a worn close is still an edit"
 
     def test_a_close_without_its_thanks_is_asked_for_again(self, monkeypatch):
-        bare = "On the ferry there is one oven. " + SIGN_OFF
-        got, sent = self._plan(monkeypatch, [bare, "On the ferry there is one oven. " + END])
-        assert len(sent) == 2 and "the close has no thank-you" in sent[1] and "and no invitation" in sent[1]
-        assert got["outro"].endswith(END)
+        got, sent = self._plan(monkeypatch, [OVEN + SIGN_OFF, OVEN + END])
+        assert len(sent) == 2 and "it has no thank-you" in sent[1] and "it has no invitation" in sent[1]
+        assert got["outro"] == OVEN + END
 
-    def test_and_the_invitation_is_put_in_when_it_still_is_not_there(self, monkeypatch):
-        got, sent = self._plan(monkeypatch, ["On the ferry there is one oven. " + SIGN_OFF])
-        assert len(sent) == 2 and got["outro"] == f"On the ferry there is one oven. {cw.INVITATION} {SIGN_OFF}"
+    def test_and_both_are_put_in_when_they_still_are_not_there(self, monkeypatch):
+        got, sent = self._plan(monkeypatch, [OVEN + SIGN_OFF])
+        assert len(sent) == 2
+        assert got["outro"] == f"{OVEN}{cw.INVITATION} My thanks to Rowan Example for this conversation. {SIGN_OFF}"
+
+    def test_the_close_comes_in_four_parts(self, monkeypatch):
+        got, sent = self._plan(monkeypatch, [{"opening": OVEN, "thanks": "Thanks to Rowan for the tour of the galley.",
+                                              "find_them": "", "invitation": INVITED + SIGN_OFF}])
+        assert len(sent) == 1 and got["outro"] == OVEN + END, "read out in this order, and signed off once"
 
     def test_what_nobody_has_checked_decides_the_way_in(self, monkeypatch):
         table = rows(*((w, "On the ferry there is one oven. " + END) for w in cw.WAYS_IN if w != "the listener"))
@@ -143,14 +152,18 @@ class TestTheEdit:
         assert '"way_in": decided.get("way_in")' in built
 
 
+def done(text, theirs=lambda _sentence: False):
+    return cw.complete(text, "Rowan Example", ["Rowan", "Example"], theirs)
+
+
 class TestTheInvitation:
     def test_it_goes_in_before_the_sign_off_and_only_once(self):
-        got = cw.with_invitation("One oven. Thanks to Rowan. " + SIGN_OFF)
+        got = done("One oven. Thanks to Rowan. " + SIGN_OFF)
         assert got == f"One oven. Thanks to Rowan. {cw.INVITATION} {SIGN_OFF}"
-        assert cw.with_invitation(got) == got and cw.missing(got) == []
+        assert done(got) == got and cw.missing(got) == []
 
     def test_one_that_forgot_the_address_is_given_that_alone(self):
-        got = cw.with_invitation("One oven. Anyone with a story can apply to be a guest. " + SIGN_OFF)
+        got = done("One oven. Thanks to Rowan. Anyone with a story can apply to be a guest. " + SIGN_OFF)
         assert got.count("guest") == 1 and got.endswith(f"{cw.ADDRESS} {SIGN_OFF}")
 
     @pytest.mark.parametrize("said", [
@@ -160,10 +173,29 @@ class TestTheInvitation:
     ])
     def test_it_can_be_said_another_way(self, said):
         text = f"One oven. Thanks to Rowan. {said} {SIGN_OFF}"
-        assert cw.with_invitation(text) == text and cw.missing(text) == []
+        assert done(text) == text and cw.missing(text) == []
 
     def test_the_word_apply_alone_is_not_one(self):
         assert len(cw.missing("The same lessons now apply to an entire ferry. " + SIGN_OFF)) == 2
+
+
+class TestWhoseWordsTheyAre:
+    """Two of ten closes began on a sentence of the guest's with no name to it,
+    in Mira's voice: the listener hears it as Mira's."""
+    LINE = "I bake for whoever is steering that night."
+
+    @pytest.mark.parametrize("first, unclear", [
+        ("Rowan bakes for whoever is steering.", False), ("Doctor Example bakes at night.", False),
+        ("The oven on the ferry was Rowan's own.", False), (LINE, True), ("They bake at night.", True),
+        (f'"{LINE}" That is how Rowan puts it.', True), (f'Rowan said, "{LINE}"', False)])
+    def test_the_name_comes_first(self, first, unclear):
+        assert cw.nameless(f"{first} {END}", ["Rowan", "Example"]) is unclear
+
+    def test_it_is_put_in_front_of_what_is_the_guests(self):
+        assert done(f"{self.LINE} {END}", lambda s: s == self.LINE) == f"Rowan Example said, {self.LINE} {END}"
+        assert done(f'"{self.LINE}" {END}') == f'Rowan Example said, "{self.LINE}" {END}'
+        hers = "One oven feeds a ferry. " + END
+        assert done(hers) == hers, "a sentence of Mira's own needs no name in front of it"
 
 
 class TestAnAddressSaidAloud:
@@ -203,14 +235,16 @@ def test_a_way_in_is_described_and_never_quoted(way):
 
 def test_nothing_cut_from_the_episode_is_mentioned():
     """A question the guest had passed on, which the edit takes out, came back in a close as "left open"."""
-    both = (V / "prompts" / "auto_edit.txt").read_text(encoding="utf-8").split("RULES FOR BOTH.", 1)[1]
-    assert "a question the guest passed on" in both and "what most people do or think" in " ".join(both.split())
+    both = " ".join((V / "prompts" / "auto_edit.txt").read_text(encoding="utf-8").split("RULES FOR BOTH.", 1)[1].split())
+    assert "a question the guest passed on" in both and "what most people do or think" in both
     assert all("passed on" in cw.brief(way) and "most people" not in cw.brief(way) for way in cw.WAYS_IN)
 
 
 def test_the_prompt_no_longer_hands_out_the_two_headings():
     prompt = (V / "prompts" / "auto_edit.txt").read_text(encoding="utf-8")
     close = prompt.split("THE CLOSE (", 1)[1].split("YOU CAN SHAPE HOW A LINE LANDS", 1)[0]
-    assert "- {{way_in}}\n" in close
+    assert "- opening. {{way_in}}\n" in close
     assert "stayed with you" not in close and "tension" not in close and "My thanks to" not in close
-    assert 'End with EXACTLY: "I\'m Mira. Until next time — the next voice could be yours."' in close
+    asked = re.search(r'"outro": \{(.*?)\}', prompt).group(1)
+    assert tuple(re.findall(r'"(\w+)":', asked)) == cw.PARTS == tuple(re.findall(r"^- (\w+)[.,]", close, re.M))
+    assert cw.SIGN_OFF == SIGN_OFF and SIGN_OFF not in prompt, "ours, and never the model's to word"
