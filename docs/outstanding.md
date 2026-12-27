@@ -51,11 +51,10 @@ Review `docs/reviews/mira_interview_review_2026_12_26.md`; how to run each tool,
 | Item | Owner | Status | Evidence / next step |
 |---|---|---|---|
 | Gate 1: the Nerra Voices edit recorded Dec 26 | Patrick | listen and approve | Patrick chose on Dec 26 to cut the unchecked claims and record a new introduction and close. The 25-minute edit is on the review page with new notes, titles and posts (emailed 4:28 PM Vancouver time); the earlier edit is kept (review section 10). |
-| Assemble Logan Yonavjak's edit again | Claude | after the merge | It opens inside Mira's first word (review section 7.8). Put `opens_on` on the first piece of its `episode_edits` row, run *Assemble edited episode*, check it with `word_times --edit`. |
-| Deploy the room that has the line writer | Claude | after the merge, before Jan 4 9:45 AM Vancouver time | *Deploy Voximplant scenario* on main, then read the log. The switch is on in code and waits for the deployed scenario (`writer_in_room`), so the order does not matter. `VOICES_LINE_WRITER` = `0` goes back to today's Mira. After the Jan 4 room: read the "writer" lines at the end of its trace, the wait at "handing over to a fresh session" and the room reader's score (register `mira-line-writer-2026-12-26`, `mira-session-silence-2026-12-27`). |
+| Read the first room with the line writer | Claude | Jan 4, 9:45 AM Vancouver time | Deployed Dec 27 (see Closed). Read the "writer" lines at the end of its trace, the wait at "handing over to a fresh session" and the room reader's score (register `mira-line-writer-2026-12-26`, `mira-session-silence-2026-12-27`). `VOICES_LINE_WRITER` = `0` goes back to the old Mira. |
 | Leaving a picture sooner, and asking what it meant | Claude | next room change | First on the list in review section 9: it holds the whole-hour mark down. With a prepared subject still to come, nothing but the clock tells her that a scene has had enough (`WRITER_THREAD_MAX` counts only when none is left). Text hours first, then a voice rehearsal on January's budget. |
 | A closing round of five questions instead of eight | Patrick | decide | Review section 10. The list is Patrick's own (Oct 23, Nov 6), so nothing changed. |
-| The weekly exam's first scheduled Monday | Claude | first Monday after the merge | Ran whole on the branch Dec 26 (run 52012344011): it refused its own proposal, 81 of 155 readings. Read `producer_runs`, job `writer_exam`. |
+| The weekly exam's first scheduled Monday | Claude | Dec 28, 8:43 AM Vancouver time | Ran whole on the branch Dec 26 (run 52012344011): it refused its own proposal, 81 of 155 readings. Read `producer_runs`, job `writer_exam`. |
 | The claims list in the review email | Claude | with the next interview after the merge | Check that the gate-1 email carries it, and that the notes, posts, titles and clips leave it out (review section 7.6). |
 
 ## Dec 18 2026: Nerra Voices review
@@ -64,7 +63,7 @@ Review `docs/reviews/nerra_voices_review_2026_12_18.md`; what was built is in it
 
 | Item | Owner | Status | Evidence / next step |
 |---|---|---|---|
-| Gate 1: Logan Yonavjak (AoAI, recorded Nov 30) and MaryAnn Bautista (Dec 9) | Patrick | open, past the promised week | Both were told "within about a week". Listen and approve from the review emails, or tell them a new date. The producer digest lists any edit past its date from now on (`digest.overdue_edits`). |
+| Gate 1: Logan Yonavjak (Nerra Voices, recorded Nov 30) and MaryAnn Bautista (The Age of AI, Dec 9) | Patrick | open, past the promised week | Both edits were cut again on Dec 27, so listen to the version in the newest review email. Both guests were told "within about a week": approve, or tell them a new date. |
 | Rebook the approved guests who never picked a time | Patrick | built, nothing sent | Actions "Nerra Voices — rebook approved guests": run it as it is to see who is due (32 approved with no interview on Dec 18), then with `send` on to write to ten at a time. One note each, copied to you. |
 | Echo-opener trim in the edit | Patrick | built, off | Set the repo variable `VOICES_TRIM_ECHO_OPENERS` to `1` after reading `echo_openers.found` on one edit (each edit's EDL lists what it would cut). |
 | Question set and thesis for a listener | Rehearsal | replaced Dec 26 by a newer question set | See the Dec 26 table. A rehearsal can now be prepared with today's questions (`questions: today`), so a stored brief no longer stands in the way. |
@@ -104,6 +103,8 @@ Review `docs/reviews/nerra_voices_review_2026_12_18.md`; what was built is in it
 
 | Item | Closed | Evidence |
 |---|---|---|
+| Deploy the room that has the line writer | 2026-12-27 | "Deploy Voximplant scenario" run 52105587083 on main at 5:05 AM Vancouver time, after #2053 merged. Run 52106010966 read the scenario back out of the account: exactly the script that passed its rehearsal. A live deploy now does that read itself. The Jan 4 room is staged from it. |
+| Assemble Logan Yonavjak's edit again | 2026-12-27 | *Assemble edited episode* run 52108988711 (42 minutes); every seam and both ends checked by their words, and the written copy corrected. The earlier edit is kept. |
 | `api/voices_metrics.json` on main | 2026-12-27 | Written every night since Nov 4. Its label, bare and one-liner rates were null from Dec 8 to Dec 27 (read one level too high in the notes); fixed, with each room's reader marks and longest silence beside them. |
 | Closed review PRs labelled | 2026-12-20 | The only unlabelled closed review PR, #1694 (FPD, Nov 12), is labelled `superseded` (its review merged as #1693); no `do_not_retry` written. |
 | First Principles: opportunity_area topics restocked | 2026-12-20 | `shows/topic_queues/first_principles.yaml` holds 113 opportunity_area and 117 concrete_example entries not yet produced (automated restock). |
