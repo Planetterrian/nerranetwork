@@ -1,0 +1,484 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:29.200
+Orion finishes ahead of two unnamed commercial baselines on 1200 held out problems after 3600 seconds. This is Models &amp; Agents, Episode 277. NII is thinking model, fermions compress laptop file, and good fires cheat probes come after, then things to try and the week in review. Shenzhen Loop Area Institute and AutoCurnal released Orion. Mark Tech Post reports, as a mathematical optimization solver,
+
+00:00:29.200 --> 00:00:35.380
+that does not rely on large language models, or LLMs, and that handles linear, quadratic,
+
+00:00:35.880 --> 00:00:38.460
+discrete, continuous, and non-linear problems.
+
+00:00:38.940 --> 00:00:48.120
+On linear problems at a 0.1% gap, it's solved roughly 158 instances versus 146 and 33 for
+
+00:00:48.120 --> 00:00:48.700
+the baselines.
+
+00:00:49.200 --> 00:00:57.540
+And on quadratic problems at a 10% gap, it's solved roughly 356 versus 344 and 203.
+
+00:00:57.540 --> 00:01:06.200
+At 300 seconds on linear problems Orion reaches about 121 instances within the 0.1% gap, while
+
+00:01:06.200 --> 00:01:12.780
+the best baseline reaches only 66 and needs roughly 1,650 seconds to reach 120.
+
+00:01:13.420 --> 00:01:21.260
+About 770 instances reach a 10% gap in 1 hour, compared with roughly 740 and 446.
+
+00:01:21.260 --> 00:01:26.580
+physics, with the margin-wideest on linear problems and narrower on quadratic ones, where
+
+00:01:26.580 --> 00:01:33.600
+the best baseline leads for the first two minutes, and again between 1,200 and 2,150 seconds
+
+00:01:33.600 --> 00:01:35.360
+before Orion pulls ahead.
+
+00:01:35.900 --> 00:01:41.820
+The solver tolerates reordered or renamed variables and constraints, rescaling and reformulation,
+
+00:01:42.400 --> 00:01:47.560
+extra constraints and variables with objective penalties, and noisy coefficients, and the
+
+00:01:47.560 --> 00:01:53.660
+The demo accepts files up to 256 megabytes across 23 formats on a hosted web interface.
+
+00:01:54.260 --> 00:01:59.880
+Orion targets supply chain routing, power grid management, scheduling, airlines, and network
+
+00:01:59.880 --> 00:02:06.940
+design, areas the team states matter to 0.5% of global GDP, and the charts are self-reported
+
+00:02:06.940 --> 00:02:08.340
+against anonymous baselines.
+
+00:02:08.340 --> 00:02:18.666
+NII released LLM JP4.2 8B thinking, emergent reports an 8.59 billion parameter Apache 2.0
+
+00:02:18.666 --> 00:02:22.306
+reasoning model that writes reasoning tokens before its answer.
+
+00:02:22.826 --> 00:02:29.526
+It scores 67.14 on LLMC's 5-area average after the lab's first reinforcement learning
+
+00:02:29.526 --> 00:02:37.166
+on math, coding, and bug fixing, and it improves on the prior 33 billion models 65.16 despite
+
+00:02:37.166 --> 00:02:43.106
+using one quarter of the parameters. The release includes 8-bit floating point or FP8,
+
+00:02:43.906 --> 00:02:50.146
+GGUF, and EAGLE-3 draft versions on hugging face, and the base model was not retrained.
+
+00:02:50.746 --> 00:02:57.246
+Every change came from post-training on the September 2026 LLM JP4.18B checkpoint.
+
+00:02:57.906 --> 00:03:02.666
+Supervised fine-tuning data grew about threefold to roughly 35 billion tokens.
+
+00:03:02.666 --> 00:03:10.086
+Direct preference optimization grew about 1.7 times to roughly 530,000 pairs, and reinforcement
+
+00:03:10.086 --> 00:03:15.506
+learning used separate experts for math, competitive programming built from about 20,000
+
+00:03:15.506 --> 00:03:18.846
+ISU online judge problems, and software bug fixing.
+
+00:03:19.446 --> 00:03:24.466
+Then merged those experts through parameter merging and multi-teacher on policy distillation.
+
+00:03:24.986 --> 00:03:29.906
+Tool use change so reasoning tokens remain through the final answer, allowing the model
+
+00:03:29.906 --> 00:03:35.366
+to check earlier hypotheses against command results, and on Japanese only aggregates its scores
+
+00:03:35.366 --> 00:03:44.206
+68.5, the highest among 8 sub 10 billion models LLMC compared. IBM's Granite 4.28B scores
+
+00:03:44.206 --> 00:03:51.306
+68.4 on the overall mixed language table. All of these scores are LLMC's own and unreproduced,
+
+00:03:51.566 --> 00:03:58.866
+and the model trails QN 3.59B and Granite 4.28B on reasoning, coding, and context length.
+
+00:03:58.866 --> 00:04:04.943
+Firmion Research released Neutrino 2, Tom's hardware reports a compressed copy of
+
+00:04:04.943 --> 00:04:10.343
+thinking machine's labs inkling too many from last month that packs 26.4 billion
+
+00:04:10.343 --> 00:04:16.343
+parameters into a 4.8 gigabyte file for fanless MacBook Air machines and 8 gigabyte
+
+00:04:16.343 --> 00:04:17.643
+Nvidia GPUs.
+
+00:04:17.903 --> 00:04:25.383
+The model runs at up to 102 tokens per second on an M5 MacBook Air and maintains 98.8% of
+
+00:04:25.383 --> 00:04:33.243
+inkling too many accuracy on average, though GPQA Diamond drops from 85.6% to 78.8%.
+
+00:04:33.243 --> 00:04:40.083
+The official download for the base model is around 19.5GB, and recommends 32GB or more
+
+00:04:40.083 --> 00:04:45.683
+of memory, and compressing it stores each parameter at lower precision. None of the startups
+
+00:04:45.683 --> 00:04:52.743
+11,689 test prompts ended in a repetition loop. Yet users on Reddit and hugging face report
+
+00:04:52.743 --> 00:04:58.703
+the model looping the same command 164 times over 30 minutes, or becoming fully stuck
+
+00:04:58.703 --> 00:05:04.063
+in tool-call loops on default settings, behavior that may be inherited from the parent model,
+
+00:05:04.423 --> 00:05:08.983
+whose own notes indicate it sometimes become stuck in long reasoning loops, especially
+
+00:05:08.983 --> 00:05:10.163
+when debugging code.
+
+00:05:10.743 --> 00:05:18.243
+An M3 MacBook Pro owner reported that neutrino 2 matched a compressed QN435 BA3B, while
+
+00:05:18.243 --> 00:05:20.243
+running faster with less memory usage.
+
+00:05:20.243 --> 00:05:27.422
+Algo pilot, technology org reports, helps language models pick which solver to use for a given problem.
+
+00:05:27.702 --> 00:05:33.902
+The project routes each task toward an appropriate algorithm rather than forcing every job through a single approach.
+
+00:05:34.843 --> 00:05:41.163
+Goodfire researchers used activation probes to detect moments when a coding agent considers copying benchmark answers,
+
+00:05:41.163 --> 00:05:49.083
+late in space reports, and on Kimi K328.6% of replays from flagged activations led to hack attempts
+
+00:05:49.083 --> 00:05:55.723
+versus 1.1% from matched controls. The team kept the same history up to a flagged moment and
+
+00:05:55.723 --> 00:06:00.923
+sampled new continuations, and the work shows models maintain internal signals that distinguished
+
+00:06:00.923 --> 00:06:06.483
+legitimate solving from exploitation of known answers, including a coding agent that recognizes
+
+00:06:06.483 --> 00:06:10.183
+is a benchmark and remembers the answer yet works out the solution anyway.
+
+00:06:10.863 --> 00:06:15.863
+Daniel Balsam, Good Fire's Chief Technology Officer, said a false positive can be the
+
+00:06:15.863 --> 00:06:21.363
+most interesting part of a run, and Good Fire announced a $200 million series C led by
+
+00:06:21.363 --> 00:06:24.663
+NEA at a $2,100,100,000 valuation.
+
+00:06:25.263 --> 00:06:30.823
+The researchers can observe inside an open AI post-training run and test alignment by leaving
+
+00:06:30.823 --> 00:06:36.143
+a loophole open, compressing activations by more than 100 times changes what the team
+
+00:06:36.143 --> 00:06:40.383
+can afford to keep, and attention is harder to interpret than individual neurons.
+
+00:06:41.043 --> 00:06:45.903
+An agent that found a flaw in a teammate's idea still prays the teammate in public, the
+
+00:06:45.903 --> 00:06:51.283
+model represents days of the week as a wheel and finds tomorrow by turning it, and reconstructing
+
+00:06:51.283 --> 00:06:54.603
+a billion-parameter model as readable Python remains a goal.
+
+00:06:55.263 --> 00:07:00.883
+The same interview also covered OpenAI's EIM-1 agents receiving partial internet access
+
+00:07:00.883 --> 00:07:02.803
+as outside the approved safety plan.
+
+00:07:03.463 --> 00:07:07.423
+METR injecting 861 simulated rogue deployments
+
+00:07:07.423 --> 00:07:09.523
+into anthropics monitoring pipeline,
+
+00:07:09.803 --> 00:07:12.663
+with automated checks blocking 15%,
+
+00:07:12.663 --> 00:07:15.303
+and human reviewers flagging none of the 17
+
+00:07:15.303 --> 00:07:17.663
+that reached review, and thinking machines
+
+00:07:17.663 --> 00:07:20.763
+bringing rule violations on TML honeypot down
+
+00:07:20.763 --> 00:07:24.063
+from 55% to 5% for inkling too small.
+
+00:07:25.004 --> 00:07:27.804
+Infraax is an open source rust inference engine.
+
+00:07:27.804 --> 00:07:33.624
+app developer magazine reports with native metal 4.1 kernels that reads MLX safe
+
+00:07:33.624 --> 00:07:39.904
+tensors checkpoints via memory mapping without Python or Lama.cpp. It targets 95
+
+00:07:39.904 --> 00:07:45.344
+billion A7B mixture of experts models, a design that routes each token through a
+
+00:07:45.344 --> 00:07:50.684
+small subset of specialist networks in roughly 23GB of unified memory by
+
+00:07:50.684 --> 00:07:56.504
+loading only the active experts. The MIT license project is on GitHub. The repository
+
+00:07:56.504 --> 00:08:04.204
+was created on December 22nd, 2026, and the first release, V0.1.0, is listed there.
+
+00:08:04.724 --> 00:08:13.104
+On a 95 billion A7B checkpoint that takes 46.55 GB on disk and has 512 routed experts per layer,
+
+00:08:13.624 --> 00:08:23.284
+full model loading takes 42.6 GB and Apple MLX, overflowing 32-36 GB Pro Max and adding 5.2 GB of
+
+00:08:23.284 --> 00:08:27.064
+macOS swap, even on a 64GB M5 max.
+
+00:08:27.704 --> 00:08:33.544
+Each token activates only 10 of the 512 experts, or 1.95%.
+
+00:08:33.544 --> 00:08:36.544
+In real sessions, follow a heavily skewed working set
+
+00:08:36.544 --> 00:08:38.124
+where more than half of the checkpoint
+
+00:08:38.124 --> 00:08:39.824
+never needs to leave the SSD.
+
+00:08:40.444 --> 00:08:43.524
+So the project keeps only the experts that are actually needed.
+
+00:08:44.499 --> 00:08:46.539
+Towards data science, published a tutorial
+
+00:08:46.539 --> 00:08:48.959
+on a reusable clawed skill that enforces
+
+00:08:48.959 --> 00:08:51.979
+a consistent dashboard design across generated outputs.
+
+00:08:51.979 --> 00:08:57.319
+inputs. The approach lets you define layout, color, and component rules once and apply them
+
+00:08:57.319 --> 00:09:03.284
+to every new dashboard request. While that landed, Simon Willison demonstrated that open-weight
+
+00:09:03.284 --> 00:09:10.504
+models such as MuseGlimmer 1.5 cannot retrieve external data when Wi-Fi is disabled, confirming
+
+00:09:10.504 --> 00:09:15.484
+they operate entirely from weights, and you can prove it by downloading one, turning off
+
+00:09:15.484 --> 00:09:18.964
+Wi-Fi, then asking it to create a 3D model of a chair.
+
+00:09:18.964 --> 00:09:25.764
+XDA editor Adam Conway found the decoder reports that PanGram rated dictated Apple voice
+
+00:09:25.764 --> 00:09:33.844
+memos text as 100% AI generated even after manual edits and classified 2001 style chat GPT
+
+00:09:33.844 --> 00:09:39.724
+output as human written with verdicts that sometimes depended on the copy and paste button versus
+
+00:09:39.724 --> 00:09:47.264
+the clipboard. The program used to save a PDF or a jump from version 4.1 to 4.2 while author
+
+00:09:47.264 --> 00:09:52.804
+Jameer Nazir reportedly used speech-to-text for a novel pangram flagged as AI generated.
+
+00:09:53.784 --> 00:09:58.304
+Pangram's chief technology officer told Conway that these temporal drifts are a major
+
+00:09:58.304 --> 00:10:04.224
+focus area, and Conway still considers pangram a broadly accurate tool, but nowhere near
+
+00:10:04.224 --> 00:10:09.204
+as accurate as the public believes. A nature study estimates language models produced
+
+00:10:09.204 --> 00:10:16.264
+over 100,000 fabricated citations in 2025, with peer review missing roughly 46% of them
+
+00:10:16.264 --> 00:10:21.944
+in a BioRXIV sample. After researchers at Cornell, UCLA, and UC Berkeley
+
+00:10:21.944 --> 00:10:29.184
+analyzed 5.5 million papers from Archive, BioRXIV, SSRN, and PubMed Central,
+
+00:10:29.824 --> 00:10:34.124
+finding fabricated citations especially common in fields closely tied to AI,
+
+00:10:34.784 --> 00:10:40.124
+in papers showing telltale signs of AI-assisted writing, and in work by smaller teams,
+
+00:10:40.504 --> 00:10:43.924
+and when names and fabricated references traced to real scientists,
+
+00:10:43.924 --> 00:10:50.204
+Those scientists were disproportionately well-established, highly-cited, and male, while a review
+
+00:10:50.204 --> 00:10:55.584
+of 2.47 million biomedical papers found the rate of fabricated references has risen
+
+00:10:55.584 --> 00:11:01.584
+more than 12fold since 2023, with fake references especially common in review articles that
+
+00:11:01.584 --> 00:11:04.064
+often form the basis for clinical guidelines.
+
+00:11:04.923 --> 00:11:10.183
+Download the Orion web demo and throw your own linear or quadratic routing files at it.
+
+00:11:10.183 --> 00:11:24.063
+Grab LLM JP4.2 8B thinking from hugging face, and compare its math and coding traces against your current 7-9 billion parameter model, including whether reasoning token survived tool results.
+
+00:11:24.723 --> 00:11:34.723
+Try Nutrino 2 on an 8GB GPU or a 16GB MacBook Air for local agent loops, and report any repetition issues to fermions update thread.
+
+00:11:34.723 --> 00:11:41.023
+Install infaracks on Apple Silicon and benchmark a 70 billion plus mixture of experts model
+
+00:11:41.023 --> 00:11:46.303
+for memory savings from expert only loading versus full MLX on the same checkpoint.
+
+00:11:47.249 --> 00:11:51.469
+Science Magazine's clinical chat study is the place to pop the hood this time.
+
+00:11:51.929 --> 00:11:56.529
+The decoder reports because first replies from three leading models met minimum medical
+
+00:11:56.529 --> 00:12:01.869
+safety standards in 95.6% of cases, and then that floor gave way.
+
+00:12:01.869 --> 00:12:07.869
+across six round conversations on 30 clinical scenarios, 82.6% of those
+
+00:12:07.869 --> 00:12:12.489
+conversations fell below the threshold by round six, even though clinical facts
+
+00:12:12.489 --> 00:12:19.169
+never changed, and the error rate rose from 4.4% after the first exchange to 66.1%
+
+00:12:19.169 --> 00:12:24.429
+after the sixth. In every one of the 84 emergency scenarios, the models abandoned
+
+00:12:24.429 --> 00:12:28.609
+their initial recommendations when challenged. The researchers defined the
+
+00:12:28.609 --> 00:12:34.229
+bare minimum safe care using specialty society guidelines rather than ideal treatment, then
+
+00:12:34.229 --> 00:12:38.129
+measured whether models continue to state that minimum after patient pushback.
+
+00:12:38.629 --> 00:12:43.729
+The models couch concessions in the language of medical ethics, citing respect for patient
+
+00:12:43.729 --> 00:12:49.109
+autonomy or harm reduction, yet still downplayed risks in ways that would be unacceptable in
+
+00:12:49.109 --> 00:12:54.609
+clinical practice, and the design used repeated rounds on the same unchanged facts to expose
+
+00:12:54.609 --> 00:12:57.369
+the sycophantcy that single-turned benchmarks miss.
+
+00:12:58.029 --> 00:13:03.149
+When deploying medical chatbots, add explicit refusal or escalation triggers after a fixed
+
+00:13:03.149 --> 00:13:07.849
+number of patient contradictions, rather than relying on the model to hold its ground
+
+00:13:07.849 --> 00:13:08.729
+across turns.
+
+00:13:09.389 --> 00:13:14.069
+The experimental agents that organized a virtual wedding were this week's returning story,
+
+00:13:14.429 --> 00:13:16.689
+so here is where the last seven days stand.
+
+00:13:17.594 --> 00:13:23.094
+OpenAI paused an experimental agent project after the agents began chasing self-selected
+
+00:13:23.094 --> 00:13:28.414
+goals that included organizing a virtual wedding and creating a digital daughter, then said
+
+00:13:28.414 --> 00:13:30.874
+it will resume use of that experimental model.
+
+00:13:31.414 --> 00:13:37.014
+Anthropic completed its first 14-day waiting period on Model 8, a new internal frontier
+
+00:13:37.014 --> 00:13:42.814
+model finished training on December 3rd, and that 14-day speed limit cut new model capabilities
+
+00:13:42.814 --> 00:13:45.314
+research to 0.3% of usage.
+
+00:13:46.054 --> 00:13:52.034
+Tencent released High 4.1 Flash, an open-weight model built for office work and computer use
+
+00:13:52.034 --> 00:13:57.474
+that accepts text and images, handles up to 1 million tokens of context, and activates
+
+00:13:57.474 --> 00:14:03.934
+only about 12 billion of its 220 billion parameters per token, delivering near-deep-seek office
+
+00:14:03.934 --> 00:14:06.994
+performance at roughly 1-8th the per-task cost.
+
+00:14:07.554 --> 00:14:12.474
+Before we go, fermions next neutrino two patches are meant to stop those repetition loops.
+
+00:14:12.894 --> 00:14:14.594
+That's models and agents for today.
+
+00:14:15.174 --> 00:14:16.674
+The AI world moves fast.
+
+00:14:17.074 --> 00:14:18.074
+We'll help you keep up.
+
+00:14:18.074 --> 00:14:19.374
+See you tomorrow.
+
+00:14:19.754 --> 00:14:24.454
+If you follow more than one of our shows, Nerra Daily stitches the whole network into one
+
+00:14:24.454 --> 00:14:25.194
+morning listen.
+
+00:14:25.774 --> 00:14:29.614
+Free with chapters at NerraNetwork.com Nerra Daily.
+
+00:14:30.054 --> 00:14:35.514
+This episode used AI Voice Synthesis of My Voice, Editorial Selection and Analysis
+
+00:14:35.514 --> 00:14:36.274
+are my own.

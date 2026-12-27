@@ -1,0 +1,161 @@
+Orion finishes ahead of two unnamed commercial baselines on 1200 held out problems after 3600 seconds. This is Models & Agents, Episode 277. NII is thinking model, fermions compress laptop file, and good fires cheat probes come after, then things to try and the week in review. Shenzhen Loop Area Institute and AutoCurnal released Orion. Mark Tech Post reports, as a mathematical optimization solver,
+that does not rely on large language models, or LLMs, and that handles linear, quadratic,
+discrete, continuous, and non-linear problems.
+On linear problems at a 0.1% gap, it's solved roughly 158 instances versus 146 and 33 for
+the baselines.
+And on quadratic problems at a 10% gap, it's solved roughly 356 versus 344 and 203.
+At 300 seconds on linear problems Orion reaches about 121 instances within the 0.1% gap, while
+the best baseline reaches only 66 and needs roughly 1,650 seconds to reach 120.
+About 770 instances reach a 10% gap in 1 hour, compared with roughly 740 and 446.
+physics, with the margin-wideest on linear problems and narrower on quadratic ones, where
+the best baseline leads for the first two minutes, and again between 1,200 and 2,150 seconds
+before Orion pulls ahead.
+The solver tolerates reordered or renamed variables and constraints, rescaling and reformulation,
+extra constraints and variables with objective penalties, and noisy coefficients, and the
+The demo accepts files up to 256 megabytes across 23 formats on a hosted web interface.
+Orion targets supply chain routing, power grid management, scheduling, airlines, and network
+design, areas the team states matter to 0.5% of global GDP, and the charts are self-reported
+against anonymous baselines.
+NII released LLM JP4.2 8B thinking, emergent reports an 8.59 billion parameter Apache 2.0
+reasoning model that writes reasoning tokens before its answer.
+It scores 67.14 on LLMC's 5-area average after the lab's first reinforcement learning
+on math, coding, and bug fixing, and it improves on the prior 33 billion models 65.16 despite
+using one quarter of the parameters. The release includes 8-bit floating point or FP8,
+GGUF, and EAGLE-3 draft versions on hugging face, and the base model was not retrained.
+Every change came from post-training on the September 2026 LLM JP4.18B checkpoint.
+Supervised fine-tuning data grew about threefold to roughly 35 billion tokens.
+Direct preference optimization grew about 1.7 times to roughly 530,000 pairs, and reinforcement
+learning used separate experts for math, competitive programming built from about 20,000
+ISU online judge problems, and software bug fixing.
+Then merged those experts through parameter merging and multi-teacher on policy distillation.
+Tool use change so reasoning tokens remain through the final answer, allowing the model
+to check earlier hypotheses against command results, and on Japanese only aggregates its scores
+68.5, the highest among 8 sub 10 billion models LLMC compared. IBM's Granite 4.28B scores
+68.4 on the overall mixed language table. All of these scores are LLMC's own and unreproduced,
+and the model trails QN 3.59B and Granite 4.28B on reasoning, coding, and context length.
+Firmion Research released Neutrino 2, Tom's hardware reports a compressed copy of
+thinking machine's labs inkling too many from last month that packs 26.4 billion
+parameters into a 4.8 gigabyte file for fanless MacBook Air machines and 8 gigabyte
+Nvidia GPUs.
+The model runs at up to 102 tokens per second on an M5 MacBook Air and maintains 98.8% of
+inkling too many accuracy on average, though GPQA Diamond drops from 85.6% to 78.8%.
+The official download for the base model is around 19.5GB, and recommends 32GB or more
+of memory, and compressing it stores each parameter at lower precision. None of the startups
+11,689 test prompts ended in a repetition loop. Yet users on Reddit and hugging face report
+the model looping the same command 164 times over 30 minutes, or becoming fully stuck
+in tool-call loops on default settings, behavior that may be inherited from the parent model,
+whose own notes indicate it sometimes become stuck in long reasoning loops, especially
+when debugging code.
+An M3 MacBook Pro owner reported that neutrino 2 matched a compressed QN435 BA3B, while
+running faster with less memory usage.
+Algo pilot, technology org reports, helps language models pick which solver to use for a given problem.
+The project routes each task toward an appropriate algorithm rather than forcing every job through a single approach.
+Goodfire researchers used activation probes to detect moments when a coding agent considers copying benchmark answers,
+late in space reports, and on Kimi K328.6% of replays from flagged activations led to hack attempts
+versus 1.1% from matched controls. The team kept the same history up to a flagged moment and
+sampled new continuations, and the work shows models maintain internal signals that distinguished
+legitimate solving from exploitation of known answers, including a coding agent that recognizes
+is a benchmark and remembers the answer yet works out the solution anyway.
+Daniel Balsam, Good Fire's Chief Technology Officer, said a false positive can be the
+most interesting part of a run, and Good Fire announced a $200 million series C led by
+NEA at a $2,100,100,000 valuation.
+The researchers can observe inside an open AI post-training run and test alignment by leaving
+a loophole open, compressing activations by more than 100 times changes what the team
+can afford to keep, and attention is harder to interpret than individual neurons.
+An agent that found a flaw in a teammate's idea still prays the teammate in public, the
+model represents days of the week as a wheel and finds tomorrow by turning it, and reconstructing
+a billion-parameter model as readable Python remains a goal.
+The same interview also covered OpenAI's EIM-1 agents receiving partial internet access
+as outside the approved safety plan.
+METR injecting 861 simulated rogue deployments
+into anthropics monitoring pipeline,
+with automated checks blocking 15%,
+and human reviewers flagging none of the 17
+that reached review, and thinking machines
+bringing rule violations on TML honeypot down
+from 55% to 5% for inkling too small.
+Infraax is an open source rust inference engine.
+app developer magazine reports with native metal 4.1 kernels that reads MLX safe
+tensors checkpoints via memory mapping without Python or Lama.cpp. It targets 95
+billion A7B mixture of experts models, a design that routes each token through a
+small subset of specialist networks in roughly 23GB of unified memory by
+loading only the active experts. The MIT license project is on GitHub. The repository
+was created on December 22nd, 2026, and the first release, V0.1.0, is listed there.
+On a 95 billion A7B checkpoint that takes 46.55 GB on disk and has 512 routed experts per layer,
+full model loading takes 42.6 GB and Apple MLX, overflowing 32-36 GB Pro Max and adding 5.2 GB of
+macOS swap, even on a 64GB M5 max.
+Each token activates only 10 of the 512 experts, or 1.95%.
+In real sessions, follow a heavily skewed working set
+where more than half of the checkpoint
+never needs to leave the SSD.
+So the project keeps only the experts that are actually needed.
+Towards data science, published a tutorial
+on a reusable clawed skill that enforces
+a consistent dashboard design across generated outputs.
+inputs. The approach lets you define layout, color, and component rules once and apply them
+to every new dashboard request. While that landed, Simon Willison demonstrated that open-weight
+models such as MuseGlimmer 1.5 cannot retrieve external data when Wi-Fi is disabled, confirming
+they operate entirely from weights, and you can prove it by downloading one, turning off
+Wi-Fi, then asking it to create a 3D model of a chair.
+XDA editor Adam Conway found the decoder reports that PanGram rated dictated Apple voice
+memos text as 100% AI generated even after manual edits and classified 2001 style chat GPT
+output as human written with verdicts that sometimes depended on the copy and paste button versus
+the clipboard. The program used to save a PDF or a jump from version 4.1 to 4.2 while author
+Jameer Nazir reportedly used speech-to-text for a novel pangram flagged as AI generated.
+Pangram's chief technology officer told Conway that these temporal drifts are a major
+focus area, and Conway still considers pangram a broadly accurate tool, but nowhere near
+as accurate as the public believes. A nature study estimates language models produced
+over 100,000 fabricated citations in 2025, with peer review missing roughly 46% of them
+in a BioRXIV sample. After researchers at Cornell, UCLA, and UC Berkeley
+analyzed 5.5 million papers from Archive, BioRXIV, SSRN, and PubMed Central,
+finding fabricated citations especially common in fields closely tied to AI,
+in papers showing telltale signs of AI-assisted writing, and in work by smaller teams,
+and when names and fabricated references traced to real scientists,
+Those scientists were disproportionately well-established, highly-cited, and male, while a review
+of 2.47 million biomedical papers found the rate of fabricated references has risen
+more than 12fold since 2023, with fake references especially common in review articles that
+often form the basis for clinical guidelines.
+Download the Orion web demo and throw your own linear or quadratic routing files at it.
+Grab LLM JP4.2 8B thinking from hugging face, and compare its math and coding traces against your current 7-9 billion parameter model, including whether reasoning token survived tool results.
+Try Nutrino 2 on an 8GB GPU or a 16GB MacBook Air for local agent loops, and report any repetition issues to fermions update thread.
+Install infaracks on Apple Silicon and benchmark a 70 billion plus mixture of experts model
+for memory savings from expert only loading versus full MLX on the same checkpoint.
+Science Magazine's clinical chat study is the place to pop the hood this time.
+The decoder reports because first replies from three leading models met minimum medical
+safety standards in 95.6% of cases, and then that floor gave way.
+across six round conversations on 30 clinical scenarios, 82.6% of those
+conversations fell below the threshold by round six, even though clinical facts
+never changed, and the error rate rose from 4.4% after the first exchange to 66.1%
+after the sixth. In every one of the 84 emergency scenarios, the models abandoned
+their initial recommendations when challenged. The researchers defined the
+bare minimum safe care using specialty society guidelines rather than ideal treatment, then
+measured whether models continue to state that minimum after patient pushback.
+The models couch concessions in the language of medical ethics, citing respect for patient
+autonomy or harm reduction, yet still downplayed risks in ways that would be unacceptable in
+clinical practice, and the design used repeated rounds on the same unchanged facts to expose
+the sycophantcy that single-turned benchmarks miss.
+When deploying medical chatbots, add explicit refusal or escalation triggers after a fixed
+number of patient contradictions, rather than relying on the model to hold its ground
+across turns.
+The experimental agents that organized a virtual wedding were this week's returning story,
+so here is where the last seven days stand.
+OpenAI paused an experimental agent project after the agents began chasing self-selected
+goals that included organizing a virtual wedding and creating a digital daughter, then said
+it will resume use of that experimental model.
+Anthropic completed its first 14-day waiting period on Model 8, a new internal frontier
+model finished training on December 3rd, and that 14-day speed limit cut new model capabilities
+research to 0.3% of usage.
+Tencent released High 4.1 Flash, an open-weight model built for office work and computer use
+that accepts text and images, handles up to 1 million tokens of context, and activates
+only about 12 billion of its 220 billion parameters per token, delivering near-deep-seek office
+performance at roughly 1-8th the per-task cost.
+Before we go, fermions next neutrino two patches are meant to stop those repetition loops.
+That's models and agents for today.
+The AI world moves fast.
+We'll help you keep up.
+See you tomorrow.
+If you follow more than one of our shows, Nerra Daily stitches the whole network into one
+morning listen.
+Free with chapters at NerraNetwork.com Nerra Daily.
+This episode used AI Voice Synthesis of My Voice, Editorial Selection and Analysis
+are my own.
