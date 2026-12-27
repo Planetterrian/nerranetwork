@@ -1223,8 +1223,8 @@ Register `long-form-story-body-2026-12-01`; guards `tests/test_story_body_2026_1
 
 ### The long-form follows the audio; X gets a clean clip; reach is read (Nov 8, 14 2026)
 
-Reviews [Nov 8](docs/reviews/youtube_x_video_review_2026_11_08.md), [Nov 14](docs/reviews/youtube_review_2026_11_14.md); register `long-form-rundown-subscribe-2026-11-08`, `x-clip-without-youtube-asks-2026-11-08`, `youtube-reach-instrument-2026-11-14`, `rundown-card-coverage-2026-12-27`; guards `tests/test_{long_form_cards_2026_11_08,youtube_reach_2026_11_14,rundown_card_coverage_2026_12_27}.py`.
-**The "Coming up" card is the map's own words** (`engine/long_form_cards.py`, `*_reader.txt`, `map_cut`), **whole or absent, never clipped, never a name cut to one word** (a long item takes two rows; a missing card records `long_form_rundown_absent`). Pill at 45 s and the midpoint; dubs pass neither. **The X copy carries no YouTube asks** (`_render_x_clean_clip`). **Impressions and CTR come from the Reporting API** (`scripts/fetch_youtube_reach.py`): absent is never 0, CTR null under 100 impressions, read at age 7.
+Reviews [Nov 8](docs/reviews/youtube_x_video_review_2026_11_08.md), [Nov 14](docs/reviews/youtube_review_2026_11_14.md); register `long-form-rundown-subscribe-2026-11-08`, `x-clip-without-youtube-asks-2026-11-08`, `youtube-reach-instrument-2026-11-14`; guards `tests/test_{long_form_cards_2026_11_08,youtube_reach_2026_11_14,rundown_card_coverage_2026_12_27}.py`.
+**The "Coming up" card is the map's own words** (`engine/long_form_cards.py`, `*_reader.txt`, `map_cut`), **whole or absent, never clipped, never a name cut to one word** (else `long_form_rundown_absent` says why). Pill at 45 s and the midpoint; dubs pass neither. **The X copy carries no YouTube asks** (`_render_x_clean_clip`). **Impressions and CTR come from the Reporting API** (`scripts/fetch_youtube_reach.py`): absent is never 0, CTR null under 100 impressions, read at age 7.
 
 ### A Short never crops the show's own cover (Nov 4 2026)
 
