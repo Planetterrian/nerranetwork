@@ -181,6 +181,49 @@ def has_outcome(entry: Dict[str, Any]) -> bool:
     return any(_text(entry.get(k)) for k in OUTCOME_KEYS)
 
 
+def awaiting_decision(entry: Dict[str, Any]) -> bool:
+    """True when the result was read and a person now has to decide: status
+    ``decide`` with an ``outcome``. More reading cannot clear it, so it is
+    counted apart from the overdue readouts (Dec 27 2026)."""
+    return str(entry.get("status") or "") == "decide" and bool(
+        _text(entry.get("outcome")))
+
+
+#: A repo path inside a readout plan: ``api/x.json``, ``digests/<slug>/y*.json``.
+_PLAN_PATH_RE = re.compile(
+    r"(?<![\w/.])(?:api|digests|docs|scripts|shows|claims|\.github)/[\w./*<>{},-]+")
+
+#: An entry SHIPPED on or after this date and without a metric must name at
+#: least one file in its readout_plan that is in the repository.
+PLAN_FILE_SINCE = _dt.date(2026, 12, 27)
+
+
+def plan_file_defect(entry: Dict[str, Any], root: Path,
+                     since: _dt.date = PLAN_FILE_SINCE) -> Optional[str]:
+    """Why an entry's ``readout_plan`` cannot be followed, or None.
+
+    Dec 27 2026: several plans pointed at a log or a listen that was never
+    recorded, and their entries closed as "never collected" weeks later. A
+    plan may still name Actions logs, but at least one path in it must match
+    a file in the repository (``<slug>`` and ``{a,b}`` read as wildcards).
+    """
+    shipped = _as_date(entry.get("shipped"))
+    if shipped is None or shipped < since or _text(entry.get("metric")):
+        return None
+    paths = []
+    for raw in _PLAN_PATH_RE.findall(_text(entry.get("readout_plan"))):
+        pattern = re.sub(r"<[^>]*>|\{[^}]*\}", "*", raw).rstrip(".,-{<")
+        paths.append(pattern)
+        try:
+            if next(root.glob(pattern), None) is not None:
+                return None
+        except ValueError:
+            continue
+    if not paths:
+        return "readout_plan names no file in the repository"
+    return "readout_plan names only files that do not exist: " + ", ".join(paths)
+
+
 def readability_defect(entry: Dict[str, Any], computable: Iterable[str],
                        since: _dt.date = REGISTER_READABLE_SINCE) -> Optional[str]:
     """Why an entry shipped on/after *since* is a note, not an experiment.
@@ -251,6 +294,7 @@ def build_readouts(entries: List[Dict[str, Any]], live: Dict[str, Any],
             "target": _text(e.get("target")) or None,
             "criteria": _text(e.get("criteria")) or None,
             "outcome": (_text(e.get("outcome")) or _text(e.get("interim")) or None),
+            "awaiting_decision": awaiting_decision(e),
         }
         if audience is not None:
             row["audience"] = audience.block(e, today)
@@ -285,9 +329,12 @@ def build_readouts(entries: List[Dict[str, Any]], live: Dict[str, Any],
         "register": "docs/experiments.yaml",
         "strict_overdue_days": STRICT_OVERDUE_DAYS,
         "due_count": len(due),
-        # Same definition as growth.experiments.overdue_count on the
-        # dashboard: readout strictly before today.
-        "overdue_count": sum(1 for r in due if r["days_overdue"] > 0),
+        # Same definitions as growth.experiments on the dashboard: readout
+        # strictly before today; read-and-waiting-on-a-person apart.
+        "overdue_count": sum(1 for r in due if r["days_overdue"] > 0
+                             and not r["awaiting_decision"]),
+        "awaiting_decision_count": sum(
+            1 for r in due if r["days_overdue"] > 0 and r["awaiting_decision"]),
         "with_metric_count": len(with_metric),
         "needs_human_read_count": len(needs_human),
         "strict_failures": strict_failures,
@@ -333,7 +380,8 @@ def print_report(doc: Dict[str, Any]) -> None:
     print(f"Register readouts — {doc['today']}: {doc['due_count']} due "
           f"({doc['with_metric_count']} with a live metric, "
           f"{doc['needs_human_read_count']} need a human read); "
-          f"{doc['overdue_count']} past their date.\n")
+          f"{doc['overdue_count']} past their date and unread, "
+          f"{doc['awaiting_decision_count']} read and waiting on a decision.\n")
     if doc["with_metric"]:
         print("WITH A LIVE METRIC (verdict · live · baseline · target)")
         for r in doc["with_metric"]:

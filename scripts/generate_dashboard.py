@@ -569,13 +569,19 @@ def item_12_summaries_location(shows: List[Dict[str, Any]]) -> Dict[str, Any]:
 
 
 def item_13_youtube_health(shows: List[Dict[str, Any]]) -> Dict[str, Any]:
-    """Every YouTube-enabled show has a non-empty podcast_playlist_id.
+    """Every show that publishes a long-form has a podcast_playlist_id.
 
     Without a playlist ID, episodes upload but never appear in YouTube
     Music's Podcasts section for that show — silent reach loss.
+
+    Dec 27 2026: only full episodes go into that playlist, so a Shorts-only
+    show (``publish_long_form: false``, The DP Pod) has nothing to put in it
+    and leaves the ID unset on purpose. It is named under ``shorts_only``,
+    not reported as a critical alert nobody can act on.
     """
     enabled = []
     missing = []
+    shorts_only = []
     for s in shows:
         cfg = s.get("cfg")
         if not cfg:
@@ -587,7 +593,10 @@ def item_13_youtube_health(shows: List[Dict[str, Any]]) -> Dict[str, Any]:
         enabled.append(slug)
         playlist = (getattr(yt, "podcast_playlist_id", "") or "").strip()
         if not playlist:
-            missing.append(slug)
+            if getattr(yt, "publish_long_form", None) is False:
+                shorts_only.append(slug)
+            else:
+                missing.append(slug)
 
     if not enabled:
         return _mk(
@@ -604,14 +613,20 @@ def item_13_youtube_health(shows: List[Dict[str, Any]]) -> Dict[str, Any]:
             f"{len(missing)} of {len(enabled)} YouTube-enabled "
             f"show(s) missing podcast_playlist_id: "
             f"{', '.join(missing)}.",
-            {"missing": missing, "enabled": enabled},
+            {"missing": missing, "enabled": enabled,
+             "shorts_only": shorts_only},
         )
+    detail = (f"All {len(enabled) - len(shorts_only)} YouTube show(s) that "
+              f"publish full episodes have a podcast playlist ID configured.")
+    if shorts_only:
+        detail += (f" Shorts only, so none needed: "
+                   f"{', '.join(shorts_only)}.")
     return _mk(
         "item_13_youtube_health",
         "YouTube-enabled shows have podcast playlists",
         "ok",
-        f"All {len(enabled)} YouTube-enabled show(s) have a podcast "
-        f"playlist ID configured.",
+        detail,
+        {"shorts_only": shorts_only},
     )
 
 
@@ -3365,6 +3380,11 @@ def build_experiments_section(root: Path) -> Dict[str, Any]:
     The registry is the discipline ('one variable at a time; know your
     readout date before you ship'); the dashboard renders it so decision
     dates cannot silently slip past.
+
+    Dec 27 2026: ``overdue`` is a result nobody has read. An entry that was
+    read and now waits on a person (status ``decide`` with an ``outcome``) is
+    ``awaiting_decision`` and counted apart: 25 of the 81 "overdue" entries
+    that day had been read weeks before, and no more reading could clear them.
     """
     section: Dict[str, Any] = {"configured": False}
     path = root / "docs" / "experiments.yaml"
@@ -3372,6 +3392,7 @@ def build_experiments_section(root: Path) -> Dict[str, Any]:
         return section
     try:
         import yaml as _yaml
+        from scripts.readout_register import awaiting_decision
         data = _yaml.safe_load(path.read_text(encoding="utf-8")) or {}
         entries = data.get("experiments") or []
         metrics = _experiment_live_metrics(root)
@@ -3387,6 +3408,9 @@ def build_experiments_section(root: Path) -> Dict[str, Any]:
                 pass
             status = str(e.get("status") or "reading")
             days = (readout - today).days if readout else None
+            past = bool(readout and days is not None and days < 0
+                        and status != "done")
+            awaiting = past and awaiting_decision(e)
             rows.append({
                 "id": e.get("id"),
                 "title": e.get("title"),
@@ -3396,8 +3420,8 @@ def build_experiments_section(root: Path) -> Dict[str, Any]:
                 "status": (status if status in _EXPERIMENT_STATUSES
                            else "reading"),
                 "days_to_readout": days,
-                "overdue": bool(readout and days is not None and days < 0
-                                and status != "done"),
+                "overdue": past and not awaiting,
+                "awaiting_decision": awaiting,
                 "metric": e.get("metric"),
                 "baseline": e.get("baseline"),
                 "value": metrics.get(str(e.get("metric") or "")),
@@ -3411,6 +3435,8 @@ def build_experiments_section(root: Path) -> Dict[str, Any]:
             "registry": "docs/experiments.yaml",
             "experiments": rows,
             "overdue_count": sum(1 for r in rows if r["overdue"]),
+            "awaiting_decision_count": sum(
+                1 for r in rows if r["awaiting_decision"]),
         }
     except Exception as exc:  # noqa: BLE001
         section = {"configured": True, "error": str(exc)}
@@ -4192,8 +4218,8 @@ def build_dashboard(root: Path, *, offline: bool = False, previous_flat: Optiona
         alerts.append({
             "severity": "warn",
             "message": (f"{experiments['overdue_count']} experiment(s) past "
-                        "their readout date in docs/experiments.yaml — read "
-                        "the result and update status, or the discipline rots."),
+                        "their readout date in docs/experiments.yaml with no "
+                        "result read — read it and write the outcome."),
         })
 
     audience = build_audience_section(root)

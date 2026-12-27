@@ -168,39 +168,60 @@ RSS URL. Being in Apple Podcasts is sufficient for Overcast discoverability.
 
 | Show | Apple | Spotify | YouTube Music | Amazon | Podcast Index | Pocket Casts | iHeart |
 |------|-------|---------|---------------|--------|---------------|--------------|--------|
-| Tesla Shorts Time | LIVE | LIVE | -- | -- | LIVE (2026-07-27) | -- | -- |
-| SpaceX Daily | LIVE | LIVE | -- | -- | LIVE (2026-07-27) | -- | -- |
-| Fascinating Frontiers | LIVE | LIVE | -- | -- | LIVE (2026-07-27) | -- | -- |
-| Modern Investing | LIVE | LIVE | -- | -- | LIVE (2026-07-27) | -- | -- |
-| Omni View | LIVE | LIVE | -- | -- | LIVE (2026-07-27) | -- | -- |
-| Planetterrian Daily | LIVE | LIVE | -- | -- | LIVE (2026-07-27) | -- | -- |
-| Environmental Intelligence | LIVE | LIVE | -- | -- | LIVE (2026-07-27) | -- | -- |
-| Models & Agents | LIVE | LIVE | -- | -- | LIVE (2026-07-27) | -- | -- |
-| Models & Agents for Beginners | LIVE | LIVE | -- | -- | LIVE (2026-07-27) | -- | -- |
-| First Principles | LIVE | LIVE | -- | -- | LIVE (2026-07-27) | -- | -- |
-| Unintended Consequences | LIVE | LIVE | -- | -- | LIVE (2026-07-27) | -- | -- |
-| The DP Pod | LIVE (2026-07-23) | LIVE | -- | -- | LIVE (2026-07-27) | -- | -- |
-| Age of AI | LIVE (2026-07-23) | LIVE | -- | -- | LIVE (2026-07-27) | -- | -- |
-| Nerra Voices | PENDING (2026-11-04, not yet submitted) | PENDING (2026-11-04, not yet submitted) | -- | PENDING (2026-11-04, not yet submitted) | PENDING (2026-11-04, not yet submitted — OP3 resolves feeds through it) | -- | -- |
-| Финансы Просто | LIVE | LIVE | -- | -- | LIVE (2026-07-27) | -- | -- |
-| Привет, Русский! | LIVE | LIVE | -- | -- | LIVE (2026-07-27) | -- | -- |
-| FR dub feeds (4) | LIVE (2026-07-23) | LIVE | n/a (playlists) | -- | LIVE (2026-07-27) | -- | -- |
-| RU dub feeds (4) | LIVE (2026-07-23) | LIVE (all 4 as of 2026-08-16) | n/a (playlists) | -- | LIVE (2026-07-27) | -- | -- |
-| AI Chips & Data Centres Daily | LIVE (verified 2026-11-04) | PENDING (2026-10-03) | -- | PENDING (2026-10-03, confirm email) | LIVE (OP3 resolves, 2026-11-03) | -- | -- |
-| MAG 7 Daily | LIVE (verified 2026-11-04) | PENDING (2026-10-03) | -- | PENDING (2026-10-03, confirm email) | LIVE (OP3 resolves, 2026-11-03) | -- | -- |
-| Peptides Weekly | LIVE (verified 2026-11-04) | PENDING (2026-10-03) | -- | PENDING (2026-10-03, confirm email) | LIVE (OP3 resolves, 2026-11-03) | -- | -- |
-| Longevity Weekly | LIVE (verified 2026-11-04) | PENDING (2026-10-03) | -- | PENDING (2026-10-03, confirm email) | LIVE (OP3 resolves, 2026-11-03) | -- | -- |
-| Vancouver Daily News | LIVE (verified 2026-11-04) | PENDING (2026-10-03) | -- | PENDING (2026-10-03, confirm email) | LIVE (OP3 resolves, 2026-11-03) | -- | -- |
-| Collingwood Weekly | LIVE (verified 2026-11-04) | PENDING (2026-10-03) | -- | PENDING (2026-10-03, confirm email) | LIVE (OP3 resolves, 2026-11-03) | -- | -- |
-| Prediction Markets Daily | LIVE (verified 2026-11-04) | PENDING (2026-10-03) | -- | PENDING (2026-10-03, confirm email) | LIVE (OP3 resolves, 2026-11-03) | -- | -- |
-| Omni View Top World News | LIVE (verified 2026-11-04) | PENDING (2026-10-03) | -- | PENDING (2026-10-03, confirm email) | LIVE (OP3 resolves, 2026-11-03) | -- | -- |
-| Omni View North America | LIVE (verified 2026-11-04) | PENDING (2026-10-03) | -- | PENDING (2026-10-03, confirm email) | -- | -- | -- |
-| Omni View Europe | LIVE (verified 2026-11-04) | PENDING (2026-10-03) | -- | PENDING (2026-10-03, confirm email) | LIVE (OP3 resolves, 2026-11-03) | -- | -- |
-| Omni View Asia Pacific | LIVE (verified 2026-11-04) | PENDING (2026-10-03) | -- | PENDING (2026-10-03, confirm email) | LIVE (OP3 resolves, 2026-11-03) | -- | -- |
-| Omni View Africa & Middle East | LIVE (verified 2026-11-04) | PENDING (2026-10-03) | -- | PENDING (2026-10-03, confirm email) | LIVE (OP3 resolves, 2026-11-03) | -- | -- |
-| Omni View Central & South America | LIVE (verified 2026-11-04) | PENDING (2026-10-03) | -- | PENDING (2026-10-03, confirm email) | LIVE (OP3 resolves, 2026-11-03) | -- | -- |
-| Offshore North | -- (draft: artwork was 1200 px) | PENDING (2026-10-03) | -- | PENDING (2026-10-03, confirm email) | -- | -- | -- |
-| Nerra Daily | LIVE (id 6805616718) | PENDING (2026-10-03) | -- | PENDING (2026-10-03, confirm email) | LIVE (OP3 resolves, 2026-11-03) | -- | -- |
+| Tesla Shorts Time | LIVE | LIVE | LIVE (playlist, 2026-12-27) | LIVE (2026-10-03, claimed under another account) | LIVE (2026-07-27) | LIVE (2026-12-27) | -- |
+| SpaceX Daily | LIVE | LIVE | LIVE (playlist, 2026-12-27) | PENDING (2026-07-23, not confirmed) | LIVE (2026-07-27) | LIVE (2026-12-27) | -- |
+| Fascinating Frontiers | LIVE | LIVE | LIVE (playlist, 2026-12-27) | LIVE (2026-10-03, claimed under another account) | LIVE (2026-07-27) | LIVE (2026-12-27) | -- |
+| Modern Investing | LIVE | LIVE | LIVE (playlist, 2026-12-27) | PENDING (2026-07-23, not confirmed) | LIVE (2026-07-27) | LIVE (2026-12-27) | -- |
+| Omni View | LIVE | LIVE | LIVE (playlist, 2026-12-27) | PENDING (2026-07-23, not confirmed) | LIVE (2026-07-27) | LIVE (2026-12-27) | -- |
+| Planetterrian Daily | LIVE | LIVE | LIVE (playlist, 2026-12-27) | LIVE (2026-10-03, claimed under another account) | LIVE (2026-07-27) | LIVE (2026-12-27) | -- |
+| Environmental Intelligence | LIVE | LIVE | n/a (video off) | LIVE (2026-12-27) | LIVE (2026-07-27) | LIVE (2026-12-27) | -- |
+| Models & Agents | LIVE | LIVE | LIVE (playlist, 2026-12-27) | LIVE (2026-12-27) | LIVE (2026-07-27) | LIVE (2026-12-27) | -- |
+| Models & Agents for Beginners | LIVE | LIVE | LIVE (playlist, 2026-12-27) | PENDING (2026-07-23, not confirmed) | LIVE (2026-07-27) | LIVE (2026-12-27) | -- |
+| First Principles | LIVE | LIVE | LIVE (playlist, 2026-12-27) | PENDING (2026-07-23, not confirmed) | LIVE (2026-07-27) | LIVE (2026-12-27) | -- |
+| Unintended Consequences | LIVE | LIVE | LIVE (playlist, 2026-12-27) | PENDING (2026-07-23, not confirmed) | LIVE (2026-07-27) | LIVE (2026-12-27) | -- |
+| The DP Pod | LIVE (2026-07-23) | LIVE | n/a (Shorts only) | PENDING (2026-07-23, not confirmed) | LIVE (2026-07-27) | LIVE (2026-12-27) | -- |
+| Age of AI | LIVE (2026-07-23) | LIVE | LIVE (playlist, 2026-12-27) | LIVE (2026-12-27) | LIVE (2026-07-27) | LIVE (2026-12-27) | -- |
+| Nerra Voices | PENDING (2026-11-04, not yet submitted) | PENDING (2026-11-04, not yet submitted) | n/a (no video) | PENDING (2026-11-04, not yet submitted) | LIVE (OP3 resolves, 2026-12-26) | -- | -- |
+| Финансы Просто | LIVE | LIVE | LIVE (playlist, 2026-12-27) | PENDING (2026-07-23, not confirmed) | LIVE (2026-07-27) | LIVE (2026-12-27) | -- |
+| Привет, Русский! | LIVE | LIVE | LIVE (playlist, 2026-12-27) | PENDING (2026-07-23, not confirmed) | LIVE (2026-07-27) | LIVE (2026-12-27) | -- |
+| FR dub feeds (4) | LIVE (2026-07-23) | LIVE | n/a (playlists) | PENDING (2026-07-23, not confirmed) | LIVE (2026-07-27) | LIVE (2026-12-27) | -- |
+| RU dub feeds (4) | LIVE (2026-07-23) | LIVE (all 4 as of 2026-08-16) | n/a (playlists) | PENDING (2026-07-23, not confirmed) | LIVE (2026-07-27) | LIVE (2026-12-27) | -- |
+| AI Chips & Data Centres Daily | LIVE (verified 2026-11-04) | LIVE (2026-12-17) | -- (playlist not set as a podcast, 2026-12-27) | PENDING (2026-10-03, confirm email) | LIVE (OP3 resolves, 2026-11-03) | LIVE (2026-12-27) | -- |
+| MAG 7 Daily | LIVE (verified 2026-11-04) | LIVE (2026-12-17) | -- (playlist not set as a podcast, 2026-12-27) | PENDING (2026-10-03, confirm email) | LIVE (OP3 resolves, 2026-11-03) | LIVE (2026-12-27) | -- |
+| Peptides Weekly | LIVE (verified 2026-11-04) | -- (not on Spotify, 2026-12-17) | n/a (no video) | PENDING (2026-10-03, confirm email) | LIVE (OP3 resolves, 2026-11-03) | LIVE (2026-12-27) | -- |
+| Longevity Weekly | LIVE (verified 2026-11-04) | LIVE (2026-12-17) | n/a (no video) | PENDING (2026-10-03, confirm email) | LIVE (OP3 resolves, 2026-11-03) | LIVE (2026-12-27) | -- |
+| Vancouver Daily News | LIVE (verified 2026-11-04) | LIVE (2026-12-17) | n/a (no video) | PENDING (2026-10-03, confirm email) | LIVE (OP3 resolves, 2026-11-03) | LIVE (2026-12-27) | -- |
+| Collingwood Weekly | LIVE (verified 2026-11-04) | LIVE (2026-12-17) | n/a (no video) | PENDING (2026-10-03, confirm email) | LIVE (OP3 resolves, 2026-11-03) | LIVE (2026-12-27) | -- |
+| Prediction Markets Daily | LIVE (verified 2026-11-04) | LIVE (2026-12-17) | n/a (no video) | PENDING (2026-10-03, confirm email) | LIVE (OP3 resolves, 2026-11-03) | LIVE (2026-12-27) | -- |
+| Omni View Top World News | LIVE (verified 2026-11-04) | LIVE (2026-12-17) | n/a (no video) | PENDING (2026-10-03, confirm email) | LIVE (OP3 resolves, 2026-11-03) | LIVE (2026-12-27) | -- |
+| Omni View North America | LIVE (verified 2026-11-04) | n/a (members only) | n/a (no video) | n/a (members only) | n/a (members only) | LIVE (2026-12-27) | n/a (members only) |
+| Omni View Europe | LIVE (verified 2026-11-04) | n/a (members only) | n/a (no video) | n/a (members only) | LIVE (OP3 resolves, 2026-11-03) | LIVE (2026-12-27) | n/a (members only) |
+| Omni View Asia Pacific | LIVE (verified 2026-11-04) | n/a (members only) | n/a (no video) | n/a (members only) | LIVE (OP3 resolves, 2026-11-03) | LIVE (2026-12-27) | n/a (members only) |
+| Omni View Africa & Middle East | LIVE (verified 2026-11-04) | n/a (members only) | n/a (no video) | n/a (members only) | LIVE (OP3 resolves, 2026-11-03) | LIVE (2026-12-27) | n/a (members only) |
+| Omni View Central & South America | LIVE (verified 2026-11-04) | n/a (members only) | n/a (no video) | n/a (members only) | LIVE (OP3 resolves, 2026-11-03) | LIVE (2026-12-27) | n/a (members only) |
+| Offshore North | -- (draft: artwork was 1200 px) | LIVE (2026-12-17) | n/a (no video) | PENDING (2026-10-03, confirm email) | LIVE (OP3 resolves, 2026-12-26) | -- | -- |
+| Nerra Daily | LIVE (id 6805616718) | LIVE (2026-12-17) | n/a (no video) | LIVE (2026-12-27) | LIVE (OP3 resolves, 2026-11-03) | LIVE (2026-12-27) | -- |
+
+Status check, 2026-12-27: the table is corrected from what can be opened without
+signing in, plus the ids recorded in #1973. How each column was read:
+- **Apple:** the lookup service returns all 29 shows; Offshore North and Nerra
+  Voices are not in its search.
+- **Pocket Casts:** it takes its catalogue from Apple. `pca.st/itunes/<apple id>`
+  opens a page for every one of the 29, and for the seven dub feeds tried.
+  Nothing to submit; the last two follow once Apple has them.
+- **YouTube Music:** a show is in it when its playlist sits on the channel's
+  Podcasts tab. 13 do. AI Chips and MAG 7 have a playlist since Dec 20 that
+  is not set as a podcast (Studio, on the playlist: Set as podcast). Never submit an RSS
+  feed there: that is what made the duplicate videos removed in November.
+- **Amazon:** pages were found by web search for Nerra Daily, Age of AI,
+  Environmental Intelligence and Models & Agents. Amazon's own search needs a
+  browser, so "not confirmed" means submitted and not seen, not missing.
+- **Podcast Index:** OP3 finds every public English feed, Offshore North and
+  Nerra Voices included (`api/op3_stats.json`, Dec 26). Still missing: the two
+  Planetterrian dub feeds.
+- **iHeart:** ten shows searched by name, none there.
+- **Members-only desks:** closed to the public since Oct 15 2026, so nothing is
+  submitted for them.
 
 Apple 2026-07-23 publish pass: the last 7 drafts (The DP Pod, Age of AI,
 Le Temps des Shorts Tesla, SpaceX Quotidien, Frontières Fascinantes,
@@ -259,7 +280,8 @@ Spotify show IDs: once a feed is live on Spotify, record its 22-char
 show ID as `spotify_show_id:` in `shows/<slug>.yaml` — that enables the
 nightly Spotify analytics fetch (`docs/analytics.md`).
 
-Legend: -- = not submitted, PENDING = submitted awaiting review, LIVE = live and verified
+Legend: -- = not submitted, PENDING = submitted awaiting review, LIVE = live and verified,
+n/a = does not apply (no video, Shorts only, or members only)
 
 Launch cohort, 2026-10-01 audit: the thirteen shows launched in September
 2026 (rows above from AI Chips to Omni View Central & South America) have
