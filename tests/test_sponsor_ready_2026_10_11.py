@@ -281,9 +281,17 @@ class TestDubGateEnforce:
 
 class TestAgeOfAiVideoBackfill:
     def test_plan_skips_recorded_episodes(self, tmp_path, monkeypatch):
-        sys.path.insert(0, str(ROOT / "pipelines" / "voices"))
+        # The voices pipeline has a module called "shows", like the repo's own
+        # shows/ folder. Import it on its own and put things back afterwards,
+        # or whichever test in this process asks first decides for the others.
         import json
+        theirs = {k: m for k, m in sys.modules.items() if k == "shows" or k.startswith("shows.")}
+        for k in theirs:
+            monkeypatch.delitem(sys.modules, k)
+        monkeypatch.syspath_prepend(str(ROOT / "pipelines" / "voices"))
         import backfill_videos as bv
+        if "shows" not in theirs:
+            monkeypatch.delitem(sys.modules, "shows")
 
         class Show:
             slug = "age_of_ai"

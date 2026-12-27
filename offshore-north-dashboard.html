@@ -970,13 +970,11 @@
 
       <div class="on-cd-card">
         <div class="on-kicker" style="margin-bottom:.2rem;"><span class="dot"></span> Next start line</div>
-        <h3>Route du Rhum – Destination Guadeloupe start</h3>
-        <div class="when" id="onPrimaryWhen" data-when="2026-11-01T13:02:00+01:00">Saint-Malo → Pointe-à-Pitre · 118 solo skippers in six classes · Scott Shawyer will not start (team announcement, 8 October 2026)</div>
-        <div class="on-cd" id="onCountdown" data-when="2026-11-01T13:02:00+01:00">
+        <h3>RORC Transatlantic Race start</h3>
+        <div class="when" id="onPrimaryWhen" data-when="2027-01-10T00:00:00+00:00" data-date-only="1">Marina Lanzarote → Antigua · about 3,000 nm · Scott Shawyer and Alan Roberts, double-handed on EMIRA IV · not a Vendée Globe qualifier</div>
+        <div class="on-cd" id="onCountdown" data-when="2027-01-10T00:00:00+00:00">
           <div class="on-cd-unit"><div class="on-cd-num" id="cd-d">--</div><div class="on-cd-label">Days</div></div>
-          <div class="on-cd-unit"><div class="on-cd-num" id="cd-h">--</div><div class="on-cd-label">Hours</div></div>
-          <div class="on-cd-unit"><div class="on-cd-num" id="cd-m">--</div><div class="on-cd-label">Min</div></div>
-          <div class="on-cd-unit"><div class="on-cd-num" id="cd-s">--</div><div class="on-cd-label">Sec</div></div>
+          
         </div>
         <div class="on-chips">
           
@@ -984,12 +982,12 @@
           
           <a class="on-chip" href="https://www.routedurhum.com/en" target="_blank" rel="noopener" data-when="2026-10-20T00:00:00+02:00" data-end="2026-11-01T13:02:00+01:00" title="Saint-Malo"><span>Route du Rhum race village opens</span><b class="days">…</b></a>
           
-          <a class="on-chip" href="https://www.canadaoceanracing.com/back-in-the-race-rorc-transatlantic-2027/" target="_blank" rel="noopener" data-when="2027-01-10T00:00:00+00:00" data-end="" title="Marina Lanzarote → Antigua · about 3,000 nm · Scott Shawyer and Alan Roberts, double-handed on EMIRA IV · not a Vendée Globe qualifier"><span>RORC Transatlantic Race start</span><b class="days">…</b></a>
+          <a class="on-chip" href="https://www.routedurhum.com/en" target="_blank" rel="noopener" data-when="2026-11-01T13:02:00+01:00" data-end="2026-11-30T23:59:00-04:00" title="Saint-Malo → Pointe-à-Pitre · 118 solo skippers in six classes · Scott Shawyer will not start (team announcement, 8 October 2026)"><span>Route du Rhum – Destination Guadeloupe start</span><b class="days">…</b></a>
           
           <a class="on-chip" href="https://www.vendeeglobe.org/en" target="_blank" rel="noopener" data-when="2028-11-12T13:02:00+01:00" data-end="2029-02-28T23:59:00+01:00" title="Les Sables d'Olonne — the goal"><span>Vendée Globe 2028 start</span><b class="days">…</b></a>
           
         </div>
-        <a class="on-btn ghost" href="https://www.routedurhum.com/en" target="_blank" rel="noopener">Official race site ↗</a>
+        <a class="on-btn ghost" href="https://rorctransatlantic.rorc.org/" target="_blank" rel="noopener">Official race site ↗</a>
         <a class="on-btn ghost" href="offshore-north-glossary.html" style="margin-left:.5rem;">Plain Sailing glossary →</a>
       </div>
     </div>
@@ -1752,13 +1750,17 @@
   var cd = document.getElementById('onCountdown');
   var target = cd && cd.dataset.when ? Date.parse(cd.dataset.when) : NaN;
   var whenEl = document.getElementById('onPrimaryWhen');
+  var dateOnly = whenEl && whenEl.dataset.dateOnly;
   if (whenEl && !isNaN(target)) {
     try {
+      if (dateOnly) whenEl.textContent += ' · ' + new Date(target).toLocaleDateString([], {weekday:'short', year:'numeric', month:'short', day:'numeric', timeZone:'UTC'});
+      else
       whenEl.textContent = whenEl.textContent + ' · ' + new Date(target).toLocaleString([], {weekday:'short', year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'}) + ' your time';
     } catch (_) {}
   }
   function tick(){
     if (isNaN(target)) return;
+    if (dateOnly) { set('cd-d', Math.max(0, Math.ceil((target - Date.now())/86400000))); return; }
     var diff = Math.max(0, target - Date.now());
     var d = Math.floor(diff/86400000); diff -= d*86400000;
     var h = Math.floor(diff/3600000); diff -= h*3600000;
