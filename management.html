@@ -1887,6 +1887,8 @@
           const row = h("div", { class: "lever-row" });
           const chip = r.overdue
             ? "<span class='t-delta down'>readout overdue</span>"
+            : r.awaiting_decision
+            ? "<span style='color:var(--ink-3)'>read, waiting on a decision</span>"
             : (r.days_to_readout != null && r.status !== "done"
                 ? "<span style='color:var(--ink-3)'>" +
                   (r.status === "decide" ? "decision" : "readout") + " in " +
@@ -3606,8 +3608,9 @@
     cell("Editorial score · 14 days", es2.mean != null ? Number(es2.mean).toFixed(2) + "/10" : "—",
       [es2.n != null ? fmt(es2.n) + " scored episodes · " + fmt(es2.critical) + " criticals" : "no audit history yet"]);
     const pend = (specials.pending || []).length;
-    cell("Decisions waiting", exps.configured ? fmt(exps.overdue_count || 0) : "—",
-      [h("a", { href: "#growth-levers", text: "experiments past their readout" }),
+    cell("Decisions waiting", exps.awaiting_decision_count != null ? fmt(exps.awaiting_decision_count) : "—",
+      [h("a", { href: "#growth-levers", text: "experiments read, yours to decide" }),
+       exps.overdue_count ? " · " + fmt(exps.overdue_count) + " past their date, unread" : "",
        pend ? " · " + fmt(pend) + " specials queued" : ""]);
     $("#ops-moved-meta").textContent = "data " + ageText(data.generated_at);
   })();

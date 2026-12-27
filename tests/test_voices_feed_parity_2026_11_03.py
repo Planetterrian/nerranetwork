@@ -473,4 +473,8 @@ def test_the_directory_doc_lists_nerra_voices_with_a_dated_pending():
     text = (ROOT / "docs" / "podcast_directories.md").read_text(encoding="utf-8")
     assert "| Nerra Voices | `https://nerranetwork.com/nerra_voices_podcast.rss` |" in text
     row = next(ln for ln in text.splitlines() if ln.startswith("| Nerra Voices | PENDING"))
-    assert "2026-11-04" in row and "LIVE" not in row
+    # Dec 27 2026: Podcast Index has the feed (OP3 resolves it). The three
+    # that need a submission are still not live.
+    apple, spotify, _youtube, amazon = [c.strip() for c in row.strip("|").split("|")][1:5]
+    for cell in (apple, spotify, amazon):
+        assert "2026-11-04" in cell and "LIVE" not in cell
