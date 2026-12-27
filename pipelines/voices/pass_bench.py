@@ -10,11 +10,15 @@ the pipeline asks it, on past rooms. It changes no episode and emails nobody.
             line, the plugs, the newsletter (03, 06, 07 and 08 beside it)
     intro   the edit plan: what Mira says before and after (auto_edit.txt),
             each room with the next way into the close (closing_words.py)
+    facts   what an earlier bench wrote (--of its label), each sentence read
+            against the talk (true_to_the_talk.py)
 
 Usage (Actions "Nerra Voices — rehearsal", tier pass_bench)::
 
     python pipelines/voices/pass_bench.py clips --rooms 6 --label c1
     python pipelines/voices/pass_bench.py intro --runs <run id>,<run id>
+    python pipelines/voices/pass_bench.py copy --rooms 10 --model grok-4.7 --label w2
+    python pipelines/voices/pass_bench.py facts --of w2 --label f1
 
 Privacy: most of these rooms are not published and the job log is public. It
 prints counts. What was written is kept in the Voices database
@@ -31,6 +35,7 @@ import os
 import sys
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+from urllib.parse import quote
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -39,6 +44,8 @@ for _p in (str(HERE), str(ROOT)):
         sys.path.insert(0, _p)
 
 JOB = "pass_bench"
+#: Another model for the pass itself (``--model``); "" is the one it has.
+WRITER = ""
 
 
 def rooms(runs: str = "", count: int = 6) -> List[Dict[str, Any]]:
@@ -58,6 +65,8 @@ def _listening(module: Any, answers: List[str], ask: Callable[[], Any]) -> Any:
     real, tell = module.llm, getattr(module, "notify_operator", None)
 
     def llm(*args: Any, **kw: Any) -> str:
+        if WRITER:                          # it thinks before it writes, on the same budget
+            kw = {**kw, "model": WRITER, "max_tokens": 2 * int(kw.get("max_tokens") or 6000)}
         answers.append(real(*args, **kw))
         return answers[-1]
     module.llm = llm
@@ -161,7 +170,26 @@ def intro(ctx: Dict[str, Any], n: int = 1) -> Dict[str, Any]:
             "first": [first, *map(_json, answers[1:])], "unchecked": unchecked}
 
 
-PASSES = {"clips": clips, "copy": copy, "intro": intro}
+def earlier(label: str) -> Dict[str, Any]:
+    """``{run: what was written}`` of the last bench kept under *label*."""
+    from common import sb_select
+    begins = quote(json.dumps({"label": label})[:-1], safe="")
+    rows = sb_select("producer_runs", f"job=eq.{JOB}&notes=like.{begins}*&select=notes&order=finished_at.desc&limit=1")
+    return {r["run"]: r["wrote"] for r in json.loads(rows[0]["notes"])["rooms"]} if rows else {}
+
+
+def facts(ctx: Dict[str, Any], _n: int = 1, wrote: Any = None) -> Dict[str, Any]:
+    from claims_to_check import lines_of
+    from common import show_for
+    from true_to_the_talk import not_said
+    package, app = ctx["package"], ctx["app"]
+    ours = {k: v for k, v in (wrote or {}).items() if k not in ("way_in", "summary", "rationale")}
+    found = not_said(ours, package.get("transcript_cleaned") or package.get("transcript_raw") or "",
+                     show_for(ctx["interview"], app), app)
+    return {"numbers": {"sentences": len(set(lines_of(ours))), "not what was said": len(found)}, "wrote": found}
+
+
+PASSES = {"clips": clips, "copy": copy, "intro": intro, "facts": facts}
 
 
 def spent() -> float:
@@ -176,15 +204,23 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p.add_argument("--runs", default="", help="interview run ids, comma-separated; blank = the newest")
     p.add_argument("--rooms", type=int, default=6)
     p.add_argument("--label", default="")
+    p.add_argument("--model", default="", help="who writes it; blank = who writes it today")
+    p.add_argument("--of", default="", help="facts only: the label of the bench whose words are read")
     args = p.parse_args(argv)
+    global WRITER
+    WRITER = args.model
     # The passes name lines and sentences when they refuse one; this log is public.
     logging.disable(logging.CRITICAL)
     label = args.label or os.environ.get("GITHUB_RUN_ID") or dt.date.today().isoformat()
     done: List[Dict[str, Any]] = []
-    for n, ctx in enumerate(rooms(args.runs, args.rooms), 1):
+    before = earlier(args.of) if args.which == "facts" else {}
+    if args.which == "facts" and not before:
+        print("nothing is kept under that label")
+        return 1
+    for n, ctx in enumerate(rooms(",".join(before) or args.runs, args.rooms), 1):
         minutes = round((ctx["run"].get("duration_sec") or 0) / 60)
         try:
-            got = PASSES[args.which](ctx, n)
+            got = PASSES[args.which](ctx, n, *([before[ctx["run"]["id"]]] if before else []))
         except (Exception, SystemExit) as exc:  # noqa: BLE001 — one room is not the bench
             print(f"room {n}, {minutes} min: not asked ({type(exc).__name__})")
             continue

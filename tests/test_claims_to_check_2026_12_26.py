@@ -368,7 +368,7 @@ class TestASecondReader:
     def test_it_reads_the_copy_in_the_pieces_it_is_cut_in(self):
         clip = {"start": 10, "end": 60, "title": "The powder clears a cough", "why": "bold"}
         for value in (NOTES, self.WRITTEN, [clip]):
-            for line in ck._lines(value):
+            for line in ck.lines_of(value):
                 if len(ck._stems(line)) >= 3:
                     assert ck.out_of_copy(value, [{"claim": line, "kind": ""}]) != value, line
         assert ck.sentences_of('Mr. J. Example said "stop." Dr. Ada went on. Why?') == ['Mr. J. Example said "stop."', "Dr. Ada went on.", "Why?"]

@@ -176,7 +176,13 @@ def sentences_of(text: str) -> List[str]:
     return _ENDS.split(str(text or "").strip())
 
 
-def _lines(value: Any) -> List[str]:
+def on_the_list(sentence: str, found: Optional[List[Dict[str, str]]]) -> bool:
+    """Whether *sentence* says one of *found*: what ``out_of_narration`` and
+    ``out_of_copy`` take out."""
+    return _says(sentence, _claims(found))
+
+
+def lines_of(value: Any) -> List[str]:
     """Every sentence of a piece of copy, cut the way ``out_of_copy`` takes them
     out. A clip is what is written about it: the words in it are the guest's."""
     if isinstance(value, str):
@@ -184,7 +190,7 @@ def _lines(value: Any) -> List[str]:
     if isinstance(value, dict) and "start" in value:
         return [f"{value.get('title') or ''}. {value.get('why') or ''}"]
     return [s for v in (value.values() if isinstance(value, dict) else value if isinstance(value, list) else ())
-            for s in _lines(v)]
+            for s in lines_of(v)]
 
 
 def ours(value: Any, found: Optional[List[Dict[str, str]]], show: Any, guest: str) -> List[Dict[str, str]]:
@@ -202,7 +208,7 @@ def ours(value: Any, found: Optional[List[Dict[str, str]]], show: Any, guest: st
     list could not be made. Never raises, and the log carries a count."""
     if found is not None and not any(c.get("kind") in ACTED_ON for c in found):
         return []
-    lines = list(dict.fromkeys(_lines(value)))[:OURS_MAX]
+    lines = list(dict.fromkeys(lines_of(value)))[:OURS_MAX]
     if not lines:
         return []
     try:

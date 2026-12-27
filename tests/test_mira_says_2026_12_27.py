@@ -137,6 +137,15 @@ class TestWhatIsNotHersToSay:
         assert f"not the show's to say, however it is attributed: {HEALS}" in write.told[0]
         assert HEALS not in got["outro"]
 
+    def test_the_writer_hears_of_every_sentence_that_would_be_taken_out(self, room):
+        """A close lost its whole opening to the list of what nobody had checked; the writer was never told."""
+        listed = [{"at": "03:40", "kind": "fact", "claim": "Rowan's loaves are sold in forty harbours"}]
+        opening, r = "Rowan's loaves are sold in forty harbours now.", room(unchecked=listed)
+        write = writer({"outro": CLOSE})
+        got = ms.mended(plan(outro={**CLOSE, "opening": opening}), r, write)
+        assert opening in write.told[0].split("not the show's to say", 1)[1]
+        assert ms.finished(got, r, str)["outro"].startswith(OPENING), "hers again, not a close with its start cut off"
+
     def test_and_taken_out_when_it_is_still_there(self, room):
         r = room(unchecked=HEALTH)
         got = ms.finished(ms.mended(plan(outro={**CLOSE, "opening": f"{OPENING} {HEALS}"}), r, writer("no")), r, str)
@@ -177,7 +186,8 @@ def test_the_public_log_has_no_words_in_it(room, caplog):
 def test_the_writer_is_told_that_her_question_is_not_their_view():
     """A premise of hers was written up as the guest's position, where the guest had put it right."""
     both = " ".join((V / "prompts" / "auto_edit.txt").read_text(encoding="utf-8").split("RULES FOR BOTH.", 1)[1].split())
-    assert "What you put to them in a question is yours" in both
+    assert "What you put to them in a question, or said back to them, or thanked them for in the room is yours" in both
+    assert "weeks stay weeks" in both, "several weeks of a guest's work were years in one of ten closes"
     for name in ("03_episode_notes", "06_social_copy", "07_generate_callouts", "08_newsletter_draft"):
         told = (V / "prompts" / "editorial_passes" / f"{name}.txt").read_text(encoding="utf-8")
         assert "What Mira puts in a question is hers: the guest's view is the answer" in told, name

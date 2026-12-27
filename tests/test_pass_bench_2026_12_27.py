@@ -138,6 +138,41 @@ def test_what_was_left_out_is_counted_and_the_first_answer_kept(record, capsys, 
     assert "the listener" not in [r["wrote"]["way_in"] for r in kept["rooms"]], "an hour with a health claim gives no tip"
 
 
+def test_what_an_earlier_bench_wrote_is_read_against_the_talk(record, capsys, monkeypatch):
+    import true_to_the_talk
+    writes, _asked = record
+    assert pass_bench.main(["intro", "--runs", "r2, r3", "--label", "c 1"]) == 0
+    ((_table, row),) = writes
+    writes.clear()
+    looked, rooms = [], common.sb_select
+
+    def select(table, query):
+        if table != "producer_runs":
+            return rooms(table, query)
+        looked.append(query)
+        return [row] if "%22label%22%3A%20%22c%201%22" in query else []
+    monkeypatch.setattr(common, "sb_select", select)
+    read = []
+    monkeypatch.setattr(true_to_the_talk, "not_said", lambda ours, talk, *_a: read.append((ours, talk)) or [{"claim": "x"}])
+    capsys.readouterr()
+    assert pass_bench.main(["facts", "--of", "c 1", "--label", "f1"]) == 0
+    out, kept = capsys.readouterr().out, _kept(writes)
+    assert [r["run"] for r in kept["rooms"]] == ["r2", "r3"] and out.count("not what was said 1") == 2
+    assert set(read[0][0]) == {"lead", "intro", "outro"} and read[0][1] == TALK, "what she says, not the plan's own notes"
+    assert pass_bench.main(["facts", "--of", "c2"]) == 1 and len(looked) == 2
+
+
+def test_another_writer_can_be_tried(record, monkeypatch):
+    import auto_edit
+    asked = []
+    real = auto_edit.llm
+    monkeypatch.setattr(auto_edit, "llm", lambda prompt, **kw: asked.append(kw) or real(prompt, **kw))
+    assert pass_bench.main(["intro", "--rooms", "1", "--model", "grok-4.7"]) == 0
+    assert pass_bench.main(["intro", "--rooms", "1"]) == 0
+    assert asked[0]["model"] == "grok-4.7" and asked[0]["max_tokens"] == 2 * asked[1]["max_tokens"], "it thinks on the same budget"
+    assert "model" not in asked[1], "the next run has the pass as it is"
+
+
 def test_a_room_that_fails_says_so_and_costs_nobody_the_rest(record, capsys, monkeypatch):
     import auto_edit
     real = auto_edit.plan

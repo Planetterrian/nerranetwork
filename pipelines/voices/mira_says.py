@@ -89,12 +89,16 @@ class Room:
         return spoken(self.app) if honorific(self.app) else str(self.app.get("name") or first_name(self.app))
 
     def claims_in(self, parts: Parts) -> Dict[str, List[str]]:
-        """Her sentences that say what something does for a body, a purse or a
-        court case (``claims_to_check.ours``). No sentence is read twice."""
+        """Her sentences that say something on the list of what nobody has
+        checked, or what a thing does for a body, a purse or a court case though
+        the list has not got it (``claims_to_check.ours``). ``finished`` takes
+        each of them out, so the writer is told of each of them first: a close
+        lost its whole opening to one the writer was never asked about. No
+        sentence is read twice."""
         said = {part: claims_to_check.sentences_of(text) for part, text in parts.items()}
         if new := [s for lines in said.values() for s in lines if s and s not in self._claims]:
             found = {c["claim"] for c in claims_to_check.ours(new, list(self.unchecked), self.show, self.guest)}
-            self._claims.update({s: s in found for s in new})
+            self._claims.update({s: s in found or claims_to_check.on_the_list(s, list(self.unchecked)) for s in new})
         return {part: [s for s in lines if self._claims.get(s)] for part, lines in said.items()}
 
     def wrong_with(self, parts: Parts) -> Dict[str, List[str]]:
