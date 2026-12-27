@@ -138,8 +138,12 @@ FACT_CARD_LABEL_MAX = 36
 
 #: Long-form "Coming up" card (Nov 8 2026, engine/long_form_cards.py): one
 #: line per story the spoken map names, 44 px at 1920 wide. An item over
-#: this is never clipped: the whole card is left out.
+#: this is never clipped. Dec 27 2026: it takes a second row, whole, up to
+#: ``RUNDOWN_ITEM_TWO_ROW_MAX``; past that the whole card is left out. One
+#: row had been the limit, and one long item dropped the entire card on 35
+#: of the 42 maps the parser refused between Nov 9 and Dec 26.
 RUNDOWN_ITEM_MAX = 58
+RUNDOWN_ITEM_TWO_ROW_MAX = 80
 
 # The spoken open (Sep 22 2026): the digest's **HOOK:** line is read
 # aloud word for word as the episode's first sentence. Above this the
@@ -447,6 +451,22 @@ def is_fragment_title(text: str) -> bool:
 def fits(text: str, limit: int) -> bool:
     """True when *text* needs no clipping for *limit*."""
     return len((text or "").strip()) <= limit
+
+
+def rundown_rows(text: str) -> list[str]:
+    """The one or two rows a "Coming up" item is drawn on.
+
+    Every word is kept, in order. The break is the word gap that leaves the
+    two rows closest in length, so a second row is never one stray word.
+    """
+    text = " ".join((text or "").split())
+    if fits(text, RUNDOWN_ITEM_MAX):
+        return [text] if text else []
+    gaps = [m.start() for m in re.finditer(" ", text)]
+    if not gaps:
+        return [text]
+    at = min(gaps, key=lambda g: abs(len(text) - 1 - 2 * g))
+    return [text[:at], text[at + 1:]]
 
 
 def web_page_title(lead: str, show_name: str, *, limit: int = WEB_TITLE_LEAD_MAX) -> str:

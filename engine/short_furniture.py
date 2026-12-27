@@ -145,6 +145,23 @@ def is_map_line(line: str, *, opening: bool = False) -> bool:
     return bool(_MAP_CUE_RE.search(text))
 
 
+def map_position(script: str) -> Optional[int]:
+    """The ``script_lines`` index where an opening's map would be: the line
+    after the identity line, past a spoken disclaimer. ``None`` without an
+    identity line, or when nothing follows that line."""
+    from engine import story_breaks as sb
+
+    lines = sb.script_lines(script)
+    ident = next((i for i, ln in enumerate(lines[:sb.IDENTITY_SEARCH_LINES])
+                  if sb._IDENTITY_RE.search(ln)), None)
+    if ident is None or ident + 2 >= len(lines):
+        return None
+    first = ident + 1
+    if _DISCLAIMER_RE.search(lines[first]) and first + 2 < len(lines):
+        first += 1
+    return first
+
+
 def map_line_range(script: str) -> Optional[Tuple[int, int]]:
     """``(first, after)`` line indices of the map in ``script_lines``.
 
@@ -156,13 +173,9 @@ def map_line_range(script: str) -> Optional[Tuple[int, int]]:
     from engine import story_breaks as sb
 
     lines = sb.script_lines(script)
-    ident = next((i for i, ln in enumerate(lines[:sb.IDENTITY_SEARCH_LINES])
-                  if sb._IDENTITY_RE.search(ln)), None)
-    if ident is None or ident + 2 >= len(lines):
+    first = map_position(script)
+    if first is None:
         return None
-    first = ident + 1
-    if _DISCLAIMER_RE.search(lines[first]) and first + 2 < len(lines):
-        first += 1
     if not is_map_line(lines[first], opening=True):
         return None
     after = first + 1
@@ -177,8 +190,12 @@ def map_line_range(script: str) -> Optional[Tuple[int, int]]:
     return first, after
 
 
-def map_cut(script: str, transcript: dict) -> Optional[Tuple[float, float]]:
+def map_cut(script: str, transcript: dict,
+            rng: Optional[Tuple[int, int]] = None) -> Optional[Tuple[float, float]]:
     """``(cut_from, cut_to)`` on the voice timeline, or ``None``.
+
+    *rng* is the map's line range when the caller found it itself (the
+    "Coming up" card); by default :func:`map_line_range` finds it.
 
     Each edge is the midpoint of the pause before a line: the pause before
     the map and the pause before the first story, so the splice keeps one
@@ -187,7 +204,7 @@ def map_cut(script: str, transcript: dict) -> Optional[Tuple[float, float]]:
     try:
         from engine import story_breaks as sb
 
-        rng = map_line_range(script)
+        rng = rng or map_line_range(script)
         if rng is None:
             return None
         first, after = rng

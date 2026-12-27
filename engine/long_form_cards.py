@@ -17,11 +17,13 @@ episode already says. Nothing here changes a word of the audio.
    The items are the map sentence's own words, from the display copy of the
    script (``*_reader.txt``, before pronunciation respellings: "SpaceX", not
    "Space X"), split at its list commas and "then". The card is shown only
-   when every item reads as an item: 2-5 of them, each of two or more words
+   when every item reads as an item: 2-8 of them, each of two or more words
    (one word only if it is a capitalised section name such as "Spotlight"),
-   none opening on a pronoun, each fitting ``engine.titles.RUNDOWN_ITEM_MAX``
-   whole. Anything else, and any failure, renders the video as before: an
-   item is never clipped and a card is never guessed.
+   none opening on a pronoun, each fitting two rows whole
+   (``engine.titles.RUNDOWN_ITEM_TWO_ROW_MAX``). Anything else, and any
+   failure, renders the video as before: an item is never clipped and a card
+   is never guessed. A render without a card records why
+   (:func:`rundown_absent_reason`).
 
    Timing comes from :func:`engine.short_furniture.map_cut` (the Whisper
    words of the committed ``_tts.txt``), the same locator the hook Short uses
@@ -55,9 +57,16 @@ logger = logging.getLogger(__name__)
 
 #: Fewest / most map items a card shows.
 RUNDOWN_MIN_ITEMS = 2
-RUNDOWN_MAX_ITEMS = 6
-#: Words per item: a map item is a phrase, not a sentence.
+#: Dec 27 2026: 8 (was 6), and never more than RUNDOWN_MAX_ROWS rows.
+RUNDOWN_MAX_ITEMS = 8
+RUNDOWN_MAX_ROWS = 8
+#: Words per item: a map item is a phrase, not a sentence. An item over one
+#: row's words may still be one that fits two rows (Dec 27 2026).
 RUNDOWN_ITEM_MAX_WORDS = 11
+RUNDOWN_ITEM_TWO_ROW_WORDS = 17
+#: A line with no sequencing word counts as the map only when it splits into
+#: this many items (:func:`card_map_range`).
+RUNDOWN_UNCUED_MIN_ITEMS = 3
 #: The card stays this long after the map's last word (into the pause
 #: before the first story), then fades.
 RUNDOWN_HOLD_S = 1.0
@@ -78,15 +87,28 @@ SUBSCRIBE_TAIL_CLEAR_S = 30.0
 SUBSCRIBE_SECOND_MIN_EPISODE_S = 180.0
 
 _LEAD_IN_RE = re.compile(
-    r"^(?:after (?:that|this)|from (?:there|here)|next)\b[,:]?\s*"
-    r"(?:(?:comes?|come next|we look at|the hour moves to|the hour turns to)\s+)?",
+    r"^(?:after (?:that|this)|from (?:there|here)|next|still ahead|on the way)\b[,:]?\s*"
+    r"(?:(?:comes?|come next|are|is|we look at|the hour moves to|the hour turns to)\s+)?",
     re.IGNORECASE)
 #: A first comma segment that only points back at the lead ("After the
 #: polar craters", "After that foundry calendar").
-_BACK_POINTER_RE = re.compile(r"^after\s+(?:the|that|this|we)\b[^,]*$", re.IGNORECASE)
+#: Dec 27 2026: or names it in up to three words ("After Beirut").
+_BACK_POINTER_RE = re.compile(
+    r"^after\s+(?:(?:the|that|this|we)\b[^,]*|(?-i:[A-Z])[\w'’-]*(?:\s+[\w'’-]+){0,2})$",
+    re.IGNORECASE)
+#: "After that comes a halt to flights" points back and names a story too:
+#: only the words before the story go (Dec 27 2026; the story went with them).
+_NAMED_FIRST_RE = re.compile(
+    r"^\s*after\s+(?:the|that|this)\b[^,]*?\bcomes?\s+(?!next\b|after\b)", re.IGNORECASE)
 #: Splits inside a comma segment.
 _SEQUENCE_SPLIT_RE = re.compile(
-    r"\s+(?:and then|then|and later|later|plus|along with)\s+", re.IGNORECASE)
+    r"\s+(?:and then|then|and later|later(?=\s+(?:(?:an?|the)\b|(?-i:[A-Z])))|plus"
+    r"|along with|sit (?:with|alongside))\s+", re.IGNORECASE)
+#: How a list's last entry opens: what tells a list from a sentence that only
+#: has commas in it ("David Eby spent Thursday in Surrey, his fifth stop ...").
+_LIST_END_RE = re.compile(r"[,;—]\s*(?:and|plus|then)\s[^,;—]*$", re.IGNORECASE)
+#: Half a clause the commas broke off ("how Google, Amazon and Microsoft ...").
+_STRAY_OPENER_RE = re.compile(r"^(?:how|why|what|where|when)\s+\S+$", re.IGNORECASE)
 _ITEM_PREFIX_RE = re.compile(
     r"^(?:(?:and then|and later|then|and|plus|later|with|along with|also)\s+"
     # "First, X" / "first X" opens a list; "First Principles" is a name.
@@ -101,7 +123,9 @@ _ARTICLE_AND_RE = re.compile(r"\s+and\s+(?=(?:a|an|the)\s)", re.IGNORECASE)
 _TAIL_RE = re.compile(r"\b(?:then|later)\b", re.IGNORECASE)
 _ITEM_SUFFIX_RE = re.compile(
     r"\s+(?:(?:comes?|follows?)(?: next| later| after [\w'’ ]+| from there)?|"
-    r"(?:are|is) up(?: after the lead)?|"
+    r"(?:are|is) up(?: after the lead)?|(?:are|is) the later stops|"
+    r"(?:come )?in (?:their|its) usual (?:spots?|places?)|follows? this \w+|"
+    r"sits? (?:next|just (?:ahead|behind (?:it|that)))|"
     r"come in that order|in that order|(?:are|is) (?:the )?next(?: stops?)?|"
     r"later|first|after (?:that|this)|at the end|from there)$",
     re.IGNORECASE)
@@ -109,8 +133,13 @@ _ITEM_SUFFIX_RE = re.compile(
 #: lists verbs, not stories.
 _FIRST_PERSON_RE = re.compile(r"\b(?:we|we'll|we’ll|we're|we’re|I'll|I’ll)\b", re.IGNORECASE)
 _PRONOUN_START_RE = re.compile(
-    r"^(?:we|we'll|we’ll|i|you|it|they|she|he|this|that|there|"
+    r"^(?:we|we'll|we’ll|i|you|it|they|she|he"
+    # "this week's launches" is a story; "this comes later" points back.
+    r"|this(?! (?:week|weekend|month|year)['’]s\b)|that|there|"
     r"after|before|through|into|the path)\b", re.IGNORECASE)
+#: An item that runs across a full stop has the first story in it. Three
+#: letters before the stop, so "St. John" and "U.S. Senate" are not one.
+_SENTENCE_END_INSIDE_RE = re.compile(r"\w{3}[.!?]\s+[A-Z]")
 _TRAILING_PUNCT = " \t.,;:!?—–-"
 
 
@@ -131,6 +160,7 @@ def rundown_items(map_text: str) -> Optional[List[Tuple[str, int]]]:
     gates in the module docstring: a card is shown whole or not at all.
     """
     from engine.titles import RUNDOWN_ITEM_MAX, fits
+    from engine.titles import RUNDOWN_ITEM_TWO_ROW_MAX, rundown_rows
 
     text = (map_text or "").strip()
     if not text:
@@ -148,7 +178,10 @@ def rundown_items(map_text: str) -> Optional[List[Tuple[str, int]]]:
         return None
     # A first segment that only points back at the lead is not an item.
     first, first_off = segments[0]
-    if _BACK_POINTER_RE.match(first.strip()):
+    named = _NAMED_FIRST_RE.match(first)
+    if named:
+        segments[0] = (first[named.end():], first_off + named.end())
+    elif _BACK_POINTER_RE.match(first.strip()):
         segments = segments[1:]
     else:
         stripped = _LEAD_IN_RE.sub("", first.lstrip())
@@ -177,6 +210,7 @@ def rundown_items(map_text: str) -> Optional[List[Tuple[str, int]]]:
             split_pieces.append((raw, off))
     tail_at = max((m.start() for m in _TAIL_RE.finditer(text)), default=len(text))
     items: List[Tuple[str, int]] = []
+    rows = 0
     for raw, off in split_pieces:
         lead_ws = len(raw) - len(raw.lstrip())
         item = raw.strip()
@@ -188,22 +222,28 @@ def rundown_items(map_text: str) -> Optional[List[Tuple[str, int]]]:
         if not item or _BARE_CONNECTIVE_RE.match(item):
             continue
         words = item.split()
-        if len(words) > RUNDOWN_ITEM_MAX_WORDS:
+        if len(words) > RUNDOWN_ITEM_TWO_ROW_WORDS:
             return None
         if len(words) == 1 and not item[:1].isupper():
             return None
         if _PRONOUN_START_RE.match(item):
             return None
-        if not item[:1].isalnum():
+        if not item[:1].isalnum() or _STRAY_OPENER_RE.match(item) \
+                or _SENTENCE_END_INSIDE_RE.search(item):
             return None
         first_word = words[0]
         # "xAI", "iPhone", "eVTOL" keep their own case.
         if first_word[:1].islower() and first_word[1:] == first_word[1:].lower():
             item = item[:1].upper() + item[1:]
-        if not fits(item, RUNDOWN_ITEM_MAX):
+        if not fits(item, RUNDOWN_ITEM_TWO_ROW_MAX):
             return None
+        item_rows = rundown_rows(item)
+        if not all(fits(row, RUNDOWN_ITEM_MAX) for row in item_rows):
+            return None
+        rows += len(item_rows)
         items.append((item, off))
-    if not (RUNDOWN_MIN_ITEMS <= len(items) <= RUNDOWN_MAX_ITEMS):
+    if not (RUNDOWN_MIN_ITEMS <= len(items) <= RUNDOWN_MAX_ITEMS) \
+            or rows > RUNDOWN_MAX_ROWS:
         return None
     # A one-word item is a section name ("Spotlight", "Sports"), and those
     # close a map; one-word items in the middle are a list of places or
@@ -238,6 +278,48 @@ def _map_text(script_text: str, rng: Tuple[int, int]) -> str:
     return " ".join(ln.strip() for ln in lines[first:after]).strip()
 
 
+def card_map_range(script: str) -> Optional[Tuple[int, int]]:
+    """``(first, after)`` lines of the map the card lists, or ``None``.
+
+    :func:`engine.short_furniture.map_line_range` first. That one also cuts
+    the map out of the hook Short, so it asks for a sequencing word and
+    refuses any "says" or "reported", and it misses maps that have none of
+    the first ("Vandenberg flies a classified payload, a Starlink satellite
+    is falling, and the engineering angle on Falcon 9 recovery.") or one of
+    the second ("..., a reported federal stake, and a factory plan, then the
+    case against orbit"). For the card alone (Dec 27 2026) one sentence in
+    the map's place that splits into :data:`RUNDOWN_UNCUED_MIN_ITEMS` or more
+    whole items, the last of them opening on "and" or "then", is the map too;
+    one that attributes a fact or opens as a continuation also needs a
+    sequencing word or a section name. Nothing here changes what is cut from
+    a Short.
+    """
+    from engine import short_furniture as sf
+    from engine import story_breaks as sb
+    from engine.chapters import _MAP_CUE_RE
+
+    rng = sf.map_line_range(script or "")
+    if rng is not None:
+        return rng
+    first = sf.map_position(script or "")
+    if first is None:
+        return None
+    line = sb.script_lines(script)[first]
+    if len(line.split()) > sf.MAP_MAX_WORDS or line.count(",") < 2:
+        return None
+    sentences = sf._SENTENCE_SPLIT_RE.split(line)
+    if not _LIST_END_RE.search(sentences[0]) or not all(
+            sf._MAP_SENTENCE_OPENER_RE.match(s) for s in sentences[1:]):
+        return None
+    if (sf._ATTRIBUTION_RE.search(line) or sb.opens_as_continuation(line)) \
+            and not any(cue.search(line) for cue in
+                        (_MAP_CUE_RE, sf._POSITION_MAP_CUE_RE, sf._SECTION_MAP_RE)):
+        return None
+    if len(rundown_items(line) or ()) < RUNDOWN_UNCUED_MIN_ITEMS:
+        return None
+    return first, first + 1
+
+
 def rundown_card(tts_script: str, reader_script: str, transcript: dict, *,
                  audio_offset: float = 0.0) -> Optional[RundownCard]:
     """The "Coming up" card for an episode, or ``None``.
@@ -250,15 +332,20 @@ def rundown_card(tts_script: str, reader_script: str, transcript: dict, *,
     try:
         from engine import short_furniture as sf
 
-        rng = sf.map_line_range(tts_script or "")
-        if rng is None or sf.map_line_range(reader_script or "") != rng:
+        rng = card_map_range(tts_script)
+        if rng is None or card_map_range(reader_script) != rng:
             return None
-        cut = sf.map_cut(tts_script, transcript)
-        if cut is None:
-            return None
-        spoken = _map_text(reader_script, rng)
-        items = rundown_items(spoken)
-        if not items:
+        cut = items = None
+        spoken = ""
+        # The map's own line alone when the range ran on into the first story
+        # (Planetterrian Ep281, Omni View Ep243).
+        for lines in dict.fromkeys((rng, (rng[0], rng[0] + 1))):
+            spoken = _map_text(reader_script, lines)
+            items = rundown_items(spoken)
+            cut = sf.map_cut(tts_script, transcript, lines) if items else None
+            if cut:
+                break
+        if not (items and cut):
             return None
         cut_from, cut_to = (float(cut[0]) + audio_offset,
                             float(cut[1]) + audio_offset)
@@ -301,6 +388,39 @@ def rundown_card_for_episode(transcript_path, *, audio_offset: float = 0.0
     except Exception as exc:  # noqa: BLE001
         logger.warning("Rundown card skipped: %s", exc)
         return None
+
+
+def rundown_absent_reason(transcript_path) -> str:
+    """Why an episode has no "Coming up" card (Dec 27 2026), for its metrics.
+
+    ``no_map``: no map was found in the opening. By design on First
+    Principles and Unintended Consequences, which speak none since Nov 13; on
+    a news show, a map worth reading for a miss in :func:`card_map_range`.
+    ``map_not_listable``: there is a map and it does not split into whole
+    items. ``map_not_timed``: it does, and the spoken words could not be
+    found in the transcript. ``no_script``: a file the card needs is missing.
+    A zero alone had read as one fault with four different causes.
+    """
+    try:
+        tp = Path(transcript_path)
+        stem = tp.name[: -len("_transcript.json")]
+        tts = tp.with_name(stem + "_tts.txt")
+        reader = tp.with_name(stem + "_reader.txt")
+        if not (tp.name.endswith("_transcript.json") and tp.exists()
+                and tts.exists() and reader.exists()):
+            return "no_script"
+        rng = card_map_range(tts.read_text(encoding="utf-8"))
+        if rng is None:
+            return "no_map"
+        text = reader.read_text(encoding="utf-8")
+        if card_map_range(text) != rng or not any(
+                rundown_items(_map_text(text, lines))
+                for lines in (rng, (rng[0], rng[0] + 1))):
+            return "map_not_listable"
+        return "map_not_timed"
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Rundown reason skipped: %s", exc)
+        return "no_script"
 
 
 def subscribe_windows(episode_s: float, *,

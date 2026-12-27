@@ -291,6 +291,9 @@ def record_youtube_outcomes(
         if youtube_urls.get("long_form_rundown_items") is not None:
             metrics.record("long_form_rundown_items",
                            int(youtube_urls["long_form_rundown_items"]))
+        if youtube_urls.get("long_form_rundown_absent"):
+            metrics.record("long_form_rundown_absent",
+                           str(youtube_urls["long_form_rundown_absent"]))
         if youtube_urls.get("long_form_subscribe_pills") is not None:
             metrics.record("long_form_subscribe_pills",
                            int(youtube_urls["long_form_subscribe_pills"]))

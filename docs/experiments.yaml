@@ -8800,7 +8800,13 @@ experiments:
       0.480) controls stayed flat. Subscribers did not follow: 10 on 6,311
       views, 1.6 per 1,000 against 2.0. The card is on 115 of 209 renders (55%,
       target 70%). Sources: api/youtube_early_reach.json and metrics_ep*.json,
-      Dec 26. Keep the card; reaching the other 45% of renders is the open part.
+      Dec 26. Keep the card. CORRECTED the same day: 55% counted renders that
+      could not have one. Of the 94 without, 34 are First Principles and
+      Unintended Consequences (no spoken map), 5 the map-cut test arm, 24 maps
+      the Nov 29 - Dec 21 detection work already finds, and 31 real misses
+      (rundown-card-coverage-2026-12-27). And the card may not be the cause of
+      the rise: the map-cut arm had neither map nor card and held the same 0.47
+      at 30 s (long-form-skip-map-2026-11-24).
 
   - id: x-clip-without-youtube-asks-2026-11-08
     title: "The hook Short posted to X drops YouTube's subscribe pill and end card"
@@ -12202,3 +12208,37 @@ experiments:
       Not fixed: Science's weekly list is stamped 07:00 but arrives in the
       evening, and carries no abstracts, so opening it would add 40 bare
       titles. Guards tests/test_day_only_feed_dates_2026_12_25.py.
+  - id: rundown-card-coverage-2026-12-27
+    title: "The story list on long videos appears whenever the episode speaks one"
+    area: retention
+    shipped: 2026-12-27
+    readout: 2027-01-18
+    status: reading
+    metric: null
+    criteria: >
+      Read on EN long renders from the merge to January 17, leaving out those
+      whose long_form_rundown_absent is no_map on First Principles and
+      Unintended Consequences, or map_cut. HIT when long_form_rundown_items is
+      above 0 on at least 90% of them. MISS under 85%, or when any card shows
+      words that are not in the spoken map. Else INCONCLUSIVE. Baseline: 105 of
+      133 (79%) on December 12-26.
+    readout_plan: >
+      long_form_rundown_items and long_form_rundown_absent in
+      digests/*/metrics_ep*.json; for 20 cards, the items against the line
+      after the identity line in the same episode's *_reader.txt.
+    notes: >
+      Of the 523 EN long renders from Nov 9 to Dec 26, 256 had no card: 78 on
+      the two shows with no map, 65 the map-cut arm (Nov 24 - Dec 11), 27 maps
+      later detection already finds, 86 real misses. 35 of the 42 maps the
+      parser refused had one item over a single row (58 characters or 11
+      words), which dropped the whole card; it now takes two rows, whole
+      (engine.titles.rundown_rows). The rest are maps with no sequencing word
+      or with a "says"/"reported" in them, found for the card alone
+      (long_form_cards.card_map_range): the hook Short's cut reads the shared
+      detector and does not change. "After that comes X" keeps X, which seven
+      shown cards had lost. Replay on the committed files: 125 of 133 news
+      renders on December 12-26 (94%), 424 of 445 since Nov 9 (78% with the
+      code before this); no card on the 70 FPD/UC renders since Nov 13. Left
+      out on purpose: first-person maps ("We'll run ..."), one-word items in
+      lower case, openings with no map. Render only; no audio, script or
+      prompt changes. Guards tests/test_rundown_card_coverage_2026_12_27.py.
