@@ -11,8 +11,10 @@ in their own episode.
 The prompts say not to, and that did not stop it. Whether one sentence is what
 was said is an easier question than writing twenty that are, so another model
 answers it, one sentence at a time, and gives the words on the tape that show
-it (``not_said``). Words that are not on the tape show nothing, and then the
-sentence stands. What it names is written again, once, and then left out.
+it (``Talk.not_said``). Words that are not on the tape show nothing, and then
+the sentence stands. What it names is written again, once, and then left out
+(``mira_says.py`` for what is read out, ``post_interview.run_editorial_passes``
+for what is printed).
 
 Never raises, and the log carries a count, never the words: Actions logs are
 public and the episode is not published yet.
@@ -21,7 +23,8 @@ public and the episode is not published yet.
 from __future__ import annotations
 
 import logging
-from typing import Any, Dict, List
+from dataclasses import dataclass, field
+from typing import Any, Dict, List, Optional
 
 from claims_to_check import OURS_MAX, lines_of
 
@@ -41,28 +44,53 @@ def _about(app: Dict[str, Any]) -> str:
     return "\n".join(f"{name}: {' '.join(str(said).split())}" for name, said in rows if said) or "(nothing)"
 
 
-def not_said(value: Any, transcript: str, show: Any, app: Dict[str, Any]) -> List[Dict[str, str]]:
-    """The sentences of *value* that are not what was said, each as ``{"claim":
-    the sentence, "fault": what is wrong, "tape": the words that show it}``."""
-    lines = list(dict.fromkeys(lines_of(value)))[:OURS_MAX]
-    if not lines or not (transcript or "").strip():
-        return []
-    try:
-        from common import llm, load_prompt, parse_json_lenient
-        from engine.claims import fuzzy_contains
-        said = parse_json_lenient(llm(
-            load_prompt("true_to_the_talk.txt", show=show, show_name=show.name, guest_name=app.get("name") or "",
-                        about_them=_about(app), lines="\n".join(f"[{n}] {line}" for n, line in enumerate(lines, 1)),
-                        transcript=transcript),
-            temperature=0.1, max_tokens=8000, step="true_to_the_talk", model=MODEL))
-        found: List[Dict[str, str]] = []
-        for row in said.get("wrong") or []:
-            at = int(row.get("line") or 0) if str(row.get("line") or "").isdigit() else 0
-            tape, fault = (" ".join(str(row.get(k) or "").split()) for k in ("tape", "fault"))
-            if 1 <= at <= len(lines) and fault and (not tape or fuzzy_contains(tape, transcript, TAPE_SHARE)):
-                found.append({"claim": lines[at - 1], "kind": "", "fault": fault, "tape": tape})
-    except Exception:  # noqa: BLE001 — a person still reads it, and the guest after them
-        logger.exception("what we wrote was not read against the talk (non-fatal)")
-        return []
-    logger.info("%d of %d sentence(s) of ours are not what was said", len(found), len(lines))
-    return found
+@dataclass
+class Talk:
+    """One conversation, and the sentences of ours that have been read against
+    it. None is read twice: what was right the first time stays right, and only
+    what was written again is asked about again."""
+    transcript: str
+    show: Any
+    app: Dict[str, Any]
+    _read: Dict[str, Dict[str, str]] = field(default_factory=dict)
+
+    def not_said(self, value: Any) -> Optional[List[Dict[str, str]]]:
+        """The sentences of *value* that are not what was said, each as
+        ``{"claim": the sentence, "fault": what is wrong, "tape": the words that
+        show it}``. ``None`` when that could not be read, which is never []."""
+        lines = list(dict.fromkeys(lines_of(value)))
+        new = [line for line in lines if line not in self._read][:OURS_MAX]
+        if new:
+            found = self._ask(new)
+            if found is None:
+                return None
+            self._read.update({line: found.get(line, {}) for line in new})
+            logger.info("%d of %d sentence(s) of ours are not what was said", len(found), len(new))
+        return [self._read[line] for line in lines if self._read.get(line)]
+
+    def _ask(self, lines: List[str]) -> Optional[Dict[str, Dict[str, str]]]:
+        try:
+            from common import llm, load_prompt, parse_json_lenient
+            from engine.claims import fuzzy_contains
+            said = parse_json_lenient(llm(
+                load_prompt("true_to_the_talk.txt", show=self.show, show_name=self.show.name,
+                            guest_name=self.app.get("name") or "", about_them=_about(self.app),
+                            lines="\n".join(f"[{n}] {line}" for n, line in enumerate(lines, 1)),
+                            transcript=self.transcript),
+                temperature=0.1, max_tokens=8000, step="true_to_the_talk", model=MODEL))
+            found: Dict[str, Dict[str, str]] = {}
+            for row in said["wrong"]:
+                at = int(row.get("line") or 0) if str(row.get("line") or "").isdigit() else 0
+                tape, fault = (" ".join(str(row.get(k) or "").split()) for k in ("tape", "fault"))
+                if 1 <= at <= len(lines) and fault and (not tape or fuzzy_contains(tape, self.transcript, TAPE_SHARE)):
+                    found[lines[at - 1]] = {"claim": lines[at - 1], "fault": fault, "tape": tape}
+            return found
+        except Exception:  # noqa: BLE001 — a person still reads it, and the guest after them
+            logger.exception("what we wrote was not read against the talk (non-fatal)")
+            return None
+
+
+def told(row: Dict[str, str]) -> str:
+    """One of them, as the writer is told of it."""
+    heard = f'; the interview has "{row["tape"]}"' if row.get("tape") else ""
+    return f'this is not what was said: "{row["claim"]}" ({row["fault"].rstrip(".")}{heard})'

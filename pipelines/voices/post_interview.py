@@ -69,6 +69,7 @@ from learning import (  # noqa: E402
 import audio_metrics  # noqa: E402
 import claims_to_check  # noqa: E402
 import room_reader  # noqa: E402
+import true_to_the_talk  # noqa: E402
 from fire_interviews import is_closing_session  # noqa: E402
 from guest_thanks import plan_of  # noqa: E402
 from validators.schema_validators import validate_pass_output  # noqa: E402
@@ -1405,6 +1406,15 @@ class WriteAgain(ValueError):
     wrong quotes the copy, so the log, which is public, does not print it."""
 
 
+_NOT_THE_FORMAT = ("\n\nSTRICT RETRY: your previous output failed validation ({error}). Output ONLY the requested "
+                   "format, nothing else.")
+#: Asked without its own first try in front of it, a pass wrote everything
+#: afresh, and what had been right came back wrong (Dec 27 2026).
+_WHAT_IS_WRONG = ("\n\nSTRICT RETRY. This is what you wrote:\n{text}\n\nWhat is wrong with it: {error}.\nWrite it again by "
+                  "the rules above. Change what is wrong, keep what is not, and add nothing the transcript does not say. "
+                  "Output ONLY the requested format, nothing else.")
+
+
 def run_editorial_passes(transcript: str, interview: dict, app: dict,
                          only: tuple = (), unchecked: "list | None" = None) -> dict:
     """The eight passes. ``only`` some of them, with the claims list as it was
@@ -1429,11 +1439,9 @@ def run_editorial_passes(transcript: str, interview: dict, app: dict,
             unchecked=claims_to_check.for_copy(unchecked, app.get("off_limits")),
             guest_pronouns=pronoun_rule(app),
         )
-        output, error, spare = None, None, None
-        for attempt, strictness in enumerate((
-            "", "\n\nSTRICT RETRY: your previous output failed validation "
-                "({error}). Output ONLY the requested format, nothing else.",
-        )):
+        output, error, spare, again = None, None, None, ""
+        talk = true_to_the_talk.Talk(package.get("transcript_cleaned") or transcript, show, app)
+        for attempt in range(2):
             # The cleaned transcript is as long as the transcript. 6,000
             # tokens is twenty-five minutes of conversation, and every
             # episode longer than that came back cut off at the cap with
@@ -1441,8 +1449,7 @@ def run_editorial_passes(transcript: str, interview: dict, app: dict,
             budget = 6000
             if field == "transcript_cleaned":
                 budget = max(6000, min(32000, len(transcript) // 2))
-            text = llm(base_prompt + strictness.format(error=error),
-                       temperature=0.3, max_tokens=budget, step="editorial_passes")
+            text = llm(base_prompt + again, temperature=0.3, max_tokens=budget, step="editorial_passes")
             wrong: list = []
             try:
                 candidate = parse_json_lenient(text) if field in JSON_PASSES else text
@@ -1462,13 +1469,15 @@ def run_editorial_passes(transcript: str, interview: dict, app: dict,
                 validate_pass_output(field, candidate,
                                      raw=transcript if field == "transcript_cleaned" else None)
                 if field in COPY_PASSES:
+                    # Written again without it; what still says it is cut.
                     ours = claims_to_check.ours(candidate, unchecked, show, app["name"])
                     kept = claims_to_check.out_of_copy(candidate, [*(unchecked or []), *ours])
                     if kept != candidate:
-                        # Written again without it; what still says it is cut.
-                        candidate = _still_valid(field, kept, candidate)
                         wrong.append("it says something listed under WHAT NOBODY HAS CHECKED"
                                      + "".join(f", or like it: \"{c['claim']}\"" for c in ours[:4]))
+                    untrue = talk.not_said(kept) or []
+                    wrong += [true_to_the_talk.told(row) for row in untrue]
+                    candidate = _still_valid(field, claims_to_check.out_of_copy(kept, untrue), candidate)
                 if field in ABOUT_THE_GUEST and guessed(candidate, app, cohost_name()):
                     wrong.append(GUESSED)
                 if wrong:
@@ -1479,6 +1488,7 @@ def run_editorial_passes(transcript: str, interview: dict, app: dict,
                 break
             except Exception as exc:  # noqa: BLE001
                 error = str(exc)
+                again = (_WHAT_IS_WRONG if isinstance(exc, WriteAgain) else _NOT_THE_FORMAT).format(error=error, text=text)
                 logger.warning("Pass %s attempt %d invalid: %s", field, attempt + 1,
                                "something it says is wrong" if isinstance(exc, WriteAgain) else exc)
         output = spare if output is None else output
@@ -1499,13 +1509,19 @@ def run_editorial_passes(transcript: str, interview: dict, app: dict,
 
 
 def _still_valid(field: str, kept, candidate):
-    """*kept*, unless taking the sentences out left something unusable: then the
-    copy as it was, for the person who reads the list beside it."""
+    """*kept*, copy with sentences taken out of it. A plug, or the guest's own
+    draft post, with nothing left but its link is left out, and never put back:
+    one such plug used to bring back every sentence that had been taken out.
+    Notes or a newsletter that were mostly that stay as they were, for the
+    person who reads the list beside them."""
+    if isinstance(kept, dict):
+        emptied = {k for k, v in kept.items() if v != candidate.get(k) and v in ("", "{episode_url}")}
+        return {k: v for k, v in kept.items() if k not in emptied - {"twitter", "linkedin", "instagram"}}
     try:
         validate_pass_output(field, kept)
         return kept
     except Exception:  # noqa: BLE001
-        logger.warning("%s is mostly what nobody has checked; left as it is for the review", field)
+        logger.warning("%s is mostly what should not be said; left as it is for the review", field)
         return candidate
 
 

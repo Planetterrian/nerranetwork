@@ -49,7 +49,7 @@ def reader(monkeypatch):
 
 def _read(answer, *rows, value=WROTE, transcript=TALK):
     answer["text"] = json.dumps({"wrong": list(rows)})
-    return tt.not_said(value, transcript, SHOW, APP)
+    return tt.Talk(transcript, SHOW, APP).not_said(value)
 
 
 def test_a_sentence_comes_back_with_the_words_that_show_it(reader):
@@ -57,9 +57,9 @@ def test_a_sentence_comes_back_with_the_words_that_show_it(reader):
     found = _read(answer, {"line": 1, "tape": "We spent three weeks carrying the loaves up by hand", "fault": "weeks, not years"},
                   {"line": "4", "tape": "A friend of mine swears the gulls can count.", "fault": "a friend's story, told as known"})
     assert found == [
-        {"claim": "Rowan spent years carrying loaves by hand.", "kind": "", "fault": "weeks, not years",
+        {"claim": "Rowan spent years carrying loaves by hand.", "fault": "weeks, not years",
          "tape": "We spent three weeks carrying the loaves up by hand"},
-        {"claim": "The gulls can count", "kind": "", "fault": "a friend's story, told as known",
+        {"claim": "The gulls can count", "fault": "a friend's story, told as known",
          "tape": "A friend of mine swears the gulls can count."}]
     ((prompt, kw),) = asked
     assert "{{" not in prompt and TALK in prompt and "Bakes on a ferry." in prompt and "https://rowanbakes.com" in prompt
@@ -84,13 +84,34 @@ def test_there_is_nothing_to_copy_when_nobody_said_it(reader):
     assert found["claim"] == "Rowan thinks ovens are a mistake." and found["tape"] == ""
 
 
-def test_it_never_costs_an_episode_anything(reader, caplog):
+def test_a_reader_that_fails_is_not_a_reader_that_found_nothing(reader):
     asked, answer = reader
-    for broken in (RuntimeError("xAI said no"), "not json", '["a list"]', '{"wrong": "nothing"}', '{"wrong": [3]}'):
+    talk = tt.Talk(TALK, SHOW, APP)
+    for broken in (RuntimeError("xAI said no"), "not json", '["a list"]', '{"wrong": [3]}', '{"faults": []}'):
         answer["text"] = broken
-        assert tt.not_said(WROTE, TALK, SHOW, APP) == []
+        assert talk.not_said(WROTE) is None
+    answer["text"] = '{"wrong": []}'
+    assert talk.not_said(WROTE) == [], "and it is asked again when there is another try"
     asked.clear()
-    assert tt.not_said(WROTE, "", SHOW, APP) == [] and tt.not_said({}, TALK, SHOW, APP) == [] and not asked
+    assert talk.not_said({}) == [] and not asked
+
+
+def test_no_sentence_is_read_twice(reader):
+    asked, answer = reader
+    talk, wrong = tt.Talk(TALK, SHOW, APP), {"line": 1, "tape": "", "fault": "weeks, not years"}
+    answer["text"] = json.dumps({"wrong": [wrong]})
+    first = talk.not_said(WROTE)
+    again = {**WROTE, "notes": "Rowan spent three weeks carrying loaves by hand. Rowan thinks ovens are a mistake."}
+    answer["text"] = '{"wrong": []}'
+    assert talk.not_said(again) == first, "the post still says it, and it is still wrong"
+    assert "\n[1] Rowan spent three weeks carrying loaves by hand.\n\n" in asked[1][0], "only what is new is asked about"
+
+
+def test_the_writer_is_told_what_the_interview_has():
+    row = {"claim": "Rowan spent years carrying loaves.", "fault": "Weeks, not years.", "tape": "three weeks"}
+    assert tt.told(row) == ('this is not what was said: "Rowan spent years carrying loaves." (Weeks, not years; '
+                            'the interview has "three weeks")')
+    assert tt.told({**row, "tape": ""}).endswith("(Weeks, not years)")
 
 
 def test_the_public_log_has_a_count_and_no_words(reader, caplog):
