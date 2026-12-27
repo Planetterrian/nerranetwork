@@ -331,6 +331,7 @@ def pre_fetch(config, *, episode_num: int | None = None, today_str: str | None =
 
     # Fetch market indices
     context["market_indices"] = _fetch_market_indices()
+    context["weekend_close_day"] = _weekend_close_day()
 
     # Refresh NASDAQ benchmark state (inception/YTD/current close + alpha)
     # and expose a prompt-ready block. Save immediately so the dashboard
@@ -3192,6 +3193,15 @@ def _compute_benchmark_state(tracker: dict) -> None:
         ytd_anchor = datetime.date(today.year, 1, 2)
         ytd_close = _fetch_nasdaq_close(ytd_anchor)
         if ytd_close is not None:
+            # The year that just ended, kept so the first days of January
+            # have a figure to state (see ``_year_not_started``).
+            old_start = meta.get("nasdaq_ytd_start_close")
+            if (meta.get("nasdaq_ytd_year") == today.year - 1
+                    and isinstance(old_start, (int, float))
+                    and math.isfinite(old_start) and old_start > 0):
+                meta["nasdaq_last_year"] = today.year - 1
+                meta["nasdaq_last_year_pct"] = round(
+                    ((ytd_close - old_start) / old_start) * 100, 2)
             meta["nasdaq_ytd_start_close"] = round(ytd_close, 2)
             meta["nasdaq_ytd_year"] = today.year
 
@@ -3982,6 +3992,28 @@ def _alpha_scope(summary: dict) -> dict:
     }
 
 
+def _weekend_close_day() -> str:
+    """The weekday a weekend episode's closes belong to, for both prompts.
+
+    They said "Friday's closes" outright, so on Dec 26 and 27 2026 the show
+    aired "Wall Street closed Friday" when Friday was Christmas and the
+    figures were Thursday's. An ordinary week still reads "Friday"."""
+    from engine.market_calendar import previous_session
+
+    today = datetime.date.today()
+    if today.weekday() < 5:
+        return "Friday"
+    return previous_session(today).strftime("%A")
+
+
+def _year_not_started() -> bool:
+    """True until the year's first session has closed: 1 January to the
+    morning of the first trading day."""
+    from engine.market_calendar import close_session_date
+
+    return close_session_date().year < datetime.date.today().year
+
+
 def _build_benchmark_block(tracker: dict) -> str:
     """One-line benchmark block fed to the digest/podcast prompt.
 
@@ -4019,6 +4051,20 @@ def _build_benchmark_block(tracker: dict) -> str:
             return "n/a"
         return f"{v:+.2f}%"
 
+    # Before the year's first session closes the index has no year-to-date
+    # move: "+0.00%" is arithmetic, not a market fact, and it would air four
+    # mornings running (Jan 1-4 2027). State the year that ended instead.
+    no_ytd = ""
+    today = datetime.date.today()
+    if _year_not_started():
+        no_ytd = (f"no {today.year} session has closed yet, so there is no "
+                  f"year-to-date move")
+        meta = tracker.get("metadata", {}) or {}
+        last_pct = meta.get("nasdaq_last_year_pct")
+        if (meta.get("nasdaq_last_year") == today.year - 1
+                and isinstance(last_pct, (int, float)) and math.isfinite(last_pct)):
+            no_ytd = f"finished {today.year - 1} {_sign(last_pct)} for the year; {no_ytd}"
+
     # Two DIFFERENT scores exist and episodes have spoken them
     # interchangeably (+11% one day, -13.1% the Sunday recap — July 2026
     # review). Label them so the script can never conflate the two.
@@ -4047,7 +4093,7 @@ def _build_benchmark_block(tracker: dict) -> str:
              f"exited on whatever day the evaluating run happened to look, "
              f"so they cannot answer whether these rules beat the index. "
              f"The earlier record remains published as history. "),
-            _sign, since=_record_start_phrase(tracker))
+            _sign, since=_record_start_phrase(tracker), no_ytd=no_ytd)
     matched_alpha, matched_n = _sc["alpha"], _sc["n"]
     _port, _idx = _sc.get("portfolio"), _sc.get("index")
     _t, _sig, _n_label = _sc.get("t"), _sc.get("significant"), _sc["label"]
@@ -4132,7 +4178,7 @@ def _build_benchmark_block(tracker: dict) -> str:
     return _compose_benchmark(close, bench_ytd, bench_itd, alpha_ytd,
                               alpha_itd, portfolio_ytd, portfolio_itd,
                               matched_line, _sign,
-                              since=_record_start_phrase(tracker))
+                              since=_record_start_phrase(tracker), no_ytd=no_ytd)
 
 
 def _record_start_phrase(tracker: dict) -> str:
@@ -4157,8 +4203,9 @@ def _record_start_phrase(tracker: dict) -> str:
 
 def _compose_benchmark(close, bench_ytd, bench_itd, alpha_ytd, alpha_itd,
                        portfolio_ytd, portfolio_itd, matched_line, _sign,
-                       since="since inception"):
-    """Render the scoreboard text once, for every caller path."""
+                       since="since inception", no_ytd=""):
+    """Render the scoreboard text once, for every caller path. *no_ytd*
+    replaces the YTD figures while the year has no closed session."""
     if close is None:
         # Live index quote failed (NaN/missing) — still speak the
         # scoreboard when we have it (MIT Ep117 went silent on alpha even
@@ -4179,17 +4226,24 @@ def _compose_benchmark(close, bench_ytd, bench_itd, alpha_ytd, alpha_itd,
             "versus the NASDAQ today."
         )
 
+    if no_ytd:
+        index_move, port_ytd, gap_ytd = no_ytd, "", ""
+    else:
+        index_move = f"YTD {_sign(bench_ytd)}"
+        port_ytd = f"YTD {_sign(portfolio_ytd)} / "
+        gap_ytd = f"YTD {_sign(alpha_ytd)} / "
+
     return (
         f"NASDAQ Composite ^IXIC: {close:,.0f} "
-        f"(YTD {_sign(bench_ytd)}, {since} {_sign(bench_itd)}).\n"
+        f"({index_move}, {since} {_sign(bench_itd)}).\n"
         f"SCOREBOARD — two different measures; ALWAYS name the measure when "
         f"speaking a number, never mix them in one sentence:\n"
         f"{matched_line}\n"
         f"2) BUY-AND-HOLD GAP (context only; NOT capital-matched — the sim "
         f"holds one $1,000 position at a time while the index compounds "
-        f"fully invested): portfolio YTD {_sign(portfolio_ytd)} / "
-        f"{since} {_sign(portfolio_itd)}; gap vs NASDAQ YTD "
-        f"{_sign(alpha_ytd)} / {since} {_sign(alpha_itd)}."
+        f"fully invested): portfolio {port_ytd}"
+        f"{since} {_sign(portfolio_itd)}; gap vs NASDAQ "
+        f"{gap_ytd}{since} {_sign(alpha_itd)}."
     )
 
 
