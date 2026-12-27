@@ -172,6 +172,31 @@ def _link_label(url: str) -> str:
     return host[4:] if host.startswith("www.") else host
 
 
+def _after_the_points(body: str) -> list:
+    """The paragraphs that follow the bullets in "What we talked about".
+
+    Dec 27 2026: the notes end by saying who the guest is and, where the
+    subject needs one, with a caution ("nothing here is medical advice"). The
+    podcast apps carried both and the episode's own page printed the bullets
+    alone, so a caution was missing from the page that needed it.
+    """
+    blocks = [b.strip() for b in re.split(r"\n\s*\n", _strip_rules(body)) if b.strip()]
+    last = max((i for i, b in enumerate(blocks) if _BULLET_RE.search(b)), default=-1)
+    return [" ".join(b.split()) for b in blocks[last + 1:]
+            if not re.fullmatch(r"\*\*[^*]+\*\*:?", b)]
+
+
+def _adds_to(note: str, already: str) -> bool:
+    """Whether *note* says anything *already* does not.
+
+    "Ada Example is the founder of Northwind." under a heading that reads "Ada
+    Example, Founder, Northwind" does not. Words are compared by how they
+    begin, so "qualifies" and "qualify" are one word."""
+    def begins(text):
+        return {w[:5] for w in re.findall(r"[^\W_]{4,}", text.lower())}
+    return len(begins(note) - begins(already)) >= 2
+
+
 def parse_interview_digest(md_text: str) -> dict:
     """Read the interview structure out of one committed digest.
 
@@ -189,6 +214,9 @@ def parse_interview_digest(md_text: str) -> dict:
         "audio_url": "",
         "takeaway": "",
         "talking_points": [],
+        # What the notes say after the bullets, unless the top of the page
+        # has said it (see _after_the_points).
+        "closing_notes": [],
         "guest_links": [],
         # Oct 25 2026: the photo from the guest's public profile, from the
         # summaries record (pipelines/voices/profile_photo.py); "" when none.
@@ -247,6 +275,7 @@ def parse_interview_digest(md_text: str) -> dict:
             result["talking_points"] = [
                 " ".join(b.split()) for b in _BULLET_RE.findall(body)
             ]
+            result["closing_notes"] = _after_the_points(body)
 
         elif low.startswith(_SECTION_LINKS):
             seen = {item["url"] for item in result["guest_links"]}
@@ -263,6 +292,9 @@ def parse_interview_digest(md_text: str) -> dict:
             result["has_transcript"] = bool(_strip_rules(body))
             result["cohost"] = cohost_label(body, result["guest_name"])
 
+    already = " ".join(result[key] for key in (
+        "guest_name", "guest_identifier", "guest_blurb", "came_to_talk_about", "takeaway"))
+    result["closing_notes"] = [n for n in result["closing_notes"] if _adds_to(n, already)]
     return result
 
 

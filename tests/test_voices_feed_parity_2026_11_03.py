@@ -338,7 +338,8 @@ class TestTheAboutSection:
     def test_the_source_never_prints_bio_or_placeholder(self):
         body = PUB.split("def write_episode_digest")[1].split("\ndef ")[0]
         assert 'bio or f"{name} joined Mira' not in body
-        assert "is_guest_prose(bio)" in body
+        assert "guest_introduction(app)" in body and 'app.get("bio")' not in body
+        assert "is_guest_prose(bio)" in PUB.split("def guest_introduction")[1].split("\ndef ")[0]
 
 
 # ---------------------------------------------------------------------------

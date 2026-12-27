@@ -2455,8 +2455,9 @@ def generate_blog_post_html(
     if interview:
         # Talking points are model prose with markdown emphasis; render it
         # the way the body renders it rather than printing the asterisks.
-        interview["talking_points_html"] = [
-            _md_inline(str(p)) for p in interview.get("talking_points") or []]
+        for key in ("talking_points", "closing_notes"):
+            interview[f"{key}_html"] = [
+                _md_inline(str(p)) for p in interview.get(key) or []]
         # The chapter section reads a chapters_epNNN.json these shows never
         # write; the record's chapters (already gated by the transcript in
         # engine.interviews) take its place, in the shape the section wants.

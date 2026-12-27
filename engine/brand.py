@@ -41,6 +41,11 @@ from __future__ import annotations
 # ``shows/_defaults.yaml`` is a directory-facing field and stays what it is).
 CONTACT_EMAIL = "hello@nerranetwork.com"
 
+#: The network's own account on X, the one a guest is asked to tag. Dec 27
+#: 2026: the note a guest gets on publish day still named a show's account,
+#: which no interview episode has been posted from since Oct 10.
+NETWORK_X_HANDLE = "@nerranetwork"
+
 
 # ---------------------------------------------------------------------------
 # The one ask for the email (Dec 1 2026)

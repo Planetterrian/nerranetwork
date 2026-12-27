@@ -818,6 +818,7 @@
 .nn-iv-points { margin: 0; padding-left: 1.15rem; }
 .nn-iv-points li { margin-bottom: 0.6rem; line-height: 1.55; }
 .nn-iv-points li:last-child { margin-bottom: 0; }
+.nn-iv-card .nn-iv-note { margin-top: 0.9rem; color: var(--nn-text-secondary); font-size: 0.95rem; }
 .nn-iv-next {
     max-width: 900px; margin: 0 auto var(--sp-8); padding: 0 var(--sp-6);
     display: grid; gap: 0.8rem;
@@ -835,8 +836,12 @@
     color: var(--nn-text-muted); margin-bottom: 0.35rem;
 }
 .nn-iv-next-title { font-weight: 600; line-height: 1.35; }
+/* The chapters, the transcript and what follows them: one column, in line
+   with the opening above. */
+.blog-article-wrap[data-one-column] { max-width: 900px; grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 640px) {
     .nn-iv-hero, .nn-iv-card, .nn-iv-next { padding: 0 var(--sp-4); }
+    .blog-article-wrap[data-one-column] { padding-left: var(--sp-4); padding-right: var(--sp-4); }
 }
 
 

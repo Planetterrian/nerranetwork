@@ -1870,6 +1870,7 @@ async function handleEditorialDecision(req: Request, env: Env): Promise<Response
   if (body.decision === "approve") {
     // Gate 1 cleared → open gate 2: email the guest their review link.
     if (!interview || !app) return json({ error: "interview/application not found" }, 404);
+    const intro = await saveIntroduction(env, app, body.introduction);
     await sb(env, "PATCH", `interviews?id=eq.${interview.id}`, { status: "guest_review" });
     const link = `https://api.nerranetwork.com/voices/review/${pkg.guest_review_token}`;
     // Sept 22 2026. Meridan Zerner's episode ran seventeen minutes because
@@ -1913,11 +1914,12 @@ async function handleEditorialDecision(req: Request, env: Env): Promise<Response
        field since we spoke. That follow-up is the part of this show I care
        most about: almost nobody goes back to check.</p>
        <p>One more thing, and it is the part guests tell me they care about
-       most: when this publishes I write a full post for the episode.
-       There is a box on that page for anything you would like a listener
-       to find next: a short biography in your own words, your site or
-       book, papers or talks worth reading. Whatever you put there goes in
-       the post.</p>
+       most: when this publishes I write a full post for the episode. The
+       review page shows how it introduces you: your title, your company,
+       your links and a line or two about you. Please check those, and
+       change whatever is wrong or missing. There is a box, too, for
+       anything you would like a listener to find next: your book, papers
+       or talks worth reading.</p>
        <p>If I don't hear from you by ${esc(pacificTime(pkg.guest_review_deadline, null, true))}, I'll take
        that as approval, and I'll remind you a few days before. You can always ask
        for changes after publication too.</p>
@@ -1928,7 +1930,7 @@ async function handleEditorialDecision(req: Request, env: Env): Promise<Response
       deadline: pkg.guest_review_deadline, resolved: open.length,
       message: `Approved at ${pacificTime(now)}. Mira emailed ${app.name ?? "the guest"} (${app.email}) ` +
         `${open.length ? "the new cut, with the changes they asked for listed" : "the review link"}. ` +
-        `Their deadline: ${pacificTime(pkg.guest_review_deadline, null, true)}.` });
+        `Their deadline: ${pacificTime(pkg.guest_review_deadline, null, true)}.${introductionSaid(intro)}` });
   }
   await sb(env, "PATCH", `interviews?id=eq.${pkg.interview_id}`, { status: "failed" });
   await slack(env, `${show.shortLabel}: Patrick KILLED package ${pkg.id}`);
@@ -1954,6 +1956,7 @@ async function correctionMade(env: Env, pkg: any, body: any): Promise<Response> 
       r && !r.resolved && r.kind === "correction" ? { ...r, resolved: true, resolved_at: now, resolved_by: "patrick" } : r),
   });
   const { app, show } = await interviewWithApp(env, pkg.interview_id);
+  const intro = await saveIntroduction(env, app, body.introduction);
   let dispatched = true;
   try {
     await approveAndDispatch(env, { ...pkg, guest_reviewed_at: pkg.guest_reviewed_at ?? corr.at ?? now },
@@ -1984,7 +1987,7 @@ async function correctionMade(env: Env, pkg: any, body: any): Promise<Response> 
     message: `Correction marked made at ${pacificTime(now)}. ${app?.name ?? "The guest"}'s approval stands; ` +
       `${dispatched ? "the episode is ready to publish"
         : "telling GitHub failed, so it is tried again every day and you get an email when it is ready to publish"}. ` +
-      `${emailed ? `Mira emailed ${emailed} to say it is done.` : "No email address on file, so nobody was emailed."}` });
+      `${emailed ? `Mira emailed ${emailed} to say it is done.` : "No email address on file, so nobody was emailed."}${introductionSaid(intro)}` });
 }
 
 /** Promote or drop one proposed lesson. Scoped by the package's review token
@@ -2372,6 +2375,257 @@ export function suggestedNoteToGuest(pkg: any, run: any, now = Date.now()): stri
   return parts.join("\n\n");
 }
 
+// -- How the episode introduces the guest (Dec 27 2026) ------------------------
+// Five waiting interviews were published on a private copy before anybody was
+// asked to approve them. Four of the five pages said nothing about who had been
+// talking: those guests had booked without applying, so no title, company or
+// link was on file, and nobody had been shown that. The review page called a
+// recording and a transcript "what would be published". Both review pages now
+// carry what the episode's page will print about the guest, in boxes. What
+// somebody changes there is written to the application, which is where
+// pipelines/voices/publish_episode.py reads it.
+
+export type Introduction = { title: string; organization: string; links: string[]; bio: string };
+/** [what, as it was, as it is now]. */
+export type IntroductionChange = [string, string, string];
+
+const LINK_HANDLE_HOSTS: Record<string, string> = {
+  x: "https://x.com/", twitter: "https://x.com/", github: "https://github.com/", instagram: "https://instagram.com/",
+};
+const FREE_LINK_KEYS = ["raw", "urls", "links"];
+const BARE_DOMAIN_RE = /^(?:https?:\/\/)?[\w.-]+\.[a-z]{2,}(?:\/\S*)?$/i;
+
+function cleanLink(value: unknown, key = ""): string {
+  let text = String(value ?? "").trim().replace(/^[,;]+|[,;]+$/g, "").trim();
+  const handleHost = LINK_HANDLE_HOSTS[key.toLowerCase()];
+  if (text.startsWith("@") && handleHost) return handleHost + text.slice(1);
+  text = (text.split(/\s+/)[0] ?? "").replace(/^https?:\/\//i, (scheme) => scheme.toLowerCase());
+  if (!text) return "";
+  if (!/^https?:\/\//.test(text)) {
+    if (!text.includes(".") || text.startsWith("@")) return "";
+    text = `https://${text}`;
+  }
+  return text.replace(/[/.,]+$/, "");
+}
+
+/** The guest's links as the episode's page lists them, their own site before
+ *  any social profile: guest_links in pipelines/voices/common.py. Both are read
+ *  against tests/fixtures/guest_introduction.json. */
+export function postLinks(raw: any): string[] {
+  const byKey: Record<string, unknown> = typeof raw === "string" ? { raw } : Array.isArray(raw) ? { urls: raw }
+    : raw && typeof raw === "object" ? raw : {};
+  const out: string[] = [];
+  for (const [key, value] of Object.entries(byKey)) {
+    const free = FREE_LINK_KEYS.includes(key);
+    let values: unknown[] = Array.isArray(value) ? value : [value];
+    if (free) values = values.flatMap((v) => String(v ?? "").split(/[,\n]+/));
+    for (const v of values) {
+      const url = cleanLink(v, free ? "" : key);
+      if (url && !out.some((u) => u.toLowerCase() === url.toLowerCase())) out.push(url);
+    }
+  }
+  const social = (u: string) => Number([...PROFILE_SOCIAL_HOSTS, "mastodon"].some((h) => u.toLowerCase().includes(h)));
+  return out.sort((a, b) => social(a) - social(b));
+}
+
+/** engine/interviews.py is_guest_prose: the page prints a bio as the guest's
+ *  own words only when it is a sentence, never a label or an address. */
+export function isGuestProse(text: unknown): boolean {
+  const flat = String(text ?? "").split(/\s+/).filter(Boolean).join(" ");
+  if (!flat || BARE_DOMAIN_RE.test(flat) || /joined Mira for this conversation\.?$/.test(flat)) return false;
+  const words = flat.split(" ").length;
+  return words >= 12 || (words >= 4 && /[.!?\u2026]['")\u201d]?$/.test(flat));
+}
+
+/** A bio that is only an address is printed as a link. */
+function bioAsLink(bio: string): string {
+  const md = bio.match(/^\[[^\]]+\]\((https?:\/\/[^)\s]+)\)$/);
+  if (md) return md[1];
+  if (/\s/.test(bio)) return "";
+  if (/^https?:\/\//.test(bio)) return bio;
+  return BARE_DOMAIN_RE.test(bio) ? `https://${bio}` : "";
+}
+
+export function guestIntroduction(app: any): Introduction {
+  const bio = String(app?.bio ?? "").trim();
+  const links = postLinks(app?.links);
+  const stray = isGuestProse(bio) ? "" : bioAsLink(bio);
+  if (stray && !links.some((u) => u.toLowerCase() === stray.toLowerCase())) links.push(stray);
+  return { title: String(app?.title ?? "").trim(), organization: String(app?.organization ?? "").trim(),
+           links, bio: isGuestProse(bio) ? bio : "" };
+}
+
+/** Somebody's words as one line that is safe inside the post's markdown. */
+const oneLine = (value: unknown, max: number): string =>
+  String(value ?? "").replace(/[\u0000-\u001f\u007f<>*`]+/g, " ").replace(/\s+/g, " ").trim()
+    .replace(/^#+\s*/, "").slice(0, max).trim();
+
+/** The links column once somebody has edited the list: an address keeps the
+ *  key it was given under, and a new one is kept as a plain address. */
+function linksColumn(before: any, urls: string[]): Record<string, unknown> | null {
+  const kept: Record<string, unknown> = {};
+  const left = [...urls];
+  if (before && typeof before === "object" && !Array.isArray(before)) {
+    for (const [key, value] of Object.entries(before)) {
+      if (FREE_LINK_KEYS.includes(key) || typeof value !== "string") continue;
+      const at = left.findIndex((u) => u.toLowerCase() === cleanLink(value, key).toLowerCase());
+      if (at >= 0) kept[key] = left.splice(at, 1)[0];
+    }
+  }
+  if (left.length) kept.urls = left;
+  return Object.keys(kept).length ? kept : null;
+}
+
+/** What a review page sent, against what is on file. The pages send only the
+ *  boxes somebody changed, so a page opened before another one was saved never
+ *  puts the old words back. */
+export function introductionChanges(app: any, sent: any):
+    { patch: Record<string, unknown>; changes: IntroductionChange[] } {
+  const now = guestIntroduction(app);
+  const patch: Record<string, unknown> = {};
+  const changes: IntroductionChange[] = [];
+  const line = (key: "title" | "organization" | "bio", what: string, max: number) => {
+    if (typeof sent?.[key] !== "string") return;
+    let value = oneLine(sent[key], max);
+    // A sentence without its full stop reads as a label and is not printed.
+    if (key === "bio" && value && !/[.!?\u2026]['")\u201d]?$/.test(value)) value += ".";
+    if (value === oneLine(now[key], max)) return;
+    patch[key] = value || null;
+    changes.push([what, now[key], value]);
+  };
+  line("title", "Title", 200);
+  line("organization", "Company", 200);
+  if (typeof sent?.links === "string") {
+    const urls = postLinks({ urls: sent.links.split(/[\s,]+/).filter((u: string) => u.length <= 300 && asUrl(u)).slice(0, 10) });
+    if (urls.join("\n").toLowerCase() !== now.links.join("\n").toLowerCase()) {
+      patch.links = linksColumn(app?.links, urls);
+      if (!now.bio && bioAsLink(String(app?.bio ?? "").trim())) patch.bio = null; // it is in the list now, or was taken out
+      changes.push(["Links", now.links.join("\n"), urls.join("\n")]);
+    }
+  }
+  line("bio", "About them", 4000);
+  return { patch, changes };
+}
+
+type SavedIntroduction = { app: any; changes: IntroductionChange[]; saved: boolean };
+
+/** Write the changes to the application. A failure is reported, never thrown:
+ *  the decision that came with them still has to be recorded. */
+async function saveIntroduction(env: Env, app: any, sent: any): Promise<SavedIntroduction> {
+  const { patch, changes } = introductionChanges(app, sent);
+  if (!app?.id || !changes.length) return { app, changes: [], saved: true };
+  try {
+    const rows = await sb(env, "PATCH", `guest_applications?id=eq.${app.id}`, patch, "return=representation");
+    return { app: rows?.[0] ?? { ...app, ...patch }, changes, saved: true };
+  } catch (err: any) {
+    console.error(`introduction not saved for application ${app.id}: ${err?.message ?? err}`);
+    return { app, changes, saved: false };
+  }
+}
+
+/** The same, for the reply to Patrick's own click on the gate-1 page. */
+function introductionSaid(intro: SavedIntroduction): string {
+  if (!intro.changes.length) return "";
+  return intro.saved ? " How the page introduces them is saved."
+    : " How the page introduces them could NOT be saved: please put it on their application by hand.";
+}
+
+/** The facts, for a receipt. */
+export function introductionLine(app: any, whose = "your"): string {
+  const i = guestIntroduction(app);
+  return [[i.title, i.organization].filter(Boolean).join(", "), ...i.links].filter(Boolean).join("\n")
+    || `Nothing on file but ${whose} name`;
+}
+
+/** What changed, for Patrick, with anything the recording or the page's own
+ *  words still say the old way: a company name, or an address Mira read aloud. */
+export function introductionNoteHtml(intro: SavedIntroduction, pkg: any): string {
+  if (!intro.changes.length) return "";
+  const host = (u: string) => asUrl(u)?.hostname.replace(/^www\./, "").toLowerCase() ?? "";
+  const old = intro.changes.flatMap(([what, was, now]) => what === "Company" ? [was]
+    : what === "Links" ? was.split("\n").map(host).filter((h) => h && !now.split("\n").map(host).includes(h)) : []);
+  const still = (text: string) => old.filter((o) => o && text.toLowerCase().includes(o.toLowerCase()))
+    .map((o) => `\u201c${esc(o)}\u201d`).join(" and ");
+  const copy = socialCopy(pkg);
+  const aired = still(String(pkg?.edit_transcript ?? ""));
+  // The notes end on a "Find" list of links, which the publisher writes again
+  // from the application, so only the words before it can be out of date.
+  const printed = still([String(pkg?.episode_notes ?? "").replace(/\n+Find [^\n]*:\n[^]*$/, ""),
+    copy.hook, ...(Array.isArray(copy.titles) ? copy.titles : [])].join("\n"));
+  return "<p><b>How the episode introduces them was changed:</b></p>" +
+    receiptHtml(intro.changes.map(([what, was, now]) =>
+      [what, `${now || "(taken out)"}${was ? `\nit was: ${quoteOf(was, 600)}` : ""}`])) +
+    (intro.saved ? "" : "<p>It could not be saved, so please put it on their application by hand.</p>") +
+    (aired ? `<p>The recording still says ${aired}. ` +
+      "If that was wrong, Mira has to record the line again before you publish.</p>" : "") +
+    (printed ? `<p>The notes or the headline still say ${printed}, and they are printed as they stand.</p>` : "");
+}
+
+function socialCopy(pkg: any): any {
+  if (typeof pkg?.social_copy !== "string") return pkg?.social_copy ?? {};
+  try { return JSON.parse(pkg.social_copy) ?? {}; } catch { return {}; }
+}
+
+/** What the episode is called and how its page opens, once the package has them. */
+export function headlineHtml(pkg: any, forGuest: boolean): string {
+  const copy = socialCopy(pkg);
+  const title = (Array.isArray(copy.titles) ? copy.titles : []).map((t: unknown) => String(t ?? "").trim())
+    .find((t: string) => t.split(/\s+/).length >= 3 && !/[:\u2026]|\.\.$/.test(t)) ?? "";
+  const hook = String(copy.hook ?? "").trim();
+  return (title ? `<p>In podcast apps the episode is called <b>${esc(title)}</b></p>` : "") +
+    (hook ? `<p>On its page, under ${forGuest ? "your" : "their"} name: <em>${esc(hook)}</em></p>` : "");
+}
+
+const INTRO_BOX = 'autocomplete="off" style="display:block;width:100%;box-sizing:border-box;font:inherit;' +
+  'padding:.5rem;margin:.2rem 0 .8rem;border:1px solid #cbd5e0;border-radius:6px"';
+
+/** The boxes on both review pages, filled in with what is on file. */
+export function introductionHtml(app: any, forGuest: boolean): string {
+  const i = guestIntroduction(app);
+  const nothing = !i.title && !i.organization && !i.links.length && !i.bio;
+  const photo = String(app?.profile_photo_url ?? "");
+  const box = (id: string, label: string, value: string, hint: string, rows = 0) =>
+    `<label>${label}` + (rows
+      ? `<textarea id="${id}" rows="${rows}" ${INTRO_BOX} placeholder="${hint}">${esc(value)}</textarea>`
+      : `<input id="${id}" maxlength="200" ${INTRO_BOX} value="${esc(value)}" placeholder="${hint}">`) + "</label>";
+  return (nothing
+      ? `<p style="background:#fffbeb;border-left:6px solid #b45309;border-radius:8px;padding:.8rem 1rem">${forGuest
+          ? "We have nothing on file that says who you are, so the page would give your name and nothing else. Please fill these in: a listener who likes what you said looks here next."
+          : "Nothing is on file that says who they are; a guest who books without applying gives only a name and an address. Their own page asks them. Fill in what you know."}</p>`
+      : `<p>${forGuest
+          ? "This is what the episode's page says about you. Change anything that is wrong or out of date, and fill in what is empty."
+          : "This is what the episode's page says about them. A change here is saved with your decision."}</p>`) +
+    box("introTitle", forGuest ? "Your title" : "Title", i.title, "For example: Co-founder") +
+    box("introOrg", forGuest ? "Your company or organization" : "Company or organization", i.organization, "") +
+    box("introLinks", forGuest ? "Where people can find you, one link a line" : "Links, one a line",
+        i.links.join("\n"), "Your site first, then a profile", Math.max(2, i.links.length)) +
+    box("introBio", forGuest ? "About you, in a sentence or two of your own" : "About them, in their own words",
+        i.bio, "", Math.min(12, Math.max(3, Math.ceil(i.bio.length / 70)))) +
+    (/^https:\/\//.test(photo)
+      ? `<p><img src="${esc(photo)}" alt="" width="64" height="64" style="border-radius:50%;vertical-align:middle;margin-right:.6rem">` +
+        `This picture, from ${forGuest ? "your" : "their"} public profile, goes beside ${forGuest ? "your" : "their"} name.` +
+        `${forGuest ? " If you would like another one, or none, say so under \u201cApprove, with a small correction\u201d." : ""}</p>`
+      : `<p style="color:#4a5568;font-size:.95rem">If one of the links is ${forGuest ? "your" : "their"} LinkedIn or X profile, ` +
+        `the picture from it goes beside ${forGuest ? "your" : "their"} name.</p>`);
+}
+
+/** Both pages' script: the boxes somebody changed, and only those. */
+export const INTRODUCTION_JS = `
+const INTRO = [['title','introTitle'],['organization','introOrg'],['links','introLinks'],['bio','introBio']];
+function introduction(){
+  const out = {};
+  INTRO.forEach(function(p){
+    const el = document.getElementById(p[1]);
+    if (el && el.value !== el.defaultValue) out[p[0]] = el.value;
+  });
+  return out;
+}
+function badLink(){
+  const el = document.getElementById('introLinks');
+  if (!el || el.value === el.defaultValue) return '';
+  return el.value.split(/[\\s,]+/).filter(Boolean).find(function(u){ return !/^(https?:\\/\\/)?[^@\\s]+\\.[^@\\s]+$/i.test(u); }) || '';
+}`;
+
 const STATE_COLORS: Record<string, [string, string]> = {
   waiting: ["#fffbeb", "#b45309"], with_patrick: ["#f7fafc", "#4a5568"], with_guest: ["#eff6ff", "#1d4ed8"],
   correction_pending: ["#fff7ed", "#c2410c"], changes_pending: ["#fff7ed", "#c2410c"],
@@ -2402,7 +2656,7 @@ const FOLLOWUP_LABEL: Record<string, string> = {
 /** What the database now holds for a guest's submission, as rows for the
  *  page's receipt and the email copy. Built from the package as re-read
  *  after the writes, not from what the browser sent. */
-export function guestReceipt(pkg: any, decision: GuestDecision): Array<[string, string]> {
+export function guestReceipt(pkg: any, decision: GuestDecision, app?: any): Array<[string, string]> {
   const rows: Array<[string, string]> = [["Your choice", DECISION_LABEL[decision]]];
   if (pkg?.guest_reviewed_at) rows.push(["Recorded", pacificTime(pkg.guest_reviewed_at)]);
   const req = (Array.isArray(pkg?.guest_redactions) ? pkg.guest_redactions : []).slice(-1)[0];
@@ -2414,16 +2668,22 @@ export function guestReceipt(pkg: any, decision: GuestDecision): Array<[string, 
     rows.push([`Lines marked for cutting (${windows.length})`,
       windows.map((w: any) => quoteOf(w?.line, 160)).join("\n")]);
   }
+  if (app) rows.push(["How the episode introduces you", introductionLine(app)]);
   rows.push(["Your answer to Mira's question", pkg?.guest_experience ? "Received, thank you" : "None"]);
   rows.push(["For your episode's post", pkg?.guest_materials ? "Received, thank you" : "Nothing sent"]);
   rows.push(["Coming back", FOLLOWUP_LABEL[String(pkg?.guest_followup ?? "none")] ?? "Nothing for now"]);
   return rows;
 }
 
+// A receipt has to fit a phone: its labels wrap and a long address breaks
+// (Dec 27 2026: they ran out of the box on the guest's page).
+const RECEIPT_TABLE = "border-collapse:collapse;width:100%;max-width:680px;margin:.5rem 0";
+const RECEIPT_LABEL = "padding:.25rem .8rem .25rem 0;vertical-align:top;color:#4a5568;width:36%";
+const RECEIPT_VALUE = "padding:.25rem 0;vertical-align:top;white-space:pre-wrap;word-break:break-word";
+
 export function receiptHtml(rows: Array<[string, string]>): string {
-  return `<table style="border-collapse:collapse;margin:.5rem 0">${rows.map(([k, v]) =>
-    `<tr><td style="padding:.25rem .8rem .25rem 0;vertical-align:top;color:#4a5568;white-space:nowrap">${esc(k)}</td>` +
-    `<td style="padding:.25rem 0;white-space:pre-wrap">${esc(v)}</td></tr>`).join("")}</table>`;
+  return `<table style="${RECEIPT_TABLE}">${rows.map(([k, v]) =>
+    `<tr><td style="${RECEIPT_LABEL}">${esc(k)}</td><td style="${RECEIPT_VALUE}">${esc(v)}</td></tr>`).join("")}</table>`;
 }
 
 async function handleGuestReviewPage(env: Env, token: string): Promise<Response> {
@@ -2435,7 +2695,7 @@ async function handleGuestReviewPage(env: Env, token: string): Promise<Response>
       "If a new recording is planned, you will get a new link for it. Questions? " +
       "Reply to any of Mira's emails.</p>"));
   }
-  const { show } = await interviewWithApp(env, pkg.interview_id);
+  const { app, show } = await interviewWithApp(env, pkg.interview_id);
   const state = guestReviewState(pkg);
   // Oct 24 2026: a guest who comes back to the link sees where things stand
   // and what they chose, not a bare "Already approved".
@@ -2444,7 +2704,7 @@ async function handleGuestReviewPage(env: Env, token: string): Promise<Response>
   if (closed) {
     // Nothing was chosen by a guest whose week passed, so nothing is shown.
     const rows = pkg.guest_reviewed_at && (state.code === "approved" || state.code === "published")
-      ? guestReceipt(pkg, "approve") : [];
+      ? guestReceipt(pkg, "approve", app) : [];
     return html(page(`Your ${esc(show.shortLabel)} episode`,
       stateBoxHtml(state) + (rows.length ? `<h3>What you chose</h3>${receiptHtml(rows)}` : ""),
       show.brandColor));
@@ -2491,7 +2751,7 @@ async function handleGuestReviewPage(env: Env, token: string): Promise<Response>
 pre{white-space:pre-wrap;background:#f7fafc;border:1px solid #e2e8f0;border-radius:8px;padding:1rem;max-height:60vh;overflow:auto}
 .ln{cursor:pointer;display:block;padding:.1rem .3rem;border-radius:4px}.ln:hover{background:#edf2f7}
 .ln.cut{background:#fed7d7;text-decoration:line-through}
-textarea{width:100%;min-height:90px}button{background:${show.brandColor};color:#fff;border:0;border-radius:8px;padding:.7rem 1.4rem;font-size:1rem;cursor:pointer;margin:.3rem .6rem .3rem 0}
+textarea{width:100%;box-sizing:border-box;min-height:90px;font:inherit;padding:.5rem;border:1px solid #cbd5e0;border-radius:6px}button{background:${show.brandColor};color:#fff;border:0;border-radius:8px;padding:.7rem 1.4rem;font-size:1rem;cursor:pointer;margin:.3rem .6rem .3rem 0}
 button:disabled{opacity:.5;cursor:default}.secondary{background:#4a5568}
 .choice{display:block;border:2px solid #e2e8f0;border-radius:10px;padding:.8rem 1rem;margin:.6rem 0;cursor:pointer}
 .choice:has(input:checked){border-color:${show.brandColor};background:#f7fafc}
@@ -2502,7 +2762,8 @@ button:disabled{opacity:.5;cursor:default}.secondary{background:#4a5568}
 #problem{color:#991b1b;font-weight:600}</style>
 <h1>Your ${esc(show.shortLabel)} conversation</h1>
 ${stateBoxHtml(state)}
-<p>Here is the recording and the transcript: this is what would be published.
+<p>${pending ? "Here is the recording and the transcript"
+  : "Here are the recording, the transcript and how the episode's page introduces you"}: this is what would be published.
 Listen, read, and then make your choice at the bottom of the page.
 You have ${deadline ? `until ${esc(deadline)}` : "a week"} to approve it, cut from it or refuse it; after that it goes ahead as sent, and a takedown stays available afterwards.</p>
 ${cut ? `<p>The talk ran ${cut.talk} minutes and this edit runs ${cut.episode}: it keeps what a listener will get the most from.${pending ? "" : `
@@ -2517,14 +2778,18 @@ ${editTranscript
 <p style="color:#4a5568;font-size:.95rem">Want something cut? Click its line to mark it; click again to unmark. <span id="marked">Nothing marked.</span></p>
 <pre id="transcript">${transcriptHtml}</pre>
 ${pending ? `<p><em>Your request is with Patrick, so there is nothing to choose here right now. To add to it, reply to any of Mira's emails.</em></p>` : `
+<h3 id="introduces">How the episode introduces you</h3>
+${introductionHtml(app, true)}
+${headlineHtml(pkg, true)}
+${String(pkg.episode_notes ?? "").trim()
+  ? `<details><summary>Read what the page says about our conversation</summary><pre>${esc(String(pkg.episode_notes).trim())}</pre></details>` : ""}
 <h3>One question from Mira (optional)</h3>
 <p>${esc(askGuest)}</p>
 <textarea id="experience" placeholder="Anything at all, including what irritated you. I read every answer, and it changes how I interview the next guest."></textarea>
-<h3>Your episode's post (optional)</h3>
-<p>When this is published we write a full post for it. Anything you'd like a
-listener to find next goes in: a short biography in your own words, your
-book or site, papers, talks, the project you were describing.</p>
-<textarea id="materials" placeholder="A short bio, links to your work, papers or talks worth reading next."></textarea>
+<h3>What a listener should find next (optional)</h3>
+<p>The episode's page can point people to more: your book, papers, talks, the
+project you were describing.</p>
+<textarea id="materials" placeholder="Links to your work, papers or talks worth reading next, one a line."></textarea>
 <h3>Coming back (optional)</h3>
 <p>
 <label><input type="radio" name="followup" value="return_6"> Come back in about six months and tell us what changed</label><br>
@@ -2549,11 +2814,11 @@ ${videoChoice ? VIDEO_CHOICE_HTML : ""}
 <p id="problem"></p>
 <p id="reviewBtnRow"><button id="reviewBtn" onclick="reviewChoice()">Review my choice</button></p>
 <div id="confirm"><b>Please check this is right, then send it.</b>
-<table id="confirmRows" style="border-collapse:collapse;margin:.5rem 0"></table>
+<table id="confirmRows" style="${RECEIPT_TABLE}"></table>
 <button id="sendBtn" onclick="sendChoice()">Send my choice</button>
 <button class="secondary" id="backBtn" onclick="changeChoice()">Change something</button></div>
 <div id="receipt"><b id="receiptHead"></b><p id="receiptDetail"></p>
-<table id="receiptRows" style="border-collapse:collapse;margin:.5rem 0"></table>
+<table id="receiptRows" style="${RECEIPT_TABLE}"></table>
 <p id="receiptMail"></p></div>`}
 <script>
 // Sept 17 2026, Dr. Wolfberg: he pressed Approve, the request went through,
@@ -2585,24 +2850,30 @@ function fill(table, rows){
   rows.forEach(function(r){
     const tr = document.createElement('tr');
     const k = document.createElement('td'); k.textContent = r[0];
-    k.style.cssText = 'padding:.25rem .8rem .25rem 0;vertical-align:top;color:#4a5568;white-space:nowrap';
-    const v = document.createElement('td'); v.textContent = r[1]; v.style.cssText = 'padding:.25rem 0;white-space:pre-wrap';
+    k.style.cssText = '${RECEIPT_LABEL}';
+    const v = document.createElement('td'); v.textContent = r[1]; v.style.cssText = '${RECEIPT_VALUE}';
     tr.appendChild(k); tr.appendChild(v); table.appendChild(tr);
   });
 }
 function problem(msg){ document.getElementById('problem').textContent = msg || ''; }
+${INTRODUCTION_JS}
+const INTRO_SAYS = {title: 'Title', organization: 'Company', links: 'Links', bio: 'About you'};
 function reviewChoice(){
   const d = picked(); const lines = markedWindows();
   if (!d) { problem('Please pick one of the three choices above.'); return; }
   if (lines.length && d !== 'changes') { problem('You have ' + lines.length + ' line(s) marked for cutting. Choose "Ask for changes", or click the marked lines again to unmark them.'); return; }
   if (d === 'correction' && !val('correction')) { problem('Please say what should be corrected.'); return; }
   if (d === 'changes' && !lines.length && !val('redactions')) { problem('Please mark the lines to cut, or describe the change.'); return; }
+  if (badLink()) { problem('"' + badLink() + '" does not look like a web address. Please give the whole link under "How the episode introduces you".'); return; }
   problem('');
   const fu = document.querySelector('input[name=followup]:checked');
   const rows = [['Your choice', LABELS[d]]];
   if (d === 'correction') rows.push(['Your correction', val('correction')]);
   if (d === 'changes' && val('redactions')) rows.push(['What you are asking for', val('redactions')]);
   if (d === 'changes' && lines.length) rows.push(['Lines marked for cutting (' + lines.length + ')', lines.map(function(l){ return l.line; }).join('\\n')]);
+  const intro = introduction(); const changed = Object.keys(intro);
+  rows.push(['How the episode introduces you', changed.length
+    ? changed.map(function(k){ return INTRO_SAYS[k] + ': ' + (intro[k].trim() || '(taken out)'); }).join('\\n') : 'As the page shows it now']);
   rows.push(["Your answer to Mira's question", val('experience') ? 'Included' : 'None']);
   rows.push(["For your episode's post", val('materials') ? 'Included' : 'Nothing']);
   rows.push(['Coming back', FOLLOW[fu ? fu.value : 'none']]);
@@ -2627,6 +2898,7 @@ async function sendChoice(){
       body: JSON.stringify({decision: d, approve: d !== 'changes', correction: val('correction'),
         redactions: val('redactions'), windows: markedWindows(), followup: fu ? fu.value : 'none',
         followup_note: val('followupNote'), experience: val('experience'), materials: val('materials'),
+        introduction: introduction(),
         audio_only: document.getElementById('audioOnly') ? document.getElementById('audioOnly').checked : undefined})});
     data = await resp.json().catch(function(){ return null; });
   } catch (e) { data = null; }
@@ -2716,6 +2988,9 @@ async function handleGuestReviewSubmit(req: Request, env: Env, token: string): P
       { guest_materials: materials });
     await slack(env, `${show.shortLabel}: ${app?.name ?? "guest"} sent materials for the episode post (${materials.length} chars).`);
   }
+  // Dec 27 2026: how the page introduces them, corrected by the person it is
+  // about. Kept whatever they decide, like the links above.
+  const intro = await saveIntroduction(env, app, body?.introduction);
 
   const experience = String(body?.experience ?? "").slice(0, 3000).trim();
   if (experience) {
@@ -2822,7 +3097,7 @@ async function handleGuestReviewSubmit(req: Request, env: Env, token: string): P
   // is what the guest is shown and sent.
   const after = (await pkgByToken(env, token)) ?? pkg;
   const state = guestReviewState(decision === "approve" ? { ...after, status: "approved_by_guest", guest_reviewed_at: after.guest_reviewed_at ?? now } : after);
-  const recorded = guestReceipt(after, decision);
+  const recorded = guestReceipt(after, decision, intro.app);
   const link = `https://api.nerranetwork.com/voices/review/${pkg.guest_review_token}`;
   let emailed = "";
   if (app?.email) {
@@ -2845,6 +3120,7 @@ async function handleGuestReviewSubmit(req: Request, env: Env, token: string): P
     await email(env, operatorEmail(env), `${show.shortLabel}: ${app?.name ?? "the guest"} ${verb}`,
       `<p>${esc(app?.name ?? "The guest")} ${esc(verb)} on the review page.</p>
        ${receiptHtml(recorded)}
+       ${introductionNoteHtml(intro, after)}
        ${decision === "approve"
          ? (dispatched ? publishHtml(pkg, await runOf(env, pkg))
            : "<p>Their yes is recorded, but telling GitHub failed, so the episode cannot be published yet. " +
@@ -3759,6 +4035,7 @@ async function handleAdminReview(req: Request, env: Env, id: string): Promise<Re
   // last click did; the buttons offered are the ones that make sense now.
   const opState = operatorReviewState(pkg, String(app?.name ?? ""), String(app?.email ?? ""));
   const canApprove = ["waiting", "changes_pending"].includes(opState.code);
+  const canDecide = canApprove || opState.code === "correction_pending";
   const approveLabel = opState.code === "changes_pending"
     ? "Changes made: send the guest the new cut" : "Approve: email the guest their review link";
   const editTx = String(pkg.edit_transcript ?? "").trim();
@@ -3777,13 +4054,16 @@ async function handleAdminReview(req: Request, env: Env, id: string): Promise<Re
 <title>${esc(show.shortLabel)} — editorial review</title>
 <style>body{font:15px/1.6 system-ui;max-width:860px;margin:2rem auto;padding:0 1rem}
 pre{white-space:pre-wrap;background:#f7fafc;border:1px solid #e2e8f0;border-radius:8px;padding:1rem;max-height:50vh;overflow:auto}
-textarea{width:100%;min-height:80px}button{padding:.6rem 1.2rem;margin-right:.6rem}
+textarea{width:100%;box-sizing:border-box;min-height:80px;font:inherit;padding:.5rem;border:1px solid #cbd5e0;border-radius:6px}button{padding:.6rem 1.2rem;margin-right:.6rem}
 h1{border-left:6px solid ${show.brandColor};padding-left:.6rem}</style>
 <h1>${esc(show.name)} — editorial review (gate 1)</h1>
 <p>Guest: <b>${esc(app?.name ?? "unknown")}</b>${app?.email ? ` (${esc(app.email)})` : ""} · Status: <b>${esc(pkg.status)}</b>${pkg.audio_quality_flag ? ` · ⚠️ ${esc(pkg.audio_quality_flag)}` : ""}</p>
 ${stateBoxHtml(opState)}
 ${opState.code === "approved" ? publishHtml(pkg, run) : ""}
 ${reviewAudioUrl(run) ? `<audio controls preload="none" src="${esc(reviewAudioUrl(run)!)}" style="width:100%"></audio>` : ""}
+<h3>How the page introduces them</h3>
+${canDecide ? introductionHtml(app, false) : `<pre>${esc(introductionLine(app, "their"))}</pre>`}
+${headlineHtml(pkg, false)}
 <h3>Episode notes</h3><pre>${esc(pkg.episode_notes ?? "")}</pre>
 ${editTx
   ? `<h3>Transcript of the edit</h3><p><em>What the guest is shown and what listeners hear.</em></p><pre>${esc(editTx)}</pre>
@@ -3825,6 +4105,7 @@ const token = new URL(location).searchParams.get('token')
 // server's reply; Kill and Archive ask twice; the page then reloads so the
 // status box at the top shows the new state.
 const armed = {};
+${INTRODUCTION_JS}
 function show(msg, good){
   const el = document.getElementById('status');
   el.textContent = msg; el.style.display = 'block';
@@ -3840,6 +4121,9 @@ async function decide(decision){
     setTimeout(function(){ armed[decision] = false; if (b) b.textContent = decision === 'kill' ? 'Kill episode' : 'Archive (keep, never publish)'; }, 6000);
     return;
   }
+  if (decision !== 'kill' && decision !== 'archive' && badLink()) {
+    show('"' + badLink() + '" does not look like a web address. Nothing was sent; please give the whole link.', false); return;
+  }
   const buttons = Array.from(document.querySelectorAll('#buttons button'));
   buttons.forEach(function(b){ b.disabled = true; });
   show('Working\u2026', true);
@@ -3848,7 +4132,7 @@ async function decide(decision){
     const resp = await fetch('/voices/editorial-decision?token='+token, {method:'POST',
       headers:{'Content-Type':'application/json'},
       body: JSON.stringify({package_id:'${pkg.id}', decision,
-        notes: document.getElementById('notes').value,
+        notes: document.getElementById('notes').value, introduction: introduction(),
         note_to_guest: document.getElementById('to_guest').value})});
     data = await resp.json().catch(function(){ return null; });
     ok = resp.ok && data && data.ok;
