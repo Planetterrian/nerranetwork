@@ -83,6 +83,15 @@ def test_speech_that_has_its_own_words_is_not_given_others():
     assert heard_words.place(segments, track((9.9, 12.1), (29.9, 33.8))) == 0
 
 
+def test_words_either_side_of_a_pause_are_two_passages():
+    """Moved as one, the words after the pause landed inside the talk before it."""
+    segments = [seg(BEFORE, 10.0), seg("We went back.", 13.0), seg("Twice again.", 19.0), seg(AFTER, 40.0)]
+    samples = track((9.9, 12.1), (16.0, 17.2), (25.0, 25.8), (39.9, 41.7))
+    moves = []
+    assert heard_words.place(segments, samples, moves=moves) == 1
+    assert moves == [[13.0, pytest.approx(16.0, abs=0.1), 3]] and segments[2]["start"] == 19.0
+
+
 @pytest.fixture()
 def tracks(monkeypatch, tmp_path):
     """Mira asks at 20 s; the guest's answer is said at 30 and stamped at 12.3,

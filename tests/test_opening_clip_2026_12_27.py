@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -57,6 +58,40 @@ def test_the_clip_plays_the_sentence_that_was_picked(start, end):
 def test_a_sentence_that_runs_on_from_the_one_before_starts_on_its_own_word():
     words = spoken(LINE, pause=0.0)
     assert opening_clip.on_its_words(clip(), words)["start"] == pytest.approx(words[5][0], abs=0.04)
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg not installed")
+def test_the_last_word_has_room_and_what_follows_it_fades(tmp_path):
+    """A word's end is known to a fifth of a second, so the clip runs that much
+    further, under the fade the assembler puts there."""
+    import subprocess
+    import wave
+    import numpy as np
+    from assemble_edit import EDGE_TRIM
+    words = spoken(LINE, pause=0.0)
+    got = opening_clip.on_its_words(clip(), words)
+    assert got["end"] == pytest.approx(words[16][1] + opening_clip.FADE_SEC, abs=0.01)
+    assert f"afade=t=in:d={opening_clip.FADE_SEC:g},areverse" in EDGE_TRIM
+
+    def level(samples):
+        """Loudness of every 20 ms after the trim."""
+        for name in ("in", "out"):
+            path = tmp_path / f"{name}.wav"
+            if name == "in":
+                with wave.open(str(path), "wb") as f:
+                    f.setparams((1, 2, 16000, 0, "NONE", ""))
+                    f.writeframes((samples * 32767).astype("<i2").tobytes())
+            else:
+                subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(tmp_path / "in.wav"), "-af", EDGE_TRIM, str(path)], check=True)
+        with wave.open(str(path)) as f:
+            x = np.frombuffer(f.readframes(f.getnframes()), "<i2") / 32767
+        return np.sqrt(np.mean(x[:len(x) // 320 * 320].reshape(-1, 320) ** 2, axis=1))
+    voice = np.random.default_rng(5).normal(0, 0.1, 2 * 16000)
+    cut_short = level(voice)
+    assert cut_short[-1] < 0.02 and cut_short[-15] > 0.08        # the end goes down; the voice before it does not
+    pause = np.zeros(16000)
+    whole = level(np.concatenate([pause, voice, pause]))
+    assert min(whole[6:104]) > 0.08                              # in a pause there is nothing to fade
 
 
 def test_a_word_heard_differently_is_no_reason_to_lose_the_clip():

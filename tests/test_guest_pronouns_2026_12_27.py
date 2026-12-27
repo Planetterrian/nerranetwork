@@ -32,6 +32,9 @@ class TestWhatTheApplicationSays:
         ({"title": "Baker (they/them)", "bio": "She said, he said."}, "they"),
         ({"name": "Rowan Example (She/Her)", "bio": "I bake bread and my brother says he hates it."}, "she"),
         ({"bio": "", "pitch_summary": "He bakes bread on a ferry."}, "he"),
+        # Our private note settles it; a publicist's signature in it does not.
+        ({"notes": "Booked with another address.\nPronouns: she/her", "bio": "I bake bread."}, "she"),
+        ({"notes": "Pitched by Pat Host (he/him), who also books the ferry.", "bio": ""}, ""),
         # In their own voice, a he is the brother.
         ({"bio": "I bake bread. My brother says he hates it."}, ""),
         # Two people in it, or only somebody else's bread: nobody has told us.

@@ -54,5 +54,5 @@ the Voices database, and every step below reads them from there.
    again writes that transcript afresh.
 9. **He, she or they.** Copy written before Dec 27 2026 took it from the guest's
    first name. If the application does not say (`address.pronouns`), look for the
-   guest's own page, and without one use the name or "they". Adding "(she/her)" to
-   the application's title settles it for everything written later.
+   guest's own page, and without one use the name or "they". `Pronouns: she/her` in
+   the application's private `notes` settles it for everything written later.

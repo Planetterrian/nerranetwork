@@ -80,15 +80,17 @@ def _next_speech(frames: Any, a: float, until: float) -> Optional[float]:
 
 def _unheard_runs(words: List[Dict[str, Any]], frames: Any) -> List[tuple]:
     """``(first, last + 1)`` of every run of words with no speech under them.
-    One word that touches a noise does not break a run."""
+    One word that touches a noise does not break a run; a pause does, because
+    the words after it were said somewhere else."""
     quiet = [_share(frames, float(w["start"]), float(w["end"])) < UNHEARD_SHARE for w in words]
+    pause = [False] + [float(b["start"]) - float(a["end"]) > PAUSE_SEC for a, b in zip(words, words[1:])]
     runs, i = [], 0
     while i < len(words):
         if not quiet[i]:
             i += 1
             continue
-        j = i
-        while j < len(words) and (quiet[j] or (j + 1 < len(words) and quiet[j + 1])):
+        j = i + 1
+        while j < len(words) and not pause[j] and (quiet[j] or (j + 1 < len(words) and quiet[j + 1])):
             j += 1
         if j - i >= MIN_WORDS:
             runs.append((i, j))

@@ -101,6 +101,9 @@ def address_rule(app: Dict[str, Any]) -> str:
 
 # "she/her", wherever the guest or whoever edits the application put it.
 _STATED = re.compile(r"\b(she|he|they)\s*/\s*(?:hers?|him|his|them|theirs?)\b", re.IGNORECASE)
+# The private note on an application, which nobody but us reads. It can carry
+# somebody else's signature, so there it has to say what it is.
+_NOTED = re.compile(r"\bpronouns?\s*[:=]\s*(she|he|they)\b", re.IGNORECASE)
 _FIRST_PERSON = re.compile(r"\b(?:I|[Mm]y)\b")
 # A bio written about the guest: "She leads...", "Her company...". A his or a
 # her further into a sentence is as often somebody else's.
@@ -116,7 +119,8 @@ GUESSED = ("it says he or she of a guest who has not told us which; use their na
 def pronouns(app: Dict[str, Any]) -> str:
     """"she", "he" or "they" when the guest's application says so, else ""."""
     app = app or {}
-    stated = _STATED.search(" ".join(str(app.get(k) or "") for k in ("name", "title", "bio")))
+    stated = (_NOTED.search(str(app.get("notes") or ""))
+              or _STATED.search(" ".join(str(app.get(k) or "") for k in ("name", "title", "bio"))))
     if stated:
         return stated.group(1).lower()
     about = " ".join(str(app.get(k) or "").strip() for k in ("bio", "pitch_summary"))

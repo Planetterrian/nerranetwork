@@ -24,11 +24,12 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 logger = logging.getLogger("nerra.voices.opening_clip")
 
-REACH_SEC = 30.0            # how far from the line's stamp the sentence is looked for
+REACH_SEC = 60.0            # how far from the line's stamp the sentence is looked for
 SHORTEST_SEC, LONGEST_SEC = 2.5, 25.0
 FOUND_SHARE = 0.6           # of the sentence's words, heard in order
 SLACK_WORDS = 6
 PAD_BEFORE, PAD_AFTER = 0.1, 0.3
+FADE_SEC = 0.2              # assemble_edit.EDGE_TRIM's, over whatever follows the last word
 _SENTENCE_END = re.compile(r"[.?!\u2026][\"'\u201d\u2019)]*$")
 
 Word = Sequence[Any]        # [start, end, word]
@@ -79,7 +80,7 @@ def on_its_words(clip: Dict[str, Any], words: Sequence[Word]) -> Optional[Dict[s
     before = float(words[first - 1][1]) if first else a - 2 * PAD_BEFORE
     after = float(words[last + 1][0]) if last + 1 < len(words) else b + 2 * PAD_AFTER
     out = {**clip, "start": round(max(0.0, a - PAD_BEFORE, min(a, (before + a) / 2)), 2),
-           "end": round(max(b, min(b + PAD_AFTER, (b + after) / 2)), 2)}
+           "end": round(b + min(PAD_AFTER, max(FADE_SEC, (after - b) / 2)), 2)}
     if last != whole:
         kept = max((i for i, j in pairs if j <= last), default=len(want) - 1)
         out["text"] = " ".join(said[:want[kept][0] + 1])
