@@ -1861,9 +1861,19 @@ class TestTheGuestsLinksAreLinks:
         assert _md_inline("[s](https://x.y)").count("<a ") == 1
         assert _md_inline("Source: https://n.e/x").count("<a ") == 1
 
-    def test_the_find_block_is_not_duplicated_in_the_post(self):
-        pub = (V / "publish_episode.py").read_text(encoding="utf-8")
-        assert 'body = re.sub(r"\\n+Find [^\\n]*:\\n' in pub
+    def test_the_find_block_is_not_duplicated_in_the_post(self, tmp_path, monkeypatch):
+        import datetime as dt
+        import publish_episode
+        from shows import get_show
+        monkeypatch.setattr(publish_episode, "ROOT", tmp_path)
+        page = publish_episode.write_episode_digest(
+            get_show("age_of_ai"), 7, dt.date(2026, 9, 18), "Ep7", {},
+            {"name": "Ada Guest", "links": {"website": "https://ada.example"}},
+            {"episode_notes": "Ada opened a door.\n\n- It was locked.\n\n"
+                              "Find Ada Guest:\nada.example: https://ada.example"},
+            "https://audio/x.mp3").read_text(encoding="utf-8")
+        assert "Find Ada Guest:" not in page and "- It was locked." in page
+        assert page.count("https://ada.example") == 1
 
     def test_a_website_is_named_by_its_domain(self):
         from common import guest_links

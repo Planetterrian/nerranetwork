@@ -103,6 +103,17 @@ hearing: about 111 minutes in place of 173. The five plans are in
   which hold, with the page that shows it, and which do not. A wrong one is still
   the guest's own sentence: they can correct it when they get the transcript, and
   nothing we write repeats it.
+* **Look up who the guest is on the company's own page, the day the cut is made.** A
+  guest who booked without applying gave only a name and an address, and a company
+  can change its name after the talk. Mira says the name, the role and the site as
+  that page has them, and the same facts go on the guest's application (title,
+  company, links, a sentence about them), because the episode's page prints them
+  from there. Both review pages show them in boxes. What the guest changes is what
+  is printed, and the email with their choice tells Patrick when the recording or
+  the notes still say it the old way.
+* **Read the top of the page as one piece.** The title, the line under it
+  (`social_copy.hook`) and the first paragraph of the notes stand one above the
+  other, so the notes open on something the headline has not told already.
 * **The mail to the guest owes them two facts,** and the review page now starts the
   word to the guest with them: an apology when the day Mira named in her thank-you
   note is past, and how long the talk and the episode are when the episode is

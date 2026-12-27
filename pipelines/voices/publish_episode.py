@@ -637,6 +637,54 @@ def _host_name(cfg) -> str:
     return str(getattr(getattr(cfg, "publishing", None), "host_name", "") or "").strip()
 
 
+def guest_introduction(app: dict) -> dict:
+    """``{"role", "links", "bio"}``: how the episode's page introduces the guest.
+
+    The bio only when it is the guest's own prose: a label is not a biography,
+    and an address on its own is one more link.
+
+    Dec 27 2026: both review pages show these facts in boxes, so a guest can
+    correct them before they are printed (``guestIntroduction`` in the voices
+    Worker). tests/fixtures/guest_introduction.json is read against both, so
+    the page prints what the guest was shown.
+    """
+    from engine.interviews import _stray_link, is_guest_prose
+    bio = (app.get("bio") or "").strip()
+    links = guest_links(app)
+    if bio and not is_guest_prose(bio):
+        stray = _stray_link(bio)
+        if stray and stray["url"].lower() not in {link["url"].lower() for link in links}:
+            links.append(stray)
+        bio = ""
+    return {"role": ", ".join(x for x in (app.get("title"), app.get("organization")) if x),
+            "links": links, "bio": bio}
+
+
+#: The notes end on "Find <name>:" and the guest's addresses, one a line. The
+#: notes pass writes it, :func:`publish_one` when the pass forgot.
+_FIND_BLOCK_RE = re.compile(r"\n+Find [^\n]*:\n(?:[^\n]*https?://[^\n]*\n?)+\s*$")
+
+
+def with_todays_links(notes: str, app: dict) -> str:
+    """``notes`` with that block as the guest's application has it today.
+
+    Dec 27 2026: the notes are written with the edit, and the guest can correct
+    their links and their company on the review page a week later. The feed
+    would have carried the old ones."""
+    block = _FIND_BLOCK_RE.search(notes)
+    if not block:
+        return notes
+    heading, *lines = block.group(0).strip().splitlines()
+    listed = {url.rstrip("/.,").lower() for line in lines
+              for url in re.findall(r"https?://\S+", line)}
+    names = [str(app.get(key) or "").strip().lower() for key in ("name", "organization")]
+    if (listed == {link["url"].lower() for link in guest_links(app)}
+            and any(name and name in heading.lower() for name in names)):
+        return notes
+    today = guest_links_markdown(app, heading=f"Find {app.get('name') or 'the guest'}")
+    return (notes[:block.start()].rstrip() + "\n\n" + today).strip()
+
+
 def write_episode_digest(show, episode_num: int, when: dt.date, title: str,
                          interview: dict, app: dict, pkg: dict,
                          audio_url: str, hook: str = "") -> Path:
@@ -651,7 +699,6 @@ def write_episode_digest(show, episode_num: int, when: dt.date, title: str,
     """
     hook = hook or (interview.get("episode_thesis") or "").strip()
     notes = (pkg.get("episode_notes") or "").strip()
-    bio = (app.get("bio") or "").strip()
     materials = (pkg.get("guest_materials") or "").strip()
     # Oct 29 2026 (Michael Kamins): the post printed the ROOM's transcript,
     # so a question the guest skipped, a line the edit took out and Mira's
@@ -661,7 +708,6 @@ def write_episode_digest(show, episode_num: int, when: dt.date, title: str,
     # episode assembled before the edit had one.
     transcript = (pkg.get("edit_transcript") or pkg.get("transcript_cleaned") or "").strip()
     name = app.get("name") or "our guest"
-    role = ", ".join(x for x in (app.get("title"), app.get("organization")) if x)
 
     parts = [f"# {show.name}"]
     if hook:
@@ -685,22 +731,18 @@ def write_episode_digest(show, episode_num: int, when: dt.date, title: str,
     # biography, a URL is a link); beside a thin bio, the facts the pipeline
     # holds — the role line and the application's topics; the placeholder
     # only when there is nothing at all. Never a model-written bio.
-    from engine.interviews import TOPICS_LINE_LABEL, is_guest_prose, _stray_link
+    from engine.interviews import TOPICS_LINE_LABEL
     topics = application_topics(app)
-    links = guest_links(app)
-    bio_is_prose = is_guest_prose(bio)
+    intro = guest_introduction(app)
+    links = intro["links"]
     parts.append(f"### About {name}")
-    if role:
-        parts.append(f"**{role}**")
-    if bio_is_prose:
-        parts.append(bio)
-    elif bio:
-        stray = _stray_link(bio)
-        if stray and stray["url"].lower() not in {link["url"].lower() for link in links}:
-            links.append(stray)
-    if len(bio.split()) < BIO_MIN_WORDS and topics:
+    if intro["role"]:
+        parts.append(f"**{intro['role']}**")
+    if intro["bio"]:
+        parts.append(intro["bio"])
+    if len(intro["bio"].split()) < BIO_MIN_WORDS and topics:
         parts.append(f"**{TOPICS_LINE_LABEL}:** {'; '.join(topics)}")
-    if not (role or bio_is_prose or topics):
+    if not (intro["role"] or intro["bio"] or topics):
         parts.append(f"{name} joined Mira for this conversation.")
     parts.append("---")
 
@@ -709,7 +751,7 @@ def write_episode_digest(show, episode_num: int, when: dt.date, title: str,
     # feed. The post has its own "Where to find" section with real links,
     # and the bare copy rendered as plain text above it (Adrian Wolfberg's
     # page, Sept 18 2026), so it is dropped here.
-    body = re.sub(r"\n+Find [^\n]*:\n(?:[^\n]*https?://[^\n]*\n?)+\s*$", "", body).strip()
+    body = _FIND_BLOCK_RE.sub("", body).strip()
     if body:
         parts.append("### What we talked about")
         parts.append(body)
@@ -881,11 +923,12 @@ def published_email(show: VoiceShow, app: dict, pkg: dict,
     link, the same day, with every link they gave us shown back to them so
     they can see it landed. Their publicist, if they have one, is copied.
     """
+    from engine.brand import NETWORK_X_HANDLE
     e = _html.escape
     name = str(app.get("name") or "").strip()
     first = name.split()[0] if name else "there"
     post = show.post_url(episode_num)
-    links = guest_links(app)
+    links = guest_introduction(app)["links"]
     materials = [ln.strip().lstrip("-*• ").strip()
                  for ln in str(pkg.get("guest_materials") or "").splitlines()
                  if ln.strip()]
@@ -893,7 +936,7 @@ def published_email(show: VoiceShow, app: dict, pkg: dict,
     def link(url: str) -> str:
         return f'<a href="{e(url)}">{e(url)}</a>'
 
-    where = [f"the show page, {link(show.page_url)}"]
+    where = [f"the show's page, {link(show.page_url)}"]
     if show.apple_url:
         where.append(f"Apple Podcasts, {link(show.apple_url)}")
     if show.spotify_url:
@@ -903,12 +946,13 @@ def published_email(show: VoiceShow, app: dict, pkg: dict,
     parts = [
         f"<p>Hi {e(first)},</p>",
         f"<p>Your episode is out. It is Episode {int(episode_num)} of {e(show.name)}, "
-        f"and the post with the player, the transcript and your links is here:</p>",
+        f"and the post with the player{', the transcript and your links' if links else ' and the transcript'} "
+        "is here:</p>",
         f"<p>{link(post)}</p>",
         "<p>If that page is not there the moment you click, give it a few "
         "minutes; it goes up with the site build that follows this note.</p>",
-        f"<p>It is also in the podcast feed, so it is on {where_txt}, "
-        f"as the apps pick it up over the next day or so.</p>",
+        f"<p>You can also find it on {where_txt}. Podcast apps pick a new "
+        "episode up over the next day or so.</p>",
     ]
     if links:
         parts.append("<p>Where to find you, as it appears on the post:</p><ul>"
@@ -955,7 +999,7 @@ def published_email(show: VoiceShow, app: dict, pkg: dict,
         "<p>If anything on the page is wrong, a link, a title, a spelling, "
         "reply to this and I'll have it fixed the same day. If you post about it, "
         "send me the link and I'll share it on. The network is "
-        f"{link(show.base_url)} and @planetterrian on X if you want to tag it.</p>",
+        f"{link(show.base_url)} and {NETWORK_X_HANDLE} on X if you want to tag it.</p>",
     ] + ([invitation] if invitation else []) + [
         # Oct 21 2026 (operator): the two kits, last and in one paragraph.
         # The media kit is what a guest's publicist asks for next; the
@@ -1056,7 +1100,7 @@ def publish_one(interview_id: str) -> int:
         role=", ".join(x for x in (app.get("title"), app.get("organization")) if x),
         listener=titles)
     hook = episode_hook(pkg, plan, titles)
-    description = pkg.get("episode_notes") or hook
+    description = with_todays_links(pkg.get("episode_notes") or hook, app)
     # The guest gave us an hour; the least the episode owes them is a working
     # link. The notes pass is asked for this block too, so only add it here if
     # the model left it out — belt and braces, because the feed and the site

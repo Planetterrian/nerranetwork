@@ -986,6 +986,9 @@ def _clean_url(value: Any, hint: str = "") -> str:
         text = text.split()[0] if text.split() else ""
     if not text:
         return ""
+    # A phone capitalises the first letter: "Https://acme.com" was printed as
+    # "https://Https://acme.com" (Dec 27 2026).
+    text = re.sub(r"^https?://", lambda m: m.group(0).lower(), text, flags=re.I)
     if not text.startswith(("http://", "https://")):
         if "." not in text or text.startswith("@"):
             return ""

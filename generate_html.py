@@ -497,7 +497,7 @@ MARKETING_CONFIG = {
 # ``x_account`` field — this is the network speaking as itself.
 NETWORK_SOCIAL = {
     "x": {
-        "handle": "@nerranetwork",
+        "handle": _brand.NETWORK_X_HANDLE,
         "url": "https://x.com/nerranetwork",
         "label": "X",
         "primary": True,
