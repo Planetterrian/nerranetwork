@@ -76,7 +76,8 @@ class TestEveryWriterIsTold:
         for name, field in pi.EDITORIAL_PASSES:
             text = (V / "prompts" / "editorial_passes" / name).read_text(encoding="utf-8")
             assert text.count("{{guest_pronouns}}") == (1 if field in pi.ABOUT_THE_GUEST else 0), name
-        for name in ("auto_edit.txt", "listener_title.txt", "mira_narration.txt", "episode_thesis.txt"):
+        for name in ("auto_edit.txt", "listener_title.txt", "mira_narration.txt", "episode_thesis.txt",
+                     "true_to_the_talk.txt"):
             assert (V / "prompts" / name).read_text(encoding="utf-8").count("{{guest_pronouns}}") == 1, name
 
     def test_no_prompt_shows_a_he_or_a_she_to_copy(self):

@@ -126,7 +126,7 @@ appends to `episodes`), matching `summaries_age_of_ai.json`.
 2. **Music bed (optional).** `voices.music_bed` points at
    `assets/music/nerra_voices.mp3`. As of launch that file does not exist,
    and neither does `assets/music/age_of_ai.mp3` (The Age of AI has shipped
-   without a bed since July 2026) — `produce_episode.py` assembles without
+   without a bed since July 2026) — an episode is assembled without
    a bed when the file is missing, so this is not a launch blocker. Drop
    an MP3 at that path (see `assets/music/README.md` for the licensing
    convention) when there is one.

@@ -68,12 +68,18 @@ def record(monkeypatch):
             if prompt.startswith(head):
                 return text
         return json.dumps(PLAN if '"cold_open"' in prompt else [ELSEWHERE, SAID])
+
+    def update(table, query, patch):
+        if (table, query) != ("producer_runs", "id=eq.w1"):
+            pytest.fail("the bench changed an episode")
+        writes[:] = [(table, {**writes[-1][1], **patch})]       # its own row, a room longer
+        return [patch]
     import auto_edit
     import post_interview
     for module in (common, auto_edit, claims_to_check, post_interview):
         for name, stand_in in (("sb_select", select), ("llm", llm),
-                               ("sb_insert", lambda table, row: writes.append((table, row)) or row),
-                               ("sb_update", lambda *_a, **_k: pytest.fail("the bench changed an episode")),
+                               ("sb_insert", lambda table, row: writes.append((table, row)) or {**row, "id": "w1"}),
+                               ("sb_update", update),
                                ("send_email", lambda *_a, **_k: pytest.fail("the bench wrote to somebody"))):
             if hasattr(module, name):
                 monkeypatch.setattr(module, name, stand_in)
@@ -164,6 +170,9 @@ def test_what_an_earlier_bench_wrote_is_read_against_the_talk(record, capsys, mo
     assert "not what was said 1" in out and "not what was said not read" in out, "a room that was not read has not passed"
     assert set(read[0][0]) == {"lead", "intro", "outro"} and read[0][1] == TALK, "what she says, not the plan's own notes"
     assert pass_bench.main(["facts", "--of", "c2"]) == 1 and len(looked) == 2
+    writes.clear()
+    assert pass_bench.main(["facts", "--of", "c 1", "--runs", "r3"]) == 0
+    assert [r["run"] for r in _kept(writes)["rooms"]] == ["r3"], "one room of it can be read again"
 
 
 def test_what_the_second_reader_names_is_kept_to_be_read(record, capsys, monkeypatch):
@@ -222,3 +231,24 @@ def test_the_workflow_runs_it_beside_the_other_benches():
     assert "inputs.tier == 'pass_bench'" in doc["concurrency"]["group"]
     (step,) = [s for s in job["steps"] if "pass_bench.py" in str(s.get("run"))]
     assert "pipefail" in step["run"] and "upload" not in json.dumps(job)
+
+
+def test_a_bench_that_is_stopped_has_kept_the_rooms_it_read(record, monkeypatch):
+    """Two rooms' worth of writing and reading were lost when a job reached its
+    limit with everything still in memory."""
+    writes, _asked = record
+    clips = pass_bench.PASSES["clips"]
+
+    def stopped(ctx, n):
+        if n == 3:
+            raise KeyboardInterrupt
+        return clips(ctx, n)
+    monkeypatch.setitem(pass_bench.PASSES, "clips", stopped)
+    with pytest.raises(KeyboardInterrupt):
+        pass_bench.main(["clips", "--rooms", "3", "--label", "c9"])
+    assert [r["run"] for r in _kept(writes)["rooms"]] == ["r1", "r2"]
+
+
+def test_the_job_outlives_the_last_room_it_may_start():
+    jobs = yaml.safe_load((ROOT / ".github" / "workflows" / "nerra_voices_rehearsal.yml").read_text(encoding="utf-8"))["jobs"]
+    assert jobs["line_bench"]["timeout-minutes"] * 60 - pass_bench.ENOUGH_SEC >= 40 * 60, "a room of copy takes half an hour"

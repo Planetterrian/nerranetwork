@@ -4,11 +4,17 @@
 Triggered by ``repository_dispatch: interview-approved-by-guest`` (gate 2
 cleared — guest approved or the 7-day auto-approve fired).
 
-Steps: narration LLM pass (Mira's cold open, act intros, sign-off — written
-against the APPROVED transcript with redactions already reflected) → Grok
-TTS narration → ffmpeg assembly (redaction cuts + music bed + -16 LUFS) →
-waveform video → upload episode + video to R2 → mark interview ``approved``
-+ ready for the publish workflow → queue cross-show callouts.
+THE EPISODE THE GUEST APPROVED IS THE EPISODE (Dec 27 2026). Since September
+``assemble_edit`` builds it before anybody reviews it, and that file is what
+``publish_episode`` ships. For those interviews nothing is left to build here:
+the job marks both rows approved and queues the cross-show callouts.
+
+Only an interview with no assembled edit still takes the July path: narration
+LLM pass (Mira's cold open, act intros, sign-off — written against the
+APPROVED transcript with redactions already reflected) → Grok TTS narration →
+ffmpeg assembly (redaction cuts + music bed + -16 LUFS) → waveform video →
+upload episode + video to R2 → mark interview ``approved`` + ready for the
+publish workflow → queue cross-show callouts.
 """
 
 from __future__ import annotations
@@ -89,9 +95,63 @@ def write_narration(interview: dict, app: dict, pkg: dict) -> list[dict]:
     return [s for s in segments if s.get("id") in NARRATION_SEGMENT_IDS]
 
 
+def has_episode(run: dict) -> bool:
+    """Whether the edit the guest heard and approved is already built.
+
+    From September to December 2026 this job built a second episode for every
+    approval all the same: half an hour of recording, cutting and rendering
+    from the whole talk, with other narration and automatic cuts, that nobody
+    ever published. It also wrote that file over the run's mixed recording.
+    """
+    tracks = (run.get("grok_session_log") or {}).get("tracks") or {}
+    return bool(str((tracks.get("edit") or {}).get("url") or "").strip())
+
+
+def record_approval(interview: dict, pkg: dict) -> None:
+    """Both rows say approved, and neither ever moves backwards.
+
+    Oct 8 2026, Viktor Popovic: this job starts when the guest approves and
+    ran for a quarter of an hour, and Patrick published Ep1 in the
+    meantime. Writing "approved" back over "published" put the episode in
+    the publish queue again with its number already used, which is exactly
+    how Ep2 was once published twice.
+    """
+    sb_update("interviews", f"id=eq.{interview['id']}&status=neq.published",
+              {"status": "approved"})
+    sb_update("editorial_packages", f"id=eq.{pkg['id']}&status=neq.published",
+              {"status": "approved_by_guest"})
+
+
+def queue_callouts(interview: dict, pkg: dict, show) -> None:
+    callouts = pkg.get("cross_show_callouts") or {}
+    expires = (dt.datetime.now(dt.timezone.utc)
+               + dt.timedelta(days=CALLOUT_TTL_DAYS)).isoformat()
+    for target_show, text in callouts.items():
+        sb_insert("cross_show_callouts", {
+            "source_episode_id": interview["id"],
+            "source_show": show.slug,
+            "target_show": target_show,
+            "callout_text": text,
+            "callout_url": show.page_url,
+            "expires_at": expires,
+        })
+
+
 def main() -> int:
     interview, app, pkg, run = _load_context()
     show = show_for(interview, app)
+    if has_episode(run):
+        # The Worker has mailed Patrick by now, on a click and on a week that
+        # passed alike (workers/voices, tellPatrickReady).
+        record_approval(interview, pkg)
+        queue_callouts(interview, pkg, show)
+        notify_operator(show.slack(
+            f"{app['name']}: the approved edit is the episode. Publishing is "
+            "yours."))
+        logger.info("Interview %s: the approved edit is the episode; nothing "
+                    "else is built", interview["id"])
+        return 0
+
     music_bed = show.music_bed_path
     cover = show.cover_path
 
@@ -161,15 +221,7 @@ def main() -> int:
                      if video else None)
 
     # 6. State + callout queue.
-    # Oct 8 2026, Viktor Popovic: this job starts when the guest approves and
-    # runs for a quarter of an hour, and Patrick published Ep1 in the
-    # meantime. Writing "approved" back over "published" put the episode in
-    # the publish queue again with its number already used, which is exactly
-    # how Ep2 was once published twice. Never move a row backwards.
-    sb_update("interviews", f"id=eq.{interview['id']}&status=neq.published",
-              {"status": "approved"})
-    sb_update("editorial_packages", f"id=eq.{pkg['id']}&status=neq.published",
-              {"status": "approved_by_guest"})
+    record_approval(interview, pkg)
     sb_update("interview_runs", f"id=eq.{run['id']}",
               {"recording_mixed_url": episode_url})
 
@@ -192,23 +244,12 @@ def main() -> int:
     except Exception:  # noqa: BLE001 — the gate email is best-effort
         logger.exception("Final-listen email failed (non-fatal)")
 
-    callouts = pkg.get("cross_show_callouts") or {}
-    expires = (dt.datetime.now(dt.timezone.utc)
-               + dt.timedelta(days=CALLOUT_TTL_DAYS)).isoformat()
-    for target_show, text in callouts.items():
-        sb_insert("cross_show_callouts", {
-            "source_episode_id": interview["id"],
-            "source_show": show.slug,
-            "target_show": target_show,
-            "callout_text": text,
-            "callout_url": show.page_url,
-            "expires_at": expires,
-        })
-
+    queue_callouts(interview, pkg, show)
+    # No address in this line: with no Slack webhook set, notify_operator
+    # prints it to a public log. The email above carries the link.
     notify_operator(show.slack(
-        f"{app['name']} episode PRODUCED — audio {episode_url} · "
-        f"video {video_url}. Dispatch the publish workflow after the "
-        "final listen."
+        f"{app['name']} episode PRODUCED. Dispatch the publish workflow after "
+        "the final listen."
     ))
     logger.info("Production complete for interview %s", interview["id"])
     return 0

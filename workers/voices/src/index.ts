@@ -1982,7 +1982,8 @@ async function correctionMade(env: Env, pkg: any, body: any): Promise<Response> 
     (dispatched ? " — production dispatched" : ""));
   return json({ ok: true, status: dispatched ? "approved_by_guest" : "approved_by_patrick", dispatched, emailed_to: emailed,
     message: `Correction marked made at ${pacificTime(now)}. ${app?.name ?? "The guest"}'s approval stands; ` +
-      `${dispatched ? "production is dispatched" : "the production dispatch failed and housekeeping retries it daily"}. ` +
+      `${dispatched ? "the episode is ready to publish"
+        : "telling GitHub failed, so it is tried again every day and you get an email when it is ready to publish"}. ` +
       `${emailed ? `Mira emailed ${emailed} to say it is done.` : "No email address on file, so nobody was emailed."}` });
 }
 
@@ -2222,10 +2223,18 @@ export function guestReviewState(pkg: any): ReviewState {
     detail: "Questions? Reply to any of Mira's emails." };
   if (status === "published") return { code: "published", headline: "Your episode is published.",
     detail: "Thank you. If you want anything changed now, reply to any of Mira's emails." };
-  if (status === "approved_by_guest") return { code: "approved",
-    headline: `You approved this episode${pkg?.guest_reviewed_at ? ` on ${dayOf(pkg.guest_reviewed_at)}` : ""}.`,
-    detail: "Nothing more is needed from you. Patrick publishes it next, and Mira will email you when it is live. " +
-      "You can still ask for a change by replying to any of her emails." };
+  if (status === "approved_by_guest") {
+    const next = "Patrick publishes it next, and Mira will email you when it is live. " +
+      "You can still ask for a change by replying to any of her emails.";
+    // Dec 27 2026: no guest_reviewed_at = the week passed (approveAndDispatch).
+    // Their page used to say "You approved this episode" about a silence.
+    return pkg?.guest_reviewed_at
+      ? { code: "approved", headline: `You approved this episode on ${dayOf(pkg.guest_reviewed_at)}.`,
+          detail: `Nothing more is needed from you. ${next}` }
+      : { code: "approved", headline: "This episode goes ahead as sent.",
+          detail: `We had not heard from you${pkg?.guest_review_deadline ? ` by ${dayOf(pkg.guest_review_deadline)}` : ""}, ` +
+            `so we took that as approval. ${next}` };
+  }
   const correction = open.find((r) => r.kind === "correction" && r.approves);
   if (correction) return { code: "correction_pending",
     headline: `You approved this on ${dayOf(correction.at || pkg?.guest_reviewed_at)}, with one correction.`,
@@ -2265,7 +2274,7 @@ export function operatorReviewState(pkg: any, guestName: string, guestEmail: str
   if (correction) return { code: "correction_pending",
     headline: `${name} approved on ${when(correction.at || pkg?.guest_reviewed_at)}, with one correction.`,
     detail: `Their correction: “${quoteOf(correction.note, 500)}”. Make it, re-run the assemble workflow, listen, then press ` +
-      "“Correction made”: their approval then stands, production starts, and Mira tells them it is done." };
+      "“Correction made”: their approval then stands, the episode is ready to publish, and Mira tells them it is done." };
   if (open.length) {
     const r = open[0];
     const lines = Number(r.lines ?? 0) || (Array.isArray(pkg?.guest_redaction_windows) ? pkg.guest_redaction_windows.length : 0);
@@ -2276,8 +2285,11 @@ export function operatorReviewState(pkg: any, guestName: string, guestEmail: str
         "workflow, listen, then press “Changes made: send the guest the new cut”." };
   }
   if (status === "approved_by_guest") return { code: "approved",
-    headline: `${name} approved on ${when(pkg?.guest_reviewed_at)}. Production has been dispatched.`,
-    detail: `Publishing is yours: gh workflow run nerra_voices_publish.yml -f interview_id=${pkg?.interview_id ?? ""}` };
+    headline: pkg?.guest_reviewed_at
+      ? `${name} approved on ${when(pkg.guest_reviewed_at)}. The episode is ready to publish.`
+      : `${name} did not answer${pkg?.guest_review_deadline ? ` by ${dayOf(pkg.guest_review_deadline)}` : ""}, ` +
+        "so the episode counts as approved. It is ready to publish.",
+    detail: "Publishing is yours. Nothing goes out until you do it." };
   if (status === "approved_by_patrick") return { code: "with_guest",
     headline: `You approved this on ${when(pkg?.patrick_reviewed_at)}. Mira emailed the review link to ${name}` +
       `${guestEmail ? ` (${guestEmail})` : ""}.`,
@@ -2289,6 +2301,75 @@ export function operatorReviewState(pkg: any, guestName: string, guestEmail: str
   if (status === "archived") return { code: "archived", headline: "Archived: kept, never published.", detail: "" };
   return { code: "waiting", headline: "Waiting for you (gate 1). Nothing has gone to the guest.",
     detail: "Approve sends the guest their review email from Mira. Kill and Archive send them nothing." };
+}
+
+/** Where an episode is published from. Patrick presses it; nothing here does
+ *  (operator rule, Aug 10 2026). */
+export const PUBLISH_URL = `https://github.com/${REPO}/actions/workflows/nerra_voices_publish.yml`;
+
+/** How to publish an approved episode, for the mail and for the gate-1 page.
+ *  `run` says whether its cut is built, as every one since September is
+ *  before anybody reviews it (null: the run could not be read, so the usual
+ *  answer). Without a cut, nerra_voices_produce_episode.yml builds the episode
+ *  after the guest's yes and mails Patrick the file. */
+export function publishHtml(pkg: any, run: any): string {
+  if (run && !run.grok_session_log?.tracks?.edit?.url) {
+    return `<p>There is no finished cut of this interview, so the episode is being built now from the whole talk.
+      You get an email with it when it is done, in about half an hour. Listen to it before you publish.</p>`;
+  }
+  return `<p>To publish it, <a href="${PUBLISH_URL}">open the publish workflow</a>, press “Run workflow” and
+    paste this as the interview id: <code>${esc(String(pkg?.interview_id ?? ""))}</code>. Or ask Claude to
+    publish it.</p>`;
+}
+
+async function runOf(env: Env, pkg: any): Promise<any> {
+  if (!pkg?.interview_run_id) return null;
+  try {
+    return (await sb(env, "GET", `interview_runs?id=eq.${pkg.interview_run_id}&select=grok_session_log`))?.[0] ?? null;
+  } catch { return null; }
+}
+
+// -- What the guest is owed a word about (Dec 27 2026) -------------------------
+// Mira's thank-you note names a day the episode will reach them, and a
+// listener's cut can be half the length of the talk. Five interviews waited at
+// gate 1 that day, four of them eleven days to five weeks past the one they were
+// told, cut from 42 minutes to 22 and the like; the standard mail said neither.
+// Both facts are on record, so the gate-1 page starts the note with them and
+// Patrick changes it, clears it or sends it.
+
+/** pipelines/voices/guest_thanks.py EDIT_REACHES_YOU_DAYS: what Mira told
+ *  the guest in the hour after the room. */
+export const EDIT_REACHES_YOU_DAYS = 7;
+/** "By about Friday" is still kept a couple of days later. */
+export const LATE_GRACE_DAYS = 2;
+/** An episode under this share of the talk is worth a sentence. */
+export const SHORTER_SHARE = 0.85;
+
+/** The talk and the episode in whole minutes, when the episode is clearly
+ *  the shorter of the two; null when it is not, or when either is unknown. */
+export function cutLengths(run: any): { talk: number; episode: number } | null {
+  const talk = Number(run?.duration_sec ?? 0);
+  const episode = Number(run?.grok_session_log?.tracks?.edit?.duration_sec ?? 0);
+  if (!(talk > 0) || !(episode > 0) || episode >= talk * SHORTER_SHARE) return null;
+  return { talk: Math.round(talk / 60), episode: Math.round(episode / 60) };
+}
+
+/** The first draft of the word to the guest: sorry it is late, when it is,
+ *  and why it is shorter than the talk, when it is. "" when neither is so. */
+export function suggestedNoteToGuest(pkg: any, run: any, now = Date.now()): string {
+  const parts: string[] = [];
+  const thanked = Date.parse(String(pkg?.thanks_sent_at ?? ""));
+  const promised = thanked + EDIT_REACHES_YOU_DAYS * 864e5;
+  if (Number.isFinite(promised) && now > promised + LATE_GRACE_DAYS * 864e5) {
+    parts.push(`I told you your episode would reach you by about ${dayOf(new Date(promised).toISOString())}. ` +
+      "It took longer than that, and I'm sorry for the wait.");
+  }
+  const cut = cutLengths(run);
+  if (cut) {
+    parts.push(`We talked for ${cut.talk} minutes and the episode runs ${cut.episode}. I kept what a listener will ` +
+      "get the most from. If something you said should go back in, tell me on the page and say which part.");
+  }
+  return parts.join("\n\n");
 }
 
 const STATE_COLORS: Record<string, [string, string]> = {
@@ -2361,7 +2442,8 @@ async function handleGuestReviewPage(env: Env, token: string): Promise<Response>
   const closed = ["approved", "published", "archived", "killed"].includes(state.code);
   const pending = ["correction_pending", "changes_pending"].includes(state.code);
   if (closed) {
-    const rows = state.code === "approved" || state.code === "published"
+    // Nothing was chosen by a guest whose week passed, so nothing is shown.
+    const rows = pkg.guest_reviewed_at && (state.code === "approved" || state.code === "published")
       ? guestReceipt(pkg, "approve") : [];
     return html(page(`Your ${esc(show.shortLabel)} episode`,
       stateBoxHtml(state) + (rows.length ? `<h3>What you chose</h3>${receiptHtml(rows)}` : ""),
@@ -2376,8 +2458,9 @@ async function handleGuestReviewPage(env: Env, token: string): Promise<Response>
   // publication (Sept 10 2026). They approve the audio too, so give them
   // the audio: the same mixed recording Patrick listens to at gate 1.
   const run = (await sb(env, "GET",
-    `interview_runs?id=eq.${pkg.interview_run_id}&select=recording_mixed_url,grok_session_log`))?.[0] ?? {};
+    `interview_runs?id=eq.${pkg.interview_run_id}&select=recording_mixed_url,duration_sec,grok_session_log`))?.[0] ?? {};
   const listenUrl = reviewAudioUrl(run);
+  const cut = cutLengths(run);
   // Oct 5 2026: the only outside opinion on how Mira interviews was the
   // question she asks at the end of the hour, live, which a guest who was
   // cut off or hung up never heard. Asked again here, after they have heard
@@ -2422,6 +2505,8 @@ ${stateBoxHtml(state)}
 <p>Here is the recording and the transcript: this is what would be published.
 Listen, read, and then make your choice at the bottom of the page.
 You have ${deadline ? `until ${esc(deadline)}` : "a week"} to approve it, cut from it or refuse it; after that it goes ahead as sent, and a takedown stays available afterwards.</p>
+${cut ? `<p>The talk ran ${cut.talk} minutes and this edit runs ${cut.episode}: it keeps what a listener will get the most from.${pending ? "" : `
+If something you said should go back in, choose “Ask for changes” at the bottom and say which part.`}</p>` : ""}
 ${listenUrl
   ? `<audio controls preload="none" src="${esc(listenUrl)}" style="width:100%;margin:1rem 0"></audio>`
   : `<p><em>The audio is still being processed — the transcript below is final. Check back shortly, or choose on the transcript alone.</em></p>`}
@@ -2458,7 +2543,7 @@ ${videoChoice ? VIDEO_CHOICE_HTML : ""}
 <small>A name said wrong, a figure or a title to fix. Your approval stands once the correction is made, and you won't need to review again.</small>
 <div class="extra"><textarea id="correction" placeholder="What should be corrected? For example: my company Aampe is said 'amp', not 'am-pee'."></textarea></div></label>
 <label class="choice"><input type="radio" name="decision" value="changes"><b>Ask for changes before it is published</b>
-<small>Something should come out, or be redone. Mark lines in the transcript and/or describe it here. You'll hear the new cut before anything is published.</small>
+<small>Something should come out, go back in, or be redone. Mark lines in the transcript and/or describe it here. You'll hear the new cut before anything is published.</small>
 <div class="extra"><textarea id="redactions" placeholder="Anything a marked line cannot say: quote a passage, or describe the change, with a word on why if you like."></textarea></div></label>
 </div>
 <p id="problem"></p>
@@ -2761,8 +2846,9 @@ async function handleGuestReviewSubmit(req: Request, env: Env, token: string): P
       `<p>${esc(app?.name ?? "The guest")} ${esc(verb)} on the review page.</p>
        ${receiptHtml(recorded)}
        ${decision === "approve"
-         ? `<p>${dispatched ? "Production is dispatched." : "The production dispatch failed; gate-2 housekeeping retries it daily."}
-            Publishing is yours: <code>gh workflow run nerra_voices_publish.yml -f interview_id=${esc(String(pkg.interview_id))}</code></p>`
+         ? (dispatched ? publishHtml(pkg, await runOf(env, pkg))
+           : "<p>Their yes is recorded, but telling GitHub failed, so the episode cannot be published yet. " +
+             "It is tried again every day, and I will email you when it is ready.</p>")
          : `<p><b>${esc(op.headline)}</b> ${esc(op.detail)}</p>`}
        <p><a href="${esc(gate1)}">Open the episode's review page</a></p>`);
   } catch (err: any) { console.error("operator decision email failed:", err?.message ?? err); }
@@ -3676,6 +3762,8 @@ async function handleAdminReview(req: Request, env: Env, id: string): Promise<Re
   const approveLabel = opState.code === "changes_pending"
     ? "Changes made: send the guest the new cut" : "Approve: email the guest their review link";
   const editTx = String(pkg.edit_transcript ?? "").trim();
+  // Only before the guest has been written to: afterwards they know both.
+  const word = opState.code === "waiting" ? suggestedNoteToGuest(pkg, run) : "";
   const lessonRow = (l: any, kind: "proposed" | "active") => `
     <li style="margin:.5rem 0">
       <b>${esc(String(l.category ?? ""))}</b> — ${esc(String(l.lesson ?? ""))}
@@ -3694,6 +3782,7 @@ h1{border-left:6px solid ${show.brandColor};padding-left:.6rem}</style>
 <h1>${esc(show.name)} — editorial review (gate 1)</h1>
 <p>Guest: <b>${esc(app?.name ?? "unknown")}</b>${app?.email ? ` (${esc(app.email)})` : ""} · Status: <b>${esc(pkg.status)}</b>${pkg.audio_quality_flag ? ` · ⚠️ ${esc(pkg.audio_quality_flag)}` : ""}</p>
 ${stateBoxHtml(opState)}
+${opState.code === "approved" ? publishHtml(pkg, run) : ""}
 ${reviewAudioUrl(run) ? `<audio controls preload="none" src="${esc(reviewAudioUrl(run)!)}" style="width:100%"></audio>` : ""}
 <h3>Episode notes</h3><pre>${esc(pkg.episode_notes ?? "")}</pre>
 ${editTx
@@ -3714,8 +3803,10 @@ ${activeLessons.length
 <h3>Decision</h3>
 <textarea id="notes" placeholder="Editorial notes (kept on the package, nobody else sees them)"></textarea>
 <p>Anything you want said to the guest goes here, and Mira puts it at the top
-of the mail she sends them. Leave it empty for the standard note.</p>
-<textarea id="to_guest" placeholder="A word to the guest — an apology, a thank-you, what changed since they recorded"></textarea>
+of the mail she sends them. ${word
+  ? "She has started it from what is on record: the day she said it would arrive, and how long the talk and the episode are. Change it, or clear it for the standard note alone."
+  : "Leave it empty for the standard note."}</p>
+<textarea id="to_guest" rows="${word ? 7 : 3}" placeholder="A word to the guest — an apology, a thank-you, what changed since they recorded">${esc(word)}</textarea>
 <p id="buttons">
 ${opState.code === "correction_pending"
   ? `<button id="b_correction_made" onclick="decide('correction_made')">Correction made: their approval stands</button>` : ""}
@@ -3859,12 +3950,39 @@ async function handleFactCheck(req: Request, env: Env): Promise<Response> {
  *  dispatch leaves the package at approved_by_patrick with the interview at
  *  "approved", which gate2Housekeeping retries daily (Oct 21 2026 — status
  *  was written before the dispatch, so a failed dispatch left a package
- *  that read as approved and never published). */
-async function approveAndDispatch(env: Env, pkg: any, interviewId: string, when: string) {
+ *  that read as approved and never published).
+ *
+ *  `when` is the moment the guest said yes, or null when their week passed
+ *  without an answer: guest_reviewed_at then stays empty, so no page says
+ *  "you approved this" about a silence (Dec 27 2026). */
+async function approveAndDispatch(env: Env, pkg: any, interviewId: string, when: string | null) {
   await sb(env, "PATCH", `interviews?id=eq.${interviewId}`, { status: "approved" });
   await dispatch(env, "interview-approved-by-guest", { interview_id: interviewId });
   await sb(env, "PATCH", `editorial_packages?id=eq.${pkg.id}`,
     { status: "approved_by_guest", guest_reviewed_at: pkg.guest_reviewed_at ?? when });
+}
+
+/** Tells Patrick that an episode is theirs to publish when no click did: the
+ *  guest's week passed, or the hand-over failed at the click and has now gone
+ *  through. (A click mails them itself, in handleGuestReviewSubmit.)
+ *
+ *  Dec 27 2026: eight of the first 24 guests never answered on their page,
+ *  and each time this was said on Slack alone, which is not set up, while the
+ *  producing job's mail had no key to send with. Those episodes waited until
+ *  somebody looked. Never throws: the approval is recorded by now, and a mail
+ *  that fails must not undo it. */
+async function tellPatrickReady(env: Env, pkg: any, app: any, show: Show) {
+  const name = String(app?.name ?? "") || "The guest";
+  try {
+    const gate1 = `https://api.nerranetwork.com/voices/admin/review/${pkg.id}/${await packageReviewToken(env, pkg.id)}`;
+    const why = pkg.guest_reviewed_at
+      ? `${esc(name)} approved the episode on ${esc(pacificTime(pkg.guest_reviewed_at))}, and it is now ready.`
+      : `${esc(name)} did not answer by ${esc(dayOf(pkg.guest_review_deadline))}. I told them I would take that as approval, so the episode is approved as sent. They can still ask for a change, or for it to come down.`;
+    await email(env, operatorEmail(env), `${show.shortLabel}: ${name}'s episode is ready to publish`,
+      `<p>${why}</p>
+       ${publishHtml(pkg, await runOf(env, pkg))}
+       <p><a href="${esc(gate1)}">Open the episode's review page</a></p>`);
+  } catch (err: any) { console.error("ready-to-publish email failed:", err?.message ?? err); }
 }
 
 async function gate2Housekeeping(env: Env) {
@@ -3891,16 +4009,19 @@ async function gate2Package(env: Env, pkg: any, now: number) {
       return;
     }
     if (String(interview.status) === "approved") {
-      // The guest approved and the production dispatch failed at the time
-      // (see approveAndDispatch). Try again now rather than at day 7.
-      await approveAndDispatch(env, pkg, interview.id, new Date().toISOString());
+      // The guest approved (or their week passed) and the production dispatch
+      // failed at the time (see approveAndDispatch). Try again now rather
+      // than at day 7.
+      await approveAndDispatch(env, pkg, interview.id, null);
       await slack(env, `${show.shortLabel}: package ${pkg.id} — production dispatched on retry`);
+      await tellPatrickReady(env, pkg, app, show);
       return;
     }
     if (now >= deadline) {
       // Day 7: auto-approve (spec §7) — guest can still request takedown.
-      await approveAndDispatch(env, pkg, interview.id, new Date().toISOString());
+      await approveAndDispatch(env, pkg, interview.id, null);
       await slack(env, `${show.shortLabel}: package ${pkg.id} AUTO-APPROVED (7-day window elapsed)`);
+      await tellPatrickReady(env, pkg, app, show);
     } else if (deadline - now < 3 * 864e5 && deadline - now > 2 * 864e5) {
       // Day 4 (±cron granularity): one reminder.
       const link = `https://api.nerranetwork.com/voices/review/${pkg.guest_review_token}`;

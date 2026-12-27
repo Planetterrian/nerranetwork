@@ -134,17 +134,21 @@ _AS_JSON = {"lead": '"lead": "..."', "intro": '"intro": "..."',
 #: past rooms still had a sentence nobody had said, and taking it out left a close
 #: without its opening, or "My guest is ..." and nothing more before the clip.
 ASKS = 2
+#: Said the last time only. One close was written three times over, and each time
+#: it gave the guest a line they had quoted from somebody else.
+ANOTHER = (" What is still wrong for what it says does not come right in other words: leave that line, and tell "
+           "something else the guest said or did.")
 
 
-def _again(parts: Dict[str, Any], wrong: Dict[str, List[str]]) -> str:
+def _again(parts: Dict[str, Any], wrong: Dict[str, List[str]], last: bool = False) -> str:
     """What the writer is told, after the whole of the first prompt."""
     said = "\n".join(
         f"- {part}: {json.dumps(parts[part], ensure_ascii=False)}\n"
         f"  Wrong with it, or with a try before it: {'. And '.join(faults)}." for part, faults in wrong.items())
     return ("\n\nSTRICT RETRY. The plan is made and the cut stays as it is. This is what you wrote for Mira to say, "
             f"and what is wrong with it:\n{said}\nWrite {'that' if len(wrong) == 1 else 'those'} again by the rules "
-            "above. Change what is wrong, keep what is not, and add nothing the transcript does not say. Return one "
-            f"JSON object with this in it and nothing else: {{{', '.join(_AS_JSON[part] for part in wrong)}}}")
+            "above. Change what is wrong, keep what is not, and add nothing the transcript does not say."
+            f"{ANOTHER if last else ''} Return one JSON object with this in it and nothing else: {{{', '.join(_AS_JSON[part] for part in wrong)}}}")
 
 
 def mended(plan: Dict[str, Any], room: Room, write: Callable[[str], str]) -> Dict[str, Any]:
@@ -154,13 +158,13 @@ def mended(plan: Dict[str, Any], room: Room, write: Callable[[str], str]) -> Dic
     too: one had come back as the same claim in other words."""
     parts, outro = parts_of(plan), plan.get("outro")            # the close as it was written, in its four parts
     wrong, tried = room.wrong_with(parts), {part: [] for part in parts}
-    for _ in range(ASKS):
+    for ask in range(ASKS):
         if not wrong:
             break
         told = {part: list(dict.fromkeys([*faults, *tried[part]])) for part, faults in wrong.items()}
         try:
             from common import parse_json_lenient
-            got = parse_json_lenient(write(_again({**parts, "outro": outro}, told)))
+            got = parse_json_lenient(write(_again({**parts, "outro": outro}, told, last=ask == ASKS - 1)))
             new = parts_of({"intro": got.get("intro"), "cold_open": {"lead": got.get("lead")}, "outro": got.get("outro")})
             new = {part: new[part] or parts[part] for part in wrong}
             still = room.wrong_with({**parts, **new})
