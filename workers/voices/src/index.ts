@@ -2292,7 +2292,7 @@ export function operatorReviewState(pkg: any, guestName: string, guestEmail: str
       ? `${name} approved on ${when(pkg.guest_reviewed_at)}. The episode is ready to publish.`
       : `${name} did not answer${pkg?.guest_review_deadline ? ` by ${dayOf(pkg.guest_review_deadline)}` : ""}, ` +
         "so the episode counts as approved. It is ready to publish.",
-    detail: "Publishing is yours. Nothing goes out until you do it." };
+    detail: "Publishing is yours. It stays unpublished until you do it." };
   if (status === "approved_by_patrick") return { code: "with_guest",
     headline: `You approved this on ${when(pkg?.patrick_reviewed_at)}. Mira emailed the review link to ${name}` +
       `${guestEmail ? ` (${guestEmail})` : ""}.`,
