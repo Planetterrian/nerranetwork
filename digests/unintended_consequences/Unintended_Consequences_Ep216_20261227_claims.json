@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "gate": {
+    "passed": false,
+    "ledger_present": true,
+    "claims_total": 5,
+    "claims_anchored": 5,
+    "claims_verified": 3,
+    "shape_errors": [],
+    "dropped_claims": [],
+    "failed_verifications": [
+      {
+        "id": "1",
+        "url": "https://peatlands.org/assets/uploads/2019/06/ipc2008p499-501-paivanen-peatland-forestry-the-finnish-case.pdf",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": true,
+        "reason": "empty or non-text body",
+        "via": "http"
+      },
+      {
+        "id": "4",
+        "url": "https://doi.org/10.1111/j.1365-2389.2012.01499.x",
+        "resolved": false,
+        "quote_found": false,
+        "passed": false,
+        "unreachable": true,
+        "reason": "HTTP 403",
+        "via": "http"
+      }
+    ],
+    "uncovered_shapes": [],
+    "reviewer_notes": [],
+    "verified_from_fetched": 1,
+    "stripped_sentences": [],
+    "stripped_notes": [],
+    "removed_items": 0,
+    "covered_by_item_source": 0,
+    "repair_recovered": 2,
+    "pre_strip": null,
+    "policy_version": 2,
+    "mode": "flag",
+    "flagged_sentences": [
+      "In the early 1960s, Finland’s National Forest Inventory showed commercial wood harvesting exceeding annual growth on existing forest lands.",
+      "A 2012 resampling of 37 central-Finnish peat profiles originally surveyed in the 1980s found an average net loss of 3.7 kg C per square meter, or roughly 150 g C per square meter each year."
+    ],
+    "flagged_count": 2,
+    "verified_count": 3
+  },
+  "claims": [
+    {
+      "id": "1",
+      "claim": "Early 1960s National Forest Inventory showed commercial wood harvesting exceeding annual growth, prompting government programs that included mire drainage.",
+      "episode_span": "In the early 1960s, Finland’s National Forest Inventory showed commercial wood harvesting exceeding annual growth on existing forest lands.",
+      "source_url": "https://peatlands.org/assets/uploads/2019/06/ipc2008p499-501-paivanen-peatland-forestry-the-finnish-case.pdf",
+      "source_title": "Peatland Forestry: The Finnish Case",
+      "supporting_quote": "National Forest Inventory results in the early 1960s showed commercial wood harvesting exceeding annual growth, prompting government national wood-production programs with volume targets that included mire drainage for forestry as a key measure.",
+      "confidence": "high",
+      "status": "unverified_unreachable",
+      "status_reason": "empty or non-text body"
+    },
+    {
+      "id": "2",
+      "claim": "Between 1960 and 1980, 100 000–300 000 ha of Finnish mires were drained annually for forestry.",
+      "episode_span": "Between 1960 and 1980 the program drained 100 000–300 000 ha annually.",
+      "source_url": "https://www.gtk.fi/en/current/science-blog-the-influence-of-land-use-on-the-peatland-area-and-carbon-stores-of-finland-since-the-1950s/",
+      "supporting_quote": "annual drainage areas varied between 100 000 and 300 000 ha",
+      "status": "verified"
+    },
+    {
+      "id": "3",
+      "claim": "GTK estimates 120–360 Tg C lost as peat from forestry drainage alone since 1950 due to permanent water-table lowering.",
+      "episode_span": "GTK researchers later calculated that forestry drainage alone had released 120–360 Tg of carbon as peat oxidized.",
+      "source_url": "https://www.gtk.fi/en/current/science-blog-the-influence-of-land-use-on-the-peatland-area-and-carbon-stores-of-finland-since-the-1950s/",
+      "supporting_quote": "approximately 120–360 Tg of C has been lost as peat due to forestry drainage alone",
+      "status": "verified"
+    },
+    {
+      "id": "4",
+      "claim": "A 2012 resampling of 37 central-Finnish peat profiles found average net loss of 3.7 kg C m−2 or 150 g C m−2 yr−1 from drained forestry peatlands.",
+      "episode_span": "A 2012 resampling of 37 central-Finnish peat profiles originally surveyed in the 1980s found an average net loss of 3.7 kg C per square meter, or roughly 150 g C per square meter each year.",
+      "source_url": "https://doi.org/10.1111/j.1365-2389.2012.01499.x",
+      "source_title": "Carbon loss in drained forestry peatlands in Finland, estimated by re-sampling peatlands surveyed in the 1980s",
+      "supporting_quote": "reports average net loss of 7.4 kg m−2 dry peat mass (3.7 kg C m−2) or 150 g C m−2 yr−1 from drained forestry peatlands",
+      "confidence": "high",
+      "status": "unverified_unreachable",
+      "status_reason": "HTTP 403"
+    },
+    {
+      "id": "5",
+      "claim": "1980s field survey covered 1,312 km of transects, 6,030 plots and 21,700 ditches on areas drained 1930–1978.",
+      "episode_span": "Field surveys conducted in the 1980s across 1,312 km of transects and more than 21,700 ditches confirmed that stand development on many poorer sites fell short of the volumes assumed when the ditches were planned.",
+      "source_url": "https://silvafennica.fi/article/7639",
+      "source_title": "Peatlands drained for forestry during 1930–1978: results from field surveys of drained areas",
+      "supporting_quote": "The data is based on sampling of the forest drainage undertaking during 1930–78 and consists of 1,312 km inventory transect, 6,030 relascope sample plots and 21,700 studied ditches.",
+      "confidence": "high",
+      "status": "verified_from_fetched"
+    }
+  ]
+}
