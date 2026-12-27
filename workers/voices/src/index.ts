@@ -1324,7 +1324,11 @@ function bookingNotes(p: any): string {
   // Oct 8 2026: an empty notes field arrives as an object with no value, and
   // String() of that put "[object Object]" in Stan Lewis's and Jason
   // Fishman's bios, which their prep briefs then read. Only text counts.
-  for (const n of [p.responses?.notes?.value, p.responses?.notes, p.additionalNotes, p.description]) {
+  // Dec 27 2026: never `description`. That is the booking page's own text, and
+  // six guests who booked without applying had our invitation ("A 45-minute
+  // recorded conversation with Mira...") as their biography, for the brief to
+  // read and the episode's page to print.
+  for (const n of [p.responses?.notes?.value, p.responses?.notes, p.additionalNotes]) {
     if (typeof n === "string" && n.trim()) return n.trim();
   }
   return "";

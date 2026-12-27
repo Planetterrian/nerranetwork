@@ -172,10 +172,10 @@ def model_fixes(transcript: str, app: Dict[str, Any], show=None) -> List[Tuple[s
     """One model pass that lists mishearings; vetted before use."""
     from common import llm, load_prompt, parse_json_lenient
     prompt = load_prompt("transcript_mishears.txt", show=show,
-                         guest_name=(app or {}).get("name", ""),
-                         guest_title=(app or {}).get("title", ""),
-                         guest_organization=(app or {}).get("organization", ""),
-                         guest_bio=(app or {}).get("bio", ""),
+                         guest_name=(app or {}).get("name") or "",
+                         guest_title=(app or {}).get("title") or "",
+                         guest_organization=(app or {}).get("organization") or "",
+                         guest_bio=(app or {}).get("bio") or "",
                          transcript=transcript)
     text = llm(prompt, temperature=0.1, max_tokens=4000)
     try:

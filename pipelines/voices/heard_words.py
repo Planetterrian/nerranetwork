@@ -8,10 +8,10 @@ speaker's previous line. The transcript a guest approves then had an answer
 in front of its question, and a passage a guest marks there would have been
 cut out of the wrong place.
 
-The track settles it. Words that lie where their speaker is silent, with
-speech after them that has no words, belong to that speech. Nothing else is
-touched: a passage moves only when both are true, only forward, and never
-past that speaker's next word.
+The track settles it. Words that lie where their speaker is silent, or that
+come faster than anybody talks, with speech after them that has no words,
+belong to that speech. Nothing else is touched: a passage moves only when both
+are true, only forward, and never past that speaker's next word.
 """
 from __future__ import annotations
 
@@ -29,6 +29,9 @@ FRAME_SEC = 0.02
 UNDER_SPEECH_DB, OVER_FLOOR_DB, MIN_RANGE_DB = 30.0, 8.0, 20.0
 UNHEARD_SHARE = 0.15        # a word with less speech under it was not said there
 MIN_WORDS = 3               # fewer is a stub; tidy_lines carries those
+# So many words in so many seconds were put there, not said there: in 41,000
+# words of sixteen tracks the quickest five took 0.38 s.
+CRAMMED = (5, 0.35)
 MIN_MOVE_SEC = 1.5          # under this the line's place does not change
 SPEECH_IN_A_SECOND = 0.4    # sustained talk, not a click or a breath
 SEC_PER_WORD = (0.12, 0.6)  # the quickest and the slowest a passage is said
@@ -70,27 +73,36 @@ def _share(frames: Any, a: float, b: float) -> float:
 
 
 def _next_speech(frames: Any, a: float, until: float) -> Optional[float]:
-    """Where the speaker starts talking after ``a``, before ``until``."""
+    """Where the speaker starts talking after ``a``, before ``until``. Talk
+    that was going on at ``a`` is the line before."""
     second = int(1.0 / FRAME_SEC)
-    for i in range(max(0, int(a / FRAME_SEC)), min(len(frames), int(until / FRAME_SEC))):
+    first = max(0, int(a / FRAME_SEC))
+    while first < len(frames) and frames[first]:
+        first += 1
+    for i in range(first, min(len(frames), int(until / FRAME_SEC))):
         if frames[i] and float(frames[i:i + second].mean()) >= SPEECH_IN_A_SECOND:
             return i * FRAME_SEC
     return None
 
 
-def _unheard_runs(words: List[Dict[str, Any]], frames: Any) -> List[tuple]:
-    """``(first, last + 1)`` of every run of words with no speech under them.
+def _misplaced_runs(words: List[Dict[str, Any]], line: List[int], frames: Any) -> List[tuple]:
+    """``(first, last + 1)`` of every run of words that were not said there: no
+    speech under them, or more of one line in a moment than anybody can say.
     One word that touches a noise does not break a run; a pause does, because
     the words after it were said somewhere else."""
-    quiet = [_share(frames, float(w["start"]), float(w["end"])) < UNHEARD_SHARE for w in words]
+    wrong = [_share(frames, float(w["start"]), float(w["end"])) < UNHEARD_SHARE for w in words]
+    many, moment = CRAMMED
+    for i in range(len(words) - many + 1):
+        if line[i] == line[i + many - 1] and float(words[i + many - 1]["end"]) - float(words[i]["start"]) <= moment:
+            wrong[i:i + many] = [True] * many
     pause = [False] + [float(b["start"]) - float(a["end"]) > PAUSE_SEC for a, b in zip(words, words[1:])]
     runs, i = [], 0
     while i < len(words):
-        if not quiet[i]:
+        if not wrong[i]:
             i += 1
             continue
         j = i + 1
-        while j < len(words) and not pause[j] and (quiet[j] or (j + 1 < len(words) and quiet[j + 1])):
+        while j < len(words) and not pause[j] and (wrong[j] or (j + 1 < len(words) and wrong[j + 1])):
             j += 1
         if j - i >= MIN_WORDS:
             runs.append((i, j))
@@ -105,13 +117,14 @@ def place(segments: List[Dict[str, Any]], samples: Any, rate: int = RATE, moves:
     leaves the segments as they were."""
     try:
         frames = speech_frames(samples, rate)
-        words = [w for seg in segments for w in (seg.get("words") or [])
+        timed = [(k, w) for k, seg in enumerate(segments) for w in (seg.get("words") or [])
                  if isinstance(w, dict) and w.get("start") is not None and w.get("end") is not None]
-        if frames is None or not words:
+        if frames is None or not timed:
             return 0
         import numpy as np
+        line, words = [k for k, _w in timed], [w for _k, w in timed]
         moved = 0
-        for i, j in _unheard_runs(words, frames):
+        for i, j in _misplaced_runs(words, line, frames):
             run, n = words[i:j], j - i
             a, b = float(run[0]["start"]), float(run[-1]["end"])
             until = float(words[j]["start"]) if j < len(words) else len(frames) * FRAME_SEC
@@ -134,12 +147,11 @@ def place(segments: List[Dict[str, Any]], samples: Any, rate: int = RATE, moves:
             moved += 1
             if moves is not None:
                 moves.append([round(a, 2), round(onset, 2), n])
-        if moved:
-            for seg in segments:
-                timed = [w for w in (seg.get("words") or [])
-                         if isinstance(w, dict) and w.get("start") is not None and w.get("end") is not None]
-                if timed:
-                    seg["start"], seg["end"] = float(timed[0]["start"]), float(timed[-1]["end"])
+        if moved:                  # a line runs from its first word to its last
+            for k, w in reversed(timed):
+                segments[k]["start"] = float(w["start"])
+            for k, w in timed:
+                segments[k]["end"] = float(w["end"])
         return moved
     except Exception:  # noqa: BLE001 — a transcript is never lost over its times
         logger.exception("the words were left where the transcriber put them (non-fatal)")

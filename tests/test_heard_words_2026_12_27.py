@@ -83,6 +83,26 @@ def test_speech_that_has_its_own_words_is_not_given_others():
     assert heard_words.place(segments, track((9.9, 12.1), (29.9, 33.8))) == 0
 
 
+@pytest.mark.parametrize("at", [11.6, 11.9, 12.0, 12.15])
+def test_a_sentence_crammed_onto_the_end_of_the_line_before_is_not_split(at):
+    """Nine words in a third of a second, some of them over the last word of
+    the line before: all nine go to where they were said, and it keeps its own."""
+    segments, samples = room()
+    segments[1] = seg(ANSWER, at, step=0.035)
+    for w in segments[1]["words"]:
+        w["end"] = w["start"] + 0.03
+    before = copy.deepcopy(segments[0])
+    assert heard_words.place(segments, samples) == 1
+    assert segments[1]["start"] == pytest.approx(30.0, abs=0.1) and segments[0] == before
+    assert segments[1]["words"][-1]["start"] > 31.0
+
+
+def test_quick_talk_with_its_own_speech_under_it_stays():
+    segments = [seg(BEFORE, 10.0), seg("and it was all of a piece with that", 12.05, step=0.06), seg(AFTER, 40.0)]
+    was = copy.deepcopy(segments)
+    assert heard_words.place(segments, track((9.9, 12.7), (39.9, 41.7))) == 0 and segments == was
+
+
 def test_words_either_side_of_a_pause_are_two_passages():
     """Moved as one, the words after the pause landed inside the talk before it."""
     segments = [seg(BEFORE, 10.0), seg("We went back.", 13.0), seg("Twice again.", 19.0), seg(AFTER, 40.0)]

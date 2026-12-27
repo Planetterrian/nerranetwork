@@ -442,10 +442,10 @@ def generate_brief(interview: dict, app: dict) -> dict:
     domain = own_domain(app)
     bio_research = llm(
         load_prompt("research_brief.txt", show=show,
-                    name=app["name"], title=app.get("title", ""),
-                    organization=app.get("organization", "")
+                    name=app["name"], title=app.get("title") or "",
+                    organization=app.get("organization")
                     or (f"(their email domain is {domain})" if domain else ""),
-                    bio=app.get("bio", ""), topics=topics, links=links,
+                    bio=app.get("bio") or "", topics=topics, links=links,
                     prior_record=prior_record(app)),
         temperature=0.3, web_search=True, max_tokens=2500,
     )

@@ -736,8 +736,8 @@ Best-effort — any failure ships the legacy render (`engine/visual_reuse.py`). 
 
 ### What a guest reads about themselves (Dec 27 2026)
 
-Guards `tests/test_{guest_pronouns,heard_words}_2026_12_27.py`.
-**A guest's pronoun comes from their own application (`address.pronouns`), never from a name**; not said = their name or "they". **A transcript line stands where its speaker was heard** (`heard_words.place`). **A live scenario deploy reads itself back.**
+Guards `tests/test_{guest_pronouns,heard_words,opening_clip}_2026_12_27.py`.
+**A guest's pronoun comes from their own application (`address.pronouns`), never from a name**; not said = their name or "they". **A transcript line stands where its speaker was heard** (`heard_words.place`), **and the opening clip plays the words under it** (`opening_clip.place`). **The booking page's own text is never a guest's bio.** **A live scenario deploy reads itself back.**
 
 ### Mira's recorder loses time at every session change (Nov 4 2026)
 

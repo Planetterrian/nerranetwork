@@ -645,6 +645,30 @@ describe("hello bookings", () => {
     expect(calls.some((c) => c.url.endsWith("/dispatches") && c.body.event_type === "fire-tick")).toBe(true);
   });
 
+  it("a guest who books without applying has their own note as a biography, never our booking page's text", async () => {
+    const ours = "A 45-minute recorded conversation with Mira, the AI host.";
+    for (const [note, bio] of [["", null], ["I run a ferry and bake on it.", "I run a ferry and bake on it."]] as const) {
+      const { fn, calls } = fakeFetch((c) => {
+        const t = sbTable(c.url);
+        if (c.method === "POST" && t === "guest_applications") return [{ id: "app1", ...c.body }];
+        if (c.method === "POST" && t === "interviews") return [{ id: IV }];
+        return [];
+      });
+      vi.stubGlobal("fetch", fn);
+      const hook = { triggerEvent: "BOOKING_CREATED", payload: {
+        uid: "cal-uid", startTime: "2027-02-18T17:00:00Z", title: "Nerra Voices interview",
+        eventType: { slug: "nerra-voices" }, attendees: [{ email: "rowan@ferry.example", name: "Rowan Example" }],
+        description: ours, additionalNotes: note, responses: { notes: { label: "additional_notes" } },
+      } };
+      expect((await worker.route(post("/voices/cal-com-booked", hook), env())).status).toBe(200);
+      const stub = calls.find((c) => c.method === "POST" && sbTable(c.url) === "guest_applications");
+      expect(stub?.body.bio).toBe(bio);
+      const mail = calls.filter((c) => c.url.startsWith("https://api.resend.com/")).map((c) => String(c.body.html)).join("\n");
+      expect(mail).not.toContain(ours);
+      expect(mail.includes("What they wrote on the booking")).toBe(bio !== null);
+    }
+  });
+
   it("an ordinary booking is unchanged by the hello branch", async () => {
     const { fn, calls } = fakeFetch((c) => {
       const t = sbTable(c.url);
