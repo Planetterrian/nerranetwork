@@ -192,6 +192,7 @@ class TestWhatWasNotSaid:
         got = ms.mended(plan(outro={**CLOSE, "opening": self.YEARS}), room(talk=talk), write)
         assert len(write.told) == ms.ASKS == 2, "and no more than that"
         assert worded not in write.told[0] and worded in write.told[1] and self.YEARS in write.told[1]
+        assert ms.ANOTHER not in write.told[0] and ms.ANOTHER in write.told[1], "a third wording of it is no better"
         assert got["outro"].startswith(right["opening"])
 
     def test_what_came_back_better_is_what_is_written_again(self, room, talk):

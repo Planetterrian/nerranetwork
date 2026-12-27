@@ -12,9 +12,10 @@ The prompts say not to, and that did not stop it. Whether one sentence is what
 was said is an easier question than writing twenty that are, so another model
 answers it, one sentence at a time, and gives the words on the tape that show
 it (``Talk.not_said``). Words that are not on the tape show nothing, and then
-the sentence stands. What it names is written again, once, and then left out
-(``mira_says.py`` for what is read out, ``post_interview.run_editorial_passes``
-for what is printed).
+the sentence stands. Two of them read it, neither knowing what the other said:
+one alone missed about one wrong sentence in six. What either names is written
+again, and what is wrong still is left out (``mira_says.py`` for what is read
+out, ``post_interview.run_editorial_passes`` for what is printed).
 
 Never raises, and the log carries a count, never the words: Actions logs are
 public and the episode is not published yet.
@@ -23,6 +24,7 @@ public and the episode is not published yet.
 from __future__ import annotations
 
 import logging
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
@@ -32,6 +34,9 @@ logger = logging.getLogger("nerra_voices")
 
 #: Nobody is waiting for this one, and it has to notice.
 MODEL = "grok-4.7"
+#: Of the 25 sentences that two readings of the same six packages named, 17 were
+#: in both: one had missed three of them, the other five.
+READERS = 2
 #: The words it copies from the tape, with a slip or a stumble tidied away.
 TAPE_SHARE = 0.8
 
@@ -69,6 +74,16 @@ class Talk:
         return [self._read[line] for line in lines if self._read.get(line)]
 
     def _ask(self, lines: List[str]) -> Optional[Dict[str, Dict[str, str]]]:
+        """What any of the readers names. ``None`` when none of them could read it."""
+        with ThreadPoolExecutor(max_workers=READERS) as pool:
+            read = [found for found in pool.map(self._reader, [lines] * READERS) if found is not None]
+        named: Dict[str, Dict[str, str]] = {}
+        for row in (row for found in read for row in found.values()):
+            if not named.get(row["claim"], {}).get("tape"):     # the one with the words that show it, where there is one
+                named[row["claim"]] = row
+        return named if read else None
+
+    def _reader(self, lines: List[str]) -> Optional[Dict[str, Dict[str, str]]]:
         try:
             from common import llm, load_prompt, parse_json_lenient
             from engine.claims import fuzzy_contains

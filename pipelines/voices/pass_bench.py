@@ -45,8 +45,9 @@ for _p in (str(HERE), str(ROOT)):
         sys.path.insert(0, _p)
 
 JOB = "pass_bench"
-#: No new room after this: the job is stopped at an hour, and what was written
-#: is kept at the end. Rooms can be shared out over several runs with ``--runs``.
+#: No new room after this: the job is stopped at an hour and a half, and the copy
+#: of one room, each sentence of it read against the talk, takes about half an
+#: hour. Rooms can be shared out over several runs with ``--runs``.
 ENOUGH_SEC = 45 * 60
 #: Another model for the pass itself (``--model``); "" is the one it has.
 WRITER = ""
@@ -234,10 +235,24 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if args.which == "facts" and not before:
         print("nothing is kept under that label")
         return 1
-    began = time.monotonic()
+    from common import sb_insert, sb_update
+    kept: Dict[str, Any] = {}
+
+    def keep() -> float:
+        """Room by room, so a job that is stopped loses only the room it was on."""
+        cost = spent()
+        row = {"job": JOB, "finished_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "cost_usd": cost,
+               "notes": json.dumps({"label": label, "pass": args.which, "rooms": done}, ensure_ascii=False)}
+        if kept:
+            sb_update("producer_runs", f"id=eq.{kept['id']}", row)
+        else:
+            kept.update(sb_insert("producer_runs", row))
+        return cost
+
+    began, cost = time.monotonic(), 0.0
     for n, ctx in enumerate(rooms(",".join(before) or args.runs, args.rooms), 1):
         if time.monotonic() - began > ENOUGH_SEC:
-            print(f"room {n} and after: not asked, the hour is nearly up")
+            print(f"room {n} and after: not asked, the time is nearly up")
             break
         minutes = round((ctx["run"].get("duration_sec") or 0) / 60)
         try:
@@ -246,14 +261,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             print(f"room {n}, {minutes} min: not asked ({type(exc).__name__})")
             continue
         done.append({"run": ctx["run"]["id"], **got})
-        print(f"room {n}, {minutes} min: " + ", ".join(f"{k} {v}" for k, v in got["numbers"].items()))
+        cost = keep()
+        print(f"room {n}, {minutes} min: " + ", ".join(f"{k} {v}" for k, v in got["numbers"].items()), flush=True)
     if not done:
         return 1
-    from common import sb_insert
-    cost = spent()
-    sb_insert("producer_runs", {
-        "job": JOB, "finished_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "cost_usd": cost,
-        "notes": json.dumps({"label": label, "pass": args.which, "rooms": done}, ensure_ascii=False)})
     print(f"{len(done)} rooms, ${cost:.2f}. What was written is kept privately: {JOB} {label}")
     return 0
 

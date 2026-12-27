@@ -4,7 +4,9 @@ On ten past interviews, with every check of that morning in place, two closes
 still told a guest's own story wrong: several weeks of work had become years,
 and a view only Mira had put in a question was theirs. A second model reads
 each sentence against the transcript and copies the words that show the fault
-(``pipelines/voices/true_to_the_talk.py``). The guests here are made up.
+(``pipelines/voices/true_to_the_talk.py``). Asked twice about the same six
+packages it named 22 sentences and then 20, and 17 of them were the same, so
+two readers are asked at once. The guests here are made up.
 """
 
 from __future__ import annotations
@@ -40,9 +42,12 @@ def reader(monkeypatch):
 
     def llm(prompt, **kw):
         asked.append((prompt, kw))
-        if isinstance(answer["text"], Exception):
-            raise answer["text"]
-        return answer["text"]
+        said = answer["text"]
+        if isinstance(said, list):          # one for each reader
+            said = said.pop()
+        if isinstance(said, Exception):
+            raise said
+        return said
     monkeypatch.setattr(common, "llm", llm)
     return asked, answer
 
@@ -61,7 +66,8 @@ def test_a_sentence_comes_back_with_the_words_that_show_it(reader):
          "tape": "We spent three weeks carrying the loaves up by hand"},
         {"claim": "The gulls can count", "fault": "a friend's story, told as known",
          "tape": "A friend of mine swears the gulls can count."}]
-    ((prompt, kw),) = asked
+    (prompt, kw), other = asked
+    assert other == (prompt, kw), "neither reader is told what the other found"
     assert "{{" not in prompt and TALK in prompt and "Bakes on a ferry." in prompt and "https://rowanbakes.com" in prompt
     assert "[1] Rowan spent years carrying loaves by hand.\n[2] Rowan thinks ovens are a mistake.\n[3] {episode_url}" in prompt, (
         "every sentence once, and the one the posts share is not asked about twice")
@@ -96,6 +102,26 @@ def test_a_reader_that_fails_is_not_a_reader_that_found_nothing(reader):
     assert talk.not_said({}) == [] and not asked
 
 
+def test_what_either_of_the_two_names_is_wrong(reader):
+    asked, answer = reader
+    weeks = {"line": 1, "tape": "We spent three weeks carrying the loaves up by hand", "fault": "weeks, not years"}
+    only_mira, gulls = {"line": 2, "tape": "", "fault": "only Mira said it"}, {"line": 4, "tape": "", "fault": "a friend's story"}
+    for one, other in (([weeks, gulls], [{**weeks, "tape": ""}, only_mira]), ([{**weeks, "tape": ""}, only_mira], [weeks, gulls])):
+        answer["text"] = [json.dumps({"wrong": rows}) for rows in (one, other)]
+        found = tt.Talk(TALK, SHOW, APP).not_said(WROTE)
+        assert [row["claim"] for row in found] == [
+            "Rowan spent years carrying loaves by hand.", "Rowan thinks ovens are a mistake.", "The gulls can count"]
+        assert found[0]["tape"] == weeks["tape"], "the one that can show it is the one the writer is told"
+
+
+def test_one_reader_that_fails_leaves_the_other(reader):
+    asked, answer = reader
+    for broken in (RuntimeError("xAI said no"), "not json"):
+        answer["text"] = [broken, '{"wrong": [{"line": 2, "tape": "", "fault": "only Mira said it"}]}']
+        (found,) = tt.Talk(TALK, SHOW, APP).not_said(WROTE)
+        assert found["claim"] == "Rowan thinks ovens are a mistake."
+
+
 def test_no_sentence_is_read_twice(reader):
     asked, answer = reader
     talk, wrong = tt.Talk(TALK, SHOW, APP), {"line": 1, "tape": "", "fault": "weeks, not years"}
@@ -104,7 +130,8 @@ def test_no_sentence_is_read_twice(reader):
     again = {**WROTE, "notes": "Rowan spent three weeks carrying loaves by hand. Rowan thinks ovens are a mistake."}
     answer["text"] = '{"wrong": []}'
     assert talk.not_said(again) == first, "the post still says it, and it is still wrong"
-    assert "\n[1] Rowan spent three weeks carrying loaves by hand.\n\n" in asked[1][0], "only what is new is asked about"
+    assert "\n[1] Rowan spent three weeks carrying loaves by hand.\n\n" in asked[-1][0], "only what is new is asked about"
+    assert len(asked) == 2 * tt.READERS
 
 
 def test_the_writer_is_told_what_the_interview_has():
