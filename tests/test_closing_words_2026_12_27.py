@@ -113,13 +113,13 @@ class TestTheEdit:
         assert got["way_in"] == "their line" and cw.brief("their line") in sent[0] and "{{" not in sent[0]
         assert not any(cw.WAYS_IN[w] in sent[0] for w in cw.WAYS_IN if w != "their line") and len(sent) == 1
 
-    def test_a_worn_opening_is_asked_for_again_once(self, monkeypatch):
+    def test_a_worn_opening_is_asked_for_again_twice_at_most(self, monkeypatch):
         table = rows(*(("", t) for t in OLD))
         got, sent = self._plan(monkeypatch, [OLD[0], OVEN + END], table)
         assert len(sent) == 2 and got["outro"] == OVEN + END
         assert "(the thing i keep)" in sent[1] and "(the question left hanging)" in sent[1]
         got, sent = self._plan(monkeypatch, [OLD[0]], table)
-        assert len(sent) == 2 and got["outro"] == OLD[0], "an edit with a worn close is still an edit"
+        assert len(sent) == 3 and got["outro"] == OLD[0], "an edit with a worn close is still an edit"
 
     def test_a_close_without_its_thanks_is_asked_for_again(self, monkeypatch):
         got, sent = self._plan(monkeypatch, [OVEN + SIGN_OFF, OVEN + END])
@@ -128,7 +128,7 @@ class TestTheEdit:
 
     def test_and_both_are_put_in_when_they_still_are_not_there(self, monkeypatch):
         got, sent = self._plan(monkeypatch, [OVEN + SIGN_OFF])
-        assert len(sent) == 2
+        assert len(sent) == 3
         assert got["outro"] == f"{OVEN}{cw.INVITATION} My thanks to Rowan Example for this conversation. {SIGN_OFF}"
 
     def test_the_close_comes_in_four_parts(self, monkeypatch):

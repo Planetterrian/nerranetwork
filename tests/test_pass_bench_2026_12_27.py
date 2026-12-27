@@ -133,8 +133,8 @@ def test_what_was_left_out_is_counted_and_the_first_answer_kept(record, capsys, 
     monkeypatch.setattr(claims_to_check, "ours", lambda *_a: [])
     assert pass_bench.main(["intro", "--rooms", "3"]) == 0
     out, kept = capsys.readouterr().out, _kept(writes)
-    # No name, no thank-you, no invitation; the last two are put in.
-    assert out.count("times asked 2") == 3 and out.count("left out at first 3, left out in the end 1") == 3
+    # No name, no thank-you, no invitation, asked for twice more; the last two are put in.
+    assert out.count("times asked 3") == 3 and out.count("left out at first 3, left out in the end 1") == 3
     first, last = kept["rooms"][0]["first"][0]["outro"], kept["rooms"][0]["wrote"]["outro"]
     assert first == f"They fed the gulls. {closing_words.SIGN_OFF}" and closing_words.INVITATION in last
     assert "the listener" not in [r["wrote"]["way_in"] for r in kept["rooms"]], "an hour with a health claim gives no tip"
