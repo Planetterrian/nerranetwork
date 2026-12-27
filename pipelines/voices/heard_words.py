@@ -51,6 +51,18 @@ def speech_frames(samples: Any, rate: int = RATE) -> Optional[Any]:
     return db > max(loud - UNDER_SPEECH_DB, floor + OVER_FLOOR_DB)
 
 
+def talk(samples: Any, rate: int = RATE, join: float = 0.3) -> List[List[float]]:
+    """``[from, to]`` in seconds, wherever the speaker is talking."""
+    import numpy as np
+    frames = speech_frames(samples, rate)
+    on = np.flatnonzero(frames) if frames is not None else []
+    if not len(on):
+        return []
+    edges = np.flatnonzero(np.diff(on) * FRAME_SEC > join)
+    return [[round(float(on[a]) * FRAME_SEC, 2), round(float(on[b] + 1) * FRAME_SEC, 2)]
+            for a, b in zip([0, *(edges + 1)], [*edges, len(on) - 1])]
+
+
 def _share(frames: Any, a: float, b: float) -> float:
     i = max(0, int(a / FRAME_SEC))
     part = frames[i:max(i + 1, int(round(b / FRAME_SEC)))]
@@ -84,10 +96,11 @@ def _unheard_runs(words: List[Dict[str, Any]], frames: Any) -> List[tuple]:
     return runs
 
 
-def place(segments: List[Dict[str, Any]], samples: Any, rate: int = RATE) -> int:
+def place(segments: List[Dict[str, Any]], samples: Any, rate: int = RATE, moves: Optional[List] = None) -> int:
     """Move every misplaced passage in ``segments`` (one speaker's, in order,
-    with word times) to where ``samples`` has it. Returns how many moved.
-    Anything it cannot read leaves the segments as they were."""
+    with word times) to where ``samples`` has it. Returns how many moved, and
+    adds ``[from, to, words]`` to ``moves`` for each. Anything it cannot read
+    leaves the segments as they were."""
     try:
         frames = speech_frames(samples, rate)
         words = [w for seg in segments for w in (seg.get("words") or [])
@@ -105,18 +118,20 @@ def place(segments: List[Dict[str, Any]], samples: Any, rate: int = RATE) -> int
                 continue
             # The words end where the talk does: at its first real pause once
             # there has been enough of it to be these words.
-            talk = np.flatnonzero(frames[int(onset / FRAME_SEC):int(until / FRAME_SEC)])
+            said = np.flatnonzero(frames[int(onset / FRAME_SEC):int(until / FRAME_SEC)])
             enough = int(n * SEC_PER_WORD[0] / FRAME_SEC)
-            if len(talk) < enough:
+            if len(said) < enough:
                 continue
-            stops = np.append(np.flatnonzero(np.diff(talk) * FRAME_SEC > PAUSE_SEC), len(talk) - 1)
-            last = int(talk[stops[stops >= enough - 1][0]])
+            stops = np.append(np.flatnonzero(np.diff(said) * FRAME_SEC > PAUSE_SEC), len(said) - 1)
+            last = int(said[stops[stops >= enough - 1][0]])
             end = min(onset + (last + 1) * FRAME_SEC, onset + n * SEC_PER_WORD[1])
             scale = (end - onset) / (b - a)
             for w in run:
                 w["start"] = round(onset + (float(w["start"]) - a) * scale, 2)
                 w["end"] = round(onset + (float(w["end"]) - a) * scale, 2)
             moved += 1
+            if moves is not None:
+                moves.append([round(a, 2), round(onset, 2), n])
         if moved:
             for seg in segments:
                 timed = [w for w in (seg.get("words") or [])

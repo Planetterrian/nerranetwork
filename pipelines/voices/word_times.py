@@ -16,7 +16,8 @@ The first is on the room's clock, every voice on its own track: the clock an
 EDL's ``start`` and ``end`` use. The second is the edit as it stands, on its
 own clock, to check a new cut by its words before anybody listens to it. The
 third is the transcript's lines as post-production would stamp them today,
-with how many passages ``heard_words`` put back where they were said.
+with the passages ``heard_words`` put back where they were said, every word as
+the transcriber had placed it, and where each voice is talking.
 """
 from __future__ import annotations
 
@@ -103,16 +104,16 @@ def measure(run: Dict[str, Any], at: Sequence[Tuple[float, float]], edit: bool, 
     return heard
 
 
-def lines(run: Dict[str, Any], work: Path) -> Tuple[Dict[str, List[List[Any]]], Dict[str, int]]:
-    """``({voice: [[second, text]]}, {voice: passages moved})``: each track
-    transcribed the way ``post_interview.diarized_tracks`` does it."""
+def lines(run: Dict[str, Any], work: Path) -> Dict[str, Dict[str, List[List[Any]]]]:
+    """Each track transcribed the way ``post_interview.diarized_tracks`` does
+    it: ``said`` is ``{voice: [[second, text]]}``, ``moved`` the passages put
+    back, ``heard`` the words before that, ``talk`` where the voice is."""
     import wave
     import heard_words
     from assemble_edit import _fetch
     from engine.transcripts import generate_transcript
     from post_interview import _is_hallucination, split_on_pauses
-    said: Dict[str, List[List[Any]]] = {}
-    moved: Dict[str, int] = {}
+    out: Dict[str, Dict[str, List[List[Any]]]] = {"said": {}, "moved": {}, "heard": {}, "talk": {}}
     for role, url, channel in sources(run):
         samples = decode(_fetch(url, work / f"{role}.bin", {}), None, channel)
         wav = work / f"{role}.wav"
@@ -124,16 +125,19 @@ def lines(run: Dict[str, Any], work: Path) -> Tuple[Dict[str, List[List[Any]]], 
             raise SystemExit(f"the {role} track could not be transcribed")
         segments = [s for s in json.loads(result.json_path.read_text(encoding="utf-8")).get("segments", [])
                     if (s.get("text") or "").strip() and not _is_hallucination(s, s["text"].strip())]
-        moved[role] = heard_words.place(segments, samples)
-        said[role] = [[round(at, 2), text] for seg in segments for at, text in split_on_pauses(seg)]
-    return said, moved
+        out["heard"][role] = [[w["start"], w["end"], str(w.get("word") or "").strip()] for seg in segments for w in seg.get("words") or []]
+        out["talk"][role] = heard_words.talk(samples)
+        out["moved"][role] = []
+        heard_words.place(segments, samples, moves=out["moved"][role])
+        out["said"][role] = [[round(at, 2), text] for seg in segments for at, text in split_on_pauses(seg)]
+    return out
 
 
-def keep(run_id: str, clock: str, heard: Dict[str, List[List[Any]]], **more: Any) -> None:
+def keep(run_id: str, clock: str, words: Dict[str, List[List[Any]]], **more: Any) -> None:
     from common import sb_insert
     now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     sb_insert("producer_runs", {"job": JOB, "finished_at": now, "cost_usd": 0, "notes": json.dumps(
-        {"label": os.environ.get("GITHUB_RUN_ID") or now, "run": run_id, "clock": clock, "words": heard, **more},
+        {"label": os.environ.get("GITHUB_RUN_ID") or now, "run": run_id, "clock": clock, "words": words, **more},
         ensure_ascii=False)})
 
 
@@ -151,10 +155,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         raise SystemExit("no such run, or nothing recorded for it yet")
     with tempfile.TemporaryDirectory() as tmp:
         if args.lines:
-            said, moved = lines(rows[0], Path(tmp))
-            keep(args.run_id, "lines", said, moved=moved)
-            for role, got in said.items():
-                print(f"{role}: {len(got)} lines, {moved[role]} passage(s) put back where they were said")
+            got = lines(rows[0], Path(tmp))
+            keep(args.run_id, "lines", got.pop("said"), **got)
+            for role, moved in got["moved"].items():
+                print(f"{role}: {len(got['heard'][role])} words, {len(moved)} passage(s) put back where they were said")
             return 0
         from faster_whisper import WhisperModel
         model = WhisperModel(MODEL, device="cpu", compute_type="int8")

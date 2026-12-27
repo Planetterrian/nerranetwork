@@ -20,13 +20,16 @@ the Voices database, and every step below reads them from there.
    the words first: Actions → *Nerra Voices — rehearsal*, tier `word_times`,
    `bench_args` `<run id> --at 6:20-7:00,600-612`. It takes about three
    minutes, the words are kept in `producer_runs` (job `word_times`) and the
-   log prints counts.
+   log prints counts. Where she says a line twice or breaks off and starts
+   again, ask for ten seconds around the place and start a second before it: in
+   a longer window the transcriber tidies the first try away.
 4. **One of Mira's own opening sentences** comes off without word times:
    `"skip_ack": {"line_at": <where her line starts>, "until_sec": <where that
    sentence ends>, "ack": "<the sentence itself>"}`. The assembler starts the
    piece after the pause nearest `until_sec`. When it finds none it starts at
-   the piece's own `start`, so put the question's first word there. `ack` has to
-   be the sentence as the transcript has it: that is how the edit's transcript
+   the piece's own `start`, so put the question's first word there. `line_at` has
+   to be within half a second of the line's stamp in the transcript, and `ack` has
+   to be the sentence as the transcript has it: that is how the edit's transcript
    leaves it out. The log prints only how many words it had.
 5. **A guest whose voice switches off to nothing between words** (their own
    noise suppression) can have a faint, even room put under the whole episode:
@@ -41,3 +44,15 @@ the Voices database, and every step below reads them from there.
    `<run id> --edit`. Then read the written copy in the package (notes, titles,
    posts, plugs, clips, newsletter, chapters) against what is still in the edit.
    A clip or a quote from a passage that was cut has to go too.
+8. **Read the edit's transcript too**, at every seam: it is what the guest
+   approves. It is cut by the transcript's lines, and the audio by the second,
+   so a line half cut is printed whole or not at all. In an interview recorded
+   before Dec 27 2026, look also for an answer that stands before its question:
+   about one line an hour was stamped up to 40 seconds early
+   (`heard_words.py`). `<run id> --lines` gives the lines as they are stamped
+   today. Correct the words in `editorial_packages.edit_transcript`. Assembling
+   again writes that transcript afresh.
+9. **He, she or they.** Copy written before Dec 27 2026 took it from the guest's
+   first name. If the application does not say (`address.pronouns`), look for the
+   guest's own page, and without one use the name or "they". Adding "(she/her)" to
+   the application's title settles it for everything written later.

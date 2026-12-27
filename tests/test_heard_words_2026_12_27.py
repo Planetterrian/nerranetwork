@@ -127,3 +127,30 @@ def test_a_rehearsal_is_measured_the_same_way(tracks, monkeypatch):
     got = rehearsal.transcribe_run({}, tracks)
     assert got["transcript"].splitlines() == IN_ORDER
     assert not [w for w in got["words_by_role"]["guest"] if 13 < w["start"] < 29]
+
+
+def test_the_instrument_keeps_what_another_rule_would_be_tried_on(tracks, monkeypatch, capsys):
+    """Word times come back a little different each time, so the recording that
+    shows the fault has to be kept as it was heard: `word_times.py --lines`."""
+    import assemble_edit
+    import common
+    import engine.transcripts as transcripts
+    import word_times
+    kept = []
+    sides = {role: f"https://x/{role}.wav" for role in ("guest", "mira")}
+    monkeypatch.setattr(common, "sb_select", lambda *_a: [{"id": "r1", "grok_session_log": {"tracks": {"processed": sides}}}])
+    monkeypatch.setattr(common, "sb_insert", lambda _table, row: kept.append(json.loads(row["notes"])))
+    monkeypatch.setattr(assemble_edit, "_fetch", lambda _url, dest, _cache: dest)
+    monkeypatch.setattr(word_times, "decode", lambda path, _at, _channel="": transcripts.load_whisper_audio(path))
+    assert word_times.main(["r1", "--lines"]) == 0
+    note, = kept
+    (was, now, count), = note["moved"]["guest"]
+    assert (was, count) == (12.3, 9) and now == pytest.approx(30.0, abs=0.1) and note["moved"]["mira"] == []
+    assert note["heard"]["guest"][5][0] == 12.3 and [text for _at, text in note["words"]["guest"]] == [BEFORE, ANSWER, AFTER]
+    assert note["talk"]["guest"][0] == pytest.approx([9.9, 12.1], abs=0.05) and len(note["talk"]["guest"]) == 3
+    out = capsys.readouterr().out
+    assert "1 passage(s) put back where they were said" in out and "measure" not in out
+
+
+def test_a_track_that_cannot_say_has_no_talk_on_it():
+    assert heard_words.talk(track((10.0, 20.0), floor=0.05)) == [] == heard_words.talk(np.zeros(10))
