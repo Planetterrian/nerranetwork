@@ -65,3 +65,33 @@ the Voices database, and every step below reads them from there.
     first name. If the application does not say (`address.pronouns`), look for the
     guest's own page, and without one use the name or "they". `Pronouns: she/her` in
     the application's private `notes` settles it for everything written later.
+
+## A listener's cut
+
+The automatic edit is the whole conversation, less the false starts and the
+questions a guest passed on. On Dec 27 2026 Patrick asked for great cuts of the
+five interviews waiting for his yes, and each was cut again to the part worth
+hearing: about 111 minutes in place of 173. The five plans are in
+`producer_runs`, job `cut_plan`, and they are the examples to copy.
+
+* **Read it once from start to end as a listener, before any cut list.** Keep
+  what only this guest could say: a case, a mistake, a number they stand behind,
+  a disagreement. Leave out an answer that repeats an earlier one, a question
+  the guest could not use, Mira saying back what was just said, trouble with the
+  sound, and the invitation to come back.
+* **Mira's introduction, close and opening clip are written again** for what is
+  left. So is all the copy: read every sentence of it beside the new transcript.
+* **Get the words of the whole room once** (`<run id>` alone, 5 to 14 minutes) to
+  choose the pieces. That pass is up to 0.6 seconds out, and it hides two things:
+  a question Mira started twice, and the last word before a pause inside a
+  sentence. A word that lasts far longer than its letters is the sign of the
+  first.
+* **So before building, ask for windows that begin and end exactly where the
+  pieces do.** What such a window hears is what a listener will hear at the join.
+* **When the edge of a piece moves, move the stamp of the line beside it.** The
+  printed transcript keeps the lines whose stamp falls inside a piece, so a line
+  that was cut can come back, and one that was kept can vanish.
+* **End a suggested clip just inside the guest's last piece.** An end that falls
+  in a stretch that was cut runs on into whatever comes next.
+* **Then compare the finished file's words with the printed transcript,** all of
+  it (`<run id> --edit`), before Patrick is told that it is ready.

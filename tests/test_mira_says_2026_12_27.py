@@ -174,7 +174,7 @@ class TestWhatWasNotSaid:
         class Talk:
             def not_said(self, parts):
                 return [{"claim": s, "fault": "weeks, not years", "tape": "three weeks"}
-                        for text in parts.values() for s in ck.sentences_of(text) if "for years" in s]
+                        for text in parts.values() for s in ck.sentences_of(text) if "year" in s.lower()]
         return Talk()
 
     def test_it_is_written_again_with_the_words_that_show_it(self, room, talk):
@@ -183,6 +183,23 @@ class TestWhatWasNotSaid:
         got = ms.mended(plan(outro={**CLOSE, "opening": self.YEARS}), room(talk=talk), write)
         assert f'this is not what was said: "{self.YEARS}" (weeks, not years; the interview has "three weeks")' in write.told[0]
         assert ms.finished(got, room(talk=talk), str)["outro"].startswith(right["opening"])
+
+    def test_the_same_thing_in_other_words_is_asked_for_once_more(self, room, talk):
+        """Told that nobody had said a line, the writer changed its verb. Taking it out left "My guest is ..."."""
+        worded = "Year after year Rowan carried the loaves up by hand."
+        right = {**CLOSE, "opening": self.YEARS.replace("years", "three weeks")}
+        write = writer({"outro": {**CLOSE, "opening": worded}}, {"outro": right}, {"outro": CLOSE})
+        got = ms.mended(plan(outro={**CLOSE, "opening": self.YEARS}), room(talk=talk), write)
+        assert len(write.told) == ms.ASKS == 2, "and no more than that"
+        assert worded not in write.told[0] and worded in write.told[1] and self.YEARS in write.told[1]
+        assert got["outro"].startswith(right["opening"])
+
+    def test_what_came_back_better_is_what_is_written_again(self, room, talk):
+        half = {**CLOSE, "opening": self.YEARS}
+        write = writer({"outro": half}, {"outro": CLOSE})
+        got = ms.mended(plan(outro={**half, "thanks": ""}), room(talk=talk), write)
+        assert THANKS not in write.told[0] and THANKS in write.told[1], "the one with the thank-you in it"
+        assert got["outro"].startswith(OPENING)
 
     def test_and_left_out_when_it_is_still_there(self, room, talk):
         said = plan(intro=f"{self.YEARS} This is Nerra Voices, and I'm Mira, an AI.", outro={**CLOSE, "opening": self.YEARS},
