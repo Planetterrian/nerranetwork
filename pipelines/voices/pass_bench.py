@@ -1,0 +1,146 @@
+"""A written pass, tried on interviews that have already run (Dec 27 2026).
+
+What the show says and writes about a guest after the room closes comes from
+eight short prompts and the edit's. A new line in one of them met the model for
+the first time on the next guest's episode. This asks the pass again, the way
+the pipeline asks it, on past rooms. It changes no episode and emails nobody.
+
+    clips   the suggested short clips (editorial_passes/05_suggest_clips.txt)
+    intro   the edit plan: what Mira says before and after (auto_edit.txt)
+
+Usage (Actions "Nerra Voices — rehearsal", tier pass_bench)::
+
+    python pipelines/voices/pass_bench.py clips --rooms 6 --label c1
+    python pipelines/voices/pass_bench.py intro --runs <run id>,<run id>
+
+Privacy: most of these rooms are not published and the job log is public. It
+prints counts. What was written is kept in the Voices database
+(``producer_runs``, job ``pass_bench``), to be read there against the room.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import logging
+import os
+import sys
+from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional, Sequence
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+for _p in (str(HERE), str(ROOT)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+JOB = "pass_bench"
+
+
+def rooms(runs: str = "", count: int = 6) -> List[Dict[str, Any]]:
+    """The named runs, else the newest *count* whose package is finished."""
+    from auto_edit import _context
+    from common import sb_select
+    ids = [r for r in runs.replace(" ", "").split(",") if r]
+    if not ids:
+        rows = sb_select("editorial_packages", "transcript_cleaned=not.is.null&select=interview_run_id"
+                         f"&order=created_at.desc&limit={3 * count}")
+        ids = list(dict.fromkeys(r["interview_run_id"] for r in rows if r.get("interview_run_id")))[:count]
+    return [_context(run_id) for run_id in ids]
+
+
+def _listening(module: Any, answers: List[str], ask: Callable[[], Any]) -> Any:
+    """*ask* with every answer the model gives *module* kept, and nobody told."""
+    real, tell = module.llm, getattr(module, "notify_operator", None)
+
+    def llm(*args: Any, **kw: Any) -> str:
+        answers.append(real(*args, **kw))
+        return answers[-1]
+    module.llm = llm
+    if tell:
+        module.notify_operator = lambda *_a, **_k: None
+    try:
+        return ask()
+    finally:
+        module.llm = real
+        if tell:
+            module.notify_operator = tell
+
+
+def clips(ctx: Dict[str, Any]) -> Dict[str, Any]:
+    import post_interview
+    from claims_to_check import kept
+    from common import parse_json_lenient
+    from edit_transcript import normalise_clips, parse_lines
+    package, answers = ctx["package"], []
+    transcript = package.get("transcript_cleaned") or package.get("transcript_raw") or ""
+    got = _listening(post_interview, answers, lambda: post_interview.run_editorial_passes(
+        transcript, ctx["interview"], ctx["app"], only=("clip_suggestions",),
+        unchecked=kept(str(ctx["interview"].get("id") or ""))))["clip_suggestions"]
+    try:
+        first = parse_json_lenient(answers[0])
+    except ValueError:
+        first = []
+    lines = parse_lines(transcript)
+    said = [" ".join(text for at, _who, text in lines if c["start"] <= at < c["end"]) for c in got]
+    return {"numbers": {"suggested": len(first), "not said there": len(normalise_clips(first, transcript)[1]),
+                        "times asked": len(answers), "kept": len(got),
+                        "seconds": "/".join(str(c["end"] - c["start"]) for c in got)},
+            "wrote": [{**c, "said": text} for c, text in zip(got, said)], "first": first}
+
+
+def intro(ctx: Dict[str, Any]) -> Dict[str, Any]:
+    import auto_edit
+    from guest_thanks import cut_short
+    answers: List[str] = []
+    out = _listening(auto_edit, answers, lambda: auto_edit.plan(ctx))
+    lead = (out.get("cold_open") or {}).get("lead") if isinstance(out.get("cold_open"), dict) else ""
+    return {"numbers": {"left early": "yes" if cut_short(ctx["run"], ctx["interview"]) else "no",
+                        "times asked": len(answers), "introduction words": len(str(out["intro"]).split()),
+                        "lead words": len(str(lead or "").split())},
+            "wrote": {"lead": lead, **{k: out.get(k) for k in ("intro", "outro", "summary", "rationale")}}}
+
+
+PASSES = {"clips": clips, "intro": intro}
+
+
+def spent() -> float:
+    import costs
+    steps = costs.tracker()["services"]["grok_api"].values()
+    return round(sum(s.get("estimated_cost_usd") or 0 for s in steps if isinstance(s, dict)), 4)
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    p = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
+    p.add_argument("which", choices=sorted(PASSES))
+    p.add_argument("--runs", default="", help="interview run ids, comma-separated; blank = the newest")
+    p.add_argument("--rooms", type=int, default=6)
+    p.add_argument("--label", default="")
+    args = p.parse_args(argv)
+    # The passes name lines and sentences when they refuse one; this log is public.
+    logging.disable(logging.CRITICAL)
+    label = args.label or os.environ.get("GITHUB_RUN_ID") or dt.date.today().isoformat()
+    done: List[Dict[str, Any]] = []
+    for n, ctx in enumerate(rooms(args.runs, args.rooms), 1):
+        minutes = round((ctx["run"].get("duration_sec") or 0) / 60)
+        try:
+            got = PASSES[args.which](ctx)
+        except (Exception, SystemExit) as exc:  # noqa: BLE001 — one room is not the bench
+            print(f"room {n}, {minutes} min: not asked ({type(exc).__name__})")
+            continue
+        done.append({"run": ctx["run"]["id"], **got})
+        print(f"room {n}, {minutes} min: " + ", ".join(f"{k} {v}" for k, v in got["numbers"].items()))
+    if not done:
+        return 1
+    from common import sb_insert
+    cost = spent()
+    sb_insert("producer_runs", {
+        "job": JOB, "finished_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "cost_usd": cost,
+        "notes": json.dumps({"label": label, "pass": args.which, "rooms": done}, ensure_ascii=False)})
+    print(f"{len(done)} rooms, ${cost:.2f}. What was written is kept privately: {JOB} {label}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

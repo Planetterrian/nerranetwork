@@ -19,9 +19,9 @@ on:
   workflow_dispatch:
     inputs:
       tier:
-        description: 'line_bench = real moments of past interviews replayed, a proposed next line judged against the one that aired (Dec 26 2026); room_reader = whole interviews or table read rooms marked question by question on one scale (Dec 26 2026); question_bench = the prepared questions of past guests written twice and read blind (Dec 26 2026); writer_exam = the Monday exam of the line writer''s brief, on this ref; turn_study = the pauses on past tapes, and whether a trained end-of-turn model would let her answer sooner (Dec 26 2026); word_times = when each word was said, for a hand re-cut, kept privately (Dec 26 2026); table_read = text stand-ins for both voices, the real room code, cents per room, many rooms (Dec 2 2026); voice = Grok Voice rooms (timing, talk-over, the rehearsal before a booked guest)'
+        description: 'line_bench = real moments of past interviews replayed, a proposed next line judged against the one that aired (Dec 26 2026); room_reader = whole interviews or table read rooms marked question by question on one scale (Dec 26 2026); question_bench = the prepared questions of past guests written twice and read blind (Dec 26 2026); writer_exam = the Monday exam of the line writer''s brief, on this ref; turn_study = the pauses on past tapes, and whether a trained end-of-turn model would let her answer sooner (Dec 26 2026); word_times = when each word was said, for a hand re-cut, kept privately (Dec 26 2026); pass_bench = a post-interview prompt asked again on past rooms (Dec 27 2026); table_read = text stand-ins for both voices, the real room code, cents per room, many rooms (Dec 2 2026); voice = Grok Voice rooms (timing, talk-over, the rehearsal before a booked guest)'
         type: choice
-        options: [voice, table_read, line_bench, room_reader, question_bench, writer_exam, turn_study, word_times]
+        options: [voice, table_read, line_bench, room_reader, question_bench, writer_exam, turn_study, word_times, pass_bench]
         default: voice
       bench_args:
         description: 'Line bench: options for line_bench.py run, e.g. --arms writer,brief --moments 60 --label a1. Room reader: options for room_reader.py, e.g. past --save, or table --label <table read run id>. Question bench: options for question_bench.py run, e.g. --guests 30 --label a1. Writer exam: options for writer_exam.py run, e.g. --force --dry-run'
@@ -120,7 +120,7 @@ concurrency:
   # replaces the pending run of, a voice rehearsal before a booked guest. Two
   # of them for different practice guests run side by side (Dec 26 2026).
   # Measuring a room that has already run waits for nothing either.
-  group: nerra-voices-rehearsal${{ inputs.tier == 'table_read' && format('-table-read-{0}', inputs.table_read_guests) || '' }}${{ (inputs.tier == 'line_bench' || inputs.tier == 'room_reader' || inputs.tier == 'question_bench' || inputs.tier == 'writer_exam' || inputs.tier == 'turn_study' || inputs.tier == 'word_times' || inputs.remeasure != '') && format('-line-bench-{0}', github.run_id) || '' }}
+  group: nerra-voices-rehearsal${{ inputs.tier == 'table_read' && format('-table-read-{0}', inputs.table_read_guests) || '' }}${{ (inputs.tier == 'line_bench' || inputs.tier == 'room_reader' || inputs.tier == 'question_bench' || inputs.tier == 'writer_exam' || inputs.tier == 'turn_study' || inputs.tier == 'word_times' || inputs.tier == 'pass_bench' || inputs.remeasure != '') && format('-line-bench-{0}', github.run_id) || '' }}
   cancel-in-progress: false
 
 jobs:
@@ -212,7 +212,7 @@ jobs:
   # kept in the private Voices database. The room reader (whole interviews,
   # question by question) runs here under the same rule.
   line_bench:
-    if: ${{ github.event_name == 'workflow_dispatch' && (inputs.tier == 'line_bench' || inputs.tier == 'room_reader' || inputs.tier == 'question_bench' || inputs.tier == 'writer_exam' || inputs.tier == 'turn_study' || inputs.tier == 'word_times') }}
+    if: ${{ github.event_name == 'workflow_dispatch' && (inputs.tier == 'line_bench' || inputs.tier == 'room_reader' || inputs.tier == 'question_bench' || inputs.tier == 'writer_exam' || inputs.tier == 'turn_study' || inputs.tier == 'word_times' || inputs.tier == 'pass_bench') }}
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     permissions:
@@ -302,9 +302,18 @@ jobs:
           export PATH="${{ runner.temp }}/ffmpeg-static:$PATH"
           # shellcheck disable=SC2086
           python pipelines/voices/word_times.py $BENCH_ARGS
+      # Dec 27 2026: a written pass meets past rooms before it meets a guest.
+      - name: Ask a written pass again
+        if: ${{ inputs.tier == 'pass_bench' }}
+        run: |
+          set -o pipefail   # a crash behind `| tee` is a failed step
+          set -f   # the options are split on spaces, never expanded as file names
+          # shellcheck disable=SC2086
+          python pipelines/voices/pass_bench.py $BENCH_ARGS | tee "$RUNNER_TEMP/pass_bench.md"
+          cat "$RUNNER_TEMP/pass_bench.md" >> "$GITHUB_STEP_SUMMARY"
 
   rehearse:
-    if: ${{ (github.event_name != 'schedule' || vars.VOICES_REHEARSAL_NIGHTLY == 'true') && inputs.tier != 'table_read' && inputs.tier != 'line_bench' && inputs.tier != 'room_reader' && inputs.tier != 'question_bench' && inputs.tier != 'writer_exam' && inputs.tier != 'turn_study' && inputs.tier != 'word_times' }}
+    if: ${{ (github.event_name != 'schedule' || vars.VOICES_REHEARSAL_NIGHTLY == 'true') && inputs.tier != 'table_read' && inputs.tier != 'line_bench' && inputs.tier != 'room_reader' && inputs.tier != 'question_bench' && inputs.tier != 'writer_exam' && inputs.tier != 'turn_study' && inputs.tier != 'word_times' && inputs.tier != 'pass_bench' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 180
     env:

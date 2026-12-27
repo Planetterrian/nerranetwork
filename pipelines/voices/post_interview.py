@@ -1399,11 +1399,16 @@ def strip_echo_lines(transcript: str, host_label: str = "Mira") -> tuple[str, in
     return "\n".join(kept), dropped
 
 
-def run_editorial_passes(transcript: str, interview: dict, app: dict) -> dict:
+def run_editorial_passes(transcript: str, interview: dict, app: dict,
+                         only: tuple = (), unchecked: "list | None" = None) -> dict:
+    """The eight passes. ``only`` some of them, with the claims list as it was
+    kept, is for trying a prompt on a past room (``pass_bench.py``)."""
     show = show_for(interview, app)
     package: dict = {}
-    unchecked = None          # claims_to_check.find: None until, or unless, it is made
+    # unchecked: claims_to_check.find; None until, or unless, it is made.
     for prompt_file, field in EDITORIAL_PASSES:
+        if only and field not in only:
+            continue
         base_prompt = load_prompt(
             f"editorial_passes/{prompt_file}",
             show=show,
