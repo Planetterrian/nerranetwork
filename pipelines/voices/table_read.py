@@ -74,6 +74,9 @@ DEFAULT_OUT_DIR = ROOT / "outputs" / "table_reads"
 #: cheapest current model (the retired fast slugs bill at 4.3 rates).
 DEFAULT_MODEL = os.environ.get("TABLE_READ_MODEL") or "grok-4.3"
 DEFAULT_ROOMS = 2
+#: A real guest does not get up on the minute the plan ends: the closing round
+#: runs past it. How long a text guest stays if nobody thanks them.
+STAYS_PAST_PLAN_MIN = 15
 #: Mira's question turns are judged on these, as the voice rehearsal is.
 MIRA_SPEECH_SEC_PER_WORD = 0.33
 
@@ -96,12 +99,21 @@ COMPARE = (
     ("reaction_open_rate", "higher", False),
     ("echo_open_rate", "lower", False),
     ("mira_words_per_turn_median", None, False),
+    # Dec 26 2026: what she asks (craft.measure), read beside the turn shapes.
+    ("craft_picks_up_share", "higher", True),
+    ("craft_pushback_share", "lower", True),
+    ("craft_concrete_share", "higher", False),
+    ("craft_closed_share", "lower", False),
+    ("craft_long_ask_share", "lower", False),
+    ("craft_most_share", "lower", False),
+    ("craft_has_lead_share", None, False),
+    ("craft_ask_words_median", None, False),
 )
 #: A voice-room measure that means nothing on a simulated clock: written as
 #: None in a table read, never as the number the simulation happens to make.
 VOICE_ONLY_METRICS = (
     "overlap_sec", "overlap_events", "overlap_spans", "turn_gap_ms_median",
-    "turn_gap_ms_p10", "turn_gap_ms_p90", "turn_gaps_ms", "interruptions_audio",
+    "turn_gap_ms_p10", "turn_gap_ms_p90", "turn_gaps_ms", "waits_ms", "interruptions_audio",
     "dead_air_turns_audio", "restart_rate", "restart_turns", "mira_turn_sec_median",
     "mira_turn_sec_p90",
 )
@@ -192,14 +204,15 @@ def scenario_at(ref: Optional[str], out_dir: Path) -> Path:
 
 def build_config(*, arm: str, fixture: Dict[str, Any], prompt: str, minutes: int,
                  plan: Optional[list], case: str, with_hold: bool, early_wrap: bool,
-                 run_id: str) -> Dict[str, Any]:
+                 run_id: str, writer: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """The run row the room reads, built by the voice rehearsal's own
     ``build_run_row`` so the two tiers configure a room the same way."""
     from rehearsal import build_run_row
     row = build_run_row(interview={"id": f"tableread-{fixture['id']}"}, arm=arm, fixture=fixture,
                         prompt=prompt, minutes=minutes, turn_silence_ms=None,
                         reasoning_effort="", tools=[], scenario="table_read",
-                        with_hold=with_hold, early_wrap=early_wrap, plan=plan, case=case)
+                        with_hold=with_hold, early_wrap=early_wrap, plan=plan, case=case,
+                        writer=writer)
     row["id"] = run_id
     row["grok_session_log"]["table_read"] = True
     # In-call research reaches a live room through the Worker; a table read
@@ -212,18 +225,24 @@ def run_room(*, arm: str, fixture: Dict[str, Any], prompt: str, minutes: int,
              plan: Optional[list], case: str = "none", with_hold: bool = False,
              early_wrap: bool = False, scenario: Path = SCENARIO, model: str = DEFAULT_MODEL,
              fake: bool = False, seed: int = 1, out_dir: Path = DEFAULT_OUT_DIR,
-             room_no: int = 1) -> Dict[str, Any]:
+             room_no: int = 1, writer: Optional[Dict[str, Any]] = None,
+             memory: bool = True) -> Dict[str, Any]:
     """Read one room and measure it. Writes ``<arm>_<fixture>_<n>.json``."""
-    from rehearsal import case_fixture_minutes, case_persona, fixture_beats, fixture_persona
+    from rehearsal import (answer_lengths, case_fixture_minutes, case_persona, fixture_beats, fixture_memory,
+                           fixture_persona)
     out_dir.mkdir(parents=True, exist_ok=True)
     run_id = f"tableread-{arm}-{fixture['id']}-{room_no}-{seed}"
     config = build_config(arm=arm, fixture=fixture, prompt=prompt, minutes=minutes, plan=plan,
-                          case=case, with_hold=with_hold, early_wrap=early_wrap, run_id=run_id)
+                          case=case, with_hold=with_hold, early_wrap=early_wrap, run_id=run_id,
+                          writer=writer)
     persona = case_persona(fixture_persona(fixture), case)
     payload = {
         "scenario": str(scenario), "fixture_scenario": str(FIXTURE_SCENARIO),
         "config": config, "seed": seed,
-        "fixture": {"persona": persona, "guest_name": fixture["name"],
+        "fixture": {"persona": persona, "memory": fixture_memory(fixture) if memory else "",
+                    "lengths": answer_lengths(fixture) if memory else [],
+                    "stays_min": (minutes + STAYS_PAST_PLAN_MIN) if memory and case == "none" else 0,
+                    "guest_name": fixture["name"],
                     "speaks_first": bool(fixture.get("speaks_first")),
                     "minutes": case_fixture_minutes(case, minutes),
                     "beats": fixture_beats(with_hold, early_wrap)},
@@ -243,6 +262,7 @@ def run_room(*, arm: str, fixture: Dict[str, Any], prompt: str, minutes: int,
     record = measure_room(room, planned_minutes=minutes)
     record.update({"arm": arm, "fixture": fixture["id"], "room": room_no, "case": case,
                    "with_hold": with_hold, "early_wrap": early_wrap, "model": model,
+                   "line_writer": (writer or {}).get("deliver") or "off", "memory": memory,
                    "fake": fake, "seed": seed, "scenario": str(scenario),
                    "planned_minutes": minutes, "prompt_chars": len(prompt),
                    "room_file": str(raw_path),
@@ -354,6 +374,10 @@ def measure_room(room: Dict[str, Any], *, planned_minutes: int) -> Dict[str, Any
     text = text_measures(utterances)
     examples = text.pop("examples")
     metrics.update(text)
+    from craft import measure as craft_measure
+    metrics.update({f"craft_{k}": v for k, v in craft_measure(transcript).items()})
+    hers = [u for u in utterances if u.get("role") == "mira"]
+    metrics["written_share"] = round(sum(1 for u in hers if u.get("written")) / len(hers), 3) if hers else None
     events = room.get("events") or []
     metrics["room_took_the_pause"] = sum(1 for e in events if e.get("kind") == "room_took_the_pause")
     metrics["mira_cut_mid_line"] = sum(1 for e in events if e.get("kind") == "mira_cut_mid_line")
@@ -366,6 +390,13 @@ def measure_room(room: Dict[str, Any], *, planned_minutes: int) -> Dict[str, Any
             "room_log": log, "examples": examples, "transcript": transcript,
             "sim_minutes": room.get("sim_minutes"), "usage": room.get("usage"),
             "sessions": room.get("sessions")}
+
+
+def writer_lines(record: Dict[str, Any]) -> List[str]:
+    """What the room's own trace says about the line writer, its two closing
+    lines and anything that went wrong; [] when it was off."""
+    lines = [str(e.get("d") or "") for e in _room_file(record).get("trace") or [] if e.get("e") == "writer"]
+    return [d for d in lines if re.match(r"asked \d+ \(|producer: |moves: |no answer|off for|late |refused |not said|the platform", d)][-14:]
 
 
 def _plan_reached(trace: Sequence[Dict[str, Any]]) -> Optional[tuple]:
@@ -520,7 +551,12 @@ def single_arm(records: List[Dict[str, Any]]) -> Dict[str, Any]:
     return {"result": "PASS", "why": f"every check held in {len(rooms)} rooms", "fails": {}}
 
 
-def report_markdown(records: List[Dict[str, Any]], *, voice_reasons: Sequence[str] = ()) -> str:
+def report_markdown(records: List[Dict[str, Any]], *, voice_reasons: Sequence[str] = (),
+                    kept_as: str = "") -> str:
+    """The read, for whoever compares the arms. ``kept_as`` is the label the
+    rooms' words are kept under in the private database: the report then holds
+    numbers only, because it goes to a public log and a practice guest fills in
+    the particulars of a real person's life (Dec 26 2026)."""
     cost = round(sum(float(r.get("cost_usd") or 0) for r in records), 2)
     minutes = round(sum(float(r.get("sim_minutes") or 0) for r in records), 1)
     lines = ["# Mira table read", ""]
@@ -563,6 +599,8 @@ def report_markdown(records: List[Dict[str, Any]], *, voice_reasons: Sequence[st
             lines.append(f"  - {model}: {t.get('calls')} calls, prompt {t.get('prompt_tokens')} "
                          f"(cached {t.get('cached_tokens')}), output {t.get('completion_tokens')}, "
                          f"total {t.get('total_tokens')}")
+        for d in writer_lines(r):
+            lines.append(f"  - writer: {d[:260]}")
         rnd = (r.get("room_log") or {}).get("round") or {}
         if rnd:
             lines.append(f"  - round: {json.dumps(rnd)}")
@@ -572,7 +610,7 @@ def report_markdown(records: List[Dict[str, Any]], *, voice_reasons: Sequence[st
         empties = [e for e in _room_file(r).get("events") or [] if e.get("kind") == "mira_empty_reply"]
         if rnd and not rnd.get("closing_round_complete"):
             for u in [u for u in _room_file(r).get("utterances") or []
-                      if u.get("role") == "mira" and "[ROUND" in (u.get("room_said") or "")][:12]:
+                      if not kept_as and u.get("role") == "mira" and "[ROUND" in (u.get("room_said") or "")][:12]:
                 said = u.get("room_said") or ""
                 lines.append(f"    - {_mmss(u.get('start'))} handed: \"{' '.join(said[said.rfind('[ROUND'):].split())[-260:]}\""
                              f" / she said: \"{(u.get('text') or '')[:200]}\"")
@@ -585,12 +623,14 @@ def report_markdown(records: List[Dict[str, Any]], *, voice_reasons: Sequence[st
                          f"(finish: {', '.join(sorted({str(e.get('detail')) for e in empties}))})")
         spans = (r.get("metrics") or {}).get("self_answered_spans") or []
         for s0, s1 in spans[:3]:
-            lines.append(f"  - two of her turns with no guest between, at {_mmss(s0)}: "
-                         f"\"{_said_near(r.get('transcript') or '', s0)}\"")
-        for kind, ex in (r.get("examples") or {}).items():
+            lines.append(f"  - two of her turns with no guest between, at {_mmss(s0)}"
+                         + ("" if kept_as else f": \"{_said_near(r.get('transcript') or '', s0)}\""))
+        for kind, ex in ({} if kept_as else r.get("examples") or {}).items():
             for e in ex[:1]:
                 lines.append(f"  - {kind}: \"{e}\"")
-    for arm in ("proposed", "current"):
+    if kept_as:
+        lines += ["", f"What was said is in the private Voices database: `producer_runs`, job `table_read`, label `{kept_as}`."]
+    for arm in () if kept_as else ("proposed", "current"):
         first = next((r for r in records if r.get("arm") == arm and r.get("transcript")), None)
         if first:
             lines += ["", f"## One {arm} room in full ({first.get('fixture')} #{first.get('room')})", "",
@@ -657,6 +697,35 @@ def load_records(path: Path) -> List[Dict[str, Any]]:
     return out
 
 
+def save_private(records: List[Dict[str, Any]], label: str, summary: Dict[str, Any]) -> None:
+    """Every room's words, kept where only the Voices database's owner reads
+    them (``producer_runs``, job ``table_read``; the Actions log and its files
+    are public and carry numbers only). One row a room, so a version can be
+    read beside the version before it. Never fails a read."""
+    try:
+        from common import sb_insert
+        from craft import brief_id
+        now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        words = brief_id((HERE / "prompts" / "line_writer.txt").read_text(encoding="utf-8"))
+        for n, r in enumerate(records):
+            room = _room_file(r)
+            note = {"label": label, "part": n, "arm": r.get("arm"), "fixture": r.get("fixture"),
+                    "room": r.get("room"), "line_writer": r.get("line_writer"), "ok": r.get("ok"),
+                    "brief": words if r.get("line_writer") not in (None, "", "off") else "",
+                    "metrics": r.get("metrics"), "writer": writer_lines(r), "transcript": r.get("transcript"),
+                    "examples": r.get("examples"), "round_faults": _round_faults(r),
+                    "written": [round(float(u.get("start") or 0)) for u in room.get("utterances") or []
+                                if u.get("role") == "mira" and u.get("written")]}
+            if n == 0:
+                note["summary"] = summary
+            sb_insert("producer_runs", {"job": "table_read", "finished_at": now,
+                                        "cost_usd": r.get("cost_usd") or 0,
+                                        "notes": json.dumps(note, ensure_ascii=False)})
+        print(f"saved privately: table_read {label}")
+    except Exception:  # noqa: BLE001
+        logger.exception("table read not saved to the Voices database (non-fatal)")
+
+
 def write_credit_file(records: List[Dict[str, Any]], label: str) -> Optional[Path]:
     """One credit file for the whole table read: text calls only, recorded
     where every other Voices cost is (never in the voice rehearsal budget)."""
@@ -687,24 +756,43 @@ def write_credit_file(records: List[Dict[str, Any]], label: str) -> Optional[Pat
 # CLI
 # ---------------------------------------------------------------------------
 
-def _prompts(fixture: Dict[str, Any], fake: bool, prompt_file: Optional[str]) -> Dict[str, Any]:
-    """The prompt and plan each arm runs on. Proposed: what this checkout's
-    ``compile_mira_prompt`` writes for the fixture's real application;
-    current: the prompt the last real interview ran on. Both arms carry the
-    same plan (live run rows have carried one since Nov 5), so the arms
-    differ in the brief and nothing else. ``--fake`` needs no database."""
+#: The offline smoke run's writer: on, with a brief long enough for the room
+#: to accept and no guest in it.
+FAKE_WRITER = {"on": True, "brief": "Write her next line as JSON. " * 20,
+               "round_brief": 'Reply {"answered": true, "before": ""}.',
+               "model": DEFAULT_MODEL, "effort": "none", "deliver": "say"}
+
+
+def _prompts(fixture: Dict[str, Any], fake: bool, prompt_file: Optional[str],
+             line_writer: str = "default", questions: str = "stored") -> Dict[str, Any]:
+    """The prompt, plan and line writer each arm runs on. Proposed: what this
+    checkout's ``compile_mira_prompt`` writes for the fixture's real
+    application; current: main's brief for the same guest
+    (``rehearsal.current_prompt``), with the line writer only once guests have
+    it (``rehearsal.baseline_line_writer``). Both arms carry the
+    plan of the guest's own interview (live run rows have carried one since
+    Nov 5), so the arms differ in the brief, the room's code and the writer;
+    with ``questions`` "today" the proposed arm is prepared as this checkout
+    would prepare the guest now. ``--fake`` needs no database."""
     if fake:
         plan = [{"question": q} for q in ("How did you start?", "What changed?", "What next?")]
-        return {"proposed": ("You are Mira, the host.", plan), "current": ("You are Mira.", plan)}
-    from rehearsal import current_prompt, proposed_plan, proposed_prompt
-    plan = proposed_plan(fixture)
-    proposed = Path(prompt_file).read_text(encoding="utf-8") if prompt_file else proposed_prompt(fixture)
-    return {"proposed": (proposed, plan), "current": (current_prompt(fixture), plan)}
+        how, _, alone = line_writer.partition("_")
+        writer = dict(FAKE_WRITER, deliver=how) if how in ("hand", "say") else None
+        if writer and not alone:
+            writer["producer"] = {"brief": 'Reply {"finished": [], "point": ""}. ' * 20, "model": DEFAULT_MODEL, "effort": "low"}
+        return {"proposed": ("You are Mira, the host.", plan, writer), "current": ("You are Mira.", plan, None)}
+    from rehearsal import (baseline_line_writer, current_prompt, proposed_line_writer, proposed_plan,
+                           proposed_prompt)
+    mine = dict(fixture, questions=questions)
+    proposed = (Path(prompt_file).read_text(encoding="utf-8") if prompt_file
+                else proposed_prompt(mine, line_writer))
+    return {"proposed": (proposed, proposed_plan(mine), proposed_line_writer(mine, line_writer)),
+            "current": (current_prompt(fixture), proposed_plan(fixture), baseline_line_writer(fixture))}
 
 
 def _cmd_run(args: argparse.Namespace) -> int:
-    from rehearsal import load_fixtures
-    fixtures = load_fixtures()
+    from rehearsal import table_read_fixtures
+    fixtures = table_read_fixtures()
     names = [f.strip() for f in args.fixture.split(",") if f.strip()]
     for n in names:
         if n not in fixtures:
@@ -716,15 +804,16 @@ def _cmd_run(args: argparse.Namespace) -> int:
     jobs = []
     for name in names:
         fixture = dict(fixtures[name], id=name)
-        prompts = _prompts(fixture, args.fake, args.prompt_file)
+        prompts = _prompts(fixture, args.fake, args.prompt_file, args.line_writer, args.questions)
         for arm in arms:
-            prompt, plan = prompts[arm]
+            prompt, plan, writer = prompts[arm]
             scenario = SCENARIO if arm == "proposed" else current_scenario
             for n in range(1, args.rooms + 1):
                 jobs.append(dict(arm=arm, fixture=fixture, prompt=prompt, minutes=args.minutes,
                                  plan=plan, case=args.case, with_hold=args.with_hold,
                                  early_wrap=args.early_wrap, scenario=scenario, model=args.model,
-                                 fake=args.fake, seed=1000 * n + len(jobs), out_dir=out_dir, room_no=n))
+                                 fake=args.fake, seed=1000 * n + len(jobs), out_dir=out_dir, room_no=n,
+                                 writer=writer, memory=args.memory))
     records: List[Dict[str, Any]] = []
 
     def one(job):
@@ -739,7 +828,8 @@ def _cmd_run(args: argparse.Namespace) -> int:
     with ThreadPoolExecutor(max_workers=max(1, args.parallel)) as pool:
         records = list(pool.map(one, jobs))
     reasons = voice_room_required(_diff(args.base)) if args.base else []
-    md = report_markdown(records, voice_reasons=reasons)
+    label = args.label or out_dir.name
+    md = report_markdown(records, voice_reasons=reasons, kept_as=label if args.save and not args.fake else "")
     (out_dir / "report.md").write_text(md, encoding="utf-8")
     summary = {"rooms": len(records), "cost_usd": round(sum(float(r.get("cost_usd") or 0) for r in records), 4),
                "compare": compare(records) if len(arms) == 2 else None,
@@ -747,6 +837,8 @@ def _cmd_run(args: argparse.Namespace) -> int:
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
     if not args.fake and args.credit_file:
         write_credit_file(records, out_dir.name)
+    if not args.fake and args.save:
+        save_private(records, label, summary)
     print(md)
     return 0
 
@@ -797,12 +889,22 @@ def main(argv: Optional[List[str]] = None) -> int:
                    const=True, default=False, help="the fixture asks to finish at minute six")
     r.add_argument("--model", default=DEFAULT_MODEL)
     r.add_argument("--prompt-file", default="", help="proposed arm: this prompt instead of the compiled one")
+    r.add_argument("--line-writer", default="default", choices=("default", "off", "say", "say_alone", "hand"),
+                   help="proposed arm: who writes her next line (default: what a guest gets today)")
+    r.add_argument("--questions", default="stored", choices=("stored", "today"),
+                   help="proposed arm: the prepared questions of the guest's own interview, or the set this "
+                        "checkout would write for them today")
+    r.add_argument("--no-memory", dest="memory", action="store_false",
+                   help="the practice guest knows only their persona, as before Dec 26 2026")
     r.add_argument("--current-scenario-ref", default="",
                    help="current arm: the room code at this git ref (default: this checkout)")
     r.add_argument("--base", default="", help="diff base for the voice-room rule (e.g. origin/main)")
     r.add_argument("--parallel", type=int, default=4)
     r.add_argument("--fake", action="store_true", help="scripted voices, no model calls (a free smoke run)")
     r.add_argument("--no-credit-file", dest="credit_file", action="store_false")
+    r.add_argument("--no-save", dest="save", action="store_false",
+                   help="do not keep the rooms' words in the Voices database")
+    r.add_argument("--label", default="", help="the name this read is kept under")
     r.add_argument("--out", default="")
     r.set_defaults(func=_cmd_run)
     rp = sub.add_parser("report", help="report rooms already read")

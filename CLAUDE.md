@@ -717,7 +717,7 @@ Best-effort — any failure ships the legacy render (`engine/visual_reuse.py`). 
 ### The Age of AI: the room, the brief, and a loop that can hear (Oct 21 2026)
 
 [history](docs/claude_md_history/2026_10_21_age_ai_room.md); register `age-of-ai-room-and-loop-2026-10-21`; guards `tests/test_{room_mechanics,mira_prompt_is_a_brief,audio_metrics,loop_hears,voices_worker_hardening,edit_keeps_its_promises,guest_hour,rehearsal_harness}_2026_10_21.py`.
-**End of turn is a decision, not a timer** (the silence timer is never raised again). **She never speaks first on join.** **The prompt is a host's brief, not a rulebook** — **no quoted specimen of a bad line and no dated incident narrative** ([`docs/mira_craft_notes.md`](docs/mira_craft_notes.md)); **never add a prohibition to the live prompt for a fault the room can enforce**. Lessons are retired by the metric, never by age. **A guest is never the test**; **a scenario or prompt change ships to a real guest only on a PASS plus one operator listen**. **The edit keeps its promises in code.** ⚠️ AUDIO on every interview.
+**End of turn is a decision, not a timer** (the silence timer is never raised again). **She never speaks first on join.** **The prompt is a host's brief, not a rulebook** — **no quoted specimen of a bad line and no dated incident narrative** ([`docs/mira_craft_notes.md`](docs/mira_craft_notes.md)); **never add a prohibition to the live prompt for a fault the room can enforce**. Lessons are retired by the metric, never by age. **A guest is never the test**; **a scenario or prompt change ships to a real guest only on a PASS**. **The edit keeps its promises in code.** ⚠️ AUDIO on every interview.
 
 ### The Age of AI: a server turn, a guest on another call, and a sign-off too soon (Oct 22 2026)
 
@@ -1720,13 +1720,10 @@ details in the review doc §4 and `docs/experiments.yaml`):
   over −1 dBTP**; the SAME R2 key, the feed item keeps its GUID; a pull-back
   never goes through the OP3 prefix. One episode listened to before the
   batch (⚠️ AUDIO). Guards `tests/test_remaster_episodes_2026_11_03.py`.
-- **Mira's beat before the question** (⚠️ AUDIO, the room): the CRITICAL
-  list's last line is the beat by shape, the opener prohibitions stay;
-  `audio_metrics.bare_question_rate` — a question turn is a label, is bare,
-  or carries a reaction, and the three add to one, so **read label and bare
-  together**; the room-side baseline is the first audio-measured room, never
-  the hand-edited Ep15. Ships to a booked room only on a two-arm rehearsal
-  PASS plus one listen. Guards `tests/test_mira_beat_2026_11_03.py`.
+- **Mira's beat before the question**: `audio_metrics.bare_question_rate` — a
+  question turn is a label, is bare, or carries a reaction, and the three add
+  to one, so **read label and bare together**. Guards
+  `tests/test_mira_beat_2026_11_03.py`.
 - **The channel the repo can see**: the nightly fetch reads the uploads
   playlist back (`_channel_uploads`; keys ABSENT on a failed read, never 0);
   an "Ep N: <hook>" twin is `kind: rss_copy`, counted by
@@ -1835,15 +1832,15 @@ Guards `tests/test_personal_feed_health_2026_11_06.py`, `workers/gallery/test/fe
 Doc `docs/nerra_personal.md`; guards `tests/test_personal_travel_2026_11_13.py`.
 **`engine/personal_travel.py` owns routes and trips.** **The traffic add-on is the switch; with routes it follows them.** **No live traffic, no travel time** (a paid API is the operator's call). **One trip segment an edition.** **Routes and trips are never logged.**
 
-### Mira builds on the answer; she does not sum it up (Nov 4 2026)
+### Mira: a second model writes her next line (Dec 26 2026)
 
-Register `mira-react-builds-2026-11-04`; notes `docs/mira_craft_notes.md`; guards `tests/test_mira_builds_2026_11_04.py`.
-**What she says after an answer is a bridge built from one thing the guest said, never a phrase folded from it, and never the same shape twice** (HOW TO REACT, by shape). **`one_liner_rate` reads the sameness beside label and bare.** **`learning.SUPERSEDED_BY_BRIEF` keeps lessons the brief now governs out of the prompt; it ships and rehearses with the brief.** ⚠️ AUDIO, the room: a rehearsal PASS plus one listen before merge.
+Registers `mira-line-writer-2026-12-26`, `mira-session-silence-2026-12-27`; [review](docs/reviews/mira_interview_review_2026_12_26.md); [tools](docs/age_of_ai_rehearsal.md); guards `tests/test_{line_writer,room_reader,writer_exam,question_set,claims_to_check,practice_guests}_2026_12_26.py`, `tests/test_{mira_builds_2026_11_04,silences_2026_12_27}.py`.
+**Never ask her, in the brief, to react differently again** (four missed). **On since the Dec 27 PASS, once deployed** (`writer_in_room`; `VOICES_LINE_WRITER=0` stops writer, producer and `mira_system_prompt_next.txt`). **The voice service speaks a written line** (her own model: 6 of 30). **Her session is replaced only at the guest's finished pause** (else 14-22 s of silence). **A new `line_writer.txt` ships only when it beats the kept one on `line_bench.py` with BOTH readers.** **The producer's note says what is finished, never what to ask next.** **Every written line is checked in code (`writerLine`); her own turn is the fallback.** **`room_reader.py` compares rooms; the grade does not.** **The show's own copy never states an unchecked claim** (`claims_to_check.for_copy`). An unpublished guest is described by shape in commits and logs. ⚠️ AUDIO, the room.
 
 ### Mira: the room rotates her turn, and questions are for the ear (Nov 12 2026)
 
 Register `mira-rooms-2026-11-12`; review [`docs/reviews/mira_rooms_2026_11_12.md`](docs/reviews/mira_rooms_2026_11_12.md); guards `tests/test_mira_rooms_2026_11_12.py`.
-**The variety of her reply is the room's job, never another brief line** (`TURN_SHAPES`, every second ordinary turn; off per room: `grok_session_log.turn_shapes: false`). **A spoken "can you repeat" is the repeat button** (`GUEST_REPEAT_RE`): plainer, and in the round never an answer or a spent re-hand. **"I'll be here" is a hold only when it waits.** **A prepared question is followed on first hearing** (`generate_briefs.spoken_question_faults`). `guest_repeat_requests` and the room's pattern change together. ⚠️ AUDIO, the room.
+The rotation of her turn's shape (`TURN_SHAPES`) MISSED; do not extend it. **A spoken "can you repeat" is the repeat button** (`GUEST_REPEAT_RE`): plainer, and in the round never an answer or a spent re-hand. **A prepared question is followed on first hearing** (`generate_briefs.spoken_question_faults`). `guest_repeat_requests` and the room's pattern change together. ⚠️ AUDIO, the room.
 
 ### The Age of AI: a guest who asks to end, ends (Nov 5 2026)
 
@@ -1853,7 +1850,7 @@ Register `blaines-close-2026-11-05`; guards `tests/test_blaines_close_2026_11_05
 ### The Age of AI: a guest's press takes her turn (Nov 5 2026)
 
 Review [`docs/reviews/guest_steers_2026_11_05.md`](docs/reviews/guest_steers_2026_11_05.md); guards `tests/test_guest_steers_2026_11_05.py`.
-**A press in a silence takes her turn at once** (`steerWhenTheFloorIsFree`; anyone talking keeps the floor) **and a queued press replaces the dead-air nudge's note** (the note won every time). **A move-on or a repeat hands her her own last question in words.** The studio has New subject, Repeat the question, Good question and a two-press Let's wrap up. **"Wrap up the interview" is a stop.** ⚠️ AUDIO, the room.
+**A press in a silence takes her turn at once** (`steerWhenTheFloorIsFree`; anyone talking keeps the floor) **and a queued press replaces the dead-air nudge's note** (the note won every time). **A move-on or a repeat hands her her own last question in words.** **"Wrap up the interview" is a stop.** ⚠️ AUDIO, the room.
 
 ### The Age of AI: the shape of the hour (Nov 5 2026)
 

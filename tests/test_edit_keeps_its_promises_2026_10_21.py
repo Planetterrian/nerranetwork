@@ -218,6 +218,32 @@ class TestTheGuestApprovesTheEdit:
         # Leg 0-60 is room 20-80: the 00:20 question is first, at 00:00.
         assert text.splitlines()[0] == "[00:00] Mira: What did the first year teach you?"
 
+    def test_the_line_a_piece_opens_on_is_in_it(self):
+        # Dec 26 2026: the cutter opens a piece 0.6 s after the line's stamp,
+        # so her first question was in the audio and not in the transcript.
+        cuts = [{"from": "narration:intro"}, {"from": "mix:clean", "start": 20.6, "end": 60.0},
+                {"from": "mix:clean", "start": 71.6, "end": 130.0}]
+        lines = et.transcript_of_the_edit(TRANSCRIPT, cuts, [12.0, 39.4, 58.4]).splitlines()
+        assert lines[0] == "[00:12] Mira: What did the first year teach you?"
+        assert "[00:51] Mira: Of course. Where did pricing go next?" in lines
+        # A piece whose silences were taken out opens on it at its first second too.
+        shut = [{"from": "mix:clean", "start": 20.6, "end": 60.0, "_gaps_removed": [[0.0, 0.3], [30.0, 31.0]]}]
+        assert et.transcript_of_the_edit(TRANSCRIPT, shut, [38.1]).splitlines()[0] == lines[0].replace("00:12", "00:00")
+
+    def test_a_word_that_ended_before_the_piece_is_not(self):
+        room = "[00:20] Guest: Oh, okay.\n[00:21] Guest: So the first year was the hard one.\n[00:30] Mira: Why?\n"
+        lines = et.transcript_of_the_edit(room, [{"from": "mix:clean", "start": 20.7, "end": 40.0}], [19.3]).splitlines()
+        assert lines == ["[00:00] Guest: So the first year was the hard one.", "[00:09] Mira: Why?"]
+        # A greeting of two words that the next line waits for is heard.
+        room = "[01:31] Mira: Welcome, Rae.\n[01:33] Mira: What did you sell first?\n"
+        lines = et.transcript_of_the_edit(room, [{"from": "mix:clean", "start": 91.6, "end": 120.0}], [28.4]).splitlines()
+        assert lines == ["[00:00] Mira: Welcome, Rae.", "[00:01] Mira: What did you sell first?"]
+
+    def test_two_pieces_that_meet_inside_a_line_print_it_once(self):
+        cuts = [{"from": "mix:clean", "start": 20.0, "end": 31.4}, {"from": "mix:clean", "start": 31.4, "end": 60.0}]
+        text = et.transcript_of_the_edit(TRANSCRIPT, cuts, [11.4, 28.6])
+        assert text.count("The first year taught us that pricing is a story.") == 1
+
     def test_the_assembler_writes_it_to_the_live_package(self):
         assert '{"edit_transcript": edit_text}' in ASSEMBLE
         assert "transcript_of_the_edit(" in ASSEMBLE

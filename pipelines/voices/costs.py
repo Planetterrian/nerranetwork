@@ -19,6 +19,10 @@ through ``save_usage(filename=...)`` so ``scripts/generate_dashboard.py``'s
   metrics builder sets it from ``interviews.status`` — never
   ``publish_episode.py`` — and the rollup counts a room as an episode only
   when it is true.
+  Dec 26 2026: the text model that writes her next line and the producer
+  behind it run inside the room, on the scenario's own key, so the pipeline
+  never sees a reply to price. The room says what they used in its last two
+  ``writer`` trace lines and :func:`room_text_usage` reads them back.
 * ``credit_usage_<date>_rehearsal_<run_id[:8]>.json`` — one per rehearsal
   room (``rehearsal.py``), two sessions each. The rollup sums these under its
   own ``rehearsal`` line so a fixture room never reads as show cost.
@@ -32,8 +36,9 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from pathlib import Path
-from typing import Any, Callable, Dict, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 
@@ -116,6 +121,31 @@ def record_llm(step: str, meta: Any, *, into: Optional[dict] = None) -> bool:
     except Exception as exc:  # noqa: BLE001 — accounting never breaks a call
         logger.warning("LLM usage accounting failed for %s (non-fatal): %s", step, exc)
         return False
+
+
+#: The end of a ``writer`` trace line: "grok-4.3 tokens 812000 (610000 cached) + 21000".
+_ROOM_TOKENS_RE = re.compile(r"\b(grok-[\w.-]+) tokens (\d+) \((\d+) cached\) \+ (\d+)")
+
+
+def room_text_usage(run: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """What the room's own text models used, from the trace it left; [] for a
+    room without the line writer, or one that died before its last lines."""
+    out: List[Dict[str, Any]] = []
+    for event in run.get("scenario_trace") or []:
+        if not isinstance(event, dict) or event.get("e") != "writer":
+            continue
+        said = str(event.get("d") or "")
+        found = _ROOM_TOKENS_RE.search(said)
+        if found:
+            out.append({"step": "room_producer" if said.startswith("producer:") else "room_line_writer",
+                        "model": found.group(1), "prompt_tokens": int(found.group(2)),
+                        "cached_tokens": int(found.group(3)), "completion_tokens": int(found.group(4))})
+    return out
+
+
+def _record_room_text_usage(into: dict, run: Dict[str, Any]) -> None:
+    for used in room_text_usage(run):
+        record_llm(used["step"], {"model": used["model"], "usage": used}, into=into)
 
 
 def _drain_search_usage(into: dict) -> None:
@@ -207,6 +237,7 @@ def write_room_credit_file(show: Any, run: Dict[str, Any], *,
             record_voice_agent_usage(t, duration / 60.0, sessions=1)
         if lookups:
             record_search_usage(t, calls=lookups, sources=0)
+        _record_room_text_usage(t, run)
         _drain_search_usage(t)
         existing = find_room_credit_file(show, str(run.get("id") or ""))
         filename = existing.name if existing else room_credit_filename(t["date"], str(run.get("id") or ""))

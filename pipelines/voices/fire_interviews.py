@@ -25,6 +25,7 @@ from double-calling the guest.
 from __future__ import annotations
 
 import datetime as dt
+import functools
 import os
 import re
 
@@ -361,10 +362,12 @@ def is_hello_session(interview: dict) -> bool:
     return (interview or {}).get("session_kind") == "hello"
 
 
-def compile_prompt_for(interview: dict, app: dict, brief: dict | None) -> str:
+def compile_prompt_for(interview: dict, app: dict, brief: dict | None,
+                       writer: bool | None = None) -> str:
     """The prompt for whichever kind of session this is: closing, hello
     (``hello_sessions.compile_hello_prompt`` when that module is present,
-    else the ordinary interview prompt), or the interview."""
+    else the ordinary interview prompt), or the interview. ``writer``: whether
+    this run's seed carries the line writer, so the brief and the seed agree."""
     if is_closing_session(interview):
         return compile_closing_prompt(interview, app)
     if is_hello_session(interview):
@@ -375,7 +378,7 @@ def compile_prompt_for(interview: dict, app: dict, brief: dict | None) -> str:
                            "gets the interview prompt")
         else:
             return compile_hello_prompt(interview, app)
-    return compile_mira_prompt(interview, app, brief or {})
+    return compile_mira_prompt(interview, app, brief or {}, writer=writer)
 
 
 def compile_closing_prompt(interview: dict, app: dict) -> str:
@@ -529,8 +532,8 @@ def refresh_staged_prompt(run: dict, interview: dict) -> bool:
             if not briefs:
                 return False
             brief = briefs[0]
-        prompt = compile_prompt_for(interview, app, brief)
-        seed = room_log_seed(show_for(interview, app), app, brief)
+        seed = room_log_seed(show_for(interview, app), app, brief, interview)
+        prompt = compile_prompt_for(interview, app, brief, writer="line_writer" in seed)
     except Exception:  # noqa: BLE001 — the staged prompt still works
         logger.exception("Refreshing the staged prompt for %s failed (non-fatal)",
                          interview.get("id"))
@@ -609,16 +612,18 @@ def interview_plan(brief: dict | None) -> list:
 
 #: The grok_session_log keys room_log_seed writes, and only those: a staged
 #: run's refresh replaces these and leaves every other key as it is.
-ROOM_LOG_SEED_KEYS = ("interview_plan", "local_video", "guest_links")
+ROOM_LOG_SEED_KEYS = ("interview_plan", "local_video", "guest_links", "line_writer")
 
 
-def room_log_seed(show, app: dict, brief: dict | None = None) -> dict:
+def room_log_seed(show, app: dict, brief: dict | None = None,
+                  interview: dict | None = None) -> dict:
     """What the room reads off grok_session_log when it opens: whether the
     studio records the guest's camera (Oct 28 2026, the show's switch), and
     the guest's own public pages, which tell the room's lookups who this
     guest is (Oct 28 2026: with them the opening lookup found Michael
     Kamins' podcast of six days earlier; without, nothing). Nov 5 2026: and
-    the interview's plan, the prepared questions in running order."""
+    the interview's plan, the prepared questions in running order. Dec 26
+    2026: and the line writer's brief, once LINE_WRITER_LIVE says so."""
     from common import guest_links
     seed: dict = {}
     plan = interview_plan(brief)
@@ -633,6 +638,11 @@ def room_log_seed(show, app: dict, brief: dict | None = None) -> dict:
     links = [u for u in links if u.startswith(("http://", "https://")) and len(u) <= 200][:5]
     if links:
         seed["guest_links"] = links
+    if brief and interview and writer_in_room():
+        try:
+            seed["line_writer"] = line_writer_seed(interview, app, brief)
+        except Exception:  # noqa: BLE001 — the interview goes ahead in her own words
+            logger.exception("No line writer for interview %s (non-fatal)", interview.get("id"))
     return seed
 
 
@@ -726,21 +736,46 @@ def insert_interview_run(row: dict) -> dict:
 PROMPT_MAX_CHARS = 16000
 
 
-def compile_mira_prompt(interview: dict, app: dict, brief: dict) -> str:
+def filled_prompt(name: str, template: str, show, **subs) -> str:
+    """``load_prompt(name)``, or the same substitution on ``template``: the
+    words of another version of that file (a bench arm, the file at another
+    commit)."""
+    if not template:
+        return load_prompt(name, show=show, **subs)
+    from common import show_prompt_subs
+    for key, value in {**show_prompt_subs(show), **subs}.items():
+        template = template.replace("{{" + key + "}}", "" if value is None else str(value))
+    return template
+
+
+#: Dec 26 2026: the two briefs she can walk in with. The second goes with the
+#: line writer (what a listener now wants to know; most turns the question
+#: alone) and a guest gets it only while the writer is on, so one switch
+#: turns both on, and both off.
+BRIEF_FILE = "mira_system_prompt.txt"
+BRIEF_FILE_WITH_WRITER = "mira_system_prompt_next.txt"
+
+
+def compile_mira_prompt(interview: dict, app: dict, brief: dict, template: str = "",
+                        writer: bool | None = None) -> str:
     """Mira's system prompt for this interview, branded for its show.
 
     The show (name, premise, opening line, closing question) comes from
     ``show_for(interview, app)`` — the ``show`` column on the interview,
     then the application, then the default show for pre-migration rows.
+    ``template``: another version of the prompt file (a rehearsal's current
+    arm compiles main's for the same guest). ``writer``: whether the line
+    writer is on in this room (default: what a guest gets today).
     """
     show = show_for(interview, app)
     minutes = planned_minutes(interview, app)
+    writer = writer_in_room() if writer is None else writer
+    research = brief.get("bio_research", "")
     # Nov 5 2026: numbered, in the running order the room moves through.
     q_text = "\n".join(f"{n}. {q['question']}"
                        for n, q in enumerate(interview_plan(brief), 1))
-    prompt = load_prompt(
-        "mira_system_prompt.txt",
-        show=show,
+    prompt = filled_prompt(
+        BRIEF_FILE_WITH_WRITER if writer else BRIEF_FILE, template, show,
         show_name=show.name,
         show_premise=show.premise,
         opening_line=show.opening_line,
@@ -753,7 +788,7 @@ def compile_mira_prompt(interview: dict, app: dict, brief: dict) -> str:
         guest_organization=app.get("organization", ""),
         episode_thesis=interview.get("episode_thesis")
         or brief.get("episode_thesis_draft", ""),
-        guest_brief=brief.get("bio_research", ""),
+        guest_brief=plain_brief(research) if writer else research,
         likely_questions=q_text,
         guest_notes=guest_notes_block(app),
         guest_agenda=guest_agenda_block(app),
@@ -782,6 +817,190 @@ def compile_mira_prompt(interview: dict, app: dict, brief: dict) -> str:
         logger.warning("Mira's compiled prompt is %d characters (budget %d) for %s",
                        len(prompt), PROMPT_MAX_CHARS, app.get("name"))
     return prompt
+
+
+# Dec 26 2026: a research note as a host reads it. The brief's text reached
+# Mira's prompt with its citation markup ("[[2]](https://x.com/...)") and
+# markdown in it, in every room since the research step began citing.
+_CITE_RE = re.compile(r"\s*\[\[\d+\]\]\([^)\s]*\)|\s*\[\d+\](?!\()")
+_MD_LINK_RE = re.compile(r"\[([^\]\n]+)\]\((?:https?://|mailto:)[^)\s]*\)")
+_BARE_URL_RE = re.compile(r"\s*\(?https?://[^\s)]+\)?")
+
+
+def plain_brief(text: str, limit: int = 0) -> str:
+    """The note without citation marks, links and markdown; with ``limit``,
+    cut at the end of a sentence, never inside one."""
+    out = _CITE_RE.sub("", str(text or ""))
+    out = _MD_LINK_RE.sub(r"\1", out)
+    out = _BARE_URL_RE.sub("", out)
+    out = re.sub(r"(?m)^\s{0,3}#{1,6}\s*", "", out)
+    out = re.sub(r"\*\*([^*\n]+)\*\*", r"\1", out)
+    out = re.sub(r"(?<!\*)\*([^*\n]+)\*(?!\*)", r"\1", out)
+    out = re.sub(r"[ \t]+", " ", out)
+    out = re.sub(r"\n{3,}", "\n\n", out).strip()
+    if limit and len(out) > limit:
+        head = out[:limit]
+        ends = [m.end() for m in re.finditer(r"[.!?][\"')\]]?(?=\s|$)", head)]
+        out = head[:ends[-1]].strip() if ends else head.rsplit(" ", 1)[0].strip()
+    return out
+
+
+#: Dec 26 2026: the text model that writes Mira's next line while the guest
+#: is still finishing (voximplant/scenarios/age_of_ai_interview.js, "The line
+#: writer at work in the room"). ON since Dec 27 2026, after its rehearsals with
+#: real voices passed (docs/reviews/mira_interview_review_2026_12_26.md section
+#: 7.9). The repo variable VOICES_LINE_WRITER ("1" / "0") overrides without a
+#: commit, so it can be stopped before a booked room.
+LINE_WRITER_LIVE = True
+#: Text, never the voice model: it answers in about a second and a half
+#: (line bench, Dec 26: median 1.45-1.66 s). grok-4.7 was as good or better
+#: and took over a minute, so it can mark the lines but not write them.
+LINE_WRITER_MODEL = "grok-4.3"
+LINE_WRITER_EFFORT = "none"
+#: "say": the platform speaks the words without the model (xAI's
+#: force_message). "hand": her own voice session is told to say them.
+#: Rehearsed Dec 27 2026: the platform said 41 of 41 lines as written and the
+#: closing round finished; her voice said 6 of 30 and the round was lost.
+LINE_WRITER_DELIVERY = "say"
+#: The writer reads the whole conversation; the background settles who is
+#: talking, so it is an extract and never the file on them. Dec 26 2026, bench
+#: h1: a brief with half of it and without the plan lost to this one with a
+#: listener (20 of 55) and asked about unheard things more often, not less. The
+#: room refuses those lines instead (``writerUnheard``).
+LINE_WRITER_BACKGROUND_MAX = 1500
+#: The producer in her ear (prompts/producer_note.txt): a slower model that
+#: reads the hour while the guest talks and leaves the writer a note on its
+#: shape. It has the length of an answer, not a second, so it may reason, and
+#: it can use more of the file on them.
+PRODUCER_ON = True
+PRODUCER_MODEL = "grok-4.6"
+PRODUCER_EFFORT = "low"
+PRODUCER_BACKGROUND_MAX = 3500
+
+
+def line_writer_live(default: bool | None = None) -> bool:
+    """The switch: VOICES_LINE_WRITER, else ``default`` (this checkout's
+    LINE_WRITER_LIVE; a rehearsal's baseline passes main's)."""
+    value = (os.environ.get("VOICES_LINE_WRITER") or "").strip().lower()
+    if value in ("1", "true", "on", "yes"):
+        return True
+    if value in ("0", "false", "off", "no"):
+        return False
+    return LINE_WRITER_LIVE if default is None else default
+
+
+#: Only a scenario with the line writer in it defines this.
+WRITER_MARK = "function writerMessages("
+
+
+@functools.lru_cache(maxsize=1)
+def scenario_has_writer() -> bool:
+    """Is the line writer in the scenario the account runs for a guest?
+    Asked once a process."""
+    try:
+        from voximplant.api_clients.voximplant_client import live_scenario_has
+        found = live_scenario_has(WRITER_MARK)
+    except Exception as exc:  # noqa: BLE001 — unread is "not there": the room stays as it is today
+        logger.warning("Line writer off: the deployed scenario could not be read (%s)", type(exc).__name__)
+        return False
+    if not found:
+        logger.warning("Line writer off: the deployed scenario does not have it (run 'Deploy Voximplant scenario')")
+    return found
+
+
+def writer_in_room() -> bool:
+    """Does a guest's room get the line writer? The switch says so, and the
+    scenario that will answer their call has it (Dec 27 2026). The brief that
+    goes with the writer leaves out what the writer does for her, so a room on
+    an older scenario would be worse than today's. There, and whenever the
+    account cannot be read, everything stays as it is, and merging, deploying
+    and switching on can happen in any order."""
+    return line_writer_live() and scenario_has_writer()
+
+
+def line_writer_seed(interview: dict, app: dict, brief: dict, delivery: str = "",
+                     producer: bool | None = None, words=None) -> dict:
+    """The run row's ``grok_session_log.line_writer``: the briefs and the
+    settings, exactly as the scenario's ``writerCfg`` reads them. ``producer``:
+    whether the note on the shape of the hour is written too (default:
+    ``PRODUCER_ON``). ``words``: reads a prompt file by name from somewhere
+    else (a rehearsal's baseline reads main's)."""
+    from craft import brief_id
+    words = words or (lambda name: "")
+    mine = words("line_writer.txt")
+    seed = {
+        "on": True,
+        "brief": compile_line_writer(interview, app, brief, template=mine),
+        # which version wrote this room, for the weekly exam
+        "brief_id": brief_id(mine or show_for(interview, app).prompt_path("line_writer.txt").read_text(encoding="utf-8")),
+        "round_brief": compile_round_writer(interview, app, template=words("round_writer.txt")),
+        "model": LINE_WRITER_MODEL,
+        "effort": LINE_WRITER_EFFORT,
+        "deliver": delivery if delivery in ("hand", "say") else LINE_WRITER_DELIVERY,
+    }
+    if PRODUCER_ON if producer is None else producer:
+        seed["producer"] = {"brief": compile_producer(interview, app, brief, template=words("producer_note.txt")),
+                            "model": PRODUCER_MODEL, "effort": PRODUCER_EFFORT}
+    return seed
+
+
+def _hour_notes(interview: dict, app: dict, brief: dict) -> dict:
+    """What the writer and the producer are both told about the hour."""
+    from common import guest_details as _details
+    thesis = str(interview.get("episode_thesis") or brief.get("episode_thesis_draft") or "").strip()
+    limits = " ".join(str(app.get("off_limits") or "").split())
+    return {
+        "host_name": "Mira",
+        "guest_line": f"{app.get('name') or 'The guest'}{_details(app)}.",
+        "episode_thesis": f"What this conversation is for: {thesis}" if thesis else "",
+        "claims": f"They asked us to keep to this: {limits}" if limits and limits.lower() not in ("none", "no", "n/a") else "",
+    }
+
+
+def compile_producer(interview: dict, app: dict, brief: dict, plan: list | None = None,
+                     template: str = "") -> str:
+    """The brief of the model that keeps the shape of the hour while the guest
+    talks (prompts/producer_note.txt; the room's ``producerMessages``)."""
+    items = plan if plan is not None else interview_plan(brief)
+    lines = []
+    for n, q in enumerate(items, 1):
+        text = q["question"] if isinstance(q, dict) else str(q)
+        curious = str(q.get("curious") or "").strip() if isinstance(q, dict) else ""
+        lines.append(f"{n}. {text}" + (f" (to find out: {curious})" if curious else ""))
+    topics = [" ".join(str(t).split()) for t in (app.get("topics") or []) if str(t).strip()]
+    asked = f"The guest asked to talk about: {'; '.join(topics)}.\n" if topics else ""
+    subs = dict(_hour_notes(interview, app, brief),
+                background=plain_brief(brief.get("bio_research") or "", PRODUCER_BACKGROUND_MAX),
+                plan=(asked + "Prepared subjects, by number:\n" + "\n".join(lines)) if lines else asked.strip())
+    text = filled_prompt("producer_note.txt", template, show_for(interview, app), **subs)
+    return re.sub(r"\n{3,}", "\n\n", text).strip()
+
+
+def compile_round_writer(interview: dict, app: dict, template: str = "") -> str:
+    """The brief for the one sentence between a closing answer and the next
+    fixed closing question (prompts/round_writer.txt)."""
+    from common import guest_details as _details
+    text = filled_prompt("round_writer.txt", template, show_for(interview, app), host_name="Mira",
+                         guest_line=f"{app.get('name') or 'The guest'}{_details(app)}.")
+    return re.sub(r"\n{3,}", "\n\n", text).strip()
+
+
+def compile_line_writer(interview: dict, app: dict, brief: dict, plan: list | None = None,
+                        template: str = "") -> str:
+    """The brief of the text model that writes Mira's next line (Dec 26 2026;
+    the room's ``writerMessages`` sends it, the line bench scores it).
+    ``plan``: the prepared questions as text (default: this brief's own).
+    ``template``: other words for the prompt file, for the bench."""
+    show = show_for(interview, app)
+    questions = plan if plan is not None else [q["question"] for q in interview_plan(brief)]
+    planned = ""
+    if questions:
+        planned = ("Subjects prepared for the hour, in order; the note at the end says which is next:\n"
+                   + "\n".join(f"{n}. {q}" for n, q in enumerate(questions, 1)))
+    subs = dict(_hour_notes(interview, app, brief), plan=planned,
+                background=plain_brief(brief.get("bio_research") or "", LINE_WRITER_BACKGROUND_MAX))
+    text = filled_prompt("line_writer.txt", template, show, **subs)
+    return re.sub(r"\n{3,}", "\n\n", text).strip()
 
 
 def when_text(iso: str, guest_tz: str = "") -> str:
@@ -1151,9 +1370,16 @@ def fire_due_interviews() -> int:
             caller_id = interview.get("caller_id") or os.environ.get(
                 "VOXIMPLANT_CALLER_ID", "")
             host_mode = host_mode_enabled(interview)
+            # Oct 28 2026: the studio records the guest's camera in the browser
+            # when the show says so (Worker studio-state reads it off the log).
+            # Dec 27 2026: built before the prompt, because the brief that goes
+            # with the line writer is only for a run that carries one.
+            run_log = room_log_seed(
+                show, app, None if is_hello_session(interview) or is_closing_session(interview) else brief,
+                interview)
             run = insert_interview_run({
                 "interview_id": interview["id"],
-                "mira_system_prompt": compile_prompt_for(interview, app, brief),
+                "mira_system_prompt": compile_prompt_for(interview, app, brief, writer="line_writer" in run_log),
                 "session_kind": interview.get("session_kind") or "interview",
                 # The length the guest asked for, in the room as well as in
                 # the prompt: the scenario's time checks and hard cap read it.
@@ -1178,10 +1404,7 @@ def fire_due_interviews() -> int:
                 "host_mode": host_mode,
                 "host_user": os.environ.get("VOX_HOST_USER", "").strip() or "host",
                 **room_clips(show),
-                # Oct 28 2026: the studio records the guest's camera in the
-                # browser when the show says so (Worker studio-state reads it).
-                **({"grok_session_log": run_log} if (run_log := room_log_seed(
-                    show, app, None if is_hello_session(interview) or is_closing_session(interview) else brief)) else {}),
+                **({"grok_session_log": run_log} if run_log else {}),
                 **({"status": "staged"} if studio else {"status": "awaiting_guest"}),
             })
             if host_mode:

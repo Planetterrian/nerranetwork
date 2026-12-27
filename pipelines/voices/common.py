@@ -663,9 +663,10 @@ def notify_operator(text: str, *, critical: bool = False) -> None:
 # ---------------------------------------------------------------------------
 
 def llm(prompt: str, *, temperature: float = 0.5, max_tokens: int = 3500,
-        web_search: bool = False, step: str = "voices_llm") -> str:
+        web_search: bool = False, step: str = "voices_llm", model: str = "") -> str:
     """One model call. Returns the text; the usage goes to the run's
-    credit tracker (``pipelines/voices/costs.py``) under ``step``.
+    credit tracker (``pipelines/voices/costs.py``) under ``step``. ``model``
+    names another than the network's default for one step (Dec 26 2026).
 
     Nov 3 2026: this unpacked ``(text, _meta)`` and dropped the meta, so
     every editorial pass, grade, brief and edit the show ever ran was billed
@@ -676,7 +677,7 @@ def llm(prompt: str, *, temperature: float = 0.5, max_tokens: int = 3500,
     from digests.xai_grok import grok_generate_text
     text, meta = grok_generate_text(
         prompt=prompt, temperature=temperature, max_tokens=max_tokens,
-        enable_web_search=web_search,
+        enable_web_search=web_search, **({"model": model} if model else {}),
     )
     try:
         try:

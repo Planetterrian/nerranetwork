@@ -89,8 +89,9 @@ class TestAServerTurnGoesThroughTheDecision:
         assert "responseCancel" in rerouted
         # The self-answer rule still runs first: no words, no turn at all.
         assert body.index("if (!spoke && openingFired) {") < i
-        # A cancelled turn's words do not move the start of the guest's delta.
-        assert "if (who === \"Mira\" && cancelledLinePending) { cancelledLinePending = false; return; }" in SCENARIO
+        # A cancelled turn's words do not move the start of the guest's delta
+        # (two replies stopped at once: neither line, see TestTwoRepliesAtOnce).
+        assert "if (who === \"Mira\" && cancelledLinePending) { cancelledLinePending = askingAgain; return; }" in SCENARIO
 
     def test_the_room_reports_it(self):
         body = _fn("async function endRoom(reason)")
@@ -134,7 +135,7 @@ class TestHoldMode:
         # Oct 23 2026: a guest's feedback steer is the only other source of a
         # turn's instructions, and only when no room turn is parked. Oct 28
         # 2026: then the one-turn line after a guest asked for a lookup.
-        assert "const instructions = nextTurnInstructions || takeGuestSteer() || takeResearchAsk() || takeTurnShape();" in create
+        assert "const directed = nextTurnInstructions || takeGuestSteer() || takeResearchAsk();" in create
         assert "{ response: { instructions: instructions } }" in create
         assert 'nextTurnInstructions = "";' in create
 
@@ -346,7 +347,7 @@ class TestDeadAirIsBroken:
     def test_never_in_a_hold_or_the_closing_round(self):
         body = _fn("function deadAirCheck()")
         assert "holdMode" in body and "roundActive" in body and "roundClosed" in body
-        assert "cancelDeadAir();" in _fn("function enterHold(why)")
+        assert "cancelDeadAir();" in _fn("function enterHold(why, soon)")
         assert "cancelDeadAir();" in _fn("function noteInboundStart()")
 
     def test_it_fires_from_the_end_of_her_turn_and_is_reported(self):

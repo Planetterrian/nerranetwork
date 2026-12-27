@@ -403,7 +403,11 @@ class TestSessionRelay:
         assert "setTimeout(rotateAgent, rotateAfterMs())" not in js
         done = js[js.index("Grok.VoiceAgentAPIEvents.ResponseDone, function () {\n        miraSpeaking = false;"):]
         done = done[:done.index("});")]
-        assert "if (rotationDue && !inboundSpeaking && !rotating) { rotateAgent(); return; }" in done
+        # Dec 27 2026: at THEIR pause, never when a reply of hers is "done".
+        # The reply the room has just cancelled is done too, half a second after
+        # they stop, and six guests lost their turn to it
+        # (tests/test_silences_2026_12_27.py drives it).
+        assert "rotateAgent" not in done
         assert "if (rotationDue) {" in _fn(js, "function decideTurn()")
 
     def test_handover_note_tells_her_to_continue(self, js):

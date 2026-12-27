@@ -64,6 +64,12 @@ REPEAT_ASKS = [
     "What do you mean?",
     "Can you ask me again?",
     "I couldn’t hear you.",
+    # Dec 26 2026: what guests in the forty rooms read that day said instead.
+    "Can you build on that question? I’m not sure I quite understand.",
+    "Not sure what you mean, and what is the difference really.",
+    "Sorry, can you elaborate on that question?",
+    "That does not land for me. Can you put it a different way?",
+    "Could you clarify?",
 ]
 #: Answers that carry some of the same words.
 NOT_REPEAT_ASKS = [
@@ -72,6 +78,9 @@ NOT_REPEAT_ASKS = [
     "The question we kept coming back to was price.",
     "Yes. That is exactly what I mean.",
     "I understand the question, and the honest answer is no.",
+    "I want to clarify that the tool never decides by itself.",
+    "To put it another way, the price is the product.",
+    "I'm not sure I understand why people pay for it.",
 ]
 
 
@@ -237,7 +246,11 @@ class TestTheRoomRotatesTheShapeOfHerTurn:
         on = SCENARIO[SCENARIO.index("function turnShapesOn()"):SCENARIO.index("function noteOrdinaryTurn(delta)")]
         assert "isHelloSession() || isClosingSession()" in on
         # The shape is the last thing a turn may carry, after every other hand.
-        assert "nextTurnInstructions || takeGuestSteer() || takeResearchAsk() || takeTurnShape();" in SCENARIO
+        # Dec 26 2026: a line written for her comes after them too, and with one
+        # there is no shape.
+        assert "const directed = nextTurnInstructions || takeGuestSteer() || takeResearchAsk();" in SCENARIO
+        assert "const written = directed ? null : takeWrittenLine();" in SCENARIO
+        assert "directed || (written ? handedTurn(written.line) : takeTurnShape());" in SCENARIO
 
     def test_the_shapes_are_directions_with_no_line_to_say(self):
         body = SCENARIO[SCENARIO.index("const TURN_SHAPES = ["):SCENARIO.index("const TURN_SHAPE_MIN_WORDS")]

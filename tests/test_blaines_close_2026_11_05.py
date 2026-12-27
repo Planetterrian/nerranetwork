@@ -76,7 +76,7 @@ class TestHeAskedToStop:
 
     def test_a_curled_apostrophe_is_heard(self):
         body = SCENARIO[SCENARIO.index("function guestWordsChecks("):]
-        body = body[:body.index("GUEST_STOP_RE.test")]
+        body = body[:body.index("guestAsksToStop(")]
         assert "[\\u2018\\u2019]" in body
 
     def test_a_sentence_that_carries_on_is_not(self):
@@ -211,7 +211,8 @@ class TestItIsRehearsed:
         fixture = (ROOT / "voximplant" / "scenarios" / "age_of_ai_fixture_guest.js").read_text(encoding="utf-8")
         assert 'case "ask_to_wrap":' in fixture
         workflow = (ROOT / ".github" / "workflows" / "nerra_voices_rehearsal.yml").read_text(encoding="utf-8")
-        assert "inputs.early_wrap" in workflow and workflow.count("--early-wrap") == 2
+        # two arms, and a room measured again
+        assert "inputs.early_wrap" in workflow and workflow.count("--early-wrap") == 3
 
 
 class TestTheReadBackReadsBack:

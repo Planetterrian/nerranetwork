@@ -183,7 +183,7 @@ class TestTheRoomLog:
                      (150, "hold", "left: they turned back to her after 60s"),
                      (200, "room", "ending: normal")])
         log = rehearsal.room_log(tr)
-        assert log["sessions"] == {"started": 2, "refused": 0, "rescued": 1, "gave_up": False}
+        assert log["sessions"] == {"started": 2, "refused": 0, "rescued": 1, "replaced": 0, "gave_up": False}
         assert log["turns"]["server_turns_rerouted"] == 1 and log["turns"]["dead_air_nudges"] == 1
         assert log["holds"]["entered"] == 1 and log["holds"]["left"] == 1
         assert log["ending"] == "normal"
@@ -223,7 +223,8 @@ class TestNoRoomOnARefusingAccount:
         monkeypatch.setattr(rehearsal, "wait_for_room", lambda rid, m: {
             "id": "00000000-0000-0000-0000-000000000001", "scenario_trace": _trace(REFUSED),
             "planned_minutes": 12})
-        monkeypatch.setattr(rehearsal, "proposed_prompt", lambda f: "prompt")
+        monkeypatch.setattr(rehearsal, "proposed_prompt", lambda f, writer="": "prompt")
+        monkeypatch.setattr(rehearsal, "proposed_line_writer", lambda f, choice: None)
         measured = []
         monkeypatch.setattr(rehearsal, "measure_and_write", lambda **kw: measured.append(kw))
         code = rehearsal.main(["run", "--arm", "proposed", "--fixture", "roddy",
@@ -299,6 +300,41 @@ class TestOneRoomIsJudgedOnItsOwnChecks:
         assert rehearsal.single_arm_verdict([early])["result"] == "INCONCLUSIVE"
         assert rehearsal.single_arm_verdict([])["result"] == "INCONCLUSIVE"
 
+    def test_a_guest_who_asks_to_finish_is_judged_on_being_let_go(self, rehearsal):
+        """early_wrap: a room without a closing round is what it is for. It
+        stays open until the practice guest hangs up at the end of its slot."""
+        def wrapped(stop="06:20", bye="06:26", began=None):
+            r = _room(config={"early_wrap": True})
+            r["room_log"].update(length_min=15.8, round={"round_asked": 1, "round_answered": 1}, questions=[], round_lines=[
+                {"at": at, "line": line} for at, line in (
+                    (stop, "the guest asked to stop"),
+                    (bye, "the interview ends on her sign-off (the guest asked to stop), at 0/8; nothing taken back"),
+                    (bye, "asked on her own: how listeners can reach or follow them"),
+                    (began, "room-driven closing round begins (the answer in progress ended)")) if at])
+            return rehearsal.single_arm_verdict([r])["result"]
+        assert wrapped() == "PASS"
+        assert wrapped(stop=None, bye=None) == "FAIL"   # they asked, and she went on
+        assert wrapped(bye=None) == "FAIL"              # heard, and never let go
+        assert wrapped(bye="11:02") == "FAIL"           # heard, and kept for minutes
+        assert wrapped(began="10:00") == "FAIL"         # the round began on a guest who was leaving
+
+    def test_the_room_is_judged_as_it_was_sent_in(self, rehearsal, monkeypatch, tmp_path):
+        """The run row's own settings are gone by then: the end of the room
+        leaves `true` in their place."""
+        ended = {"id": "r1", "session_kind": "rehearsal", "grok_session_log": {"rehearsal": True}, "scenario_trace": []}
+        record = rehearsal.result_record(arm="proposed", fixture={"id": "roddy"}, run=ended, metrics={},
+                                         config={"early_wrap": True, "minutes": 15})
+        assert record["config"]["early_wrap"] and record["planned_minutes"] == 15
+        assert rehearsal.result_record(arm="proposed", fixture={"id": "roddy"}, run=ended, metrics={})["config"] == {}
+        import common
+        seen = []
+        monkeypatch.setattr(common, "sb_select", lambda *a, **k: [ended])
+        monkeypatch.setattr(rehearsal, "measure_and_write", lambda **k: seen.append(k["config"]))
+        room = "proposed:" + "0" * 8 + "-0000-0000-0000-" + "0" * 12
+        for more in ([], ["--early-wrap"]):
+            assert rehearsal.main(["remeasure", "--runs", room, "--fixture", "roddy", "--out-dir", str(tmp_path), *more]) == 0
+        assert seen == [None, {"early_wrap": True}]
+
     def test_the_report_prints_the_room_and_what_it_cost(self, rehearsal, tmp_path):
         (tmp_path / "proposed_roddy_1_r1.json").write_text(json.dumps(_room()), encoding="utf-8")
         records = rehearsal.load_records(tmp_path)
@@ -306,7 +342,7 @@ class TestOneRoomIsJudgedOnItsOwnChecks:
         md = rehearsal.report_markdown(rehearsal.summarise(records), result, records)
         assert "**PASS**" in md and "Listen: https://x/room" in md
         assert "| a book they would recommend | 08:10 | 08:11 |" in md
-        assert "Voice Agent minutes" in md and "listened" in md
+        assert "Voice Agent minutes" in md and "Only a PASS ships to a real guest" in md
         assert rehearsal.main(["report", str(tmp_path)]) == 0
 
     def test_two_arms_still_get_the_comparison(self, rehearsal, tmp_path):

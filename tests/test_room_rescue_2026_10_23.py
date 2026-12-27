@@ -37,7 +37,7 @@ class TestARescuedRoomIsNeverSilentForever:
         assert sim("dead_air_after_rescue")["owed"] == ["create"]
 
     def test_both_hand_over_paths_resume_through_one_function(self):
-        assert SCENARIO.count("resumeAfterHandover(agent);") == 1
+        assert SCENARIO.count("resumeAfterHandover(agent, wereTalking);") == 1
         body = SCENARIO[SCENARIO.index("function resumeAfterHandover("):]
         body = body[:body.index("\n}\n")]
         assert "requestTurn(agent)" in body and "armDeadAir();" in body

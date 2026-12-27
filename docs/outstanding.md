@@ -44,6 +44,20 @@ Since Dec 15 2026, the dashboard rows in this table are worked by Claude in the 
 | Close Stuart Berkowitz's duplicate application 4484f810 | open | 2026-11-04 | The chase job now closes such rows itself (see Closed); this one can wait for the next chase run or be closed by hand. |
 | Re-run the Pyvot correction for Michael Kamins' episode | open | 2026-11-04 | `scripts/apply_corrections.py --show age_of_ai --episode <n> --apply` now also amends `episode_records` (the record was fixed by hand today). |
 
+## Dec 26 2026: Mira, a deep review of every interview
+
+Review `docs/reviews/mira_interview_review_2026_12_26.md`; how to run each tool, `docs/age_of_ai_rehearsal.md`.
+
+| Item | Owner | Status | Evidence / next step |
+|---|---|---|---|
+| Gate 1: the Nerra Voices edit recorded Dec 26 | Patrick | listen and approve | Patrick chose on Dec 26 to cut the unchecked claims and record a new introduction and close. The 25-minute edit is on the review page with new notes, titles and posts (emailed 4:28 PM Vancouver time); the earlier edit is kept (review section 10). |
+| Assemble Logan Yonavjak's edit again | Claude | after the merge | It opens inside Mira's first word (review section 7.8). Put `opens_on` on the first piece of its `episode_edits` row, run *Assemble edited episode*, check it with `word_times --edit`. |
+| Deploy the room that has the line writer | Claude | after the merge, before Jan 4 9:45 AM Vancouver time | *Deploy Voximplant scenario* on main, then read the log. The switch is on in code and waits for the deployed scenario (`writer_in_room`), so the order does not matter. `VOICES_LINE_WRITER` = `0` goes back to today's Mira. After the Jan 4 room: read the "writer" lines at the end of its trace, the wait at "handing over to a fresh session" and the room reader's score (register `mira-line-writer-2026-12-26`, `mira-session-silence-2026-12-27`). |
+| Leaving a picture sooner, and asking what it meant | Claude | next room change | First on the list in review section 9: it holds the whole-hour mark down. With a prepared subject still to come, nothing but the clock tells her that a scene has had enough (`WRITER_THREAD_MAX` counts only when none is left). Text hours first, then a voice rehearsal on January's budget. |
+| A closing round of five questions instead of eight | Patrick | decide | Review section 10. The list is Patrick's own (Oct 23, Nov 6), so nothing changed. |
+| The weekly exam's first scheduled Monday | Claude | first Monday after the merge | Ran whole on the branch Dec 26 (run 52012344011): it refused its own proposal, 81 of 155 readings. Read `producer_runs`, job `writer_exam`. |
+| The claims list in the review email | Claude | with the next interview after the merge | Check that the gate-1 email carries it, and that the notes, posts, titles and clips leave it out (review section 7.6). |
+
 ## Dec 18 2026: Nerra Voices review
 
 Review `docs/reviews/nerra_voices_review_2026_12_18.md`; what was built is in its section 8.
@@ -53,8 +67,8 @@ Review `docs/reviews/nerra_voices_review_2026_12_18.md`; what was built is in it
 | Gate 1: Logan Yonavjak (AoAI, recorded Nov 30) and MaryAnn Bautista (Dec 9) | Patrick | open, past the promised week | Both were told "within about a week". Listen and approve from the review emails, or tell them a new date. The producer digest lists any edit past its date from now on (`digest.overdue_edits`). |
 | Rebook the approved guests who never picked a time | Patrick | built, nothing sent | Actions "Nerra Voices — rebook approved guests": run it as it is to see who is due (32 approved with no interview on Dec 18), then with `send` on to write to ten at a time. One note each, copied to you. |
 | Echo-opener trim in the edit | Patrick | built, off | Set the repo variable `VOICES_TRIM_ECHO_OPENERS` to `1` after reading `echo_openers.found` on one edit (each edit's EDL lists what it would cut). |
-| Question set and thesis for a listener | Rehearsal | dated Dec 22; not yet rehearsed | Interviews scheduled from Dec 22 get the new balance. The rehearsal rooms read a stored brief, so they cannot test this until a brief has been written on the new prompt: once the Feb 18 guest's brief exists, read its questions, then run the voice rehearsal on it before that room. |
-| In-room rating | Claude | dated Dec 22 | The studio asks 1 to 5 as the room ends; check the first room after Dec 22 for `grok_session_log.guest_rating`. Needs the Voices Worker deploy that follows the merge. |
+| Question set and thesis for a listener | Rehearsal | replaced Dec 26 by a newer question set | See the Dec 26 table. A rehearsal can now be prepared with today's questions (`questions: today`), so a stored brief no longer stands in the way. |
+| In-room rating | Claude | works | First rating left in the studio on Dec 26 (a 4). |
 | Slack webhook for the voices jobs | Patrick | open | `SLACK_WEBHOOK` is unset, so every `notify_operator` line is dropped. The weekly lesson pass emails its decisions now; the rest still write to nothing. |
 
 ## Nov 24 2026: Age of AI and Nerra Voices
@@ -67,8 +81,8 @@ Review `docs/reviews/nerra_voices_review_2026_12_18.md`; what was built is in it
 | Tahir Rauf: invite back, drop the 6-minute edit | Patrick | email sent Nov 24 | Re-record as a fresh interview; the 6-minute piece is not publishable. |
 | Tamara Laine, Animesh Alang: rebook | Patrick | emails sent Nov 24 | Booking link `cal.com/patrick-novak-lkcqo4/age-of-ai-interview`. |
 | Rejoin after a mid-interview drop | Claude | scoped, with the Dec 9 batch | A 3-minute in-room wait is impossible (Voximplant ends an empty session at 60 s). Reopening a room past 5 minutes would overwrite its recordings, so a rejoin is a continuation session spliced onto the first edit, like the closing session (`splice_closing`), with its own prompt: a room change, rehearsed. |
-| Latency: hold and release her server turn | Claude | next | Every turn is cancelled and re-requested today (4–4.6 s median gap). |
-| Producer model drafts her bridge and next question | Claude | next | Label openers 0.33–0.80 after four brief rewrites. |
+| Latency: hold and release her server turn | Claude | partly done; a room change of its own | The guest waits 3.6 to 4.1 s today. With the line writer on, the room asks for her line 0.5 s after the silence timer runs out (0.7 on Dec 26), and the largest piece is that timer, 1.8 s of our own. Next: a wait learned from each guest's own pauses (24 cut-ins per 100 answers at 2.4 s, where a fixed wait has 32), rehearsed on January's budget. A trained end-of-turn model was tried on 38 tapes on Dec 26 and saves nothing. |
+| Producer model drafts her bridge and next question | Rehearsal | built Dec 26, off | See the Dec 26 table. |
 
 ## Rehearsal (prompt or room; not shipped, needs a PASS plus one listen)
 
@@ -77,20 +91,20 @@ Review `docs/reviews/nerra_voices_review_2026_12_18.md`; what was built is in it
 | Mira's opening says the AI part twice and in the third person | superseded | 2026-11-24 | PR #1738 (two-turn opening: hello, then who she is in two sentences and the first question); two-arm rehearsals adrian + vincent on Nov 24. Was: | Step 2 today lands as "I'm Mira, the AI who hosts The Age of AI, and on this show an AI asks the questions while the guest decides…". Proposal: step 2 says she is Mira, the AI who hosts {{show_name}}, and that the guest sees the transcript first and decides what is published; the claim stays in WHAT YOU ARE. |
 | A standing lesson contradicts the beat rule | proposed | 2026-11-04 | The adopted lesson "Most turns go straight to the next question" (in `show_lessons`, not the repo) contradicts the CRITICAL line asking for one sentence after a real answer. Retire or reword the lesson; lessons are retired by the metric, so cite `bare_question_rate` from the three Nov 4 rooms. |
 | The beat is mostly an echo label | measured | 2026-11-04 | Most reactions in the three rooms were 2–4 of the guest's own words. `question_turn_shape` counts these as `label`, never `reaction` (guard `tests/test_handoff_2026_11_04.py::TestEchoLabelsAreNeverReactions`), so read `label_open_rate` beside `bare_question_rate` before calling the beat fixed. |
-| Mira's reply after an answer is the same short summary line every turn (Patrick, Blaine Mathieu's room) | shipped, not fixed | 2026-11-24 | Shipped Nov 4 (register `mira-react-builds-2026-11-04`); label openers were still 47–80% in the Nov 13–23 rooms. Next: the producer model in the Nov 24 plan. Was: | HOW TO REACT rewritten so she builds on one thing said and leads into the question; the three lessons that kept her short (6c89834c, 8c69e55d, 1d5a5f84) and the stale two-closing-questions lesson (854dfc33) stay out of the prompt via `learning.SUPERSEDED_BY_BRIEF`. Rehearse the branch (`arms: both`, fixture `adrian`), read `one_liner_rate` beside label and bare, one listen, then merge; retire the four rows after it ships. Supersedes the "standing lesson contradicts the beat rule" row above. |
+| Mira's reply after an answer is the same short summary line every turn (Patrick, Blaine Mathieu's room) | shipped, not fixed | 2026-11-24 | Shipped Nov 4 (register `mira-react-builds-2026-11-04`); label openers were still 38–80% in every room to Dec 26. Next: the line writer in the Dec 26 table. Was: | HOW TO REACT rewritten so she builds on one thing said and leads into the question; the three lessons that kept her short (6c89834c, 8c69e55d, 1d5a5f84) and the stale two-closing-questions lesson (854dfc33) stay out of the prompt via `learning.SUPERSEDED_BY_BRIEF`. Rehearse the branch (`arms: both`, fixture `adrian`), read `one_liner_rate` beside label and bare, one listen, then merge; retire the four rows after it ships. Supersedes the "standing lesson contradicts the beat rule" row above. |
 | The close skips the site and guest-application line, and says "Take care, Roddy" after "you can hang up now" | proposed | 2026-11-04 | All three rooms. |
 
 ## Claude (code and docs)
 
 | Item | Status | Checked | Note |
 |---|---|---|---|
-| `api/voices_metrics.json` on main | expected tonight | 2026-11-04 | Written by the nightly. |
 | tzdata on runners and Cloudflare | watch | 2026-11-04 | Vancouver times are right only where the runtime has tzdata 2026c (B.C. permanent UTC−7). The test `test_vancouver_is_not_called_pacific_after_bc_left_dst` skips, rather than fails, on older tzdata; if it starts skipping in CI, emails are an hour off. |
 
 ## Closed
 
 | Item | Closed | Evidence |
 |---|---|---|
+| `api/voices_metrics.json` on main | 2026-12-27 | Written every night since Nov 4. Its label, bare and one-liner rates were null from Dec 8 to Dec 27 (read one level too high in the notes); fixed, with each room's reader marks and longest silence beside them. |
 | Closed review PRs labelled | 2026-12-20 | The only unlabelled closed review PR, #1694 (FPD, Nov 12), is labelled `superseded` (its review merged as #1693); no `do_not_retry` written. |
 | First Principles: opportunity_area topics restocked | 2026-12-20 | `shows/topic_queues/first_principles.yaml` holds 113 opportunity_area and 117 concrete_example entries not yet produced (automated restock). |
 | Duplicate-dub recovery branches deleted | 2026-12-17 | `recovery/multilingual-tesla-46599806822-1796113583` and `recovery/multilingual-spacex-46598712124-1796112740` deleted on github.com in Patrick's Chrome. |

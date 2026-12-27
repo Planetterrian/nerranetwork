@@ -6405,7 +6405,7 @@ experiments:
     area: retention
     shipped: 2026-10-21
     readout: 2026-11-11
-    status: decide
+    status: done
     baseline: >
       Oct 21 2026 review (docs/reviews/age_of_ai_review_2026_10_21.md):
       thirteen grades 2-7 with no trend, mean 5.4; Mira's median turn fell
@@ -6440,6 +6440,12 @@ experiments:
       deploy the scenario, the Worker and the migrations; rehearse before
       the next room. AUDIO on every room.
     outcome: >
+      READ 2026-12-26 (Mira deep review): MISS, closed. Overlap is the
+      one target met: 0 to 4 events a room since Nov 5, under one per
+      ten minutes. Her median turn is 5.6 to 10.9 s, grades are 4 to 6,
+      and one guest in fifteen answered the survey. The producer model
+      this entry was waiting for is built: mira-line-writer-2026-12-26.
+
       READ 2026-12-08 (network review list thread): MISS. No change
       since the Dec 1 read: api/voices_metrics.json still reads Mira's
       median turn 6.2 s, 4 self-answered turns, the closing round
@@ -8526,7 +8532,7 @@ experiments:
     area: voices
     shipped: 2026-11-04
     readout: 2027-01-08
-    status: reading
+    status: done
     baseline: >
       Blaine Mathieu's room (Nov 4, the first on the Nov 3 beat):
       label_open_rate 0.355, bare_question_rate 0.355, reaction_open_rate
@@ -8553,6 +8559,15 @@ experiments:
       line follows it. learning.SUPERSEDED_BY_BRIEF keeps four network
       lessons out of the prompt. Guards tests/test_mira_builds_2026_11_04.py.
     outcome: >
+      READ 2026-12-26 (Mira deep review): MISS. In the fifth room after
+      the brief (Nov 23, six minutes long) one_liner_rate is 0.5, the
+      miss line. Over the eight rooms since the brief it runs from 0.17
+      to 0.63 with a median of 0.41, against a target of 0.35, and
+      guest_words_trend is under 1.0 in seven of the eight. Four
+      rewrites of the brief have now failed to change how she answers.
+      Next: mira-line-writer-2026-12-26
+      (docs/reviews/mira_interview_review_2026_12_26.md section 4).
+
       READ 2026-12-08 (network review list thread): INCONCLUSIVE. There
       has been no fifth real room since the brief: graded rooms after
       Nov 4 are Nov 5, 12, 20 and 23, and December has 0 published (1
@@ -8575,7 +8590,7 @@ experiments:
     area: voices
     shipped: 2026-11-05
     readout: 2026-12-05
-    status: decide
+    status: done
     baseline: >
       Blaine Mathieu's room (Nov 4): three spoken requests to end went
       unheard, two of her goodbyes were cut mid-sentence, the closing round
@@ -8604,6 +8619,11 @@ experiments:
       beat ask_to_wrap at minute six). Guards
       tests/test_blaines_close_2026_11_05.py.
     outcome: >
+      READ 2026-12-26 (Mira deep review): INCONCLUSIVE. No guest has
+      asked to end early in the rooms since. One stop is on record (Dec
+      9, with the last closing question answered): the room ended on her
+      goodbye, asked nothing after it and took nothing back.
+
       READ 2026-12-08 (network review list thread): NEEDS EXTERNAL READ.
       Six graded rooms have run since Nov 5 (Age of AI Nov 12, 20, 23;
       Nerra Voices Nov 11, 13, 30) with pacing grades 3, 3, 5 and 3, 3,
@@ -8938,7 +8958,7 @@ experiments:
     area: voices
     shipped: 2026-11-12
     readout: 2026-12-22
-    status: reading
+    status: done
     baseline: >
       The rooms of Nov 11 (run 01ae5157, graded 4) and Nov 12 (Rania Esmael,
       run a6a46957, graded 5): label_open_rate 0.333 / 0.325,
@@ -8977,6 +8997,16 @@ experiments:
       docs/reviews/mira_rooms_2026_11_12.md; guards
       tests/test_mira_rooms_2026_11_12.py.
     outcome: >
+      READ 2026-12-26 (Mira deep review): MISS. The room handed the
+      shapes (19, 11, 3, 5, 6 and 7 times in the six rooms since the
+      deploy) and she opened on the guest's own words anyway:
+      label_open_rate 0.38 to 0.80, over 0.3 in all six.
+      reaction_open_rate passed 0.45 in two. The third room lasted six
+      minutes, so this reads all six. The spoken repeat worked: two
+      requests or fewer in five of the six. Next:
+      mira-line-writer-2026-12-26
+      (docs/reviews/mira_interview_review_2026_12_26.md section 4).
+
       READ 2026-12-08 (network review list thread): INCONCLUSIVE. There
       is no third real room yet. Since Nov 12 two rooms have been
       graded, Nov 20 and Nov 23, both overall 4 (target 6+), and
@@ -9968,7 +9998,7 @@ experiments:
     area: age_of_ai
     shipped: 2026-11-25
     readout: 2026-12-16
-    status: reading
+    status: done
     baseline: >
       Rehearsals on Nov 25 (rooms 6a619587, 692e0f90): the room's request for
       her reply went 1,102 to 1,109 ms (median) after the guest's pause, with
@@ -9994,6 +10024,16 @@ experiments:
       markTurnStarted. Guards tests/test_turn_timing_2026_11_25.py,
       tests/test_room_holds_2026_10_22.py. ⚠️ AUDIO, the room: deploy only
       after a rehearsal PASS reading and one listen.
+    outcome: >
+      READ 2026-12-26 (Mira deep review): INCONCLUSIVE by the rule, and
+      the leg did get shorter. The room's request read 833 ms (Nov 30)
+      and 581 ms (Dec 9) in the first two rooms and 741 ms on Dec 26,
+      against about 1,100 before; no room stalled. The Nov 30 round was
+      not complete, for a reason of its own (logans-room-2026-12-01).
+      The silence a guest hears is still 3.6 to 4.1 s, so this leg was
+      never the larger part of the wait
+      (docs/reviews/mira_interview_review_2026_12_26.md sections 2 and
+      4).
   - id: thumbnail-v2-ab-2026-11-29
     title: "The long-form thumbnail redesign, over a picture drawn for the headline, tested on week-one CTR"
     area: youtube
@@ -10793,8 +10833,8 @@ experiments:
     title: "The room keeps the server's reply when it has nothing to add, cuts a cancelled reply from her context, and her wait line in the closing round is not a hold"
     area: voices
     shipped: 2026-12-01
-    readout: 2026-12-12
-    status: proposed
+    readout: 2027-01-05
+    status: reading
     baseline: >
       Logan Yonavjak's room (Nov 30, run 20be5488, graded 4): server_turns 27,
       all 27 cancelled and re-asked; restart_rate 0.143 (Tahir, Nov 23: 0.2;
@@ -10828,6 +10868,14 @@ experiments:
       rehearsal --case leaves_early|passes|short_answers. Review
       docs/reviews/logan_yonavjak_2026_12_01.md; guards
       tests/test_logans_room_2026_12_01.py.
+    outcome: >
+      READ 2026-12-26 (Mira deep review): the first of the two rooms is
+      in. The scenario went live Dec 16 (deploy run 49689107330). On Dec
+      26 restart_rate is 0, no hold was entered and turn_gap_ms_median
+      is 4,110 (target 4,000). The room counted its closing round
+      complete, but two of the eight questions were never put
+      (docs/reviews/mira_interview_review_2026_12_26.md section 2). The
+      second room is Jan 4.
   - id: readout-audience-2026-12-01
     title: "Every readout carries what the audience did: downloads against the rest of the network, the audit score, retention at age 7"
     area: quality
@@ -12046,6 +12094,10 @@ experiments:
       off (VOICES_TRIM_ECHO_OPENERS); the rebook job writes to nobody without
       `send`. Guards tests/test_voices_fixes_2026_12_18.py,
       workers/voices/test/studio_rating_2026_12_18.test.ts.
+    outcome: >
+      READ 2026-12-26 (Mira deep review): one room of the three. The
+      guest left a 4 in the studio as the room closed, the first of
+      these ratings.
   - id: repetition-length-anchor-2026-12-21
     title: "SpaceX, MIT, Beginners: the script's length is the briefing's facts, no minutes anchor"
     area: shows
@@ -12208,6 +12260,172 @@ experiments:
       Not fixed: Science's weekly list is stamped 07:00 but arrives in the
       evening, and carries no abstracts, so opening it would add 40 bare
       titles. Guards tests/test_day_only_feed_dates_2026_12_25.py.
+  - id: mira-line-writer-2026-12-26
+    title: "A text model writes Mira's next line and a producer keeps the hour, instead of one voice model doing all of it"
+    area: voices
+    shipped: 2026-12-27
+    readout: 2027-02-26
+    status: reading
+    metric: null
+    baseline: >
+      The room reader's ruler over 35 past rooms
+      (docs/reviews/mira_interview_review_2026_12_26.md section 3):
+      score 61.4 of 100, 69% full answers, 20% of her questions sum the
+      guest up first, 11% lose the guest. The Dec 26 room: 60.4, 68%,
+      37%, 11%. The median silence before she speaks is 3.6 to 4.1 s
+      since Nov 26.
+    target: >
+      Over the first three real rooms with the writer on: a mean score
+      of 70 or more, at most 10% of questions that sum the guest up, no
+      median silence over 4.5 s, and a 4 or a 5 from the guests who rate
+      the room.
+    criteria: >
+      HIT when, over the first three real rooms with the writer on, the
+      room reader's mean score is 70 or more, the fault_sums_up share
+      averages 0.10 or less and no room's turn_gap_ms_median is over
+      4,500. MISS when the mean score is 61 or less, or the share
+      averages 0.20 or more. Else INCONCLUSIVE, also when a written line
+      was said in under half of a room's ordinary turns, because then
+      the writer is not what was measured.
+    readout_plan: >
+      api/voices_metrics.json, written every night: in
+      shows.<slug>.audio.by_room, score, fault_sums_up and
+      turn_gap_ms_median of the rooms whose writer_brief is set, and the
+      guests' ratings in shows.<slug>.survey. How many of her turns were
+      the written line is only in Supabase nerra-voices, in the "writer"
+      lines at the end of interview_runs.scenario_trace (said, late,
+      refused, as written, what it cost).
+    notes: >
+      ON from the merge, for a room whose deployed scenario has it
+      (fire_interviews.LINE_WRITER_LIVE, writer_in_room); the repo
+      variable VOICES_LINE_WRITER=0 stops it. Rehearsed Dec 27 with real
+      voices (review section 7.9): her own voice model handed the line
+      FAILED (6 of 30 said as written, closing questions lost); the voice
+      service speaking it PASSED in four rooms, a phone call and an early
+      stop among them; a room that replaced her voice session twice FAILED
+      on silence and PASSED after the fix
+      (mira-session-silence-2026-12-27).
+      prompts/line_writer.txt (version seven),
+      prompts/producer_note.txt, prompts/mira_system_prompt_next.txt;
+      the checks are writerLine in the scenario. On 84 real moments since
+      Oct 21 a producer preferred the written line 61 times, a first-time
+      listener 45. Over six pairs of practice hours marked question by
+      question it averaged 70, today's room 57 (ahead in all six, by 3
+      to 27). Guards
+      tests/test_line_writer_2026_12_26.py,
+      tests/test_practice_guests_2026_12_26.py. ⚠️ AUDIO, the room.
+  - id: mira-session-silence-2026-12-27
+    title: "She answers the guest who was speaking when her voice session was replaced"
+    area: voices
+    shipped: 2026-12-27
+    readout: 2027-03-31
+    status: reading
+    metric: null
+    baseline: >
+      The voice service ends a session after 30 minutes, so at about
+      minute 24 the room moves her to a fresh one. Of the fourteen
+      interviews since Oct 21 that needed the move, six have 18 to 25 s
+      of nobody speaking at it on the recording (Nov 4 twice, Nov 5,
+      Nov 11, Nov 12, Dec 9) and one had her question cut off (Oct 28).
+      In the Dec 27 rehearsal it was 21 s the first time, and the second
+      time nothing came until the practice guest hung up.
+    target: >
+      Nobody is left waiting because her session was replaced.
+    criteria: >
+      Over the next five interviews of either show that run past 24
+      minutes. HIT when in each of them she answers within 6 s of the
+      pause at which the session is replaced, and nobody waits more than
+      10 s for her outside a hold. MISS on one wait of more than 10 s at a
+      replacement. Else INCONCLUSIVE.
+    readout_plan: >
+      api/voices_metrics.json, written every night:
+      shows.<slug>.audio.by_room.longest_silence_sec says which rooms had
+      a silence over 10 s after the first minute. Then Supabase
+      nerra-voices for those rooms: episode_metrics.notes.silences for
+      when, interview_runs.scenario_trace for whether it was the move
+      ("handing over to a fresh session") or a guest who had asked for a
+      moment. "Their pause was left undecided", "her turn crossed with a
+      reply" and "stopped a reply of the voice service's own" say how
+      often each backstop was needed.
+    notes: >
+      The room replaced the session as soon as any reply was reported
+      finished, the voice service's own cancelled one included, so the
+      guest's finished turn went with the old session. Now the move waits
+      for the guest's next finished pause and the fresh session answers
+      it (forced only in the session's last 90 s, at once only while they
+      are away); a finished pause nobody decided is decided after 5 s; she
+      waits up to 1.2 s for the last copy of the guest's words, and when
+      her line and a reply of the service's own still cross, both are
+      stopped and hers is asked for again. A rehearsal fails on any wait
+      of more than 10 s for her. Rehearsed Dec 27: her session was
+      replaced twice, the longest wait was 5.3 s and all eight closing
+      questions were answered.
+      Review section 7.9. Guard tests/test_silences_2026_12_27.py.
+      ⚠️ AUDIO, the room.
+  - id: question-set-v3-2026-12-26
+    title: "Her prepared questions start from the guest's own list and are written for somebody who has never heard of them"
+    area: voices
+    shipped: 2026-12-26
+    readout: 2027-02-26
+    status: reading
+    metric: null
+    baseline: >
+      The question bench over 22 past guests: the old set carries 2.4
+      premises nobody stated, 3.3 unclear and 2.6 dull questions, and
+      reaches the guest's first listed topic at question 2.7. On Dec 26
+      none of the seven touched it, and nobody asked the guest how they
+      knew.
+    target: >
+      In the first three rooms prepared with version 3, the guest's
+      first topic comes up early and she asks how they know at least
+      once in the hour.
+    criteria: >
+      HIT when, in the first three rooms prepared with version 3, the
+      guest's first listed topic is asked about in the first fifteen
+      minutes of each, and a question about how they know a claim is
+      asked and answered in at least two of them. MISS when either fails
+      in two rooms. Else INCONCLUSIVE.
+    readout_plan: >
+      interview_briefs.likely_questions beside guest_applications'
+      topics for each room, the transcript in editorial_packages, and
+      the room reader's marks (episode_metrics.notes.reader).
+    notes: >
+      generate_briefs.QUESTION_SET_V3_LIVE and QUESTION_SET_V3_MODEL
+      (grok-4.7); a brief already written keeps its questions. The blind
+      bench (run question_bench, label q2): a producer preferred the new
+      set 21 to 1, a first-time listener 15 to 7. The two readers are
+      the model that wrote the set, so the counted faults matter more
+      than the votes. Guard tests/test_question_set_2026_12_26.py.
+  - id: mira-weekly-exam-2026-12-26
+    title: "Mira learns weekly: one proposed change to the writer's brief sits an exam on interviews it did not study"
+    area: voices
+    shipped: 2026-12-26
+    readout: 2027-03-29
+    status: reading
+    metric: null
+    baseline: >
+      The weekly lesson pass adopted about 100 lessons by December and
+      no measure moved with them
+      (docs/reviews/mira_interview_review_2026_12_26.md section 4). It
+      cannot change how she speaks.
+    target: >
+      By the end of March at least one change has beaten the kept brief
+      with both readers, shipped, and the rooms after it score no lower.
+    criteria: >
+      HIT when at least one change passed the exam and shipped, and the
+      mean reader score of the next three rooms is no lower than the
+      three before it. MISS when six exams have run and none passed.
+      INCONCLUSIVE with fewer than four exams.
+    readout_plan: >
+      Supabase nerra-voices: producer_runs, job writer_exam (each exam's
+      proposal, the two readers' counts and the verdict); the pull
+      requests it opened; episode_metrics.notes.reader.score by room.
+    notes: >
+      pipelines/voices/writer_exam.py,
+      .github/workflows/nerra_voices_weekly_exam.yml (Mondays; the repo
+      variable VOICES_WEEKLY_EXAM=off stops it). Two to four dollars in
+      a week with a new interview, nothing otherwise. Guard
+      tests/test_writer_exam_2026_12_26.py.
   - id: rundown-card-coverage-2026-12-27
     title: "The story list on long videos appears whenever the episode speaks one"
     area: retention

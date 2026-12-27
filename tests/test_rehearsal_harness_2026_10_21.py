@@ -177,7 +177,7 @@ class TestVerdict:
         assert len(loaded) == 2
         md = rehearsal.report_markdown(rehearsal.summarise(loaded),
                                        rehearsal.verdict(rehearsal.summarise(loaded)))
-        assert "**PASS**" in md and "listened" in md and "https://x/proposed" in md
+        assert "**PASS**" in md and "does not wait for a listen" in md and "https://x/proposed" in md
         assert rehearsal.main(["report", str(tmp_path)]) == 0
 
 

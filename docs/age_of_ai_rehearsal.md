@@ -59,7 +59,13 @@ test room never opened the round. At fifteen the round is required at minute
 ten and takes about three, so one room exercises the opening, the turn
 decisions, the scheduled behaviours and the whole round.
 Tick `candidate_scenario` to rehearse this branch's room code beside the
-live one; `with_hold` adds the phone call at minute four. Choose `both` and
+live one; `with_hold` adds the phone call at minute four; `early_wrap` has the
+guest ask to finish at minute six, and that room is judged on whether she heard
+it and said goodbye, not on a closing round. `case` plays one hard moment: the
+guest leaves early, passes on two questions, or answers in a sentence; with
+`session_change` her voice session is replaced after five and a half minutes and
+again five and a half later, which a real hour does at minute 24 and a short
+room never reaches. Choose `both` and
 more rooms only for a prompt or setting change, where the two-arm
 comparison below is the question.
 
@@ -99,9 +105,10 @@ the reminders never select.
 
 Every room runs two Voice Agent sessions, Mira and the fixture guest. The
 report prints the room minutes and an estimate at
-`XAI_VOICE_COST_PER_MIN` (default $0.05 per session minute; check the
-voice line in the xAI console). One default room is about 30 session
-minutes. The Oct 22-23 pattern (two arms, two or three rooms each, 22
+`XAI_VOICE_COST_PER_MIN` (default $0.08 per session minute, the price xAI
+publishes for grok-voice-3.0; it was a guess of $0.05 until Dec 22 2026, so
+older dollar figures here and in credit files are low by that much). One
+default room is about 30 session minutes, about $2.50. The Oct 22-23 pattern (two arms, two or three rooms each, 22
 minutes) was 90-130 session minutes per check, and 34 rooms in two days
 came to about 870.
 
@@ -149,7 +156,7 @@ never touches the voice rehearsal budget, and commits one credit file
 free smoke run with scripted voices.
 
 **What it costs.** Measured on the Dec 2 runs: about $0.39 a room on
-`grok-4.3` (60-70% of the prompt cached), against about $1.60 for the same
+`grok-4.3` (60-70% of the prompt cached), against about $2.50 for the same
 room in Voice Agent time, and a room reads in a few minutes. The default
 check (12 rooms) is about $4.70; one room per fixture per arm, for a quick
 iteration, about $2.30. It is cheaper, not free: most of the cost is Mira's
@@ -174,6 +181,7 @@ live numbers. In-call research is off (it needs the Worker).
 
 | change | tier |
 |---|---|
+| the writer's brief, the producer's note, the question set | `line_bench` or `question_bench` first (below), then a table read |
 | the brief, a lesson, the question set, the closing round's words | table read to iterate; one voice room before it meets a booked guest |
 | a room decision (plan moves, round logic, holds, stop rules) | table read to iterate; one voice room with `candidate_scenario` before deploy |
 | a timing constant, the VAD or `turn_detection`, barge-in or cancelled replies, hand-overs, the recorder, voice or reasoning settings | voice room: the table read simulates exactly these |
@@ -181,6 +189,118 @@ live numbers. In-call research is off (it needs the Worker).
 
 `table_read.py needs-voice --base origin/main` reads a branch's diff and
 says which; every table-read report prints the same lines.
+
+## Judging a line, a question set and a whole hour (Dec 26 2026)
+
+Four tools that read the show's own past instead of a new room. All of them run
+from Actions → *Nerra Voices — rehearsal* by `tier`, with their options in
+`bench_args`, on text models only. Nothing in them reaches a guest, and the job
+log prints counts, never a guest's words.
+
+| tier | What it does | Typical run | Cost |
+|---|---|---|---|
+| `line_bench` | Replays real moments from past interviews. Two readers (a show producer, a first-time listener) each compare the line that aired with a new one, unlabelled and in balanced order | `--arms writer --moments 60 --label x --readers judge,listener` | about $2 to $3 |
+| `question_bench` | Two sets of prepared questions for the same past guests, compared the same way | `--guests 30 --was 2 --now 3@grok-4.7 --label x` | about $1 |
+| `room_reader` | Marks every question of an hour on one ruler: what it took from the answer, what it got back, thirteen faults, a score out of 100 | `past --save`, or `table --label <table read run id> --save` | about 3 cents a room |
+| `table_read` | Whole practice hours with the room's own code (section above) | see below | about 60 cents a room, 45 minutes, with the writer and producer on |
+
+Two inputs of a rehearsal's **proposed** arm (voice and table read):
+
+- `line_writer`: `off`, `say` (the text model writes, the platform speaks the
+  line as it stands), `say_alone` (the same without the producer's note),
+  `hand` (her own voice is told to say it, which is what a room falls back to
+  when the platform cannot speak). `default` is what the next real room would
+  get. In a text rehearsal a line that is `say` comes out as written, as it
+  does with real voices; one that is `hand` is the voice model's to change.
+- `questions`: `stored` is the set the practice guest's own interview had;
+  `today` is the set this branch would write for them now, so a change to
+  `question_set.txt` can be heard before a guest is booked on it.
+
+Practice guests for text rooms: `roddy`, `vincent`, `adrian`, and since Dec 26
+`thor`, `luke`, `glenn`, `viktor` (`fixtures/table_read_guests.yaml`). They
+remember what they have said and talk at the length the real guest did. Asked
+for one time, one person or one case they have one, as people do: until that
+evening they had none in one answer of four (four times in about 1,700 answers
+of real rooms), and every measure of an hour was bent by it. So they fill in
+the ordinary particulars of somebody's life, and **the report and its files
+carry numbers only**; the rooms' words are kept in the private Voices database
+(`producer_runs`, job `table_read`, label = the run id). Read `blank` against
+the other arm, never against a real room.
+
+**The order for a new version of the writer's brief** (`prompts/line_writer.txt`):
+
+1. `line_bench` with both readers and `--since 2026-10-21`. It has to beat the
+   version it replaces with both, not only what aired. A version that reads
+   better is not a better version (version eight, Dec 26). Rooms before Oct 21
+   flatter any new line: her own were weaker then. `--where <pattern>` replays
+   only the moments where the kept version wrote a given fault. Read it beside
+   the kept version drawn again, never against the old score: moments picked
+   because a line lost there look better on any second draw (version ten).
+2. `table_read`, `arms: both`, `line_writer: say`, 45 minutes; then
+   `room_reader table --label <run id>`.
+3. One voice room per fixture with `candidate_scenario` if the room's code
+   changed: only a voice room shows the wait, talking over, and whether she
+   says the line as written.
+
+**A line somebody disliked.** `line_bench` with `--at <run id>@<mm:ss>,<mm:ss>`
+(and `+` before another room) asks for those lines again, of whatever writes her lines now, and has them read
+beside what aired. The times are the room's own clock, as in the raw transcript.
+`--hurt` replays every moment where something in the answer hurt somebody.
+
+**The wait.** `turn_silence_ms` is how long the voice service waits before it
+says the guest has stopped: 1,800 in every live room, the largest piece of the
+four seconds guests notice. With the line writer on it is no longer what decides her
+reply: a line takes about 1.4 seconds to write, so what counts is how early the
+writing starts. It starts 0.7 seconds after the guest's microphone closes, or
+when no new word of theirs has come for twice as long as usual in that room (0.6
+to 1.4 seconds). Every `turn path` line of the trace says how long before the end
+of the turn the words and the microphone had stopped (`before it words 1120 mic
+1310`, in ms; `mic open` when it never closed), and the closing `writer` line how
+many of the lines were started early. A lower number starts the writing sooner
+by the same share. Never raise it (it was tried twice). What a lower one costs in
+guests cut off is in
+[`docs/reviews/turn_cues_2026_10_28.md`](reviews/turn_cues_2026_10_28.md); a
+practice guest pauses less than a person, so read that beside the room.
+The same tapes can say whether a trained "has the guest finished?" model would
+do better than any timer: tier `turn_study`, `bench_args` `--recent 40 --trained
+--parallel 4`. It costs no voice minutes and no text calls, and prints counts
+and seconds only.
+
+**The line writer's switch.** On since Dec 27 2026 (`LINE_WRITER_LIVE` in
+`fire_interviews.py`). A guest's room has it when the deployed scenario has it
+too (Deploy Voximplant scenario): the fire step reads the deployed script and
+leaves a room exactly as it was until both are there (`writer_in_room`), so
+merging and deploying can come in any order. Together they turn on the writer,
+the producer and the shorter brief at the next room's fire step, and a room
+already staged is brought up to date within minutes. The repo variable
+`VOICES_LINE_WRITER` set to `0` stops it before a booked room. The baseline arm of a rehearsal follows main's switch, not the branch's.
+
+**The weekly exam** (`nerra_voices_weekly_exam.yml`, Mondays): studies the
+newest interviews, proposes one change to the writer's brief, tests it on
+interviews it did not study, and opens a draft pull request only when it wins
+with both readers. The repo variable `VOICES_WEEKLY_EXAM=off` stops it. Its
+history is `producer_runs`, job `writer_exam`. To sit it on a branch, use the
+tier `writer_exam` (`--force` when there is no new interview, `--dry-run` to
+keep nothing); there it only prints the change and the score.
+
+**Cutting a finished interview again** (a guest asks for something out, or one
+of the two lists in the review email is worth acting on):
+[`docs/interview_recut.md`](interview_recut.md). The tier `word_times` gives the
+exact second of every word around a seam, for free, in about three minutes.
+
+**What was said is kept.** The words of a voice rehearsal go to the private
+Voices database (`producer_runs`, job `rehearsal_room`, label = the run id), never
+to the job log, so the room can be read afterwards and marked like any other:
+`room_reader table --label <run id> --save`. A room that has already run is
+measured again for free with `remeasure: proposed:<interview run id>`, which does
+not wait behind a rehearsal in progress.
+
+**Two ways of speaking, one voice.** With the writer on, the voice service speaks
+the written lines and the model speaks the rest. The report's `her voice` line
+sets the two side by side on that room's recording (`her_voice.py`): pitch, how
+far it moves, words a second, loudness, and how far apart the two sound in dB,
+beside one voice against itself and hers against the guest's. It is a check for a
+second host, not for a line well said: that still needs an ear.
 
 ## The room log
 
@@ -239,9 +359,10 @@ the change.
 
 **The rule that binds:** a change to the room, the prompt, the end-of-turn
 setting, the reasoning effort or the rotation policy ships to a real guest
-only on a PASS *and* after the operator has listened to the room (the
-listen link is in the report). A measurement is not a listen — the Oct 20
-`[breath]` tag measured cleanest and was heard as too prominent.
+only on a PASS. Since Dec 15 2026 a PASS does not wait for the operator to
+listen (`docs/outstanding.md`); the listen link is in the report. A
+measurement is still not a listen: the Oct 20 `[breath]` tag measured cleanest
+and was heard as too prominent, so say what nobody has listened to.
 
 ## What it cannot do
 

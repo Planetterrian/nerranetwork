@@ -163,7 +163,7 @@ class TestTheCompiledPromptIsShort:
 
     def test_a_hello_session_compiles_its_own_prompt(self, monkeypatch):
         import fire_interviews as fi
-        monkeypatch.setattr(fi, "compile_mira_prompt", lambda iv, app, brief: "INTERVIEW")
+        monkeypatch.setattr(fi, "compile_mira_prompt", lambda iv, app, brief, **kw: "INTERVIEW")
         monkeypatch.setattr(fi, "compile_closing_prompt", lambda iv, app: "CLOSING")
         assert fi.compile_prompt_for({"session_kind": "closing"}, {}, None) == "CLOSING"
         assert fi.compile_prompt_for({}, {}, {}) == "INTERVIEW"

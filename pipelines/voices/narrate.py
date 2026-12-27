@@ -233,13 +233,13 @@ def _check_not_truncated(part: Path, text: str) -> None:
     if words < MIN_CHECKABLE_WORDS:
         if actual < MIN_TAKE_SEC:
             raise RuntimeError(
-                f"take is empty: {actual:.1f}s of audio for {text[:60]!r}")
+                f"take is empty: {actual:.1f}s of audio for {words} words")
         return
     expected = words / WORDS_PER_SEC
     if actual < expected * SHORT_TAKE_RATIO:
         raise RuntimeError(
             f"take was cut off: {actual:.1f}s of audio for {words} words "
-            f"(expected about {expected:.0f}s) — {text[:60]!r}")
+            f"(expected about {expected:.0f}s)")
 
 
 # Episode narration sits beside a conversation mastered to -16 LUFS. A clip
@@ -403,9 +403,9 @@ def narrate(slug: str) -> Dict[str, str]:
                         break
                     logger.warning(
                         "take %s/%s#%d came back at %.0f%% of its script "
-                        "(attempt %d of %d) — saying it again: %.60s",
+                        "(attempt %d of %d), %d words — saying it again",
                         slug, seg_id, seq, ratio * 100, attempt + 1,
-                        RETAKES + 1, para)
+                        RETAKES + 1, len(para.split()))
                 assert best is not None
                 _check_not_truncated(best, para)
                 parts.append(best)

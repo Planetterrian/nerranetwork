@@ -60,7 +60,8 @@ class TestTheServerReplyIsKept:
 
     def test_the_next_turn_owes_a_shape_so_the_room_takes_it(self):
         r = sim("keep_plain_turn")["second"]
-        assert r["events"] == ["cancel", "clear", "create"]
+        # its end is never reported here, so what it left to be heard is cleared before hers goes
+        assert r["events"] == ["cancel", "clear", "clear", "create"]
         assert "the shape of this one turn" in r["instructions"]
         assert r["adopted"] == 1
 
@@ -141,7 +142,7 @@ class TestRestartRate:
 
 class TestHardCases:
     def test_cases(self):
-        assert rh.CASES == ("none", "leaves_early", "passes", "short_answers")
+        assert rh.CASES == ("none", "leaves_early", "passes", "short_answers", "session_change")
 
     def test_persona_notes_fit_the_cap(self):
         long = "x\n" * rh.PERSONA_MAX_CHARS
@@ -156,6 +157,29 @@ class TestHardCases:
         assert rh.case_fixture_minutes("leaves_early", 30) == rh.LEAVES_EARLY_AT_MIN
         assert rh.case_fixture_minutes("passes", 30) == 30
 
+    ROW = dict(interview={"id": "i", "show": "nerra_voices"}, arm="proposed", fixture={"id": "ada", "name": "Ada Example"},
+               prompt="p", minutes=15, turn_silence_ms=None, reasoning_effort="", tools=None)
+
+    def test_a_short_room_can_have_its_session_replaced(self):
+        # Dec 27 2026: a real hour replaces her voice session at minute 24, and
+        # a quarter-hour room never saw it.
+        row = rh.build_run_row(**self.ROW, case="session_change")
+        assert row["grok_session_log"]["rotate_after_sec"] == rh.SESSION_CHANGE_SEC
+        assert 2 * rh.SESSION_CHANGE_SEC < 15 * 60          # twice, the second time near the closing round
+        assert "grok_session_log.rotate_after_sec" in SCENARIO
+        assert "rotate_after_sec" not in rh.build_run_row(**self.ROW)["grok_session_log"]
+
+    @pytest.mark.parametrize("replaced,ok", [(0, False), (2, True)])
+    def test_the_report_says_whether_it_was(self, replaced, ok):
+        # "started" counts the room's first session and its rescues, and the
+        # first room replaced twice was reported as one that never was.
+        sessions = {"started": 1, "replaced": replaced}
+        checks = rh.room_checks({"config": {"case": "session_change"}, "room_log": {"sessions": sessions}})
+        found = [c for c in checks if c["check"] == "her session was replaced"]
+        assert [c["ok"] for c in found] == [ok]
+        plain = rh.room_checks({"config": {"case": "none"}, "room_log": {"sessions": sessions}})
+        assert not [c for c in plain if c["check"] == "her session was replaced"]
+
     def test_the_workflow_offers_the_case_in_both_arms(self):
-        assert "options: [none, leaves_early, passes, short_answers]" in WORKFLOW
+        assert "options: [none, leaves_early, passes, short_answers, session_change]" in WORKFLOW
         assert WORKFLOW.count('args+=(--case "$CASE")') == 2

@@ -211,7 +211,7 @@ class TestAStagedRunCarriesTheLatestLessons:
         monkeypatch.setattr(F, "sb_select", lambda table, q="": (
             [{"id": "app"}] if table == "guest_applications" else list(briefs)))
         monkeypatch.setattr(F, "sb_update", lambda table, q, patch: updates.append((table, q, patch)) or [patch])
-        monkeypatch.setattr(F, "compile_mira_prompt", lambda iv, app, brief: "NEW PROMPT")
+        monkeypatch.setattr(F, "compile_mira_prompt", lambda iv, app, brief, **kw: "NEW PROMPT")
         monkeypatch.setattr(F, "is_closing_session", lambda iv: False)
         return F, updates
 
@@ -387,7 +387,7 @@ class TestSheWaitsForAThought:
         monkeypatch.setattr(F, "sb_select", lambda table, q="": (
             [{"id": "app"}] if table == "guest_applications" else [{"id": "b"}]))
         monkeypatch.setattr(F, "sb_update", lambda table, q, patch: updates.append(patch) or [patch])
-        monkeypatch.setattr(F, "compile_mira_prompt", lambda iv, app, brief: "SAME")
+        monkeypatch.setattr(F, "compile_mira_prompt", lambda iv, app, brief, **kw: "SAME")
         monkeypatch.setattr(F, "is_closing_session", lambda iv: False)
         monkeypatch.delenv("MIRA_TURN_SILENCE_MS", raising=False)
         run = {"id": "run-1", "status": "staged", "mira_system_prompt": "SAME",

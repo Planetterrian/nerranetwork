@@ -314,6 +314,18 @@ def _craft_lines_from_file(block: dict) -> list[str]:
              for key, label, target in _AUDIO_METRIC_ROWS if medians.get(key) is not None]
     if cells:
         lines.append("- medians over those rooms: " + " · ".join(cells))
+    # Dec 27 2026: the room reader's marks, a room a line. It marks every
+    # question of the hour, so it separates rooms the 1-to-10 grade does not.
+    for r in (block.get("audio") or {}).get("by_room") or []:
+        if r.get("score") is None:
+            continue
+        quiet = r.get("longest_silence_sec")
+        lines.append(
+            f"- {str(r.get('date') or '')[:10]} room reader {r['score']:.0f} of 100"
+            + (f" · {r['fault_sums_up']:.0%} of questions sum the guest up first"
+               if r.get("fault_sums_up") is not None else "")
+            + (f" · longest silence {quiet:.0f} s" if quiet is not None else "")
+            + (" · with the line writer" if r.get("writer_brief") else ""))
     lines.append("")
     survey = block.get("survey") or {}
     lines.append("## The guest's own rating (24 h survey, api/voices_metrics.json)")

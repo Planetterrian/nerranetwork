@@ -39,6 +39,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+import claims_to_check  # noqa: E402
 from address import spoken as spoken_address  # noqa: E402
 from common import (  # noqa: E402
     guest_links, llm, load_prompt, logger, parse_json_lenient, sb_insert,
@@ -618,6 +619,8 @@ def plan(ctx: dict) -> dict:
     transcript = package.get("transcript_raw") or ""
     if len(transcript) < 2000:
         raise SystemExit("transcript too short to cut from")
+    # Dec 26 2026: what nobody has checked is not the show's to say.
+    unchecked = claims_to_check.kept(str(interview.get("id") or ""))
     raw = llm(
         load_prompt("auto_edit.txt", show=show,
                     guest_name=app.get("name", ""),
@@ -631,6 +634,7 @@ def plan(ctx: dict) -> dict:
                                  or interview.get("cohost_name") or "Patrick Novak"),
                     episode_thesis=interview.get("episode_thesis", "") or "",
                     previous=_previous(app),
+                    unchecked=claims_to_check.for_narration(unchecked, app.get("off_limits")),
                     transcript=transcript),
         temperature=0.4, max_tokens=6000,
     )
@@ -640,7 +644,7 @@ def plan(ctx: dict) -> dict:
     out["intro"] = _drop_borrowed_open(str(out["intro"]), transcript)
     out = on_the_room_clock(out, transcript)
     for key in ("intro", "outro"):
-        out[key] = only_their_domains(str(out.get(key) or ""), app)
+        out[key] = claims_to_check.out_of_narration(only_their_domains(str(out.get(key) or ""), app), unchecked)
     if isinstance(out.get("cold_open"), dict) and out["cold_open"].get("lead"):
         out["cold_open"]["lead"] = only_their_domains(str(out["cold_open"]["lead"]), app)
     return out
@@ -1255,17 +1259,21 @@ def build(run_id: str) -> dict:
         rationale += (" Mira talked over the guest mid-answer " +
                       ", ".join(f"at {a // 60:.0f}:{a % 60:04.1f}" for a, _b in over) +
                       "; her voice is muted there and the guest's carries on.")
+    # The conversation opens on a line whose stamp is a whole second, and the
+    # pad that keeps the talk before it out can land inside its first word.
+    # The assembler looks for that word in the audio (_open_on_the_first_word).
     at, ack = start, None
+    opens = {"opens_on": round(leg(float(decided.get("start_sec") or 0.0)), 2)}
     for d in drops:
         cuts.append(_with_mutes({**bed,
                      "start": round(at, 1), "end": round(d["from"], 1),
-                     "note": f"to {d['from']:.0f}s: {d['why']}",
+                     "note": f"to {d['from']:.0f}s: {d['why']}", **opens,
                      **({"skip_ack": ack} if ack else {})}, over))
         cuts.append({"gap": 0.4})
-        at, ack = d["to"], d.get("skip_ack")
+        at, ack, opens = d["to"], d.get("skip_ack"), {}
     cuts.append(_with_mutes({**bed,
                  "start": round(at, 1), "end": round(end, 1),
-                 "note": decided.get("end_why", ""),
+                 "note": decided.get("end_why", ""), **opens,
                  **({"skip_ack": ack} if ack else {})}, over))
     passes = sum(str(d.get("why", "")).count("passed on") for d in drops)
     if passes:

@@ -31,7 +31,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from typing import Any, Dict, Iterable, List, Optional, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
 _LINE = re.compile(r"^\[(\d{1,2}):(\d{2})(?::(\d{2}))?\]\s*([^:]+):\s*(.*)$")
 _CONVERSATION = ("run:", "track:", "mix:")
@@ -161,6 +161,9 @@ def apply_windows(cuts: List[dict], windows: Any,
             piece = {**cut, "start": round(s, 2), "end": round(e, 2)}
             if i:
                 piece["note"] = "after a passage the guest asked to have out"
+            if s != float(cut["start"]):
+                # It opens where the passage ended, never back on the line.
+                piece.pop("opens_on", None)
             # A mute inside the removed span no longer has anything to mute.
             if piece.get("mute"):
                 piece["mute"] = [m for m in piece["mute"]
@@ -240,9 +243,10 @@ def transcript_of_the_edit(transcript: str, cuts: List[dict],
     ``durations`` is the measured length of each entry of ``cuts`` in order
     (a gap's is its own value; a narration piece's is what the synthesis
     produced). A room line survives when its stamp falls inside a kept
-    conversation span; it is re-stamped at ``edit_clock + (room - span
-    start)``. Narration entries render as ``Mira (narration):`` with the
-    segment's text when ``narration`` carries it (``{"intro": text, ...}``).
+    conversation span, or when the span opens on it (``_opens_on``); it is
+    re-stamped at ``edit_clock + (room - span start)``. Narration entries
+    render as ``Mira (narration):`` with the segment's text when ``narration``
+    carries it (``{"intro": text, ...}``).
     """
     lines = parse_lines(transcript)
     durs = [float(d) for d in durations]
@@ -252,6 +256,7 @@ def transcript_of_the_edit(transcript: str, cuts: List[dict],
     if header:
         out.append(header.rstrip())
     clock = 0.0
+    told: Set[int] = set()     # the lines an earlier piece of conversation carried
     for cut, dur in zip(cuts, durs):
         if cut.get("gap") is not None:
             clock += dur
@@ -299,17 +304,45 @@ def transcript_of_the_edit(transcript: str, cuts: List[dict],
                         if rest:
                             out.append(f"{stamp(clock)} {who}: {rest}")
                         break
-            for at, who, text in lines:
-                if s <= at < e and not _muted(cut, at - room_offset_sec, who):
+            named = (float(cut["opens_on"]) + room_offset_sec
+                     if cut.get("opens_on") is not None else None)
+            for i, line in enumerate(lines):
+                at, who, text = line
+                heard = s <= at < e or (i not in told and _opens_on(lines, i, s, named))
+                if heard and not _muted(cut, at - room_offset_sec, who):
                     # Oct 27 2026: when the assembler says which silences it
                     # took out, place each line exactly; otherwise spread.
-                    rel = (_map_rel(at - s, removed) if removed is not None
-                           else (at - s) * scale)
+                    into = max(0.0, at - s)
+                    rel = (_map_rel(into, removed) if removed is not None
+                           else into * scale)
                     out.append(f"{stamp(clock + rel)} {who}: {text}")
+                    told.add(i)
             clock += dur
             continue
         clock += dur
     return "\n".join(out).strip() + ("\n" if out else "")
+
+
+def _opens_on(lines: List[Tuple[float, str, str]], i: int, start: float,
+              named: Optional[float] = None) -> bool:
+    """Whether line ``i`` is still being said when a piece opens at ``start``.
+    ``named`` is the stamp of the line the cutter says the piece opens on.
+
+    Dec 26 2026: the room's stamps are whole seconds, cut down, and the cutter
+    opens a piece at the line's stamp and 0.6 s. So the line a piece opens on
+    was always stamped just before it, and the first thing said in the
+    conversation, nearly always Mira's first question, was missing from the
+    transcript a guest approves and the post prints, in fifteen of the
+    sixteen episodes that had one. A word or two that ended inside that same
+    second is another matter: a hand cut that opens after "Oh, okay." left it
+    out on purpose."""
+    at, _who, text = lines[i]
+    if not at < start < at + 1.0:
+        return False
+    if named is not None and abs(at - named) < 0.5:
+        return True
+    after = next((t for t, _w, _x in lines[i + 1:] if t > at), None)
+    return len(text.split()) >= 4 or after is None or after - at >= 2.0
 
 
 def _muted(cut: dict, at: float, who: str) -> bool:

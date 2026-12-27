@@ -42,6 +42,7 @@ Run::
 
     python pipelines/voices/turn_cues.py --recent 20 --out turn_cues.md
     python pipelines/voices/turn_cues.py --run <run id> [--run ...] --video
+    python pipelines/voices/turn_cues.py --recent 40 --trained --parallel 4
 
 Nothing here touches a live room or a published file.
 """
@@ -430,6 +431,89 @@ def word_features(words: Sequence[dict], at: float) -> Dict[str, float]:
 
 
 # ---------------------------------------------------------------------------
+# A trained end-of-turn model (Dec 26 2026)
+# ---------------------------------------------------------------------------
+# The hand-made cues above say nothing. Pipecat's Smart Turn (BSD-2-Clause) is a
+# small network trained to answer this one question from the raw audio, and
+# Voximplant's own turn-taking library can run it in the room. Whether it would
+# help is asked of our tapes before anything is built on it.
+
+SMART_TURN_REPO = "pipecat-ai/smart-turn-v3"
+SMART_TURN_FILE = "smart-turn-v3.2-cpu.onnx"
+SMART_TURN_REVISION = "f766f81d3cfdf7737ac64aad813d91bbfd56bf93"
+SMART_TURN_SEC = 8                #: it hears the last eight seconds of the turn
+TRAINED_LOOK_SEC = 0.5            #: asked half a second into the pause
+
+#: When she would be heard, in seconds of the guest's silence. The sound of a
+#: reply starts about a second and a half after the room decides, so a decision
+#: half a second in is heard at two seconds.
+HEARD_FAST_GRID = (2.0, 2.5, 3.0)
+HEARD_SLOW_GRID = (4.0, 6.0)
+TRAINED_THETA_GRID = (0.5, 0.7, 0.8, 0.9, 0.95, 0.98)
+
+
+class SmartTurn:
+    """P(the speaker has finished) for a clip of 16 kHz mono audio, the way the
+    model's own ``inference.py`` asks for it: the last eight seconds, padded in
+    front, as Whisper's normalised features."""
+
+    def __init__(self) -> None:
+        import onnxruntime as ort
+        from huggingface_hub import hf_hub_download
+        from transformers import WhisperFeatureExtractor
+        path = hf_hub_download(SMART_TURN_REPO, SMART_TURN_FILE, revision=SMART_TURN_REVISION)
+        so = ort.SessionOptions()
+        so.inter_op_num_threads = so.intra_op_num_threads = 1
+        self._session = ort.InferenceSession(path, sess_options=so, providers=["CPUExecutionProvider"])
+        self._features = WhisperFeatureExtractor(chunk_length=SMART_TURN_SEC)
+
+    def __call__(self, clip: np.ndarray) -> float:
+        n = SMART_TURN_SEC * 16000
+        clip = np.asarray(clip, dtype=np.float32)[-n:]
+        clip = np.pad(clip, (n - len(clip), 0))
+        x = self._features(clip, sampling_rate=16000, return_tensors="np", padding="max_length",
+                           max_length=n, truncation=True, do_normalize=True).input_features.astype(np.float32)
+        return float(np.asarray(self._session.run(None, {"input_features": x})[0]).reshape(-1)[0])
+
+
+def trained_score(audio16: np.ndarray, pause: Pause, model: Any, look: float = TRAINED_LOOK_SEC) -> Optional[float]:
+    """What the model says ``look`` seconds into a pause that lasted that long,
+    hearing the guest's current turn and nothing before it."""
+    if pause.length < look or pause.label not in ("hold", "end"):
+        return None
+    end = pause.at + look
+    start = max(pause.at - pause.turn_sec, end - SMART_TURN_SEC, 0.0)
+    clip = audio16[int(start * 16000):int(end * 16000)]
+    return round(model(clip), 4) if len(clip) >= 1600 else None
+
+
+def trained_policy(pauses: Sequence[Pause], key: str = "smart_turn") -> Dict[str, Any]:
+    """She is heard at ``fast`` seconds of silence when the model said "finished"
+    with at least ``theta``, else at ``slow``. Counted as ``silence_policy``
+    counts: pauses the guest came back from after she had begun, per hundred
+    real ends. A pause with no score waits the slow way."""
+    holds = [p for p in pauses if p.label == "hold"]
+    ends = [p for p in pauses if p.label == "end"]
+    scored = [p for p in pauses if key in p.features]
+    pos = [p.features[key] for p in scored if p.label == "end"]
+    out: Dict[str, Any] = {"n_end": len(pos), "n_hold": len(scored) - len(pos), "auc": {}, "rows": []}
+    for floor in (TRAINED_LOOK_SEC, 1.0, 2.0):
+        neg = [p.features[key] for p in scored if p.label == "hold" and p.length > floor]
+        at = [p.features[key] for p in scored if p.label == "end" and p.length > floor]
+        out["auc"][str(floor)] = {"auc": round(_auc(at, neg), 3) if at and neg else None, "holds": len(neg), "ends": len(at)}
+    for slow in HEARD_SLOW_GRID:
+        for fast in HEARD_FAST_GRID:
+            for theta in TRAINED_THETA_GRID:
+                sure = lambda p: p.features.get(key, 0.0) >= theta  # noqa: B023,E731
+                cut = sum(1 for p in holds if p.length > (fast if sure(p) else slow))
+                early = sum(1 for p in ends if sure(p)) / max(len(ends), 1)
+                out["rows"].append({"fast_sec": fast, "slow_sec": slow, "theta": theta, "early_share": round(early, 3),
+                                    "mean_wait_sec": round(early * fast + (1 - early) * slow, 2),
+                                    "cut_per_100_answers": round(100.0 * cut / max(len(ends), 1), 1)})
+    return out
+
+
+# ---------------------------------------------------------------------------
 # Camera cues (the guest's browser take, placed by video_take.place_take)
 # ---------------------------------------------------------------------------
 
@@ -673,14 +757,16 @@ VIDEO_FEATURES = ("motion_drop", "face_motion_drop", "motion_before")
 def analyse_room(guest_src: Source, other_srcs: Sequence[Source], *,
                  guest_words: Optional[Sequence[dict]] = None,
                  video: Optional[Dict[str, Any]] = None,
-                 whisper: Any = None, words_from_sec: float = 0.7) -> Dict[str, Any]:
+                 whisper: Any = None, words_from_sec: float = 0.7,
+                 trained: Any = None) -> Dict[str, Any]:
     """Every labelled pause of one room with its features. ``video`` is the
     ``tracks.video`` record a run carries (url + pieces per take).
     ``whisper`` (a faster-whisper model) transcribes the last words before
     every pause still silent ``words_from_sec`` in, when the run has no
-    word timestamps of its own."""
+    word timestamps of its own. ``trained``: an end-of-turn model
+    (``SmartTurn``) asked at every pause it could decide."""
     audio16 = None
-    if whisper is not None:
+    if whisper is not None or trained is not None:
         audio16 = load_audio(guest_src, sr=16000)
         # The 8 kHz analysis copy: pairs averaged (a gentle low-pass) and kept.
         n = len(audio16) // 2 * 2
@@ -699,9 +785,13 @@ def analyse_room(guest_src: Source, other_srcs: Sequence[Source], *,
     for p in pauses:
         p.features.update(voice_features(guest_audio, p.at, f0_range, run_med, guest_runs))
         p.features["turn_sec"] = round(p.turn_sec, 2)
+        if trained is not None:
+            score = trained_score(audio16, p, trained)
+            if score is not None:
+                p.features["smart_turn"] = score
         if guest_words:
             p.features.update(word_features(guest_words, p.at))
-        elif audio16 is not None and p.length >= words_from_sec and p.label in ("hold", "end"):
+        elif whisper is not None and p.length >= words_from_sec and p.label in ("hold", "end"):
             try:
                 p.features.update(clip_word_features(audio16, p.at, whisper))
             except Exception as exc:  # noqa: BLE001 — one clip never stops a room
@@ -784,12 +874,14 @@ def report(rooms: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
         "video_rooms": video_rooms,
         "hold_pause_sec": _quantiles(holds),
         "end_wait_sec": _quantiles(ends),
+        "hold_lengths": sorted(round(h, 2) for h in holds if h > 1.0),
         # Each cue, over the pauses a room deciding at one second would face.
         "features": _feature_table(pauses, names, at_least=DECISION_SEC),
         "silence_policy": silence_policy(pauses),
         "adaptive_policy": adaptive_policy({rid: r["pauses"] for rid, r in rooms.items()}),
         "cue_policy": policy,
         "models": models,
+        "trained_policy": (trained_policy(pauses) if any("smart_turn" in p.features for p in pauses) else None),
     }
 
 
@@ -815,6 +907,25 @@ def _quantiles(vals: Sequence[float]) -> Dict[str, Any]:
     return {"n": len(v), "p50": q(50), "p90": q(90), "p95": q(95), "p99": q(99),
             "over_1s": sum(1 for x in v if x > 1.0), "over_2s": sum(1 for x in v if x > 2.0),
             "over_3s": sum(1 for x in v if x > 3.0)}
+
+
+def trained_markdown(rep: Dict[str, Any]) -> List[str]:
+    """The trained model against silence alone, both by when she is heard."""
+    t = rep["trained_policy"]
+    out = ["", f"## A trained end-of-turn model ({SMART_TURN_FILE}), asked {TRAINED_LOOK_SEC:g} s into the pause", "",
+           "How often a real end scores above a pause the guest came back from (0.5 is no signal):", ""]
+    for floor, a in t["auc"].items():
+        out.append(f"- pauses over {floor} s: {a['auc']} ({a['ends']} ends, {a['holds']} holds)")
+    out += ["", "Heard early when the model is at least theta sure, else late. Beside each, what silence alone costs.", "",
+            "| heard early (s) | else (s) | theta | early share | mean wait (s) | cut per 100 answers | silence alone at the same mean wait |",
+            "|---|---|---|---|---|---|---|"]
+    holds_over = rep.get("hold_lengths") or []
+    ends = max(rep["end_wait_sec"].get("n") or 0, 1)
+    for r in t["rows"]:
+        same = 100.0 * sum(1 for x in holds_over if x > r["mean_wait_sec"]) / ends
+        out.append(f"| {r['fast_sec']} | {r['slow_sec']} | {r['theta']} | {r['early_share']} | {r['mean_wait_sec']} | "
+                   f"{r['cut_per_100_answers']} | {same:.1f} |")
+    return out
 
 
 def to_markdown(rep: Dict[str, Any]) -> str:
@@ -844,6 +955,8 @@ def to_markdown(rep: Dict[str, Any]) -> str:
     for r in rep.get("adaptive_policy") or []:
         out.append(f"| {r['quantile']} | {r['margin_sec']} | {r['cut_per_100_answers']} | "
                    f"{r['mean_wait_sec']} | {r['median_wait_sec']} |")
+    if rep.get("trained_policy"):
+        out += trained_markdown(rep)
     out += ["", "## Room by room", "",
             "| room | holds | ends | set aside | holds over 2 s | over 3 s | median wait at an end (s) |",
             "|---|---|---|---|---|---|---|"]
@@ -933,6 +1046,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--video", action="store_true", help="read the guest's camera takes")
     ap.add_argument("--words", action="store_true",
                     help="transcribe the last words before each pause (faster-whisper)")
+    ap.add_argument("--trained", action="store_true",
+                    help="ask a trained end-of-turn model at every pause (onnxruntime, transformers)")
+    ap.add_argument("--parallel", type=int, default=1, help="rooms at once")
     ap.add_argument("--out", default="turn_cues.md")
     ap.add_argument("--json", default="")
     args = ap.parse_args(argv)
@@ -942,23 +1058,30 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if args.words:
         from faster_whisper import WhisperModel
         whisper = WhisperModel("base.en", device="cpu", compute_type="int8")
+    trained = SmartTurn() if args.trained else None
     runs = _runs_from_db(args.run, args.recent or (0 if args.run else 20))
     rooms: Dict[str, Dict[str, Any]] = {}
-    for run in runs:
+
+    def one(run: dict) -> None:
         rid = run["id"][:8]
         sources = room_sources(run)
         if not sources:
             logger.info("%s: no tracks to read, skipped", rid)
-            continue
+            return
         try:
             with tempfile.TemporaryDirectory(prefix="turn_cues_") as tmp:
                 video = room_video(run, sources[0], Path(tmp)) if args.video else None
                 rooms[rid] = analyse_room(sources[0], sources[1], video=video,
-                                          whisper=whisper, words_from_sec=1.0)
+                                          whisper=whisper, words_from_sec=1.0, trained=trained)
             logger.info("%s: %s%s", rid, rooms[rid]["counts"],
                         " (camera placed)" if rooms[rid]["has_video"] else "")
         except Exception as exc:  # noqa: BLE001 — one bad room never stops the report
             logger.warning("%s: %s", rid, exc)
+
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=max(1, args.parallel)) as pool:
+        list(pool.map(one, runs))
+    rooms = {run["id"][:8]: rooms[run["id"][:8]] for run in runs if run["id"][:8] in rooms}
     rep = report(rooms)
     Path(args.out).write_text(to_markdown(rep), encoding="utf-8")
     if args.json:

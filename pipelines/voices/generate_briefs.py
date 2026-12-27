@@ -251,6 +251,42 @@ def question_set_v2(interview: dict) -> bool:
     return when >= QUESTION_SET_V2_FROM
 
 
+#: Dec 26 2026 (docs/reviews/mira_interview_review_2026_12_26.md): the
+#: question set written for a listener who has never heard of the guest
+#: (prompts/question_set.txt). In the last interview the first subject on the
+#: guest's own list had none of the seven questions, no question asked how
+#: they knew what they said, and the second reader's opening question was
+#: never seen by the set's writer. ON since the question bench
+#: (question_bench.py) read both sets for 22 past guests, blind: a producer
+#: preferred this one 21 to 1 and a first-time listener 15 to 7. A brief
+#: already written keeps its questions; False goes back to version 2.
+QUESTION_SET_V3_LIVE = True
+#: The model that writes version 3; "" is the network's default. Nobody is
+#: waiting while an hour is prepared, and this one keeps to the brief: 0.8
+#: invented premises a set against 2.1, 0.7 unclear questions against 3.5.
+QUESTION_SET_V3_MODEL = "grok-4.7"
+
+
+def question_set_version(interview: dict) -> int:
+    """Which question set this interview gets: 3, 2 (Dec 22 2026) or 1."""
+    return 3 if QUESTION_SET_V3_LIVE else (2 if question_set_v2(interview) else 1)
+
+
+def second_reader_block(app: dict) -> str:
+    """What the producer's second reader found when they applied
+    (screen_applications.py), for the question set. "" when never screened."""
+    screen = app.get("screen") if isinstance(app.get("screen"), dict) else {}
+    found = [" ".join(str(s).split()) for s in screen.get("specifics") or [] if str(s).strip()][:4]
+    first = " ".join(str(screen.get("ask_first") or "").split())
+    if not found and not first:
+        return ""
+    lines = ["What our second reader could confirm about them:"] if found else []
+    lines += [f"- {f}" for f in found]
+    if first:
+        lines.append(f"The question the second reader would open with: {first}")
+    return "\n".join(lines) + "\n"
+
+
 def _block(name: str, on: bool) -> str:
     if not on:
         return ""
@@ -346,6 +382,50 @@ def questions_for_the_ear(questions, show=None, plain_words: bool = False):
     return out
 
 
+def write_questions(interview: dict, app: dict, bio_research: str,
+                    version: int | None = None, model: str | None = None) -> list:
+    """The prepared questions of one interview, in running order. ``model``
+    names another than the version's own (question_bench.py)."""
+    show = show_for(interview, app)
+    version = version or question_set_version(interview)
+    minutes = planned_minutes(interview, app)
+    topics = app.get("topics") or []
+    # Both sets are written from the same facts; only version 3 sees what the
+    # second reader found, and only 1 and 2 are told to quote an earlier guest
+    # (offered to this one it misfired about half the time).
+    subs = dict(
+        name=app["name"], bio_research=bio_research, show_memory=episode_memory_block(show=show),
+        question_count=question_count(minutes), minutes=minutes,
+        spoken_question_words=SPOKEN_QUESTION_MAX_WORDS,
+        spoken_setup_words=SPOKEN_SETUP_MAX_WORDS,
+        guest_shape=shape_block(interview, app),
+        # Oct 21 2026: the subject the guest asked for, and what they wrote
+        # before the call, reach the question set — they had reached only
+        # Mira's live prompt, so the prepared set was written without the
+        # subject the guest came for.
+        guest_agenda=guest_agenda_block(app), guest_notes=guest_notes_block(app),
+        prior_record=prior_record(app))
+    if version >= 3:
+        prompt = load_prompt("question_set.txt", show=show,
+                             topics="\n".join(f"{n}. {t}" for n, t in enumerate(topics, 1))
+                             or "(they did not say)",
+                             second_reader=second_reader_block(app), **subs)
+    else:
+        prompt = load_prompt("question_generation.txt", show=show, topics=", ".join(topics),
+                             question_balance=_block("question_balance.txt", version >= 2),
+                             carry_the_show=carry_the_show_block(
+                                 show, exclude_email=app.get("email", ""), app=app), **subs)
+    model = QUESTION_SET_V3_MODEL if model is None and version >= 3 else (model or "")
+    try:
+        questions = parse_json_lenient(llm(prompt, temperature=0.6, max_tokens=8000 if model else 2000, model=model))
+    except Exception as err:  # noqa: BLE001 — a guest never waits on the better model
+        if not model:
+            raise
+        print(f"  the question set: {model} gave nothing usable ({type(err).__name__}); the usual model writes it")
+        questions = parse_json_lenient(llm(prompt, temperature=0.6, max_tokens=2000))
+    return questions_for_the_ear(questions, show=show, plain_words=version >= 2)
+
+
 def generate_brief(interview: dict, app: dict) -> dict:
     show = show_for(interview, app)
     links = json.dumps(app.get("links") or {})
@@ -374,31 +454,8 @@ def generate_brief(interview: dict, app: dict) -> dict:
             interview, app, f"the research never mentions the name {app.get('name')}, "
                             f"so it found someone else")
     memory = episode_memory_block(show=show)
-    minutes = planned_minutes(interview, app)
     v2 = question_set_v2(interview)
-    questions_raw = llm(
-        load_prompt("question_generation.txt", show=show,
-                    name=app["name"], bio_research=bio_research,
-                    topics=topics, show_memory=memory,
-                    question_count=question_count(minutes),
-                    minutes=minutes,
-                    spoken_question_words=SPOKEN_QUESTION_MAX_WORDS,
-                    spoken_setup_words=SPOKEN_SETUP_MAX_WORDS,
-                    guest_shape=shape_block(interview, app),
-                    # Oct 21 2026: the subject the guest asked for, and what
-                    # they wrote before the call, reach the question set — they
-                    # had reached only Mira's live prompt, so the prepared set
-                    # was written without the subject the guest came for.
-                    guest_agenda=guest_agenda_block(app),
-                    guest_notes=guest_notes_block(app),
-                    prior_record=prior_record(app),
-                    question_balance=_block("question_balance.txt", v2),
-                    carry_the_show=carry_the_show_block(
-                        show, exclude_email=app.get("email", ""), app=app)),
-        temperature=0.6, max_tokens=2000,
-    )
-    questions = questions_for_the_ear(parse_json_lenient(questions_raw), show=show,
-                                      plain_words=v2)
+    questions = write_questions(interview, app, bio_research)
     thesis = llm(
         load_prompt("episode_thesis.txt", show=show,
                     name=app["name"], bio_research=bio_research,

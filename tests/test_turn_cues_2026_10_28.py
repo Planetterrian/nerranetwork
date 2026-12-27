@@ -234,3 +234,62 @@ class TestItNeverTouchesARoom:
     def test_read_only(self):
         src = (ROOT / "pipelines" / "voices" / "turn_cues.py").read_text(encoding="utf-8")
         assert "sb_update" not in src and "r2_upload" not in src and "send_email" not in src
+
+
+class TestATrainedModel:
+    """Dec 26 2026: whether a trained end-of-turn model would let her answer
+    sooner is asked of the tapes, with a made-up model here."""
+
+    def test_it_hears_this_turn_and_the_first_moment_of_the_pause(self):
+        audio = np.arange(16000 * 40, dtype=np.float32)
+        heard = []
+
+        def model(clip):
+            heard.append((clip[0] / 16000, clip[-1] / 16000))
+            return 0.75
+        long_turn = tc.Pause(at=30.0, length=2.0, label="hold", turn_sec=20.0)
+        short_turn = tc.Pause(at=30.0, length=2.0, label="end", turn_sec=3.0)
+        assert tc.trained_score(audio, long_turn, model) == 0.75 and tc.trained_score(audio, short_turn, model) == 0.75
+        assert heard[0] == (pytest.approx(22.5), pytest.approx(30.5, abs=0.01)), "the last eight seconds"
+        assert heard[1] == (pytest.approx(27.0), pytest.approx(30.5, abs=0.01)), "never anything before this answer"
+
+    def test_a_pause_that_was_over_before_it_could_be_asked_is_left_out(self):
+        audio = np.zeros(16000 * 10, dtype=np.float32)
+        never = lambda _clip: pytest.fail("not asked")  # noqa: E731
+        assert tc.trained_score(audio, tc.Pause(at=5.0, length=0.3, label="hold", turn_sec=4.0), never) is None
+        assert tc.trained_score(audio, tc.Pause(at=5.0, length=3.0, label="cut", turn_sec=4.0), never) is None
+
+    @staticmethod
+    def _pauses(hold_score, end_score):
+        out = [tc.Pause(at=float(i), length=3.5, label="hold", features={"smart_turn": hold_score}) for i in range(10)]
+        out += [tc.Pause(at=float(i), length=9.0, label="hold", features={"smart_turn": hold_score}) for i in range(5)]
+        return out + [tc.Pause(at=float(i), length=3.8, label="end", features={"smart_turn": end_score}) for i in range(100)]
+
+    def _row(self, pauses, fast, slow, theta):
+        got = tc.trained_policy(pauses)
+        return got, next(r for r in got["rows"] if (r["fast_sec"], r["slow_sec"], r["theta"]) == (fast, slow, theta))
+
+    def test_a_model_that_knows_answers_early_and_cuts_only_what_the_slow_wait_cuts(self):
+        got, row = self._row(self._pauses(0.1, 0.99), 2.0, 4.0, 0.9)
+        assert row["early_share"] == 1.0 and row["mean_wait_sec"] == 2.0 and row["cut_per_100_answers"] == 5.0
+        assert got["auc"]["1.0"] == {"auc": 1.0, "holds": 15, "ends": 100}
+
+    def test_a_model_that_says_finished_to_everything_is_a_short_timer(self):
+        pauses = self._pauses(0.99, 0.99)
+        got, row = self._row(pauses, 2.0, 4.0, 0.9)
+        assert row["cut_per_100_answers"] == 15.0 and got["auc"]["1.0"]["auc"] == 0.5
+        short = next(r for r in tc.silence_policy(pauses) if r["wait_sec"] == 2.0)
+        assert short["cut_per_100_answers"] == row["cut_per_100_answers"], "counted the same way as silence alone"
+
+    def test_a_pause_with_no_score_waits(self):
+        pauses = self._pauses(0.1, 0.99) + [tc.Pause(at=0.0, length=3.0, label="hold")]
+        assert self._row(pauses, 2.0, 4.0, 0.5)[1]["cut_per_100_answers"] == 5.0
+
+    def test_the_report_puts_it_beside_silence_alone(self):
+        pauses = self._pauses(0.1, 0.99)
+        text = tc.to_markdown(tc.report({"r": {"pauses": pauses, "has_video": False,
+                                               "counts": {"hold": 15, "end": 100, "cut": 0}}}))
+        assert "A trained end-of-turn model" in text and "| 2.0 | 4.0 | 0.9 | 1.0 | 2.0 | 5.0 | 15.0 |" in text
+        plain = [tc.Pause(at=p.at, length=p.length, label=p.label) for p in pauses]
+        assert "A trained end-of-turn model" not in tc.to_markdown(tc.report({"r": {"pauses": plain, "has_video": False,
+                                                                                   "counts": {"hold": 15, "end": 100, "cut": 0}}}))

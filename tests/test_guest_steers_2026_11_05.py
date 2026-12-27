@@ -156,7 +156,7 @@ class TestTheTestRoomCarriesThePlan:
         monkeypatch.setattr(rehearsal, "_latest_brief", lambda src: brief)
         seen = {}
         monkeypatch.setattr(rehearsal, "invite_prompt",
-                            lambda src, m, b=None: seen.setdefault("brief", b) and "PROMPT")
+                            lambda src, m, b=None, writer="": seen.setdefault("brief", b) and "PROMPT")
         monkeypatch.setattr(rehearsal, "build_run_row",
                             lambda **kw: seen.setdefault("row", kw) and {"grok_session_log": {"rehearsal": {}}})
         monkeypatch.setattr(rehearsal, "create_run", lambda row: {"id": "run-1", **row})
