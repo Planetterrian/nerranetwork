@@ -2294,8 +2294,8 @@ export function operatorReviewState(pkg: any, guestName: string, guestEmail: str
 // -- What the guest is owed a word about (Dec 27 2026) -------------------------
 // Mira's thank-you note names a day the episode will reach them, and a
 // listener's cut can be half the length of the talk. Five interviews waited at
-// gate 1 that day, four of them two to six weeks past the day they were told,
-// cut from 42 minutes to 22 and the like; the standard mail mentioned neither.
+// gate 1 that day, four of them eleven days to five weeks past the one they were
+// told, cut from 42 minutes to 22 and the like; the standard mail said neither.
 // Both facts are on record, so the gate-1 page starts the note with them and
 // Patrick changes it, clears it or sends it.
 
@@ -2466,8 +2466,8 @@ ${stateBoxHtml(state)}
 <p>Here is the recording and the transcript: this is what would be published.
 Listen, read, and then make your choice at the bottom of the page.
 You have ${deadline ? `until ${esc(deadline)}` : "a week"} to approve it, cut from it or refuse it; after that it goes ahead as sent, and a takedown stays available afterwards.</p>
-${cut ? `<p>The talk ran ${cut.talk} minutes and this edit runs ${cut.episode}: it keeps what a listener will get the most from.
-If something you said should go back in, choose “Ask for changes” at the bottom and say which part.</p>` : ""}
+${cut ? `<p>The talk ran ${cut.talk} minutes and this edit runs ${cut.episode}: it keeps what a listener will get the most from.${pending ? "" : `
+If something you said should go back in, choose “Ask for changes” at the bottom and say which part.`}</p>` : ""}
 ${listenUrl
   ? `<audio controls preload="none" src="${esc(listenUrl)}" style="width:100%;margin:1rem 0"></audio>`
   : `<p><em>The audio is still being processed — the transcript below is final. Check back shortly, or choose on the transcript alone.</em></p>`}

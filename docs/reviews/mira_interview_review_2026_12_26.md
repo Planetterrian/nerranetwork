@@ -692,6 +692,44 @@ the live room. All of it is what a listener hears or a guest reads afterwards.
 | An introduction left out the show's name or Mira's, a close thanked nobody or spoke the guest's words as if they were hers | In the second trial below, on ten past interviews: three introductions, three closes, two closes | The close is asked for in four named parts. Each of the pieces she reads is checked by itself and asked for once more with its own fault in front of the writer, and what is still missing is put in (`mira_says.py`) |
 | The show's own words told a listener what something does for a body or a purse, though the list of unchecked claims did not have it | Two of the seven interviews in that trial whose list had such a claim | After an interview like that a second reader reads every sentence of ours. What it names is asked for once more, and then left out (`claims_to_check.ours`) |
 | The line under an episode's title, which is also the page's headline in search, was the plan written before the talk | All 25 published interviews | The next ones take it from what the guest said, and it has to come with the guest's own sentence, which is looked for in the transcript (`publish_episode.episode_hook`, `edit_transcript.line_fault`) |
+| What the show wrote about a guest was not what was said: weeks of work became years, a colleague's story was told as the guest's own, a view only Mira had put in a question was given as theirs | Two of ten closes, and most of the packages then waiting for Patrick | Two readers check every sentence against the talk and copy out the words that show the fault. A line either of them names is written again, twice at most, and then left out (`true_to_the_talk.py`, `mira_says.py`) |
+| The mail that brings a guest their episode mentioned neither a wait that had run past the day Mira named in her thank-you note, nor an episode half as long as the talk | Four of the five guests then waiting were eleven days to five weeks past their day, and all five episodes are clearly shorter than the talk | The review page starts the word to the guest with both, from what is on record, and Patrick changes it or clears it. The guest's own page gives the two lengths and says how to ask for something to go back in (the voices Worker, `suggestedNoteToGuest`) |
+
+**Each of these prompts was asked on past interviews before it met a guest** (tier
+`pass_bench` on "Nerra Voices — rehearsal", with the real model; it changes no
+episode and writes to nobody). The tests had passed by then, and reading the answers
+is what found the rest. Nine of the first ten closes had lost their invitation, which
+is how the filter in the table was found. One close turned the hour into a tip for the
+listener, one first line had the wrong time of day in it, and another gave a number
+only Mira had said.
+
+Read beside the talk, sentence by sentence, two of the ten closes also told a guest's
+story wrong, and no count had shown it. A second model now does that reading. Of 121
+sentences in those introductions and closes it named 11: every one that had been found
+by hand, two that had not, and one false alarm. Asked twice about 246 sentences of
+notes, posts and plugs it named 22 and then 20, and only 17 were in both. So one reader
+misses about one in six, and two are asked at once. It adds about a dollar and a half
+and half an hour to the work after an interview, while nobody is waiting.
+
+**With every check on, the closes held.** Five past rooms were asked for a new
+introduction and close, two of them twice. All seven introductions came out whole, and
+five of the seven closes, after one or two more asks. In the other two every line the
+writer offered for the opening was named (a view only Mira had put, something possible
+told as settled, a saying the guest had from somebody else), so the close begins with
+the thank-you. The last ask now tells the writer to leave such a line and take another.
+
+Read again by both, the new notes and posts of one of two rooms had nothing wrong in
+them. In the other they named two sentences: a book's author whom only Mira had named,
+and the right name of a place that the transcript had misheard. In one close they took a
+"he" for the guest. So they are told now which pronoun is the guest's, and that a machine
+wrote the transcript down. Asked again with that about two of the first packages, they
+named nine sentences, eight of them the ones named before.
+
+The readers are not the last word. A saying a guest had from somebody else was named in
+one run, and passed by both readers in the next. A person still reads each package
+before it goes to the guest.
+
+The 25 first lines and the two closes that are already published stay as they are.
 
 **The wait, taken apart.** The largest piece of it is a number in our own code.
 On Dec 26 the middle wait was 4.1 seconds:
@@ -757,9 +795,9 @@ and the second idea below gets the same wait for fewer.
 1. **The Dec 26 edit.** Decided Dec 26: cut. It carried claims nobody has
    checked, some of them in Mira's voice and one in the recorded close, and
    the notes, a post and two plugs written for it said them too. The new
-   edit has a new introduction and close and new copy, and runs 25 minutes
-   instead of 37. It waits for Patrick's yes like any other. The earlier edit
-   is kept and can be put back.
+   edit has a new introduction and close and new copy. It was cut once more on
+   Dec 27 with the four others that were waiting (4 below), and waits for
+   Patrick's yes like any other. The earlier edits are kept and can be put back.
 2. **Rehearsing before Jan 4.** Decided Dec 26: yes, over December's budget.
    Eight rooms, about $20 at the price xAI publishes for this voice, $0.08 a
    minute. The $7 to $14 Patrick was quoted had been worked out at the older
@@ -768,12 +806,16 @@ and the second idea below gets the same wait for fewer.
    question, what people should understand, the book, what being interviewed by
    an AI was like, and how listeners reach them with a last word. "Who next"
    and "would you come back" would move to the thank-you email.
-4. **A tighter edit.** An episode today is the whole conversation, less the
-   false starts and the questions a guest passed on. In the 15 rooms since
-   Oct 21, 29% of the exchanges (about seven an hour) are ones where the guest
-   was lost, had nothing to say, or gave a thin answer to a question that was at
-   fault. The review email now lists them with their times. Leaving them out
-   without asking would change what the show is, so that part was not built.
+4. **A tighter edit.** Decided Dec 27 for the five interviews then waiting:
+   Patrick asked for great cuts of them. Each was cut to the part worth hearing,
+   111 minutes together where there had been 173. In the 15 rooms since Oct 21,
+   29% of the exchanges (about seven an hour) are ones where the guest was lost,
+   had nothing to say, or gave a thin answer to a question that was at fault, and
+   those are most of what went. It is still work by hand
+   (`docs/interview_recut.md`, "A listener's cut"): a new interview gets the
+   automatic edit first, the whole conversation less the false starts and the
+   questions a guest passed on, and the review email lists the weak exchanges
+   with their times.
 
 ## 11. How far to trust this
 

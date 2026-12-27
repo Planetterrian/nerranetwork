@@ -5,8 +5,8 @@ import worker, {
 
 // Dec 27 2026. Five interviews were cut again for a listener and waited for
 // Patrick at gate 1: a 42-minute talk became 22 minutes, and four of the five
-// guests were two to six weeks past the day Mira had told them their episode
-// would arrive. The mail his approval sends mentioned neither. The gate-1 page
+// guests were eleven days to five weeks past the day Mira had told them their
+// episode would arrive. The mail his approval sends said neither. The gate-1 page
 // now starts the note with both, from what is on record, and the guest's own
 // page says how long the talk and the episode are and how to have something
 // put back.
@@ -134,6 +134,16 @@ describe("the pages", () => {
     const page = await guestPage();
     expect(page).toContain("The talk ran 42 minutes and this edit runs 22");
     expect(page).toContain("Something should come out, go back in, or be redone.");
+  });
+
+  it("but points at no choice while their request is with Patrick", async () => {
+    stub({ status: "in_review", guest_reviewed_at: long, patrick_reviewed_at: long,
+      guest_redactions: [{ kind: "removal", note: "the part about my brother", resolved: false, at: long }] },
+    run(2534, 1324.9));
+    const page = await guestPage();
+    expect(page).toContain("The talk ran 42 minutes and this edit runs 22");
+    expect(page).toContain("there is nothing to choose here right now");
+    expect(page).not.toContain("should go back in");
   });
 
   it("and nothing about length when the episode is the talk", async () => {
