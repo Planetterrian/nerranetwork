@@ -67,6 +67,8 @@ from learning import (  # noqa: E402
     save_metrics, save_proposed_lessons, session_events_summary,
 )
 import audio_metrics  # noqa: E402
+import claims_to_check  # noqa: E402
+import room_reader  # noqa: E402
 from fire_interviews import is_closing_session  # noqa: E402
 from validators.schema_validators import validate_pass_output  # noqa: E402
 
@@ -86,6 +88,10 @@ EDITORIAL_PASSES = [
 ]
 JSON_PASSES = {"chapter_markers", "topical_show_fits", "clip_suggestions",
                "social_copy", "cross_show_callouts"}
+#: What strangers read, hear or are shown in the show's own voice. Dec 26 2026:
+#: none of it says what nobody has checked (claims_to_check.for_copy).
+COPY_PASSES = {"episode_notes", "clip_suggestions", "social_copy",
+               "cross_show_callouts", "newsletter_draft"}
 
 
 def guest_rating_columns(run_id: str) -> dict:
@@ -1388,6 +1394,7 @@ def strip_echo_lines(transcript: str, host_label: str = "Mira") -> tuple[str, in
 def run_editorial_passes(transcript: str, interview: dict, app: dict) -> dict:
     show = show_for(interview, app)
     package: dict = {}
+    unchecked = None          # claims_to_check.find: None until, or unless, it is made
     for prompt_file, field in EDITORIAL_PASSES:
         base_prompt = load_prompt(
             f"editorial_passes/{prompt_file}",
@@ -1400,8 +1407,9 @@ def run_editorial_passes(transcript: str, interview: dict, app: dict) -> dict:
             transcript=transcript,
             cleaned_transcript=package.get("transcript_cleaned", transcript),
             cohost_name=cohost_name(),
+            unchecked=claims_to_check.for_copy(unchecked, app.get("off_limits")),
         )
-        output, error = None, None
+        output, error, spare = None, None, None
         for attempt, strictness in enumerate((
             "", "\n\nSTRICT RETRY: your previous output failed validation "
                 "({error}). Output ONLY the requested format, nothing else.",
@@ -1422,12 +1430,20 @@ def run_editorial_passes(transcript: str, interview: dict, app: dict) -> dict:
                     candidate = normalise_chapters(candidate, transcript)
                 validate_pass_output(field, candidate,
                                      raw=transcript if field == "transcript_cleaned" else None)
+                if field in COPY_PASSES:
+                    kept = claims_to_check.out_of_copy(candidate, unchecked)
+                    if kept != candidate:
+                        # Written again without it; what still says it is cut.
+                        candidate = spare = _still_valid(field, kept, candidate)
+                        if attempt == 0:
+                            raise ValueError("it says something listed under WHAT NOBODY HAS CHECKED")
                 output = candidate
                 break
             except Exception as exc:  # noqa: BLE001
                 error = str(exc)
                 logger.warning("Pass %s attempt %d invalid: %s",
                                field, attempt + 1, exc)
+        output = spare if output is None else output
         if output is None:
             # Spec §7: surface to Patrick for a manual editorial draft.
             notify_operator(show.slack(
@@ -1436,7 +1452,23 @@ def run_editorial_passes(transcript: str, interview: dict, app: dict) -> dict:
             output = [] if field in JSON_PASSES else ""
         package[field] = output
         logger.info("Editorial pass complete: %s", field)
+        if field == "transcript_cleaned" and not is_closing_session(interview):
+            # Dec 26 2026: before anything is written in the show's own voice.
+            # The list also stands at the top of the review email. Never raises.
+            unchecked = claims_to_check.find(output or transcript, show, app["name"], app.get("off_limits") or "")
+    package["claims_to_check"] = unchecked
     return package
+
+
+def _still_valid(field: str, kept, candidate):
+    """*kept*, unless taking the sentences out left something unusable: then the
+    copy as it was, for the person who reads the list beside it."""
+    try:
+        validate_pass_output(field, kept)
+        return kept
+    except Exception:  # noqa: BLE001
+        logger.warning("%s is mostly what nobody has checked; left as it is for the review", field)
+        return candidate
 
 
 class _NotAnInterview(Exception):
@@ -1865,6 +1897,20 @@ def main() -> int:
             pass
         except Exception:  # noqa: BLE001 — an episode never waits on this
             logger.exception("Retrospective failed (non-fatal)")
+
+        if not closing_session:
+            # Dec 26 2026, outside the grade's own try: a grading call that
+            # fails costs the grade, never these two. Neither raises.
+            # What a person should look at before strangers hear it, for the
+            # top of the review email and the narration (claims_to_check.py).
+            claims_to_check.keep(interview["id"], package.get("claims_to_check"))
+            # The same hour marked question by question by one reader on one
+            # rubric (room_reader.py), beside the grade and never shown to the
+            # grader: the grade's basis has moved twice, and this is the
+            # number two rooms can be compared on.
+            room_reader.read_new_room(
+                interview["id"], transcript, show,
+                brief=((run.get("grok_session_log") or {}).get("line_writer") or {}).get("brief_id") or "")
 
         if package.get("topical_show_fits"):
             sb_update("interviews", f"id=eq.{interview['id']}",

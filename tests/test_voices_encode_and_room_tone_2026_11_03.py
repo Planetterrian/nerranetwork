@@ -202,7 +202,7 @@ class TestPadsCarryTheRoom:
         assert "_silence(float(cut" not in src, "a gap is never anullsrc first"
         assert "pieces[i] = _room_tone(seconds, out, src, at_end=at_end)" in src
         assert "_tone_source(cuts, pieces, i)" in src
-        assert "subprocess.run(_master_cmd(pieces, episode), check=True)" in src
+        assert 'subprocess.run(_master_cmd(pieces, episode, spec.get("room_bed_db")), check=True)' in src
         assert "audio_metrics.shipped_file_metrics(episode)" in src
         assert '"shipped": shipped' in src
 

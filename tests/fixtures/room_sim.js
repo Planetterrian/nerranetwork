@@ -44,8 +44,19 @@ const trace = [];
 const notes = [];
 const events = [];   // responseCreate / responseCancel / clearMediaBuffer
 const instructions = [];   // per-response instructions sent with responseCreate
+const forced = [];         // words the platform was asked to speak without the model
+let platformDeaf = false;  // ... and it never does
+let platformStarted = false;
 const agent = {
-  conversationItemCreate(item) { notes.push(item.item.content[0].text); },
+  conversationItemCreate(item) {
+    if (item.item.type === "force_message") {
+      events.push("say"); forced.push(item.item); instructions.push(item.item.content[0].text);
+      // The platform begins within half a second (Dec 27 2026: 0.3 to 0.6 s).
+      if (!platformDeaf) fakeSetTimeout(function () { platformStarted = true; roomTurnStarts(); }, 400);
+      return;
+    }
+    notes.push(item.item.content[0].text);
+  },
   responseCreate(body) {
     events.push("create");
     instructions.push((body && body.response && body.response.instructions) || "");
@@ -85,6 +96,8 @@ run(`
   firstJoinAt = Date.now() - 35 * 60 * 1000;
   legs = [{ id: "guest-1", role: "guest", call: { sendMessage: function (t) { __acks.push(JSON.parse(t)); } }, joinedAt: firstJoinAt }];
 `);
+
+let later = null;      // a case that awaits what the room awaits reports when it is done
 
 // --- the room's inputs, as the voice API delivers them ---------------------
 // A promise the sim can settle synchronously (the scenario chains .then on
@@ -206,6 +219,48 @@ if (which === "server_turns_advance_the_round") {
   out.back = state();
   advance(5000);
   out.afterBack = { events: events.slice(), state: state(), notes: notes.slice(-2), instructions: instructions.slice(-1)[0] };
+} else if (which === "a_moment_to_think") {
+  // Dec 27 2026: "that's a tough one" is not an answer; she waits for the answer.
+  roomTurnStarts();
+  miraFinishes("What did that first year teach you about hiring?");
+  events.length = 0;
+  guestSays("Oh gosh, that's a tough one.", 1500);
+  advance(4000);
+  out.stillWaiting = events.slice();
+  guestSays("I learned to hire for how people argue.", 3000);
+  advance(1000);
+  out.afterAnswer = events.slice();
+  roomTurnStarts();
+  miraFinishes("Who taught you that?");
+  events.length = 0;
+  guestSays("Let me think.", 1000);
+  advance(6000);
+  out.afterTheWait = events.slice();       // nothing more came: her turn, once
+} else if (which === "a_hold_with_no_reason") {
+  roomTurnStarts();
+  miraFinishes("What did that first year teach you about hiring?");
+  guestSays("Give me one second.", 1500);
+  out.entered = state().holdMode;
+  events.length = 0;
+  advance(32 * 1000);
+  out.checkIn = events.slice();
+  roomTurnStarts();
+  miraFinishes("I'm still here whenever you're ready.");
+  events.length = 0;
+  advance(60 * 1000);
+  out.nextIsLater = events.slice();        // the second check-in is minutes away
+  guestSays("Okay, I'm back.", 1500);
+  out.left = state().holdMode;
+} else if (which === "a_story_is_not_a_stop") {
+  roomTurnStarts();
+  miraFinishes("When did the river feel finished?");
+  guestSays("We walked the bank every night for a month, and one morning the crews had gone home, and it looked like they were done.", 9000);
+  out.asked = state().guestAskedToStop;
+  advance(3000);
+  roomTurnStarts();
+  miraFinishes("What did you do that afternoon?");
+  guestSays("Nothing much. I think we've covered enough, and I'd like to wrap up now.", 4000);
+  out.then = state().guestAskedToStop;
 } else if (which === "hold_ends_on_speech") {
   // The Oct 22 candidate rehearsal: no guest words ever arrive. The hold
   // starts on her line and must end on the guest's speech after a check-in.
@@ -1164,6 +1219,12 @@ if (which === "server_turns_advance_the_round") {
     out.own = turn("I'm curious where insurers and regulators disagree about small autonomous boats?");
     out.next = turn("What did the regulators say to that?", 14 * 60 * 1000);   // past minute 16, the third part
     out.handover = run("handoverNote()");
+  } else if (which === "plan_same_ask") {
+    run(`config.grok_session_log.interview_plan = [ __plan[0], __plan[1], { section: "tension", curious: "", question:
+      "Last spring you told a harbour board you would keep a skipper aboard on every crossing. What have you watched happen to a night crossing that would change your mind about that?" }, __plan[3] ];
+      planCache = null;`);
+    out.own = turn("What have you watched happen to a night crossing that would make you send the skipper home?");
+    out.other = turn("What did the harbour board say to that?");
   } else if (which === "plan_yields") {
     turn("How did the first boat come together?");
     turn("What did that first one cost you?");
@@ -1339,6 +1400,381 @@ if (which === "server_turns_advance_the_round") {
   run(`config = { planned_minutes: 45, mira_system_prompt: "BRIEF.", grok_session_log: { interview_plan: __plan } }; planCache = null;`);
   out.short = run("planQuestionLine(0)");
   out.long = run("planQuestionLine(1)");
+} else if (which === "long_answer_remembered") {
+  // Dec 26 2026: the room kept the first 400 characters of every line, so a
+  // finished long answer was read cut mid-word and waited on, and a fresh
+  // session or the research never saw where it ended.
+  run(`config = { planned_minutes: 45, mira_system_prompt: "BRIEF.", grok_session_log: {} }; planCache = null;
+       firstJoinAt = Date.now() - 12 * 60 * 1000;`);
+  const story = Array.from({ length: 160 }, function (_, i) { return "word" + i; }).join(" ") + " and that night the lake froze.";
+  for (let k = 0; k < 16; k++) {
+    roomTurnStarts();
+    miraFinishes("What happened in winter " + k + "?");
+    guestSaysLive("Answer " + k + " " + story, 6000);
+    advance(5000);
+  }
+  out.kept = run("transcript.filter(function (l) { return /the lake froze\\.$/.test(l); }).length");
+  out.waits = trace.filter(function (x) { return /reads unfinished/.test(x.d); }).length;
+  out.handover = run("handoverNote()");
+  out.delta_ends = run("guestDelta()").slice(-20);
+} else if (which === "round_handover") {
+  // Dec 26 2026, a practice hour: the session's hand-over fell on the pause
+  // after an answer to a closing question. The next question is still owed.
+  run("closingPermitted = true; startRound('test', -1);");
+  roomTurnStarts(); miraFinishes(handed()); responseDone();
+  run("rotationDue = true; rotateAgent = function () { rotationDue = false; rotating = true; cancelTurnDecision(); };");
+  guestSays("My bet is that small boats will run themselves.", 4000); advance(3000);
+  out.rotating = run("rotating"); out.before = state();
+  events.length = 0;
+  run("rotating = false; resumeAfterHandover(grokAgent);");
+  advance(200);
+  out.after = { state: state(), handed: handed(), events: events.slice() };
+  // Forced in the middle of a sentence of hers, the new session finishes it.
+  roomTurnStarts(); miraFinishes(handed()); responseDone(); advance(3000);
+  events.length = 0;
+  run("rotating = true; handoverTurnOwed = true; rotating = false; resumeAfterHandover(grokAgent);");
+  out.forced = { state: state(), events: events.slice() };
+} else if (which.indexOf("session_change_") === 0) {
+  // Dec 27 2026: the hand-over, driven through the handlers the room really
+  // registers, in the order the voice service really sends its events.
+  later = sessionChange(which.slice("session_change_".length));
+} else if (which.indexOf("crossed_") === 0) {
+  // Dec 27 2026: her turn and a reply of the voice service's own, at once.
+  later = crossing(which.slice("crossed_".length));
+} else if (which === "round_question_talked_over") {
+  // Run 6aff09e0: the guest paused inside an answer, was handed the next
+  // closing question, and went on talking over the first words of it.
+  run("closingPermitted = true; startRound('test', -1);");
+  const delta = function (t) { ctx.__ev = { data: { payload: { delta: t } } }; run("noteMiraDelta(__ev);"); };
+  const cutIn = function (text, ms) {          // what SpeechStarted, ResponseDone and SpeechStopped do
+    run("inboundSpeaking = true; inboundSpokeAt = Date.now(); noteInboundStart(); noteRoundCut(); miraSilenced(); miraSpeaking = false;");
+    responseDone();
+    advance(ms);
+    run("inboundSpeaking = false; noteSpeechEnded(" + ms + ");");
+    ctx.__text = text; run("remember('Guest', __text); scheduleTurnDecision(TURN_DECIDE_MS);");
+    advance(5000);
+  };
+  roomTurnStarts(); miraFinishes(handed()); responseDone();
+  guestSays("My bet is that small boats will run themselves.", 4000); advance(5000);
+  // The book, cut half a second in: nothing of it was heard.
+  roomTurnStarts(); delta("What's a book you would"); advance(600);
+  cutIn("and that the insurers will come round to it in the end.", 5000);
+  out.afterCut = { state: state(), handed: handed(), rehands: run("JSON.stringify(roundRehands)"), cuts: run("JSON.stringify(roundCuts)") };
+  // Asked again, and this time they start answering before she is done.
+  roomTurnStarts(); delta("What's a book you would recommend, and in a sentence, why?"); advance(3200);
+  cutIn("Moby Dick, because of the patience in it.", 4000);
+  out.afterHeard = { state: state(), handed: handed() };
+  // A guest who talks over every hand is not held in a loop.
+  for (let k = 0; k < 6; k++) {
+    if (state().roundIndex !== 2) break;
+    roomTurnStarts(); delta("Who's one"); advance(300);
+    cutIn("and there was another thing about that book.", 3000);
+  }
+  out.afterMany = { state: state(), cuts: run("JSON.stringify(roundCuts)") };
+} else if (which.indexOf("writer_") === 0) {
+  // Dec 26 2026: the words of her next line written for her. A stand-in
+  // answers each call after `ms` of the room's clock, from `replies` in turn.
+  const BRIEF = "BRIEF FOR THE WRITER. " + Array.from({ length: 80 }, function () { return "rules"; }).join(" ");
+  const LAKE = "We tried it on the lake first and it mostly worked, though the second hull cracked along the keel" +
+    " in October and we lost a month rebuilding it in my father's shed.";
+  const calls = [], replies = [];
+  const PRODUCER = "PRODUCER BRIEF. " + Array.from({ length: 80 }, function () { return "shape"; }).join(" ");
+  const notes = [], noteReplies = [];       // the producer's calls, apart from the writer's
+  const reply = function (o, ms) { replies.push({ text: typeof o === "string" ? o : JSON.stringify(o), ms: ms === undefined ? 1300 : ms }); };
+  const failing = function (n) { for (let i = 0; i < n; i++) replies.push({ code: 500, text: "{}", ms: 200 }); };
+  ctx.Net.httpRequestAsync = function (url, opts) {
+    const sp = syncPromise();
+    if (url !== "https://api.x.ai/v1/chat/completions") { sp.resolve({ code: 200, text: "{}" }); return sp; }
+    const sent = { at: now, body: JSON.parse(opts.postData), headers: opts.headers };
+    const forNote = sent.body.messages[0].content.indexOf("PRODUCER BRIEF") === 0;
+    const r = (forNote ? noteReplies : replies).shift() || { text: "{}", ms: 1300 };
+    (forNote ? notes : calls).push(sent);
+    fakeSetTimeout(function () {
+      sp.resolve(r.code ? { code: r.code, text: r.text } : { code: 200, text: JSON.stringify({
+        choices: [{ message: { content: r.text } }],
+        usage: { prompt_tokens: 1000, completion_tokens: 50, prompt_tokens_details: { cached_tokens: 900 } } }) });
+    }, r.ms);
+    return sp;
+  };
+  ctx.__writer = which === "writer_off" ? { on: false, brief: BRIEF } :
+    { on: true, brief: BRIEF, round_brief: "ROUND BRIEF", deliver: which === "writer_hand" ? "hand" : "say" };
+  if (which.indexOf("writer_producer") === 0) ctx.__writer.producer = { brief: PRODUCER, model: "grok-4.6", effort: "low" };
+  ctx.__plan = [
+    { question: "What made you start building boats in your garage?", curious: "how it began", section: "opening" },
+    { question: "Who decides that a small autonomous boat is safe enough to insure?", curious: "", section: "core" },
+    { question: "What would you tell a harbour that still says no?", curious: "", section: "core" },
+  ];
+  run(`getSecret = function () { return "test-key"; };
+    config = { planned_minutes: 45, mira_system_prompt: "BRIEF: the guest builds boats." +
+        " beginning with (What's the one bet you're making for the next twelve months that you cannot prove yet?)",
+      grok_session_log: { interview_plan: __plan, line_writer: __writer } };
+    planCache = null; writerCfgCache = null; firstJoinAt = Date.now() - 6 * 60 * 1000; closingPermitted = false;
+    steerReadySent = true; micStatusSeen = true;`);
+  const mic = function (on) { ctx.__on = on; run("guestMicActive = __on ? 1 : 0; writerMicChanged(__on);"); };
+  // A live answer, on the clock of the last rooms: live copies while they talk,
+  // the microphone closes on the last word, the VAD finds the pause 1.8 s in,
+  // the server starts its own reply 440 ms later and the room cancels it, and
+  // the final copy of the words lands.
+  let item = 0;
+  const answer = function (text, o) {
+    const opt = o || {}, list = text.split(" ");
+    ctx.__id = "w-" + (++item);
+    const copy = function (words, live) { ctx.__text = words; ctx.__live = live; run("noteGuestTranscript(__id, __text, __live);"); };
+    mic(true);
+    run("inboundSpeaking = true; inboundSpokeAt = Date.now(); noteInboundStart(); producerStart();");
+    for (let k = 1; k <= 6; k++) {
+      advance(1000);
+      copy(list.slice(0, Math.floor(list.length * k / 7)).join(" "), true);
+    }
+    mic(false);
+    advance(400);
+    if (opt.lastCopy !== false) copy(text, true);
+    advance(1400);
+    ctx.__stopped = 6000;
+    run(`inboundSpeaking = false; noteSpeechEnded(__stopped);
+      clockTurnStopped();
+      writerStart("stopped", false); scheduleTurnDecision(TURN_DECIDE_MS);`);
+    advance(440);
+    if (!state().holdMode) serverStartsATurn();
+    advance(60);
+    copy(text, false);
+    advance(20);
+    run("miraSpeaking = false; rerouteCancelSettled(); if (pendingTurn && !inboundSpeaking) requestTurn(grokAgent);");
+    advance(opt.then === undefined ? 4000 : opt.then);
+  };
+  // The last turn: what it was told, or (spoken by the platform) its words.
+  const last = function () {
+    const text = instructions[instructions.length - 1] || "", said = forced.length ? forced[forced.length - 1].content[0].text : "";
+    const words = said && said === text ? said : "";
+    return { instructions: words ? "" : text, words: words, events: events.slice(), calls: calls.length };
+  };
+  const herTurnStarts = function () { if (platformStarted) platformStarted = false; else roomTurnStarts(); };
+  const herTurn = function (text) { herTurnStarts(); miraFinishes(text === undefined ? handed() : text); responseDone(); events.length = 0; };
+  run("turnRequested = true;");
+  herTurn("How did the first boat come together?");
+  if (which === "writer_starts_with_the_window") {
+    out.quiet = [1800, 2400, 1200, 1000, 600].map(function (ms) {
+      ctx.__ms = ms;
+      run("config.turn_detection = { silence_duration_ms: __ms };");
+      return run("writerQuietMs()");
+    });
+    // One answer in a room that waits 1.2 s: the writing starts before 0.7 s is up.
+    // Its words end on no full stop, which would start it by itself (below).
+    const OPEN = LAKE.replace(/[.\s]+$/, "");
+    run("config.turn_detection = { silence_duration_ms: 1200 };");
+    ctx.__id = "q-1"; ctx.__text = OPEN;
+    mic(true); run("inboundSpeaking = true; inboundSpokeAt = Date.now(); noteInboundStart();");
+    advance(4000); run("noteGuestTranscript(__id, __text, true);");
+    const closed = now;
+    mic(false); advance(650);
+    out.startedAfter = calls.length ? calls[0].at - closed : null;
+    // The microphone never closes (a fan, a practice guest): their words do.
+    // Copies of them this far apart, then nothing.
+    out.pause = [200, 300, 500, 1000].map(function (every) {
+      calls.length = 0;
+      run("writerDraft = null; wordGaps.length = 0; wordsLandedAt = 0; writerStats.asked = 0; writerStats.early = 0; config.turn_detection = null;");
+      ctx.__id = "p-" + every;
+      mic(true); run("inboundSpeaking = true; inboundSpokeAt = Date.now(); noteInboundStart();");
+      const said = OPEN.split(" ").map(function (w) { return w.replace(/[.]$/, ""); });
+      for (let k = 3; k <= said.length; k++) { advance(every); ctx.__text = said.slice(0, k).join(" "); run("noteGuestTranscript(__id, __text, true);"); }
+      const during = calls.length, spoke = now;
+      advance(1700);
+      return { during: during, after: calls.length > during ? calls[during].at - spoke : null, usual: run("medianOf(wordGaps)") };
+    });
+    // The same answer in finished sentences, a copy a second: each one starts a
+    // line, and the last one is on its way before their silence is a pause.
+    const told = function (said, before) {
+      run("inboundSpeaking = false; turnRequested = true;"); herTurn("And after that, what happened?");
+      for (let k = replies.length; k < 4; k++) reply({ move: "moment", before: "", ask: "What did your father say when the hull came back in pieces?" });
+      calls.length = 0;
+      run("writerDraft = null; writerSpare = null; wordGaps.length = 0; wordsLandedAt = 0; writerStats.asked = 0; writerStats.early = 0; writerStats.sentences = 0;" + (before || ""));
+      ctx.__id = "s-" + said.length + (before || "");
+      mic(true); run("inboundSpeaking = true; inboundSpokeAt = Date.now(); noteInboundStart();");
+      said.forEach(function (text) { advance(1000); ctx.__text = text; run("noteGuestTranscript(__id, __text, true);"); });
+      const spoke = now, during = calls.length;
+      advance(1700);
+      return { during: during, last: calls.length ? calls[calls.length - 1].at - spoke : null, asked: calls.length,
+        sentences: run("writerStats.sentences"), early: run("writerStats.early") };
+    };
+    const ONE = "We lost a month rebuilding the hull in my father's shed.", TWO = ONE + " He never said a word about the bill for the wood.";
+    out.sentence = {
+      grows: told([ONE.slice(0, 30), ONE, ONE + " He never said", TWO]),
+      again: told([ONE, ONE, ONE]),                         // the same copy again is not a new line
+      short: told(["It was hard."]),
+      spent: told([ONE], " writerStats.sentences = WRITER_SENTENCES_MAX;"),   // then a pause still starts one
+    };
+  } else if (which === "writer_writes_the_turn" || which === "writer_off") {
+    reply({ detail: "rebuilding it in my father's shed", ideas: [], move: "moment", before: "", ask: "What did your father say when the hull came back in pieces?" });
+    reply({ detail: "he never said a word", ideas: [], move: "why", before: "He carried the wood in and said nothing.", ask: "Why do you think he kept quiet?" });
+    answer(LAKE);
+    out.first = last();
+    out.sent = calls.length ? calls[0].body : null;
+    out.headers = calls.length ? calls[0].headers : null;
+    herTurn();
+    answer("He never said a word. He just carried the wood in and started measuring, and we worked until it was dark.");
+    out.second = last();
+    out.secondSent = calls.length ? calls[calls.length - 1].body : null;
+    herTurn();
+    out.summary = run("writerSummary()");
+    out.turnsShaped = run("turnShapesHanded");
+  } else if (which === "writer_late") {
+    reply({ move: "moment", before: "", ask: "What did your father say when the hull came back in pieces?" }, 5000);
+    answer(LAKE, { then: 6000 });
+    out.first = last(); out.summary = run("writerSummary()");
+  } else if (which === "writer_waits_for_a_line") {
+    // The words only land with the final copy: the writing starts there.
+    reply({ move: "missing", before: "", ask: "What did you do first?" });
+    reply({ move: "moment", before: "", ask: "What did your father say when the hull came back in pieces?" });
+    answer(LAKE, { lastCopy: false });
+    out.first = last(); out.summary = run("writerSummary()"); out.calls = calls.map(function (c) { return c.body.messages[1].content; });
+  } else if (which === "writer_refused") {
+    reply({ move: "moment", before: "", ask: "How did that very first boat come together?" });       // asked already
+    reply({ move: "moment", before: "", ask: "What did your father say when the hull came back in pieces?" });
+    answer(LAKE);
+    out.first = last(); out.summary = run("writerSummary()"); out.calls = calls.map(function (c) { return c.body.messages[1].content; });
+  } else if (which === "writer_refused_twice") {
+    // Nothing new to ask here: with two questions gone on the subject, the
+    // next prepared one goes. With one, she speaks for herself.
+    const same = { move: "moment", before: "", ask: "How did that very first boat come together?" };
+    reply(same); reply(same);
+    run("planThreadTurns = 1; planThreadStartedAt = Date.now() - 60 * 1000;");
+    answer(LAKE);
+    out.early = last(); herTurn("And after that winter?");
+    reply(same); reply(same);
+    run("planThreadTurns = 2;");
+    answer("We built a second one the same way and it went out in the spring with nobody on it at all.");
+    out.spent = last(); out.summary = run("writerSummary()"); out.plan = run("({ planIndex, planThreadTurns })");
+  } else if (which === "writer_prepared_alone") {
+    // What she is handed when a prepared question stands in for a line of the
+    // writer's: by the length of the question, by what they said last, and in
+    // a room without the writer.
+    const queued = function (lastWords, on, how) {
+      ctx.__on = on; ctx.__words = "Guest: " + lastWords; ctx.__how = how || "say";
+      return run(`config.grok_session_log.line_writer.on = __on; config.grok_session_log.line_writer.deliver = __how; writerCfgCache = null; planCache = null; planIndex = 0;
+        Object.keys(planDone).forEach(function (k) { delete planDone[k]; }); planDone[0] = true;
+        nextTurnInstructions = ""; nextTurnWords = ""; transcript.push(__words); queuePlanMove("a test");
+        ({ instructions: nextTurnInstructions, words: nextTurnWords })`);
+    };
+    out.short = queued("It went out in the spring.", true);
+    out.asked = queued("It went out in the spring. Have you ever been on one?", true);
+    out.off = queued("It went out in the spring.", false);
+    out.hand = queued("It went out in the spring.", true, "hand");
+    ctx.__long = "Last spring you told a harbour board that you would keep a skipper aboard on every crossing until the insurers changed their minds. What would have to happen on a night crossing for you to send that skipper home?";
+    run("config.grok_session_log.interview_plan[1].question = __long;");
+    out.long = queued("It went out in the spring.", true);
+  } else if (which === "writer_stands_in" || which === "writer_stands_in_answered" || which === "writer_stands_in_asked") {
+    // They stop for breath, a line is finished on what they have said, they go
+    // on, and the line for the whole answer is late.
+    const more = { writer_stands_in: "It was the coldest winter anyone there could remember.",
+      writer_stands_in_answered: "And my father said the hull came back in pieces because of him.",
+      writer_stands_in_asked: "It was the coldest winter anyone could remember, wasn't it where you are?" }[which];
+    reply({ move: "moment", before: "", ask: "What did your father say when the hull came back in pieces?" }, 900);
+    reply({ move: "why", before: "", ask: "Why that lake?" }, 9000);
+    ctx.__id = "s-1"; const copy = function (t, live) { ctx.__text = t; ctx.__live = live; run("noteGuestTranscript(__id, __text, __live);"); };
+    mic(true); run("inboundSpeaking = true; inboundSpokeAt = Date.now(); noteInboundStart();");
+    advance(4000); copy(LAKE, true); mic(false); advance(1700);
+    mic(true); advance(2500); copy(LAKE + " " + more, true); mic(false); advance(1800);
+    ctx.__stopped = 9000;
+    run(`inboundSpeaking = false; noteSpeechEnded(__stopped);
+      clockTurnStopped();
+      writerStart("stopped", false); scheduleTurnDecision(TURN_DECIDE_MS);`);
+    advance(6000);
+    out.first = last(); out.summary = run("writerSummary()");
+  } else if (which === "writer_fails") {
+    failing(3);
+    for (let k = 0; k < 3; k++) { answer(LAKE + " That was winter " + k + "."); herTurn("What happened in winter " + (k + 1) + "?"); }
+    out.off = run("writerOff"); out.before = calls.length;
+    answer(LAKE); out.after = calls.length; out.last = last();
+  } else if (which === "writer_next") {
+    reply({ move: "next", before: "Every harbour has somebody who signs the paper.", ask: "Who decides that a small autonomous boat is safe enough to insure?" });
+    run("firstJoinAt = Date.now() - 20 * 60 * 1000; planThreadTurns = 5; planThreadStartedAt = Date.now() - 6 * 60 * 1000;");
+    answer(LAKE);
+    out.first = last(); out.plan = run("({ planIndex, planThreadTurns, planMoves, done: Object.keys(planDone) })");
+    out.sent = calls[0].body.messages[1].content;
+    herTurn();
+    out.after = run("({ planIndex, planThreadTurns, planMoves, done: Object.keys(planDone) })");
+  } else if (which === "writer_producer") {
+    // The note is asked for when they begin to speak, on the hour up to her
+    // last question, and the next line has it in hand.
+    const note = { finished: ["how the first boat came together"], covered: [2], open: ["the storm off the point"], lacks: "story",
+      point: "", go: 3, door: "the harbour he grew up beside", aim: "what a refusal costs them", careful: "" };
+    noteReplies.push({ text: JSON.stringify(note), ms: 3000 }, { text: JSON.stringify(note), ms: 3000 });
+    reply({ move: "next", front: "fact", before: "There are harbours that still say no to a boat with nobody aboard.", ask: "What would you tell the people who run one?" });
+    answer(LAKE);
+    out.first = last(); out.asked = notes.map(function (c) { return c; }); out.sent = calls[0].body.messages[1].content;
+    out.plan = run("({ planIndex, planThreadTurns, done: Object.keys(planDone) })");
+    herTurn();
+    reply({ move: "why", front: "", before: "", ask: "Why do they still refuse?" });
+    answer("They told my father no in the nineties and they have told me no four times since, always in the same office.");
+    out.second = run("({ done: Object.keys(planDone) })"); out.summary = run("writerSummary()");
+  } else if (which === "writer_producer_slow") {
+    // A note that takes longer than the answer serves the line after.
+    noteReplies.push({ text: JSON.stringify({ finished: ["a"], point: "the price", go: 0, open: [] }), ms: 12000 }, { code: 500, text: "{}", ms: 200 });
+    reply({ move: "moment", before: "", ask: "What did your father say when the hull came back in pieces?" });
+    answer(LAKE, { then: 1500 });
+    out.first = last(); out.firstSent = calls[0].body.messages[1].content;
+    herTurn();
+    reply({ move: "why", before: "", ask: "Why did he keep quiet?" });
+    advance(6000);
+    answer("He never said a word, he just carried the wood in and started measuring until it was dark.");
+    out.secondSent = calls[calls.length - 1].body.messages[1].content; out.summary = run("writerSummary()");
+  } else if (which === "writer_yields") {
+    // A press, a request to hear it again, a step away: each outranks the writer.
+    reply({ move: "moment", before: "", ask: "What did your father say when the hull came back in pieces?" });
+    answer("Sorry, can you repeat the question?");
+    out.repeat = last(); herTurn("How was the first boat built?");
+    ctx.__m = JSON.stringify({ nn: 1, kind: "topic", text: "the sailing club" });
+    run("inboundSpeaking = true; onGuestFeedback(legs[0], __m); inboundSpeaking = false;");
+    reply({ move: "moment", before: "", ask: "What did your father say when the hull came back in pieces?" });
+    answer(LAKE);
+    out.steer = last(); herTurn("And the club, how did it help?");
+    const n = calls.length;
+    answer("Oh, sorry, I have to take this call, give me a moment.");
+    out.held = { state: state(), calls: calls.length - n };
+    run("exitHold('they are back');");
+    out.fromLine = run("({ miraLines, writerFromLine, mode: writerMode() })");
+  } else if (which === "writer_cut") {
+    // Talked over half a second in: not asked, and the writer is told so.
+    reply({ move: "moment", before: "", ask: "What did your father say when the hull came back in pieces?" });
+    answer(LAKE, { then: 800 });
+    herTurnStarts(); ctx.__text = handed(); run("currentResponseText = __text;");
+    advance(700);
+    run("noteLineCut(); miraSpeaking = false; remember('Mira', __text);"); responseDone();
+    reply({ move: "gap", before: "", ask: "What did your father say when the hull came back in pieces?" });
+    answer("And the thing is, the mould had warped as well, so none of the frames we had cut fitted any more.");
+    out.sent = calls[calls.length - 1].body.messages[1].content; out.second = last();
+  } else if (which === "writer_say") {
+    reply({ move: "moment", before: "", ask: "What did your father say when the hull came back in pieces?" });
+    answer(LAKE, { then: 800 });
+    out.first = last(); out.forced = forced.slice();
+    herTurnStarts();                                           // the platform spoke; no transcript came
+    run("miraSpeaking = false; rememberSaidWords(); roundTurnDone(); armDeadAir();");
+    out.said = run("transcript[transcript.length - 1]"); out.line = run("miraLines");
+    reply({ move: "why", before: "", ask: "Why did he stay with it all winter?" });
+    events.length = 0; platformDeaf = true;                    // and this time it never speaks
+    answer("He never said a word. He just carried the wood in and started measuring, and we worked until it was dark.", { then: 1200 });
+    out.second = events.slice();
+    advance(3000);
+    out.fallback = last(); out.summary = run("writerSummary()"); herTurn();
+    // The closing round in the same hour goes the way a room without a writer hands it.
+    run("closingPermitted = true; startRound('test', -1);");
+    out.closing = last(); out.mode = run("writerMode()");
+  } else if (which === "writer_round") {
+    run("closingPermitted = true; roundPendingStart = true;");
+    reply({ before: "I have a few last ones for you.", answered: true });
+    answer(LAKE);
+    out.first = last(); herTurn();
+    reply({ before: "A winter with no boat at all is a long one.", answered: true });
+    answer("My bet is that small boats will run themselves, and that I will not sleep much this winter.");
+    out.second = last(); herTurn();
+    reply({ before: "Any kind you like, for work or not.", answered: false });
+    answer("Do you mean a book about boats, or any book?");
+    out.askedBack = last(); out.state = state(); herTurn();
+    reply({ before: "That's a wonderful answer, thank you.", answered: true });
+    answer("Moby Dick, because of the patience in it.");
+    out.third = last(); out.lead = run("writerSummary()");
+    out.sent = calls[1].body.messages;
+  }
 } else if (which === "delta_shapes") {
   out.pieces = run(`[
     deltaOf({ data: { payload: { delta: " the end of the recording." } } }),
@@ -1351,10 +1787,295 @@ if (which === "server_turns_advance_the_round") {
   const lines = JSON.parse(process.env.ROOM_SIM_PHRASES || "[]");
   ctx.__lines = lines;
   out.phrases = run(`__lines.map(function (t) { return {
-    text: t, enter: HOLD_ENTER_RE.test(t), mira_wait: MIRA_HOLD_RE.test(t),
-    exit: turnsBack(t), stop: GUEST_STOP_RE.test(t), sign_off: SIGN_OFF_RE.test(t) }; })`);
+    text: t, enter: !!guestStepsAway(t), why: guestStepsAway(t), mira_wait: MIRA_HOLD_RE.test(t),
+    exit: turnsBack(t), stop: guestAsksToStop(t), sign_off: SIGN_OFF_RE.test(t),
+    thinking: guestIsThinking(t) }; })`);
 } else {
   throw new Error("unknown scenario " + which);
 }
-out.trace = trace;
-process.stdout.write(JSON.stringify(out));
+const report = function () { out.trace = trace; process.stdout.write(JSON.stringify(out)); };
+if (later) later.then(report, function (err) { process.stderr.write(String(err && err.stack || err)); process.exit(1); });
+else report();
+
+/** Let everything the room is awaiting go on. */
+async function settle() { for (let i = 0; i < 20; i++) await Promise.resolve(); }
+
+/** A room whose voice sessions are the test's: the room's own handlers are
+ *  registered on them, and what the service sends is sent by hand. */
+async function liveVoice(log) {
+  ["ConversationCreated", "SessionUpdated", "InputAudioBufferSpeechStarted", "InputAudioBufferSpeechStopped",
+    "ResponseCreated", "ResponseDone", "ResponseOutputAudioTranscriptDone", "ResponseFunctionCallArgumentsDone",
+    "WebSocketError", "ConversationItemInputAudioTranscriptionCompleted", "Unknown",
+  ].forEach(function (name) { ctx.Grok.VoiceAgentAPIEvents[name] = name; });
+  ctx.VoxEngine.sendMediaBetween = function () {};
+  const voices = [];           // every voice session the room has started, in order
+  const asks = [];             // when a turn of hers was asked for, and of which session
+  const room = { voices: voices, asks: asks, refuse: false };   // refuse: xAI will not start another session
+  platformDeaf = true;         // when a reply begins is the test's to say
+  ctx.Grok.createVoiceAgentAPIClient = function () {
+    if (room.refuse) return Promise.reject(new Error("busy"));
+    const on = {};
+    const n = voices.length + 1;
+    voices.push(Object.assign({}, agent, {
+      addEventListener: function (name, fn) { (on[name] = on[name] || []).push(fn); },
+      emit: function (name, payload) { (on[name] || []).forEach(function (fn) { fn({ data: { payload: payload || {} } }); }); },
+      responseCreate: function (body) {
+        asks.push({ at: now, voice: n, told: (body && body.response && body.response.instructions) || "" });
+        agent.responseCreate(body);
+      },
+      conversationItemCreate: function (item) {
+        if (item.item.type === "force_message") asks.push({ at: now, voice: n, words: item.item.content[0].text });
+        agent.conversationItemCreate(item);
+      },
+    }));
+    return Promise.resolve(voices[n - 1]);
+  };
+  ctx.__log = log;
+  run(`getSecret = function () { return "test-key"; };
+       config.grok_session_log = __log; writerCfgCache = null; agentGeneration = 1;
+       createAgent(null).then(function (a) { grokAgent = a; agentStartedAt = Date.now(); });`);
+  await settle();
+  const live = room.live = function () { return voices[voices.length - 1]; };
+  live().emit("SessionUpdated");
+  // Her turn: asked for, made in a moment, and then playing for as long as it takes to say.
+  room.says = function (text) {
+    live().emit("ResponseCreated");
+    live().emit("ResponseOutputAudioTranscriptDone", { transcript: text });
+    live().emit("ResponseDone");
+  };
+  room.asksThem = function (text) { run("requestTurn(grokAgent);"); room.says(text); };
+  room.starts = function () { live().emit("InputAudioBufferSpeechStarted"); };
+  room.stops = function (text) {
+    live().emit("ConversationItemInputAudioTranscriptionCompleted", { item_id: "item" + now, transcript: text });
+    live().emit("InputAudioBufferSpeechStopped");
+  };
+  return room;
+}
+
+async function sessionChange(kind) {
+  const room = await liveVoice({ rotate_after_sec: 600 });
+  const voices = room.voices, asks = room.asks, live = room.live;
+  const says = room.says, asksThem = room.asksThem, starts = room.starts, stops = room.stops;
+  // The voice service answers a pause itself about 440 ms later, and the room
+  // cancels that: its "done" comes back while the room is still deciding.
+  const serverReplies = async function () {
+    advance(440); live().emit("ResponseCreated"); advance(20); live().emit("ResponseDone"); await settle();
+  };
+  const bridged = async function () { advance(700); live().emit("SessionUpdated"); await settle(); };
+  const due = function (sec) { run("config.grok_session_log.rotate_after_sec = " + sec + "; armRotation();"); };
+  const measure = function (from) {
+    out.sessions = voices.length;
+    out.asked = asks.length;
+    out.by = asks.length ? asks[0].voice : 0;
+    out.wait = asks.length ? asks[0].at - from : -1;
+    out.handed = handed();
+    out.state = state();
+    out.nudges = run("deadAirNudgesTotal");
+    out.undecided = run("undecidedPauses");
+  };
+  const ANSWER = "We tried it in the spring and the whole crew went home early that week.";
+  const QUESTION = "What happened when you tried it with the crew that spring?";
+  if (kind === "in_the_round" || kind === "dropped_in_the_round") {
+    run("closingPermitted = true; startRound('test', -1);");
+    says(handed());
+  } else asksThem(QUESTION);
+  asks.length = 0;
+
+  if (kind === "guest_away") {                    // nobody is waiting for anybody
+    due(120); run("enterHold('test');");
+    advance(119 * 1000); await settle();
+    out.before = voices.length;
+    advance(2000); await settle(); await bridged();
+    measure(now);
+  } else if (kind === "while_she_is_heard") {      // due while her question is still playing
+    advance(9000); due(120);
+    starts(); advance(118 * 1000); stops(ANSWER); await serverReplies(); advance(200);
+    says(words(30)); asks.length = 0;
+    advance(3000); await settle();
+    out.due = run("rotationDue"); out.audible = run("miraAudible()"); out.before = voices.length;
+    advance(15000); await settle();
+    out.after = voices.length;                    // she has been heard out, and nobody has answered yet
+    starts(); advance(5000);
+    const at = now;
+    stops(ANSWER); await serverReplies(); advance(200); await settle(); await bridged(); advance(1000);
+    measure(at);
+  } else if (kind === "after_the_stop") {          // due in the half second the room takes to decide
+    advance(9000); due(120);
+    starts(); advance(119800);
+    const at = now;
+    stops(ANSWER); advance(300); await settle();
+    out.due = run("rotationDue"); out.before = voices.length;
+    advance(400); await settle(); await bridged(); advance(1000);
+    measure(at);
+  } else if (kind === "forced_mid_answer" || kind === "forced_and_finished") {
+    advance(9000); starts(); advance(60 * 1000);
+    run("rotationDue = true; rotateAgent();"); await settle(); await bridged();
+    let at = now;
+    if (kind === "forced_mid_answer") {            // they are still going, and the new session hears them
+      advance(300); starts(); advance(8000);
+      out.askedWhileTalking = asks.length;
+      at = now;
+      stops(ANSWER); await serverReplies();
+    }
+    advance(4000);
+    measure(at);
+  } else if (kind === "refused") {                 // no new session to be had: the old one carries on
+    advance(9000); starts(); advance(5000); run("rotationDue = true;");
+    let at = now;
+    room.refuse = true; stops(ANSWER); await serverReplies(); advance(200); await settle(); advance(200);
+    measure(at);
+    room.refuse = false; asks.length = 0;
+    says("And what did the crew say about it?");
+    advance(9000); starts(); advance(31 * 1000);
+    out.stillDue = run("rotationDue");
+    at = now;
+    stops("They asked to do it again."); await serverReplies(); advance(200); await settle(); await bridged(); advance(200);
+    out.later = { sessions: voices.length, asked: asks.length, by: asks.length ? asks[0].voice : 0, wait: asks.length ? asks[0].at - at : -1 };
+  } else {
+    const dropped = kind.indexOf("dropped") === 0;  // the decision is lost some other way
+    advance(9000); starts(); advance(5000);
+    if (!dropped) run("rotationDue = true;");
+    const at = now;
+    stops(ANSWER);
+    if (dropped) run("cancelTurnDecision();"); else await serverReplies();
+    out.before = voices.length;                    // the cancelled reply's "done" is not a pause of hers
+    advance(200); await settle();
+    if (!dropped) await bridged();
+    advance(6000);
+    measure(at);
+  }
+}
+
+/**
+ * Two replies at once. The voice service starts one of its own the moment the
+ * guest's last words have been written down; asked for hers in that instant,
+ * it starts both, and the first to be reported is taken for hers.
+ */
+async function crossing(kind) {
+  const log = { rotate_after_sec: 6000 };
+  const LINE = "What did your father say when the hull came back in pieces?";
+  const written = [LINE, "Why did he keep the pieces?"];
+  if (kind !== "her_own_words" && kind.indexOf("a_sound") !== 0) {
+    log.line_writer = { on: true, brief: "WRITER BRIEF. " + words(80), round_brief: "ROUND BRIEF", deliver: "say" };
+  }
+  ctx.Net.httpRequestAsync = function (url) {
+    const sp = syncPromise();
+    if (url !== "https://api.x.ai/v1/chat/completions") { sp.resolve({ code: 200, text: "{}" }); return sp; }
+    const reply = run("roundActive") ? { before: "", answered: true } : { move: "moment", before: "", ask: written[0] };
+    fakeSetTimeout(function () {
+      sp.resolve({ code: 200, text: JSON.stringify({ choices: [{ message: { content: JSON.stringify(reply) } }], usage: {} }) });
+    }, 600);
+    return sp;
+  };
+  const room = await liveVoice(log);
+  const asks = room.asks, live = room.live;
+  run("steerReadySent = true;");
+  const heard = function (id, text, last) {
+    if (last) live().emit("ConversationItemInputAudioTranscriptionCompleted", { item_id: id, transcript: text });
+    else live().emit("Unknown", { type: "conversation.item.input_audio_transcription.updated", item_id: id, transcript: text });
+  };
+  // They answer: a live copy a second, and the pause is found with every word
+  // in hand and the last copy still to come.
+  const answers = function (id, text) {
+    const list = text.split(" ");
+    room.starts();
+    for (let k = 1; k <= 5; k++) { advance(1000); heard(id, list.slice(0, Math.ceil(list.length * k / 5)).join(" ")); }
+    advance(1700);
+    live().emit("InputAudioBufferSpeechStopped");
+    return now;
+  };
+  // The two replies: the service's own on the heels of the request, hers 90 ms on.
+  const cross = function (own) { advance(own); live().emit("ResponseCreated"); advance(90); live().emit("ResponseCreated"); };
+  const done = async function (ms) { advance(ms); live().emit("ResponseDone"); await settle(); };
+  const since = function (at) { return asks.map(function (a) { return Object.assign({}, a, { at: a.at - at }); }); };
+  const lines = function () { return run("transcript.filter(function (t) { return t.indexOf('Mira: ') === 0; })"); };
+  const ANSWER = "We tried it on the lake first and the second hull cracked in my father's shed.";
+  room.asksThem("How did the first boat come together?");
+  asks.length = 0; events.length = 0;
+  advance(9000);
+  const WAIT = run("TURN_LAST_COPY_MS");
+  if (kind === "last_copy") {                      // the usual order, a little late: nothing crosses
+    const at = answers("a", ANSWER);
+    advance(WAIT - 140); out.before = asks.length;
+    heard("a", ANSWER, true); live().emit("ResponseCreated"); await done(20);
+    advance(300);
+    out.asks = since(at);
+  } else if (kind === "a_line" || kind === "her_own_words" || kind === "twice" || kind === "one_end_lost") {
+    let at = answers("a", ANSWER);
+    if (kind === "her_own_words") {                // no live copies in a room without the writer
+      advance(300); heard("a", ANSWER, true); advance(200);
+    } else advance(WAIT);
+    out.first = asks.length;
+    cross(1);
+    out.stopped = events.filter(function (e) { return e === "cancel"; }).length;
+    out.waits = asks.length;
+    events.length = 0;
+    await done(60); out.afterOne = asks.length;
+    if (kind === "one_end_lost") advance(900); else await done(5);
+    out.order = events.slice();
+    out.asks = since(at);
+    if (kind === "twice") { cross(1); await done(60); await done(5); out.third = asks.length; }
+    else { live().emit("ResponseCreated"); live().emit("ResponseOutputAudioTranscriptDone", { transcript: LINE }); await done(200); }
+    out.lines = lines();
+    advance(15 * 1000);
+    out.nudges = run("deadAirNudgesTotal");      // her question is with them; nothing is owed yet
+    advance(15 * 1000);
+    out.later = run("deadAirNudgesTotal");
+  } else if (kind === "own_ended_first") {         // October 23: the service's own was over as hers began
+    const at = answers("a", ANSWER); advance(WAIT + 20);
+    live().emit("ResponseCreated"); await done(88); advance(1); live().emit("ResponseCreated");
+    out.said = lines();
+    await done(145);
+    out.asks = since(at);
+    advance(80); live().emit("ResponseCreated"); await done(220);
+    out.lines = lines();
+  } else if (kind === "a_late_one") {              // their last words are written down while hers is being heard
+    const at = answers("a", ANSWER); advance(WAIT + 80);
+    live().emit("ResponseCreated"); live().emit("ResponseOutputAudioTranscriptDone", { transcript: LINE }); await done(220);
+    events.length = 0;
+    advance(400); heard("a", ANSWER, true); live().emit("ResponseCreated"); await done(60);
+    out.order = events.slice(); out.audible = run("miraAudible()");
+    advance(2000);
+    out.asks = since(at); out.lines = lines(); out.late = run("lateReplies");
+  } else if (kind === "then_they_go_on") {         // before hers could go again
+    answers("a", ANSWER); advance(WAIT); cross(1);
+    written.shift();
+    room.starts(); await done(60);
+    out.dropped = { asks: asks.length, state: state(), waiting: run("nextTurnInstructions + nextTurnWords") };
+    advance(4000); heard("b", "He never said a word about it, he only stacked them by the door."); advance(1700);
+    live().emit("InputAudioBufferSpeechStopped"); advance(440);
+    heard("b", "He never said a word about it, he only stacked them by the door.", true);
+    live().emit("ResponseCreated"); await done(20); advance(2000);
+    out.asks = asks.map(function (a) { return a.words; });
+  } else if (kind === "in_the_round" || kind === "at_the_thanks") {
+    run("closingPermitted = true; startRound('test', -1);");
+    if (kind === "at_the_thanks") {
+      room.says(asks[0].words); asks.length = 0; advance(9000);
+      run("roundAwaitingAnswer = false; closeRound();");
+    }
+    cross(1); await done(60); await done(5);
+    out.asks = asks.map(function (a) { return a.words || a.told.slice(a.told.lastIndexOf("] ") + 2); });
+    out.state = state(); out.thanked = run("closingThanksSent");
+    room.says(asks[asks.length - 1].words || "Thank you for the story about the hull. That's the end of the recording, and you can hang up now.");
+    out.lines = lines(); out.asked = asked(); out.rehands = run("Object.keys(roundRehands).length");
+    if (kind === "in_the_round") {
+      advance(9000); answers("a", ANSWER); advance(300); heard("a", ANSWER, true); live().emit("ResponseCreated"); await done(20); advance(2000);
+      out.next = asks[asks.length - 1].words; out.asked = asked();
+    }
+  } else if (kind === "a_self_answer") {           // her line has been heard, and nobody has spoken
+    answers("a", ANSWER); advance(WAIT);
+    advance(80); live().emit("ResponseCreated"); live().emit("ResponseOutputAudioTranscriptDone", { transcript: LINE }); await done(200);
+    advance(9000); live().emit("ResponseCreated"); await done(60); advance(2000);
+    out.asks = asks.length; out.blocked = run("selfAnswersBlocked");
+  } else if (kind === "a_sound") {                 // a cough after her question
+    room.starts(); advance(400); live().emit("InputAudioBufferSpeechStopped"); advance(25 * 1000);
+    out.nudges = run("deadAirNudgesTotal");
+  } else if (kind === "a_sound_in_the_round") {
+    run("closingPermitted = true; startRound('test', -1);");
+    room.says(handed()); advance(9000); asks.length = 0;
+    room.starts(); advance(400); live().emit("InputAudioBufferSpeechStopped"); advance(40 * 1000);
+    out.asks = asks.length;
+  }
+  out.crossed = run("crossedTurns");
+  if (out.blocked === undefined) out.blocked = run("selfAnswersBlocked");
+}

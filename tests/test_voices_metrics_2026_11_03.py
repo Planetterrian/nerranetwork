@@ -189,6 +189,39 @@ class TestVoiceAgentLine:
         gd = _load("gd_voices_pass", "scripts/generate_dashboard.py")
         assert gd._credit_file_kind(path, "age_of_ai") == "room"
 
+    def test_the_rooms_own_text_models_are_on_its_file(self, show, monkeypatch):
+        # Dec 26 2026: her next line and the producer behind it are written by
+        # calls the room makes itself; the trace is where the pipeline learns
+        # what they used.
+        monkeypatch.delenv("XAI_VOICE_COST_PER_MIN", raising=False)
+        trace = [
+            {"e": "writer", "t": 1, "d": "no answer from the writer (HTTP 503)"},
+            {"e": "writer", "t": 2, "d": "producer: asked 9, landed 9, failed 0; lines written with a note 30; a note took "
+                                         "2100 ms; subjects it found talked through 3; grok-4.3 tokens 40000 (10000 cached) + 3000"},
+            {"e": "writer", "t": 3, "d": "moves: follow 20; in front: none 12; faults: none; closing sentences 6; "
+                                         "grok-4.3 tokens 800000 (600000 cached) + 20000; live copies 40, microphone events 80"},
+            {"e": "plan", "t": 4, "d": "grok-4.3 tokens 5 (5 cached) + 5"},
+        ]
+        run = {"id": "0f3c9a1e-1111-2222-3333-444444444444", "duration_sec": 600, "scenario_trace": trace}
+        assert [u["step"] for u in costs.room_text_usage(run)] == ["room_producer", "room_line_writer"]
+        steps = json.loads(costs.write_room_credit_file(show, run).read_text(encoding="utf-8"))["services"]["grok_api"]
+        assert steps["room_line_writer"]["total_tokens"] == 820000
+        assert steps["room_line_writer"]["estimated_cost_usd"] == pytest.approx(0.2 * 1.25 + 0.6 * 0.20 + 0.02 * 2.50)
+        assert steps["room_producer"]["estimated_cost_usd"] == pytest.approx(0.03 * 1.25 + 0.01 * 0.20 + 0.003 * 2.50)
+        for step in ("room_line_writer", "room_producer", "claims_to_check", "listener_title"):
+            assert step in tracking._STEP_LABELS
+        # A room without the writer, and one that died before its last lines.
+        assert costs.room_text_usage({"scenario_trace": trace[:1]}) == [] == costs.room_text_usage({})
+
+    def test_the_room_prints_what_the_costs_read(self):
+        # The two closing lines are the only record; if their wording moves,
+        # the cost of the room's text quietly goes to nothing.
+        js = (ROOT / "voximplant/scenarios/age_of_ai_interview.js").read_text(encoding="utf-8")
+        assert js.count('" tokens " + ') == 2 and js.count('" cached) + "') == 2
+        # a line of the trace is cut at 200 characters, so each count opens its own
+        assert 'trace("writer", wrote.model + " tokens "' in js and 'trace("writer", "producer: " + pr.model + " tokens "' in js
+        assert 'trace("writer", "producer: asked "' in js
+
     def test_narration_lands_on_the_room_file(self, show, monkeypatch):
         monkeypatch.delenv("XAI_VOICE_COST_PER_MIN", raising=False)
         run = {"id": "0f3c9a1e-1111-2222-3333-444444444444", "duration_sec": 600}
@@ -566,7 +599,17 @@ class TestWorkflowsCommitTheCreditFiles:
         paths = steps[-1]["with"]["add-paths"]
         assert "digests/age_of_ai/credit_usage_*.json" in paths
         assert "digests/nerra_voices/credit_usage_*.json" in paths
-        assert steps[-1].get("if") in ("${{ always() }}", "always()")
+        assert "always()" in str(steps[-1].get("if"))
+
+    def test_a_rehearsal_on_a_branch_keeps_its_credit_files_there(self):
+        """Dec 27 2026: the shared action pushes main and nothing else."""
+        data = yaml.safe_load((ROOT / ".github/workflows/nerra_voices_rehearsal.yml").read_text(encoding="utf-8"))
+        steps = [s for job in data["jobs"].values() for s in job["steps"] if "credit files" in str(s.get("name"))]
+        branch, main = steps
+        assert "always()" in branch["if"] and "github.ref != 'refs/heads/main'" in branch["if"]
+        assert "github.ref == 'refs/heads/main'" in main["if"]
+        assert 'git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"' in branch["run"] and "main" not in branch["run"]
+        assert "exit 1" not in branch["run"]
 
     def test_the_post_interview_commit_follows_the_narration_and_never_fails_the_job(self):
         """The file is extended by the narration step, so the commit comes

@@ -18,6 +18,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "pipelines" / "voices"))
@@ -149,6 +150,46 @@ class TestWhichTier:
         d = self._diff("voximplant/scenarios/age_of_ai_interview.js",
                        "+    agent.responseCancel();")
         assert table_read.voice_room_required(d)
+
+
+class TestTheReportIsPublic:
+    """Dec 26 2026: a practice guest fills in the particulars of a real
+    person's life, and this repository's logs and artifacts are public."""
+
+    def _records(self, fake_room):
+        rec = json.loads(json.dumps(fake_room))
+        rec["metrics"]["self_answered_spans"] = [[60.0, 63.0]]
+        rec["examples"] = {"repeated": ["Which client walked out?"], "stacked": [], "answers_own_question": []}
+        return [rec]
+
+    def _spoken(self, fake_room):
+        lines = [ln.split(": ", 1)[1] for ln in fake_room["transcript"].splitlines() if ": " in ln]
+        return [w for w in lines if len(w.split()) > 5]
+
+    def test_kept_privately_it_holds_no_word_of_the_room(self, fake_room):
+        md = table_read.report_markdown(self._records(fake_room), kept_as="42")
+        assert "label `42`" in md and "Which client walked out?" not in md
+        assert self._spoken(fake_room) and not any(w[:40] in md for w in self._spoken(fake_room))
+
+    def test_a_read_nobody_kept_still_shows_its_room(self, fake_room):
+        md = table_read.report_markdown(self._records(fake_room))
+        assert "Which client walked out?" in md and self._spoken(fake_room)[0][:40] in md
+
+    def test_the_words_go_to_the_private_database(self, fake_room, monkeypatch):
+        import common
+        rows = []
+        monkeypatch.setattr(common, "sb_insert", lambda table, row: rows.append((table, row)))
+        table_read.save_private(self._records(fake_room), "42", {"rooms": 1})
+        table, row = rows[0]
+        note = json.loads(row["notes"])
+        assert table == "producer_runs" and row["job"] == "table_read" and note["label"] == "42"
+        assert note["transcript"] == fake_room["transcript"] and note["examples"]["repeated"]
+
+    def test_the_workflow_uploads_the_numbers_only(self):
+        wf = yaml.safe_load((ROOT / ".github" / "workflows" / "nerra_voices_rehearsal.yml").read_text(encoding="utf-8"))
+        up = [s for s in wf["jobs"]["table_read"]["steps"] if "upload-artifact" in str(s.get("uses"))]
+        assert len(up) == 1
+        assert [p.rsplit("/", 1)[1] for p in up[0]["with"]["path"].splitlines()] == ["report.md", "summary.json"]
 
 
 class TestCost:

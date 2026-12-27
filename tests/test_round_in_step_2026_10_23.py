@@ -89,9 +89,13 @@ class TestTheRoundGoesAsInstructions:
     def test_each_question_is_that_responses_instructions(self):
         out = sim("round_turns_are_instructions")
         assert out["roundNotes"] == []
-        last = out["instructions"][-1]
-        assert last.startswith("BRIEF: the show asks for their bet.")   # the brief stays
-        assert "[ROUND 2 of 8" in last and "book you would recommend" in last
+        book = [i for i in out["instructions"] if "[ROUND 2 of 8" in i]
+        assert book and all("book you would recommend" in i for i in book)
+        assert book[0].startswith("BRIEF: the show asks for their bet.")   # the brief stays
+        # Dec 26 2026: a question handed AGAIN travels alone. With the brief
+        # and the hour in front of it she asked something else, and it was
+        # given up (run 6aff09e0).
+        assert len(book) == 1 or book[-1].startswith("You are Mira, the host of this recorded interview")
 
     def test_no_round_turn_writes_a_conversation_note(self):
         for fn in ("function askNextRoundQuestion(", "function roundReprompt(",

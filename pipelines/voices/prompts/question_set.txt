@@ -1,0 +1,38 @@
+Plan one conversation for {{show_name}}, an interview podcast. {{show_premise}} Mira, an AI, hosts it live. The guest is {{name}}.
+
+WHO IT IS FOR
+One curious adult, out walking, who has never heard of this guest, knows none of the jargon and hears each line once. When it ends they should know who this person is, one story they will retell, how the thing works, how far to believe it, and what it means for them.
+
+WHAT WE KNOW
+{{bio_research}}
+
+What the guest asked to talk about, in their own order:
+{{topics}}
+{{guest_agenda}}{{guest_notes}}
+{{second_reader}}
+{{guest_shape}}
+{{prior_record}}
+{{show_memory}}
+
+Write {{question_count}} questions, in the order they will be asked, for {{minutes}} minutes. Each one opens a part of the conversation: Mira follows it up for a few minutes and then moves to the next. So each is worth several minutes, and no two reach the same ground.
+
+THE ORDER
+1. One "opening": the first thing on their own list, through something that happened to them. They can answer it with a story and without thinking. Never who they are, and never how they got into it.
+2. The "core": the rest of what they asked to talk about, every item reached. The first of these lets a stranger find out what the thing is and what it does, through one ordinary case: a customer, a patient, a day. Another asks why they did what most people in their place would not have done.
+3. Two of "tension", or one in a short conversation. The first asks how they know. Take the claim of theirs that would matter most if it were wrong (a result, a figure, an effect on somebody's health or money, a prediction) and ask what they saw that convinced them, who has checked it, or what would change their mind. The second puts the best case against them, fairly and in plain words, as the view of somebody in particular: the customer who left, the colleague who does it the old way, the person who paid for it.
+4. One "forward", last: where this goes if they are right, for one kind of person anybody would recognise, or what they themselves are about to try and do not yet know the answer to.
+
+EVERY QUESTION
+- Is said aloud, once, to someone who may be working in a second language. The question is ONE sentence of at most {{spoken_question_words}} words, in everyday words, with one idea in it. When the listener needs a fact first, that is its own sentence of at most {{spoken_setup_words}} words. No semicolon, no parenthesis, no second question.
+- Makes sense to somebody who has heard nothing yet. A name, a product or a term is said with what it is, or left out.
+- Opens with what, how, why, or an invitation to tell. Never one that a yes, a number or a name would finish.
+- Asks for something they lived, decided or know how to do, and could talk about for a minute with no notes. Never the most, the best, the biggest, the hardest or the one thing. Never a list, a definition or a set of principles.
+- Is built only on what is written above. Nothing invented or assumed, and a claim of theirs is said as theirs, never as settled.
+- Could not be put to another guest on another show.
+- Never says listener, audience, sceptic, doubter, journey, insight or takeaway. Those are words for planning a show, not for talking to a person.
+- Has a shape of its own. Read the set through in order: no two begin with the same two words, and no two make the same request in other words.
+- Keeps to what they agreed to above. Something painful is asked about for what came of it, never for what hurt.
+If they have been on the show before, two of the questions come from what they said last time, a dated prediction before anything else.
+
+Reply with a JSON array and nothing else, no prose and no code fences:
+[{"question": "...", "why": "what the listener should know by the end of this part, in one line", "curious": "what you want to find out, written TO the guest so that it finishes the sentence 'I'm curious about ...': you and your, never he, she or their name", "section": "opening|core|tension|forward"}]

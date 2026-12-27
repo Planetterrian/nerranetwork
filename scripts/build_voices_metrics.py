@@ -15,7 +15,9 @@ Per voices show (``pipelines/voices/shows.VOICE_SHOW_SLUGS``):
 * ``survey`` — answered, mean, share rated 4 or 5, and the last 30 days'
   ratings (``editorial_packages.survey_rating`` joined to ``interviews.show``);
 * ``grades`` — the last ten graded rooms (overall, pacing, warmth) and
-  ``audio`` — the medians of ``audio_metrics.COLUMNS`` over those rooms;
+  ``audio`` — the medians of ``audio_metrics.COLUMNS`` over those rooms, and
+  ``by_room``: each room's marks from the room reader and the longest nobody
+  spoke in it (numbers only, never a word that was said);
 * ``yield`` — per calendar month of ``scheduled_at``: booked, published,
   cancelled (with counts BY REASON TEXT — a verdict on whose side a
   cancellation fell is not a thing this file says), missed, no_show,
@@ -221,6 +223,57 @@ def grades_block(grades: Rows, slug: str) -> Optional[List[Dict[str, Any]]]:
 #: audio_metrics.py); read label and bare together, one-liner beside them.
 NOTE_RATES = ("label_open_rate", "bare_question_rate", "one_liner_rate")
 
+#: The room reader's marks for a room (pipelines/voices/room_reader.py, kept
+#: under ``notes.reader``). Read by scripts/review_snapshot.py and by the
+#: register entries mira-line-writer-2026-12-26 and
+#: mira-session-silence-2026-12-27.
+READER_MARKS = ("score", "learned", "got_full", "got_lost", "no_fault",
+                "fault_sums_up", "stayed_too_long")
+#: The first minute is the join: a microphone tried, a hello waited for.
+JOIN_SEC = 60.0
+
+
+def _part(row: Dict[str, Any], name: str = "") -> Dict[str, Any]:
+    """``notes`` of a metrics row, or the part of it called *name*; {} when absent."""
+    notes = row.get("notes")
+    found = notes.get(name) if name and isinstance(notes, dict) else notes
+    return found if isinstance(found, dict) else {}
+
+
+def _note_rate(row: Dict[str, Any], key: str) -> Optional[float]:
+    """Post-production keeps what it measured on the tracks under
+    ``notes.audio``. Dec 8 to Dec 27 2026 this read ``notes`` itself, so the
+    three rates were null in the committed file whatever the rooms recorded."""
+    value = _num(_part(row, "audio").get(key))
+    return value if value is not None else _num(_part(row).get(key))
+
+
+def room_rows(rows: List[Dict[str, Any]], graded: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """One line a room, newest first: what the reader marked, how long she
+    usually took to speak and the longest nobody spoke after the first minute,
+    measured on the speakers' own tracks. A guest who asked for a moment counts
+    there too, so a long one is a place to look in the trace, not a verdict.
+    ``writer_brief`` is the version of the line writer's brief she ran on, null
+    when she wrote her own lines."""
+    by_id = {str(r.get("interview_id")): r for r in rows}
+    out = []
+    for g in graded:
+        row = by_id.get(str(g.get("interview_id")))
+        if row is None:
+            continue
+        marks = _part(row, "reader")
+        silences = _part(row).get("silences")
+        quiet = [float(s[1]) for s in silences or [] if s[0] >= JOIN_SEC]
+        out.append({
+            "date": g.get("date"),
+            "interview_id": g.get("interview_id"),
+            "turn_gap_ms_median": _num(row.get("turn_gap_ms_median")),
+            "longest_silence_sec": None if silences is None else max(quiet, default=0.0),
+            "writer_brief": marks.get("brief") or None,
+            **{k: _num(marks.get(k)) for k in READER_MARKS},
+        })
+    return out
+
 
 def audio_block(reader: Reader, graded: Optional[List[Dict[str, Any]]]) -> Optional[Dict[str, Any]]:
     """Medians of audio_metrics.COLUMNS over the graded rooms."""
@@ -228,7 +281,7 @@ def audio_block(reader: Reader, graded: Optional[List[Dict[str, Any]]]) -> Optio
         return None
     ids = [str(g["interview_id"]) for g in graded if g.get("interview_id")]
     if not ids:
-        return {"rooms": 0, "basis_audio": 0, "medians": {}}
+        return {"rooms": 0, "basis_audio": 0, "medians": {}, "by_room": []}
     from audio_metrics import COLUMNS  # type: ignore
     select = ",".join(("interview_id",) + tuple(COLUMNS) + ("notes",))
     rows = reader.rows("episode_metrics", f"select={select}&interview_id=in.({','.join(ids)})")
@@ -251,14 +304,12 @@ def audio_block(reader: Reader, graded: Optional[List[Dict[str, Any]]]) -> Optio
     # mira-rooms) could not be read from the repo. Medians over the same rooms;
     # null, never 0, when no room recorded the rate.
     for key in NOTE_RATES:
-        values = [v for v in (_num((r.get("notes") or {}).get(key))
-                              for r in rows if isinstance(r.get("notes"), dict))
-                  if v is not None]
-        medians[key] = _median(values)
+        medians[key] = _median([v for v in (_note_rate(r, key) for r in rows) if v is not None])
     return {
         "rooms": len(rows),
         "basis_audio": sum(1 for r in rows if r.get("metrics_basis") == "audio"),
         "medians": medians,
+        "by_room": room_rows(rows, graded),
     }
 
 

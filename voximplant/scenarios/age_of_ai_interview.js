@@ -115,11 +115,20 @@ const GUEST_SETTLE_MS = 3 * 1000;
 const TURN_DECIDE_MS = 500;            // let the transcription of the last clause land
 const TURN_TRANSCRIPT_WAIT_MS = 1500;  // once more, when speech was heard but no words arrived
 const TURN_THINK_EXTRA_MS = 1500;      // once more, when the last clause reads unfinished
+const TURN_ASKED_TIME_MS = 5000;       // once more, when they asked for a moment to think
 // Nov 25 2026: the wait for words ends when the words land, not on the timer.
 // Timed in a rehearsal room: the guest transcript lands a median 597 ms after
 // the VAD stop, just past TURN_DECIDE_MS, so about half her replies waited the
 // whole TURN_TRANSCRIPT_WAIT_MS (a request at ~2,000 ms, median 1,109 ms).
 const TURN_WORDS_LANDED_MS = 100;
+// Dec 27 2026: live copies put the words in hand before their last copy lands,
+// and the voice service starts its own reply the moment that one does. A
+// request sent in the same instant crosses with it (see askAgain), so a
+// decision made with the last copy still to come waits for it, to this long
+// after the pause at most. Practice guests' last copies land within 626 ms;
+// of 86 pauses in the last four interviews, 13 took more than 700 ms and
+// three more than 1,200.
+const TURN_LAST_COPY_MS = 1200;
 // Nov 25 2026 (rehearsal 6bf7252c): a turn requested before the rerouted
 // server turn's cancel has finished is lost, and the room waited in silence
 // (the closing round's first question, five minutes, until the guest left).
@@ -127,7 +136,10 @@ const TURN_WORDS_LANDED_MS = 100;
 const REROUTE_CANCEL_WAIT_MS = 800;
 let rerouteCancelAt = 0;
 let rerouteCancelTimer = null;
+let repliesToEnd = 0;              // two were stopped at once (askAgain), and the request waits for both
 function rerouteCancelSettled() {
+  if (repliesToEnd > 1) { repliesToEnd -= 1; return; }
+  repliesToEnd = 0;
   rerouteCancelAt = 0;
   if (rerouteCancelTimer) { clearTimeout(rerouteCancelTimer); rerouteCancelTimer = null; }
   // Dec 1 2026: audio of the cancelled reply that arrived after the first
@@ -207,6 +219,18 @@ function rotateAfterMs() {
 // Oct 21 2026: the WHOLE kept transcript rides into the next session (it was
 // 24 lines, and a continuation that has forgotten the first half re-asks it).
 const HANDOVER_TURNS = 200;
+// Dec 26 2026: a line is remembered whole. The room kept the first 400
+// characters of every line, about seventy words, which was 41% of what the
+// guests said across ten rooms, and three things read it: a long answer cut
+// mid-word looked unfinished, so 48 of 54 "giving them 1500 ms more" waits
+// fell on answers the guest had finished (a second and a half of silence on
+// more than a quarter of the long answers); a fresh session half way through
+// the hour inherited the first few sentences of each answer; and the quiet
+// research looked up what the guest began with, never where they ended.
+const LINE_KEEP_CHARS = 12000;
+const HANDOVER_WHOLE_LINES = 12;     // the newest lines go to a fresh session whole
+const HANDOVER_LINE_CHARS = 700;     // an older one goes as its start and its end
+const HANDOVER_MAX_CHARS = 36000;    // and the conversation never outgrows this
 // Webhook signing (Oct 21 2026): every request the room makes to the Worker
 // carries X-Voices-Signature, the hex HMAC-SHA256 of its body under a secret
 // substituted at deploy. An unset placeholder sends no header, so a Worker
@@ -780,6 +804,15 @@ let turnPathTraces = 0;
 const turnTimings = [];
 const TURN_TIMINGS_MAX = 200;
 
+/** The VAD found the pause. Dec 27 2026: and how long before it their words
+ *  and their microphone had ended, which is what the line writer starts on. */
+function clockTurnStopped() {
+  const now = Date.now();
+  turnClock = { stopped: now, transcript: 0, requested: 0, path: [], words: countWords(guestDelta()),
+    wordsAgo: wordsLandedAt ? now - wordsLandedAt : "?",
+    micAgo: !micStatusSeen ? "?" : guestMicActive ? "open" : now - micClosedAt };
+}
+
 function clockTurnFirstWords() {
   if (!turnClock.requested || !turnClock.stopped) return;
   if (turnTimings.length < TURN_TIMINGS_MAX) {
@@ -788,6 +821,7 @@ function clockTurnFirstWords() {
       transcript_ms: turnClock.transcript ? turnClock.transcript - turnClock.stopped : null,
       decide_ms: turnClock.requested - turnClock.stopped,
       first_words_ms: now - turnClock.requested,
+      grew: turnClock.grew,
     });
   }
   // Nov 25 2026: which waits a reply went through (each entry is "when it was
@@ -797,6 +831,8 @@ function clockTurnFirstWords() {
     turnPathTraces += 1;
     trace("turn", "path: request " + (turnClock.requested - turnClock.stopped) + " ms, words " +
       (turnClock.transcript ? (turnClock.transcript - turnClock.stopped) + " ms" : "none") +
+      ", in hand at the stop " + (turnClock.words || 0) + " +" + (turnClock.grew || 0) +
+      ", before it words " + turnClock.wordsAgo + " mic " + turnClock.micAgo +
       ", waits " + (turnClock.path.join(" ") || "none"));
   }
   turnClock = { stopped: 0, transcript: 0, requested: 0, path: [] };
@@ -815,6 +851,9 @@ function turnTimingSummary() {
     transcript_ms_median: medianOf(turnTimings.map(function (t) { return t.transcript_ms; })),
     decide_ms_median: medianOf(turnTimings.map(function (t) { return t.decide_ms; })),
     first_words_ms_median: medianOf(turnTimings.map(function (t) { return t.first_words_ms; })),
+    // Dec 26 2026: replies whose words were all in hand when the VAD stopped.
+    // If that is nearly all of them, the wait for the transcript can go.
+    words_in_hand: turnTimings.filter(function (t) { return t.grew === 0; }).length,
   };
 }
 
@@ -843,11 +882,12 @@ function turnTimingSummary() {
 // they are away; a hold with a cap on check-ins and no other way out is a
 // room that has stopped.
 const HOLD_CHECK_IN_MS = 3 * 60 * 1000;
+const HOLD_CHECK_IN_SOON_MS = 30 * 1000;  // the first one, when they gave no reason: they may only be thinking
 const HOLD_REPLY_WINDOW_MS = 45 * 1000; // speech this soon after her check-in is the reply to it
 const HOLD_REPLY_MIN_SPEECH_MS = 800;   // shorter is a cough or a word to someone else
 // The guest stepping away. Kept narrow: "let me think" is a pause inside an
 // answer, never a hold.
-const HOLD_ENTER_RE = /\b((i (have|need|got|gotta) to|let me|i'?ll( just)?|i'?m going to|i'?m gonna) (take|grab|answer|get) (this|that|a|the|another) (call|phone)|(another|a|the) call (coming|is coming) in|my (phone|other line)('s| is) ringing|(give|bear with) me (just )?(a|one) (moment|minute|second|sec)|bear with me|(hold|hang) on (just )?(a|one) (moment|minute|second|sec)|excuse me (for )?(just )?(a|one) (moment|minute|second|sec)|(i'?ll|i will) be (right )?back|be right back)\b/i;
+const HOLD_ENTER_RE = /\b((i (have|need|got|gotta) to|let me|i'?ll( just)?|i'?m going to|i'?m gonna) (take|grab|answer|get) (this|that|a|the|another) (call|phone)|i (have|need|got|gotta) to (take|get|answer) this(?=\s*([.,!?;-]|$|real quick|quickly))|(another|a|the) call (coming|is coming) in|my (phone|other line)('s| is) ringing|(give|bear with) me (just )?(a|one) (moment|minute|second|sec)|bear with me|(hold|hang) on (just )?(a|one) (moment|minute|second|sec)|(hold|hang) on(?=\s*([.!]|$))|excuse me (for )?(just )?(a|one) (moment|minute|second|sec)|(i'?ll|i will) be (right )?back|be right back)\b/i;
 // Mira saying she will wait is the same signal from the other side.
 // Nov 4 2026 (rehearsal 115ba095): "That's fair, and I'll hold the silence
 // better" -- her reply to the guest's improvement -- matched a bare
@@ -862,7 +902,30 @@ const HOLD_ENTER_RE = /\b((i (have|need|got|gotta) to|let me|i'?ll( just)?|i'?m 
 // present; she then welcomed her back. "I'll be here" is a wait only when it
 // says so: "right here", "here when / whenever / once / until", or after
 // "take your time".
-const MIRA_HOLD_RE = /\b((i'?ll|i will) wait\b(?!\s+(less|longer))|(i'?ll|i will) be right here\b(?!\s+(next|again|in|for)\b)|(i'?ll|i will) be here (when|whenever|once|as soon as|until|waiting)\b|take your time[,.]?\s+(i'?ll|i will) be here\b(?!\s+(next|again|in|for)\b)|(i'?ll|i will) hold on\b(?!\s+to\b)|whenever you'?re back\b)/i;
+const MIRA_HOLD_RE = /\b((i'?ll|i will) wait\b(?!\s+(less|longer))|(i'?ll|i will) be right here\b(?!\s+(next|again|in|for)\b)|(i'?ll|i will) be here (when|whenever|once|as soon as|until|waiting)\b|take your time[,.]?\s+(i'?ll|i will) be here\b(?!\s+(next|again|in|for)\b)|(i'?ll|i will) hold on\b(?!\s+to\b)|whenever you'?re back\b|(go ahead,? (and )?)?take (it|that|the call|that call|your call),? [a-z]+[.!]|(go ahead,? (and )?)?take (the|that|your) call\b(?=\s*[.,!]))/i;
+// Dec 27 2026: the same words turn up in a story ("and I said, hang on a
+// second") and in front of a thought ("give me a minute, I'll find an example").
+// In forty real rooms four guests used them and one was leaving; a hold for the
+// others is minutes of silence after an answer, because an answer does not turn
+// back to her. So: not when it is told, not when a caller is what the answer is
+// about, and without a reason only when nothing follows it. Missing one costs a
+// line of hers, and her own "take the call" still starts the hold.
+const HOLD_TOLD_RE = /\b(?:said|says?|saying|told|tells?|asked|asks?|thought|think|like|goes|if|he|she|they|then|once|when|whenever|every time|until|before|after|so that|how|what|why)\b/i;
+const HOLD_REASON_RE = /\b(?:(?:take|get|answer) this|(?:a|the|this|that|my|another|phone) call|call(?:s|ed|ing) (?:me|in)|(?:just called|is calling|'s calling)|(?:my|the) phone|other line|ringing|doorbell|(?:at|get|answer) the door|knock(?:s|ed|ing)?|buzzer|(?:the|a|my) (?:delivery|courier|dog|alarm)|cough(?:ing)?|noise|(?:someone|somebody)(?:'s| is| just| has)* (?:at|here|came|coming|walked|wants me|needs me)|right back|be back)\b/i;
+const HOLD_MORE_WORDS = 4;      // this much after it, with no reason given, is the answer going on
+const HOLD_LINE_WORDS = 20;     // stepping away is said in a few words
+function guestStepsAway(text) {
+  const all = String(text || "").trim();
+  const re = new RegExp(HOLD_ENTER_RE.source, "gi");
+  for (let m = re.exec(all); m; m = re.exec(all)) {
+    const before = all.slice(0, m.index).split(/[.!?]+\s+/).pop();
+    const after = all.slice(m.index + m[0].length);
+    if (HOLD_TOLD_RE.test(before) || countWords(before) + countWords(after) > HOLD_LINE_WORDS) continue;
+    if (HOLD_REASON_RE.test(m[0] + " " + after)) return "reason";
+    if (countWords(after) < HOLD_MORE_WORDS && !TIME_ASKED_RE.test(after)) return "no reason";
+  }
+  return "";
+}
 // The guest turning back to her.
 const HOLD_EXIT_RE = /\b(m(i|ee)ra|sorry about that|sorry (for|about) the (wait|interruption)|(i'?m|i am) back|where were we|thanks for (waiting|your patience|bearing with me)|back to (you|it|our|the)|you were (asking|saying)|your question|(as|like) i was saying|(okay|ok|all right|alright),? (i'?m|i am) (here|back))\b/i;
 // "Back." said as its own sentence: the fourth rehearsal's guest came back on
@@ -968,7 +1031,7 @@ const REPEAT_STEER_TAIL =
 // a "the one what?" was counted as the answer. Asking aloud is the same
 // request as the button. Judged only on a short reply (GUEST_REPEAT_MAX_WORDS):
 // the same words inside a long answer are part of the answer.
-const GUEST_REPEAT_RE = /\b((can|could|would|will) you (please |just )?(repeat|rephrase|say (that|it|this)( once)? (again|more)|ask (that|it|me)( once)? (again|more))|please (repeat|rephrase)\b|(repeat|rephrase) (the|that|your|this) question|say (that|it) (again|once more|one more time)|(sorry|pardon|excuse me),? (what|say again|come again)\b|what (was|is) (the|your|that) question|(didn'?t|did not|couldn'?t|could not) (quite |really )?(catch|hear|get|understand|follow) (that|you|it|the|your)\b|(don'?t|do not) (quite |really )?(understand|follow|get) (the|your|this|that) question|come again\b|pardon me\b|(once|one) more( time)?,? please|what do you mean\b|what does that mean\b)/i;
+const GUEST_REPEAT_RE = /\b((can|could|would|will) you (please |just )?(repeat|rephrase|say (that|it|this)( once)? (again|more)|ask (that|it|me)( once)? (again|more))|please (repeat|rephrase)\b|(repeat|rephrase) (the|that|your|this) question|say (that|it) (again|once more|one more time)|(sorry|pardon|excuse me),? (what|say again|come again)\b|what (was|is) (the|your|that) question|(didn'?t|did not|couldn'?t|could not) (quite |really )?(catch|hear|get|understand|follow) (that|you|it|the|your)\b|(don'?t|do not) (quite |really )?(understand|follow|get) (the|your|this|that) question|come again\b|pardon me\b|(once|one) more( time)?,? please|what do you mean\b|what does that mean\b|not sure what you mean\b|not sure i (quite |really |fully )?(understand|follow|get)\b(?! (why|how|if|people|them|him|her))|(build|elaborate|expand) on (that|the|your) question|(clarify|reword) (the|your|that) question|reword it\b|(can|could|would) you (please |just )?((clarify|reword)\b|(put|say|ask|phrase) (it|that|the question) (in )?(a different|another|a simpler) way))/i;
 // "The one what?": a short reply that ends on a bare "what?".
 const GUEST_WHAT_RE = /\bwhat\?\s*$/i;
 const GUEST_REPEAT_MAX_WORDS = 25;
@@ -1052,6 +1115,7 @@ let turnShapesHanded = 0;
 
 function turnShapesOn() {
   if (isHelloSession() || isClosingSession()) return false;
+  if (writerCfg().on) return false;   // Dec 26 2026: the writer varies her turns, and her brief covers the rest
   return !(config && config.grok_session_log && config.grok_session_log.turn_shapes === false);
 }
 
@@ -1076,6 +1140,1389 @@ function takeTurnShape() {
   trace("shape", shape[0] + " (" + turnShapesHanded + ")");
   const base = sessionInstructions || (config && config.mira_system_prompt) || "";
   return (base ? base + "\n\n" : "") + TURN_SHAPE_HEAD + shape[1] + TURN_SHAPE_TAIL;
+}
+
+// ---------------------------------------------------------------------------
+// The line writer (Dec 26 2026): what is asked of it, and what is let through
+// ---------------------------------------------------------------------------
+//
+// Forty rooms read one after another share one shape: a finished sentence
+// about what the guest just said, then a question one step more abstract than
+// the answer. Three briefs and the rotating shapes above did not move it. So
+// her next line can be WRITTEN for her, by a text model that has the whole
+// answer, the whole hour and one job (pipelines/voices/prompts/line_writer.txt,
+// compiled onto the run row by the fire step), checked here in code, and
+// handed to her as the words of that one turn. These functions are pure: the
+// room below and the line bench (pipelines/voices/line_bench.py, through
+// line_writer_cli.js) call the same ones, so what is measured on past
+// interviews is what a guest would hear.
+
+const WRITER_ASK_MAX_WORDS = 34;      // a longer question is not one a listener takes in once
+const WRITER_BEFORE_MAX_WORDS = 24;
+const WRITER_SIGNPOST_MAX_WORDS = 34;  // a new subject may bring the listener a fact, and an answer to them its answer
+const WRITER_LEADS_MAX = 2;            // sentences in front of the question, this many lines running at most
+const WRITER_BARE_MAX = 2;             // questions alone, this many running, before a line is told to bring something
+const WRITER_LONG_ANSWER = 60;         // words: they talked for half a minute, and one bare question is enough
+const WRITER_MEET_MAX_WORDS = 14;      // a feeling is met in a few words; longer, and it is a summary of it
+const WRITER_THREAD_MAX = 6;           // questions on one subject, in a room with no planned subject left
+const WRITER_ECHO_SHARE = 0.65;        // a sentence in front made this far of their last words is an echo
+const WRITER_MOVES = ["answer", "moment", "why", "how", "case", "stakes", "gap", "evidence", "meaning", "explain", "instance", "next"];
+const WRITER_FRONTS = ["link", "fact", "own", "meet", "case", "answer"];   // what a sentence in front is for
+const WRITER_LINKS = ["answer", "gap", "next"];   // where something they said earlier has a place in front of the question
+const WRITER_CLOSE_MOVES = ["moment", "instance"];   // questions that go in close: two running, then the host steps back
+// A sentence before the question that tells them what their answer meant.
+const WRITER_SUMMARY_RE = /^(so\b(?! (?:sorry|glad))|that'?s\b|that (?:is|was|sounds|feels|makes|means|shows|tells|turns|puts|gives|takes|leaves|changes|kind|sort)\b|which means\b|(?:it )?sounds like\b|in other words\b|what you(?:'re| are) (?:saying|describing)\b|you(?:'re| are) (?:saying|describing|telling)\b|you(?:'ve| have)? just (?:said|told|described|mentioned|explained|called|put|named|show(?:ed|n)|proved|made|drew|laid|gave)\b|i (?:can )?(?:hear|get|see|understand|like|appreciate)\b|that (?:[\w'\u2019-]+ ){0,12}must have\b|that (?:[\w'\u2019-]+ ){1,7}(?:sounds|feels) )/i;
+const WRITER_PRAISE_RE = /\b(?:great|good|excellent|wonderful|amazing|fascinating|powerful|beautiful|brilliant|incredible|remarkable|profound|striking) (?:point|question|answer|story|way|insight|example|image)\b|\bi (?:really )?love (?:that|how)\b|\bthat'?s (?:really |so |very )?(?:great|amazing|fascinating|powerful|beautiful|brilliant|wonderful|incredible|interesting|remarkable|profound|striking)\b/i;
+// She is an AI: a life of her own in front of a question is an invention.
+const WRITER_LIFE_RE = /\b(?:when i was|i(?:'ve| have) (?:always|never) (?:eaten|slept|been to|had a)|my (?:own )?(?:mother|father|mom|dad|childhood|body|kids?|son|daughter|husband|wife|family|doctor|friends?)|i grew up|i remember (?:when|the|my|being)|last (?:night|week|summer|year) i)\b/i;
+// A figure in front of a question has to come from the notes or the talk.
+const WRITER_FIGURE_RE = /\d[\d,.]*\d|\d|\b(?:one|two|three|four|five|six|seven|eight|nine|ten) (?:in|out of) (?:every )?(?:two|three|four|five|six|seven|eight|nine|ten|twenty|a hundred)\b|\b[a-z-]+ (?:per ?cent|percent|million|billion)\b/gi;
+const WRITER_MOST_RE = /\b(?:the (?:\w+ )?(?:most|best|biggest|hardest|worst|greatest|toughest|single|one thing)|surprised you most|matters most|what one\b)/i;
+
+// Told to say what the new subject is, two lines in one practice hour said
+// that it was one. A host crosses over; an agenda announces.
+const WRITER_ANNOUNCES_RE = /^(?:(?:and|so|now|okay|then|but),? )?(?:(?:the|our|my|your) )?(?:next|new|final|last) (?:subject|topic|thing|question|area|theme|item|one) (?:is|for|on|in|from|about|i|you|we|that|has|concerns)\b|\b(?:change|switch|on to) (?:the |our |another |a new |a different )?(?:subject|topic)s?\b/i;
+
+/** How her last questions began, and whether one asked what something "looks
+ *  like" lately: the bench's second run had found new habits of its own
+ *  within sixty lines. No brief can see them; the room can. */
+const WRITER_HABIT_LINES = 10;
+// Asking how they know (Dec 27 2026). The last guest stated seven things a
+// listener could act on and was never asked how they knew, and in four of six
+// practice hours the writer never asked it either. Told in its brief to press
+// the claim first, it asked little else and lost (version nine); handed a claim
+// by the producer, it left the live answer for one the listener had forgotten,
+// and a first-time listener preferred 2 of its 14 lines, against 10 before.
+// So the room only counts: this many questions without one, and the writer
+// looks for a claim in the answer it has in front of it.
+const WRITER_PROOF_LINES = 8;
+const WRITER_PROOF_RE = /\bhow (?:do|did|can|could|would) (?:you|we|they|anyone|someone) (?:know|tell|check|test|measure|prove)\b|\bwho (?:else )?(?:has |have )?(?:checked|tested|measured|disagrees?|reviewed|looked at)\b|\bchange your mind\b|\b(?:evidence|proof)\b|\bwhat (?:makes|made) you (?:so )?(?:sure|certain)\b|\bdid(?: not|n'?t) (?:work|help|do anything|feel|change)\b|\bwhat would (?:a|the|your) (?:sceptic|skeptic|critic)s?\b/i;
+const WRITER_OPENING_RE = /^(?:what|how|why|who|when|where|which|if|can|could|do|does|did|is|are|was|were|has|have|had|would|will|so|and|tell|take|walk)\b/i;
+function writerHabits(said) {
+  const hers = (said || []).filter(function (l) { return l.indexOf("Mira: ") === 0; }).slice(-WRITER_HABIT_LINES);
+  const asks = [];
+  hers.forEach(function (l) {
+    const qs = l.slice(6).match(/[^.?!]*\?/g);
+    if (qs) asks.push(qs[qs.length - 1].trim());
+  });
+  const openings = [];
+  asks.slice(-3).forEach(function (q) {
+    const two = q.split(/\s+/).slice(0, 2).join(" ").replace(/[,;:?]+$/, "");
+    if (WRITER_OPENING_RE.test(two) && openings.indexOf(two) < 0) openings.push(two);
+  });
+  // Three questions running on one opening word, whatever comes after it.
+  const firsts = asks.slice(-3).map(function (q) { return q.split(/\s+/)[0].toLowerCase().replace(/[^a-z']/g, ""); });
+  const same = firsts.length === 3 && firsts[0] && firsts[0] === firsts[1] && firsts[1] === firsts[2] ? firsts[0] : "";
+  // "Who pays", "who gains", "who moves ahead": ten in one practice hour. What,
+  // how and why open most questions in any interview; no other word may wear in.
+  const count = {};
+  asks.forEach(function (q) { const w = q.split(/\s+/)[0].toLowerCase().replace(/[^a-z']/g, ""); if (w) count[w] = (count[w] || 0) + 1; });
+  const worn = Object.keys(count).filter(function (w) { return count[w] >= 2 && !/^(?:what|how|why|what's)$/.test(w); });
+  return { questions: asks.length, proof: asks.slice(-WRITER_PROOF_LINES).some(function (q) { return WRITER_PROOF_RE.test(q); }),
+    openings: openings, same_word: same, worn: worn, looks_like: asks.some(function (q) { return /\blook(?:s|ed|ing)? like\b/i.test(q); }) };
+}
+
+/** What their last answers say about her last questions. Dec 26 2026, the
+ *  first whole hour the writer ran in rehearsal: each line was a good one by
+ *  itself, and together they asked one guest about smaller and smaller
+ *  details until thirty answers were "no idea". The writer sees one answer at
+ *  a time; the room can count. */
+const WRITER_BLANK_RE = /\b(?:no idea|(?:do not|don'?t|did not|didn'?t|can'?t|cannot|couldn'?t|wouldn'?t) (?:really |quite |exactly |honestly )?(?:know|remember|recall|say|tell|track|think of (?:one|any|it)|have (?:a |an |any |the |one )?(?:specific|particular|exact|good|names?|person|people|anyone|anybody|examples?|numbers?|details?|piece|story|way))|(?:have not|haven'?t) (?:seen|had) (?:a|an|any|one|that)|not sure (?:i|what|how|who)|hard to say|who knows|already (?:answered|told you))\b/i;
+const WRITER_BLANK_MAX_WORDS = 25;
+const WRITER_SHORT_WORDS = 15;
+const WRITER_EMPTIED_MAX = 6;          // questions that drew nothing, kept in front of the writer
+// The second pair of whole hours: she went back to a question that had drawn
+// nothing, in other words, and 38 of 54 such questions drew nothing again (one
+// in eight of the others did). In 778 questions of real rooms this measure
+// finds one, so it costs a guest who can talk nothing.
+const WRITER_NEAR_SHARE = 0.34;
+const WRITER_NEAR_WORDS = 2;
+const WRITER_NEAR_STOP = {};
+("a an the and or but so of to in on at for with about from by as is are was were be been being it its this that these" +
+ " those you your yours i me my we our us they their them he his she her do does did what how why when where who which" +
+ " would could should can will just really there here have has had if then than tell more one some any into out up like" +
+ " know think say said thing things people get got make made going want lot very much also because not no yes yeah well" +
+ " okay right actually kind sort mean").split(" ").forEach(function (w) { WRITER_NEAR_STOP[w] = true; });
+
+// The third set of whole hours: asked for one time, one day or one person, two
+// guests had none, said so and went on talking. No answer was empty, so she
+// asked for one again on every other turn. In 48 real interviews guests said it
+// four times in all, so this costs a guest who can talk nothing.
+const WRITER_NO_ONE_RE = /^.{0,60}?\b(?:(?:do not|don'?t|cannot|can'?t|could not|couldn'?t|did not|didn'?t) (?:really |quite |exactly |honestly |even )?(?:(?:remember|recall|think of)\b[^.?!]{0,60}\b(?:one|any|exact|exactly|specific|specifically|particular|single)|(?:have|know)\b[^.?!]{0,40}\b(?:one (?:like|in mind|exact|specific|particular|single)|exact|specific|particular|single))\b|nothing (?:specific|particular|exact) (?:comes|stands|springs)\b)/i;
+const WRITER_ONE_RE = /\b(?:one (?:time|day|morning|afternoon|evening|night|moment|person|case|customer|client|patient|candidate|student|project|job|example|choice|call|conversation|thing)|one of (?:the|those|these|them|your)|an? (?:time|day|moment|person|example) (?:when|where|who|that|of)|the (?:first|last) (?:time|one|person|thing)|(?:the|that|next) (?:day|morning|moment|night)|which (?:one|day|person|client|customer|job|character)|who (?:was|were|first|else)|(?:he|she|they|someone|somebody) (?:actually )?(?:say|said))\b/i;
+// The fourth set: told "you already asked that", she asked about it again in
+// other words. The brief that airs today owns it and moves on; so does this.
+const WRITER_ASKED_RE = /\b(?:you(?:'ve| have)? (?:(?:just|already|kind of|sort of) )*asked (?:me )?(?:about )?(?:that|this|it)\b|(?:i|we)(?:'ve| have|'d| had)? (?:just|already)(?: kind of| sort of)? (?:answered|covered|said|told you|explained|mentioned|talked about|been over|gone over|went over|touched on|discussed)\b|same question\b|asked and answered\b)/i;
+// Words for something that hurt a person. They only raise the question; whether
+// it did is the writer's to judge. The last real interview went past five such
+// moments, and a practice hour answered a widow's story with "who pays". About
+// people, never about a subject: a surgeon says "cancer" in every answer.
+const WRITER_HURT_RE = new RegExp("\\b(?:" + [
+  "died|dying|passed away|funeral|widow(?:ed|er)?|we buried|suicid\\w+|miscarr\\w+|stillborn|grie(?:f|ving)|mourn\\w*|cry|cried|crying|in tears|broke down|nervous breakdown",
+  "(?:his|her|their|my|our) (?:\\w+ )?death|(?:had|got|beat|survived|diagnosed with) (?:\\w+ )?cancer|had a (?:\\w+ )?(?:stroke|heart attack|breakdown)|in a coma|paraly[sz]ed|overdos\\w+",
+  "(?:was|were|been|am) (?:\\w+ )?(?:addicted|abused|assaulted|humiliated|homeless|bankrupt|disabled)|abusive|went bankrupt|panic attacks?|ptsd|painkillers?|suffer(?:ed|ing)|unbearable|excruciating|rock bottom",
+  "(?:i|we|he|she|they|i'm|she's|he's)(?: \\w+){0,2} (?:terrified|scared|frightened|ashamed|depressed|burn(?:ed|t)[ -]?out)|(?:was|were|got|been) (?:\\w+ )?(?:laid off|fired|divorced)",
+  "in (?:so much |constant |chronic |a lot of |terrible )?(?:pain|agony)|(?:nearly|almost) (?:died|killed|lost)|could(?:n't| not) (?:walk|breathe|move|sleep|stand|get out of bed)",
+  "(?:worst|darkest|hardest|lowest) (?:\\w+ )?(?:day|time|year|month|moment|point|period|thing) (?:of|in) (?:my|our|his|her|their) li(?:fe|ves)",
+  "(?:lost|losing) (?:everything|(?:my|our|his|her|their) (?:\\w+ )?(?:job|house|home|wife|husband|son|daughter|child|baby|father|mother|dad|mom|mum|parents?|brother|sister|friend|partner|business|company|savings|leg|arm|sight|hearing|life))",
+].join("|") + ")\\b", "i");
+/** Did something in this answer hurt somebody? By its words, crudely. */
+function writerHurt(answer) { return WRITER_HURT_RE.test(String(answer || "").replace(/[\u2018\u2019]/g, "'")); }
+// Their whole answer was a question to her: "Who is that?", "What moment?".
+// One real room in five has one, and twice in the practice hours the writer
+// handed the guest their own question back. Asked what they say, ask or hear,
+// a question is an answer.
+const WRITER_ASKS_HER_MAX_WORDS = 14;
+const WRITER_WANTS_WORDS_RE = /\b(?:questions?|ask(?:s|ed|ing)?|say(?:s|ing)?|said|tell(?:s|ing)?|told|hear|heard)\b/i;
+const WRITER_TAG_RE = /\b(?:right|okay|ok|yeah|yes|no|huh|eh|you know|you see|(?:is|are|does|do|did|was|were|has|have|can|could|would|should)n'?t (?:it|that|they|you|we|he|she))\?["')\]\u201d]*$/i;
+function writerAsksHer(answer) {
+  const text = String(answer || "").replace(/[\u2018\u2019]/g, "'").trim();
+  return /\?["')\]\u201d]*$/.test(text) && countWords(text) <= WRITER_ASKS_HER_MAX_WORDS && !WRITER_TAG_RE.test(text) && !guestAskedToRepeat(text);
+}
+const WRITER_ASKED_LOOK = 3;          // her questions before "you asked that already" that it may have been about
+const WRITER_FRONT_LOOK = 4;          // sentences in front looked back over for the way they begin
+const WRITER_FRONT_WORDS = 3;         // words that make an opening
+const WRITER_NO_ONE_LOOK = 6;         // answers looked back over
+const WRITER_NO_ONE_MAX = 2;          // of them, before she stops asking for one
+
+/** The words that say what a question is about, crudely stemmed: "company" and
+ *  "companies", "hire" and "hiring", "flag" and "flagged" are one word each. */
+function writerSubject(text) {
+  const out = {};
+  (String(text || "").toLowerCase().replace(/\u2019/g, "'").match(/[a-z0-9][a-z0-9'\-]{2,}/g) || []).forEach(function (w) {
+    if (!WRITER_NEAR_STOP[w]) out[w.replace(/(?:ing|ed|es|s|'s)$/, "").replace(/([bdfglmnprt])\1$/, "$1").replace(/e$/, "").replace(/y$/, "i")] = true;
+  });
+  return out;
+}
+
+/** Do two questions go after the same thing? By their words, crudely. */
+function writerNear(a, b) {
+  const x = Object.keys(writerSubject(a)), have = writerSubject(b);
+  const shared = x.filter(function (w) { return have[w]; }).length;
+  return shared >= WRITER_NEAR_WORDS && shared / Math.min(x.length, Object.keys(have).length) >= WRITER_NEAR_SHARE;
+}
+
+function writerAnswers(said) {
+  const turns = [];          // { ask: her question, answer: everything they said to it }
+  (said || []).forEach(function (l) {
+    if (l.indexOf("Mira: ") === 0) {
+      const hers = splitHerLine(l.slice(6));
+      turns.push({ ask: hers[1] || hers[0], answer: "" });
+      return;
+    }
+    if (!turns.length) turns.push({ ask: "", answer: "" });
+    const cut = l.indexOf(": "), t = turns[turns.length - 1];
+    t.answer += (t.answer ? " " : "") + (cut >= 0 ? l.slice(cut + 2) : l);
+  });
+  const real = turns.filter(function (t) { return t.answer.trim(); });
+  // Asking to hear a question again says nothing about its subject.
+  real.forEach(function (t) {
+    const words = t.answer.replace(/[\u2018\u2019]/g, "'");
+    t.asked = countWords(words) <= WRITER_BLANK_MAX_WORDS && WRITER_ASKED_RE.test(words);
+    t.blank = t.asked || (countWords(words) <= WRITER_BLANK_MAX_WORDS && WRITER_BLANK_RE.test(words) && !guestAskedToRepeat(words));
+  });
+  let short = 0;
+  for (let i = real.length - 1; i >= 0 && countWords(real[i].answer) < WRITER_SHORT_WORDS; i--) short += 1;
+  const last = real.length ? real[real.length - 1] : null;
+  return { last_blank: !!(last && last.blank), asked_again: !!(last && last.asked), asks_her: !!(last && !WRITER_WANTS_WORDS_RE.test(last.ask) && writerAsksHer(last.answer)), last: last ? last.answer : "",
+    no_one: real.slice(-WRITER_NO_ONE_LOOK).filter(function (t) { return WRITER_NO_ONE_RE.test(t.answer.replace(/[\u2018\u2019]/g, "'")); }).length,
+    blanks: real.slice(-4).filter(function (t) { return t.blank; }).length, short_run: short,
+    recent: real.slice(-WRITER_RECENT).map(function (t) { return t.answer; }).join(" "),
+    emptied: real.filter(function (t) { return t.blank && t.ask; }).map(function (t) { return t.ask; }).slice(-WRITER_EMPTIED_MAX) };
+}
+
+// Nothing prepared is left and the subject is used up. Told to go back to
+// what "nobody asked about", two whole hours went back to the same two things.
+const WRITER_FRESH = "Open a part of their life, their work or their opinions that has not come up at all.";
+
+// A line that cannot be used, in the words the writer is told.
+const WRITER_REFUSED = {
+  no_reply: "it was not in the form asked for",
+  no_question: "there was no question in it",
+  too_long: "the question was longer than anyone takes in once",
+  closes: "it sounded like the end of the hour",
+  asked_before: "you have asked them that already",
+  asked_and_empty: "you asked them about that before, and they had nothing to say to it",
+  asks_for_one: "it asks for one time, person or example, and they have told you more than once that they have none",
+  not_introduced: "it names something the listener has not been told about",
+  does_not_answer: "they had asked you something, and it gives them no answer",
+};
+
+/** What the writer is sent: its brief, the whole conversation, and where the
+ *  hour stands. The brief and the conversation come first and only ever grow
+ *  at the end, so the provider can reuse what it has already read. */
+function writerMessages(brief, said, state) {
+  const st = state || {};
+  const now = [];
+  const back = writerAnswers(said);
+  // Two answers with nothing in them: this subject is used up, whatever the clock says.
+  const spent = back.blanks >= 2;
+  const note = st.producer ? producerLines(st.producer, spent || back.last_blank || back.short_run >= 2, back.emptied) : [];
+  const hurt = writerHurt(back.last);
+  if (st.planned_min) now.push("Minute " + Math.max(0, Math.round(st.minute || 0)) + " of about " + st.planned_min + ".");
+  if (st.thread_turns) now.push(st.thread_turns + (st.thread_turns === 1 ? " question has" : " questions have") + " gone on this subject so far.");
+  // Dec 26 2026, first bench run: told a planned subject was "due: turn to it
+  // now", the writer left a live answer 17 times in 24 and lost 12 of 14 of
+  // those to the line that aired. So the clock has three positions, and only
+  // the last one is an order.
+  if (back.asked_again) {
+    now.push("They have just told you that this has been asked and answered. Own it in a few plain words, with no excuse, and leave the whole subject for good. " +
+      (st.next_planned ? "Cross over to the next subject: " + st.next_planned : WRITER_FRESH));
+  } else if (spent) {
+    now.push("They have come up empty more than once: this line of questions is used up, and so is everything as small as it. Leave it for good. " +
+      (st.next_planned ? "Cross over to the next subject: " + st.next_planned : WRITER_FRESH));
+  } else if (st.next_planned && st.next_due === 2) {
+    now.push("The hour is behind: leave this subject on this turn, unless the last answer ended on something painful or on a question to you. The next subject: " + st.next_planned);
+  } else if (!st.next_planned && (st.thread_turns || 0) >= WRITER_THREAD_MAX) {
+    now.push("This subject has had its share. Unless the last answer opened something new, leave it. " + WRITER_FRESH);
+  } else if (st.next_planned && st.next_due) {
+    now.push("The clock allows a change of subject. If the last answer holds a surprise, a claim, a feeling or an unfinished story, ask about that first; leave only if it holds none. The next subject: " + st.next_planned);
+  } else {
+    now.push("There is time to stay on this subject.");
+  }
+  if (!spent && back.last_blank && !back.asked_again) {
+    // Told only to ask "something bigger", she left what they had said behind on
+    // half of these turns (one in four otherwise), and one in three drew nothing again.
+    now.push("They have just said they do not know or remember. Leave that detail for good, and anything as small as it. Go back to the last thing they told you that had some life in it, and ask something bigger about that: how it worked, why they did it that way, what came of it.");
+  } else if (!spent && !back.asked_again && back.short_run >= 2) {
+    now.push("Their last " + back.short_run + " answers were a few words each: the questions were too small. Ask one they could talk about for a minute.");
+  }
+  if (back.no_one >= WRITER_NO_ONE_MAX) {
+    now.push("They have told you more than once that no one time, person or example comes to mind. Do not ask for another. Ask how it usually goes, why it is so, what they make of it, or what they would change.");
+  }
+  if (back.emptied.length) {
+    now.push("You have asked these and they had nothing to say to them: \u201c" + back.emptied.join("\u201d \u201c") + "\u201d Nothing near them again, in any words.");
+  }
+  const habits = writerHabits(said);
+  if (!hurt && !spent && !back.last_blank && !back.asked_again && !back.asks_her && habits.questions >= WRITER_PROOF_LINES && !habits.proof) {
+    now.push("In your last " + WRITER_PROOF_LINES + " questions you have not asked how they know something. If this answer states as plain fact a thing a listener could act on or be misled by (what something does to a body, what it earns, that it is safe, what somebody did), this line is about that, named in their words and never as if it were settled: how they know, who else has checked it, or the person it did not work for. If it holds nothing of the kind, forget this.");
+  }
+  // Dec 26 2026, third bench run: told "none this time" after every sentence
+  // in front, the writer lost the ones a question leans on; told nothing, a
+  // sentence in front of every question is the old habit back.
+  // Dec 26 2026, first whole hours: invited to bring one, it did so on seven
+  // lines in a hundred, and the hour read as a survey. So the room says which
+  // lines have one, sooner after an answer that ran long.
+  if (back.asks_her) {
+    // Told only to answer, it wrote the answer into the question or left it out,
+    // and seven of nine such lines had to be refused.
+    now.push("They have answered you with a question, and nothing else. The sentence in front is your answer to it, in plain words of your own: what you meant, who or what something is, or yes or no (move: answer, front: answer). Then ask what you had asked again, more simply, or something easier. Never hand their question back to them.");
+  } else if (hurt && !back.asked_again) {
+    now.push("Something in that answer may have hurt them, or somebody they told you about. If it did, this line goes there before anything else, whatever the clock says: a few plain words in front that meet it, the way a decent person would across a table, and a question that stays with that person. If it was only a word in passing, ask your question alone.");
+  } else if ((st.lead_run || 0) >= WRITER_LEADS_MAX) {
+    now.push("Your last " + st.lead_run + " lines each had a sentence in front of the question. This one is the question alone, unless they asked you something.");
+  } else if ((st.bare_run || 0) >= ((st.answer_words || 0) >= WRITER_LONG_ANSWER ? 1 : WRITER_BARE_MAX)) {
+    const last = (st.last_fronts || []).filter(function (f) { return WRITER_FRONTS.indexOf(f) >= 0; }).slice(-1)[0];
+    now.push("This line has a sentence in front of its question: your own view, a fact, the case you are about to ask about, or, where something hurt or was funny, a few words that meet it. Whichever this answer gives you" +
+      (last && last !== "link" ? ", but not " + (last === "own" ? "your own view" : "a " + last) + ", which you used last" : "") +
+      ". What they said or did, in their words or yours, is not one, unless you are crossing to a new subject or setting two things they said side by side.");
+  } else {
+    now.push("This line is the question alone, unless the question cannot stand without a sentence in front of it.");
+  }
+  // Dec 27 2026, five practice hours: told "the question alone", she changed the
+  // subject with nothing in front, and a listener could follow 35 in 100 of
+  // those lines, against 61 of the ones that said first what the new subject was.
+  if (st.next_planned && (st.next_due || spent || back.asked_again)) {
+    now.push("If this line changes the subject, it has one sentence in front whatever this note says above: what the new subject is, for a listener who has never heard of it. Not what they have just told you, and not that it is a subject or that it comes next: just say it.");
+  }
+  const fronts = writerBefores(said).slice(-WRITER_FRONT_LOOK).map(writerOpening).filter(Boolean);
+  if (fronts.length) {
+    now.push("Your last sentences in front began \u201c" + fronts.filter(function (f, i) { return fronts.indexOf(f) === i; }).join("\u201d, \u201c") + "\u201d. If this line has one, it begins with none of those" +
+      (writerBefores(said).slice(-WRITER_FRONT_LOOK).some(writerExpected) ? ", and does not say what you had expected in any other words" : "") + ".");
+  }
+  if (habits.openings.length) {
+    now.push("Your last questions began \u201c" + habits.openings.join("\u201d, \u201c") + "\u201d. Begin this one another way.");
+  }
+  if (habits.worn.length) now.push("You have begun two or more of your last ten questions with \u201c" + habits.worn.join("\u201d, \u201c") + "\u201d. Not this one.");
+  if (habits.same_word) now.push("The last three all began with \u201c" + habits.same_word + "\u201d. This one does not.");
+  if (habits.looks_like) now.push("You have asked lately what something looks like. Do not ask that now.");
+  // A move made twice is a habit by the third time, whatever it is, and two
+  // questions in close are enough before the host steps back.
+  const moves = (st.last_moves || []).slice(-2);
+  if (moves.length === 2 && WRITER_CLOSE_MOVES.indexOf(moves[0]) >= 0 && WRITER_CLOSE_MOVES.indexOf(moves[1]) >= 0) {
+    now.push("Your last two questions went in close. Step back with this one: why, stakes, meaning, gap or evidence, or on to the next subject.");
+  } else if (moves.length === 2 && moves[0] && moves[0] === moves[1] && moves[0] !== "answer") {
+    now.push("Your last two questions made the same move (" + moves[0] + "). Make a different one, in a different shape of sentence.");
+  } else if (moves.length && moves[moves.length - 1] === "instance") {
+    now.push("Your last question asked for a real case. Do not ask for another now.");
+  }
+  if (st.note) now.push(st.note);
+  if (st.refused) now.push("You wrote \u201c" + st.refused.ask + "\u201d for this turn and it was turned down: " + st.refused.why + ". Write a different one.");
+  return [
+    { role: "system", content: String(brief || "") },
+    { role: "user", content: "THE CONVERSATION SO FAR\n" + (said || []).join("\n") +
+        (note.length ? "\n\nYOUR PRODUCER'S NOTE, written before their last answer\n" + note.join("\n") : "") +
+        "\n\nWHERE THE HOUR STANDS\n" + now.join("\n") + "\n\nWrite the next line." },
+  ];
+}
+
+// ---------------------------------------------------------------------------
+// The producer in her ear (Dec 26 2026): the shape of the hour
+// ---------------------------------------------------------------------------
+//
+// The writer has about a second and sees the last answer best. Its first
+// whole hours were made of good lines that went round in a circle: who pays,
+// asked five ways after it had been answered, and the episode's own subject
+// reached in the last ten minutes. No clock can see that. So a second, slower
+// call reads the whole hour while the guest is talking (everything up to her
+// last question) and leaves a note (prompts/producer_note.txt): what is
+// finished, what they said that nobody followed, what the hour still lacks,
+// where to go next and by which door. Her line is never held for it. These
+// functions are pure, like the writer's; the bench calls the same ones.
+const PRODUCER_LACKS = {
+  person: "to know who this is, what they want and what it has cost them",
+  story: "one thing that happened, told from its start to how it came out",
+  reason: "why they did the unusual thing, or believe what most people do not",
+  picture: "one thing they do, made so clear that a listener could explain it to somebody else",
+  test: "how they know the claim that matters most, and what a sensible person who disagrees would say",
+  use: "something a listener will still be thinking about tomorrow",
+};
+
+function producerMessages(brief, said, state) {
+  const st = state || {};
+  const lines = (said || []).slice();
+  while (lines.length && lines[lines.length - 1].indexOf("Mira: ") !== 0) lines.pop();
+  const clock = [];
+  if (st.planned_min) {
+    clock.push("Minute " + Math.max(0, Math.round(st.minute || 0)) + " of about " + st.planned_min +
+      (st.closing_at ? "; the closing questions begin at about minute " + Math.round(st.closing_at) : "") + ".");
+  }
+  const planned = st.planned || [], reached = st.reached || [];
+  if (planned.length) {
+    const left = planned.map(function (_q, i) { return i; }).filter(function (i) { return reached.indexOf(i) < 0; });
+    const named = function (list) { return list.length ? list.map(function (i) { return i + 1; }).join(", ") : "none"; };
+    clock.push("Prepared subjects she has reached: " + named(reached.slice().sort(function (a, b) { return a - b; })) + ". Still to come: " + named(left) + ".");
+  }
+  const emptied = writerAnswers(said).emptied;
+  if (emptied.length) clock.push("Questions they had nothing to say to, which are finished and never open: \u201c" + emptied.join("\u201d \u201c") + "\u201d");
+  return [
+    { role: "system", content: String(brief || "") },
+    { role: "user", content: "THE CONVERSATION SO FAR\n" + lines.join("\n") + "\n\nTHE CLOCK\n" + clock.join("\n") +
+        "\n\nThe guest is answering her last question now. Write your note." },
+  ];
+}
+
+/** The producer's JSON as a note, or null when there is nothing in it. */
+function readProducerNote(text, planned) {
+  const m = String(text || "").match(/\{[\s\S]*\}/);
+  if (!m) return null;
+  let o;
+  try { o = JSON.parse(m[0]); } catch (err) { return null; }
+  const count = Number(planned) || 0;
+  function clean(v, words) {
+    return String(v === undefined || v === null ? "" : v).replace(/\s+/g, " ").trim().split(" ").slice(0, words).join(" ").replace(/[.;,\s]+$/, "");
+  }
+  function list(v, max, words) {
+    return (Array.isArray(v) ? v : []).map(function (x) { return clean(x, words); }).filter(Boolean).slice(0, max);
+  }
+  const go = Math.round(Number(o.go));
+  const lacks = clean(o.lacks, 1).toLowerCase();
+  const note = {
+    finished: list(o.finished, 5, 14), open: list(o.open, 3, 22),
+    covered: (Array.isArray(o.covered) ? o.covered : []).map(function (x) { return Math.round(Number(x)); })
+      .filter(function (k, i, all) { return k >= 1 && k <= count && all.indexOf(k) === i; }),
+    lacks: PRODUCER_LACKS[lacks] ? lacks : "", point: clean(o.point, 24), go: go >= 1 && go <= count ? go : 0,
+    door: clean(o.door, 24), aim: clean(o.aim, 30), careful: clean(o.careful, 30),
+  };
+  return note.finished.length || note.open.length || note.point || note.aim ? note : null;
+}
+
+/** What the producer calls unasked, without what was asked and drew nothing. */
+function producerOpen(note, emptied) {
+  return ((note && note.open) || []).filter(function (o) {
+    return !(emptied || []).some(function (q) { return writerNear(o, q); });
+  });
+}
+
+/** The note as the writer reads it: what is used up, what to mind, and, when
+ *  the last answer gave nothing, what nobody asked about. What the producer
+ *  makes of the subject and of the hour moves the clock (withProducer) and is
+ *  not shown. Dec 26 2026, bench g1: shown all of it, the writer left the last
+ *  answer for the producer's idea, and a listener preferred its line in 25 of
+ *  60 moments, against 34 of 59 with no note at all. */
+function producerLines(note, empty, emptied) {
+  const out = [];
+  const open = producerOpen(note, emptied);
+  if (note.finished && note.finished.length) out.push("Finished, not to be asked again in any words: " + note.finished.join("; ") + ".");
+  if (empty && open.length) out.push("They said this earlier and nobody asked about it: " + open.join("; ") + ".");
+  if (note.careful) out.push("Careful: " + note.careful + ".");
+  return out;
+}
+
+/** Where the hour stands with the producer's note laid over the clock: which
+ *  subject comes next and by which door. The clock keeps the last word: when
+ *  the hour is behind, only a prepared subject will do. */
+function withProducer(state, note) {
+  const st = Object.assign({}, state || {});
+  if (!note) return st;
+  st.producer = note;
+  const planned = st.planned || [], reached = st.reached || [], open = producerOpen(note, st.emptied);
+  const way = (note.door ? "; a way in: " + note.door : "") + (note.aim ? "; what the listener wants from it: " + note.aim : "");
+  const k = (note.go || 0) - 1;
+  if (k >= 0 && planned[k] && reached.indexOf(k) < 0 && st.next_planned) {
+    st.next_index = k;
+    st.next_planned = planned[k] + way;
+  } else if (k < 0 && open.length && (st.next_due || 0) < 2) {
+    st.next_index = -1;
+    st.next_planned = "something they said that nobody followed up, " + open[0] + way;
+  }
+  if (!note.point && st.next_planned && !st.next_due) st.next_due = 1;
+  return st;
+}
+
+/** The writer's JSON, or null when there is no usable question in it. */
+function readWriterReply(text) {
+  const m = String(text || "").match(/\{[\s\S]*\}/);
+  if (!m) return null;
+  let o;
+  try { o = JSON.parse(m[0]); } catch (err) { return null; }
+  function clean(v) { return String(v === undefined || v === null ? "" : v).replace(/\s+/g, " ").trim(); }
+  const out = { detail: clean(o.detail), move: clean(o.move).toLowerCase(), front: clean(o.front).toLowerCase(),
+    before: clean(o.before), ask: clean(o.ask) };
+  return out.ask ? out : null;
+}
+
+function writerWords(text) { return (String(text || "").match(/[A-Za-z0-9'\u2019\-]+/g) || []).length; }
+
+/** Words of theirs a line can be tied to, crudely stemmed. */
+function writerStems(text) {
+  const out = {};
+  (String(text || "").toLowerCase().replace(/\u2019/g, "'").match(/[a-z0-9][a-z0-9'\-]{2,}/g) || []).forEach(function (w) {
+    if (!PLAN_STOPWORDS[w]) out[w.replace(/(?:ing|ed|es|s|'s)$/, "")] = true;
+  });
+  return out;
+}
+
+/** The share of question a's words that question b also carries. */
+function writerOverlap(a, b) {
+  const want = Object.keys(writerStems(a));
+  if (want.length < 3) return 0;
+  const have = writerStems(b);
+  return want.filter(function (w) { return have[w]; }).length / want.length;
+}
+
+/** The same few words, however they are stopped: too short to weigh by share. */
+function writerSame(a, b) {
+  function words(t) {
+    return (String(t || "").toLowerCase().replace(/\u2019/g, "'").match(/[a-z0-9']+/g) || []).join(" ").replace(/^(?:(?:and|so|but|then|now|well) )+/, "");
+  }
+  const mine = words(a);
+  return !!mine && mine === words(b);
+}
+
+/** Her sentences in front of a question so far. */
+function writerBefores(said) {
+  return (said || []).filter(function (l) { return l.indexOf("Mira: ") === 0; })
+    .map(function (l) { return splitHerLine(l.slice(6))[0]; }).filter(Boolean);
+}
+
+/** How a sentence begins, in its first few words. */
+function writerOpening(text) {
+  const words = String(text || "").toLowerCase().replace(/\u2019/g, "'").match(/[a-z0-9']+/g) || [];
+  return words.length > WRITER_FRONT_WORDS ? words.slice(0, WRITER_FRONT_WORDS).join(" ") : "";
+}
+
+/** What she had expected is one opening however it is put: "I would have
+ *  thought" came after "I would have expected" in every practice hour, and
+ *  the two made a third of her sentences in front in one of them. */
+const WRITER_EXPECTED_RE = /^i(?:'d|'ve| would| had| have| keep| kept)?(?: have)?(?: been| always| half| still| only)? (?:expect|guess|assum|thought|thinking|imagin|suppos|figured|pictured)/i;
+function writerExpected(text) { return WRITER_EXPECTED_RE.test(String(text || "").replace(/\u2019/g, "'").trim()); }
+function writerOpensAlike(a, b) {
+  const first = writerOpening(a);
+  return !!first && (first === writerOpening(b) || (writerExpected(a) && writerExpected(b)));
+}
+
+/** Do two questions share one long run of words? "What have you watched happen
+ *  to a buyer's money that would" was asked twice in a practice hour with two
+ *  endings, and weighing all their words let the second through. */
+function writerSharesRun(a, b) {
+  function words(t) { return String(t || "").toLowerCase().replace(/\u2019/g, "'").match(/[a-z0-9'\-]+/g) || []; }
+  const x = words(a), y = words(b);
+  for (let i = 0; i + WRITER_RUN_WORDS <= x.length; i++) {
+    for (let j = 0; j + WRITER_RUN_WORDS <= y.length; j++) {
+      let n = 0;
+      while (i + n < x.length && j + n < y.length && x[i + n] === y[j + n]) n += 1;
+      if (n >= WRITER_RUN_WORDS && Object.keys(writerSubject(x.slice(i, i + n).join(" "))).length >= WRITER_RUN_SUBJECT) return true;
+    }
+  }
+  return false;
+}
+const WRITER_RUN_WORDS = 8;       // the same words in a row that make it the same question
+const WRITER_RUN_SUBJECT = 4;     // when this many of them say what it is about
+
+/** Has she asked this already? Most of the words of one are in the other,
+ *  whichever of the two is the longer, or one long run of them is. Five of the
+ *  words that say what a question is about, and over half of the shorter one's,
+ *  is the same question put another way: of the eight pairs this adds in ten
+ *  practice hours six were, one of them the guest's "you asked that already",
+ *  and in 1,127 questions of real rooms it adds none. */
+function writerAsked(a, b) {
+  if (writerSame(a, b) || writerSharesRun(a, b)) return true;
+  const x = writerOverlap(a, b), y = writerOverlap(b, a);
+  if (Math.max(x, y) >= 0.8 && Math.min(x, y) >= 0.6) return true;
+  const mine = Object.keys(writerSubject(a)), have = writerSubject(b), theirs = Object.keys(have).length;
+  const shared = mine.filter(function (w) { return have[w]; }).length, few = Math.min(mine.length, theirs);
+  if (shared >= WRITER_SHARE_WORDS && shared / few >= WRITER_SHARE) return true;
+  return few >= 4 && shared / few >= 0.8 && shared / Math.max(mine.length, theirs) >= 0.6;
+}
+const WRITER_SHARE_WORDS = 5;
+const WRITER_SHARE = 0.55;
+
+/** Is this sentence little more than what they have just said? */
+function writerEchoes(before, answer) {
+  const mine = Object.keys(writerStems(before));
+  if (!mine.length || !answer) return false;
+  const theirs = writerStems(answer);
+  return mine.filter(function (w) { return theirs[w]; }).length / mine.length >= WRITER_ECHO_SHARE;
+}
+
+/** A name as a transcript might spell it: sounds, not letters. */
+function writerSound(word) {
+  const w = String(word || "").toLowerCase().replace(/[^a-z0-9]/g, "").replace(/ph/g, "f").replace(/ck|c|q/g, "k").replace(/z/g, "s").replace(/y/g, "i");
+  return w.slice(0, 1) + w.slice(1).replace(/[aeiouhw]/g, "").replace(/(.)\1+/g, "$1");
+}
+
+/** Names in a line that the notes hold and nobody has said aloud. Dec 26 2026,
+ *  benches g1 and g2: one line in ten asked about a firm, a product or an
+ *  earlier guest that only the notes knew, as if the listener had heard of
+ *  it, and nearly every one lost to the line that aired. */
+const WRITER_NOT_NAMES_RE = /^(?:I|I'\w+|AI|A\.?I\.?|Mira|Mira's|OK|TV|US|U\.S\.|UK|English|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|January|February|March|April|May|June|July|August|September|October|November|December|Christmas)$/;
+function writerUnheard(text, heard, notes) {
+  const out = [];
+  const said = String(heard || "");
+  const flat = said.toLowerCase().replace(/[^a-z0-9]/g, "");
+  let words = null, sounds = "";
+  writerSentences(text).forEach(function (sentence) {
+    (sentence.match(/[A-Za-z0-9][A-Za-z0-9'\u2019.\-]*/g) || []).forEach(function (raw, i) {
+      const w = raw.replace(/\u2019/g, "'").replace(/'s$/, "").replace(/[.'\-]+$/, "");
+      if (!/[A-Z]/.test(w) || WRITER_NOT_NAMES_RE.test(w) || out.indexOf(w) >= 0) return;
+      // The first word of a sentence is a name only when it could be nothing else.
+      if (i === 0 && !/[A-Z0-9].*[A-Z]/.test(w)) return;
+      const notes_ = String(notes || "");
+      if (notes_.indexOf(w) < 0 || new RegExp("\\b" + w.toLowerCase().replace(/[^a-z0-9]/g, ".") + "\\b").test(notes_)) return;
+      const key = w.toLowerCase().replace(/[^a-z0-9]/g, "");
+      if (!words) {
+        words = said.toLowerCase().match(/[a-z0-9]+/g) || [];
+        sounds = words.map(writerSound).join("");
+      }
+      const sound = writerSound(key);
+      if (words.indexOf(key) >= 0 || (key.length > 3 && flat.indexOf(key) >= 0) || (sound.length > 3 && sounds.indexOf(sound) >= 0)) return;
+      out.push(w);
+    });
+  });
+  return out;
+}
+
+/** What has been said aloud, by either of them, as one text. */
+function writerHeard(said) {
+  return (said || []).map(function (l) { const cut = l.indexOf(": "); return cut >= 0 ? l.slice(cut + 2) : l; }).join(" ");
+}
+
+const WRITER_YOU_SAID_RE = /\byou(?:'ve| have|'d| had)? (?:just |once |already |also )?(?:said|mentioned|told|called|described|talked|wrote|named)\b/i;
+const WRITER_SAID_SHARE = 0.5;        // of the words in "you said ...", this many must have been said
+const WRITER_LINK_SHARE = 0.34;       // and in any other sentence that points back at what they said
+/** Does a sentence point back at something they have not said here? */
+function writerPutsWords(before, front, heard) {
+  const quotes = WRITER_YOU_SAID_RE.test(before);
+  if (front !== "link" && !quotes) return false;
+  const mine = Object.keys(writerStems(String(before).replace(WRITER_YOU_SAID_RE, " ")));
+  if (mine.length < 3 || !heard) return false;
+  const have = writerStems(heard);
+  return mine.filter(function (w) { return have[w]; }).length / mine.length < (quotes ? WRITER_SAID_SHARE : WRITER_LINK_SHARE);
+}
+
+const WRITER_INVITES_RE = /^(?:(?:so|and|then|now),? )?(?:tell|walk|describe|explain|give|show|talk)\b/i;
+
+/** A line in its sentences. "Dr." and "A.I." end none. */
+function writerSentences(text) {
+  const out = [];
+  (String(text || "").match(/[\s\S]*?[.!?\u2026]["')\]\u201d\u2019]?(?=\s|$)|[\s\S]+$/g) || []).forEach(function (piece) {
+    const part = piece.trim();
+    if (!part) return;
+    if (out.length && /(?:^|\s)(?:dr|mr|mrs|ms|st|vs|no|inc|(?:[a-z]\.)+[a-z])\.$/i.test(out[out.length - 1])) out[out.length - 1] += " " + part;
+    else out.push(part);
+  });
+  return out;
+}
+
+/** Staying on a subject, does the sentence in front only tell them their own
+ *  story? Dec 27 2026: in five practice hours a reader marked 38 in 100 of her
+ *  sentences in front as saying the answer back, and no question asked alone.
+ *  They reported what the guest had just said or done ("you said ...", "they
+ *  already know ..."). An imagined case was never marked, and her own view
+ *  only where a second clause turned it back into theirs (writerOwnPart). In
+ *  1,177 bench lines a producer preferred such a line in 64 of 100, against 78
+ *  for a question alone, and a listener could not tell them apart (56, 55).
+ *  What they said longer ago is a link, and is kept. */
+const WRITER_OWN_RE = /^(?:(?:and|but|so|now|honestly),? )?(?:i|i['\u2019]\w+|my|to me|for me|as an ai|imagine|picture|suppose|say|think of|take|let['\u2019]?s say|if|most (?:people|\w+s)|anyone|nobody)\b/i;
+const WRITER_RECENT = 2;              // answers back that are still "just now"
+const WRITER_TOLD_SHARE = 0.5;        // of the words in "you said ...", this many are out of those
+const WRITER_NOTHING_NEW = 0.7;       // of the words in any other statement, this many have been said already
+function writerTells(before, front, recent, heard) {
+  if (WRITER_OWN_RE.test(before)) return false;
+  const quotes = WRITER_YOU_SAID_RE.test(before);
+  if (!quotes && front === "case") return false;
+  const mine = Object.keys(writerStems(String(before).replace(WRITER_YOU_SAID_RE, " "))), have = writerStems(quotes ? recent : heard);
+  if (!mine.length) return quotes;
+  return mine.filter(function (w) { return have[w]; }).length / mine.length >= (quotes ? WRITER_TOLD_SHARE : WRITER_NOTHING_NEW);
+}
+
+/** Her own view without the clause that turns it back into their summary:
+ *  "I had expected one thing, but it sounds like another". */
+function writerOwnPart(before) {
+  if (!/^i\b/i.test(before)) return before;
+  return before.replace(/,? (?:but|and|yet|so)\b[^.?!]*\b(?:sounds?|seems?|feels?|looks?) (?:like|as if|to|that)\b[^.?!]*/i, "");
+}
+
+/** The figures in a sentence that are in neither the notes nor the talk. */
+function writerFigures(before, known) {
+  const have = String(known || "").toLowerCase().replace(/,/g, "");
+  return (String(before || "").toLowerCase().replace(/,/g, "").match(WRITER_FIGURE_RE) || [])
+    .filter(function (f) { return have.indexOf(f) < 0; });
+}
+
+/**
+ * The words she will say, or none. `line` is "" when the reply cannot be
+ * used (she then speaks for herself, as she does today); `faults` names what
+ * was cut or refused, for the trace and the bench. Never the guest's words.
+ */
+function writerLine(reply, answer, asked, state) {
+  const st = state || {};
+  const faults = [];
+  if (!reply || !reply.ask) return { line: "", ask: "", before: "", faults: ["no_reply"] };
+  // One question: the first whole one, and nothing after it.
+  let ask = reply.ask, before = reply.before;
+  const qs = ask.match(/[^?]*\?/g) || [];
+  if (qs.length > 1) { faults.push("two_questions"); ask = qs[0].trim(); }
+  // A sentence tucked in with the question is a sentence in front, held to the
+  // same rules: half the "you just said" lines came in this way. An invitation
+  // to talk is a question already, so what follows it is the second one.
+  const parts = writerSentences(ask);
+  if (parts.length > 1) {
+    const invited = parts.filter(function (x) { return WRITER_INVITES_RE.test(x); })[0];
+    if (invited && invited !== parts[parts.length - 1]) { faults.push("two_questions"); ask = invited; parts.length = parts.indexOf(invited); }
+    else ask = parts.pop();
+    if (!before) before = parts.join(" ");
+  }
+  if (ask.indexOf("?") < 0) {
+    if (/^(?:tell|take|walk|describe|explain|give|show|say|talk)\b/i.test(ask)) ask = ask.replace(/[.!\s]*$/, "") + ".";
+    else return { line: "", ask: "", before: "", faults: ["no_question"] };
+  }
+  if (writerWords(ask) > WRITER_ASK_MAX_WORDS) return { line: "", ask: "", before: "", faults: ["too_long"] };
+  if (SIGN_OFF_RE.test(ask) || CLOSING_ROUND_RE.test(ask) || MIRA_HOLD_RE.test(ask)) return { line: "", ask: "", before: "", faults: ["closes"] };
+  // A guest who asks what she meant is asked the same thing again, more simply.
+  const earlier = st.asks_her && reply.move === "answer" ? (asked || []).slice(0, -1) : (asked || []);
+  // Told "you asked that already", she asked it a third time in new words: then
+  // nothing near the questions just before counts as a new one.
+  const again = earlier.some(function (q) { return writerAsked(ask, q); }) ||
+    (st.asked_again && reply.move !== "answer" && (asked || []).slice(-WRITER_ASKED_LOOK).some(function (q) { return writerNear(ask, q); }));
+  if (again) return { line: "", ask: "", before: "", faults: ["asked_before"] };
+  if (reply.move !== "answer" && (st.emptied || []).some(function (q) { return writerNear(ask, q); })) {
+    return { line: "", ask: "", before: "", faults: ["asked_and_empty"] };
+  }
+  if (reply.move !== "answer" && (st.no_one || 0) >= WRITER_NO_ONE_MAX && WRITER_ONE_RE.test(ask)) {
+    return { line: "", ask: "", before: "", faults: ["asks_for_one"] };
+  }
+  if (WRITER_MOST_RE.test(ask)) faults.push("asks_for_the_most");
+  // A name only the notes know: a sentence in front may bring it in, with a
+  // word on what it is; a question about it out of nowhere may not be asked.
+  if (st.heard && st.known) {
+    const brings = before && (reply.move === "next" || reply.front === "fact") ? before : "";
+    if (writerUnheard(ask, st.heard + " " + brings, st.known).length) return { line: "", ask: "", before: "", faults: ["not_introduced"] };
+  }
+  // They asked her something, and the line does not answer it: she answers.
+  if ((reply.move === "answer" && !before) || (st.asks_her && reply.move !== "answer")) return { line: "", ask: "", before: "", faults: ["does_not_answer"] };
+  if (before) {
+    before = writerOwnPart(before);
+    // A few words that meet something painful are not a summary of it, when
+    // there was something painful: "that quiet room sounds heavy" met nothing.
+    const meets = writerHurt(answer) && (reply.front === "meet" || reply.move === "moment") && writerWords(before) <= WRITER_MEET_MAX_WORDS;
+    let why = "";
+    if (before.indexOf("?") >= 0) why = "before_is_a_question";
+    else if (writerWords(before) > (reply.move === "next" || reply.move === "answer" ? WRITER_SIGNPOST_MAX_WORDS : WRITER_BEFORE_MAX_WORDS)) why = "before_too_long";
+    else if (SIGN_OFF_RE.test(before) || CLOSING_ROUND_RE.test(before) || MIRA_HOLD_RE.test(before)) why = "before_closes";
+    else if (WRITER_PRAISE_RE.test(before)) why = "before_praises";
+    else if (WRITER_LIFE_RE.test(before)) why = "before_claims_a_life";
+    else if (reply.move !== "answer" && WRITER_ANNOUNCES_RE.test(before)) why = "before_announces";
+    else if (reply.front !== "case" && st.known && writerFigures(before, st.known).length) why = "before_figure_unsourced";
+    else if (reply.move !== "answer" && !meets && WRITER_SUMMARY_RE.test(before)) why = "before_sums_up";
+    else if (reply.move !== "answer" && reply.move !== "gap" && !/^i\b/i.test(before) && writerEchoes(before, answer)) why = "before_echoes";
+    else if (reply.move !== "answer" && writerPutsWords(before, reply.front, st.heard)) why = "before_not_said";
+    // The same sentence of theirs, quoted back for the third and fourth time.
+    else if (reply.move !== "answer" && (st.befores || []).some(function (b) { return writerSame(before, b) || (writerOverlap(before, b) >= 0.7 && writerOverlap(b, before) >= 0.7); })) why = "before_used";
+    else if (st.heard && st.known && reply.move !== "next" && reply.front !== "fact" && writerUnheard(before, st.heard, st.known).length) why = "before_not_introduced";
+    else if (WRITER_LINKS.indexOf(reply.move) < 0 && !meets && writerTells(before, reply.front, st.recent || answer, st.heard)) why = "before_tells_them";
+    // "I would have expected": ten times in one practice hour, a formula by the third.
+    // The sentence that carries a listener over to a new subject is kept.
+    else if (reply.move !== "answer" && reply.move !== "next" && !meets &&
+             (st.befores || []).slice(-WRITER_FRONT_LOOK).some(function (b) { return writerOpensAlike(before, b); })) why = "before_same_opening";
+    else if ((st.lead_run || 0) >= WRITER_LEADS_MAX && !meets && reply.move !== "answer" && reply.move !== "next") why = "before_too_often";
+    if (why) { faults.push(why); before = ""; }
+  }
+  if (reply.move !== "next" && reply.detail && answer && writerOverlap(reply.detail, answer) < 0.6 &&
+      Object.keys(writerStems(reply.detail)).length >= 3) faults.push("detail_not_said");
+  if (before && !/[.!\u2026]["')\]]?$/.test(before)) before += ".";
+  return { line: (before ? before + " " : "") + ask, ask: ask, before: before, faults: faults };
+}
+
+/** What the closing round asks of the writer: the one sentence between their
+ *  answer and the next fixed question, and whether they answered. */
+function writerRoundMessages(brief, said, state) {
+  const st = state || {};
+  const now = [];
+  if (st.asked) now.push("The closing question they have just heard: " + st.asked);
+  if (st.first) now.push("This is where the closing questions begin. Your sentence may also say, in your own words, that you have a few last ones.");
+  now.push("The question that follows your sentence, already written: " + (st.next || ""));
+  return [
+    { role: "system", content: String(brief || "") },
+    { role: "user", content: "THE END OF THE CONVERSATION\n" + (said || []).slice(-WRITER_ROUND_LINES).join("\n") +
+        "\n\nWHERE THE CLOSE STANDS\n" + now.join("\n") + "\n\nWrite the sentence, or leave it empty." },
+  ];
+}
+const WRITER_ROUND_LINES = 8;
+const WRITER_ROUND_MAX_WORDS = 20;
+
+/** The round writer's JSON: { before, answered }, `before` "" when it cannot be used. */
+function readRoundReply(text) {
+  const m = String(text || "").match(/\{[\s\S]*\}/);
+  if (!m) return null;
+  let o;
+  try { o = JSON.parse(m[0]); } catch (err) { return null; }
+  let before = String(o.before === undefined || o.before === null ? "" : o.before).replace(/\s+/g, " ").trim();
+  const faults = [];
+  if (before) {
+    let why = "";
+    if (before.indexOf("?") >= 0) why = "before_is_a_question";
+    else if (writerWords(before) > WRITER_ROUND_MAX_WORDS) why = "before_too_long";
+    else if (WRITER_PRAISE_RE.test(before)) why = "before_praises";
+    else if (WRITER_SUMMARY_RE.test(before)) why = "before_sums_up";
+    else if (SIGN_OFF_RE.test(before) || /\b(?:thank you|thanks|goodbye)\b/i.test(before)) why = "before_closes";
+    if (why) { faults.push(why); before = ""; }
+  }
+  if (before && !/[.!\u2026]["')\]]?$/.test(before)) before += ".";
+  return { before: before, answered: o.answered !== false, faults: faults };
+}
+
+// ---------------------------------------------------------------------------
+// The line writer at work in the room (Dec 26 2026)
+// ---------------------------------------------------------------------------
+//
+// Off unless the run row says otherwise: grok_session_log.line_writer =
+// {on, brief, round_brief, model, effort, deliver}, written by the fire step.
+// Then the words of each ordinary turn of hers are written before she says
+// them.
+//   * The writing starts when the guest goes quiet, on the words the room
+//     already has, so the line is usually there when the room decides that
+//     the turn is hers. Words that land after a draft was started, past a
+//     couple, mean a new draft; the old one is dropped.
+//   * A line refused by writerLine is asked for once more, with the reason.
+//   * The room waits for a line that is on its way at most WRITER_WAIT_MS. When
+//     it is late or was refused, an earlier line for the same answer stands in,
+//     if one was finished and they have not answered it since. Failing that,
+//     and with nothing left to ask on this subject, the next prepared question
+//     goes. Otherwise she speaks for herself, as she does without the writer.
+//   * Everything that outranks a question of hers outranks this: a hold, a
+//     rejoin, a guest's press, a request to hear it again or to look something
+//     up, a guest who asks to stop, a co-host, her opening and her goodbye.
+//   * In the closing round the questions are fixed. The room hands her their
+//     words, and the writer supplies only the sentence in front of them.
+//   * While the guest talks, the producer (line_writer.producer on the row)
+//     writes its note on the hour up to her last question. The next line has
+//     whichever note is in hand; nothing waits for one.
+// The trace names moves, faults and times, never a word of anybody's.
+const WRITER_URL = "https://api.x.ai/v1/chat/completions";
+const WRITER_MODEL = "grok-4.3";
+const WRITER_TIMEOUT_SEC = 8;
+const WRITER_QUIET_MS = 700;      // their microphone quiet this long inside an answer: write on what is in hand
+const WRITER_QUIET_OF_MS = 1800;  // that is with this silence window; a room that waits less writes sooner
+const WRITER_QUIET_MIN_MS = 300;
+// Or no new word of theirs for twice as long as usually lies between two copies
+// of their words in this room, between these two. In the first rooms with real
+// voices (Dec 27 2026) the microphone closed in time on 13 lines of 45. The rest
+// were started by the VAD, 1.8 s into the silence, and her turn waited for them.
+const WRITER_GAP_MS = 1400;
+const WRITER_GAP_MIN_MS = 600;
+const WORD_GAPS_KEPT = 40;
+// Or at once, on words that end a sentence. The copies come a second apart, so a
+// pause in them shows only half a second before the VAD's, and a line takes 1.5 s
+// to write. If they go on, it is written again on what they add, for less than
+// half a cent. A room with real voices started 149 in a quarter of an hour, so
+// the limit is there to stop a fault and is out of reach of a whole hour.
+const WRITER_SENTENCES_MAX = 700; // of those, a room
+const WRITER_WAIT_MS = 1500;      // her turn waits this long, at most, for a line on its way
+const WRITER_GREW_WORDS = 3;      // words that landed since a draft was started, and leave it good
+const WRITER_EARLY_MIN_WORDS = 8;
+const WRITER_EARLY_MAX = 160;     // drafts started inside an answer, a room
+const WRITER_CALLS_MAX = 900;
+const WRITER_FAILS_MAX = 3;       // answers in a row with a failed call and no line: off for the rest of the room
+const WRITER_LONG_THREAD = 5;     // questions on one subject before "the hour is behind" is an order
+const WRITER_NOTE_LINES = 3;      // a lookup's finding is offered for this many of her lines
+const WRITER_CUT_HEARD = 0.6;     // a line talked over before this much of it was heard was not asked
+const WRITER_SPARE_SHARE = 0.6;   // an earlier line stands in when it was written on this much of the answer
+const WRITER_SPARE_ANSWERED = 0.5; // and the rest of the answer has less than this of its question's words
+const WRITER_SPENT_TURNS = 2;     // questions on a subject before a line refused as a repeat means it is used up
+let writerCfgCache = null;
+let writerOff = "";               // why it stopped, once it has
+let writerDraft = null;           // the draft for the answer in progress
+let writerSpare = null;           // the newest finished line for this answer that a newer draft took the place of
+let writerRepeats = false;        // the last line was refused because it had been asked before
+let writerQuietTimer = null;      // their microphone has closed
+let writerGapTimer = null;        // their words have stopped coming
+let wordsLandedAt = 0;
+const wordGaps = [];              // ms between two copies of one stretch of their speech, newest last
+let micClosedAt = 0;
+let micEvents = 0;
+let writerWaitFrom = 0;           // when her turn began to wait for a line
+let writerWaiting = false;
+let writerFails = 0;              // answers in a row on which a call failed
+let writerFailedOn = -1;          // the last of them: one answer may start several calls
+let writerFromLine = 0;           // she speaks for herself until she has said this many lines (a hold, a rejoin)
+let writerNote = null;            // { text, until }: a lookup's finding, for a coming line
+let writtenInFlight = "";         // the words handed for the turn now being spoken
+const writerMoves = [];           // the move of each of her recent turns, "" when she spoke for herself
+const writerFronts = [];          // what each sentence in front was for, newest last
+const PRODUCER_MODEL = "grok-4.6";
+const PRODUCER_TIMEOUT_SEC = 45;
+const PRODUCER_STALE_LINES = 3;   // a note this many of her lines old is no longer about this subject
+const PRODUCER_CALLS_MAX = 120;
+let producerNote = null;          // { after, note }: written when she had said `after` lines
+let producerAsked = -1;           // her line count when the last one was asked for
+let producerFails = 0;
+const producerCovered = {};       // a prepared subject called talked through -> notes running that said so
+const producerStats = { asked: 0, landed: 0, used: 0, failed: 0, covered: 0, ms: [],
+  prompt_tokens: 0, cached_tokens: 0, output_tokens: 0 };
+const writerStats = { asked: 0, early: 0, sentences: 0, said: 0, late: 0, refused: 0, failed: 0, again: 0, stood_in: 0, checked: 0, as_written: 0,
+  prompt_tokens: 0, cached_tokens: 0, output_tokens: 0, wrote_ms: [], waited_ms: [], moves: {}, fronts: {}, faults: {}, round_leads: 0 };
+let miraLines = 0;                // her lines in the transcript so far
+const lineMeta = [];              // beside `transcript`: { n: her line's number or 0, keep: characters the writer may read, -1 for all }
+const cutLines = {};              // her line's number -> true when the guest talked over it early
+let lineInFlight = 0;             // the number of the line she is saying, once its words are in the transcript
+
+function writerCfg() {
+  if (writerCfgCache) return writerCfgCache;
+  if (!config) return { on: false, brief: "", round: "" };
+  const raw = (config.grok_session_log && config.grok_session_log.line_writer) || {};
+  const brief = typeof raw.brief === "string" ? raw.brief : "";
+  const producer = raw.producer || {};
+  writerCfgCache = {
+    on: raw.on === true && brief.length > 400,
+    brief: brief,
+    round: typeof raw.round_brief === "string" ? raw.round_brief : "",
+    model: String(raw.model || WRITER_MODEL),
+    effort: raw.effort === undefined ? "none" : String(raw.effort || ""),
+    say: raw.deliver === "say",
+    producer: typeof producer.brief === "string" && producer.brief.length > 400
+      ? { brief: producer.brief, model: String(producer.model || PRODUCER_MODEL),
+          effort: producer.effort === undefined ? "low" : String(producer.effort || "") }
+      : null,
+  };
+  return writerCfgCache;
+}
+
+/** Whose words come next: "turn" (a written line), "round" (the sentence in
+ *  front of a fixed closing question) or "" (hers, or the room's own). */
+function writerMode() {
+  if (!writerCfg().on || writerOff || roomEnded || !openingFired || !grokAgent) return "";
+  if (isHelloSession() || isClosingSession()) return "";
+  if (holdMode || holdResumeOwed || holdCheckInRequested) return "";
+  if (miraLines < writerFromLine) return "";
+  if (legs.some(function (l) { return l.role === "host"; })) return "";   // two voices on one microphone line
+  if (roundClosed || closingThanksQueued || closingThanksSent || signedOffAt) return "";
+  if (roundActive) return wordsHold() && writerCfg().round && roundAwaitingAnswer && !roundLastWordAsked ? "round" : "";
+  if (guestAskedToStop) return "";
+  if (roundPendingStart) return wordsHold() && writerCfg().round ? "round" : "";
+  if (!steerReadySent && openingQuestions < 2) return "";                 // the opening is hers
+  return "turn";
+}
+
+/** A line of hers as [the sentences before the question, the question]. */
+function splitHerLine(text) {
+  const parts = String(text || "").trim().match(/[^.?!\u2026]+[.?!\u2026]+["'\u201d)\]]*|[^.?!\u2026]+$/g) || [];
+  const lead = [], ask = [];
+  parts.forEach(function (p) { (ask.length || p.indexOf("?") >= 0 ? ask : lead).push(p.trim()); });
+  return [lead.join(" "), ask.join(" ")];
+}
+
+/** The conversation as the writer reads it: one line a turn, without what was
+ *  said while the guest was away. */
+function writerSaid() {
+  const out = [];
+  for (let i = 0; i < transcript.length; i++) {
+    const meta = lineMeta[i] || { n: 0, keep: -1 };
+    if (meta.keep === 0) continue;
+    const line = meta.keep > 0 ? transcript[i].slice(0, meta.keep) : transcript[i];
+    const cut = line.indexOf(": ");
+    const who = line.slice(0, cut), words = line.slice(cut + 2) + (meta.n && cutLines[meta.n] ? " [they talked over this and may not have heard it]" : "");
+    const last = out[out.length - 1];
+    if (last && last.who === who) last.words += " " + words; else out.push({ who: who, words: words });
+  }
+  return out.map(function (l) { return l.who + ": " + l.words; });
+}
+
+/** Her lines so far, the ones the guest never heard left out. */
+function writerHerLines() {
+  const out = [];
+  for (let i = 0; i < transcript.length; i++) {
+    const meta = lineMeta[i];
+    if (transcript[i].indexOf("Mira: ") === 0 && !(meta && cutLines[meta.n])) out.push(transcript[i].slice(6));
+  }
+  return out;
+}
+
+function writerPlanned(k) {
+  const item = interviewPlan()[k];
+  return item.curious ? "find out " + item.curious + " (prepared as: " + item.question + ")" : item.question;
+}
+
+/** Where the hour stands, as writerMessages reads it. */
+function writerState() {
+  const k = planNext();
+  let due = 0;
+  if (k >= 0 && planMoveDue()) {
+    due = planThreadTurns >= WRITER_LONG_THREAD && minutesIn() >= planDueMin(planReachedCount() + 1) ? 2 : 1;
+  }
+  let lead = 0, bare = 0;
+  const hers = writerHerLines();
+  for (let i = hers.length - 1; i >= 0; i--) {
+    const parts = splitHerLine(hers[i]);
+    if (countWords(parts[0]) >= 2) { if (bare) break; lead += 1; } else { if (lead) break; bare += 1; }
+  }
+  const fresh = producerNote && miraLines - producerNote.after <= PRODUCER_STALE_LINES ? producerNote.note : null;
+  return withProducer({ minute: minutesIn(), planned_min: plannedMin(), closing_at: closingOpensAtMin(),
+    thread_turns: planThreadTurns,
+    planned: planOn() ? interviewPlan().map(function (_q, i) { return writerPlanned(i); }) : [],
+    reached: planOn() ? Object.keys(planDone).map(Number) : [],
+    next_planned: k >= 0 ? writerPlanned(k) : "", next_index: k, next_due: due,
+    lead_run: lead, bare_run: bare, last_moves: writerMoves.slice(-2), last_fronts: writerFronts.slice(-2),
+    answer_words: countWords(guestDelta()), emptied: writerAnswers(writerSaid()).emptied, no_one: writerAnswers(writerSaid()).no_one,
+    note: writerNote && miraLines < writerNote.until ? writerNote.text : "" }, fresh);
+}
+
+/** The guest has begun to answer: ask the producer about the hour so far. */
+function producerStart() {
+  const cfg = writerCfg();
+  if (!cfg.on || !cfg.producer || writerOff || roomEnded || !openingFired || !grokAgent) return;
+  if (isHelloSession() || isClosingSession() || holdMode || roundActive || roundPendingStart || roundClosed || guestAskedToStop) return;
+  if (!miraLines || producerAsked === miraLines || producerFails >= WRITER_FAILS_MAX || producerStats.asked >= PRODUCER_CALLS_MAX) return;
+  producerAsked = miraLines;
+  producerStats.asked += 1;
+  const after = miraLines, startedAt = Date.now(), planned = planOn() ? interviewPlan().length : 0;
+  const body = { model: cfg.producer.model, temperature: 0.4, max_tokens: 1500,
+    messages: producerMessages(cfg.producer.brief, writerSaid(), writerState()) };
+  if (cfg.producer.effort) body.reasoning_effort = cfg.producer.effort;
+  function failed(why) {
+    producerStats.failed += 1;
+    producerFails += 1;
+    if (producerStats.failed <= 3) trace("producer", "no note: " + String(why || "unknown").slice(0, 80));
+  }
+  try {
+    Net.httpRequestAsync(WRITER_URL, {
+      method: "POST",
+      headers: ["Content-Type: application/json", "Authorization: Bearer " + getSecret("XAI_API_KEY"),
+                "x-grok-conv-id: " + runId + "-producer"],
+      postData: JSON.stringify(body), timeout: PRODUCER_TIMEOUT_SEC,
+    }).then(function (res) {
+      if (!(res && res.code >= 200 && res.code < 300)) { failed("HTTP " + (res && res.code)); return; }
+      let note = null, usage = {};
+      try {
+        const got = JSON.parse(res.text);
+        usage = got.usage || {};
+        note = readProducerNote(got.choices[0].message.content, planned);
+      } catch (err) { failed(err && err.message); return; }
+      producerStats.prompt_tokens += usage.prompt_tokens || 0;
+      producerStats.cached_tokens += (usage.prompt_tokens_details && usage.prompt_tokens_details.cached_tokens) || 0;
+      producerStats.output_tokens += usage.completion_tokens || 0;
+      if (!note) { failed("nothing in it"); return; }
+      producerLanded(after, note, Date.now() - startedAt);
+    }, function (err) { failed(err && err.message); });
+  } catch (err) { failed(err && err.message); }
+}
+
+/** A note is in: the newest one counts, and a subject two notes running call
+ *  talked through is not handed to her as new. */
+function producerLanded(after, note, ms) {
+  producerFails = 0;
+  producerStats.landed += 1;
+  if (producerStats.ms.length < 200) producerStats.ms.push(ms);
+  if (producerNote && producerNote.after >= after) return;      // a later one overtook it
+  producerNote = { after: after, note: note };
+  if (!planOn()) return;
+  interviewPlan().forEach(function (_q, i) {
+    if (note.covered.indexOf(i + 1) < 0) { producerCovered[i] = 0; return; }
+    producerCovered[i] = (producerCovered[i] || 0) + 1;
+    if (producerCovered[i] < 2 || planDone[i]) return;
+    planDone[i] = true;
+    producerStats.covered += 1;
+    trace("plan", "talked through " + (i + 1) + "/" + interviewPlan().length + " without being asked (the producer)");
+  });
+}
+
+function writerRoundState() {
+  const next = nextRoundIndex();
+  return { asked: roundActive && roundIndex >= 0 ? roundQuestionText(ROUND_QUESTIONS[roundIndex]) : "",
+    first: !roundActive,
+    next: next < ROUND_QUESTIONS.length ? roundQuestionText(ROUND_QUESTIONS[next]) : ROUND_LAST_WORD_LINE };
+}
+
+/** Was this draft written on (nearly) the words they have now said? */
+function writerCovers(d, words, mode) {
+  if (!d || d.used || d.mode !== mode || d.after !== miraLines) return false;
+  if (/\?["'\u201d]?\s*$/.test(words) && !/\?["'\u201d]?\s*$/.test(d.words)) return false;   // they ended by asking her something
+  return countWords(words) - d.count <= Math.min(WRITER_GREW_WORDS, Math.floor(d.count / 8));
+}
+
+/** Start writing on what they have said so far, unless that is in hand already. */
+function writerStart(why, early) {
+  const mode = writerMode();
+  if (!mode || miraSpeaking || guestSteer || nextTurnInstructions) return false;
+  const words = guestDelta();
+  const count = countWords(words);
+  if (!count || (early && count < WRITER_EARLY_MIN_WORDS)) return false;
+  if (writerCovers(writerDraft, words, mode)) return true;
+  const kind = why === "sentence" ? "sentences" : "early";
+  if (writerStats.asked >= WRITER_CALLS_MAX ||
+      (early && writerStats[kind] >= (kind === "early" ? WRITER_EARLY_MAX : WRITER_SENTENCES_MAX))) return false;
+  writerKeepSpare(writerDraft);
+  if (early) writerStats[kind] += 1;
+  return writerAsk({ mode: mode, words: words, count: count, why: why,
+    state: mode === "round" ? writerRoundState() : writerState() });
+}
+
+/** Ask for one line. `of`: what it is written on. */
+function writerAsk(of) {
+  const cfg = writerCfg(), mode = of.mode, state = of.state;
+  const said = writerSaid();
+  const d = { mode: mode, after: miraLines, words: of.words, count: of.count, state: state, why: of.why, startedAt: Date.now(),
+    done: false, used: false, line: "", ask: "", before: "", move: "", answered: true, faults: [], ms: 0 };
+  writerDraft = d;
+  writerStats.asked += 1;
+  const body = { model: cfg.model, temperature: 0.6, max_tokens: 400,
+    messages: mode === "round" ? writerRoundMessages(cfg.round, said, state) : writerMessages(cfg.brief, said, state) };
+  if (cfg.effort) body.reasoning_effort = cfg.effort;
+  let pending;
+  try {
+    pending = Net.httpRequestAsync(WRITER_URL, {
+      method: "POST",
+      // One id a room: the provider keeps what it has read of this conversation.
+      headers: ["Content-Type: application/json", "Authorization: Bearer " + getSecret("XAI_API_KEY"),
+                "x-grok-conv-id: " + runId + "-" + mode],
+      postData: JSON.stringify(body),
+      timeout: WRITER_TIMEOUT_SEC,
+    });
+  } catch (err) {
+    writerFailed(d, err && err.message);
+    return false;
+  }
+  pending.then(function (res) { writerAnswered(d, res); }, function (err) { writerFailed(d, err && err.message); });
+  return true;
+}
+
+function writerAnswered(d, res) {
+  let text = "", usage = {};
+  try {
+    if (!(res && res.code >= 200 && res.code < 300)) throw new Error("HTTP " + (res && res.code));
+    const got = JSON.parse(res.text);
+    text = String(got.choices[0].message.content || "");
+    usage = got.usage || {};
+  } catch (err) { writerFailed(d, err && err.message); return; }
+  writerFails = 0;
+  writerFailedOn = -1;
+  d.ms = Date.now() - d.startedAt;
+  if (writerStats.wrote_ms.length < 400) writerStats.wrote_ms.push(d.ms);
+  writerStats.prompt_tokens += usage.prompt_tokens || 0;
+  writerStats.cached_tokens += (usage.prompt_tokens_details && usage.prompt_tokens_details.cached_tokens) || 0;
+  writerStats.output_tokens += usage.completion_tokens || 0;
+  // They went on talking and a newer draft is on its way: a line for this same
+  // answer is still read, and kept in case the newer one is late or refused.
+  if (roomEnded || d.after !== miraLines || (d !== writerDraft && d.mode === "round")) return;
+  let reply = null;
+  if (d.mode === "round") {
+    const lead = readRoundReply(text);
+    if (lead) { d.before = lead.before; d.answered = lead.answered; d.faults = lead.faults; }
+  } else {
+    reply = readWriterReply(text);
+    const said = writerSaid(), back = writerAnswers(said);
+    const got = writerLine(reply, d.words, writerHerLines().map(function (l) { return splitHerLine(l)[1]; }),
+      Object.assign({ known: writerCfg().brief + " " + said.join(" "), heard: writerHeard(said), befores: writerBefores(said),
+                      recent: back.recent, asked_again: back.asked_again, asks_her: back.asks_her }, d.state));
+    d.line = got.line; d.ask = got.ask; d.before = got.before; d.faults = got.faults;
+    d.move = reply && WRITER_MOVES.indexOf(reply.move) >= 0 ? reply.move : "";
+    d.front = got.before && WRITER_FRONTS.indexOf(reply.front) >= 0 ? reply.front : "";
+  }
+  d.faults.forEach(function (f) { writerStats.faults[f] = (writerStats.faults[f] || 0) + 1; });
+  if (d !== writerDraft) { d.done = true; writerKeepSpare(d); return; }
+  if (d.mode === "turn" && !d.line && writerAskAgain(d, reply)) return;
+  writerDone(d);
+}
+
+/** A refused line is asked for once more, told what was wrong with it, when
+ *  there is time for the answer: she never waits for one that would be late. */
+function writerAskAgain(d, reply) {
+  if (d.state.refused || writerStats.asked >= WRITER_CALLS_MAX || writerMode() !== "turn" || miraSpeaking) return false;
+  const why = WRITER_REFUSED[d.faults[d.faults.length - 1]];
+  if (!why) return false;
+  if (writerWaitFrom && WRITER_WAIT_MS - (Date.now() - writerWaitFrom) < (medianOf(writerStats.wrote_ms) || WRITER_WAIT_MS)) return false;
+  writerStats.again += 1;
+  return writerAsk({ mode: d.mode, words: d.words, count: d.count, why: d.why + ", again",
+    state: Object.assign({}, d.state, { refused: { ask: (reply && reply.ask) || "", why: why } }) });
+}
+
+/** Keep a finished line for this answer when a newer draft takes its place. */
+function writerKeepSpare(d) {
+  if (!d || !d.done || d.used || !d.line || d.mode !== "turn" || d.after !== miraLines) return;
+  if (!writerSpare || writerSpare.used || writerSpare.after !== miraLines || writerSpare.count <= d.count) writerSpare = d;
+}
+
+/** That earlier line, if it still fits what they have said: written on most of
+ *  the answer, which has not answered it since nor ended on a question to her. */
+function writerStandIn(words) {
+  const d = writerSpare;
+  if (!d || d.used || d.after !== miraLines || /\?["'\u201d]?\s*$/.test(words)) return false;
+  if (d.count < countWords(words) * WRITER_SPARE_SHARE) return false;
+  const since = String(words).trim().split(/\s+/).slice(d.count).join(" ");
+  if (writerOverlap(d.ask, since) >= WRITER_SPARE_ANSWERED) return false;
+  d.standsIn = true;
+  writerDraft = d;
+  writerStats.stood_in += 1;
+  return true;
+}
+
+function writerFailed(d, why) {
+  writerStats.failed += 1;
+  if (d.after !== writerFailedOn) { writerFails += 1; writerFailedOn = d.after; }
+  if (writerStats.failed <= 5) trace("writer", "no answer: " + String(why || "unknown").slice(0, 80));
+  if (writerFails >= WRITER_FAILS_MAX && !writerOff) {
+    writerOff = "calls failed on " + writerFails + " answers in a row";
+    trace("writer", "off for the rest of the room: " + writerOff);
+  }
+  d.failed = true;
+  if (d === writerDraft) writerDone(d);
+}
+
+/** A draft is finished, with or without a line: her turn may be waiting on it. */
+function writerDone(d) {
+  d.done = true;
+  if (!writerWaiting) return;
+  writerWaiting = false;
+  if (!turnDecisionTimer || inboundSpeaking || miraSpeaking) return;
+  cancelTurnDecision();
+  decideTurn();
+}
+
+/** The room is about to give her the turn. "wait": a line is on its way, and
+ *  the decision has been put off for it; "ready"; or "": go without one. */
+function writerTurn(words) {
+  const mode = writerMode();
+  writerRepeats = false;
+  if (!mode || guestSteer || researchAsk || nextTurnInstructions) return "";
+  if (!writerCovers(writerDraft, words, mode)) writerStart("decided", false);
+  const d = writerDraft;
+  if (!writerCovers(d, words, mode)) return "";
+  if (d.done) {
+    if (mode === "round" || d.line) return "ready";
+    const stood = writerStandIn(words);
+    if (!d.counted && !d.failed) {
+      d.counted = true;
+      writerStats.refused += 1;
+      writerRepeats = !stood && ["asked_before", "asked_and_empty", "asks_for_one"].some(function (f) { return d.faults.indexOf(f) >= 0; });
+      trace("writer", "refused (" + (d.faults.join(", ") || "nothing usable") + "); " + (stood ? "an earlier line stands in" : "her own words"));
+    }
+    return stood ? "ready" : "";
+  }
+  if (!writerWaitFrom) writerWaitFrom = Date.now();
+  const left = WRITER_WAIT_MS - (Date.now() - writerWaitFrom);
+  if (left <= 0) {
+    const stood = mode === "turn" && writerStandIn(words);
+    if (!d.counted) {
+      d.counted = true;
+      writerStats.late += 1;
+      trace("writer", "late (" + (Date.now() - d.startedAt) + " ms, started " + d.why + "); " + (stood ? "an earlier line stands in" : "her own words"));
+    }
+    return stood ? "ready" : "";
+  }
+  scheduleTurnDecision(left);
+  writerWaiting = true;
+  return "wait";
+}
+
+/** The written line for the turn now going out, or null. */
+function takeWrittenLine() {
+  const d = writerDraft;
+  if (!d || d.used || !d.done || !d.line || writerMode() !== "turn") return null;
+  if (!d.standsIn && !writerCovers(d, guestDelta(), "turn")) return null;
+  d.used = true;
+  writerStats.said += 1;
+  writerStats.moves[d.move || "none"] = (writerStats.moves[d.move || "none"] || 0) + 1;
+  if (writerStats.waited_ms.length < 400) writerStats.waited_ms.push(writerWaitFrom ? Date.now() - writerWaitFrom : 0);
+  if (d.before) { writerFronts.push(d.front || ""); writerStats.fronts[d.front || "other"] = (writerStats.fronts[d.front || "other"] || 0) + 1; }
+  if (d.state.producer) producerStats.used += 1;
+  if (d.move === "next") {
+    if (d.state.next_index >= 0) planHanded(d.state.next_index, "the writer");
+    else planThreadTurns = 0;            // back to something they said: a new thread all the same
+  }
+  trace("writer", (d.move || "a line") + " (" + d.why + ", " + d.ms + " ms" + (d.before ? ", with a sentence first" + (d.front ? ": " + d.front : "") : "") +
+        (d.faults.length ? "; " + d.faults.join(", ") : "") + ")");
+  return d;
+}
+
+/** The sentence in front of the next closing question, or "". */
+function takeRoundLead() {
+  const d = writerDraft;
+  if (!d || d.used || !d.done || d.mode !== "round" || d.after !== miraLines) return "";
+  d.used = true;
+  if (d.before) writerStats.round_leads += 1;
+  return d.before;
+}
+
+/** They asked something back instead of answering: what she says to it before
+ *  the same question goes again. Needs their words to hold a question AND the
+ *  writer to say it was not an answer, so an answer is never asked for twice. */
+function roundAskedBack() {
+  const d = writerDraft;
+  if (!d || !d.done || d.mode !== "round" || d.after !== miraLines || d.answered) return false;
+  return guestDelta().indexOf("?") >= 0;
+}
+
+/** Their microphone, as it opens and closes. */
+function writerMicChanged(active) {
+  micEvents += 1;
+  if (!writerCfg().on) return;
+  if (active) { if (writerQuietTimer) { clearTimeout(writerQuietTimer); writerQuietTimer = null; } return; }
+  writerQuietIn(writerQuietMs());
+}
+
+/** How long that quiet is: the same share of whatever silence window this room
+ *  runs on. A shorter window alone would only have her wait for the line. */
+function writerQuietMs() {
+  const share = turnDetection().silence_duration_ms * WRITER_QUIET_MS / WRITER_QUIET_OF_MS;
+  return Math.max(WRITER_QUIET_MIN_MS, Math.min(WRITER_QUIET_MS, Math.round(share)));
+}
+
+/** New words of theirs are in. */
+function writerWordsLanded() {
+  const now = Date.now();
+  if (inboundSpeaking && wordsLandedAt > inboundSpokeAt) {
+    wordGaps.push(now - wordsLandedAt);
+    if (wordGaps.length > WORD_GAPS_KEPT) wordGaps.shift();
+  }
+  wordsLandedAt = now;
+  if (!writerCfg().on) return;
+  producerStart();                  // when the speech-started event found her line not yet in
+  if (writerGapTimer) { clearTimeout(writerGapTimer); writerGapTimer = null; }
+  if (!inboundSpeaking) { writerStart("words", false); return; }
+  if (micStatusSeen && guestMicActive === 0 && !writerQuietTimer) { writerStart("words", true); return; }
+  if (/[.?!\u2026]["'\u201d)\]]*$/.test(guestDelta())) writerStart("sentence", true);
+  writerGapTimer = setTimeout(function () {
+    writerGapTimer = null;
+    writerStart("pause", inboundSpeaking);
+  }, writerGapMs());
+}
+
+/** How long no new word makes a pause: the copies of what they say come at this
+ *  room's own pace, and a pause is longer than that. */
+function writerGapMs() {
+  const usual = medianOf(wordGaps);
+  return usual === null ? WRITER_GAP_MS : Math.max(WRITER_GAP_MIN_MS, Math.min(WRITER_GAP_MS, 2 * usual));
+}
+
+/** A pause long enough to write in, unless they speak first. */
+function writerQuietIn(ms) {
+  if (writerQuietTimer) clearTimeout(writerQuietTimer);
+  writerQuietTimer = setTimeout(function () {
+    writerQuietTimer = null;
+    writerStart("quiet", inboundSpeaking);
+  }, ms);
+}
+
+/** She starts to speak: was the last line the one written for her? */
+function writerNoteSpoken(text) {
+  const words = writtenInFlight;
+  writtenInFlight = "";
+  if (!words) return;
+  writerStats.checked += 1;
+  const got = Math.min(writerOverlap(words, text) || (words === text ? 1 : 0), 1);
+  if (got >= 0.85 && countWords(text) <= countWords(words) + 4) writerStats.as_written += 1;
+  else trace("writer", "not said as written (" + countWords(words) + " words handed, " + countWords(text) + " said)");
+}
+
+function writerSummary() {
+  if (!writerCfg().on) return null;
+  const st = writerStats;
+  return { model: writerCfg().model, asked: st.asked, early: st.early, sentences: st.sentences, said: st.said, late: st.late, refused: st.refused, failed: st.failed,
+    again: st.again, stood_in: st.stood_in,
+    as_written: st.as_written, checked: st.checked, round_leads: st.round_leads,
+    wrote_ms_median: medianOf(st.wrote_ms), waited_ms_median: medianOf(st.waited_ms),
+    prompt_tokens: st.prompt_tokens, cached_tokens: st.cached_tokens, output_tokens: st.output_tokens,
+    moves: st.moves, fronts: st.fronts, faults: st.faults, off: writerOff, live_copies: liveCopies, mic_events: micEvents, word_gap_ms_median: medianOf(wordGaps),
+    producer: writerCfg().producer ? { model: writerCfg().producer.model, asked: producerStats.asked, landed: producerStats.landed, used: producerStats.used,
+      failed: producerStats.failed, covered: producerStats.covered, ms_median: medianOf(producerStats.ms),
+      prompt_tokens: producerStats.prompt_tokens, cached_tokens: producerStats.cached_tokens,
+      output_tokens: producerStats.output_tokens } : null };
+}
+
+// The words she is to say, spoken by the platform without the model (deliver
+// "say": xAI's force_message item, whose response events are the same but
+// whose transcript may never be sent, so the room keeps the words), or handed
+// to her voice as that turn's directions (deliver "hand").
+// Dec 27 2026, both rehearsed with real voices. The platform said 41 of 41
+// lines as they were written and all eight closing questions. Her voice, told
+// that its whole turn was the words and given nothing else, said 6 of 30: it
+// answered the guest in its old way, and not one closing question was asked.
+// So nothing that has to be said as it stands depends on her voice repeating
+// it (wordsHold). Where the platform cannot speak, the closing questions and
+// the prepared ones go to her the way a room without a writer hands them, and
+// a written line goes with her brief in front of it, so that the worst she can
+// do is what she does today.
+const HAND_LINE = "[ROOM — directions for this one turn, not words to say] Your whole turn is the line below," +
+  " in these words: nothing before it, no remark of your own about their answer, and never a question of your" +
+  " own in its place.\n";
+const SAY_START_MS = 2500;        // the platform began within 0.6 s on every line of that rehearsal
+let nextTurnWords = "";           // the words, when nextTurnInstructions hands her words and nothing else
+let saidWords = "";               // spoken by the platform, not yet in the transcript
+let saidStarted = false;          // and it has begun to speak them
+let sayOff = false;               // it never did, once: her voice is handed them for the rest of the hour
+let sayTimer = null;
+
+/** Will words be said as they are written? Only when the platform says them. */
+function wordsHold() {
+  const cfg = writerCfg();
+  return cfg.on && cfg.say === true && !sayOff;
+}
+
+/** The words as directions for her own voice. */
+function handedTurn(words) {
+  const base = roundActive ? roundBrief() : sessionInstructions || (config && config.mira_system_prompt) || "";
+  return (base ? base + "\n\n" : "") + HAND_LINE + words;
+}
+
+function sayWords(agent, words) {
+  saidWords = words;
+  saidStarted = false;
+  if (sayTimer) clearTimeout(sayTimer);
+  agent.conversationItemCreate({ item: { type: "force_message", role: "assistant", interruptible: true,
+    content: [{ type: "output_text", text: words }] } });
+  sayTimer = setTimeout(function () {
+    sayTimer = null;
+    if (saidWords !== words || roomEnded || agent !== grokAgent || inboundSpeaking || !turnRequested) return;
+    trace("writer", "the platform never spoke the words; she says them, and every line from here");
+    sayOff = true;
+    saidWords = "";
+    miraSpeaking = false;
+    turnRequested = false;
+    nextTurnWords = words;
+    nextTurnInstructions = handedTurn(words);
+    roundTurnRequested = turnRoundLabel;
+    requestTurn(agent);
+  }, SAY_START_MS);
+}
+
+/** Words the platform spoke whose transcript never came: they are her line. */
+function rememberSaidWords() {
+  if (!saidWords || !saidStarted) return;      // a reply of the server's own, cancelled before ours began
+  const words = saidWords;
+  saidWords = "";
+  noteMiraLineSpoken(words);
+  remember("Mira", words);
 }
 
 const STEER_FLOOR_MS = 1500;     // a free floor this long after the press: her turn now
@@ -1511,12 +2958,30 @@ const PLAN_MOVE_HEAD =
   " and differently each time, name the part of the hour you are turning to, in a phrase," +
   " the way a host opens a new segment. ";
 
+// Dec 27 2026: in a room with a writer this move is only what she has when the
+// written line is late or refused, and the two sentences asked for above are
+// the habit the writer is there to end. In one practice hour all five of the
+// turns in her own words were this move, and each opened by telling the guest
+// what they had meant. A question short enough to be heard once goes as it was
+// written; a longer one is hers to say.
+const PLAN_MOVE_ALONE =
+  "[ROOM, for this turn only; do not read it aloud and do not mention it] The next subject" +
+  " you prepared is due. If they just asked you something, answer it first in a sentence or" +
+  " two. Say nothing about their answer and nothing about where you are turning: the new" +
+  " subject is the whole of this turn. ";
+
 /** Queue the move for her next turn (decideTurn, when it is due). */
 function queuePlanMove(reason) {
   const k = planNext();
   if (k < 0 || nextTurnInstructions) return false;
   const base = sessionInstructions || (config && config.mira_system_prompt) || "";
-  planTurnText = (base ? base + "\n\n" : "") + PLAN_MOVE_HEAD + planQuestionLine(k);
+  const question = String(interviewPlan()[k].question || "").trim(), writer = writerCfg().on;
+  if (wordsHold() && countWords(question) <= PLAN_SPOKEN_MAX_WORDS && !/\?["'\u201d]?\s*$/.test(guestDelta())) {
+    nextTurnWords = question;
+    planTurnText = handedTurn(question);
+  } else {
+    planTurnText = (base ? base + "\n\n" : "") + (writer ? PLAN_MOVE_ALONE : PLAN_MOVE_HEAD) + planQuestionLine(k);
+  }
   planTurnIndex = k;
   nextTurnInstructions = planTurnText;
   trace("plan", "move to " + (k + 1) + "/" + interviewPlan().length + " queued (" + reason + ")");
@@ -1555,14 +3020,16 @@ function planWords(text) {
 
 /** Which later prepared question (if any) a line of hers asks, by its words. */
 function planQuestionAsked(text) {
-  const said = planWords(text);
+  const said = planWords(text), ask = splitHerLine(text)[1];
   const plan = interviewPlan();
   for (let k = plan.length - 1; k > 0; k--) {
     if (planDone[k]) continue;
     const want = Object.keys(planWords(plan[k].question));
     if (want.length < 4) continue;
     const shared = want.filter(function (w) { return said[w]; }).length;
-    if (shared / want.length >= PLAN_OWN_OVERLAP) return k;
+    // A prepared question with its setup in front is long, and a written line
+    // asks only the question: weigh the two questions by themselves as well.
+    if (shared / want.length >= PLAN_OWN_OVERLAP || writerAsked(splitHerLine(plan[k].question)[1], ask)) return k;
   }
   return -1;
 }
@@ -1617,6 +3084,16 @@ function noteMiraLineSpoken(text) {
 /** The room cleared her audio (a barge-in, a cancelled turn): it has stopped. */
 function miraSilenced() {
   miraAudibleUntil = Math.min(miraAudibleUntil, Date.now());
+}
+
+/** The guest has started talking over her: had they heard the line? The
+ *  writer is told which of her questions never reached them. */
+function noteLineCut() {
+  if (!writerCfg().on || holdMode || (!miraSpeaking && !miraAudible())) return;
+  const n = countWords(currentResponseText);
+  if (!n) return;
+  const played = (Date.now() - (responseStartedAt || Date.now()) - ROUND_AUDIO_LEAD_MS) / (n * MIRA_MS_PER_WORD);
+  if (played < WRITER_CUT_HEARD) cutLines[lineInFlight || miraLines + 1] = true;
 }
 
 /** Do this once her audio has played out (now if it already has). */
@@ -1682,16 +3159,30 @@ function deadAirCheck() {
  * for eight minutes: the clock was armed only when one of her lines ended,
  * and a fresh session that has not spoken never had one.
  */
-function resumeAfterHandover(agent) {
-  if (handoverTurnOwed) {
+const HANDOVER_DECIDE_MS = 50;         // their words landed long ago: nothing to wait for
+const HANDOVER_LISTEN_MS = 1500;       // ... unless they were talking when the old session went
+function resumeAfterHandover(agent, wereTalking) {
+  if (handoverTurnOwed || wereTalking) {
     handoverTurnOwed = false;
+    // Dec 26 2026 (a practice hour): the hand-over fell on the guest's answer
+    // to a closing question, and the turn she was owed skipped the decision
+    // every other turn goes through. The round never moved, and she said
+    // goodbye with one question to go. Their pause is decided like any other.
+    if ((guestSpokeSinceMira || hostSpokeSinceMira) && !inboundSpeaking && agent === grokAgent) {
+      turnWaitedForWords = true;      // no more of their words can come from a session that is gone,
+      turnWaitedToThink = true;       // and the hand-over was itself the wait
+      armDeadAir();
+      armOwedCheck();
+      scheduleTurnDecision(wereTalking ? HANDOVER_LISTEN_MS : HANDOVER_DECIDE_MS);
+      return;
+    }
     try { requestTurn(agent); } catch (err) { /* best-effort */ }
     return;
   }
   armDeadAir();
 }
 
-function enterHold(why) {
+function enterHold(why, soon) {
   if (holdMode || roomEnded || !grokAgent || !openingFired) return;
   holdMode = true;
   holdsEntered += 1;
@@ -1699,6 +3190,8 @@ function enterHold(why) {
   holdCheckIns = 0;
   holdCheckInAt = 0;
   holdPausesSkipped = 0;
+  // The line in progress goes on in place: what is said from here is not ours.
+  if (lastGuestItemIdx >= 0 && lineMeta[lastGuestItemIdx]) lineMeta[lastGuestItemIdx].keep = transcript[lastGuestItemIdx].length;
   pendingTurn = false;
   dropGuestSteer("hold");
   cancelTurnDecision();
@@ -1715,12 +3208,12 @@ function enterHold(why) {
         " they are back." }] },
     });
   } catch (err) { /* the room still withholds her turns */ }
-  armHoldTimer();
+  armHoldTimer(soon ? HOLD_CHECK_IN_SOON_MS : 0);
 }
 
-function armHoldTimer() {
+function armHoldTimer(ms) {
   if (holdTimer) clearTimeout(holdTimer);
-  holdTimer = setTimeout(holdCheckIn, HOLD_CHECK_IN_MS);
+  holdTimer = setTimeout(holdCheckIn, ms || HOLD_CHECK_IN_MS);
 }
 
 function holdCheckIn() {
@@ -1744,6 +3237,7 @@ function holdCheckIn() {
 function exitHold(why) {
   if (!holdMode) return;
   holdMode = false;
+  writerFromLine = miraLines + 1;   // her first line back is her own
   nextTurnInstructions = "";   // a check-in still parked is not said to someone who is back
   if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
   trace("hold", "left: " + why + " after " + Math.round((Date.now() - holdSince) / 1000) + "s" +
@@ -1801,7 +3295,8 @@ function noteHoldFromGuest(text) {
     if (holdCheckInAt && Date.now() - holdCheckInAt < HOLD_REPLY_WINDOW_MS) { exitHold("they answered her check-in"); return; }
     return;
   }
-  if (HOLD_ENTER_RE.test(t)) enterHold("the guest stepped away");
+  const away = guestStepsAway(t);
+  if (away) enterHold("the guest stepped away", away === "no reason");
 }
 
 // The guest saying they have to stop. A sign-off before the closing round is
@@ -1827,8 +3322,31 @@ function noteHoldFromGuest(text) {
 // shape), so the room cut her goodbye twice mid-sentence and she asked three
 // more questions. The verb may take the interview as its object; the tail
 // rule is unchanged, so "end the interview with a story" is still no stop.
-const GUEST_STOP_RE = /\b(?:(?:(?:i|we) (?:have|need|got|gotta) to (?:go|run|leave|stop|hop off|jump off|wrap up)|i'?m (?:going to|gonna) have to (?:go|leave|stop|run))(?=\s*(?:[.,!?;\u2014-]|$|(?:right )?now\b|soon\b|shortly\b|in (?:a|one|two|five|ten|a few|just a|about \w+) (?:minute|minutes|moment|second|seconds|sec)\b|here\b|after (?:this|that)\b|(?:for|to) (?:another|a|my|the) (?:meeting|call|appointment|flight|class)\b|sorry\b|unfortunately\b|i'?m (?:so )?sorry\b))|(?:can|could|should|shall) we (?:stop|end|wrap(?: (?:it|this|things))? up)(?: (?:the|this|our) (?:interview|conversation|recording|podcast|show|episode|session))?(?: here| there| now)?\b|let'?s (?:stop|wrap(?: (?:it|this|things))? up|end(?: it)?|finish(?: up)?|call it a day)(?: (?:the|this|our) (?:interview|conversation|recording|podcast|show|episode|session))?(?:(?: here| there| now)\b|(?=\s*(?:[.,!?;—-]|$)))|\b(?:i'?d|i would|we'?d|we would) (?:like|love|prefer|want) to (?:wrap(?: (?:it|this|things))? up|stop|end(?: it)?|finish(?: up)?|call it a day)(?: (?:the|this|our) (?:interview|conversation|recording|podcast|show|episode|session))?(?:(?: here| there| now| today| for today)\b|(?=\s*(?:[.,!?;—-]|$)))|\b(?:we'?ve|we have) (?:covered|got|gotten) enough(?: (?:here|for today|for now|today|ground))?(?=\s*(?:[.,!?;—-]|$|and\b))|\b(?:good|great|natural|nice) (?:place|point|spot|time) to (?:stop|end|wrap(?: (?:it|this|things))? up|finish|leave it)(?=\s*(?:[.,!?;—-]|$))|\bgot (?:it )?enough (?:here|for today|for now)(?=\s*(?:[.,!?;—-]|$))|\b(?:do|make|give|say) (?:a|your|any) (?:final|closing|ending|last)(?: (?:final|closing|ending))? (?:comment|comments|word|words|remark|remarks|thought|thoughts)\b|\bwe(?:'ve| have)? (?:already )?ended (?:it|the (?:interview|recording|podcast|show))\b|\bwe'?re (?:all )?(?:done|finished)(?: here| for today| now)?(?=\s*(?:[.,!?;—-]|$)))/i;
+const GUEST_STOP_RE = /\b(?:(?:(?:i|we) (?:have|need|got|gotta) to (?:go|run|leave|stop|hop off|jump off|wrap up)|i'?m (?:going to|gonna) have to (?:go|leave|stop|run))(?=\s*(?:[.,!?;\u2014-]|$|(?:right )?now\b|soon\b|shortly\b|in (?:a|one|two|five|ten|a few|just a|about \w+) (?:minute|minutes|moment|second|seconds|sec)\b|here\b|after (?:this|that)\b|(?:for|to) (?:another|a|my|the) (?:meeting|call|appointment|flight|class)\b|sorry\b|unfortunately\b|i'?m (?:so )?sorry\b))|(?:can|could|should|shall) we (?:stop|end(?: it)?|wrap(?: (?:it|this|things))? up)(?: (?:the|this|our) (?:interview|conversation|recording|podcast|show|episode|session))?(?:(?: here| there| now)\b|(?=\s*(?:[.,!?;\u2014-]|$)))|let'?s (?:stop|wrap(?: (?:it|this|things))? up|end(?: it)?|finish(?: up)?|call it a day)(?: (?:the|this|our) (?:interview|conversation|recording|podcast|show|episode|session))?(?:(?: here| there| now)\b|(?=\s*(?:[.,!?;—-]|$)))|\b(?:i'?d|i would|we'?d|we would) (?:like|love|prefer|want) to (?:wrap(?: (?:it|this|things))? up|stop|end(?: it)?|finish(?: up)?|call it a day)(?: (?:the|this|our) (?:interview|conversation|recording|podcast|show|episode|session))?(?:(?: here| there| now| today| for today)\b|(?=\s*(?:[.,!?;—-]|$)))|\b(?:we'?ve|we have) (?:covered enough(?: (?:here|for today|for now|today|ground))?|(?:got|gotten) enough (?:here|for today|for now|today))(?=\s*(?:[.,!?;—-]|$|and\b))|\b(?:good|great|natural|nice) (?:place|point|spot|time) to (?:stop|end|wrap(?: (?:it|this|things))? up|finish|leave it)(?=\s*(?:[.,!?;—-]|$))|\bgot (?:it )?enough (?:here|for today|for now)(?=\s*(?:[.,!?;—-]|$))|\b(?:do|make|give) (?:a|your|any) (?:final|closing|ending|last)(?: (?:final|closing|ending))? (?:comment|comments|word|words|remark|remarks|thought|thoughts)\b|\bmira[,.]? we(?:'ve| have)? (?:already )?ended it\b|\bwe(?:'ve| have)? (?:already )?ended the (?:interview|recording|podcast|show)\b|\bwe(?:'| a)re (?:all )?(?:done|finished)(?: here| for today| now)?(?=\s*(?:[.,!?;—-]|$)))/i;
 let guestAskedToStop = false;
+// Dec 27 2026, a practice hour: "...when it looked like they were done" was read
+// as "we're done". From that minute no prepared question was handed and the
+// closing round never came. A guest who wants to stop says it to her: with her
+// name, or in a few words, or as the end of an answer; in a story it is told, it
+// hangs on "once" or "when", or it is the last step of what they are explaining.
+const GUEST_STOP_WORDS = 25;
+const GUEST_STOP_TOLD_RE = /\b(?:said|says?|saying|told|asked|goes|(?:was|were|is|are|be|'m|'s|'re) like)\W+(?:[\w']+\W+){0,3}$|\b(?:once|when|whenever|until|till|before|after|by the time|if|how|why|what)\s+$|\b(?:was|were|had been|would(?:'ve| have) been) an?\s+$/i;
+const GUEST_STOP_OPENS_RE = /^(?:(?:ok(?:ay)?|so|all right|alright|right|well|yeah|yes|yep|no|nope|hey|hi|mira|um+|uh+|oh|look|listen|sorry|thanks?|thank you|anyway|cool|great|good|perfect|unfortunately|actually|honestly|i(?:'m| am) (?:so )?(?:sorry|afraid)|i (?:think|guess|believe|feel like)|looks like|sounds like)[\s,.!;:-]*)*$/i;
+function guestAsksToStop(text) {
+  const all = String(text || "").trim();
+  const re = new RegExp(GUEST_STOP_RE.source, "gi");
+  for (let m = re.exec(all); m; m = re.exec(all)) {
+    const lead = all.slice(0, m.index);
+    const rest = all.slice(m.index + m[0].length);
+    const before = lead.split(/[.!?]+\s+/).pop();       // of the same sentence
+    if (GUEST_STOP_TOLD_RE.test(before)) continue;
+    if (/^we(?:'re| are| have| need| got| gotta) (?:all |to )?(?:done|finished|stop)\b/i.test(m[0]) && !GUEST_STOP_OPENS_RE.test(before)) continue;
+    const near = lead.split(/\s+/).slice(-60).concat(rest.split(/\s+/).slice(0, 30)).join(" ");
+    if (/\b(?:mira|meera|myra)\b/i.test(near)) return true;
+    if (countWords(before) <= GUEST_STOP_WORDS && countWords(rest) <= GUEST_STOP_WORDS) return true;
+  }
+  return false;
+}
 let roundCloseBlocks = 0;
 const ROUND_CLOSE_BLOCKS_MAX = 3;  // never trap a guest: after this many, a sign-off is let through
 
@@ -1931,6 +3449,7 @@ function admitLeg(call, role) {
           leg.micActive = on;
           guestMicActive = legs.filter(function (l) { return l.role === "guest" && l.micActive; }).length;
           hostMicActive = legs.filter(function (l) { return l.role === "host" && l.micActive; }).length;
+          if (role === "guest") { if (!on) micClosedAt = Date.now(); writerMicChanged(on); }
         });
       }
     } catch (err) { /* older VoxEngine: the mix decides, as before */ }
@@ -2081,6 +3600,7 @@ function noteMiraDelta(event) {
   cutCancelledItem(event);
   const piece = deltaOf(event);
   if (!piece) return;
+  if (saidWords && saidStarted && currentResponseText === saidWords) currentResponseText = "";   // the platform sends its words too
   if (!currentResponseText) clockTurnFirstWords();
   currentResponseText = (currentResponseText + piece).replace(/^\s+/, "");
   catchEarlyCloseOnDelta(currentResponseText);
@@ -2103,50 +3623,89 @@ function itemIdOf(event) {
 // straddles two copies).
 let lastGuestItemId = "";
 let lastGuestItemIdx = -1;
-let lastGuestItemLen = 0;
 const GUEST_ITEM_OVERLAP = 40;
+// Dec 26 2026: that was true of October. The paths traced in the last three
+// rooms show no word in hand 500 ms after the pause on half the replies: 3.0
+// sends the copies while they talk only when the session names its live
+// transcription model (LIVE_WORDS_MODEL), as "...transcription.updated",
+// which the connector has no name for. The line writer needs them, so a room
+// with the writer on asks for them. A live copy keeps the line current and
+// nothing else: the hold and stop rules still read whole thoughts, at the
+// pause (checkLiveWords), never half a sentence.
+const LIVE_WORDS_MODEL = "grok-transcribe";
+const GUEST_ITEMS_KEPT = 4;       // a finished item's last copy can land after the next one has begun
+const guestItems = [];            // { id, idx, len, checked, live }: their latest items, newest last
+let liveCopies = 0;
+let guestLiveCopy = false;        // remember() is being called for a live copy
 
-function noteGuestTranscript(itemId, text) {
+function noteGuestTranscript(itemId, text, live) {
   const t = String(text || "").trim();
   if (!t) return;
-  if (turnClock.stopped && !turnClock.transcript) turnClock.transcript = Date.now();
-  if (turnWaitingForWords && turnDecisionTimer && !inboundSpeaking) {
-    turnWordsLandedEarly += 1;
-    scheduleTurnDecision(TURN_WORDS_LANDED_MS);
+  if (live) liveCopies += 1;
+  else {
+    if (turnClock.stopped && !turnClock.transcript) turnClock.transcript = Date.now();
+    if (turnWaitingForWords && turnDecisionTimer && !inboundSpeaking) {
+      turnWordsLandedEarly += 1;
+      scheduleTurnDecision(TURN_WORDS_LANDED_MS);
+    }
   }
-  if (itemId && itemId === lastGuestItemId && lastGuestItemIdx >= 0
-      && lastGuestItemIdx < transcript.length
-      && transcript[lastGuestItemIdx].indexOf("Guest: ") === 0) {
-    if (t.length <= lastGuestItemLen) return;     // the same copy again
-    const fresh = t.slice(Math.max(0, lastGuestItemLen - GUEST_ITEM_OVERLAP));
-    transcript[lastGuestItemIdx] = "Guest: " + t.slice(0, 400);
-    lastGuestItemLen = t.length;
-    guestWordsChecks(fresh);
+  const known = itemId ? guestItems.filter(function (g) { return g.id === itemId; })[0] : null;
+  if (known && known.idx >= 0 && known.idx < transcript.length && transcript[known.idx].indexOf("Guest: ") === 0) {
+    if (live ? t.length === known.len : (t.length <= known.len && !known.live)) return;     // the same copy again
+    transcript[known.idx] = "Guest: " + t.slice(0, LINE_KEEP_CHARS);
+    known.len = t.length;
+    known.live = !!live;
+    if (!live) checkLiveWords();
+    writerWordsLanded();
     return;
   }
+  guestLiveCopy = !!live;
   remember("Guest", t);
+  guestLiveCopy = false;
   lastGuestItemId = itemId || "";
   lastGuestItemIdx = transcript.length - 1;
-  lastGuestItemLen = t.length;
+  if (itemId) {
+    guestItems.push({ id: itemId, idx: lastGuestItemIdx, len: t.length, checked: live ? 0 : t.length, live: !!live });
+    if (guestItems.length > GUEST_ITEMS_KEPT) guestItems.shift();
+  }
+  writerWordsLanded();
+}
+
+/** The hold, stop and research rules read what they have not read yet. */
+function checkLiveWords() {
+  guestItems.slice().forEach(function (g) {
+    if (g.idx < 0 || g.idx >= transcript.length || g.len <= g.checked) return;
+    const t = transcript[g.idx].slice("Guest: ".length);
+    const fresh = t.slice(Math.max(0, g.checked - GUEST_ITEM_OVERLAP));
+    g.checked = g.len;
+    guestWordsChecks(fresh);
+  });
 }
 
 function remember(who, text) {
   if (!text) return;
   // Oct 22 2026: the words of a turn the room cancelled were never heard as
   // a turn; recording them would move the start of the guest's delta.
-  if (who === "Mira" && cancelledLinePending) { cancelledLinePending = false; return; }
+  // Two replies were stopped when askingAgain, and neither line was heard.
+  if (who === "Mira" && cancelledLinePending) { cancelledLinePending = askingAgain; return; }
   // What the guest said before this line of hers (the hold check below reads it).
   const guestWordsBefore = who === "Mira" ? guestDelta() : "";
-  transcript.push(who + ": " + String(text).slice(0, 400));
+  transcript.push(who + ": " + String(text).slice(0, LINE_KEEP_CHARS));
+  if (who === "Mira") { miraLines += 1; lineInFlight = miraLines; }
+  // What is said while the guest is away from the interview is not the show's.
+  lineMeta.push({ n: who === "Mira" ? miraLines : 0, keep: who !== "Mira" && holdMode ? 0 : -1 });
   if (transcript.length > 200) {
     const dropped = transcript.length - 200;
     transcript.splice(0, dropped);
+    lineMeta.splice(0, dropped);
     miraLineIndex = Math.max(-1, miraLineIndex - dropped);
     lastGuestItemIdx = Math.max(-1, lastGuestItemIdx - dropped);
+    guestItems.forEach(function (g) { g.idx -= dropped; });
   }
   if (who === "Mira") {
     lastMiraLineAt = Date.now();
     miraLineIndex = transcript.length - 1;
+    writerNoteSpoken(text);
     // Order matters: note the question BEFORE testing for a sign-off, so a
     // turn that asks for a parting thought and then ends the recording in the
     // same breath is caught by the same rule.
@@ -2189,10 +3748,9 @@ function remember(who, text) {
           && CLOSING_ROUND_RE.test(text || "")) startRound("she announced it", -1);
     } catch (err) { Logger.write("[aoa " + runId + "] round start check failed: " + err.message); }
   } else {
-    // A new guest line ends any in-place updates of the one before it.
     lastGuestItemId = "";
     lastGuestItemIdx = -1;
-    guestWordsChecks(text);
+    if (!guestLiveCopy) guestWordsChecks(text);
   }
 }
 
@@ -2204,7 +3762,7 @@ function guestWordsChecks(text) {
   try {
     noteHoldFromGuest(text);
     noteResearchAsk(text);
-    if (!guestAskedToStop && GUEST_STOP_RE.test(text || "")) {
+    if (!guestAskedToStop && guestAsksToStop(text)) {
       guestAskedToStop = true;
       // Nov 5 2026: a round the clock had
       // queued but not begun is not owed to a guest who has asked to stop.
@@ -2242,6 +3800,78 @@ let afterCloseTurns = 0;
 const AFTER_CLOSE_TURNS_MAX = 1;
 let turnRoundLabel = "";           // the closing question of the turn just sent, if it carries one
 
+// Dec 27 2026 (a practice hour). The voice service began a reply of its own in
+// the same millisecond as the room asked for hers. The first to start was
+// counted as hers, and 90 ms later the one that carried her words was stopped
+// as "a turn nobody had asked for": they waited 24 seconds for a word. Two
+// earlier rehearsals had lost her opening and her closing thanks the same way,
+// and there the guest was left in silence for four minutes. When a second
+// reply starts this soon after a turn was asked for, both are stopped and hers
+// is asked for once more, in the same words.
+//
+// It also begins one late, when the last words are written down after hers has
+// been made and while it is being heard. Then hers is whole, and only the
+// other is stopped: clearing the sound would cut her off in the middle.
+const CROSSED_TURN_MS = 1500;
+const SOONEST_DONE_MS = 200;       // the quickest line of hers was done 275 ms after it was asked for
+const CROSSED_HEEL_MS = 50;        // the service ends its own and starts hers in the same instant
+let askedTurn = null;              // the turn last asked for, and what it takes to ask for it again
+let askingAgain = false;           // the next request is that turn going again
+let againIsLine = false;           // ...and it is a line written for what they had said by then
+let crossedTurns = 0;
+let lateReplies = 0;               // the service's own, begun while hers was still being heard
+
+/** The turn just asked for, when a second reply has started on top of it. */
+function crossedTurn() {
+  const turn = askedTurn;
+  if (!turn || turn.again || Date.now() - turn.at > CROSSED_TURN_MS) return null;
+  if (turn.doneAt && Date.now() - turn.doneAt > CROSSED_HEEL_MS) return null;
+  return turn;
+}
+
+/** A reply has ended: was it one that had begun before hers could? Its end is
+ *  not hers, and nothing she was asked to say has been said by then. */
+function endedBeforeHers() {
+  const turn = askedTurn;
+  if (!turn) return false;
+  turn.ended += 1;
+  if (Date.now() - turn.at < SOONEST_DONE_MS) return true;
+  turn.doneAt = turn.doneAt || Date.now();
+  return false;
+}
+
+function askAgain(agent, turn) {
+  askedTurn = null;
+  crossedTurns += 1;
+  trace("turn", "her turn crossed with a reply of the voice service's own; both stopped, and hers goes again (#" + crossedTurns + ")");
+  if (sayTimer) { clearTimeout(sayTimer); sayTimer = null; }
+  saidWords = "";
+  roundTurnInFlight = "";                          // it was never asked
+  if (turn.thanks) closingThanksSent = false;
+  if (turn.goodbye) afterCloseTurns -= 1;
+  writerMoves.pop();
+  nextTurnWords = turn.words;
+  nextTurnInstructions = turn.words ? handedTurn(turn.words) : turn.instructions;
+  roundTurnRequested = turn.label;
+  askingAgain = true;
+  againIsLine = turn.line;
+  rerouteCancelAt = Date.now();                    // it waits until the two are reported done
+  repliesToEnd = turn.started - turn.ended;
+  rerouteMediaClearOwed = true;
+  requestTurn(agent);
+}
+
+/** They are talking again before a written line could go again: it answers less
+ *  than they will have said by their next pause, which gets one of its own. */
+function dropLineAgain() {
+  if (!againIsLine) return;
+  againIsLine = false;
+  askingAgain = false;
+  pendingTurn = false;
+  nextTurnWords = "";
+  nextTurnInstructions = "";
+}
+
 function requestTurn(agent) {
   if (!agent || roomEnded) return;
   // Oct 24 2026 (Stuart's room): after he hung up the room handed her a
@@ -2264,7 +3894,8 @@ function requestTurn(agent) {
     if (!rerouteCancelTimer) {
       rerouteCancelTimer = setTimeout(function () {
         rerouteCancelTimer = null;
-        rerouteCancelAt = 0;
+        repliesToEnd = 0;
+        rerouteCancelSettled();
         trace("turn", "the cancelled server turn never reported done; her turn goes anyway");
         if (pendingTurn && !inboundSpeaking && !miraSpeaking && grokAgent) requestTurn(grokAgent);
       }, Math.max(0, REROUTE_CANCEL_WAIT_MS - (Date.now() - rerouteCancelAt)));
@@ -2288,6 +3919,7 @@ function requestTurn(agent) {
   // kept giving her turns, and she answered a lingering guest with "Bye",
   // "Silence.", "Nothing.", "Yeah." and, once they had gone, "I'm here. Take
   // your time." After the thanks she has one goodbye, and none to an empty room.
+  const goodbye = closingThanksSent;
   if (closingThanksSent) {
     if (afterCloseTurns >= AFTER_CLOSE_TURNS_MAX || legs.length === 0) {
       pendingTurn = false;
@@ -2304,16 +3936,34 @@ function requestTurn(agent) {
   pendingTurn = false;
   miraSpeaking = true;
   turnRequested = true;
+  const thanks = closingThanksQueued && !closingThanksSent;
   if (closingThanksQueued) closingThanksSent = true;
-  const instructions = nextTurnInstructions || takeGuestSteer() || takeResearchAsk() || takeTurnShape();
+  const directed = nextTurnInstructions || takeGuestSteer() || takeResearchAsk();
+  const written = directed ? null : takeWrittenLine();
+  const instructions = directed || (written ? handedTurn(written.line) : takeTurnShape());
+  // The words of this turn, when it is words and nothing else.
+  const words = written ? written.line : (nextTurnWords && instructions === handedTurn(nextTurnWords) ? nextTurnWords : "");
+  nextTurnWords = "";
+  writtenInFlight = words;
+  writerMoves.push(written ? written.move : "");
+  if (writerMoves.length > 8) writerMoves.shift();
   turnShapeOwed = false;
   planTurnSent(instructions);
   const body = instructions ? { response: { instructions: instructions } } : {};
   nextTurnInstructions = "";
   turnRoundLabel = roundTurnRequested;
   roundTurnRequested = "";
-  if (turnClock.stopped && !turnClock.requested) turnClock.requested = Date.now();
-  agent.responseCreate(body);
+  askedTurn = { at: Date.now(), again: askingAgain, words: words, instructions: instructions,
+    label: turnRoundLabel, line: !!written, thanks: thanks, goodbye: goodbye,
+    started: 0, ended: 0, doneAt: 0 };
+  askingAgain = false;
+  againIsLine = false;
+  if (turnClock.stopped && !turnClock.requested) {
+    turnClock.requested = Date.now();
+    turnClock.grew = countWords(guestDelta()) - (turnClock.words || 0);
+  }
+  if (words && wordsHold()) sayWords(agent, words);
+  else agent.responseCreate(body);
 }
 
 // ---------------------------------------------------------------------------
@@ -2354,6 +4004,18 @@ function looksFinished(text) {
   return !UNFINISHED_TAIL_RE.test(t);
 }
 
+// Dec 27 2026: "That's a tough one." and "Let me think." are not answers. A host
+// who speaks into that pause loses the answer; in the closing round it counted
+// as one and she went on to the next question.
+const TIME_ASKED_RE = /\b(?:let me (?:just )?(?:think|see)|give me (?:just )?(?:a|one) (?:moment|minute|second|sec)|trying to think|i(?:'ll|'d|'ve)? (?:have|need|got|gotta)(?: to)? think(?: about (?:it|that|this))?(?=\s*(?:[.,!?;\u2026-]|$))|i(?:'ll| can)? think of (?:something|one)|bear with me)\b/i;
+const HARD_QUESTION_RE = /\b(?:that(?:'s| is)|it(?:'s| is)|what) an? (?:(?:very|really|pretty|such a|super) )*(?:good|great|tough|hard|big|fun|tricky|interesting|difficult) (?:one|question)(?:[\s.,!\u2026-]+(?:mira|actually|really|again|well|so|um+|uh+|hm+|yeah|gosh|oh|wow))*[\s.,!?\u2026-]*$/i;
+const THINKING_WORDS = 14;
+function guestIsThinking(delta) {
+  const all = String(delta || "").replace(/[\u2018\u2019]/g, "'").trim();
+  if (countWords(all) <= THINKING_WORDS) return TIME_ASKED_RE.test(all) || HARD_QUESTION_RE.test(all);
+  return TIME_ASKED_RE.test(all.split(/\s+/).slice(-THINKING_WORDS).join(" "));
+}
+
 function cancelTurnDecision() {
   if (turnDecisionTimer) { clearTimeout(turnDecisionTimer); turnDecisionTimer = null; }
   turnWaitingForWords = false;
@@ -2367,6 +4029,38 @@ function scheduleTurnDecision(delayMs) {
   turnDecisionTimer = setTimeout(decideTurn, delayMs || TURN_DECIDE_MS);
 }
 
+// Dec 27 2026. A pause of the guest's that nobody has decided, whatever
+// dropped the decision, is decided after all. The hand-over that lost six
+// guests' turns (see armRotation) left them to the dead-air clock: 20 seconds,
+// then a note that nobody had spoken. In the closing round there was not even
+// that: a practice guest answered the fourth question and heard nothing more
+// for four minutes, until they hung up.
+const OWED_CHECK_MS = 5 * 1000;
+let owedTimer = null;
+let undecidedPauses = 0;
+
+function cancelOwedCheck() {
+  if (owedTimer) { clearTimeout(owedTimer); owedTimer = null; }
+}
+
+function armOwedCheck() {
+  cancelOwedCheck();
+  owedTimer = setTimeout(owedCheck, OWED_CHECK_MS);
+}
+
+function owedCheck() {
+  owedTimer = null;
+  if (roomEnded || holdMode || closingThanksSent || !grokAgent) return;
+  if (inboundSpeaking) return;                                      // their next pause arms it again
+  if (!guestSpokeSinceMira && !hostSpokeSinceMira) return;          // she has had the turn
+  if (miraSpeaking || rotating || turnDecisionTimer || miraAudible()) { armOwedCheck(); return; }   // it is on its way
+  undecidedPauses += 1;
+  trace("turn", "their pause was left undecided; deciding it now (#" + undecidedPauses + ")");
+  turnWaitedForWords = true;
+  turnWaitedToThink = true;
+  decideTurn();
+}
+
 function decideTurn() {
   turnDecisionTimer = null;
   turnWaitingForWords = false;
@@ -2374,6 +4068,7 @@ function decideTurn() {
   // A pause the room hears while her own line is still playing is hers, not
   // the guest's: decide when it ends.
   if (miraAudible()) { scheduleTurnDecision(miraAudibleUntil - Date.now() + TURN_DECIDE_MS); return; }
+  checkLiveWords();
   if (holdMode) { holdPausesSkipped += 1; return; }
   const owed = pendingTurn;
   const spoke = guestSpokeSinceMira || hostSpokeSinceMira;
@@ -2382,6 +4077,13 @@ function decideTurn() {
     return;
   }
   const delta = guestDelta();
+  const lastCopyIn = TURN_LAST_COPY_MS - (Date.now() - turnClock.stopped);
+  if (spoke && delta && liveCopies && !turnWaitedForWords && turnClock.stopped && !turnClock.transcript && lastCopyIn > 0) {
+    turnWaitedForWords = true;
+    scheduleTurnDecision(lastCopyIn);
+    turnWaitingForWords = true;
+    return;
+  }
   if (spoke && !delta && speechSinceMiraMs >= TURN_MIN_SPEECH_MS && !turnWaitedForWords) {
     turnWaitedForWords = true;
     scheduleTurnDecision(TURN_TRANSCRIPT_WAIT_MS);
@@ -2390,13 +4092,19 @@ function decideTurn() {
   }
   if (spoke && !delta && speechSinceMiraMs < TURN_MIN_SPEECH_MS && !owed) {
     trace("turn", "a sound, not a sentence (" + speechSinceMiraMs + " ms); holding");
+    cancelOwedCheck();
+    armDeadAir();                       // the sound had stopped that clock, and her question is still out
     return;
   }
-  if (delta && !looksFinished(delta) && !turnWaitedToThink && !owed) {
-    turnWaitedToThink = true;
-    trace("turn", "clause reads unfinished; giving them " + TURN_THINK_EXTRA_MS + " ms more");
-    scheduleTurnDecision(TURN_THINK_EXTRA_MS);
-    return;
+  if (delta && !turnWaitedToThink && !owed) {
+    const thinking = guestIsThinking(delta);
+    if (thinking || !looksFinished(delta)) {
+      const extra = thinking ? TURN_ASKED_TIME_MS : TURN_THINK_EXTRA_MS;
+      turnWaitedToThink = true;
+      trace("turn", (thinking ? "they asked for a moment" : "clause reads unfinished") + "; giving them " + extra + " ms more");
+      scheduleTurnDecision(extra);
+      return;
+    }
   }
   if (rotationDue) {
     handoverTurnOwed = true;
@@ -2411,10 +4119,12 @@ function decideTurn() {
     return;
   }
   if (roundActive && roundAwaitingAnswer && spoke) {
+    if (writerTurn(delta) === "wait") return;
     roundAnswered();
     return;
   }
   if (roundPendingStart && spoke) {
+    if (writerTurn(delta) === "wait") return;
     roundPendingStart = false;
     startRound("the answer in progress ended");
     return;
@@ -2428,21 +4138,30 @@ function decideTurn() {
   }
   // Nov 5 2026: the shape of the hour. A thread that has had its turns moves on.
   if (spoke) {
+    // Dec 26 2026: the line written for this answer, when there is one. It
+    // carries the plan's next subject itself, so no move and no shape rides on it.
+    const written = writerTurn(delta);
+    if (written === "wait") return;
     guestRepeatStreak = 0;
-    const due = planMoveDue();
-    if (due) queuePlanMove(due);
-    noteOrdinaryTurn(delta);
+    if (written !== "ready") {
+      const due = planMoveDue() || (writerRepeats && planThreadTurns >= WRITER_SPENT_TURNS ? "nothing new left to ask here" : "");
+      if (due) queuePlanMove(due);
+      noteOrdinaryTurn(delta);
+    }
   }
   requestTurn(grokAgent);
 }
 
 /** The room heard someone start talking: who, and what it means for her. */
 function noteInboundStart() {
+  dropLineAgain();
   cancelTurnDecision();
   cancelDeadAir();
   deadAirNudges = 0;
   turnWaitedForWords = false;
   turnWaitedToThink = false;
+  writerWaitFrom = 0;
+  writerWaiting = false;
   const hostOnly = micStatusSeen && guestMicActive === 0 && hostMicActive > 0;
   if (hostOnly) hostSpokeSinceMira = true; else guestSpokeSinceMira = true;
   if (!hostOnly && !miraAudible()) guestTookFloor = true;
@@ -2456,9 +4175,32 @@ function rescueAllowed() {
   return true;
 }
 
+/** A long line as its first and last words, cut between words. */
+function headAndTail(line, max) {
+  const text = String(line || "");
+  if (text.length <= max) return text;
+  const half = Math.floor((max - 7) / 2);
+  const head = text.slice(0, half).replace(/\s+\S*$/, "");
+  const tail = text.slice(-half).replace(/^\S*\s+/, "");
+  return head + " [...] " + tail;
+}
+
+/** The conversation for a fresh session: the last lines whole, the older ones
+ *  as their start and end, shorter still when the hour has been a full one. */
+function handoverLines() {
+  const lines = transcript.slice(-HANDOVER_TURNS);
+  const whole = Math.max(0, lines.length - HANDOVER_WHOLE_LINES);
+  let out = [];
+  for (let max = HANDOVER_LINE_CHARS; max >= 150; max = Math.floor(max / 2)) {
+    out = lines.map(function (line, i) { return i >= whole ? line : headAndTail(line, max); });
+    if (out.join("\n").length <= HANDOVER_MAX_CHARS) break;
+  }
+  return out;
+}
+
 // What the next Mira needs in order to continue rather than restart.
 function handoverNote() {
-  const said = transcript.slice(-HANDOVER_TURNS).join("\n");
+  const said = handoverLines().join("\n");
   return "\n\n=== HANDOVER — READ BEFORE SPEAKING ===\n" +
     "This interview is ALREADY IN PROGRESS and you are continuing it. The " +
     "guest has been talking with you for about " +
@@ -2508,6 +4250,10 @@ function sessionAudioConfig() {
     if (t && clean.indexOf(t) < 0) clean.push(t);
   }
   if (clean.length) audio.input = { transcription: { keyterms: clean } };
+  if (writerCfg().on) {
+    if (!audio.input) audio.input = { transcription: {} };
+    audio.input.transcription.model = LIVE_WORDS_MODEL;
+  }
   return Object.keys(audio).length ? audio : null;
 }
 
@@ -2600,7 +4346,11 @@ async function createAgent(note) {
       } else {
         trace("grok", "session " + generation + " bridged — resuming the interview");
         rotating = false;
-        resumeAfterHandover(agent);
+        // The old session's ears went with it. A guest still talking is heard
+        // again within a moment; one who finished in the gap is waiting.
+        const wereTalking = inboundSpeaking;
+        if (wereTalking) { inboundSpeaking = false; noteSpeechEnded(Date.now() - inboundSpokeAt); }
+        resumeAfterHandover(agent, wereTalking);
       }
     } catch (err) {
       Logger.write("[aoa " + runId + "] media-bridge failure: " + err.message);
@@ -2619,11 +4369,13 @@ async function createAgent(note) {
       inboundSpeaking = false;
       noteSpeechEnded(Date.now() - inboundSpokeAt);
       if (agent !== grokAgent) return;
-      turnClock = { stopped: Date.now(), transcript: 0, requested: 0, path: [] };
+      clockTurnStopped();
+      writerStart("stopped", false);
       // The VAD found the pause; the room decides whether it is the end of
       // a turn (see decideTurn). The opening waits for this too.
       if (!openingFired) { setTimeout(openAfterGuestSpoke, TURN_DECIDE_MS); return; }
       scheduleTurnDecision(TURN_DECIDE_MS);
+      armOwedCheck();
     });
   }
   agent.addEventListener(Grok.VoiceAgentAPIEvents.InputAudioBufferSpeechStarted, function () {
@@ -2641,6 +4393,10 @@ async function createAgent(note) {
     // per-leg microphone state says only a host leg is live, she finishes
     // her sentence; he is heard and answered on her next turn.
     if (hostOnly) { if (miraSpeaking) trace("turn", "co-host spoke during her turn; not a barge-in"); return; }
+    noteRoundCut();
+    noteLineCut();
+    producerStart();
+    if (sayTimer) { clearTimeout(sayTimer); sayTimer = null; }
     agent.clearMediaBuffer(); miraSilenced();
     if (!miraSpeaking) return;
     miraSpeaking = false;
@@ -2683,6 +4439,7 @@ async function createAgent(note) {
         function (ev) {
           if (agent === grokAgent) cutCancelledItem(ev);
           if (agent === grokAgent && !responseCancelledEarly) noteMiraLineSpoken(textOf(ev));
+          if (textOf(ev)) saidWords = "";      // the platform sent the words itself
           remember("Mira", textOf(ev));
         });
     }
@@ -2700,6 +4457,7 @@ async function createAgent(note) {
       agent.addEventListener(Grok.VoiceAgentAPIEvents.Unknown, function (ev) {
         const raw = JSON.stringify((ev && (ev.data || ev)) || {});
         if (raw.indexOf("input_audio_transcription.completed") >= 0) noteGuestTranscript(itemIdOf(ev), textOf(ev));
+        else if (raw.indexOf("input_audio_transcription.updated") >= 0 && agent === grokAgent) noteGuestTranscript(itemIdOf(ev), textOf(ev), true);
         if (raw.indexOf("\"response.created\"") >= 0) markTurnStarted(agent);
         // Oct 21 2026: her words as they are spoken, so a sign-off before
         // the window has opened is cancelled mid-sentence, not noted after.
@@ -2732,12 +4490,16 @@ async function createAgent(note) {
         trace("grok", "response done");
         rerouteCancelSettled();
         if (agent !== grokAgent || roomEnded) return;
-        roundTurnDone();
+        if (!endedBeforeHers()) {
+          rememberSaidWords();
+          roundTurnDone();
+        }
         maybeSteerReady();
         armDeadAir();
-        // Oct 21 2026: the pause after her turn, before the guest's next
-        // word, is where a due hand-over happens (never on a timer).
-        if (rotationDue && !inboundSpeaking && !rotating) { rotateAgent(); return; }
+        // Dec 27 2026: a due hand-over is not made here any more (see
+        // armRotation). A reply the room has just cancelled is "done" too,
+        // half a second after the guest has stopped, and her own line is still
+        // playing when it is.
         // A turn the room asked for while she was mid-turn goes now, unless
         // someone has started talking, in which case their finishing will
         // give her the turn and the note is already in her context.
@@ -2763,6 +4525,7 @@ async function createAgent(note) {
  */
 function adoptServerTurn() {
   if (!(config && config.grok_session_log && config.grok_session_log.adopt_server_turns === true)) return false;
+  if (writerCfg().on) return false;                                    // her words are being written
   if (roomEnded || rotating || rotationDue || inboundSpeaking || !guestInRoom()) return false;
   if (!guestSpokeSinceMira || hostSpokeSinceMira) return false;       // a co-host's words are the room's to weigh
   if (!guestTookFloor) return false;                                    // spoken over her ending: the room weighs it
@@ -2793,10 +4556,12 @@ function turnShapeWouldBeOwed(delta) {
 /** A turn of hers has begun, whoever asked for it (Oct 19 2026). */
 function markTurnStarted(agent) {
   if (agent !== grokAgent || roomEnded) return;
+  const heard = { text: currentResponseText, from: responseStartedAt };
   miraSpeaking = true;
   currentResponseText = "";
   responseCancelledEarly = false;
   responseStartedAt = Date.now();
+  if (askedTurn) askedTurn.started += 1;
   cancelTurnDecision();
   const requested = turnRequested;
   turnRequested = false;
@@ -2811,14 +4576,24 @@ function markTurnStarted(agent) {
     // create_response all hour says so in the stored trace.
     if (serverTurns <= 3 || serverTurns % 10 === 0) trace("turn", "server started a turn on its own (#" + serverTurns + ")");
     if (!spoke && openingFired) {
-      selfAnswersBlocked += 1;
+      const crossed = crossedTurn();
+      const late = !crossed && miraAudible();
+      if (late) lateReplies += 1;
+      else if (!crossed) selfAnswersBlocked += 1;
       miraSpeaking = false;
       cancelledLinePending = true;
       try {
         if (agent.responseCancel) agent.responseCancel();
         else if (agent.send) agent.send(JSON.stringify({ type: "response.cancel" }));
-        agent.clearMediaBuffer(); miraSilenced();
+        if (!late) { agent.clearMediaBuffer(); miraSilenced(); }
       } catch (err) { /* best-effort */ }
+      if (crossed) { askAgain(agent, crossed); return; }
+      if (late) {
+        currentResponseText = heard.text;
+        responseStartedAt = heard.from;
+        if (lateReplies <= 3) trace("turn", "stopped a reply of the voice service's own while hers was being heard; hers plays on (#" + lateReplies + ")");
+        return;
+      }
       trace("turn", "cancelled a turn nobody had asked for (#" + selfAnswersBlocked + "): no guest words since her last line");
       return;
     }
@@ -2853,6 +4628,7 @@ function markTurnStarted(agent) {
       serverTurnsRerouted += 1;
       miraSpeaking = false;
       rerouteCancelAt = Date.now();
+      repliesToEnd = 1;
       rerouteMediaClearOwed = true;
       cancelledLinePending = true;
       try {
@@ -2884,6 +4660,12 @@ function markTurnStarted(agent) {
     return;
   }
   if (requested) rerouteMediaClearOwed = false;
+  if (sayTimer) { clearTimeout(sayTimer); sayTimer = null; }
+  if (requested && saidWords) { saidStarted = true; clockTurnFirstWords(); currentResponseText = saidWords; }
+  delete cutLines[miraLines + 1];      // a line cut before it had words left its mark on this one
+  lineInFlight = 0;
+  writerWaitFrom = 0;
+  writerWaiting = false;
   holdCheckInRequested = false;
   cancelledLinePending = false;
   roundTurnInFlight = turnRoundLabel;
@@ -2913,37 +4695,59 @@ function armRotation() {
   if (rotateTimer) clearTimeout(rotateTimer);
   if (rotateForceTimer) clearTimeout(rotateForceTimer);
   rotationDue = false;
-  // Oct 21 2026: the timer no longer rotates; it marks the hand-over DUE,
-  // and the next pause she is in performs it (ResponseDone with nobody
-  // talking, or the guest's pause in decideTurn). Only when no pause has
-  // come by the ceiling's last 90 s is it forced.
+  // Oct 21 2026: the timer no longer rotates; it marks the hand-over DUE.
+  // Dec 27 2026: and the guest's next finished pause makes it (decideTurn),
+  // so the fresh session begins by answering them. It used to be made on any
+  // reply that was "done" as well, and at once when nobody was talking. Of the
+  // fourteen interviews that had one since October, six fell silent for 14 to
+  // 22 seconds: the reply that was done was the server's own, just cancelled,
+  // the guest's turn was dropped with the old session, and the new one waited
+  // for a guest who was waiting for her. One asked whether she was still
+  // there; one typed to wrap up. A seventh guest heard her question cut off,
+  // because her line plays on after it is done. The three made at the guest's
+  // pause cost them a second. While the guest is away nobody is waiting, so it
+  // is made at once; and only when no pause has come by the ceiling's last
+  // 90 s is it forced.
   rotateTimer = setTimeout(function () {
     rotateTimer = null;
     if (roomEnded || rotating) return;
     rotationDue = true;
-    trace("grok", "hand-over due; waiting for a pause she is in");
-    if (!miraSpeaking && !inboundSpeaking) rotateAgent();
+    trace("grok", "hand-over due; it waits for the guest's next pause");
+    if (holdMode && !miraSpeaking && !miraAudible() && !inboundSpeaking) rotateAgent();
   }, rotateAfterMs());
   const forceIn = Math.max(30 * 1000, Math.min(ROTATE_FORCE_MS, rotateAfterMs() + 4.5 * 60 * 1000));
-  rotateForceTimer = setTimeout(function () {
+  const force = function () {
     rotateForceTimer = null;
     if (roomEnded || rotating || !rotationDue) return;
+    if (!miraSpeaking && miraAudible()) {       // her line is made and still playing: let them hear it
+      rotateForceTimer = setTimeout(force, miraAudibleUntil - Date.now() + 100);
+      return;
+    }
     trace("grok", "no pause came; forcing the hand-over before the session ceiling");
     handoverTurnOwed = miraSpeaking;   // she was mid-sentence: the new session finishes the thought
     rotateAgent();
-  }, forceIn);
+  };
+  rotateForceTimer = setTimeout(force, forceIn);
+}
+
+/** The room is deciding what the guest's (or the co-host's) pause was: the
+ *  turn that comes out of it is hers. */
+function pauseBeingDecided() {
+  return !!turnDecisionTimer && !holdMode && (guestSpokeSinceMira || hostSpokeSinceMira);
 }
 
 async function rotateAgent() {
   if (rotateTimer) { clearTimeout(rotateTimer); rotateTimer = null; }
   if (rotateForceTimer) { clearTimeout(rotateForceTimer); rotateForceTimer = null; }
-  rotationDue = false;
   if (roomEnded || rotating || !grokAgent) return;
   // Nobody is in the room (everyone dropped, or the room is draining). A
-  // fresh session would just burn an xAI session on silence; wait for a
-  // rejoin instead. If the room really is over, endRoom() clears the timer.
-  if (legs.length === 0) { rotateTimer = setTimeout(function () { rotationDue = true; rotateAgent(); }, 15 * 1000); return; }
+  // fresh session would just burn an xAI session on silence: it stays due, and
+  // the first pause after a rejoin makes it.
+  if (legs.length === 0) { rotationDue = true; return; }
+  rotationDue = false;
   rotating = true;
+  // Whoever called this, a turn that was on its way is still hers to take.
+  if (pauseBeingDecided() || pendingTurn) handoverTurnOwed = true;
   cancelTurnDecision();
   const previous = grokAgent;
   const note = handoverNote();
@@ -2956,15 +4760,17 @@ async function rotateAgent() {
   } catch (err) {
     rotating = false;
     trace("grok", "hand-over failed, staying on the current session: " + err.message);
-    // Try again shortly; the current session still has a couple of minutes.
-    rotateTimer = setTimeout(function () { rotationDue = true; rotateAgent(); }, 30 * 1000);
-    if (handoverTurnOwed) { handoverTurnOwed = false; requestTurn(grokAgent); }
+    // Try again at a pause in half a minute; the current session still has a
+    // couple of minutes, and a session that reaches its end is rescued.
+    rotateTimer = setTimeout(function () { rotateTimer = null; rotationDue = true; }, 30 * 1000);
+    resumeAfterHandover(grokAgent, false);
     return;
   }
   // Swap: the new session takes over the mix, the old one is unwired and
   // closed. The humans and their recordings never move.
   grokAgent = next;
   agentStartedAt = Date.now();
+  miraSilenced();             // what was still to play of her line went with the old session
   try { previous.stopMediaTo(conf); } catch (err) { /* best-effort */ }
   try { conf.stopMediaTo(previous); } catch (err) { /* best-effort */ }
   if (miraRecorder) { try { previous.stopMediaTo(miraRecorder); } catch (err) { /* best-effort */ } }
@@ -3263,6 +5069,7 @@ function noteRoom(what) {
 // were gone, so this is the one arrival that is worth speaking for.
 function resumeForGuest() {
   if (!grokAgent || !openingFired) return;
+  writerFromLine = miraLines + 1;   // the welcome back is her own
   try {
     grokAgent.conversationItemCreate({
       item: { type: "message", role: "system",
@@ -3788,6 +5595,31 @@ const ROUND_REHANDS_MAX_FOR = { "the show's own question": 2 };
 const REHAND_LEAD_IN = "This question did not reach them last time. Say nothing before it:" +
   " your whole turn is the question below, in these words.";
 const roundRehands = {};         // label -> times the room handed it again
+// Dec 26 2026 (run 6aff09e0). A guest who paused for breath in the middle of
+// an answer was handed the next closing question, went on talking, and the
+// room's own barge-in cut her off half a second in. Her turn then had no
+// transcription, so the question was "taken as asked", and "who you should
+// interview next" was never put to them. A question the guest's own voice
+// talked over was not handed: it goes again when they finish, and the one
+// re-hand it is allowed is not spent on it.
+const ROUND_CUTS_MAX = 3;        // then the older rules decide, so nobody is held in a loop
+const ROUND_AUDIO_LEAD_MS = 500; // from the start of a reply to the first sound of it
+const roundCuts = {};            // label -> times the guest talked over it
+let roundCutLabel = "";          // the question in play, cut before it was heard
+
+/** The guest has started talking over a round turn: had its question reached
+ *  them? Read from the words sent so far and how long they have been playing. */
+function noteRoundCut() {
+  if (!roundActive || !roundAwaitingAnswer || roundLastWordAsked || roundIndex < 0 || holdMode) return;
+  if (!miraSpeaking && !miraAudible()) return;          // she had finished
+  const entry = ROUND_QUESTIONS[roundIndex];
+  const said = String(currentResponseText || "").split(/\s+/).filter(Boolean);
+  const played = Math.max(0, Math.floor((Date.now() - (responseStartedAt || Date.now()) - ROUND_AUDIO_LEAD_MS) / 290));
+  const heard = said.slice(0, played).join(" ");
+  // Enough of it to answer: its own words, or a question already on its subject.
+  if (entry[1].test(heard) || (ROUND_TOPICS[entry[0]] && ROUND_TOPICS[entry[0]].test(heard))) return;
+  roundCutLabel = entry[0];
+}
 let roundTurnRequested = "";     // the question the room's next turn carries
 let roundTurnInFlight = "";      // the question of the turn now being spoken
 
@@ -3834,6 +5666,7 @@ function noteRoundTurnWithoutQuestion(text) {
   if (SIGN_OFF_RE.test(text)) return;
   const label = ROUND_QUESTIONS[roundIndex][0];
   if (label !== inFlight || roundSpoken[label]) return;
+  if (roundCutLabel === label) return;    // cut by the guest's own voice; decided when they finish
   const asked = text.indexOf("?") >= 0;
   if (asked && ROUND_TOPICS[label] && ROUND_TOPICS[label].test(text)) {
     roundSpoken[label] = true;           // asked in her own words
@@ -3877,6 +5710,7 @@ function roundTurnDone() {
   const inFlight = roundTurnInFlight;
   roundTurnInFlight = "";
   if (!inFlight || responseCancelledEarly || !roundActive || roundSpoken[inFlight]) return;
+  if (roundCutLabel === inFlight) return;      // the guest talked over it: roundAnswered hands it again
   roundSpoken[inFlight] = true;
   trace("round", "no transcription of her turn; " + inFlight + " taken as asked");
 }
@@ -4174,8 +6008,14 @@ function roundBrief() {
   return (brief.slice(0, cut).trim() + note).trim();
 }
 
-function roundTurn(line, label, wholeBrief) {
-  const base = wholeBrief ? (sessionInstructions || (config && config.mira_system_prompt) || "") : roundBrief();
+// Dec 26 2026 (run 6aff09e0): handed a question again, "say nothing before it,
+// these words", with the guest's part of the brief and the whole hour's
+// transcript in front of it, she asked something else, and the question was
+// given up. A question that goes again travels alone.
+const ROUND_WORDS_ONLY = "You are Mira, the host of this recorded interview, speaking to your guest.";
+function roundTurn(line, label, wholeBrief, wordsOnly) {
+  const base = wordsOnly ? ROUND_WORDS_ONLY
+    : wholeBrief ? (sessionInstructions || (config && config.mira_system_prompt) || "") : roundBrief();
   nextTurnInstructions = (base ? base + "\n\n" : "") + line;
   roundTurnRequested = label || "";
   requestTurn(grokAgent);
@@ -4276,6 +6116,24 @@ function startRound(why, askedIndex) {
   askNextRoundQuestion();
 }
 
+/** The next closing question not yet asked, or ROUND_QUESTIONS.length. */
+function nextRoundIndex() {
+  let next = roundIndex + 1;
+  while (next < ROUND_QUESTIONS.length &&
+         (roundAsked[ROUND_QUESTIONS[next][0]] !== undefined || !roundQuestionText(ROUND_QUESTIONS[next]))) next += 1;
+  return next;
+}
+
+/** A round turn in the room's own words, with nothing for her to add. With
+ *  her brief in front of her she reacted and asked nothing, or asked something
+ *  else, on 7 of the last interview's round turns. */
+function roundWords(words, label) {
+  nextTurnWords = words;
+  nextTurnInstructions = handedTurn(words);
+  roundTurnRequested = label || "";
+  requestTurn(grokAgent);
+}
+
 function askNextRoundQuestion() {
   if (roomEnded || !grokAgent || !roundActive) return;
   if (roundGuestGone()) return;
@@ -4307,6 +6165,12 @@ function askNextRoundQuestion() {
   roundPlainAgain = false;
   const leadIn = plain ? PLAIN_AGAIN_LEAD_IN : (roundLeadIn || (rehand ? REHAND_LEAD_IN : ""));
   roundLeadIn = "";
+  if (wordsHold() && !plain) {
+    const before = rehand && !roundAskedBack() ? "" : takeRoundLead();
+    roundWords((before ? before + " " : "") + roundQuestionText(entry), entry[0]);
+    roundRepromptTimer = setTimeout(roundReprompt, ROUND_REPROMPT_MS);
+    return;
+  }
   try {
     roundTurn(roundDirections((next + 1) + " of " + ROUND_QUESTIONS.length,
         roundStillToCome(next) + " " +
@@ -4319,11 +6183,17 @@ function askNextRoundQuestion() {
           : " Then ask the question below, in these words (their name may go in), and end your" +
             " turn on it: never a question of your own in its place, a follow-up about their") +
         " answer, a second question or a preview of the next one.\n" +
-        roundQuestionText(entry)), entry[0]);
+        roundQuestionText(entry)), entry[0], false, rehand);
   } catch (err) {
     Logger.write("[aoa " + runId + "] round question " + (next + 1) + " failed: " + err.message);
   }
   roundRepromptTimer = setTimeout(roundReprompt, ROUND_REPROMPT_MS);
+}
+
+/** Is a turn on its way, hers or theirs? A sound too short to be an answer is
+ *  not one: it leaves a flag up that nobody will act on (Dec 27 2026). */
+function turnOnItsWay() {
+  return !!(inboundSpeaking || miraSpeaking || pendingTurn || turnDecisionTimer || owedTimer || rotating);
 }
 
 function roundReprompt() {
@@ -4331,7 +6201,7 @@ function roundReprompt() {
   if (roomEnded || !grokAgent || !roundActive || !roundAwaitingAnswer) return;
   if (holdMode) return;   // re-armed when they are back (exitHold)
   if (roundGuestGone()) return;
-  if (guestSpokeSinceMira || inboundSpeaking || miraSpeaking) return;
+  if (turnOnItsWay()) return;
   if (roundRehandOwed) {
     // She reacted and asked nothing, and they have nothing to add: ask it now.
     roundAwaitingAnswer = false;
@@ -4362,6 +6232,17 @@ function roundAnswered() {
   if (roundGuestGone()) return;
   if (roundLastWordAsked) { closeRound(); return; }
   const label = roundIndex >= 0 ? ROUND_QUESTIONS[roundIndex][0] : "";
+  const cut = roundCutLabel;
+  roundCutLabel = "";
+  if (label && cut === label && (roundCuts[label] || 0) < ROUND_CUTS_MAX && !ROUND_DECLINE_RE.test(guestDelta())) {
+    roundCuts[label] = (roundCuts[label] || 0) + 1;
+    delete roundSpoken[label];
+    roundRehandOwed = true;
+    trace("round", "they were still talking when she asked " + (roundIndex + 1) + "/" + ROUND_QUESTIONS.length +
+          "; it goes again now they have finished");
+    askNextRoundQuestion();
+    return;
+  }
   // Nov 12 2026 (Rania's room): "the one what?" was counted as the answer to
   // the show's question, the next question was handed, and the round lost its
   // place from there. Asking to hear it again is not an answer: the same
@@ -4372,6 +6253,15 @@ function roundAnswered() {
     roundRehandOwed = true;
     roundPlainAgain = true;
     trace("round", "they asked to hear " + (roundIndex + 1) + "/" + ROUND_QUESTIONS.length + " again; it goes again in plainer words");
+    askNextRoundQuestion();
+    return;
+  }
+  // Dec 26 2026: a question back ("you mean at work?") is not an answer
+  // either: she answers it, and the same question goes again.
+  if (label && !roundRehandOwed && roundAskedBack() && (roundPlainAsks[label] || 0) < ROUND_PLAIN_ASKS_MAX) {
+    roundPlainAsks[label] = (roundPlainAsks[label] || 0) + 1;
+    roundRehandOwed = true;
+    trace("round", "they asked something back at " + (roundIndex + 1) + "/" + ROUND_QUESTIONS.length + "; answered, and it goes again");
     askNextRoundQuestion();
     return;
   }
@@ -4396,7 +6286,10 @@ function askRoundLastWord() {
   roundAwaitingAnswer = true;
   trace("round", "every closing question asked; handing them the last word");
   try {
-    roundTurn(roundDirections("last word",
+    if (wordsHold()) {
+      const before = takeRoundLead();
+      roundWords((before ? before + " " : "") + ROUND_LAST_WORD_LINE, "");
+    } else roundTurn(roundDirections("last word",
         "The closing questions are all asked. If something in what they just said struck" +
         " you, react to it first in one short sentence of your own." +
         " Then hand them the last word with the question below, and end your turn on it:" +
@@ -4409,7 +6302,7 @@ function askRoundLastWord() {
     roundRepromptTimer = null;
     // Nothing to add, in their own silence: that is an answer too. Not while
     // they are away: that silence is not theirs to us.
-    if (roundActive && roundAwaitingAnswer && !holdMode && !guestSpokeSinceMira && !inboundSpeaking && !miraSpeaking) {
+    if (roundActive && roundAwaitingAnswer && !holdMode && !turnOnItsWay()) {
       trace("round", "no last word after " + Math.round(ROUND_REPROMPT_MS / 1000) + "s; closing");
       roundAwaitingAnswer = false;
       closeRound();
@@ -4556,8 +6449,8 @@ async function endRoom(reason) {
   roomEnded = true;
   endReason = reason;
   [hardCapTimer, micCheckTimer, teardownTimer, openingTimer, audioCheckTimer,
-   rotateTimer, rotateForceTimer, noShowTimer, cohostWaitTimer, turnDecisionTimer,
-   roundRepromptTimer, holdTimer].forEach(function (t) { if (t) clearTimeout(t); });
+   rotateTimer, rotateForceTimer, noShowTimer, cohostWaitTimer, turnDecisionTimer, owedTimer,
+   writerQuietTimer, writerGapTimer, sayTimer, roundRepromptTimer, holdTimer].forEach(function (t) { if (t) clearTimeout(t); });
   if (timeCheckTimer) clearInterval(timeCheckTimer);
   trace("room", "ending: " + reason);
   // Nov 25 2026: the Worker keeps only its own counters from the payload, so
@@ -4565,10 +6458,29 @@ async function endRoom(reason) {
   const timing = turnTimingSummary();
   if (timing.turns) trace("turn", "timing: " + timing.turns + " replies; transcript " + timing.transcript_ms_median +
     " ms, request " + timing.decide_ms_median + " ms, first words " + timing.first_words_ms_median + " ms after the VAD stop / request; " +
-    turnWordsLandedEarly + " decided when the words landed");
+    turnWordsLandedEarly + " decided when the words landed" + "; words all in hand at the stop on " + timing.words_in_hand);
   const plan = planSummary();
   if (plan) trace("plan", "reached " + plan.reached + "/" + plan.questions + "; room moves " + plan.moves +
     ", hers " + plan.own + "; longest thread " + plan.longest_thread + " questions");
+  const wrote = writerSummary();
+  if (wrote) {
+    const named = function (o) { return Object.keys(o).map(function (k) { return k + " " + o[k]; }).join(", ") || "none"; };
+    trace("writer", "asked " + wrote.asked + " (" + wrote.early + " in a pause, " + wrote.sentences + " on a finished sentence); said " + wrote.said + ", late " + wrote.late +
+      ", refused " + wrote.refused + ", failed " + wrote.failed + "; as written " + wrote.as_written + "/" + wrote.checked +
+      "; written in " + wrote.wrote_ms_median + " ms, waited " + wrote.waited_ms_median + " ms");
+    if (wrote.producer) {
+      const pr = wrote.producer;
+      trace("writer", "producer: asked " + pr.asked + ", landed " + pr.landed + ", failed " + pr.failed + "; lines written with a note " + pr.used +
+        "; a note took " + pr.ms_median + " ms; subjects it found talked through " + pr.covered);
+      trace("writer", "producer: " + pr.model + " tokens " + pr.prompt_tokens + " (" + pr.cached_tokens + " cached) + " + pr.output_tokens);
+    }
+    // The trace keeps 200 characters of a line, and the bill is read from these
+    // (costs.py): in the first rooms the counts were at the end of a longer one.
+    trace("writer", "moves: " + named(wrote.moves) + "; in front: " + named(wrote.fronts) + "; closing sentences " + wrote.round_leads);
+    trace("writer", "faults: " + named(wrote.faults));
+    trace("writer", wrote.model + " tokens " + wrote.prompt_tokens + " (" + wrote.cached_tokens + " cached) + " + wrote.output_tokens +
+      "; live copies " + wrote.live_copies + ", " + wrote.word_gap_ms_median + " ms apart; microphone events " + wrote.mic_events);
+  }
   if (miraRecorder) { try { miraRecorder.stop(); } catch (ignored) {} }
   if (mixRecorder) { try { mixRecorder.stop(); } catch (ignored) {} }
   // Oct 27 2026: tell each page the room is closing, and why, before hanging
@@ -4608,10 +6520,14 @@ async function endRoom(reason) {
       turn_timing: turnTimingSummary(),
       holds: holdsEntered,
       dead_air_nudges: deadAirNudgesTotal,
+      undecided_pauses: undecidedPauses,
+      crossed_turns: crossedTurns,
+      late_replies: lateReplies,
       guest_feedback: guestFeedback,
       guest_steers_applied: guestSteersApplied,
       guest_repeat_asks: guestRepeatAsks,
       turn_shapes_handed: turnShapesHanded,
+      line_writer: writerSummary(),
       closing_round_complete: roundClosed,
       closing_questions_asked: Object.keys(roundAsked).length,
       // Oct 28 2026: what the room looked up, and what it handed her.
@@ -4772,6 +6688,10 @@ function researchInBackground(claim, context, opts) {
       return;
     }
     trace("research", "found: " + found.finding.slice(0, 150));
+    writerNote = { until: miraLines + WRITER_NOTE_LINES, text: (kind === "request"
+      ? "They asked you to look something up, and this has just come back. Give it to them in the sentence in front of your question, saying where it comes from: "
+      : "Something that has just come in, for you alone. Use it only if it fits the detail you pick up, say in a few words where it comes from, and never correct them with it: ") +
+      found.finding + (found.source ? " (Source: " + found.source + ")" : "") };
     try {
       grokAgent.conversationItemCreate({
         item: { type: "message", role: "system", content: [{ type: "input_text",
@@ -4864,6 +6784,8 @@ const AUTO_RESEARCH_MAX = 8;              // lookups per room, the guest lookup 
 const AUTO_RESEARCH_GAP_MS = 150000;      // one answer lookup per 2.5 minutes at most
 const AUTO_RESEARCH_MIN_WORDS = 30;       // a shorter answer has nothing to look up
 const RESEARCH_NOTES_MAX = 12;            // findings reported in the webhook
+const RESEARCH_ANSWER_CHARS = 5000;       // the end of a very long answer, never its start
+const RESEARCH_ASK_CHARS = 1200;          // what they asked for is in their last words
 let autoResearchCount = 0;
 let autoResearchLastAt = 0;
 let guestResearchStarted = false;
@@ -4920,7 +6842,7 @@ function guestResearchPrompt(who, links) {
 function answerResearchPrompt(answer, question) {
   return "A guest on a live podcast interview just gave this answer.\n\n" +
     (question ? "The host asked: " + question.slice(0, 300) + "\n" : "") +
-    "The guest said: " + answer.slice(0, 1500) + "\n\n" +
+    "The guest said: " + answer.slice(-RESEARCH_ANSWER_CHARS) + "\n\n" +
     "Pick ONE concrete thing they named that reporting could add to: a " +
     "company, product, study, event, law, figure or place. Never their own " +
     "story, experience or opinion. Search the web and X for one specific, " +
@@ -5019,7 +6941,7 @@ function requestResearchPrompt(ask, who, question) {
   return "A guest on a live podcast interview asked the host to look something up.\n\n" +
     (who ? "The guest is: " + who + " (when they say \"me\", they mean this person).\n" : "") +
     (question ? "The host had just asked: " + question.slice(0, 300) + "\n" : "") +
-    "What the guest said: " + ask.slice(0, 1200) + "\n\n" +
+    "What the guest said: " + ask.slice(-RESEARCH_ASK_CHARS) + "\n\n" +
     "Work out what they want looked up and search the web and X for it.\n\n" +
     "Reply with ONE JSON object and nothing else:\n" +
     '{"found": true|false, "topic": "what you looked up", "finding": "one or two spoken ' +

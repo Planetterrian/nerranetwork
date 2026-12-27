@@ -373,7 +373,7 @@ def listener_titles(pkg: dict, guest: str = "") -> list:
     return out
 
 
-def ensure_listener_titles(pkg: dict, guest: str, show=None) -> list:
+def ensure_listener_titles(pkg: dict, guest: str, show=None, off_limits: str = "") -> list:
     """``listener_titles``, written now for a package from before the social
     pass carried them (the five edits waiting at gate 1 on Dec 18 2026 among
     them). One model call over the edit; any failure is an empty list and the
@@ -385,12 +385,15 @@ def ensure_listener_titles(pkg: dict, guest: str, show=None) -> list:
     if not transcript.strip():
         return []
     try:
+        import claims_to_check
         from common import llm, load_prompt, parse_json_lenient
+        unchecked = claims_to_check.kept(str((pkg or {}).get("interview_id") or ""))
         raw = llm(load_prompt("listener_title.txt", show=show, guest_name=guest,
                               episode_notes=(pkg or {}).get("episode_notes") or "",
+                              unchecked=claims_to_check.for_copy(unchecked, off_limits),
                               transcript=transcript[:60000]),
                   temperature=0.4, max_tokens=400, step="listener_title")
-        titles = parse_json_lenient(raw)
+        titles = claims_to_check.out_of_copy(parse_json_lenient(raw), unchecked)
     except Exception:  # noqa: BLE001  (a title is never worth a failed publish)
         logger.exception("listener titles not written (non-fatal)")
         return []
@@ -1010,7 +1013,7 @@ def publish_one(interview_id: str) -> int:
         episode_num, app["name"], interview.get("episode_thesis") or show.name,
         topics=application_topics(app),
         role=", ".join(x for x in (app.get("title"), app.get("organization")) if x),
-        listener=ensure_listener_titles(pkg, app["name"], show))
+        listener=ensure_listener_titles(pkg, app["name"], show, app.get("off_limits") or ""))
     description = pkg.get("episode_notes") or interview.get("episode_thesis") or ""
     # The guest gave us an hour; the least the episode owes them is a working
     # link. The notes pass is asked for this block too, so only add it here if

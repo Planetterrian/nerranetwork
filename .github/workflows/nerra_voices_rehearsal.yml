@@ -19,14 +19,22 @@ on:
   workflow_dispatch:
     inputs:
       tier:
-        description: 'table_read = text stand-ins for both voices, the real room code, cents per room, many rooms (Dec 2 2026); voice = Grok Voice rooms (timing, talk-over, the rehearsal before a booked guest)'
+        description: 'line_bench = real moments of past interviews replayed, a proposed next line judged against the one that aired (Dec 26 2026); room_reader = whole interviews or table read rooms marked question by question on one scale (Dec 26 2026); question_bench = the prepared questions of past guests written twice and read blind (Dec 26 2026); writer_exam = the Monday exam of the line writer''s brief, on this ref; turn_study = the pauses on past tapes, and whether a trained end-of-turn model would let her answer sooner (Dec 26 2026); word_times = when each word was said, for a hand re-cut, kept privately (Dec 26 2026); table_read = text stand-ins for both voices, the real room code, cents per room, many rooms (Dec 2 2026); voice = Grok Voice rooms (timing, talk-over, the rehearsal before a booked guest)'
         type: choice
-        options: [voice, table_read]
+        options: [voice, table_read, line_bench, room_reader, question_bench, writer_exam, turn_study, word_times]
         default: voice
+      bench_args:
+        description: 'Line bench: options for line_bench.py run, e.g. --arms writer,brief --moments 60 --label a1. Room reader: options for room_reader.py, e.g. past --save, or table --label <table read run id>. Question bench: options for question_bench.py run, e.g. --guests 30 --label a1. Writer exam: options for writer_exam.py run, e.g. --force --dry-run'
+        type: string
+        default: '--arms writer --moments 60'
       table_read_rooms:
-        description: 'Table read only: rooms per arm per fixture (it reads all three fixtures)'
+        description: 'Table read only: rooms per arm per practice guest'
         type: number
         default: 2
+      table_read_guests:
+        description: 'Table read only: practice guests, comma-separated (roddy, vincent, adrian; text only: thor, luke, glenn, viktor)'
+        type: string
+        default: 'roddy,vincent,adrian'
       fixture:
         description: 'Fixture guest (pipelines/voices/fixtures/rehearsal_guests.yaml)'
         type: choice
@@ -41,9 +49,9 @@ on:
         type: number
         default: 1
       arms:
-        description: 'Which arms to run (proposed alone is judged on the room checks; both = the two-arm comparison for a prompt or setting change)'
+        description: 'Which arms to run (proposed alone is judged on the room checks; both = the two-arm comparison for a prompt or setting change). A table read runs both unless this is proposed_alone'
         type: choice
-        options: [proposed, both, current]
+        options: [proposed, both, current, proposed_alone]
         default: proposed
       turn_silence_ms:
         description: 'Proposed arm: end-of-turn silence override (blank = the fire step default)'
@@ -58,6 +66,16 @@ on:
         type: choice
         options: [default, none]
         default: default
+      line_writer:
+        description: 'Proposed arm (voice and table_read): who writes her next line. say = the text model, spoken by the platform; say_alone = the same without the producer note; hand = the text model, said by her voice (what the room falls back to); off = her own words; default = what a guest gets today'
+        type: choice
+        options: [default, 'off', say, say_alone, hand]
+        default: default
+      questions:
+        description: 'Proposed arm (voice and table_read): the prepared questions. stored = the set the practice guest''s own interview had; today = the set this ref would write for them now'
+        type: choice
+        options: [stored, today]
+        default: stored
       candidate_scenario:
         description: 'Proposed arm runs THIS ref''s interview scenario, uploaded beside the live one (the live scenario is not touched)'
         type: boolean
@@ -71,9 +89,9 @@ on:
         type: boolean
         default: false
       case:
-        description: 'A hard case the fixture plays in both arms (Dec 1 2026): leaves_early (drops at minute 6), passes (declines two questions), short_answers'
+        description: 'A hard case, in both arms (Dec 1 2026): leaves_early (drops at minute 6), passes (declines two questions), short_answers, session_change (her voice session is replaced twice, as at minute 24 of a real hour)'
         type: choice
-        options: [none, leaves_early, passes, short_answers]
+        options: [none, leaves_early, passes, short_answers, session_change]
         default: none
       invite_email:
         description: 'Email this address a test room for a PERSON instead of running a fixture (the draft room when candidate_scenario is on). The job waits up to 90 min for them to join, then measures the room.'
@@ -99,8 +117,10 @@ permissions:
 
 concurrency:
   # A table read has its own queue (Dec 2 2026): it never waits behind, or
-  # replaces the pending run of, a voice rehearsal before a booked guest.
-  group: nerra-voices-rehearsal${{ inputs.tier == 'table_read' && '-table-read' || '' }}
+  # replaces the pending run of, a voice rehearsal before a booked guest. Two
+  # of them for different practice guests run side by side (Dec 26 2026).
+  # Measuring a room that has already run waits for nothing either.
+  group: nerra-voices-rehearsal${{ inputs.tier == 'table_read' && format('-table-read-{0}', inputs.table_read_guests) || '' }}${{ (inputs.tier == 'line_bench' || inputs.tier == 'room_reader' || inputs.tier == 'question_bench' || inputs.tier == 'writer_exam' || inputs.tier == 'turn_study' || inputs.tier == 'word_times' || inputs.remeasure != '') && format('-line-bench-{0}', github.run_id) || '' }}
   cancel-in-progress: false
 
 jobs:
@@ -151,20 +171,29 @@ jobs:
           WITH_HOLD: ${{ inputs.with_hold }}
           EARLY_WRAP: ${{ inputs.early_wrap }}
           CURRENT_REF: ${{ steps.deployed.outputs.ref }}
+          LINE_WRITER: ${{ inputs.line_writer || 'default' }}
+          QUESTIONS: ${{ inputs.questions || 'stored' }}
+          GUESTS: ${{ inputs.table_read_guests || 'roddy,vincent,adrian' }}
         run: |
           # 'proposed' alone is judged on the room checks; table reads are cheap
           # enough that both arms is the default reading.
           arms="$ARMS"; [ "$arms" = "proposed" ] && arms=both
-          python pipelines/voices/table_read.py run --fixture roddy,vincent,adrian \
+          [ "$arms" = "proposed_alone" ] && arms=proposed
+          python pipelines/voices/table_read.py run --fixture "$GUESTS" \
             --arms "$arms" --rooms "$ROOMS" --minutes "$MINUTES" --case "$CASE" \
             --hold "${WITH_HOLD:-false}" --wrap-early "${EARLY_WRAP:-false}" \
+            --line-writer "${LINE_WRITER:-default}" --questions "${QUESTIONS:-stored}" \
             --current-scenario-ref "$CURRENT_REF" --base origin/main --parallel 12 --out "$OUT_DIR"
           cat "$OUT_DIR/report.md" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         if: ${{ always() }}
         with:
           name: table-read-${{ github.run_id }}
-          path: outputs/table_reads/${{ github.run_id }}
+          # numbers only: this repository's artifacts are public, and the rooms'
+          # words are kept in the private Voices database (Dec 26 2026)
+          path: |
+            outputs/table_reads/${{ github.run_id }}/report.md
+            outputs/table_reads/${{ github.run_id }}/summary.json
           retention-days: 14
       # Only a run on main commits (safe-commit-push pushes main); a branch
       # run's cost is in its report and summary.json.
@@ -176,15 +205,113 @@ jobs:
             digests/age_of_ai/credit_usage_*.json
           commit-message: "Nerra Voices: table read credit file"
 
+  # Dec 26 2026 (Patrick): the line bench. Moments of past interviews are
+  # replayed and a proposed next line is judged against the one Mira said.
+  # Text calls only. Most of these rooms are not published and this log is
+  # public: it prints numbers, uploads nothing, and the lines themselves are
+  # kept in the private Voices database. The room reader (whole interviews,
+  # question by question) runs here under the same rule.
+  line_bench:
+    if: ${{ github.event_name == 'workflow_dispatch' && (inputs.tier == 'line_bench' || inputs.tier == 'room_reader' || inputs.tier == 'question_bench' || inputs.tier == 'writer_exam' || inputs.tier == 'turn_study' || inputs.tier == 'word_times') }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      SUPABASE_URL: ${{ secrets.VOICES_SUPABASE_URL }}
+      SUPABASE_SERVICE_KEY: ${{ secrets.VOICES_SUPABASE_SERVICE_KEY }}
+      GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
+      BENCH_ARGS: ${{ inputs.bench_args }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+      - uses: ./.github/actions/setup-python
+        with:
+          python-version: '3.14'
+          requirements-file: 'pipelines/requirements.txt'
+          skip-checkout: 'true'
+      - name: Read whole rooms
+        if: ${{ inputs.tier == 'room_reader' }}
+        run: |
+          set -o pipefail   # a crash behind `| tee` is a failed step
+          set -f   # the options are split on spaces, never expanded as file names
+          # shellcheck disable=SC2086
+          python pipelines/voices/room_reader.py $BENCH_ARGS | tee "$RUNNER_TEMP/room_reader.md"
+          cat "$RUNNER_TEMP/room_reader.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Replay the moments
+        if: ${{ inputs.tier == 'line_bench' }}
+        run: |
+          set -o pipefail   # a crash behind `| tee` is a failed step
+          set -f   # the options are split on spaces, never expanded as file names
+          # shellcheck disable=SC2086
+          python pipelines/voices/line_bench.py run $BENCH_ARGS --out "$RUNNER_TEMP/line_bench.json" | tee "$RUNNER_TEMP/line_bench.md"
+          cat "$RUNNER_TEMP/line_bench.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Write the sets twice and read them
+        if: ${{ inputs.tier == 'question_bench' }}
+        run: |
+          set -o pipefail   # a crash behind `| tee` is a failed step
+          set -f   # the options are split on spaces, never expanded as file names
+          # shellcheck disable=SC2086
+          python pipelines/voices/question_bench.py run $BENCH_ARGS | tee "$RUNNER_TEMP/question_bench.md"
+          cat "$RUNNER_TEMP/question_bench.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Sit the weekly exam on this ref
+        # The Monday job (nerra_voices_weekly_exam.yml) on a branch, before a
+        # change to the exam itself is merged. It only prints: no file is
+        # written and no pull request is opened.
+        if: ${{ inputs.tier == 'writer_exam' }}
+        run: |
+          set -o pipefail   # a crash behind `| tee` is a failed step
+          set -f   # the options are split on spaces, never expanded as file names
+          # shellcheck disable=SC2086
+          python pipelines/voices/writer_exam.py run $BENCH_ARGS | tee "$RUNNER_TEMP/writer_exam.md"
+          cat "$RUNNER_TEMP/writer_exam.md" >> "$GITHUB_STEP_SUMMARY"
+      # Dec 26 2026: when has the guest finished? Pauses on past tapes, silence
+      # alone against a trained model (turn_cues.py --trained). No model of ours,
+      # no text call, no words: it prints counts and seconds.
+      - name: Cache static ffmpeg
+        if: ${{ inputs.tier == 'turn_study' || inputs.tier == 'word_times' }}
+        id: cache-ffmpeg-study
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/ffmpeg-static
+          key: ffmpeg-btbn-autobuild-2026-11-06-12-50-n8.1.3-34-ga35157abb9-linux64-gpl-8.1
+      - name: Install static ffmpeg
+        if: ${{ (inputs.tier == 'turn_study' || inputs.tier == 'word_times') && steps.cache-ffmpeg-study.outputs.cache-hit != 'true' }}
+        timeout-minutes: 6
+        env:
+          BTBN_TAG: autobuild-2026-11-06-12-50
+          BTBN_ASSET: ffmpeg-n8.1.3-34-ga35157abb9-linux64-gpl-8.1.tar.xz
+        run: bash scripts/fetch_static_ffmpeg.sh "${{ runner.temp }}/ffmpeg-static"
+      - name: Study the pauses
+        if: ${{ inputs.tier == 'turn_study' }}
+        run: |
+          set -o pipefail   # a crash behind `| tee` is a failed step
+          set -f   # the options are split on spaces, never expanded as file names
+          export PATH="${{ runner.temp }}/ffmpeg-static:$PATH"
+          pip install -q transformers onnxruntime huggingface_hub
+          # shellcheck disable=SC2086
+          python pipelines/voices/turn_cues.py $BENCH_ARGS --out "$RUNNER_TEMP/turn_study.md" | tee "$RUNNER_TEMP/turn_study.log"
+          cat "$RUNNER_TEMP/turn_study.md" >> "$GITHUB_STEP_SUMMARY"
+      # Dec 26 2026: word times for a seam inside an answer. The words go to the
+      # private Voices database; this log gets counts.
+      - name: Word times
+        if: ${{ inputs.tier == 'word_times' }}
+        run: |
+          set -f   # the options are split on spaces, never expanded as file names
+          export PATH="${{ runner.temp }}/ffmpeg-static:$PATH"
+          # shellcheck disable=SC2086
+          python pipelines/voices/word_times.py $BENCH_ARGS
+
   rehearse:
-    if: ${{ (github.event_name != 'schedule' || vars.VOICES_REHEARSAL_NIGHTLY == 'true') && inputs.tier != 'table_read' }}
+    if: ${{ (github.event_name != 'schedule' || vars.VOICES_REHEARSAL_NIGHTLY == 'true') && inputs.tier != 'table_read' && inputs.tier != 'line_bench' && inputs.tier != 'room_reader' && inputs.tier != 'question_bench' && inputs.tier != 'writer_exam' && inputs.tier != 'turn_study' && inputs.tier != 'word_times' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 180
     env:
       FIXTURE: ${{ inputs.fixture || 'roddy' }}
       MINUTES: ${{ inputs.minutes || 15 }}
       REPEAT: ${{ inputs.repeat || 1 }}
-      ARMS: ${{ inputs.arms || 'proposed' }}
+      ARMS: ${{ inputs.arms == 'proposed_alone' && 'proposed' || inputs.arms || 'proposed' }}
       OUT_DIR: outputs/rehearsals/${{ github.run_id }}
       SUPABASE_URL: ${{ secrets.VOICES_SUPABASE_URL }}
       SUPABASE_SERVICE_KEY: ${{ secrets.VOICES_SUPABASE_SERVICE_KEY }}
@@ -306,9 +433,12 @@ jobs:
           [ "$WITH_HOLD" = "true" ] && args+=(--with-hold)
           [ "$EARLY_WRAP" = "true" ] && args+=(--early-wrap)
           [ -n "$CASE" ] && [ "$CASE" != "none" ] && args+=(--case "$CASE")
+          args+=(--line-writer "${LINE_WRITER:-default}" --questions "${QUESTIONS:-stored}")
           python pipelines/voices/rehearsal.py run "${args[@]}"
         env:
           CASE: ${{ inputs.case }}
+          LINE_WRITER: ${{ inputs.line_writer }}
+          QUESTIONS: ${{ inputs.questions }}
           CANDIDATE: ${{ inputs.candidate_scenario }}
           WITH_HOLD: ${{ inputs.with_hold }}
           EARLY_WRAP: ${{ inputs.early_wrap }}
@@ -328,8 +458,10 @@ jobs:
           scenario=deployed
           [ "$CANDIDATE" = "true" ] && scenario=candidate
           python pipelines/voices/rehearsal.py invite --email "$INVITE_EMAIL" \
-            --minutes "$MINUTES" --scenario "$scenario" --out-dir "$OUT_DIR"
+            --minutes "$MINUTES" --scenario "$scenario" --out-dir "$OUT_DIR" \
+            --line-writer "${LINE_WRITER:-default}"
         env:
+          LINE_WRITER: ${{ inputs.line_writer }}
           INVITE_EMAIL: ${{ inputs.invite_email }}
           CANDIDATE: ${{ inputs.candidate_scenario }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
@@ -337,9 +469,13 @@ jobs:
           VOICES_FROM_EMAIL: ${{ secrets.VOICES_FROM_EMAIL }}
       - name: Re-measure rooms that already ran
         if: ${{ inputs.remeasure != '' }}
-        run: python pipelines/voices/rehearsal.py remeasure --runs "$REMEASURE" --fixture "$FIXTURE" --out-dir "$OUT_DIR"
+        run: |
+          args=(--fixture "$FIXTURE" --out-dir "$OUT_DIR")
+          [ "$EARLY_WRAP" = "true" ] && args+=(--early-wrap)
+          python pipelines/voices/rehearsal.py remeasure --runs "$REMEASURE" "${args[@]}"
         env:
           REMEASURE: ${{ inputs.remeasure }}
+          EARLY_WRAP: ${{ inputs.early_wrap }}
       - name: Report
         if: ${{ always() }}
         run: |
@@ -357,8 +493,26 @@ jobs:
       # Nov 3 2026: each room's two Voice Agent sessions as a credit file
       # (pipelines/voices/costs.py), summed by the cost rollup under its own
       # "rehearsal" line. A clean no-op when no room ran.
+      # Dec 27 2026: that action pushes main and nothing else. A rehearsal on a
+      # branch spent nine minutes rebasing a shallow checkout there, held up
+      # the next room and ended red with its credit files lost.
+      - name: Commit the rooms' credit files to the branch
+        if: ${{ always() && github.ref != 'refs/heads/main' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git ls-files --others --modified --exclude-standard -- 'digests/age_of_ai/credit_usage_*.json' \
+            'digests/nerra_voices/credit_usage_*.json' | xargs -r git add --
+          git diff --cached --quiet && { echo "no credit files"; exit 0; }
+          git commit -q -m "Nerra Voices: rehearsal credit files"
+          for attempt in 1 2 3; do
+            git push origin "HEAD:refs/heads/$GITHUB_REF_NAME" && exit 0
+            git fetch --depth=1 origin "$GITHUB_REF_NAME" && git rebase --onto FETCH_HEAD HEAD~1 || git rebase --abort || true
+            sleep 3
+          done
+          echo "::warning::the rooms' credit files were not pushed"
       - name: Commit the rooms' credit files
-        if: ${{ always() }}
+        if: ${{ always() && github.ref == 'refs/heads/main' }}
         uses: ./.github/actions/safe-commit-push
         with:
           add-paths: |

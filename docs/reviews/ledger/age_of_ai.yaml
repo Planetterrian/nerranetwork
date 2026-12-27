@@ -101,8 +101,40 @@ reviews:
   shipped: []
   deferred: []
   predictions: []
+- date: '2026-12-26'
+  pr: null
+  doc: docs/reviews/mira_interview_review_2026_12_26.md
+  generated_by: claude (operator-directed deep interview review, both Mira shows)
+  summary: 'Scores the six Oct 21 predictions. The review itself, what was built, and its predictions for both Mira shows are in nerra_voices.yaml under the same date.'
+  scored_prior_predictions:
+  - metric: episode_metrics.interruptions (audio-measured overlap events per 10 min once 7.4 ships; transcript estimate until then)
+    verdict: hit
+    evidence: '0 to 4 overlap events in every full room since Nov 4 (at most 0.9 per 10 min), against 14 per room on Oct 19-20.'
+  - metric: episode_metrics.mira_mean_turn_sec
+    verdict: miss
+    evidence: 'Her median turn is 5.6 to 10.9 s in the nine rooms since Nov 4; the 12-20 s band was never reached. The target itself is doubtful: a good question is short.'
+  - metric: self_answered_turns (Mira turn with no guest speech since her previous turn)
+    verdict: miss
+    evidence: '0 in two of the nine rooms since Nov 4, 6 on Dec 26. Part of the count is her own pause inside one turn (Dec 18 2026: nine of eleven flagged spans were 1.0 to 1.7 s of breath).'
+  - metric: episode_grades.overall
+    verdict: miss
+    evidence: '4 to 6 in the nine rooms since Nov 4; no 7.'
+  - metric: guest_experience rows per published episode (plus the new 24 h survey once it exists)
+    verdict: miss
+    evidence: 'One answer from fifteen survey emails (a 2). The rating in the studio as the room closes got its first answer on Dec 26 (a 4).'
+  - metric: re-record or early-leave per booked room
+    verdict: miss
+    evidence: 'Four of the seven joined rooms between Nov 16 and Dec 22 2026 ended early, after 9 s, 32 s, 80 s and 6 min.'
+  shipped: []
+  deferred: []
+  predictions: []
 do_not_retry:
 - Adding a prohibition to Mira's live prompt for a fault the room can enforce (one question per turn, no second sign-off, no re-asking); the three such lessons carry relapse counts of 2, 4 and 3 and the fault persists (Oct 21 2026 review).
 - Retiring a verbal tic by listing its instances in the prompt; seventy "That's a ..." lines were listed and the shape moved to a one-word echo opener on every turn (Jon Cheney, Oct 19 2026).
 - Quoting a bad line or a guest's complaint verbatim in the prompt as a teaching example; the network-wide de-seed-by-shape rule applies to Mira exactly as it did to Tesla and DP Pod.
 - Raising the end-of-turn silence timer as the fix for interruptions; 1,100 -> 1,300 -> 1,800 ms and the Oct 20 room still logged 14.
+- 'Rewriting Mira''s live brief so that she reacts to an answer differently. Four rewrites (Oct 21, Nov 3, Nov 4, Nov 12 2026) and the share of questions that first sum the guest up went from 16% to 27%, and 37% on Dec 26; the next line is written by a separate model instead (Dec 26 2026 review).'
+- 'Rotating the shape of her turn from the room; six rooms with 3 to 19 shapes handed, and she opened on the guest''s own words in 38% to 80% of turns in every one (Dec 26 2026 review).'
+- 'Shipping a new version of the line writer''s brief because it reads better. Version eight was written by hand from the misses and lost to version seven with a first-time listener, 20 of 55; a version ships only when it beats the kept one on line_bench.py with both readers (Dec 26 2026).'
+- 'A producer''s note that tells the line writer what to ask next; it took a first-time listener''s preference from 34 of 59 to 25 of 60. A note may say what is finished and what the hour still lacks (Dec 26 2026).'
+- 'A stronger warning to the line writer that its notes are private, with the running order taken away; it asked about things nobody had said more often, not less. The room refuses those lines in code instead (Dec 26 2026).'

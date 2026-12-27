@@ -97,6 +97,17 @@ LEVEL = ("volume={gain:.1f}dB,"
          "acompressor=threshold=-26dB:ratio=2.5:attack=15:release=200")
 GENTLE = "highpass=f=60," + LEVEL
 LOUDNESS = "loudnorm=I=-16:TP=-1.5:LRA=11"
+# Dec 26 2026: a guest's own noise suppression can leave nothing at all between
+# their words. That edit had 439 s of exact zeros in 37 minutes, where every
+# edit before it had 14 to 78 s, and a voice that switches off to nothing
+# between words is what a listener hears as a bad line. ``"room_bed_db": -64``
+# in a cut list lays a faint, even room under the finished episode, at about
+# the floor the approved edits have. Asked for by name; nothing sets it.
+ROOM_BED = ("anoisesrc=color=pink:amplitude=1:sample_rate=48000:seed=7,"
+            "highpass=f=70,lowpass=f=3500,volume={gain:.1f}dB")
+#: What that noise measures at ``volume=0dB`` (RMS), and the range allowed.
+ROOM_BED_RAW_DB = -18.0
+ROOM_BED_LIMITS = (-75.0, -58.0)
 # Narration does not get dynaudnorm. Mira's takes already arrive at one
 # level, and Sept 13 2026 measured what levelling them costs: her intro came
 # out of the assembler with a noise floor of -51.8 dB against -62.3 in the
@@ -675,7 +686,8 @@ def _tone_source(cuts: List[dict], pieces: List[Path | None], i: int):
     return None, True
 
 
-def _master_cmd(pieces: List[Path], episode: Path) -> List[str]:
+def _master_cmd(pieces: List[Path], episode: Path,
+                room_bed_db: float | None = None) -> List[str]:
     """The one lossy encode of the edit: every piece (PCM WAV) joined,
     mastered to the published loudness and written at the network's own
     master setting (``engine.audio.JOIN_MP3_ENCODE_ARGS`` — VBR ``-q:a 0``,
@@ -686,8 +698,15 @@ def _master_cmd(pieces: List[Path], episode: Path) -> List[str]:
     for i, piece in enumerate(pieces):
         inputs += ["-i", str(piece)]
         labels.append(f"[{i}:a]")
-    return ["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex",
-            "".join(labels) + f"concat=n={len(pieces)}:v=0:a=1,{LOUDNESS}[out]",
+    graph = "".join(labels) + f"concat=n={len(pieces)}:v=0:a=1,{LOUDNESS}[out]"
+    if room_bed_db is not None:
+        lo, hi = ROOM_BED_LIMITS
+        level = min(hi, max(lo, float(room_bed_db)))
+        # After the loudness pass, so nothing downstream lifts it.
+        graph = (graph[:-len("[out]")] + ",aresample=48000[voices];"
+                 + ROOM_BED.format(gain=level - ROOM_BED_RAW_DB) + "[bed];"
+                 + "[voices][bed]amix=inputs=2:duration=first:normalize=0[out]")
+    return ["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex", graph,
             "-map", "[out]", "-ar", "48000", "-ac", "1",
             *JOIN_MP3_ENCODE_ARGS, str(episode)]
 
@@ -872,6 +891,55 @@ def ack_pause(loud, lo: float, until: float) -> float | None:
     return round(max(lo, b - 0.08), 2)
 
 
+# How far around a line's whole-second stamp its first word can begin, and the
+# sliver kept in front of it.
+FIRST_WORD_BEFORE_SEC = 0.3
+FIRST_WORD_AFTER_SEC = 1.0
+FIRST_WORD_KEEP_SEC = 0.08
+
+
+def first_word(loud, lo: float, line: float) -> float | None:
+    """The second a line's first word begins, from 10 ms ``loud`` frames that
+    start at ``lo``. ``line`` is the line's stamp, a second cut down, so the
+    word begins at the stamp or within the second after it: the first speech
+    from there on that follows a pause. A word already being said at the stamp
+    is that word when it began just before (a stamp can be late by a hair);
+    speech that began earlier belongs to whoever spoke before. None when
+    neither is found."""
+    need = int(round(ACK_PAUSE_MIN_SEC / 0.01))
+    starts, quiet = [], need          # the frames before ``lo`` are not known
+    for i, on in enumerate(loud):
+        if on and quiet >= need and i:
+            starts.append(lo + i * 0.01)
+        quiet = 0 if on else quiet + 1
+    after = [t for t in starts if line - 0.005 <= t <= line + FIRST_WORD_AFTER_SEC]
+    if after:
+        return round(after[0], 2)
+    before = [t for t in starts if line - FIRST_WORD_BEFORE_SEC <= t < line]
+    return round(before[-1], 2) if before else None
+
+
+def _open_on_the_first_word(cut: dict, src) -> None:
+    """Start the conversation just before the first word of the line it opens
+    on. Dec 26 2026: the cutter opens 0.6 s after the line's stamp, to keep
+    the talk before it out, and that landed inside her first word on three of
+    the ten episodes checked ("Hello, Luke" aired as "-lo, Luke"). Only ever
+    earlier than the cutter's own start, which stands when the audio shows no
+    word; a piece the cutter did not mark is left alone."""
+    try:
+        line, start = float(cut["opens_on"]), float(cut["start"])
+    except (KeyError, TypeError, ValueError):
+        return
+    lo = max(0.0, line - FIRST_WORD_BEFORE_SEC - ACK_PAUSE_MIN_SEC - 0.05)
+    loud = _loud_frames(src, lo, line + FIRST_WORD_AFTER_SEC + 0.1, cut)
+    at = first_word(loud, lo, line) if loud is not None else None
+    if at is None or at - FIRST_WORD_KEEP_SEC >= start:
+        return
+    logger.info("the conversation opens on its first word: %.2fs -> %.2fs",
+                start, at - FIRST_WORD_KEEP_SEC)
+    cut["start"] = round(max(0.0, at - FIRST_WORD_KEEP_SEC), 2)
+
+
 def _start_after_the_ack(cut: dict, src) -> None:
     """Take Mira's acknowledgment of a pass off the front of the piece after
     it, when it shares its transcript line with her next question ("Of
@@ -887,11 +955,13 @@ def _start_after_the_ack(cut: dict, src) -> None:
     loud = _loud_frames(src, lo, until + ACK_SEARCH_AFTER_SEC + 1.0, cut)
     at = ack_pause(loud, lo, until) if loud is not None else None
     if at is None:
-        logger.warning("no pause after Mira's %r at %.1fs — the acknowledgment "
-                       "stays in", ack.get("ack"), lo)
+        logger.warning("no pause after Mira's %d words at %.1fs — they stay in",
+                       len(str(ack.get("ack") or "").split()), lo)
         return
-    logger.info("pass: Mira's %r taken off the front, %.1fs -> %.1fs",
-                ack.get("ack"), float(cut.get("start") or lo), at)
+    # Counts only: the job's log is public and the episode may not be.
+    logger.info("Mira's first %d words taken off the front, %.1fs -> %.1fs",
+                len(str(ack.get("ack") or "").split()),
+                float(cut.get("start") or lo), at)
     cut["start"] = at
     cut["_ack_skipped"] = True
 
@@ -1031,6 +1101,7 @@ def assemble(slug: str) -> dict:
                     if side in CHANNEL_FILTERS:
                         _TRACK_PAN[str(path)] = CHANNEL_FILTERS[side]
                     _TRACK_SOURCE[str(path)] = str(origin.get(role) or "")
+                _open_on_the_first_word(cut, srcs)
                 if cut.get("skip_ack"):
                     _start_after_the_ack(cut, srcs)
                 if i == last_conversation:
@@ -1047,6 +1118,7 @@ def assemble(slug: str) -> dict:
                 if side in CHANNEL_FILTERS:
                     cut = {**cut, "channel": side}
             src = _fetch(url, work / f"src_{abs(hash(url))}.bin", cache)
+            _open_on_the_first_word(cut, src)
             if cut.get("skip_ack") and _is_conversation(cut):
                 _start_after_the_ack(cut, src)
             if i == last_conversation and _is_conversation(cut):
@@ -1069,7 +1141,7 @@ def assemble(slug: str) -> dict:
         # (a cut of the guest's own track).
         edit_pieces = pieces_of(cuts, piece_durations)
         episode = work / "episode.mp3"
-        subprocess.run(_master_cmd(pieces, episode), check=True)
+        subprocess.run(_master_cmd(pieces, episode, spec.get("room_bed_db")), check=True)
         seconds = _duration(episode)
         # Nov 3 2026: what the SHIPPED file is — its bitrate and how much of
         # it is exact zeros — read from the file itself (never raises; an
@@ -1149,6 +1221,7 @@ def assemble(slug: str) -> dict:
                       "built_at": dt.datetime.now(dt.timezone.utc).isoformat()}
     log["tracks"] = tracks
     sb_update("interview_runs", f"id=eq.{run_id}", {"grok_session_log": log})
+    run = {**run, "grok_session_log": log}      # the email gives the times of this edit
     logger.info("episode %s (%.0f min) -> %s", slug, seconds / 60, url)
     try:
         from learning import record_shipped_metrics
@@ -1250,6 +1323,32 @@ def _improvements(show_slug: str, interview_id: str) -> str:
         return ""
 
 
+def _clock_of(run: dict | None) -> list:
+    """The room-to-episode clock of the edit the email is about."""
+    tracks = ((run or {}).get("grok_session_log") or {}).get("tracks") or {}
+    return (tracks.get("edit") or {}).get("clock") or []
+
+
+def _claims_note(interview_id: str, run: dict | None = None) -> str:
+    """What was said on the tape that somebody should check first (Dec 26 2026)."""
+    try:
+        import claims_to_check
+        return claims_to_check.for_email(interview_id, _clock_of(run))
+    except Exception:  # noqa: BLE001 — the episode is the point
+        logger.exception("claims note failed (non-fatal)")
+        return ""
+
+
+def _tighter_note(interview_id: str, run: dict | None = None) -> str:
+    """Where the episode could lose a minute (Dec 26 2026, room_reader.py)."""
+    try:
+        import room_reader
+        return room_reader.for_email(interview_id, _clock_of(run))
+    except Exception:  # noqa: BLE001 — the episode is the point
+        logger.exception("tighter-edit note failed (non-fatal)")
+        return ""
+
+
 def _interview_id(spec: dict, run: dict | None) -> str:
     """The interview this edit belongs to.
 
@@ -1297,12 +1396,16 @@ def _placement_notes(run: dict | None) -> str:
     tracks = ((run or {}).get("grok_session_log") or {}).get("tracks") or {}
     # Oct 22 2026: said as what to listen for, not as what the pipeline did
     # ("placed in 3 pieces… 9 dB under its own" told Patrick nothing he could
-    # act on). Times are on the room clock, as the review page shows them.
+    # act on). Dec 26 2026: times are the episode's own. They were the room's,
+    # which the review page stopped showing on Oct 21.
+    from edit_transcript import room_to_edit
+    clock = _clock_of(run)
     lines = []
     for role, pieces in (tracks.get("pieces") or {}).items():
-        if len(pieces or []) > 1:
-            at = " and ".join(f"{int(p['from'] // 60)}:{int(p['from'] % 60):02d}"
-                              for p in pieces[1:])
+        spots = [room_to_edit(clock, float(p["from"])) if clock else float(p["from"])
+                 for p in (pieces or [])[1:]]
+        at = " and ".join(f"{int(t // 60)}:{int(t % 60):02d}" for t in spots if t is not None)
+        if at:
             who = "Mira's" if role == "mira" else f"The {role}'s"
             lines.append(f"Listen around {at}: {who} recording skipped there and "
                          f"was patched back in place.")
@@ -1381,6 +1484,8 @@ def _tell_patrick(spec: dict, show, slug: str, url: str, seconds: float,
             + (f' &middot; <a href="{review}">Review and approve</a>' if review else "")
             + "</p>"
             + _placement_notes(run)
+            + _claims_note(interview_id, run)
+            + _tighter_note(interview_id, run)
             + f"<p>Nothing reaches {guest} until you approve.</p>"
             + _improvements(show.slug, interview_id)
             + f"<p style='color:#888;font-size:85%'>To change a cut, edit "

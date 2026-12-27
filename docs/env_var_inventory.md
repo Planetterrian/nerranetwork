@@ -65,6 +65,22 @@ English audio).
 
 ---
 
+## Nerra Voices switches (repository variables)
+
+Settings > Secrets and variables > Actions > Variables. None is needed; each
+has a default in the code.
+
+| Variable | Effect |
+|----------|--------|
+| `VOICES_LINE_WRITER` | `1` turns on the text model that writes Mira's next line, the producer behind it and the shorter brief, from the next room; `0` turns them off. Unset: `fire_interviews.LINE_WRITER_LIVE` decides (on since Dec 27 2026). A room changes only once the deployed scenario has the writer too (`writer_in_room`) |
+| `VOICES_WEEKLY_EXAM` | `off` stops the Monday exam of the writer's brief |
+| `VOICES_TRIM_ECHO_OPENERS` | `1` cuts a turn's opening echo of the guest's words in the edit |
+| `VOICES_REHEARSAL_BUDGET_USD` | Voice rehearsals a month before a run needs `over_budget` (default 15) |
+| `VOICES_REHEARSAL_NIGHTLY` | `true` runs one voice room a night |
+| `REHEARSAL_COUGH_CLIP` | The clip a practice guest coughs with |
+
+---
+
 ## Local development
 
 Copy `.env.example` if present, or set at minimum:

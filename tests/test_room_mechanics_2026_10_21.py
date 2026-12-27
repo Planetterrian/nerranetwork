@@ -93,12 +93,12 @@ class TestEveryTurnGoesThroughRequestTurn:
 
     def test_the_new_session_owes_no_first_line(self):
         i = SCENARIO.index("session \" + generation + \" bridged — resuming the interview")
-        bridged = SCENARIO[i:i + 600]
-        assert "resumeAfterHandover(agent);" in bridged
+        bridged = SCENARIO[i:i + 1100]
+        assert "resumeAfterHandover(agent, wereTalking);" in bridged
         assert "responseCreate" not in bridged
         resume = SCENARIO[SCENARIO.index("function resumeAfterHandover("):]
         resume = resume[:resume.index("\n}\n")]
-        assert "if (handoverTurnOwed) {" in resume
+        assert "if (handoverTurnOwed || wereTalking) {" in resume
         assert "responseCreate" not in resume
 
 

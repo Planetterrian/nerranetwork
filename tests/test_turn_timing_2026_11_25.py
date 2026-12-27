@@ -20,13 +20,16 @@ def _fn(name):
 def test_the_clock_starts_at_the_vad_stop():
     i = SCENARIO.index("InputAudioBufferSpeechStopped, function () {")
     handler = SCENARIO[i:i + 600]
-    assert "turnClock = { stopped: Date.now(), transcript: 0, requested: 0, path: [] };" in handler
+    assert "clockTurnStopped();" in handler
+    i = SCENARIO.index("function clockTurnStopped()")
+    assert "turnClock = { stopped: now, transcript: 0, requested: 0, path: []," in SCENARIO[i:i + 400]
 
 
 def test_each_leg_is_stamped_where_it_happens():
     assert "if (turnClock.stopped && !turnClock.transcript) turnClock.transcript = Date.now();" in _fn("noteGuestTranscript")
     req = _fn("requestTurn")
-    assert "if (turnClock.stopped && !turnClock.requested) turnClock.requested = Date.now();\n  agent.responseCreate(body);" in req
+    assert "if (turnClock.stopped && !turnClock.requested) {\n    turnClock.requested = Date.now();" in req
+    assert req.index("turnClock.requested = Date.now();") < req.index("agent.responseCreate(body);")
     assert "if (!currentResponseText) clockTurnFirstWords();" in _fn("noteMiraDelta")
 
 

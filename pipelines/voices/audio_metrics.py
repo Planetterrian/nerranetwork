@@ -181,6 +181,24 @@ def turn_gaps_ms(guest_turns: Sequence[dict], mira_turns: Sequence[dict]) -> Lis
     return gaps
 
 
+def waits_ms(guest_words: Iterable[dict], mira_words: Iterable[dict]) -> List[int]:
+    """Every silence that follows the guest's words, whoever ends it, in
+    milliseconds. ``turn_gaps_ms`` counts back from her answer, so a guest who
+    asks whether she is still there starts its clock again: the twenty seconds
+    of nothing on Nov 11 2026 are not in it. A guest who stops to think counts
+    too, so this measures the longest wait and never the usual one."""
+    said = sorted([(s, e, True) for s, e, _ in _clean(guest_words)]
+                  + [(s, e, False) for s, e, _ in _clean(mira_words)])
+    out: List[int] = []
+    end, theirs = 0.0, False
+    for start, stop, guest in said:
+        if theirs and start - end > TURN_GAP_SEC:
+            out.append(int(round((start - end) * 1000)))
+        if stop >= end:
+            end, theirs = stop, guest
+    return out
+
+
 def self_answered_spans(guest_turns: Sequence[dict], mira_turns: Sequence[dict]) -> List[List[float]]:
     """``[previous turn's end, this turn's start]`` for each Mira turn with no
     guest speech since her previous turn (Nov 9 2026). The silence between
@@ -242,7 +260,13 @@ _REPEAT_REQUEST_RE = re.compile(
     r"|(didn'?t|did not|couldn'?t|could not) (quite |really )?(catch|hear|get|understand|follow) (that|you|it|the|your)\b"
     r"|(don'?t|do not) (quite |really )?(understand|follow|get) (the|your|this|that) question"
     r"|come again\b|pardon me\b|(once|one) more( time)?,? please"
-    r"|what do you mean\b|what does that mean\b)", re.I)
+    r"|what do you mean\b|what does that mean\b"
+    # Dec 26 2026: what four guests said instead, read in forty rooms.
+    r"|not sure what you mean\b"
+    r"|not sure i (quite |really |fully )?(understand|follow|get)\b(?! (why|how|if|people|them|him|her))"
+    r"|(build|elaborate|expand) on (that|the|your) question|(clarify|reword) (the|your|that) question|reword it\b"
+    r"|(can|could|would) you (please |just )?((clarify|reword)\b"
+    r"|(put|say|ask|phrase) (it|that|the question) (in )?(a different|another|a simpler) way))", re.I)
 
 
 def is_repeat_request(text: str) -> bool:
@@ -650,7 +674,7 @@ def measure_audio(words_by_role: Dict[str, List[dict]],
     out: Dict[str, Any] = {
         "overlap_sec": None, "overlap_events": None, "overlap_spans": [],
         "turn_gap_ms_median": None, "turn_gap_ms_p10": None, "turn_gap_ms_p90": None,
-        "turn_gaps_ms": [],
+        "turn_gaps_ms": [], "waits_ms": [],
         "mira_turn_sec_median": None, "mira_turn_sec_p90": None,
         "guest_words_per_answer_median": None, "guest_words_trend": None,
         "self_answered_turns": None, "echo_open_rate": None,
@@ -678,6 +702,7 @@ def measure_audio(words_by_role: Dict[str, List[dict]],
         out["overlap_sec"] = round(sum(e - s for s, e in spans), 1)
         gaps = turn_gaps_ms(guest_turns, mira_turns)
         out["turn_gaps_ms"] = gaps
+        out["waits_ms"] = waits_ms(guest_words, mira_words)
         out["turn_gap_ms_median"] = _median(gaps)
         out["turn_gap_ms_p10"] = _percentile(gaps, 0.1)
         out["turn_gap_ms_p90"] = _percentile(gaps, 0.9)

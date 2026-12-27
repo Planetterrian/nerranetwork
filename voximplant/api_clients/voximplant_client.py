@@ -223,7 +223,7 @@ def upload_scenario(path: Path,
     ``SetApplicationInfo`` accepts no ``application_custom_data`` param;
     both were written from spec, not live docs.)
     """
-    source = path.read_text(encoding="utf-8")
+    source = without_comment_lines(path.read_text(encoding="utf-8"))
     if room_prefix:
         source = candidate_source(source, room_prefix)
     supabase_url = supabase_url or os.environ.get("SUPABASE_URL", "").strip()
@@ -266,7 +266,7 @@ def upload_scenario(path: Path,
     if webhook_secret:
         source = source.replace("__VOICES_WEBHOOK_SECRET__", webhook_secret)
     print(f"scenario deploys with Grok voice model {voice_model}, "
-          f"session cap {session_max} min", flush=True)
+          f"session cap {session_max} min, {len(source.encode('utf-8')):,} bytes", flush=True)
     if verify:
         # Nov 5 2026: the read-back's proof is this marker, a hash of the
         # exact source being sent. A stale account copy cannot carry it.
@@ -284,6 +284,35 @@ def upload_scenario(path: Path,
     if verify:
         result = {**result, "read_back": read_back_scenario(scenario_name, source)}
     return result
+
+
+def without_comment_lines(source: str) -> str:
+    """*source* without the lines that are only a comment.
+
+    Dec 26 2026: the API's reference gives 128 KB for a scenario. The account
+    has taken 275,455 bytes, so the real limit is higher and unknown. A
+    quarter of the interview scenario is comments the room never reads, and
+    the committed file keeps them. Left out: every line that is only a ``//``
+    comment, and every ``/* */`` block that begins one line and ends another
+    with nothing else on either. A block with code behind it stays whole. The
+    scenario has no text that runs over several lines
+    (tests/test_line_writer_2026_12_26.py), so nothing else can start so."""
+    lines, kept, i = source.split("\n"), [], 0
+    while i < len(lines):
+        start = lines[i].lstrip()
+        if start.startswith("/*"):
+            end = i
+            while end < len(lines) - 1 and "*/" not in (lines[end] if end > i else start[2:]):
+                end += 1
+            whole = lines[end].rstrip().endswith("*/") and lines[end].count("*/") == 1
+            if not whole:
+                kept.extend(lines[i:end + 1])
+            i = end + 1
+            continue
+        if not start.startswith("//"):
+            kept.append(lines[i])
+        i += 1
+    return "\n".join(kept)
 
 
 BUILD_MARKER_PREFIX = "// nerra-build: "
@@ -308,6 +337,29 @@ def _first_difference(got: str, want: str) -> str:
     return "one is a prefix of the other"
 
 
+def _account_scenario(scenario_name: str) -> Optional[Dict[str, Any]]:
+    """The account's row for *scenario_name*, script included, or None.
+
+    The API returns the script only when the request names the scenario by id
+    (rehearsal 41954692581 got 0 chars asking by name)."""
+    data = _call("GetScenarios", scenario_name=scenario_name)
+    row = next((r for r in (data.get("result") or [])
+                if r.get("scenario_name") == scenario_name), None)
+    if row and row.get("scenario_id") is not None and not row.get("scenario_script"):
+        by_id = _call("GetScenarios", scenario_id=row["scenario_id"], with_script="true")
+        row = next((r for r in (by_id.get("result") or [])
+                    if r.get("scenario_id") == row["scenario_id"]), row)
+    return row
+
+
+def live_scenario_has(text: str, scenario_name: str = SCENARIO_NAME) -> bool:
+    """Is *text* in the script the account holds for *scenario_name*? For a
+    setting that only a newer room understands. The script itself is never
+    returned or printed: the deployed copy carries secrets."""
+    row = _account_scenario(scenario_name) or {}
+    return text in str(row.get("scenario_script") or "")
+
+
 def read_back_scenario(scenario_name: str, expected_source: str) -> Dict[str, Any]:
     """Read *scenario_name* back from the account and confirm it holds
     *expected_source*. Raises ``VoximplantError`` when it does not.
@@ -325,18 +377,9 @@ def read_back_scenario(scenario_name: str, expected_source: str) -> Dict[str, An
     the id by name, asks for the script by id, and passes when the
     copy is identical OR carries this upload's build marker (the first line,
     a hash of the exact source sent); a mismatch prints where, never what."""
-    data = _call("GetScenarios", scenario_name=scenario_name)
-    rows = [r for r in (data.get("result") or [])
-            if r.get("scenario_name") == scenario_name]
-    if not rows:
+    row = _account_scenario(scenario_name)
+    if not row:
         raise VoximplantError(f"read-back: no scenario named {scenario_name!r}")
-    row = rows[0]
-    # The API returns the script only when the request names the scenario
-    # by id (rehearsal 41954692581 got 0 chars asking by name).
-    if row.get("scenario_id") is not None and not row.get("scenario_script"):
-        by_id = _call("GetScenarios", scenario_id=row["scenario_id"], with_script="true")
-        row = next((r for r in (by_id.get("result") or [])
-                    if r.get("scenario_id") == row["scenario_id"]), row)
     if not row.get("scenario_script"):
         print(f"read-back: no script in the row (keys: {sorted(row)})", flush=True)
     got = _normalised_script(row.get("scenario_script", ""))

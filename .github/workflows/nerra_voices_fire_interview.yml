@@ -72,6 +72,10 @@ jobs:
           ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
           OPERATOR_PHONE: ${{ secrets.OPERATOR_PHONE }}
           VOX_HOST_USER: ${{ vars.VOX_HOST_USER }}
+          # Dec 26 2026: "1" / "0" turns the room's line writer on or off for
+          # the next guest without a commit; unset is fire_interviews'
+          # LINE_WRITER_LIVE.
+          VOICES_LINE_WRITER: ${{ vars.VOICES_LINE_WRITER }}
           # Inline short-notice briefs email the guest from the fire step.
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           # The no-show email's booking link (Oct 9 2026: it went out empty).

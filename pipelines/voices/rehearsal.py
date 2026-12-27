@@ -61,6 +61,10 @@ if str(ROOT) not in sys.path:
 logger = logging.getLogger("rehearsal")
 
 FIXTURES_FILE = HERE / "fixtures" / "rehearsal_guests.yaml"
+#: Text-only practice guests beside the three above (Dec 26 2026).
+TABLE_READ_FIXTURES_FILE = HERE / "fixtures" / "table_read_guests.yaml"
+MEMORY_TEMPLATE = HERE / "prompts" / "fixture_memory.txt"
+MEMORY_MAX_CHARS = 64000
 PERSONA_TEMPLATE = HERE / "prompts" / "fixture_guest.txt"
 DEFAULT_OUT_DIR = ROOT / "outputs" / "rehearsals"
 ARMS = ("proposed", "current")
@@ -95,8 +99,14 @@ EARLY_WRAP_BEATS = [
 #:   passes        - the guest declines two questions, the way a person does
 #:                   (the episode then cuts each one: auto_edit, Nov 27).
 #:   short_answers - one or two sentences to every question, then silence.
-CASES = ("none", "leaves_early", "passes", "short_answers")
+#: One is not the guest's (Dec 27 2026):
+#:   session_change - her voice session is replaced after five and a half
+#:                    minutes, and again five and a half later, inside the
+#:                    closing round. A real hour has that at minute 24, which a
+#:                    15-minute room never reaches.
+CASES = ("none", "leaves_early", "passes", "short_answers", "session_change")
 LEAVES_EARLY_AT_MIN = 6
+SESSION_CHANGE_SEC = 330
 CASE_PERSONA_NOTES = {
     "passes": (
         "\nTWO QUESTIONS YOU WILL NOT ANSWER. The second question the host asks you,"
@@ -186,6 +196,16 @@ ROOM_RAN_SHARE = 0.75
 ROUND_LAG_SEC = 45.0
 #: §7.7: under one overlap event per ten minutes.
 OVERLAP_PER_10_MIN_MAX = 1.0
+#: Dec 27 2026: a reply later than this is a silence the guest has to break.
+#: The slowest of 165 replies in six practice rooms came after 5.7 s; the six real
+#: hand-overs that lost the guest's turn left 18 to 25 on the recordings, and no
+#: check saw it.
+LONGEST_WAIT_MAX_MS = 10_000
+#: Dec 27 2026: a practice guest who asks to finish (early_wrap) has her goodbye
+#: this soon after it. Until then such a room could only read as one that never
+#: reached its closing round, which is exactly what it should be. The room itself
+#: stays open until the practice guest hangs up at the end of its own slot.
+EARLY_WRAP_GOODBYE_WITHIN_MIN = 2.0
 PREFLIGHT_URL = "https://api.x.ai/v1/chat/completions"
 PREFLIGHT_MODEL = os.environ.get("REHEARSAL_PREFLIGHT_MODEL") or "grok-4.3"
 _REFUSED_RE = re.compile(r"xAI refused the session", re.I)
@@ -210,6 +230,12 @@ def load_fixtures(path: Path = FIXTURES_FILE) -> Dict[str, Dict[str, Any]]:
         row["id"] = fid
         out[fid] = row
     return out
+
+
+def table_read_fixtures() -> Dict[str, Dict[str, Any]]:
+    """Everybody a table read can sit down with: the voice fixtures and the
+    text-only practice guests."""
+    return {**load_fixtures(), **load_fixtures(TABLE_READ_FIXTURES_FILE)}
 
 
 def _section(md: str, heading: str) -> str:
@@ -288,6 +314,61 @@ def fixture_persona(fixture: Dict[str, Any], root: Path = ROOT) -> str:
     return text
 
 
+def guest_answers(path: Path) -> List[str]:
+    """The guest's answers in their published episode, whole and in order:
+    their lines between two of the host's are one answer."""
+    label = parse_digest(path)["guest_label"]
+    answers: List[str] = []
+    running = False
+    for line in path.read_text(encoding="utf-8").splitlines():
+        m = LINE_RE.match(line.strip())
+        if not m:
+            continue
+        if m.group(4).strip() != label:
+            running = False
+            continue
+        if running:
+            answers[-1] += " " + m.group(5).strip()
+        else:
+            answers.append(m.group(5).strip())
+        running = True
+    return [a for a in answers if len(a.split()) >= 6]
+
+
+def answer_lengths(fixture: Dict[str, Any], root: Path = ROOT) -> List[int]:
+    """How many words each of their real answers ran to, in order."""
+    return [len(a.split()) for a in guest_answers(root / fixture["digest"])]
+
+
+def fixture_memory(fixture: Dict[str, Any], root: Path = ROOT) -> str:
+    """What a TEXT stand-in is given beside the persona: everything the guest
+    said in their episode, as their memory, and how long they really talk.
+
+    Dec 26 2026: with the persona alone the stand-ins knew forty lines of
+    their own life and answered in 2 to 28 words where the same people had
+    answered in 36 to 189, so a room judged Mira on a guest nobody would
+    meet. Never given to the voice fixture: a voice model on a long prompt
+    is a different guest, and those rooms judge timing."""
+    answers = guest_answers(root / fixture["digest"])
+    if not answers:
+        return ""
+    lengths = sorted(len(a.split()) for a in answers)
+    kept: List[str] = []
+    size = 0
+    for a in answers:
+        size += len(a) + 2
+        if size > MEMORY_MAX_CHARS:
+            break
+        kept.append(a)
+    subs = {"answers": "\n\n".join(kept),
+            "usual": str(int(round(statistics.median(lengths), -1) or 10)),
+            "long": str(int(round(lengths[(3 * len(lengths)) // 4], -1) or 20))}
+    text = MEMORY_TEMPLATE.read_text(encoding="utf-8")
+    for key, value in subs.items():
+        text = text.replace("{" + key + "}", value)
+    return text
+
+
 # ---------------------------------------------------------------------------
 # The configuration under test
 # ---------------------------------------------------------------------------
@@ -324,10 +405,87 @@ def _run_guest_name(run: Dict[str, Any]) -> str:
     return str((apps[0] if apps else {}).get("name") or "")
 
 
-def current_prompt(fixture: Optional[Dict[str, Any]] = None) -> str:
-    """The prompt the last real interview actually ran on: the honest
-    baseline, whatever the repo's prompt file says today. With a fixture,
-    the guest is rebound to the fixture's name (``rebind_guest``)."""
+#: What a guest would be handed today, whatever this checkout proposes.
+BASELINE_REF = "origin/main"
+PROMPTS_PATH = "pipelines/voices/prompts/"
+
+
+def writer_on(choice: str = "default") -> bool:
+    """Whether the line writer is on in a proposed arm run with this choice."""
+    from fire_interviews import line_writer_live
+    return choice in ("say", "say_alone", "hand") or (choice == "default" and line_writer_live())
+
+
+def baseline_writer_on(ref: str = BASELINE_REF, scenario: str = "") -> bool:
+    """Whether a guest's room has the line writer today: main's switch, never
+    this checkout's (Dec 27 2026: a branch that turns it on would otherwise
+    hand its own baseline the shorter brief and nobody writing the lines),
+    and on the ``deployed`` scenario only once that one has it."""
+    from fire_interviews import line_writer_live, scenario_has_writer
+    on = line_writer_live(default=bool(re.search(
+        r"(?m)^LINE_WRITER_LIVE = True\b", _file_at(ref, "pipelines/voices/fire_interviews.py"))))
+    return on and (scenario != "deployed" or scenario_has_writer())
+
+
+def _file_at(ref: str, path: str) -> str:
+    """A repository file at ``ref``, or "" when it cannot be read. The voice
+    workflow checks out one commit, so main is fetched when it is missing."""
+    import subprocess
+    def show(commit: str) -> str:
+        got = subprocess.run(["git", "show", f"{commit}:{path}"], cwd=ROOT,
+                             capture_output=True, text=True)
+        return got.stdout if got.returncode == 0 else ""
+    text = show(ref)
+    if not text and ref == BASELINE_REF:
+        got = subprocess.run(["git", "fetch", "--quiet", "--depth=1", "origin", "main"],
+                             cwd=ROOT, capture_output=True, text=True)
+        text = show("FETCH_HEAD") if got.returncode == 0 else ""
+    return text
+
+
+def baseline_prompt(fixture: Dict[str, Any], ref: str = BASELINE_REF, scenario: str = "") -> str:
+    """The brief on main compiled for this fixture's OWN guest, so that the
+    two arms differ in the brief and in nothing else. "" when main's file or
+    the guest's application cannot be read.
+
+    Dec 26 2026: the current arm carried the last real interview's prompt with
+    the guest's name swapped. Its Mira had prepared for somebody else's story,
+    which no arm wins fairly, and an unpublished guest's background was read
+    out in a public log."""
+    from fire_interviews import BRIEF_FILE, BRIEF_FILE_WITH_WRITER, compile_mira_prompt
+    writer = baseline_writer_on(ref, scenario)
+    template = _file_at(ref, PROMPTS_PATH + (BRIEF_FILE_WITH_WRITER if writer else BRIEF_FILE))
+    if not template:
+        return ""
+    try:
+        original = _original_guest(fixture)
+    except Exception as exc:  # noqa: BLE001 — the last real prompt still serves
+        logger.warning("no application for fixture %s: %s", fixture.get("id"), exc)
+        return ""
+    return compile_mira_prompt(original["interview"], original["app"], original["brief"],
+                               template=template, writer=writer)
+
+
+def baseline_line_writer(fixture: Dict[str, Any], ref: str = BASELINE_REF,
+                         scenario: str = "") -> Optional[Dict[str, Any]]:
+    """The line writer the current arm carries, on main's words for it; None
+    while guests have none. It goes with ``baseline_prompt``."""
+    from fire_interviews import line_writer_seed
+    if not baseline_writer_on(ref, scenario):
+        return None
+    original = _original_guest(fixture)
+    return line_writer_seed(original["interview"], original["app"], original["brief"],
+                            words=lambda name: _file_at(ref, PROMPTS_PATH + name))
+
+
+def current_prompt(fixture: Optional[Dict[str, Any]] = None, scenario: str = "") -> str:
+    """What the current arm runs on: main's brief for the fixture's own guest
+    (``baseline_prompt``), else the prompt the last real interview ran on,
+    with the guest rebound to the fixture's name (``rebind_guest``)."""
+    if fixture:
+        prompt = baseline_prompt(fixture, scenario=scenario)
+        if prompt:
+            return prompt
     from common import sb_select
     rows = sb_select("interview_runs",
                      "session_kind=eq.interview&status=eq.completed"
@@ -349,7 +507,13 @@ def current_prompt(fixture: Optional[Dict[str, Any]] = None) -> str:
 
 def _original_guest(fixture: Dict[str, Any]) -> Dict[str, Any]:
     """The real application, interview and brief of the guest this fixture
-    plays, so the proposed prompt is compiled on real inputs."""
+    plays, so the proposed prompt is compiled on real inputs.
+
+    Dec 26 2026: two of the practice guests applied twice and only the second
+    application was booked. The first one was taken, so for as long as they
+    have been rehearsed with, they met a Mira with nothing prepared. The
+    application whose interview has prepared questions is taken now, else one
+    with an interview, else the first."""
     from common import sb_select
     name = fixture["name"]
     apps = sb_select("guest_applications",
@@ -357,15 +521,47 @@ def _original_guest(fixture: Dict[str, Any]) -> Dict[str, Any]:
     apps = [a for a in apps if not str(a.get("email") or "").endswith(REHEARSAL_EMAIL_DOMAIN)]
     if not apps:
         raise RuntimeError(f"no guest_applications row for fixture {fixture['id']} ({name})")
-    app = apps[0]
-    interviews = sb_select("interviews",
+    best: Dict[str, Any] = {}
+    rank = -1
+    for app in apps:
+        booked = sb_select("interviews",
                            f"application_id=eq.{app['id']}&session_kind=eq.interview"
-                           "&order=scheduled_at.asc&limit=1")
-    interview = interviews[0] if interviews else {"application_id": app["id"],
-                                                  "duration_min": 45}
-    briefs = (sb_select("interview_briefs", f"interview_id=eq.{interview['id']}")
-              if interview.get("id") else [])
-    return {"app": app, "interview": interview, "brief": briefs[0] if briefs else {}}
+                           "&order=scheduled_at.asc&limit=3")
+        for interview in booked or [{"application_id": app["id"], "duration_min": 45}]:
+            briefs = (sb_select("interview_briefs", f"interview_id=eq.{interview['id']}")
+                      if interview.get("id") else [])
+            brief = briefs[0] if briefs else {}
+            prepared = len(brief.get("likely_questions") or []) > 1
+            found = 2 if prepared else (1 if interview.get("id") else 0)
+            if found > rank:
+                rank, best = found, {"app": app, "interview": interview, "brief": brief}
+    if fixture.get("questions") == "today" and best["brief"].get("bio_research"):
+        best["brief"] = dict(best["brief"], likely_questions=todays_questions(fixture["id"], best))
+    # Patrick sat in on their real interviews and nobody sits in on a practice
+    # one: told that he was in the room, she asked an empty chair to say hello.
+    best["interview"] = dict(best["interview"], host_mode=False)
+    return best
+
+
+#: The proposed arm's prepared questions: "stored" is the set the guest's own
+#: interview had, "today" the set this checkout would write for them now.
+QUESTION_CHOICES = ("stored", "today")
+_TODAYS_QUESTIONS: Dict[str, list] = {}
+
+
+def todays_questions(fixture_id: str, original: Dict[str, Any]) -> list:
+    """The questions this checkout would prepare for a past guest, from the
+    research of their own brief (one call a guest, kept for the run). What was
+    published about their episode since is no part of preparing it."""
+    if fixture_id not in _TODAYS_QUESTIONS:
+        import generate_briefs as gb
+        kept, gb.prior_record = gb.prior_record, lambda app: ""
+        try:
+            _TODAYS_QUESTIONS[fixture_id] = gb.write_questions(
+                original["interview"], original["app"], original["brief"]["bio_research"])
+        finally:
+            gb.prior_record = kept
+    return _TODAYS_QUESTIONS[fixture_id]
 
 
 def requests_quote(value: str) -> str:
@@ -373,12 +569,14 @@ def requests_quote(value: str) -> str:
     return quote(value, safe="")
 
 
-def proposed_prompt(fixture: Dict[str, Any]) -> str:
+def proposed_prompt(fixture: Dict[str, Any], line_writer: str = "default") -> str:
     """What ``fire_interviews.compile_mira_prompt`` writes TODAY for this
-    guest: the repo's prompt, the current lessons, the current blocks."""
+    guest: the repo's prompt, the current lessons, the current blocks. With
+    the line writer on in the arm, the brief that goes with it."""
     from fire_interviews import compile_mira_prompt
     original = _original_guest(fixture)
-    return compile_mira_prompt(original["interview"], original["app"], original["brief"])
+    return compile_mira_prompt(original["interview"], original["app"], original["brief"],
+                               writer=writer_on(line_writer))
 
 
 def proposed_plan(fixture: Dict[str, Any]) -> Optional[list]:
@@ -395,6 +593,23 @@ def proposed_plan(fixture: Dict[str, Any]) -> Optional[list]:
         print(f"::warning::fixture {fixture.get('id')}'s brief has {len(plan)} prepared "
               "question(s); the room runs without a plan")
     return plan
+
+
+#: How the proposed arm's next lines are written: "default" is what a guest
+#: would get today (fire_interviews.line_writer_live).
+WRITER_CHOICES = ("default", "off", "say", "say_alone", "hand")
+
+
+def proposed_line_writer(fixture: Dict[str, Any], choice: str = "default") -> Optional[Dict[str, Any]]:
+    """The proposed arm's ``grok_session_log.line_writer`` for the guest this
+    fixture plays, or None when the room is to speak in her own words."""
+    from fire_interviews import line_writer_seed
+    if not writer_on(choice):
+        return None
+    original = _original_guest(fixture)
+    how, _, alone = choice.partition("_")          # "say_alone": without the producer's note
+    return line_writer_seed(original["interview"], original["app"], original["brief"],
+                            delivery="" if how == "default" else how, producer=False if alone else None)
 
 
 def ensure_rehearsal_interview(fixture: Dict[str, Any], minutes: int) -> Dict[str, Any]:
@@ -442,11 +657,12 @@ def build_run_row(*, interview: Dict[str, Any], arm: str, fixture: Dict[str, Any
                   reasoning_effort: str, tools: Optional[list],
                   scenario: str = "deployed", with_hold: bool = False,
                   early_wrap: bool = False, plan: Optional[list] = None,
-                  case: str = "none") -> Dict[str, Any]:
+                  case: str = "none", writer: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """The interview_runs row for one rehearsal room. The scenario reads the
     same columns a live run carries; the only marker is session_kind. A
-    ``plan`` (fire_interviews.interview_plan) rides grok_session_log as it
-    does on a live run; the current arm carries none, as before."""
+    ``plan`` (fire_interviews.interview_plan) and a ``writer``
+    (fire_interviews.line_writer_seed) ride grok_session_log as they do on a
+    live run."""
     from fire_interviews import MIRA_TOOLS, keyterms_for, room_clips, turn_detection
     from common import cohost_name
     from shows import show_for
@@ -482,10 +698,15 @@ def build_run_row(*, interview: Dict[str, Any], arm: str, fixture: Dict[str, Any
             "prompt_chars": len(prompt), "started": _iso(_now()),
             "scenario": scenario, "with_hold": bool(with_hold),
             "early_wrap": bool(early_wrap), "case": case or "none",
+            "line_writer": (writer or {}).get("deliver") or "off",
         }},
     }
     if plan and len(plan) > 1:
         row["grok_session_log"]["interview_plan"] = plan
+    if writer:
+        row["grok_session_log"]["line_writer"] = writer
+    if case == "session_change":
+        row["grok_session_log"]["rotate_after_sec"] = SESSION_CHANGE_SEC
     if reasoning_effort:
         row["reasoning_effort"] = reasoning_effort
     return row
@@ -637,8 +858,8 @@ def transcribe_run(run: Dict[str, Any], workdir: Path) -> Dict[str, Any]:
     """Per-speaker Whisper words on the room clock for the fixture (guest)
     and Mira. Imports post_interview's fetchers and clock helper by name;
     the module imports cleanly without a run id (its main() is guarded)."""
-    from post_interview import (fetch_recording, fetch_leg_recording,
-                                room_offsets, _track_durations)
+    from post_interview import (fetch_recording, fetch_leg_recording, room_offsets,
+                                split_on_pauses, tidy_lines, _is_hallucination, _track_durations)
     from audio.mix_tracks import split_channels, duration_seconds
     from engine.transcripts import generate_transcript
 
@@ -669,16 +890,36 @@ def transcribe_run(run: Dict[str, Any], workdir: Path) -> Dict[str, Any]:
         shift = float(offsets.get(role, 0.0))
         words_by_role[role] = _words_from(result.json_path, shift)
         data = json.loads(result.json_path.read_text(encoding="utf-8"))
+        # The lines are cut as a real interview's are. Until Dec 27 2026 they
+        # were Whisper's own segments, and one of those often runs across the
+        # other speaker's turn: the end of one question and the start of the
+        # next came out as one line, the shorter her turns the oftener, and the
+        # reader marked 6 of 13 questions as two at once.
         for seg in data.get("segments", []):
             text = (seg.get("text") or "").strip()
-            if text:
-                lines.append((float(seg.get("start", 0.0)) + shift, label, text))
-    lines.sort(key=lambda s: s[0])
+            if text and not _is_hallucination(seg, text):
+                lines.extend((at + shift, label, part) for at, part in split_on_pauses(seg))
+    lines = tidy_lines(sorted(lines, key=lambda s: s[0]))
     transcript = "\n".join(f"[{int(s // 60):02d}:{int(s % 60):02d}] {label}: {text}"
                            for s, label, text in lines)
     durations = {r: duration_seconds(p) for r, p in tracks.items() if p is not None}
     return {"words_by_role": words_by_role, "transcript": transcript,
-            "durations": durations, "guest_channel": guest_side}
+            "durations": durations, "guest_channel": guest_side,
+            "mira_track": heard_wav, "mira_shift": float(offsets.get("mira", 0.0)),
+            "guest_track": guest_wav, "guest_shift": float(offsets.get("guest", 0.0))}
+
+
+def her_voice(run: Dict[str, Any], heard: Dict[str, Any]) -> Dict[str, Any]:
+    """The lines the platform spoke beside her own, by their sound
+    (``her_voice.py``). Never raises: a number beside the verdict."""
+    try:
+        from her_voice import measure
+        said = heard["words_by_role"]
+        return measure(run, said.get("mira") or [], heard["mira_track"], heard.get("mira_shift", 0.0),
+                       guest=(said.get("guest") or [], heard.get("guest_track"), heard.get("guest_shift", 0.0)))
+    except Exception:  # noqa: BLE001
+        logger.exception("her voice was not measured (non-fatal)")
+        return {}
 
 
 def measure_room(run: Dict[str, Any], words_by_role: Dict[str, List[Dict[str, Any]]],
@@ -729,8 +970,12 @@ def listen_url(run: Dict[str, Any]) -> str:
 
 def result_record(*, arm: str, fixture: Dict[str, Any], run: Dict[str, Any],
                   metrics: Dict[str, Any], transcript: str = "",
-                  guest_channel: str = "", refused: bool = False) -> Dict[str, Any]:
-    cfg = (run.get("grok_session_log") or {}).get("rehearsal") or {}
+                  guest_channel: str = "", refused: bool = False,
+                  config: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """``config``: the room's settings as they were sent in. The run row has
+    them too, until the end of the room leaves only `true` there."""
+    cfg = config or (run.get("grok_session_log") or {}).get("rehearsal")
+    cfg = cfg if isinstance(cfg, dict) else {}
     return {
         "arm": arm, "fixture": fixture["id"], "run_id": run.get("id"),
         "measured_at": _iso(_now()), "config": cfg,
@@ -743,20 +988,47 @@ def result_record(*, arm: str, fixture: Dict[str, Any], run: Dict[str, Any],
 
 
 def measure_and_write(*, arm: str, fixture: Dict[str, Any], run: Dict[str, Any],
-                      out_dir: Path, index: int) -> Path:
+                      out_dir: Path, index: int, config: Optional[Dict[str, Any]] = None) -> Path:
     """Transcribe a finished room, measure it and write its record."""
     with tempfile.TemporaryDirectory(prefix="rehearsal_") as tmp:
         heard = transcribe_run(run, Path(tmp))
+        voice = her_voice(run, heard)
     metrics = measure_room(run, heard["words_by_role"], heard["transcript"])
+    if voice:
+        metrics["her_voice"] = voice
     record = result_record(arm=arm, fixture=fixture, run=run, metrics=metrics,
                            transcript=heard["transcript"],
-                           guest_channel=heard.get("guest_channel", ""))
+                           guest_channel=heard.get("guest_channel", ""), config=config)
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"{arm}_{fixture['id']}_{index}_{str(run['id'])[:8]}.json"
     path.write_text(json.dumps(record, indent=2), encoding="utf-8")
     logger.info("wrote %s", path)
     write_credit_file(run, record)
+    keep_room(run, record)
     return path
+
+
+ROOM_JOB = "rehearsal_room"
+
+
+def keep_room(run: Dict[str, Any], record: Dict[str, Any]) -> None:
+    """What was said in the room, kept in the Voices database beside the table
+    reads (``producer_runs``, job ``rehearsal_room``), so a voice room can be
+    read and marked like any other (``room_reader.py table --label <Actions
+    run id>``). Dec 27 2026: a rehearsal showed that her voice changed the
+    lines it was handed, and nothing kept what it had said instead. Never
+    raises."""
+    try:
+        from common import sb_insert
+        writer = (run.get("grok_session_log") or {}).get("line_writer") or {}
+        now = _iso(_now())
+        sb_insert("producer_runs", {"job": ROOM_JOB, "finished_at": now, "cost_usd": 0, "notes": json.dumps(
+            {"label": os.environ.get("GITHUB_RUN_ID") or now, "arm": record.get("arm"),
+             "fixture": record.get("fixture"), "room": 1, "run": record.get("run_id"),
+             "line_writer": writer.get("deliver") if writer.get("on") else "", "metrics": record.get("metrics"),
+             "transcript": record.get("transcript") or ""}, ensure_ascii=False)})
+    except Exception:  # noqa: BLE001
+        logger.exception("the room's words were not kept (non-fatal)")
 
 
 def write_credit_file(run: Dict[str, Any], record: Dict[str, Any]) -> Optional[Path]:
@@ -778,37 +1050,39 @@ def run_one(*, arm: str, fixture: Dict[str, Any], minutes: int, prompt: str,
             tools: Optional[list], cough_clip: str, out_dir: Path,
             index: int, scenario: str = "deployed", with_hold: bool = False,
             early_wrap: bool = False, plan: Optional[list] = None,
-            case: str = "none") -> Path:
+            case: str = "none", writer: Optional[Dict[str, Any]] = None) -> Path:
     """One room: create the run, send in the fixture, wait, measure, write."""
     pair = ensure_rehearsal_interview(fixture, minutes)
     row = build_run_row(interview=pair["interview"], arm=arm, fixture=fixture,
                         prompt=prompt, minutes=minutes, turn_silence_ms=turn_silence_ms,
                         reasoning_effort=reasoning_effort, tools=tools,
                         scenario=scenario, with_hold=with_hold, early_wrap=early_wrap,
-                        plan=plan, case=case)
+                        plan=plan, case=case, writer=writer)
     run = create_run(row)
     logger.info("rehearsal run %s (%s, %s) created", run["id"], arm, fixture["id"])
     persona = case_persona(fixture_persona(fixture), case)
     start_fixture(run["id"], fixture, persona, case_fixture_minutes(case, minutes), cough_clip,
                   scenario=scenario, with_hold=with_hold, early_wrap=early_wrap)
     if case != "none":
-        logger.info("hard case %s: the fixture %s", case,
-                    f"leaves at minute {case_fixture_minutes(case, minutes)}"
-                    if case == "leaves_early" else "carries the case's note")
+        logger.info("hard case %s: %s", case, {
+            "leaves_early": f"the fixture leaves at minute {case_fixture_minutes(case, minutes)}",
+            "session_change": f"her voice session is replaced every {SESSION_CHANGE_SEC} s",
+        }.get(case, "the fixture carries the case's note"))
     logger.info("fixture %s is calling into room %s", fixture["id"], run["id"])
+    settings = (row.get("grok_session_log") or {}).get("rehearsal")
     run = wait_for_room(run["id"], minutes)
     if room_refused(run.get("scenario_trace") or []):
         # Nothing to transcribe; the record says why, and no further room is
         # placed (Oct 23 2026: four rooms in a row were refused at start
         # while the account was out of credit).
         record = result_record(arm=arm, fixture=fixture, run=run, metrics={},
-                               refused=True)
+                               refused=True, config=settings)
         out_dir.mkdir(parents=True, exist_ok=True)
         path = out_dir / f"{arm}_{fixture['id']}_{index}_{str(run['id'])[:8]}.json"
         path.write_text(json.dumps(record, indent=2), encoding="utf-8")
         raise RoomsRefused(f"xAI refused every session in room {run['id']}")
     return measure_and_write(arm=arm, fixture=fixture, run=run, out_dir=out_dir,
-                             index=index)
+                             index=index, config=settings)
 
 
 # ---------------------------------------------------------------------------
@@ -884,13 +1158,13 @@ def _latest_brief(source: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def invite_prompt(source: Dict[str, Any], minutes: int,
-                  brief: Optional[Dict[str, Any]] = None) -> str:
+                  brief: Optional[Dict[str, Any]] = None, line_writer: str = "default") -> str:
     """What compile_mira_prompt writes today for this person, as a guest with
     no co-host, for a room of ``minutes``, on their latest brief."""
     from fire_interviews import compile_mira_prompt
     interview = {"application_id": source["id"], "duration_min": minutes,
                  "show": source.get("show") or DEFAULT_SHOW, "host_mode": False}
-    return compile_mira_prompt(interview, source, brief or {})
+    return compile_mira_prompt(interview, source, brief or {}, writer=writer_on(line_writer))
 
 
 def invite_link(interview: Dict[str, Any], scenario: str = "candidate") -> str:
@@ -933,7 +1207,8 @@ def wait_for_join(run_id: str, minutes: int) -> Dict[str, Any]:
 
 
 def invite_one(*, email: str, minutes: int, scenario: str, out_dir: Path,
-               wait_minutes: int = INVITE_JOIN_WAIT_MIN, send: Any = None) -> Optional[Path]:
+               wait_minutes: int = INVITE_JOIN_WAIT_MIN, send: Any = None,
+               line_writer: str = "default") -> Optional[Path]:
     """Create the test room, email the link, wait for the room, measure it."""
     from common import send_email
     source = _source_application(email)
@@ -943,10 +1218,15 @@ def invite_one(*, email: str, minutes: int, scenario: str, out_dir: Path,
     brief = _latest_brief(source)
     plan = interview_plan(brief)
     print(f"Test room brief: {len(plan)} prepared question(s) in the plan")
+    from fire_interviews import line_writer_seed
+    writer = None
+    if writer_on(line_writer):
+        writer = line_writer_seed({**pair["interview"], "duration_min": minutes}, source, brief or {},
+                                  delivery="" if line_writer == "default" else line_writer)
     row = build_run_row(interview=pair["interview"], arm="proposed", fixture=person,
-                        prompt=invite_prompt(source, minutes, brief), minutes=minutes,
+                        prompt=invite_prompt(source, minutes, brief, line_writer), minutes=minutes,
                         turn_silence_ms=None, reasoning_effort="", tools=None,
-                        scenario=scenario, plan=plan or None)
+                        scenario=scenario, plan=plan or None, writer=writer)
     row["grok_session_log"]["rehearsal"]["invite"] = True
     run = create_run(row)
     link = invite_link(pair["interview"], scenario)
@@ -1090,6 +1370,8 @@ def room_log(trace: List[Dict[str, Any]], transcript: str = "") -> Dict[str, Any
                            or d.startswith("rescued after")),
             "refused": sum(1 for d in lines if _REFUSED_RE.search(d)),
             "rescued": sum(1 for d in lines if d.startswith("rescued after")),
+            "replaced": sum(1 for d in lines if d.startswith("handing over to a fresh session"))
+            - sum(1 for d in lines if d.startswith("hand-over failed")),
             "gave_up": any(d.startswith("gave up") for d in lines),
         },
         "ending": next((d[len("ending: "):] for k, d in reversed(kinds)
@@ -1104,6 +1386,9 @@ def room_log(trace: List[Dict[str, Any]], transcript: str = "") -> Dict[str, Any
                                            and d.startswith("clause reads unfinished")),
             "dead_air_nudges": sum(1 for k, d in kinds if k == "turn"
                                    and d.startswith("dead air")),
+            "undecided_pauses": sum(1 for k, d in kinds if k == "turn"
+                                    and d.startswith("their pause was left undecided")),
+            "crossed": sum(1 for k, d in kinds if k == "turn" and d.startswith("her turn crossed")),
             "unrequested_cancelled": sum(1 for k, d in kinds if k == "turn"
                                          and d.startswith("cancelled a turn nobody")),
         },
@@ -1166,6 +1451,15 @@ def room_log(trace: List[Dict[str, Any]], transcript: str = "") -> Dict[str, Any
     return log
 
 
+def _traced_min(log: Dict[str, Any], starts: str) -> Optional[float]:
+    """The minute of the room's first closing line that starts this way."""
+    for line in log.get("round_lines") or []:
+        if str(line.get("line") or "").startswith(starts) and line.get("at"):
+            m, s = str(line["at"]).split(":")
+            return int(m) + int(s) / 60.0
+    return None
+
+
 def room_checks(record: Dict[str, Any]) -> List[Dict[str, Any]]:
     """One room against the §7.7 targets a room can be held to. ``ok`` is
     None where the room cannot say (no audio, no closing round reached)."""
@@ -1181,17 +1475,42 @@ def room_checks(record: Dict[str, Any]) -> List[Dict[str, Any]]:
     if record.get("refused"):
         add("room ran", False, "xAI refused every session; nothing was measured")
         return checks
-    ran = None if (length is None or not planned) else length >= ROOM_RAN_SHARE * float(planned)
-    add("room ran", ran, f"{length} of {planned} planned minutes")
+    wraps = bool((record.get("config") or {}).get("early_wrap"))
+    if wraps:
+        stop = _traced_min(log, "the guest asked to stop")
+        bye = _traced_min(log, "the interview ends on her sign-off")
+        add("a guest who asks to finish is heard", None if length is None else stop is not None,
+            "never heard as a stop" if stop is None else f"at {_clock(stop * 60)}")
+        add("and is let go", None if stop is None else bye is not None and bye - stop <= EARLY_WRAP_GOODBYE_WITHIN_MIN,
+            "no goodbye from her" if bye is None else f"her goodbye at {_clock(bye * 60)}")
+    else:
+        ran = None if (length is None or not planned) else length >= ROOM_RAN_SHARE * float(planned)
+        add("room ran", ran, f"{length} of {planned} planned minutes")
     sa = m.get("self_answered_turns")
     add("no self-answered turns", None if sa is None else sa == 0, f"{sa}")
     ov = m.get("overlap_events")
     rate = None if (ov is None or not length) else ov / (float(length) / 10.0)
     add("talking over under 1 per 10 min", None if rate is None else rate < OVERLAP_PER_10_MIN_MAX,
         f"{ov} events" + ("" if rate is None else f" ({rate:.1f} per 10 min)"))
+    # ``waits_ms`` holds the silence a guest broke themselves, which the gaps
+    # before her answers cannot; a record from before it has only those.
+    gaps = m.get("waits_ms") or m.get("turn_gaps_ms")
+    if gaps:
+        # A guest who steps away is answered when they are back: one long wait
+        # for each hold is theirs, not hers.
+        away = (log.get("holds") or {}).get("entered", 0)
+        waits = sorted((g for g in gaps if g > LONGEST_WAIT_MAX_MS), reverse=True)[away:]
+        add("nobody waits over 10 s for her", not waits,
+            f"longest {max((g for g in gaps if g <= LONGEST_WAIT_MAX_MS), default=0) / 1000:.1f} s" if not waits
+            else f"{len(waits)} wait(s), the longest {waits[0] / 1000:.1f} s")
     rnd = log.get("round") or {}
     qs = log.get("questions") or []
-    if not rnd.get("round_asked"):
+    if wraps:
+        # Not ``round_asked``: a goodbye that says where listeners find the show
+        # is traced as a closing question she asked on her own.
+        began = _traced_min(log, "room-driven closing round begins")
+        add("no closing round after it", began is None, "none" if began is None else f"it began at {_clock(began * 60)}")
+    elif not rnd.get("round_asked"):
         add("closing round", None, "the round did not begin")
     else:
         lost = [q["question"] for q in qs if q.get("never_heard")]
@@ -1204,6 +1523,9 @@ def room_checks(record: Dict[str, Any]) -> List[Dict[str, Any]]:
             + (f"; never in her words: {', '.join(lost)}" if lost else "")
             + (f"; a turn behind: {', '.join(late)}" if late else ""))
     sess = log.get("sessions") or {}
+    if (record.get("config") or {}).get("case") == "session_change":
+        add("her session was replaced", None if not sess else sess.get("replaced", 0) >= 1,
+            f"{sess.get('replaced', 0)} time(s)")
     add("no dropped session", None if not sess else (sess.get("rescued", 0) == 0
                                                      and not sess.get("gave_up")),
         f"{sess.get('rescued', 0)} rescue(s)" + (", gave up" if sess.get("gave_up") else ""))
@@ -1267,7 +1589,9 @@ def room_markdown(record: Dict[str, Any]) -> str:
                f"{sess.get('refused', 0)} refused, {sess.get('rescued', 0)} rescued")
     out.append(f"- turns: {turns.get('server_turns_rerouted', 0)} server turns rerouted, "
                f"{turns.get('unfinished_clause_waits', 0)} unfinished-clause waits, "
-               f"{turns.get('dead_air_nudges', 0)} dead-air nudges; holds "
+               f"{turns.get('dead_air_nudges', 0)} dead-air nudges, "
+               f"{turns.get('undecided_pauses', 0)} pauses left undecided, "
+               f"{turns.get('crossed', 0)} turns crossed with a reply of the voice service's own; holds "
                f"{holds.get('entered', 0)} in / {holds.get('left', 0)} out")
     for c in room_checks(record):
         mark = "—" if c["ok"] is None else ("yes" if c["ok"] else "**no**")
@@ -1275,6 +1599,9 @@ def room_markdown(record: Dict[str, Any]) -> str:
     where = where_to_listen(record.get("metrics") or {})
     if where:
         out.append(f"- where to listen: {where}")
+    if (record.get("metrics") or {}).get("her_voice"):
+        from her_voice import sentence
+        out += [f"- {line}" for line in [sentence(record["metrics"]["her_voice"])] if line]
     qs = log.get("questions") or []
     if qs:
         out += ["", "Each closing question: when the room handed it, and the Whisper segment "
@@ -1436,8 +1763,8 @@ def report_markdown(summary: Dict[str, Dict[str, Any]], result: Dict[str, Any],
             lines.append(room_markdown(r))
             lines.append("")
     lines.append("")
-    lines.append("A PASS ships to a real guest only after the operator has listened to the "
-                 "room (see the rehearsal doc under docs/).")
+    lines.append("Only a PASS ships to a real guest. It does not wait for a listen (operator, "
+                 "Dec 15 2026); the listen links are above.")
     return "\n".join(lines)
 
 
@@ -1453,13 +1780,29 @@ def _cmd_run(args: argparse.Namespace) -> int:
               file=sys.stderr)
         return 2
     plan: Optional[list] = None
+    writer: Optional[Dict[str, Any]] = None
     if args.prompt_file:
         prompt = Path(args.prompt_file).read_text(encoding="utf-8")
     elif args.arm == "proposed":
-        prompt = proposed_prompt(fixture)
+        fixture = dict(fixture, questions=args.questions)
+        prompt = proposed_prompt(fixture, args.line_writer)
         plan = proposed_plan(fixture)
+        writer = proposed_line_writer(fixture, args.line_writer)
+        if writer:
+            print(f"The line writer is on ({writer['deliver']}, {writer['model']})")
     else:
-        prompt = current_prompt(fixture)
+        prompt = current_prompt(fixture, args.scenario)
+        # Dec 26 2026: a live row has carried the plan since Nov 5, so the arm
+        # that stands for today carries it too; and the line writer, once
+        # guests have it.
+        plan = proposed_plan(fixture)
+        writer = baseline_line_writer(fixture, scenario=args.scenario)
+    if writer and args.scenario == "deployed":
+        from fire_interviews import scenario_has_writer
+        if not scenario_has_writer():
+            print("::error::the deployed scenario has no line writer, so this room would get the "
+                  "shorter brief and nobody writing her lines: deploy it first, or rehearse the candidate")
+            return 2
     tools: Optional[list] = [] if args.tools == "none" else None
     if args.minutes < ROOM_MIN_MINUTES:
         print(f"::warning::the room reads {args.minutes} planned minutes as a 45-minute "
@@ -1471,7 +1814,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
                     turn_silence_ms=args.turn_silence_ms, reasoning_effort=args.reasoning_effort,
                     tools=tools, cough_clip=args.cough_clip or "", out_dir=out_dir, index=i,
                     scenario=args.scenario, with_hold=args.with_hold,
-                    early_wrap=args.early_wrap, plan=plan, case=args.case)
+                    early_wrap=args.early_wrap, plan=plan, case=args.case, writer=writer)
         except RoomsRefused as exc:
             print(f"::error::{exc}; no further room was placed")
             return 3
@@ -1488,7 +1831,7 @@ def _cmd_invite(args: argparse.Namespace) -> int:
               f"interview; under {ROOM_MIN_MINUTES} the closing round never begins")
     out_dir = Path(args.out_dir) if args.out_dir else DEFAULT_OUT_DIR / _now().strftime("%Y%m%d")
     path = invite_one(email=args.email.strip(), minutes=args.minutes, scenario=args.scenario,
-                      out_dir=out_dir, wait_minutes=args.wait_minutes)
+                      out_dir=out_dir, wait_minutes=args.wait_minutes, line_writer=args.line_writer)
     print(f"test room measured into {path}" if path else "test room not measured")
     return 0
 
@@ -1532,7 +1875,8 @@ def _cmd_remeasure(args: argparse.Namespace) -> int:
         if not rows or rows[0].get("session_kind") != "rehearsal":
             print(f"{run_id} is not a rehearsal run", file=sys.stderr)
             return 2
-        measure_and_write(arm=arm, fixture=fixture, run=rows[0], out_dir=out_dir, index=i)
+        measure_and_write(arm=arm, fixture=fixture, run=rows[0], out_dir=out_dir, index=i,
+                          config={"early_wrap": True} if args.early_wrap else None)
     print(f"re-measured into {out_dir}")
     return 0
 
@@ -1584,7 +1928,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     r.add_argument("--early-wrap", action="store_true",
                    help="the fixture asks to finish at minute six, before the closing round")
     r.add_argument("--case", choices=CASES, default="none",
-                   help="a hard case the fixture plays (Dec 1 2026): leaves_early, passes, short_answers")
+                   help="a hard case (Dec 1 2026): the fixture leaves early, passes or answers short; "
+                        "session_change replaces her voice session twice")
+    r.add_argument("--line-writer", choices=WRITER_CHOICES, default="default",
+                   help="proposed arm: who writes her next line (Dec 26 2026). hand = the text model, "
+                        "said by her voice session; say = spoken by the platform; off = her own words")
+    r.add_argument("--questions", choices=QUESTION_CHOICES, default="stored",
+                   help="proposed arm: the prepared questions the guest's own interview had, or the set "
+                        "this checkout would write for them today")
     r.set_defaults(func=_cmd_run)
     iv = sub.add_parser("invite", help="email a person a test room, then measure it")
     iv.add_argument("--email", required=True)
@@ -1592,6 +1943,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     iv.add_argument("--scenario", choices=tuple(SCENARIOS), default="candidate",
                     help="candidate: the draft room this ref uploads; deployed: the live one")
     iv.add_argument("--wait-minutes", type=int, default=INVITE_JOIN_WAIT_MIN)
+    iv.add_argument("--line-writer", choices=WRITER_CHOICES, default="default")
     iv.add_argument("--out-dir", default="")
     iv.set_defaults(func=_cmd_invite)
     f = sub.add_parser("preflight", help="stop before any room if xAI refuses requests")
@@ -1599,6 +1951,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     m = sub.add_parser("remeasure", help="measure rooms that already ran")
     m.add_argument("--runs", required=True, help="current:<run id>,proposed:<run id>")
     m.add_argument("--fixture", required=True)
+    m.add_argument("--early-wrap", action="store_true", help="the guest asked to finish in these rooms")
     m.add_argument("--out-dir", default="")
     m.set_defaults(func=_cmd_remeasure)
     p = sub.add_parser("report", help="compare the arms in a results directory")

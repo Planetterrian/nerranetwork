@@ -64,6 +64,13 @@ _STEP_LABELS = {
     "voices_llm": "Nerra Voices (LLM)",
     "editorial_passes": "Nerra Voices editorial passes",
     "interview_retro": "Nerra Voices interview retrospective",
+    # Dec 26 2026: text models that run inside an interview room, read back
+    # from its trace (pipelines/voices/costs.py, room_text_usage).
+    "room_line_writer": "Nerra Voices room: Mira's next line",
+    "room_producer": "Nerra Voices room: the producer",
+    # Three calls that named their step and had no label of their own.
+    "claims_to_check": "Nerra Voices claims to check before an edit",
+    "listener_title": "Nerra Voices listener title",
 }
 
 TTS_PROVIDER_PRICING = {

@@ -36,7 +36,7 @@ def _fake(monkeypatch, scheduled_in_min, host_mode=False, runs=()):
     monkeypatch.setattr(fi, "sb_select", sel)
     monkeypatch.setattr(fi, "sb_insert", lambda t, row: inserted.append(row) or {"id": "r1"})
     monkeypatch.setattr(fi, "sb_update", lambda *a, **k: None)
-    monkeypatch.setattr(fi, "compile_mira_prompt", lambda *a: "prompt")
+    monkeypatch.setattr(fi, "compile_mira_prompt", lambda *a, **kw: "prompt")
     monkeypatch.setattr(fi, "send_guest_reminder", lambda *a, **k: emails.append(a))
     monkeypatch.setattr(fi, "notify_operator", lambda *a, **k: None)
     monkeypatch.setattr(fi, "notify_host", lambda *a, **k: None)

@@ -27,7 +27,7 @@ class TestRehearsalRebindsTheGuest:
 
     def test_cmd_run_passes_the_fixture(self):
         src = (ROOT / "pipelines" / "voices" / "rehearsal.py").read_text(encoding="utf-8")
-        assert "prompt = current_prompt(fixture)" in src
+        assert "prompt = current_prompt(fixture, args.scenario)" in src
 
 
 class TestCandidateUploadIsReadBack:

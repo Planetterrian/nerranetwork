@@ -18,6 +18,11 @@
 //     voximplant/scenarios/age_of_ai_fixture_guest.js), so the persona and
 //     the scheduled behaviours are the ones the voice rehearsal plays.
 //
+// The room's own text calls (its line writer, Dec 26 2026) are real calls: the
+// answer reaches the room on the simulated clock as long after it asked as the
+// call really took. A line it then hands her to say is said as written, with
+// no model call; whether her voice does that is a voice room's question.
+//
 // Time is simulated: speech lasts as long as its words take to say, and the
 // room's timers run on that clock, so a 15-minute room reads in a couple of
 // minutes of wall time and costs text tokens, not Voice Agent minutes.
@@ -28,7 +33,7 @@
 // audio, dropped sessions, the recorder, and how anything sounds.
 //
 // Usage: node table_read_room.js <input.json> <output.json>
-// input:  { scenario, fixture_scenario, config, fixture: {persona, guest_name,
+// input:  { scenario, fixture_scenario, config, fixture: {persona, memory, guest_name,
 //           speaks_first, minutes, beats}, llm: {mode: "xai"|"fake", mira_model,
 //           guest_model, reasoning_effort, max_calls}, seed }
 // output: { utterances: [{role, start, end, text}], trace: [...], usage, events }
@@ -52,7 +57,9 @@ const TRANSCRIPT_LAG_MS = 300;       // the final transcription after the pause
 const PAUSE_MID_THOUGHT_MS = 2000;   // the fixture's cue says two full seconds
 const LET_ME_THINK_MS = 1500;
 const COUGH_MS = 400;
-const MAX_CALLS = Number(llmCfg.max_calls || 260);
+const MAX_CALLS = Number(llmCfg.max_calls || 420);
+const ROOM_CALL_MIN_MS = 500;        // no text model answers the room sooner than this
+const ROOM_CALL_FAKE_MS = 1300;      // the offline stand-in's answer time
 
 // A seeded generator, so a run is reproducible given the same model replies.
 let seed = (Number(input.seed) || 1) >>> 0;
@@ -108,6 +115,8 @@ function makeAgent() {
     conversationItemCreate(body) {
       const item = (body && body.item) || {};
       const text = item.content && item.content[0] && (item.content[0].text || item.content[0].transcript);
+      // Words the platform speaks without the model: the item IS the turn.
+      if (item.type === "force_message") { this.pending = { instructions: "", words: String(text || "") }; return; }
       if (text) this.history.push({ role: item.role === "user" ? "user" : "system", content: String(text) });
     },
     conversationItemTruncate(msg) { truncate(this, msg); },
@@ -211,11 +220,48 @@ const ctx = {
       if (method === "GET" && String(url).indexOf("/rest/v1/interview_runs?id=eq.") >= 0) {
         return Promise.resolve({ code: 200, text: JSON.stringify([config]) });
       }
+      if (method === "POST" && String(url).indexOf("/v1/chat/completions") >= 0) return roomTextCall(url, opts);
       return Promise.resolve({ code: 200, text: "[]" });
     },
   },
 };
 vm.createContext(ctx);
+
+// --- the room's own text calls ------------------------------------------------
+const roomCalls = [];    // asked for, not yet answered on the simulated clock
+function roomTextCall(url, opts) {
+  const call = { askedAt: now, at: null, result: null, settle: null, real: null };
+  const promise = new Promise(function (resolve) { call.settle = resolve; });
+  const body = JSON.parse((opts && opts.postData) || "{}");
+  usage.writer_calls = (usage.writer_calls || 0) + 1;
+  if ((llmCfg.mode || "xai") === "fake") {
+    call.at = now + ROOM_CALL_FAKE_MS;
+    call.result = { code: 200, text: JSON.stringify({ choices: [{ message: { content: fakeWriterReply(body) } }], usage: {} }) };
+  } else {
+    const headers = {};
+    ((opts && opts.headers) || []).forEach(function (h) { const i = h.indexOf(":"); headers[h.slice(0, i)] = h.slice(i + 1).trim(); });
+    headers.Authorization = "Bearer " + process.env.XAI_API_KEY;
+    const began = Date.now();
+    call.real = fetch(url, { method: "POST", headers: headers, body: JSON.stringify(body) }).then(async function (res) {
+      const text = await res.text();
+      call.at = call.askedAt + Math.max(ROOM_CALL_MIN_MS, Date.now() - began);
+      call.result = { code: res.status, text: text };
+      try { countTokens(body.model, JSON.parse(text).usage || {}); } catch (e) { /* an error page has no usage */ }
+    }).catch(function (err) {
+      call.at = call.askedAt + Math.max(ROOM_CALL_MIN_MS, Date.now() - began);
+      call.result = { code: 0, text: String(err && err.message) };
+    });
+  }
+  roomCalls.push(call);
+  return promise;
+}
+/** The first room call due by ``target``, once its answer is really in. */
+async function roomCallDue(target) {
+  for (const c of roomCalls) if (c.at === null && c.askedAt + ROOM_CALL_MIN_MS <= target) await c.real;
+  let first = null;
+  roomCalls.forEach(function (c) { if (c.at !== null && c.at <= target && (!first || c.at < first.at)) first = c; });
+  return first;
+}
 
 function deploySubstitute(source) {
   return source
@@ -241,11 +287,28 @@ vm.runInContext(deploySubstitute(fs.readFileSync(input.fixture_scenario, "utf8")
 fctx.__custom = { persona: fixture.persona || "", guest_name: fixture.guest_name || "the guest",
   minutes: fixture.minutes, beats: fixture.beats };
 vm.runInContext("custom = __custom;", fctx);
-const guestInstructions = vm.runInContext("instructions()", fctx);
+// A text guest also remembers their whole published interview (Dec 26 2026).
+const guestInstructions = vm.runInContext("instructions()", fctx) + (fixture.memory || "");
 const fixtureBeats = vm.runInContext(
   "(Array.isArray(custom.beats) && custom.beats.length ? custom.beats : DEFAULT_BEATS)", fctx);
 function beatNote(kind) { fctx.__k = kind; return vm.runInContext("beatNote(__k)", fctx) || ""; }
-const fixtureMinutes = vm.runInContext("minutes()", fctx);
+// Dec 26 2026: the voice stand-in hangs up at its own session's 30 minutes, so
+// every 45-minute read ended at 31 with no closing round. A text guest has no
+// session; they stay until they are thanked, or this long.
+const fixtureMinutes = Number(fixture.stays_min) || vm.runInContext("minutes()", fctx);
+// How many words their real answers ran to, one entry an answer. Told only in
+// general how long to talk, a text guest gave thirty words where the person
+// had given 189, and an hour held a hundred questions instead of thirty.
+const answerLengths = (fixture.lengths || []).filter((n) => n > 0);
+function lengthNote() {
+  if (!answerLengths.length) return "";
+  const n = Math.max(10, Math.round(answerLengths[Math.floor(rand() * answerLengths.length)] / 10) * 10);
+  return "\n[HOW LONG, THIS TIME] If the question gives you something to talk about, talk for about " + n +
+    " words, the way you did in your first conversation" + (n >= 80 ? ": what happened, why, how it came out" : "") +
+    ". If it asks for one time, one person or one case, give one. If she has asked you the same thing before in" +
+    " THIS conversation (look back; your first conversation does not count), or you cannot tell what it means," +
+    " say that in one sentence and stop.";
+}
 
 // --- the text models ----------------------------------------------------------
 const usage = { calls: 0, mira_calls: 0, guest_calls: 0, by_model: {} };
@@ -254,6 +317,17 @@ const TEXT_ONLY_MIRA = "[TABLE READ — the room is text this time] Reply with e
 const SILENCE_SINCE = "[silence: nobody has spoken since your last line]";
 const TEXT_ONLY_GUEST = "[TABLE READ] Reply with exactly the words you would say aloud and nothing" +
   " else: no stage directions, no labels. If you would say nothing at all, reply [silence].";
+
+function countTokens(model, u) {
+  const m = (usage.by_model[model] = usage.by_model[model] ||
+    { prompt_tokens: 0, completion_tokens: 0, cached_tokens: 0, reasoning_tokens: 0, total_tokens: 0, calls: 0 });
+  m.calls += 1;
+  m.total_tokens += u.total_tokens || 0;
+  m.prompt_tokens += u.prompt_tokens || 0;
+  m.completion_tokens += u.completion_tokens || 0;
+  m.cached_tokens += (u.prompt_tokens_details && u.prompt_tokens_details.cached_tokens) || 0;
+  m.reasoning_tokens += (u.completion_tokens_details && u.completion_tokens_details.reasoning_tokens) || 0;
+}
 
 let lastFinish = "";
 async function chat(model, messages, who) {
@@ -278,15 +352,7 @@ async function chat(model, messages, who) {
       if (res.status === 429 || res.status >= 500) throw new Error("HTTP " + res.status);
       const data = await res.json();
       if (!res.ok) throw new Error("HTTP " + res.status + ": " + JSON.stringify(data).slice(0, 300));
-      const u = data.usage || {};
-      const m = (usage.by_model[model] = usage.by_model[model] ||
-        { prompt_tokens: 0, completion_tokens: 0, cached_tokens: 0, reasoning_tokens: 0, total_tokens: 0, calls: 0 });
-      m.calls += 1;
-      m.total_tokens += u.total_tokens || 0;
-      m.prompt_tokens += u.prompt_tokens || 0;
-      m.completion_tokens += u.completion_tokens || 0;
-      m.cached_tokens += (u.prompt_tokens_details && u.prompt_tokens_details.cached_tokens) || 0;
-      m.reasoning_tokens += (u.completion_tokens_details && u.completion_tokens_details.reasoning_tokens) || 0;
+      countTokens(model, data.usage || {});
       const choice = (data.choices || [])[0] || {};
       lastFinish = choice.finish_reason || "";
       return String((choice.message || {}).content || "");
@@ -322,6 +388,28 @@ function fakeReply(messages, who) {
   if (/hang up now|goodbye/i.test(last)) return "Thank you, goodbye.";
   return "Well, the honest answer is that it started with one stubborn customer in Detroit and a" +
     " spreadsheet nobody trusted, and we spent a year " + (fakeGuestN % 2 ? "fixing that." : "learning why.");
+}
+
+/** The offline line writer: a question nobody has asked yet, in its JSON. */
+let fakeWriterN = 0;
+function fakeWriterReply(body) {
+  fakeWriterN += 1;
+  const system = ((body.messages || [])[0] || {}).content || "";
+  if (/"answered"/.test(system)) return JSON.stringify({ answered: true, before: "" });
+  if (/"finished"/.test(system)) {
+    return JSON.stringify({ finished: ["how the shop began"], covered: [], open: ["a customer in Detroit who never paid"],
+      lacks: "story", point: fakeWriterN % 3 ? "what the first winter cost" : "", go: 0, door: "the winter", aim: "who kept faith", careful: "" });
+  }
+  const asks = ["Who was that customer in Detroit?", "What did the spreadsheet get wrong?", "Why did nobody trust it?",
+    "How did a whole year go by?", "What made that person so stubborn?", "Which number did you stop believing first?",
+    "Who told you to give up?", "How much money was left by winter?", "What would your brother say about that year?",
+    "Where were you standing when the phone rang?", "How did your partner take the news?", "What did you sell instead?",
+    "Who fixed the broken column?", "Why keep going after the second refusal?", "What does a normal Monday hold now?",
+    "How did the rent get paid?", "What did the factory floor sound like?", "Who still calls you from those days?",
+    "Which promise turned out hardest to keep?", "How would a rival tell this story?", "What was written on the whiteboard?",
+    "Why Detroit and not Chicago?", "Who taught you to read a balance sheet?", "What broke on launch morning?"];
+  return JSON.stringify({ detail: "one stubborn customer in Detroit", ideas: [], move: ["moment", "gap", "why", "how"][fakeWriterN % 4],
+    before: "", ask: asks[(fakeWriterN - 1) % asks.length] });
 }
 
 function clean(text) {
@@ -383,14 +471,16 @@ function turnDirections(instructions, base) {
 async function miraTurn(agent) {
   const req = agent.pending;
   agent.pending = null;
-  const msgs = miraMessages(agent, req.instructions);
-  const raw = await chat(llmCfg.mira_model || "grok-4.3", msgs, "mira");
+  const handed = req.words || "";      // spoken by the platform as they stand; anything else is hers to say
+  const msgs = handed ? [] : miraMessages(agent, req.instructions);
+  const raw = handed || await chat(llmCfg.mira_model || "grok-4.3", msgs, "mira");
   // What the room told her for this one turn (the per-turn instructions and
   // any notes since her last line), kept beside her words for the reader.
   const told = [];
   for (let i = msgs.length - 1; i > 0 && msgs[i].role === "system"; i--) told.unshift(msgs[i].content);
   const base = (agent.session && agent.session.instructions) || "";
-  if (req.instructions && req.instructions.indexOf(base) === 0) told.push(req.instructions.slice(base.length).trim());
+  if (handed) told.push("[WRITTEN] " + handed);
+  else if (req.instructions && req.instructions.indexOf(base) === 0) told.push(req.instructions.slice(base.length).trim());
   else if (req.instructions) told.push(req.instructions.slice(-1500));
   let text = clean(raw);
   now += MIRA_LATENCY_MS;
@@ -428,7 +518,7 @@ async function miraTurn(agent) {
   const start = now;
   const end = start + wordCount(said) * MIRA_MS_PER_WORD;
   utterances.push({ role: "mira", start: (start - startMs) / 1000, end: (end - startMs) / 1000, text: said,
-    cut: spoken < words.length, room_said: told.join("\n").slice(0, 1500) });
+    cut: spoken < words.length, written: !!handed, room_said: told.join("\n").slice(0, 1500) });
   if (spoken < words.length) note("mira_cut_mid_line", said);
   guestHistory.push({ role: "user", content: said });
   emit(agent, "ResponseDone", {});
@@ -445,7 +535,7 @@ const guest = {
 async function guestTurn() {
   guest.nextAt = null;
   const msgs = [{ role: "system", content: guestInstructions }].concat(guestHistory);
-  msgs.push({ role: "system", content: TEXT_ONLY_GUEST });
+  msgs.push({ role: "system", content: TEXT_ONLY_GUEST + lengthNote() });
   let text = clean(await chat(llmCfg.guest_model || llmCfg.mira_model || "grok-4.3", msgs, "guest"));
   if (!text || /^\[?silence\]?\.?$/i.test(text)) { note("guest_silent", ""); return; }
   guestHistory.push({ role: "assistant", content: text });
@@ -490,6 +580,16 @@ function vadMs() {
   return isFinite(v) && v > 0 ? v : 900;
 }
 
+/** Their words while they are still speaking, one copy of the whole item each
+ *  time. A session that asked for the live transcription model gets them the
+ *  way xAI sends them (an event the connector has no name for). */
+function liveCopy(agent, transcript, itemId) {
+  const audio = (agent.session && agent.session.audio && agent.session.audio.input) || {};
+  if (audio.transcription && audio.transcription.model) {
+    emit(agent, "Unknown", { type: "conversation.item.input_audio_transcription.updated", transcript: transcript, item_id: itemId });
+  } else emit(agent, "ConversationItemInputAudioTranscriptionCompleted", { transcript: transcript, item_id: itemId });
+}
+
 /** One stretch of the guest's speech. The VAD's start and stop events come as
  *  the live API sends them: stop only after the end-of-turn silence. */
 async function speak(text, itemId, before, startEvent, stopEvent) {
@@ -503,8 +603,7 @@ async function speak(text, itemId, before, startEvent, stopEvent) {
   for (let i = 1; i <= steps; i++) {
     await stepTo(t0 + Math.round(ms * i / steps), true);
     const part = words.slice(0, Math.ceil(words.length * i / steps)).join(" ");
-    emit(agent, "ConversationItemInputAudioTranscriptionCompleted",
-      { transcript: (before ? before + " " : "") + part, item_id: itemId });
+    liveCopy(agent, (before ? before + " " : "") + part, itemId);
   }
   const full = (before ? before + " " : "") + text;
   utterances.push({ role: "guest", start: (t0 - startMs) / 1000, end: (now - startMs) / 1000, text: text });
@@ -558,6 +657,13 @@ async function stepTo(target, through) {
     await flush();
     if (!through && liveAgent && liveAgent.pending) return;
     const n = nextTimer();
+    const answered = await roomCallDue(n ? Math.min(n[1].at, target) : target);
+    if (answered) {
+      now = Math.max(now, answered.at);
+      roomCalls.splice(roomCalls.indexOf(answered), 1);
+      answered.settle(answered.result);
+      continue;
+    }
     if (!n || n[1].at > target) break;
     const [id, t] = n;
     now = Math.max(now, t.at);

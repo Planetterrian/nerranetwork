@@ -1,0 +1,96 @@
+# Nerra Voices — the weekly exam (Dec 26 2026, operator-directed).
+#
+# Mira learns by exam, not by advice. After a week with a new interview, one
+# change to the instructions that write her next question is proposed from what
+# those interviews got wrong, and tried on moments of OTHER interviews beside
+# the instructions as they stand; a producer and a listener choose, blind
+# (pipelines/voices/writer_exam.py has the rules). Only a change that wins goes
+# on: whole practice hours are run and read on it, and a DRAFT pull request is
+# opened with the numbers. A person decides. This workflow never touches main
+# and never deploys; no guest hears a change it proposes until the pull
+# request is accepted.
+#
+# A week with no new interview costs nothing. A week with one costs about $2 to
+# $4 of text model, and about $3 more when a change wins. The repo variable
+# VOICES_WEEKLY_EXAM=off stops the schedule.
+#
+# Privacy: most interviews are not published and this log is public. Numbers
+# and the proposed change only; the lines are kept in the Voices database.
+name: Nerra Voices — weekly exam
+on:
+  schedule:
+    - cron: '43 15 * * 1'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Sit the exam even when there is no new interview since the last one'
+        type: boolean
+        default: false
+      dry_run:
+        description: 'Keep nothing and open nothing; print the numbers'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nerra-voices-weekly-exam
+  cancel-in-progress: false
+
+jobs:
+  exam:
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.VOICES_WEEKLY_EXAM != 'off' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 170
+    permissions:
+      contents: write        # a branch for the change that won
+      pull-requests: write   # and its draft pull request
+    env:
+      SUPABASE_URL: ${{ secrets.VOICES_SUPABASE_URL }}
+      SUPABASE_SERVICE_KEY: ${{ secrets.VOICES_SUPABASE_SERVICE_KEY }}
+      GROK_API_KEY: ${{ secrets.GROK_API_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-python
+        with:
+          python-version: '3.14'
+          requirements-file: 'pipelines/requirements.txt'
+          skip-checkout: 'true'
+      - name: Study the newest interviews and sit the exam
+        id: exam
+        env:
+          FORCE: ${{ inputs.force }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          set -o pipefail   # a crash behind `| tee` is a failed step, not a quiet week
+          args=()
+          [ "$FORCE" = "true" ] && args+=(--force)
+          [ "$DRY_RUN" = "true" ] && args+=(--dry-run)
+          python pipelines/voices/writer_exam.py run --apply --out "$RUNNER_TEMP/exam.json" "${args[@]}" | tee "$RUNNER_TEMP/exam.md"
+          cat "$RUNNER_TEMP/exam.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Whole practice hours on the change
+        if: ${{ steps.exam.outputs.passed == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+        run: |
+          set -o pipefail
+          python pipelines/voices/table_read.py run --fixture roddy,vincent,thor,glenn --arms proposed --rooms 1 \
+            --minutes 45 --line-writer hand --base origin/main --parallel 12 --out "outputs/table_reads/$GITHUB_RUN_ID" > /dev/null
+          python pipelines/voices/room_reader.py table --label "$GITHUB_RUN_ID" --save | sed '/costs most/d'
+      - name: Open the draft pull request
+        if: ${{ steps.exam.outputs.passed == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+        env:
+          GH_TOKEN: ${{ secrets.REVIEW_PR_TOKEN || github.token }}
+          BRANCH: voices-exam/${{ steps.exam.outputs.candidate }}
+        run: |
+          set -o pipefail
+          python pipelines/voices/writer_exam.py pr-body "$RUNNER_TEMP/exam.json" > "$RUNNER_TEMP/body.md"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add pipelines/voices/prompts/line_writer.txt
+          git commit -m "Mira's weekly exam: a change that won on past interviews"
+          git push -u origin "$BRANCH"
+          gh api "repos/${{ github.repository }}/pulls" -f title="Mira's weekly exam: a change that won on past interviews" \
+            -f head="$BRANCH" -f base=main -F draft=true -F body=@"$RUNNER_TEMP/body.md" --jq .html_url | tee -a "$GITHUB_STEP_SUMMARY"

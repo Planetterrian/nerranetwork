@@ -105,7 +105,7 @@ class TestThePlanTravels:
         monkeypatch.setattr(fi, "sb_select", lambda table, q="": (
             [{"id": "app"}] if table == "guest_applications" else [self.BRIEF]))
         monkeypatch.setattr(fi, "sb_update", lambda t, q, patch: updates.append((q, patch)) or [patch])
-        monkeypatch.setattr(fi, "compile_prompt_for", lambda iv, app, brief: "PROMPT")
+        monkeypatch.setattr(fi, "compile_prompt_for", lambda iv, app, brief, **kw: "PROMPT")
         monkeypatch.setattr(fi, "show_for", lambda iv, app=None: Show)
         run = {"id": "run-1", "status": "staged", "mira_system_prompt": "PROMPT",
                "turn_detection": fi.turn_detection(),
@@ -208,6 +208,14 @@ class TestTheRoomMovesOn:
         assert HULL in out["next"]["instructions"]
         assert plan_trace(out)[0] == "she reached 3/4 herself at 3 min"
         assert "numbers 1, 2, 3 have been asked" in out["handover"]
+
+    def test_a_prepared_question_asked_without_its_setup_counts(self):
+        # Dec 26 2026: a written line asked the question at the end of a
+        # prepared one, and the room handed the whole of it four minutes later.
+        out = sim("plan_same_ask")
+        assert out["own"]["plan"]["planOwnMoves"] == 1
+        assert plan_trace(out)[0] == "she reached 3/4 herself at 3 min"
+        assert out["other"]["plan"]["planOwnMoves"] == 1
 
     def test_the_handover_carries_where_the_plan_stands(self):
         out = sim("plan_moves_on")

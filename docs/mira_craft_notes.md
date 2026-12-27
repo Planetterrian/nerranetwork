@@ -409,3 +409,78 @@ reaction_open_rate up, label_open_rate down, bare_question_rate not up,
 turn_gap_ms_median not up, her median turn toward the band. Then listen
 for whether the shaped turns sound like her or like a form. Review:
 `docs/reviews/mira_rooms_2026_11_12.md`.
+
+## An unpublished guest, Dec 26 2026: a habit no brief could break, and the job split in two
+
+What happened. Four months of rooms read on one ruler
+(`pipelines/voices/room_reader.py`) show the hour has not got better: about
+60 of 100 in September and 60 on Dec 26. In 22 of 35 rooms the reader's
+one-line answer to "what is her worst habit here" is the one Patrick named on
+Nov 4: she tells the guest what they have just said, in one short finished
+sentence, and then asks something one step more general. In the Dec 26 room
+that was 14 of 29 question turns. She also put the guest's claims in her own
+voice as facts and never once asked how they knew.
+
+Why. The brief had been rewritten four times against it, by shape, and the
+room rotated the shape of her turn for six rooms. Every rule the room enforces
+in code has worked except that rotation; every request that she speak
+differently has failed. One voice model was listening, deciding, remembering
+the hour, phrasing and speaking inside about a second. A finished sentence
+about what it heard is what such a model does when it has to say something at
+once.
+
+What changed. The job is split. A fast text model writes the next line while
+the guest is still talking (`prompts/line_writer.txt`), a slower one keeps the
+hour, as a producer in her ear would (`prompts/producer_note.txt`), the room
+checks every line in code (`writerLine`), and Mira says it. Her own turn is
+always the fallback. Her brief for those rooms
+(`prompts/mira_system_prompt_next.txt`) is about how to be in the room and no
+longer about how to build a question.
+
+What the bench taught, version by version, so nobody has to learn it again:
+
+- The gain is in the job, then in the brief. The same text model on her old
+  brief already beats what aired in about six of ten.
+- A sentence in front of the question earns its place only when it brings
+  something the guest did not just say. Most turns are better without one.
+- Asking for less, but exactly: one moment, one reason, one case. The writer's
+  own fault is the opposite of hers. It can chase one detail until the guest
+  has nothing left, so the room now tells it which questions drew nothing and
+  refuses another one near them.
+- A producer who tells the writer what to ask next makes the line worse for a
+  listener (58% to 42%). A producer who says what is finished, and what the
+  hour still lacks, does not.
+- Warning the writer harder that its notes are private made it use them more.
+- A version that reads better is not a better version. Version eight was
+  written by hand from the misses and lost to version seven with a first-time
+  listener, 20 to 35.
+- Compare with the host she is now. For five versions the first-time
+  listener's preference came from September's rooms; against her rooms since
+  Oct 21 it was even. What her own lines did better there was press the claim
+  that had just been made. What the written ones did too often was ask how a
+  thing is done, who does it, or for one time it happened.
+- Both of those readings were then tried, one change each: press the claim
+  first (version nine), and no question that opens on "who" (version ten).
+  Neither beat version seven. A pattern seen in thirty lines can be the luck of
+  the draw, so draw the kept version again on the same moments before believing
+  a cure.
+
+How to read it. Never by reading the brief. A new version has to beat the kept
+one on `line_bench.py` with both readers; then whole practice hours
+(`table_read.py` with `line_writer: say`, read by `room_reader.py`); then a
+voice rehearsal for the wait and whether the line is said as written. Told to say
+a line word for word, her own voice kept 6 of 30 and answered in its old way; the
+voice service speaking it kept 41 of 41 (Dec 27). Review:
+`docs/reviews/mira_interview_review_2026_12_26.md`.
+
+## Real guests who had lost the question, Oct to Dec 2026: "not sure what you mean" was taken as an answer
+
+What happened. Guests rarely say "can you repeat that". They say they are not
+sure they understand, or ask her to build on the question or clarify it. The
+room counted those as answers.
+
+What changed. The room's pattern and `audio_metrics.guest_repeat_requests`
+carry the phrases real guests used, only as a request about the question ("I'm
+not sure why they did it" is an answer, and so is "I want to clarify that").
+Widen it only with its false positives in
+`tests/test_mira_rooms_2026_11_12.py`.

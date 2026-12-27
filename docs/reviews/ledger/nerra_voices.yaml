@@ -10,4 +10,48 @@ reviews:
   predictions: []
   proposed_changes_in_pr: []
   agent_cost_usd: 0.0849
-do_not_retry: []
+- date: '2026-12-26'
+  pr: null
+  doc: docs/reviews/mira_interview_review_2026_12_26.md
+  generated_by: claude (operator-directed deep interview review, both Mira shows)
+  summary: 'All 40 recorded rooms of both shows read (5 word for word, 35 with the guest''s long answers trimmed) and 35 marked question by question on one ruler (room_reader.py). No change in four months moved how good the whole hour is (about 60 of 100 in September and on Dec 26); two questions at once and praise fell, summing the guest up rose from 16% to 27%. Every rule the room enforces in code worked except the shape rotation; every request that she speak differently failed. Built and rehearsed with real voices, on for guests once deployed: a text model that writes her next line, a producer that keeps the hour, code checks on every line. Found on the way: in six of fourteen long interviews the recording has 18 to 25 seconds of nobody speaking when her voice session was replaced; fixed. Built and on at merge: a question set that starts from the guest''s own list, a reader that marks each interview, a list of claims to check before an edit, a weekly exam for the writer''s brief.'
+  scored_prior_predictions: []
+  shipped:
+  - The line writer, the producer and the shorter brief, on from the merge once the scenario is deployed (LINE_WRITER_LIVE, writer_in_room); rehearsed with real voices Dec 27 (review section 7.9)
+  - The guest who was speaking when her voice session was replaced is answered; a rehearsal fails on any wait of more than ten seconds for her
+  - Question set 3, the room reader, the claims list, the weakest stretches in the review email and the weekly exam, on from the merge
+  deferred:
+  - A closing round of five questions instead of eight; the list is the operator's
+  - Leaving a picture sooner and asking what it meant, counted by the room; it is what holds the whole-hour mark down (review section 9)
+  - A wait learned from each guest's own pauses (24 cut-ins per 100 answers at 2.4 s, where a fixed wait has 32)
+  predictions:
+  - metric: episode_metrics.notes.reader.score, mean of the next three real rooms of either show
+    baseline: '61.4 over 35 rooms; 60.4 on Dec 26'
+    expected: 68 or more
+    verdict: pending
+    evidence: null
+  - metric: episode_metrics.notes.reader.fault_sums_up, mean of the same three rooms
+    baseline: '0.20 over 35 rooms; 0.37 on Dec 26'
+    expected: 0.12 or less
+    verdict: pending
+    evidence: null
+  - metric: the guest's first listed topic asked about in the first fifteen minutes, next three rooms prepared with question set 3
+    baseline: 'none of the seven prepared questions touched it on Dec 26'
+    expected: all three
+    verdict: pending
+    evidence: null
+  - metric: claims to check listed in the gate-1 email
+    baseline: 'no edit has carried a list'
+    expected: every interview recorded after the merge
+    verdict: pending
+    evidence: null
+  proposed_changes_in_pr: []
+  agent_cost_usd: null
+do_not_retry:
+- 'Rewriting Mira''s live brief so that she reacts to an answer differently. Four rewrites (Oct 21, Nov 3, Nov 4, Nov 12 2026) and the share of questions that first sum the guest up went from 16% to 27%, and 37% on Dec 26; the next line is written by a separate model instead (Dec 26 2026 review).'
+- 'Rotating the shape of her turn from the room; six rooms with 3 to 19 shapes handed, and she opened on the guest''s own words in 38% to 80% of turns in every one (Dec 26 2026 review).'
+- 'A trained end-of-turn model (Smart Turn v3.2) in place of the silence timer. On the tapes of 38 rooms it cuts off as many guests as a plain timer of the same average wait (0.65 against 0.5 for guessing on pauses over two seconds); a wait learned from the guest''s own pauses does better (Dec 26 2026, tier turn_study).'
+- 'Shipping a new version of the line writer''s brief because it reads better. Version eight was written by hand from the misses and lost to version seven with a first-time listener, 20 of 55; a version ships only when it beats the kept one on line_bench.py with both readers (Dec 26 2026).'
+- 'A producer''s note that tells the line writer what to ask next; it took a first-time listener''s preference from 34 of 59 to 25 of 60. A note may say what is finished and what the hour still lacks (Dec 26 2026).'
+- 'A stronger warning to the line writer that its notes are private, with the running order taken away; it asked about things nobody had said more often, not less. The room refuses those lines in code instead (Dec 26 2026).'
+- 'Handing Mira''s own voice model a written line with the order to say exactly that. With real voices it kept 6 lines of 30, went back to summing the guest up and lost every closing question; the voice service speaks a written line instead (Dec 27 2026).'
