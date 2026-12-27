@@ -148,3 +148,18 @@ class TestARaceIsNotFinishedTheDayAfterItStarts:
         utc = dt.timezone.utc
         assert race_state(dt.datetime(2026, 11, 1, tzinfo=utc), dt.datetime(2026, 11, 30, tzinfo=utc),
                           dt.datetime(2026, 12, 5, tzinfo=utc)) == "FINISHED"
+
+    def test_the_page_counts_to_the_start_and_then_says_started(self):
+        """The calendar row keeps no start/end window (a window needs both
+        dates, and no finish is on record); its label reads the row's date."""
+        from jinja2 import Environment
+
+        src = (ROOT / "templates/offshore_north_dashboard.html.j2").read_text(encoding="utf-8")
+        expr = re.search(r'data-date="(\{\{.*?\}\})"', src).group(1)
+        render = Environment(autoescape=True).from_string(expr).render
+        assert render(e={"date": "2027-01-10", "status": "upcoming"}) == "2027-01-10"
+        assert render(e={"date": "2027", "status": "tbc"}) == ""
+        assert render(e={"date": "2026-02-16", "status": "done"}) == ""
+        assert "st.dataset.start || st.dataset.date" in src
+        assert "else if (!e) { st.textContent = 'started'" in src
+        assert "isNaN(e) ? 'started' : 'done'" in src
