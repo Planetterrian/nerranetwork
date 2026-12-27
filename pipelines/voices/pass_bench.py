@@ -70,21 +70,23 @@ def _listening(module: Any, answers: List[str], ask: Callable[[], Any]) -> Any:
 
 def clips(ctx: Dict[str, Any]) -> Dict[str, Any]:
     import post_interview
-    from claims_to_check import kept
-    from common import parse_json_lenient
+    from claims_to_check import find, kept
+    from common import parse_json_lenient, show_for
     from edit_transcript import normalise_clips, parse_lines
-    package, answers = ctx["package"], []
+    package, app, answers = ctx["package"], ctx["app"], []
     transcript = package.get("transcript_cleaned") or package.get("transcript_raw") or ""
+    # A room from before the claims list existed gets one, as a new room would.
+    unchecked = kept(str(ctx["interview"].get("id") or "")) or find(
+        transcript, show_for(ctx["interview"], app), app["name"], app.get("off_limits") or "")
     got = _listening(post_interview, answers, lambda: post_interview.run_editorial_passes(
-        transcript, ctx["interview"], ctx["app"], only=("clip_suggestions",),
-        unchecked=kept(str(ctx["interview"].get("id") or ""))))["clip_suggestions"]
+        transcript, ctx["interview"], app, only=("clip_suggestions",), unchecked=unchecked))["clip_suggestions"]
     try:
         first = parse_json_lenient(answers[0])
     except ValueError:
         first = []
     lines = parse_lines(transcript)
     said = [" ".join(text for at, _who, text in lines if c["start"] <= at < c["end"]) for c in got]
-    return {"numbers": {"suggested": len(first), "not said there": len(normalise_clips(first, transcript)[1]),
+    return {"numbers": {"suggested": len(first), "faults at first": len(normalise_clips(first, transcript)[1]),
                         "times asked": len(answers), "kept": len(got),
                         "seconds": "/".join(str(c["end"] - c["start"]) for c in got)},
             "wrote": [{**c, "said": text} for c, text in zip(got, said)], "first": first}

@@ -218,7 +218,35 @@ class TestAShortSaysWhatItsTitleSays:
     def test_the_last_line_has_no_line_after_it(self):
         from edit_transcript import normalise_clips
         (clip,), faults = normalise_clips([self._clip("01:02", "01:05", "The water was wrong.")], TALK)
-        assert not faults and clip["end"] >= 68
+        assert clip["end"] >= 68 and faults == ["the clip at [01:02]: it runs 8 seconds, and a clip is 20 to 90"]
+
+    def test_the_quote_is_the_guests_and_the_clip_ends_on_them(self):
+        from edit_transcript import normalise_clips
+        hers = {**self._clip("00:31", "01:02", "And who ate the first loaves?"), "title": "Who ate them"}
+        kept, faults = normalise_clips([hers, self._clip("00:35", "01:05")], TALK + "\n[01:20] Mira: And then?")
+        assert [(c["start"], c["end"]) for c in kept] == [(35, 62)], "not on Mira's next question"
+        assert faults == ["the clip at [00:31]: the guest does not say its quote between its start and its end"]
+
+    @pytest.mark.parametrize("title, stays", [
+        ("60 loaves a night for the gulls", True), ("It took 3 winters", True), ("From Web 3 to bread", True),
+        ("310 loaves a night for the gulls", False), ("A baker at 15", False),
+    ])
+    def test_a_number_in_the_title_is_said_in_the_clip(self, title, stays):
+        from edit_transcript import normalise_clips
+        talk = TALK.replace("for a month.", "for a month, sixty loaves a night, over three winters.")
+        kept, faults = normalise_clips([{**self._clip("00:35", "01:02"), "title": title}], talk)
+        assert bool(kept) is stays and bool(faults) is not stays
+
+    def test_a_long_one_ends_at_the_last_sentence_that_fits(self):
+        # A Short is cut off at ninety seconds, wherever that falls.
+        from edit_transcript import normalise_clips
+        talk = "\n".join(["[00:00] Rowan: We fed them to the gulls for a month.", "[00:40] Rowan: Then the harbour master came.",
+                          "[01:20] Rowan: He said that if we", "[01:28] Rowan: did it again he would sink the oven.",
+                          "[02:10] Rowan: We did it again.", "[02:20] Mira: And?"])
+        (clip,), faults = normalise_clips([self._clip("00:00", "02:10")], talk)
+        assert (clip["start"], clip["end"]) == (0, 80) and not faults
+        (clip,), faults = normalise_clips([self._clip("00:00", "02:10", "he would sink the oven")], talk)
+        assert clip["end"] == 130 and faults == ["the clip at [00:00]: it runs 130 seconds, and a clip is 20 to 90"]
 
     def test_what_quotes_nothing_is_left_alone(self):
         from edit_transcript import normalise_clips
@@ -240,4 +268,4 @@ class TestAShortSaysWhatItsTitleSays:
         monkeypatch.setattr(ck, "find", lambda *_a: [])
         package = pi.run_editorial_passes(TALK, {"id": "i-1", "show": "nerra_voices"}, {"name": "Rowan Example"})
         assert [c["start"] for c in package["clip_suggestions"]] == [35]
-        assert len(asked) == 2 and "the clip at [01:05] is not said between" in asked[1] and "{{" not in asked[0]
+        assert len(asked) == 2 and "the clip at [01:05]: the guest does not say its quote" in asked[1] and "{{" not in asked[0]

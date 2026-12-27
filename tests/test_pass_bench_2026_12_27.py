@@ -62,6 +62,7 @@ def record(monkeypatch):
                                ("send_email", lambda *_a, **_k: pytest.fail("the bench wrote to somebody"))):
             if hasattr(module, name):
                 monkeypatch.setattr(module, name, stand_in)
+    monkeypatch.setattr(claims_to_check, "find", lambda *_a: [{"claim": "seawater cured a cough", "at": "01:10", "kind": ""}])
     monkeypatch.setattr(pass_bench.logging, "disable", lambda *_a: None)
     return writes, asked
 
@@ -76,12 +77,12 @@ def test_the_clips_are_asked_again_the_way_the_pipeline_asks(record, capsys):
     writes, asked = record
     assert pass_bench.main(["clips", "--rooms", "2", "--label", "c1"]) == 0
     out, kept = capsys.readouterr().out, _kept(writes)
-    assert out.count("suggested 2, not said there 1, times asked 2, kept 1, seconds 30") == 2
+    assert out.count("suggested 2, faults at first 1, times asked 2, kept 1, seconds 30") == 2
     assert "gulls" not in out.lower() and "rowan" not in out.lower() and "r1" not in out, "the job log is public"
     assert [r["run"] for r in kept["rooms"]] == ["r1", "r2"] and kept["label"] == "c1"
     clip = kept["rooms"][0]["wrote"][0]
     assert clip["title"] == "Gulls" and clip["said"].startswith("We fed the loaves")
-    assert len(asked) == 4 and "{{" not in asked[0]
+    assert len(asked) == 4 and "{{" not in asked[0] and "seawater cured a cough" in asked[0]
 
 
 def test_the_introduction_of_a_named_room(record, capsys):

@@ -492,6 +492,7 @@ def stamp_seconds(value) -> Optional[float]:
 
 
 CLIP_QUOTE_SHARE = 0.8          # the pass tidies a word or two of what it copies
+CLIP_SECONDS = (20, 90)         # what the pass is asked for, and the longest a Short is cut to (render_video)
 
 
 def normalise_chapters(chapters, transcript: str = "") -> list:
@@ -528,30 +529,65 @@ def normalise_chapters(chapters, transcript: str = "") -> list:
     return dedup
 
 
+def _figures(text: str) -> Set[str]:
+    """The numbers in *text*, "sixty" and "60" alike."""
+    from engine.digest_lint import figures_in
+    from engine.translate import english_words_to_int
+    words = re.findall(r"[a-z]+", text.lower())
+    spoken = (english_words_to_int(" ".join(words[i:i + n])) for n in range(1, 5) for i in range(len(words) - n + 1))
+    return {*figures_in(text), *(str(x) for x in spoken if x is not None)}
+
+
+def _fit_clip(quote: str, title: str, lines: List[Tuple[float, str, str]], a: float, b: float) -> Tuple[float, str, bool]:
+    """``(end, fault, usable)`` of a clip from *a* to *b*: where it should end,
+    what is wrong with it, and whether it can go out all the same."""
+    from engine.claims import fuzzy_contains
+    from engine.digest_lint import hook_figures
+    inside = [line for line in lines if a <= line[0] < b]
+    while len(inside) > 1 and inside[-1][1].lower() == "mira":
+        b = inside.pop()[0]                 # it ends on the guest, never on her next question
+
+    def guest_says_it(until: float) -> bool:
+        said = " ".join(text for at, who, text in inside if at < until and who.lower() != "mira")
+        return fuzzy_contains(quote, said, CLIP_QUOTE_SHARE)
+    if not guest_says_it(b):
+        return b, "the guest does not say its quote between its start and its end", False
+    if not set(hook_figures(title)) <= _figures(" ".join(text for _at, _who, text in inside)):
+        return b, "its title has a number in it that nobody says between its start and its end", False
+    shortest, longest = CLIP_SECONDS
+    if b - a > longest:                     # a Short is cut off there, wherever that falls
+        b = max((at for (_a, _w, text), (at, _n, _t) in zip(inside, inside[1:])
+                 if a + shortest <= at <= a + longest and text.rstrip()[-1:] in ".!?" and guest_says_it(at)), default=b)
+    if not shortest <= b - a <= longest:
+        return b, f"it runs {b - a:.0f} seconds, and a clip is {shortest} to {longest}", True
+    return b, "", True
+
+
 def normalise_clips(clips, transcript: str = "") -> Tuple[Any, List[str]]:
     """``(clips, faults)``: suggested clips with their stamps as seconds on the
-    room's clock, less those whose ``quote`` is not said between their start
-    and their end. The title goes out on a Short, a post and the link a guest
+    room's clock. A clip's title goes out on a Short, a post and the link a guest
     shares, and at least five of the first 186 stood over a passage about
-    something else (Dec 27 2026). A clip that quotes nothing is left alone."""
+    something else (Dec 27 2026). So a clip goes when its guest does not say the
+    ``quote`` in it, or when its title gives a number nobody says there. One that
+    quotes nothing is left alone."""
     if not isinstance(clips, list):
         return clips, []
-    from engine.claims import fuzzy_contains
     lines = parse_lines(transcript)
     # No line follows the last one, so a clip that ends on it gives its stamp.
-    last, over = (lines[-1][0], lines[-1][0] + 0.4 * len(lines[-1][2].split()) + 1) if lines else (None, None)
+    last, over = (lines[-1][0], lines[-1][0] + 0.4 * len(lines[-1][2].split()) + 1) if lines else (0.0, 0.0)
     kept, faults = [], []
     for clip in clips:
         a, b = (stamp_seconds(clip.get(k)) for k in ("start", "end")) if isinstance(clip, dict) else (None, None)
         if a is None or b is None:
             kept.append(clip)               # the validator's to refuse
             continue
-        b = max(b, over) if last is not None and b >= last else b
-        begins = max((at for at, _who, _text in lines if at <= a + 1), default=a)
-        said = " ".join(text for at, _who, text in lines if begins <= at < b)
         quote = str(clip.get("quote") or "").strip()
-        if quote and lines and not fuzzy_contains(quote, said, CLIP_QUOTE_SHARE):
-            faults.append(f"the quote of the clip at {stamp(a)} is not said between its start and its end")
-            continue
+        if quote and lines:
+            begins = max((at for at, _who, _text in lines if at <= a + 1), default=a)
+            b, fault, usable = _fit_clip(quote, str(clip.get("title") or ""), lines, begins, max(b, over) if b >= last else b)
+            if fault:
+                faults.append(f"the clip at {stamp(a)}: {fault}")
+            if not usable:
+                continue
         kept.append({**clip, "start": round(a), "end": round(b)})
     return kept, faults
