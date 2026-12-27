@@ -65,6 +65,10 @@ the Voices database, and every step below reads them from there.
     first name. If the application does not say (`address.pronouns`), look for the
     guest's own page, and without one use the name or "they". `Pronouns: she/her` in
     the application's private `notes` settles it for everything written later.
+11. **After Patrick's yes the guest has a week.** When they approve, or when the
+    week passes in silence, Patrick gets an email that the episode is ready to
+    publish, with the link and the id to paste. The file on the review page is
+    the one that goes out, and nothing publishes it but a person.
 
 ## A listener's cut
 

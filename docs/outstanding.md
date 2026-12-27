@@ -68,7 +68,7 @@ Review `docs/reviews/nerra_voices_review_2026_12_18.md`; what was built is in it
 | Echo-opener trim in the edit | Patrick | built, off | Set the repo variable `VOICES_TRIM_ECHO_OPENERS` to `1` after reading `echo_openers.found` on one edit (each edit's EDL lists what it would cut). |
 | Question set and thesis for a listener | Rehearsal | replaced Dec 26 by a newer question set | See the Dec 26 table. A rehearsal can now be prepared with today's questions (`questions: today`), so a stored brief no longer stands in the way. |
 | In-room rating | Claude | works | First rating left in the studio on Dec 26 (a 4). |
-| Slack webhook for the voices jobs | Patrick | open | `SLACK_WEBHOOK` is unset, so every `notify_operator` line is dropped. The weekly lesson pass emails its decisions now; the rest still write to nothing. |
+| Slack webhook for the voices jobs | Patrick | open | `SLACK_WEBHOOK` is unset in GitHub and on the voices Worker (checked Dec 27), so every `notify_operator` line is dropped. The weekly lesson pass emails its decisions, and since Dec 27 so does an episode that is ready to publish; the rest still write to nothing. |
 
 ## Nov 24 2026: Age of AI and Nerra Voices
 

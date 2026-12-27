@@ -24,7 +24,7 @@ publish; Patrick is the bottleneck by design.
 | §5.1 | Daily prep briefs (9am PT) | `.github/workflows/nerra_voices_prep_briefs.yml` → `pipelines/voices/generate_briefs.py` |
 | §5.2 | Fire interviews (every 5 min) + T-2h SMS | `nerra_voices_fire_interview.yml` → `fire_interviews.py` (drift-tolerant window, idempotent via `interview_runs`) |
 | §5.3 | Post-interview processing | `nerra_voices_post_interview.yml` (repository_dispatch `interview-complete`) → `post_interview.py`: R2 copies, ffmpeg mix, **per-channel Whisper STT (the stereo tracks are the diarization)**, 8 validated editorial passes, Slack ping |
-| §5.4 | Produce final episode | `nerra_voices_produce_episode.yml` (dispatch `interview-approved-by-guest`) → `produce_episode.py`: narration LLM pass → Mira TTS → assembly with **redaction cuts first** → waveform video → R2 |
+| §5.4 | After the guest's yes | `nerra_voices_produce_episode.yml` (dispatch `interview-approved-by-guest`) → `produce_episode.py`: the edit the guest approved (`assemble_edit.py`) is the episode, so it marks the rows and queues the cross-show callouts. Only an interview with no assembled edit is still built here: narration LLM pass → Mira TTS → assembly with **redaction cuts first** → waveform video → R2 |
 | §5.5 | Publish | `nerra_voices_publish.yml` → `publish_episode.py` (reuses `engine.publisher` RSS + summaries + site regen; commits like run-show) |
 | §5.6 | Webhook/API layer | **`workers/voices/`** — see deviation note below |
 | §10 | Editorial pass prompts + validators | `pipelines/voices/prompts/editorial_passes/01..08` + `pipelines/voices/validators/schema_validators.py` (schema check → one strict retry → surface to Patrick) |
