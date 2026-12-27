@@ -7149,7 +7149,8 @@ def _long_form_overlays(config, *, transcript_path, episode_s, result) -> "dict 
 
     ``None`` when both switches are off or nothing could be built, so the
     render is byte-identical. Records ``long_form_rundown_items`` (0 when
-    the card was left out) and ``long_form_subscribe_pills``.
+    the card was left out, with the cause in ``long_form_rundown_absent``)
+    and ``long_form_subscribe_pills``.
     """
     yt = getattr(config, "youtube", None)
     want_card = bool(getattr(yt, "long_form_rundown_card", False))
@@ -7167,6 +7168,11 @@ def _long_form_overlays(config, *, transcript_path, episode_s, result) -> "dict 
             result["long_form_rundown_items"] = len(card.items) if card else 0
             if card:
                 overlays["rundown"] = card.as_tuple()
+            else:
+                # The map-cut arm removes the map from the video on purpose.
+                result["long_form_rundown_absent"] = (
+                    "map_cut" if result.get("long_form_map_cut_s") is not None
+                    else lfc.rundown_absent_reason(transcript_path))
         if want_pill:
             total = float(episode_s or 0.0)
             from engine.cadence import episodes_phrase

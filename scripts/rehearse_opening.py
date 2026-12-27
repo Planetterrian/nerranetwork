@@ -176,7 +176,7 @@ def rehearse(spec: str, out: Path, work: Path) -> dict:
             report["fact_label_error"] = repr(exc)
     overlays = run_show._long_form_overlays(config, transcript_path=tx, episode_s=dur,
                                             result=result)
-    report["overlays"] = {k: result.get(k) for k in ("long_form_rundown_items",
+    report["overlays"] = {k: result.get(k) for k in ("long_form_rundown_items", "long_form_rundown_absent",
                                                      "long_form_subscribe_pills")}
     report["fact_cards"] = [{"t": round(float(c[0]), 1), "figure": c[1], "label": c[2]}
                             for c in (fact_cards or [])]

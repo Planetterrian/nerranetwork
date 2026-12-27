@@ -1932,6 +1932,7 @@ _RUNDOWN_LABEL_FONTSIZE = 30
 _RUNDOWN_ITEM_FONTSIZE = 44
 _RUNDOWN_LINE_H = 68
 _RUNDOWN_X = 120
+_RUNDOWN_WRAP_INDENT = 44
 _LONG_SUBSCRIBE_FONTSIZE = 34
 _STORY_LABEL_FONTSIZE = 30
 
@@ -1971,7 +1972,14 @@ def _long_form_overlays_stage(
         start, end = float(start), float(end)
         items = [(float(a), str(t)) for a, t in (items or []) if str(t).strip()]
         if items and end > start:
-            block_h = 60 + len(items) * _RUNDOWN_LINE_H
+            # A long item takes two rows, whole, the second one indented
+            # (Dec 27 2026, engine.titles.rundown_rows).
+            from engine.titles import rundown_rows
+
+            rows = [(at, text, _RUNDOWN_X + (_RUNDOWN_WRAP_INDENT if n else 0))
+                    for at, item in items
+                    for n, text in enumerate(rundown_rows(item))]
+            block_h = 60 + len(rows) * _RUNDOWN_LINE_H
             top = max(int((height - block_h) / 2), 140)
             fade = 0.25
             out_alpha = f"clip(({end:.2f}-t)/{fade},0,1)"
@@ -1987,7 +1995,7 @@ def _long_form_overlays_stage(
                 f"{enable}{out}"
             )
             label = out
-            for i, (at, text) in enumerate(items):
+            for i, (at, text, x) in enumerate(rows):
                 at = min(max(at, start), end - 0.5)
                 y = top + 60 + i * _RUNDOWN_LINE_H
                 out = _next()
@@ -1995,7 +2003,7 @@ def _long_form_overlays_stage(
                     f";{label}drawtext=fontfile='{font_path}':"
                     f"text='{_drawtext_escape(text)}':"
                     f"fontsize={_RUNDOWN_ITEM_FONTSIZE}:fontcolor=white:"
-                    f"x={_RUNDOWN_X}:y={y}:"
+                    f"x={x}:y={y}:"
                     f"box=1:boxcolor=black@0.55:boxborderw=12:"
                     f"alpha='clip((t-{at:.2f})/{fade},0,1)*{out_alpha}':"
                     f"enable='between(t,{at:.2f},{end + 0.05:.2f})'{out}"
