@@ -35,7 +35,6 @@ OFF_LIMITS_WORDS = 120
 AT_SLACK_SEC = 8
 #: A sentence of the narration that has this share of a claim's words says it.
 NARRATION_SAYS = 0.6
-NARRATION_MIN_SENTENCES = 3
 #: A line of the tape is stamped with the second it starts in, so this much of
 #: it has to be in the edit before the email gives it a time there.
 LINE_SEC = 3.0
@@ -156,13 +155,20 @@ def _stems(text: str) -> set:
     return {w[:6] for w in re.findall(r"[a-z0-9']+", str(text or "").lower()) if len(w) > 3}
 
 
-def _claims(found: Optional[List[Dict[str, str]]]) -> List[set]:
-    return [c for c in (_stems(c["claim"]) for c in found or []) if len(c) >= 3]
+def _claims(found: Optional[List[Dict[str, str]]]) -> tuple:
+    """``(the words of each thing nobody has checked, the sentences that are
+    wrong as they stand)``. The second are ours, read against the talk
+    (``true_to_the_talk.py``): the same sentence put right shares nearly every
+    word with the wrong one, so it is that sentence or none."""
+    rows = found or []
+    return ([c for c in (_stems(r["claim"]) for r in rows if "fault" not in r) if len(c) >= 3],
+            {" ".join(r["claim"].split()) for r in rows if "fault" in r})
 
 
-def _says(sentence: str, claims: List[set]) -> bool:
+def _says(sentence: str, claims: tuple) -> bool:
+    worded, whole = claims
     mine = _stems(sentence)
-    return any(len(c & mine) / len(c) >= NARRATION_SAYS for c in claims)
+    return " ".join(sentence.split()) in whole or any(len(c & mine) / len(c) >= NARRATION_SAYS for c in worded)
 
 
 _ENDS = re.compile("".join(rf"(?<!\b{short}\.)" for short in ("Dr", "Mr", "Ms", "Mrs", "Prof", "St", "[A-Z]"))
@@ -230,20 +236,17 @@ def out_of_narration(text: str, found: List[Dict[str, str]]) -> str:
 
     The guest may say it on the tape. Read out by Mira, even as something they
     said, it is the show telling a listener. Dec 26 2026: a close written for
-    the edit did that, and then gave the address of the guest's site."""
+    the edit did that, and then gave the address of the guest's site. What a
+    listener has to hear is put back in afterwards (``mira_says.finished``)."""
     claims, sentences = _claims(found), sentences_of(text)
     left = [s for s in sentences if not _says(s, claims)]
     if len(left) == len(sentences):
         return text
-    if len(left) < NARRATION_MIN_SENTENCES:
-        logger.warning("the narration is mostly what nobody has checked; left as it is for the review")
-        return text
-    logger.warning("%d sentence(s) taken out of the narration: they said something nobody has checked",
-                   len(sentences) - len(left))
+    logger.warning("%d of %d sentence(s) taken out of the narration", len(sentences) - len(left), len(sentences))
     return " ".join(left)
 
 
-def _prose_without(text: str, claims: List[set]) -> str:
+def _prose_without(text: str, claims: tuple) -> str:
     """Notes or a post without the sentences that say one. The lines, the
     bullets and the link a sentence carried stay as they were."""
     out: List[str] = []
@@ -270,13 +273,13 @@ def out_of_copy(value: Any, found: Optional[List[Dict[str, str]]]) -> Any:
     if not found or not value:
         return value
     if isinstance(value, str):
-        return _prose_without(value, claims) if any(_says(x, claims) for x in sentences_of(value)) else value
+        return _prose_without(value, claims) if any(_says(x, claims) for x in lines_of(value)) else value
     if isinstance(value, list):
         if any(isinstance(x, dict) and "start" in x for x in value):
             times = [t for t in (_seconds(c.get("at")) for c in found) if t is not None]
             return [x for x in value if not _says(f"{x.get('title') or ''}. {x.get('why') or ''}", claims)
                     and not any(float(x["start"]) - LINE_SEC < t < float(x["end"]) for t in times)]
-        return [x for x in value if not (isinstance(x, str) and _says(x, claims))]
+        return [x for x in value if not (isinstance(x, str) and any(_says(y, claims) for y in (x, *lines_of(x))))]
     if isinstance(value, dict):
         return {k: out_of_copy(v, found) for k, v in value.items()}
     return value

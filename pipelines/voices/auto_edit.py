@@ -42,6 +42,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import claims_to_check  # noqa: E402
 import closing_words  # noqa: E402
 import mira_says  # noqa: E402
+import true_to_the_talk  # noqa: E402
 from address import pronoun_rule, spoken as spoken_address  # noqa: E402
 from common import (  # noqa: E402
     guest_links, llm, load_prompt, logger, parse_json_lenient, sb_insert,
@@ -654,7 +655,8 @@ def plan(ctx: dict, way_in: str = "", unchecked: list | None = None) -> dict:
                          unchecked=claims_to_check.for_narration(unchecked, app.get("off_limits")),
                          transcript=transcript)
     room = mira_says.Room(show=show, app=app, cohost=cohost, closes=closes, unchecked=unchecked,
-                          theirs=lambda sentence: _find_quote(sentence, transcript) is not None)
+                          theirs=lambda sentence: _find_quote(sentence, transcript) is not None,
+                          talk=true_to_the_talk.Talk(package.get("transcript_cleaned") or transcript, show, app))
     out = _read_plan(llm(prompt, temperature=0.4, max_tokens=6000))
     # She says it out loud, in the guest's own episode (mira_says.py).
     out = mira_says.mended(out, room, lambda told: llm(prompt + told, temperature=0.4, max_tokens=6000))

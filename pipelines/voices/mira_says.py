@@ -24,10 +24,11 @@ import json
 import logging
 import re
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Sequence
+from typing import Any, Callable, Dict, List, Optional, Sequence
 
 import claims_to_check
 import closing_words
+import true_to_the_talk
 from address import GUESSED, first_name, guessed, honorific, spoken, surname
 
 logger = logging.getLogger("nerra_voices")
@@ -77,6 +78,7 @@ class Room:
     closes: Sequence[Dict[str, str]]                    # closing_words.before
     unchecked: Sequence[Dict[str, str]]                 # claims_to_check.kept
     theirs: Callable[[str], bool]                       # is this sentence the guest's own, on the tape?
+    talk: Optional[true_to_the_talk.Talk] = None        # what was said, to read hers against
     _claims: Dict[str, bool] = field(default_factory=dict)      # sentences of hers that have been read
 
     @property
@@ -88,18 +90,25 @@ class Room:
         """Their name as she would say it the first time."""
         return spoken(self.app) if honorific(self.app) else str(self.app.get("name") or first_name(self.app))
 
-    def claims_in(self, parts: Parts) -> Dict[str, List[str]]:
-        """Her sentences that say something on the list of what nobody has
-        checked, or what a thing does for a body, a purse or a court case though
-        the list has not got it (``claims_to_check.ours``). ``finished`` takes
-        each of them out, so the writer is told of each of them first: a close
-        lost its whole opening to one the writer was never asked about. No
-        sentence is read twice."""
+    def not_hers(self, parts: Parts) -> Dict[str, Dict[str, str]]:
+        """``{part: {sentence: why it is not hers to say}}``. It is on the list of
+        what nobody has checked, it says what something does for a body, a purse
+        or a court case though the list has not got it (``claims_to_check.ours``),
+        or it is not what was said (``true_to_the_talk.py``).
+
+        ``finished`` takes each of them out, so the writer is told of each of
+        them first: a close lost its whole opening to one the writer had not
+        heard of. No sentence is read twice."""
         said = {part: claims_to_check.sentences_of(text) for part, text in parts.items()}
         if new := [s for lines in said.values() for s in lines if s and s not in self._claims]:
             found = {c["claim"] for c in claims_to_check.ours(new, list(self.unchecked), self.show, self.guest)}
             self._claims.update({s: s in found or claims_to_check.on_the_list(s, list(self.unchecked)) for s in new})
-        return {part: [s for s in lines if self._claims.get(s)] for part, lines in said.items()}
+        untrue = {row["claim"]: true_to_the_talk.told(row) for row in (self.talk.not_said(parts) if self.talk else None) or []}
+
+        def why(s: str) -> str:
+            return (f"this is not the show's to say, however it is attributed: {s}" if self._claims.get(s)
+                    else untrue.get(s, ""))
+        return {part: {s: why(s) for s in lines if why(s)} for part, lines in said.items()}
 
     def wrong_with(self, parts: Parts) -> Dict[str, List[str]]:
         """``{part: [what is wrong, as the writer is told]}``; a part that is
@@ -112,8 +121,8 @@ class Room:
         if closing_words.nameless(parts["outro"], self.names):
             found["outro"].append("it begins without saying whose words or whose story it is: the guest's name goes "
                                   "in the first sentence, before any words of theirs")
-        for part, lines in self.claims_in(parts).items():
-            found[part] += [f"this is not the show's to say, however it is attributed: {line}" for line in lines]
+        for part, lines in self.not_hers(parts).items():
+            found[part] += lines.values()
         return {part: faults for part, faults in found.items() if faults and (parts[part] or part != "lead")}
 
 
@@ -157,15 +166,15 @@ def finished(plan: Dict[str, Any], room: Room, only_theirs: Callable[[str], str]
     """*plan* as it is recorded: no address but the guest's own (*only_theirs*),
     nothing nobody has checked, and what a listener must hear put in."""
     parts = parts_of(plan)
-    claims = room.claims_in(parts)
+    not_hers = room.not_hers(parts)
     opened = claims_to_check.sentences_of(parts["intro"])[0]
     for part in ("intro", "outro"):
-        parts[part] = claims_to_check.out_of_narration(
-            only_theirs(parts[part]), [*room.unchecked, *({"claim": line} for line in claims[part])])
+        parts[part] = only_theirs(claims_to_check.out_of_narration(
+            parts[part], [*room.unchecked, *({"claim": line, "fault": why} for line, why in not_hers[part].items())]))
     # Who is speaking in the clip is said twice, and plainly when it cannot be said another way.
-    parts["lead"] = f"My guest is {room.guest}." if claims["lead"] else only_theirs(parts["lead"])
-    if opened in claims["intro"] and not parts["intro"].startswith(opened):
-        parts["intro"] = f"That's {room.guest}. {parts['intro']}"
+    parts["lead"] = f"My guest is {room.guest}." if not_hers["lead"] else only_theirs(parts["lead"])
+    if opened in not_hers["intro"] and not parts["intro"].startswith(opened):
+        parts["intro"] = f"That's {room.guest}. {parts['intro']}".strip()
     parts["intro"] = with_the_show(parts["intro"], room.show.name)
     parts["outro"] = closing_words.complete(parts["outro"], room.guest, room.names, room.theirs)
     return _with(plan, parts)

@@ -52,9 +52,9 @@ def room(monkeypatch):
         return [{"claim": line, "kind": ""} for line in lines if "cough" in line] if found else []
     monkeypatch.setattr(ck, "ours", ours)
 
-    def make(show="nerra_voices", unchecked=(), closes=(), **app):
+    def make(show="nerra_voices", unchecked=(), closes=(), talk=None, **app):
         r = ms.Room(show=common.get_show(show), app={"name": "Rowan Example", **app}, cohost="Pat Host", closes=closes,
-                    unchecked=list(unchecked), theirs=lambda s: s == "I bake for whoever is steering.")
+                    unchecked=list(unchecked), theirs=lambda s: s == "I bake for whoever is steering.", talk=talk)
         return r
     make.read = read
     return make
@@ -162,6 +162,44 @@ class TestWhatIsNotHersToSay:
         ms.finished(ms.mended(plan(outro={**CLOSE, "thanks": ""}), r, writer({"outro": CLOSE})), r, str)
         lines = [line for asked in room.read for line in asked]
         assert len(lines) == len(set(lines)) and THANKS in lines and "" not in lines
+
+
+class TestWhatWasNotSaid:
+    """Two of ten closes told a guest's own story wrong, with every other check in place."""
+
+    YEARS = "Rowan carried the loaves up by hand for years."
+
+    @pytest.fixture()
+    def talk(self):
+        class Talk:
+            def not_said(self, parts):
+                return [{"claim": s, "fault": "weeks, not years", "tape": "three weeks"}
+                        for text in parts.values() for s in ck.sentences_of(text) if "for years" in s]
+        return Talk()
+
+    def test_it_is_written_again_with_the_words_that_show_it(self, room, talk):
+        right = {**CLOSE, "opening": self.YEARS.replace("years", "three weeks")}
+        write = writer({"outro": right})
+        got = ms.mended(plan(outro={**CLOSE, "opening": self.YEARS}), room(talk=talk), write)
+        assert f'this is not what was said: "{self.YEARS}" (weeks, not years; the interview has "three weeks")' in write.told[0]
+        assert ms.finished(got, room(talk=talk), str)["outro"].startswith(right["opening"])
+
+    def test_and_left_out_when_it_is_still_there(self, room, talk):
+        said = plan(intro=f"{self.YEARS} This is Nerra Voices, and I'm Mira, an AI.", outro={**CLOSE, "opening": self.YEARS},
+                    cold_open={"from_sec": 60, "to_sec": 72, "lead": self.YEARS})
+        r = room(talk=talk)
+        got = ms.finished(ms.mended(said, r, writer("no")), r, str)
+        assert got["intro"] == "That's Rowan Example. This is Nerra Voices, and I'm Mira, an AI."
+        assert got["outro"] == f"{THANKS} {cw.INVITATION} {cw.SIGN_OFF}"
+        assert got["cold_open"]["lead"] == "My guest is Rowan Example."
+
+    def test_a_talk_that_could_not_be_read_changes_nothing(self, room):
+        class Talk:
+            def not_said(self, _parts):
+                return None
+        write = writer({})
+        got = ms.finished(ms.mended(plan(), room(talk=Talk()), write), room(talk=Talk()), str)
+        assert got["intro"] == INTRO and write.told == []
 
 
 def test_no_address_but_the_guests_own_is_read_out(room):

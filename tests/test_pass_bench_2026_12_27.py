@@ -61,6 +61,8 @@ def record(monkeypatch):
                 "editorial_packages": [{"transcript_raw": TALK, "transcript_cleaned": TALK}]}.get(table, [])
 
     def llm(prompt, **_kw):
+        if prompt.startswith("You compare what"):       # the second reader (true_to_the_talk.py)
+            return '{"wrong": []}'
         asked.append(prompt)
         for head, text in COPY.items():
             if prompt.startswith(head):
@@ -103,7 +105,7 @@ def test_what_is_written_about_the_episode(record, capsys):
     assert pass_bench.main(["copy", "--runs", "r2, r3", "--label", "w1"]) == 0
     out, kept = capsys.readouterr().out, _kept(writes)
     assert (f"room 1, 5 min: plan given no, times asked 4, characters in the first line {len(HOOK)}, written for it yes, "
-            "times the posts were asked 1, titles that can be used 1") in out and "room 2, 45 min: plan given yes" in out
+            "times the posts were asked 1, named as not what was said 0, titles that can be used 1") in out and "room 2, 45 min: plan given yes" in out
     assert "gulls" not in out.lower() and "rowan" not in out.lower()
     assert kept["rooms"][0]["wrote"]["first line"] == HOOK and "newsletter_draft" in kept["rooms"][0]["wrote"]
     assert kept["rooms"][0]["first"][0]["hook_quote"].startswith("We fed the loaves"), "the words it was written from, to read it by"
@@ -139,7 +141,7 @@ def test_what_was_left_out_is_counted_and_the_first_answer_kept(record, capsys, 
 
 
 def test_what_an_earlier_bench_wrote_is_read_against_the_talk(record, capsys, monkeypatch):
-    import true_to_the_talk
+    from true_to_the_talk import Talk
     writes, _asked = record
     assert pass_bench.main(["intro", "--runs", "r2, r3", "--label", "c 1"]) == 0
     ((_table, row),) = writes
@@ -153,13 +155,38 @@ def test_what_an_earlier_bench_wrote_is_read_against_the_talk(record, capsys, mo
         return [row] if "%22label%22%3A%20%22c%201%22" in query else []
     monkeypatch.setattr(common, "sb_select", select)
     read = []
-    monkeypatch.setattr(true_to_the_talk, "not_said", lambda ours, talk, *_a: read.append((ours, talk)) or [{"claim": "x"}])
+    monkeypatch.setattr(Talk, "not_said", lambda self, ours: read.append((ours, self.transcript)) or (
+        [{"claim": "x"}] if len(read) == 1 else None))
     capsys.readouterr()
     assert pass_bench.main(["facts", "--of", "c 1", "--label", "f1"]) == 0
     out, kept = capsys.readouterr().out, _kept(writes)
-    assert [r["run"] for r in kept["rooms"]] == ["r2", "r3"] and out.count("not what was said 1") == 2
+    assert [r["run"] for r in kept["rooms"]] == ["r2", "r3"]
+    assert "not what was said 1" in out and "not what was said not read" in out, "a room that was not read has not passed"
     assert set(read[0][0]) == {"lead", "intro", "outro"} and read[0][1] == TALK, "what she says, not the plan's own notes"
     assert pass_bench.main(["facts", "--of", "c2"]) == 1 and len(looked) == 2
+
+
+def test_what_the_second_reader_names_is_kept_to_be_read(record, capsys, monkeypatch):
+    from true_to_the_talk import Talk
+    writes, asked = record
+    real = Talk._ask
+    monkeypatch.setattr(Talk, "_ask", lambda self, lines: {s: {"claim": s, "fault": "a month", "tape": ""}
+                                                           for s in lines if s == "Rowan baked for gulls."})
+    named = Talk._ask
+    assert pass_bench.main(["intro", "--runs", "r3"]) == 0
+    out, kept = capsys.readouterr().out, _kept(writes)
+    assert "named as not what was said 1" in out and "gulls" not in out
+    assert kept["rooms"][0]["named"][0]["claim"] == "Rowan baked for gulls." and "a month" in asked[1]
+    assert Talk._ask is named and named is not real, "the pipeline's own reader is back"
+
+
+def test_a_bench_that_runs_long_keeps_what_it_has(record, capsys, monkeypatch):
+    writes, _asked = record
+    clock = iter((0, 1, pass_bench.ENOUGH_SEC + 1))
+    monkeypatch.setattr(pass_bench.time, "monotonic", lambda: next(clock))
+    assert pass_bench.main(["intro", "--rooms", "3"]) == 0
+    assert "room 2 and after: not asked" in capsys.readouterr().out
+    assert [r["run"] for r in _kept(writes)["rooms"]] == ["r1"]
 
 
 def test_another_writer_can_be_tried(record, monkeypatch):

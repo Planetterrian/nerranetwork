@@ -20,6 +20,7 @@ sys.path.insert(0, str(V))
 
 import claims_to_check as ck  # noqa: E402
 import common  # noqa: E402
+from true_to_the_talk import Talk  # noqa: E402
 
 
 PROMPT = (V / "prompts" / "claims_to_check.txt").read_text(encoding="utf-8")
@@ -182,6 +183,8 @@ class TestWhatIsWrittenForStrangers:
         monkeypatch.setattr(pi, "llm", llm)
         monkeypatch.setattr(ck, "find", lambda text, *_a: calls.append(("find", text, False)) or self.FOUND)
         monkeypatch.setattr(ck, "ours", lambda *_a: [])
+        monkeypatch.setattr(Talk, "not_said", lambda self, copy: self.read.append(copy) or [])
+        monkeypatch.setattr(Talk, "read", [], raising=False)
 
         def run(interview=None, app=None, **over):
             replies.update({f"{k}.txt": v for k, v in over.items()})
@@ -263,6 +266,34 @@ class TestWhatIsWrittenForStrangers:
         assert ck.out_of_copy({"planetterrian": f"Mira talked to Ada. {said}."}, self.FOUND) == {"planetterrian": "Mira talked to Ada."}
         assert ck.out_of_copy(NOTES, []) == NOTES and ck.out_of_copy(None, self.FOUND) is None
 
+    def test_a_plug_that_is_only_that_goes_and_brings_nothing_back(self, passes):
+        said = "Anyone who takes the powder every week will be free of the fever."
+        package, _ = passes(**{
+            "07_generate_callouts": [json.dumps({"planetterrian": said, "omni_view": f"Over on Nerra Voices, Mira met Ada Example. {said}"})],
+            "06_social_copy": [json.dumps({"twitter": f"{said} {{episode_url}}", "linkedin": f"Ada boils a powder. {said} {{episode_url}}",
+                                           "instagram": "A kitchen.", "guest_post": f"{said} {{episode_url}}"})]})
+        assert package["cross_show_callouts"] == {"omni_view": "Over on Nerra Voices, Mira met Ada Example."}
+        assert package["social_copy"] == {"twitter": "{episode_url}", "linkedin": "Ada boils a powder. {episode_url}",
+                                          "instagram": "A kitchen.", "hook": ""}
+
+    def test_what_is_not_what_was_said_is_written_again_with_its_first_try_in_view(self, passes, monkeypatch, caplog):
+        import post_interview as pi
+        wrong = "She sold the first jars from a ferry for years."
+        first, right = NOTES + f"\n- {wrong}", NOTES.replace("free of the fever", "glad of it") + "\n- She sold them for three weeks."
+        asked, left = [], [first, right]
+        monkeypatch.setattr(pi, "llm", lambda prompt, **_kw: asked.append(prompt) or (left.pop(0) if len(left) > 1 else left[0]))
+        monkeypatch.setattr(Talk, "not_said", lambda self, copy: [
+            {"claim": s, "fault": "weeks, not years", "tape": "for three weeks"} for s in ck.lines_of(copy) if "for years" in s])
+        got = pi.run_editorial_passes(TAPE, {"id": "i-1", "show": "nerra_voices"}, {"name": "Ada Example"},
+                                      only=("episode_notes",), unchecked=[])["episode_notes"]
+        assert got == right and len(asked) == 2 and first in asked[1], "asked blind, it wrote everything afresh"
+        assert f'"{wrong}" (weeks, not years; the interview has "for three weeks")' in asked[1]
+        left[:] = [first]
+        got = pi.run_editorial_passes(TAPE, {"id": "i-1", "show": "nerra_voices"}, {"name": "Ada Example"},
+                                      only=("episode_notes",), unchecked=[])["episode_notes"]
+        assert got == NOTES, "still there after the second try, it is left out"
+        assert "years" not in caplog.text and "ferry" not in caplog.text, "the job log is public"
+
     def test_a_closing_session_makes_no_list(self, passes):
         package, calls = passes({"session_kind": "closing"})
         assert "find" not in [c[0] for c in calls] and package["claims_to_check"] is None
@@ -295,9 +326,17 @@ class TestTheShowsOwnVoice:
         assert ck.out_of_narration(self.CLOSE, []) == self.CLOSE
         assert ck.out_of_narration(self.CLOSE, [claim(claim="The new law allows a second factory in the harbour")]) == self.CLOSE
 
-    def test_a_narration_that_would_be_emptied_is_left_for_the_person(self):
+    def test_a_short_one_is_cut_all_the_same(self):
+        """It was left as it was, for whoever listens. What must be heard is put back in now (mira_says.finished)."""
         two = "Anyone who takes the powder every week is free of the fever. I'm Mira."
-        assert ck.out_of_narration(two, self.FOUND) == two
+        assert ck.out_of_narration(two, self.FOUND) == "I'm Mira."
+
+    def test_a_sentence_put_right_is_not_the_one_that_was_wrong(self):
+        wrong = "Ada spent years carrying the jars across the harbour by hand."
+        right, said = wrong.replace("years", "three weeks"), [{"claim": wrong, "fault": "weeks, not years", "tape": ""}]
+        assert ck.out_of_narration(f"{wrong} {right} I'm Mira.", said) == f"{right} I'm Mira."
+        assert ck.out_of_copy({"notes": f"- {wrong}\n- {right}", "titles": [f"The jars. {wrong}", right]}, said) == {
+            "notes": f"- {right}", "titles": [right]}
 
     def test_the_writer_is_given_the_list_and_told_it_is_not_the_shows_to_say(self, monkeypatch):
         import auto_edit as ae
