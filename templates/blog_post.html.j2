@@ -364,15 +364,21 @@
     </section>
     {% endif %}
 
-    {% if interview.talking_points %}
+    {% if interview.talking_points or interview.closing_notes %}
     <section class="nn-iv-card" aria-label="What we talked about">
         <div class="nn-iv-card-inner">
             <div class="nn-iv-card-label">What we talked about</div>
+            {% if interview.talking_points %}
             <ul class="nn-iv-points">
                 {% for point in (interview.talking_points_html or interview.talking_points) %}
                 <li>{{ point }}</li>
                 {% endfor %}
             </ul>
+            {% endif %}
+            {#- Who the guest is and any caution the notes end on. -#}
+            {% for note in (interview.closing_notes_html or interview.closing_notes) %}
+            <p class="nn-iv-note">{{ note }}</p>
+            {% endfor %}
         </div>
     </section>
     {% endif %}
@@ -547,8 +553,14 @@
     {% endif %}
 
     <!-- Article with TOC sidebar -->
-    <div class="blog-article-wrap">
-        {% if toc %}
+    {#- An interview has no headings of its own to list, and the empty contents
+        rail pushed its chapters and transcript to the right of everything
+        above them (Dec 27 2026). Its body is one column, as wide as its
+        opening (styles/blog.css). -#}
+    {% set one_column = interview and interview.guest_name %}
+    <div class="blog-article-wrap"{% if one_column %} data-one-column{% endif %}>
+        {% if one_column %}
+        {% elif toc %}
         <aside class="blog-toc">
             <div class="blog-toc-title">Contents</div>
             {% for item in toc %}

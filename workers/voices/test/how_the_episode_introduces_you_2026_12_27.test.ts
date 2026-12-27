@@ -130,11 +130,12 @@ describe("the review pages show what the episode's page will print", () => {
     expect(html).toContain("Here is the recording and the transcript");
   });
 
-  it("says nothing about a title or a line that is not there yet", () => {
-    expect(headlineHtml({ social_copy: null })).toBe("");
-    expect(headlineHtml({ social_copy: "not json" })).toBe("");
-    expect(headlineHtml({ social_copy: '{"titles": ["Two words", "A title that is long enough"]}' }))
-      .toContain("A title that is long enough");
+  it("names what the episode is called and how its page opens, once there is something", () => {
+    for (const social_copy of [null, "not json", { titles: [] }]) expect(headlineHtml({ social_copy }, true)).toBe("");
+    const pkg = { social_copy: '{"titles": ["Two words", "A title that is long enough"], "hook": "A broom won."}' };
+    expect(headlineHtml(pkg, true)).toContain("In podcast apps the episode is called <b>A title that is long enough</b>");
+    expect(headlineHtml(pkg, true)).toContain("On its page, under your name: <em>A broom won.</em>");
+    expect(headlineHtml(pkg, false)).toContain("under their name");
   });
 });
 

@@ -2531,10 +2531,10 @@ function introductionSaid(intro: SavedIntroduction): string {
 }
 
 /** The facts, for a receipt. */
-export function introductionLine(app: any): string {
+export function introductionLine(app: any, whose = "your"): string {
   const i = guestIntroduction(app);
   return [[i.title, i.organization].filter(Boolean).join(", "), ...i.links].filter(Boolean).join("\n")
-    || "Nothing on file but your name";
+    || `Nothing on file but ${whose} name`;
 }
 
 /** What changed, for Patrick, with anything the recording or the page's own
@@ -2566,14 +2566,14 @@ function socialCopy(pkg: any): any {
   try { return JSON.parse(pkg.social_copy) ?? {}; } catch { return {}; }
 }
 
-/** The title and the line under it, once the package has them. */
-export function headlineHtml(pkg: any): string {
+/** What the episode is called and how its page opens, once the package has them. */
+export function headlineHtml(pkg: any, forGuest: boolean): string {
   const copy = socialCopy(pkg);
   const title = (Array.isArray(copy.titles) ? copy.titles : []).map((t: unknown) => String(t ?? "").trim())
     .find((t: string) => t.split(/\s+/).length >= 3 && !/[:\u2026]|\.\.$/.test(t)) ?? "";
   const hook = String(copy.hook ?? "").trim();
-  return (title ? `<p>Title: <b>${esc(title)}</b></p>` : "") +
-    (hook ? `<p>The line under it: <em>${esc(hook)}</em></p>` : "");
+  return (title ? `<p>In podcast apps the episode is called <b>${esc(title)}</b></p>` : "") +
+    (hook ? `<p>On its page, under ${forGuest ? "your" : "their"} name: <em>${esc(hook)}</em></p>` : "");
 }
 
 const INTRO_BOX = 'autocomplete="off" style="display:block;width:100%;box-sizing:border-box;font:inherit;' +
@@ -2780,7 +2780,7 @@ ${editTranscript
 ${pending ? `<p><em>Your request is with Patrick, so there is nothing to choose here right now. To add to it, reply to any of Mira's emails.</em></p>` : `
 <h3 id="introduces">How the episode introduces you</h3>
 ${introductionHtml(app, true)}
-${headlineHtml(pkg)}
+${headlineHtml(pkg, true)}
 ${String(pkg.episode_notes ?? "").trim()
   ? `<details><summary>Read what the page says about our conversation</summary><pre>${esc(String(pkg.episode_notes).trim())}</pre></details>` : ""}
 <h3>One question from Mira (optional)</h3>
@@ -4054,7 +4054,7 @@ async function handleAdminReview(req: Request, env: Env, id: string): Promise<Re
 <title>${esc(show.shortLabel)} — editorial review</title>
 <style>body{font:15px/1.6 system-ui;max-width:860px;margin:2rem auto;padding:0 1rem}
 pre{white-space:pre-wrap;background:#f7fafc;border:1px solid #e2e8f0;border-radius:8px;padding:1rem;max-height:50vh;overflow:auto}
-textarea{width:100%;min-height:80px}button{padding:.6rem 1.2rem;margin-right:.6rem}
+textarea{width:100%;box-sizing:border-box;min-height:80px;font:inherit;padding:.5rem;border:1px solid #cbd5e0;border-radius:6px}button{padding:.6rem 1.2rem;margin-right:.6rem}
 h1{border-left:6px solid ${show.brandColor};padding-left:.6rem}</style>
 <h1>${esc(show.name)} — editorial review (gate 1)</h1>
 <p>Guest: <b>${esc(app?.name ?? "unknown")}</b>${app?.email ? ` (${esc(app.email)})` : ""} · Status: <b>${esc(pkg.status)}</b>${pkg.audio_quality_flag ? ` · ⚠️ ${esc(pkg.audio_quality_flag)}` : ""}</p>
@@ -4062,8 +4062,8 @@ ${stateBoxHtml(opState)}
 ${opState.code === "approved" ? publishHtml(pkg, run) : ""}
 ${reviewAudioUrl(run) ? `<audio controls preload="none" src="${esc(reviewAudioUrl(run)!)}" style="width:100%"></audio>` : ""}
 <h3>How the page introduces them</h3>
-${canDecide ? introductionHtml(app, false) : `<pre>${esc(introductionLine(app))}</pre>`}
-${headlineHtml(pkg)}
+${canDecide ? introductionHtml(app, false) : `<pre>${esc(introductionLine(app, "their"))}</pre>`}
+${headlineHtml(pkg, false)}
 <h3>Episode notes</h3><pre>${esc(pkg.episode_notes ?? "")}</pre>
 ${editTx
   ? `<h3>Transcript of the edit</h3><p><em>What the guest is shown and what listeners hear.</em></p><pre>${esc(editTx)}</pre>
