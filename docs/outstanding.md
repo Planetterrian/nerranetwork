@@ -63,7 +63,7 @@ Review `docs/reviews/nerra_voices_review_2026_12_18.md`; what was built is in it
 
 | Item | Owner | Status | Evidence / next step |
 |---|---|---|---|
-| Gate 1: Logan Yonavjak (Nerra Voices, recorded Nov 30) and MaryAnn Bautista (The Age of AI, Dec 9) | Patrick | open, past the promised week | Both edits were cut again on Dec 27, so listen to the version in the newest review email. Both guests were told "within about a week": approve, or tell them a new date. |
+| Gate 1: Logan Yonavjak (Nerra Voices, recorded Nov 30) and MaryAnn Bautista (The Age of AI, Dec 9) | Patrick | open, past the promised week | Both edits were cut again on Dec 27, so listen to the version in the newest review email (sent 6:39 and 6:44 AM Vancouver time). Both guests were told "within about a week": approve, or tell them a new date. |
 | Rebook the approved guests who never picked a time | Patrick | built, nothing sent | Actions "Nerra Voices — rebook approved guests": run it as it is to see who is due (32 approved with no interview on Dec 18), then with `send` on to write to ten at a time. One note each, copied to you. |
 | Echo-opener trim in the edit | Patrick | built, off | Set the repo variable `VOICES_TRIM_ECHO_OPENERS` to `1` after reading `echo_openers.found` on one edit (each edit's EDL lists what it would cut). |
 | Question set and thesis for a listener | Rehearsal | replaced Dec 26 by a newer question set | See the Dec 26 table. A rehearsal can now be prepared with today's questions (`questions: today`), so a stored brief no longer stands in the way. |
@@ -104,7 +104,7 @@ Review `docs/reviews/nerra_voices_review_2026_12_18.md`; what was built is in it
 | Item | Closed | Evidence |
 |---|---|---|
 | Deploy the room that has the line writer | 2026-12-27 | "Deploy Voximplant scenario" run 52105587083 on main at 5:05 AM Vancouver time, after #2053 merged. Run 52106010966 read the scenario back out of the account: exactly the script that passed its rehearsal. A live deploy now does that read itself. The Jan 4 room is staged from it. |
-| Assemble Logan Yonavjak's edit again | 2026-12-27 | *Assemble edited episode* run 52108988711 (42 minutes); every seam and both ends checked by their words, and the written copy corrected. The earlier edit is kept. |
+| Assemble Logan Yonavjak's and MaryAnn Bautista's edits again | 2026-12-27 | *Assemble edited episode* runs 52116396650 (42 minutes) and 52116390441 (35 minutes). The first builds that morning opened on the wrong sentence and kept a few half-started lines. In these the opening, every seam and the end were checked by their words, and the transcripts and written copy corrected. The earlier edits are kept. |
 | `api/voices_metrics.json` on main | 2026-12-27 | Written every night since Nov 4. Its label, bare and one-liner rates were null from Dec 8 to Dec 27 (read one level too high in the notes); fixed, with each room's reader marks and longest silence beside them. |
 | Closed review PRs labelled | 2026-12-20 | The only unlabelled closed review PR, #1694 (FPD, Nov 12), is labelled `superseded` (its review merged as #1693); no `do_not_retry` written. |
 | First Principles: opportunity_area topics restocked | 2026-12-20 | `shows/topic_queues/first_principles.yaml` holds 113 opportunity_area and 117 concrete_example entries not yet produced (automated restock). |

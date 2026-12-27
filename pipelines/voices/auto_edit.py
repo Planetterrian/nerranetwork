@@ -45,6 +45,7 @@ from common import (  # noqa: E402
     guest_links, llm, load_prompt, logger, parse_json_lenient, sb_insert,
     sb_select, sb_update, show_for,
 )
+from guest_thanks import cut_short  # noqa: E402
 
 NARRATION_DIR = Path(__file__).parent / "narration"
 EDL_DIR = Path(__file__).parent / "edl"
@@ -634,6 +635,9 @@ def plan(ctx: dict) -> dict:
     # Dec 26 2026: what nobody has checked is not the show's to say.
     unchecked = claims_to_check.kept(str(interview.get("id") or ""))
     cohost = run.get("cohost_name") or interview.get("cohost_name") or "Patrick Novak"
+    # Dec 27 2026: both rooms a guest left early were introduced by the plan,
+    # with subjects nobody had reached.
+    planned = "" if cut_short(run, interview) else str(interview.get("episode_thesis") or "")
     prompt = load_prompt("auto_edit.txt", show=show,
                          guest_name=app.get("name", ""),
                          guest_address=spoken_address(app),
@@ -644,7 +648,7 @@ def plan(ctx: dict) -> dict:
                          guest_links="\n".join(f"- {link['label']}: {link['url']}"
                                                for link in guest_links(app)) or "(none)",
                          cohost_name=cohost,
-                         episode_thesis=interview.get("episode_thesis", "") or "",
+                         episode_thesis=planned,
                          previous=_previous(app),
                          unchecked=claims_to_check.for_narration(unchecked, app.get("off_limits")),
                          transcript=transcript)

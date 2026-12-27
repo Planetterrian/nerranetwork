@@ -185,3 +185,59 @@ def test_every_stored_edit_can_be_checked_and_the_log_gets_seconds(monkeypatch, 
     assert out.count("opening clip: 99.9-108.0 -> ") == 1 and "river" not in out
     (one,), = [note["clips"] for note in kept]
     assert one["now"]["text"] == PICKED and one["now"]["start"] > one["was"]["start"]
+
+
+TALK = """[00:10] Mira: Where did the first oven come from?
+[00:14] Rowan: A ship that was being broken up. It still had flour in it.
+[00:31] Mira: And who ate the first loaves?
+[00:35] Rowan: Nobody ate the first loaves. We fed them to the gulls for a month.
+[01:02] Mira: What changed?
+[01:05] Rowan: My aunt came down and told me the water was wrong."""
+
+
+class TestAShortSaysWhatItsTitleSays:
+    """The title of a suggested clip goes out on a Short, a post and the link a
+    guest shares. Some stood over a passage about something else."""
+
+    def _clip(self, start, end, quote="We fed them to the gulls for a month."):
+        return {"start": start, "end": end, "quote": quote, "title": "The gulls ate well", "why": "w"}
+
+    @pytest.mark.parametrize("start, end", [("00:35", "01:02"), ("[00:31]", "[01:02]"), (35, 62)])
+    def test_a_clip_on_its_words_is_kept_with_its_times_in_seconds(self, start, end):
+        from edit_transcript import normalise_clips
+        (clip,), faults = normalise_clips([self._clip(start, end)], TALK)
+        assert (clip["start"], clip["end"]) in ((35, 62), (31, 62)) and not faults
+
+    def test_a_clip_somewhere_else_is_not(self):
+        from edit_transcript import normalise_clips
+        here, there = self._clip("00:35", "01:02"), self._clip("01:05", "01:20")
+        kept, faults = normalise_clips([there, here], TALK)
+        assert [c["start"] for c in kept] == [35] and len(faults) == 1 and "[01:05]" in faults[0]
+        assert "gulls" not in faults[0], "the job log is public"
+
+    def test_the_last_line_has_no_line_after_it(self):
+        from edit_transcript import normalise_clips
+        (clip,), faults = normalise_clips([self._clip("01:02", "01:05", "The water was wrong.")], TALK)
+        assert not faults and clip["end"] >= 68
+
+    def test_what_quotes_nothing_is_left_alone(self):
+        from edit_transcript import normalise_clips
+        old = {"start": 35, "end": 62, "title": "t", "why": "w"}
+        assert normalise_clips([old], TALK) == ([old], []) and normalise_clips("no list", TALK) == ("no list", [])
+        assert normalise_clips([{"start": "soon", "end": 3}], TALK) == ([{"start": "soon", "end": 3}], [])
+
+    def test_the_pass_is_asked_once_more_and_then_goes_without_it(self, monkeypatch):
+        import post_interview as pi
+        import claims_to_check as ck
+        asked = []
+
+        def llm(prompt, **_kw):
+            asked.append(prompt)
+            return json.dumps([self._clip("01:05", "01:20"), self._clip("00:35", "01:02")])
+        monkeypatch.setattr(pi, "EDITORIAL_PASSES", [("05_suggest_clips.txt", "clip_suggestions")])
+        monkeypatch.setattr(pi, "llm", llm)
+        monkeypatch.setattr(pi, "notify_operator", lambda *_a, **_k: pytest.fail("nobody has to draft this by hand"))
+        monkeypatch.setattr(ck, "find", lambda *_a: [])
+        package = pi.run_editorial_passes(TALK, {"id": "i-1", "show": "nerra_voices"}, {"name": "Rowan Example"})
+        assert [c["start"] for c in package["clip_suggestions"]] == [35]
+        assert len(asked) == 2 and "the clip at [01:05] is not said between" in asked[1] and "{{" not in asked[0]

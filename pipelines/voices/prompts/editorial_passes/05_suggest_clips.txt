@@ -8,10 +8,11 @@ Cleaned transcript ([MM:SS] SPEAKER: text):
 {{unchecked}}
 
 Output a JSON array only:
-[{"start": <seconds>, "end": <seconds>, "title": "...", "why": "..."}]
+[{"start": "MM:SS", "end": "MM:SS", "quote": "...", "title": "...", "why": "..."}]
 
 Rules:
 - 2-4 clips, each 20-90 seconds, self-contained (makes sense with zero context).
 - Favor: a surprising claim that is not one of those above, a vivid concrete story, a genuine disagreement with conventional wisdom, the closing "bet" answer.
-- start/end in seconds from the [MM:SS] timestamps; cut on sentence boundaries.
-- "title" is the clip's social headline (under 80 chars); "why" is one line for the editor.
+- "start" is the [MM:SS] stamp of the clip's first line and "end" the stamp of the line after its last, both copied exactly as they are written in the transcript, never converted to seconds.
+- "quote" is the guest's sentence the title is about, copied word for word from between those two stamps. A title about something said anywhere else belongs to another clip.
+- "title" is the clip's social headline (under 80 chars), and says no more than the quote does; "why" is one line for the editor.

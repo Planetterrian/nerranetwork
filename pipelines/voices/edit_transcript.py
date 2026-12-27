@@ -491,6 +491,9 @@ def stamp_seconds(value) -> Optional[float]:
     return float(int(h or 0) * 3600 + int(mm) * 60 + int(ss))
 
 
+CLIP_QUOTE_SHARE = 0.8          # the pass tidies a word or two of what it copies
+
+
 def normalise_chapters(chapters, transcript: str = "") -> list:
     """Chapter marks as numbers of seconds on the room's clock, in order, the
     first at 0, each ending where the next starts. The chapter pass is asked
@@ -523,3 +526,32 @@ def normalise_chapters(chapters, transcript: str = "") -> list:
     if dedup:
         dedup[-1]["end"] = round(last) if last is not None else dedup[-1].get("end", dedup[-1]["start"])
     return dedup
+
+
+def normalise_clips(clips, transcript: str = "") -> Tuple[Any, List[str]]:
+    """``(clips, faults)``: suggested clips with their stamps as seconds on the
+    room's clock, less those whose ``quote`` is not said between their start
+    and their end. The title goes out on a Short, a post and the link a guest
+    shares, and at least five of the first 186 stood over a passage about
+    something else (Dec 27 2026). A clip that quotes nothing is left alone."""
+    if not isinstance(clips, list):
+        return clips, []
+    from engine.claims import fuzzy_contains
+    lines = parse_lines(transcript)
+    # No line follows the last one, so a clip that ends on it gives its stamp.
+    last, over = (lines[-1][0], lines[-1][0] + 0.4 * len(lines[-1][2].split()) + 1) if lines else (None, None)
+    kept, faults = [], []
+    for clip in clips:
+        a, b = (stamp_seconds(clip.get(k)) for k in ("start", "end")) if isinstance(clip, dict) else (None, None)
+        if a is None or b is None:
+            kept.append(clip)               # the validator's to refuse
+            continue
+        b = max(b, over) if last is not None and b >= last else b
+        begins = max((at for at, _who, _text in lines if at <= a + 1), default=a)
+        said = " ".join(text for at, _who, text in lines if begins <= at < b)
+        quote = str(clip.get("quote") or "").strip()
+        if quote and lines and not fuzzy_contains(quote, said, CLIP_QUOTE_SHARE):
+            faults.append(f"the quote of the clip at {stamp(a)} is not said between its start and its end")
+            continue
+        kept.append({**clip, "start": round(a), "end": round(b)})
+    return kept, faults

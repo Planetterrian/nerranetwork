@@ -1437,9 +1437,12 @@ def run_editorial_passes(transcript: str, interview: dict, app: dict) -> dict:
                 if field == "chapter_markers":
                     from edit_transcript import normalise_chapters
                     candidate = normalise_chapters(candidate, transcript)
+                wrong = []
+                if field == "clip_suggestions":
+                    from edit_transcript import normalise_clips
+                    candidate, wrong = normalise_clips(candidate, package.get("transcript_cleaned") or transcript)
                 validate_pass_output(field, candidate,
                                      raw=transcript if field == "transcript_cleaned" else None)
-                wrong = []
                 if field in COPY_PASSES:
                     kept = claims_to_check.out_of_copy(candidate, unchecked)
                     if kept != candidate:

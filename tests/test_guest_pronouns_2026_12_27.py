@@ -163,7 +163,7 @@ class TestWhatMiraSaysOutLoud:
     HE = json.dumps({"intro": "That's Rowan, who bakes on a ferry. He has one oven.", "outro": "My thanks to Rowan."})
     THEY = json.dumps({"intro": "That's Rowan, who bakes on a ferry, with one oven.", "outro": "My thanks to Rowan."})
 
-    def _plan(self, monkeypatch, replies, app=NOBODY_SAID):
+    def _plan(self, monkeypatch, replies, app=NOBODY_SAID, run=None):
         import auto_edit as ae
         sent = []
 
@@ -175,8 +175,9 @@ class TestWhatMiraSaysOutLoud:
             return got
         monkeypatch.setattr(ck, "kept", lambda _id: [])
         monkeypatch.setattr(ae, "llm", llm)
-        got = ae.plan({"run": {}, "interview": {"id": "i-1", "show": "nerra_voices"}, "app": dict(app),
-                       "package": {"transcript_raw": TAPE}})
+        got = ae.plan({"run": run or {}, "app": dict(app), "package": {"transcript_raw": TAPE},
+                       "interview": {"id": "i-1", "show": "nerra_voices", "duration_min": 60,
+                                     "episode_thesis": "How a bakery outlasts its harbour."}})
         assert all("{{" not in p for p in sent)
         return got, sent
 
@@ -195,6 +196,21 @@ class TestWhatMiraSaysOutLoud:
                            "outro": "My thanks to Rowan."})
         _got, sent = self._plan(monkeypatch, [fine])
         assert len(sent) == 1
+
+    @pytest.mark.parametrize("run, told", [
+        ({"duration_sec": 380}, False),
+        ({"duration_sec": 380, "grok_session_log": {"closing_round_complete": True}}, True),
+        ({"duration_sec": 2700}, True), ({}, True)])
+    def test_a_guest_who_left_early_is_not_introduced_by_the_plan(self, monkeypatch, run, told):
+        """Both rooms that ended inside seven minutes were introduced with
+        subjects that had been planned and never reached."""
+        _got, sent = self._plan(monkeypatch, [self.THEY], run=run)
+        assert ("outlasts its harbour" in sent[0]) is told
+
+    def test_the_editor_is_told_what_the_plan_is(self):
+        text = " ".join((V / "prompts" / "auto_edit.txt").read_text(encoding="utf-8").split())
+        assert "planned to be about, written before the room opened" in text
+        assert "Every subject you name has to be in the transcript" in text
 
 
 class TestTitles:

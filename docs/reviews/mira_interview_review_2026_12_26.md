@@ -667,13 +667,26 @@ for them in the wrong place.
 
 | Piece | State |
 |---|---|
-| Reader marks each new interview; the review email lists claims to check and the weakest stretches; nothing written in the show's voice repeats a claim; weekly exam | On when merged. None touches a room |
-| The writer, the producer and the shorter brief that goes with them | On for a guest once this is merged **and** the scenario is deployed, in either order (`LINE_WRITER_LIVE`; the fire step reads the deployed script first). The repo variable `VOICES_LINE_WRITER` = `0` turns all three off from the next room |
-| The question set | On when merged, for every brief written after that. The Jan 4 guest was sent their questions on Dec 20, so those stay |
-| The guest who was speaking when her session was replaced is answered; closing question handed again; longer memory | In the scenario file; live only after a Voximplant deploy |
+| Reader marks each new interview; the review email lists claims to check and the weakest stretches; nothing written in the show's voice repeats a claim; weekly exam | On since Dec 27. None touches a room |
+| The writer, the producer and the shorter brief that goes with them | On since Dec 27 (`LINE_WRITER_LIVE`; the fire step reads the deployed script first). The repo variable `VOICES_LINE_WRITER` = `0` turns all three off from the next room |
+| The question set | On since Dec 27, for every brief written after that. The Jan 4 guest was sent their questions on Dec 20, so those stay |
+| The guest who was speaking when her session was replaced is answered; closing question handed again; longer memory | On since the Dec 27 deploy |
 
-The rehearsals with real voices have passed (section 7.9), so what is left is the
-deploy, which Claude runs after the merge. The next booked room is Jan 4.
+**Live since Dec 27.** The pull request was merged, and the scenario was deployed at
+5:05 AM Vancouver time and read back out of the account: it holds exactly the script
+that passed in section 7.9. The first guest to hear it is Jan 4.
+
+**Found after the merge, checking two waiting edits by their words.** None of it is in
+the live room. All of it is what a listener hears or a guest reads afterwards.
+
+| What was wrong | How often | What stops it now |
+|---|---|---|
+| The clip an episode opens on began in an earlier sentence, stopped inside one or missed the sentence | Five of the seven openings checked | It is placed by the words on the guest's own track (`opening_clip.py`) |
+| A line of the transcript stood about half a minute early, an answer in front of its question | One line in each of the two recordings checked | It is moved to where its speaker was heard (`heard_words.py`). Eight transcriptions made to bring the fault back did not, so this one is proven on made-up sound only |
+| The written copy guessed "he" or "she" | 31 of 46 applications never say, and one guest's copy had it wrong | Their own words decide. Otherwise it is the name or "they" (`address.pronouns`) |
+| Our own booking text stood as the guest's biography | Six guests who booked without applying | It is not read any more, and the six were cleared |
+| Mira's introduction promised subjects the talk never reached | Both rooms that ended inside seven minutes | The plan for the hour is left out when the guest left early (`auto_edit.plan`) |
+| The title of a suggested clip stood over a passage about something else | At least five of 186 | The clip quotes the sentence its title is about, and is dropped when that is not said in it (`edit_transcript.normalise_clips`) |
 
 **The wait, taken apart.** The largest piece of it is a number in our own code.
 On Dec 26 the middle wait was 4.1 seconds:
