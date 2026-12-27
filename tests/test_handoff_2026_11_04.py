@@ -59,6 +59,56 @@ class TestCandidateUploadIsReadBack:
         assert vc.read_back_scenario("x", "src\n")["matches"] is True
 
 
+    def test_the_live_room_is_read_back_too(self, monkeypatch):
+        """Dec 27 2026: until then only the rehearsal's copy was. The scripts
+        are taken from the deploy workflow and run here."""
+        import textwrap
+
+        import pytest
+        import yaml
+        steps = yaml.safe_load((ROOT / ".github" / "workflows" / "nerra_voices_deploy_scenario.yml").read_text(
+            encoding="utf-8"))["jobs"]["deploy"]["steps"]
+
+        def run(name):
+            text = next(s["run"] for s in steps if s.get("name") == name)
+            said = []
+            exec(compile(textwrap.dedent(text.split("<<'PY'\n", 1)[1].rsplit("PY", 1)[0]), name, "exec"),
+                 {"print": lambda *a, **k: said.append(" ".join(map(str, a)))})
+            return said[-1]
+
+        vc = importlib.import_module("voximplant.api_clients.voximplant_client")
+        fi = importlib.import_module("fire_interviews")
+        account = {"script": "an older copy", "takes": True}
+
+        def fake_call(method, **params):
+            if method == "SetScenarioInfo":
+                if account["takes"]:
+                    account["script"] = params["scenario_script"]
+                return {"result": 1}
+            return {"result": [{"scenario_name": vc.SCENARIO_NAME, "scenario_id": 7,
+                                "scenario_script": account["script"]}]}
+
+        monkeypatch.setattr(vc, "_call", fake_call)
+        for name in ("SUPABASE_URL", "SUPABASE_SERVICE_KEY", "GROK_API_KEY"):
+            monkeypatch.setenv(name, "https://example.invalid")
+        monkeypatch.delenv("VOICES_LINE_WRITER", raising=False)
+        monkeypatch.chdir(ROOT)
+        monkeypatch.setattr(sys, "path", list(sys.path))
+        upload, writer = "Upload scenario to Voximplant", "Say whether the next guest gets the line writer"
+        assert [s.get("name") for s in steps][-1] == writer
+        fi.scenario_has_writer.cache_clear()
+        try:
+            assert "does not have it" in run(writer)
+            fi.scenario_has_writer.cache_clear()
+            assert "'matches': True" in run(upload)
+            assert run(writer) == "line writer: switch on, deployed scenario has it"
+        finally:
+            fi.scenario_has_writer.cache_clear()
+        account.update(takes=False, script="an older copy")
+        with pytest.raises(vc.VoximplantError, match="does not hold"):
+            run(upload)
+
+
 class TestChaseReadsThePerson:
     def test_a_recorded_twin_closes_the_row(self, monkeypatch):
         chase = importlib.import_module("pipelines.producer.chase")

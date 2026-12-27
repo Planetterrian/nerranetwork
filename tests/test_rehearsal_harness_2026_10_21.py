@@ -341,7 +341,7 @@ class TestWorkflows:
     def test_deploy_uploads_the_fixture_after_the_interview_scenario(self):
         wf = DEPLOY.read_text(encoding="utf-8")
         assert "upload_fixture_scenario" in wf and "ensure_fixture_rule" in wf
-        assert wf.index("upload_fixture_scenario") > wf.index("upload_scenario(path)")
+        assert wf.index("upload_fixture_scenario") > wf.index("upload_scenario(path, verify=True)")
 
     def test_results_are_never_committed(self):
         assert "outputs/rehearsals/" in (ROOT / ".gitignore").read_text(encoding="utf-8")
