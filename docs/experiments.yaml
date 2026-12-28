@@ -12600,21 +12600,24 @@ experiments:
       to it. Else INCONCLUSIVE. On the other days the rate is reported, not
       judged: the step leaves a thin lead alone.
     baseline: >
-      Sixteen past lead days (four or more outlets, Nov 28 - Dec 27) on the
-      bench, run 52252824238: 15 of the 16 rewritten, from a median of 100
-      words and 4 facts as aired to 258 words and 9 facts, resting on a median
-      of 3 outlets and telling 13 of the 18 facts found; 45 s and $0.059 an
-      episode. Ten quieter days on the same run: 4 rewritten, from a median of
-      4 facts to 8.5. An over-long opening line: 27 of the 30 latest had a
-      usable shorter version. As aired, Nov 28 - Dec 27, item 1 cited a median
-      of 2 outlets on SpaceX and 1 on Tesla on lead days.
+      Seventeen past lead days (four or more outlets, Nov 28 - Dec 27) on the
+      bench, run 52265479914: 14 of the 17 rewritten, from a median of 97
+      words and 4 facts as aired to 224 words and 8 facts, resting on a median
+      of 3 outlets and telling 11.5 of the 17.5 facts found; 46 s and $0.078
+      an episode. Ten quieter days on the same run: 8 rewritten, from a median
+      of 4 facts to 8.5. The checker's exam (run 52265479883): all 18 wrong
+      sentences caught, 2 of the 31 right ones refused. An over-long opening
+      line: 26 of the 30 latest had a usable shorter version. As aired, Nov 28
+      - Dec 27, item 1 cited a median of 2 outlets on SpaceX and 1 on Tesla on
+      lead days.
     readout_plan: >
       lead_writer_rewritten, lead_writer_reason, lead_writer_other_story,
       lead_writer_facts_told, lead_writer_facts_found,
       lead_writer_facts_before, lead_writer_facts_after,
       lead_writer_words_before, lead_writer_words_after, lead_writer_outlets,
-      lead_writer_drafts, lead_writer_dropped, lead_research_model,
-      lead_writer_model, digest_hook_over_length and digest_hook_shortened
+      lead_writer_drafts, lead_writer_dropped, lead_writer_misread,
+      lead_research_model, lead_writer_model, lead_check_model,
+      digest_hook_over_length and digest_hook_shortened
       from digests/spacex/metrics_ep*.json and
       digests/tesla_shorts_time/metrics_ep*.json; quoted errors from
       api/editorial_score_history.json; the run log prints the item it
@@ -12627,16 +12630,63 @@ experiments:
       answer, and with four outlets of the lead in front of it still told it
       from one to three. engine/lead_writer.py (lead_writer true on spacex and
       tesla) runs after the digest is final and before the script: one call
-      finds the facts, each with the words that state it, and one writes the
-      story from them. Code checks every fact and sentence against the
-      articles, a faulty draft goes back once, and the old item stays unless
-      the new one is better. engine/hook_fit.py, same change: an opening line
+      finds the facts, each with the words that state it, one writes the
+      story from them, and one reads every sentence beside the whole articles
+      it rests on (its exam: scripts/lead_bench.py --exam). Code checks every
+      fact and sentence against the articles, a faulty draft goes back once,
+      and the old item stays unless the new one is better.
+      engine/hook_fit.py, same change: an opening line
       over 150 characters is said again by itself; it used to send the whole
       digest back, which cost a rehearsal its lead. Bench: Actions "Lead
       writer bench" (scripts/lead_bench.py). Shares its window with
       flagship-lead-depth-2026-12-28, so read lead_item_is_lead there and the
       depth of the item here. Guards tests/test_lead_writer_2026_12_28.py,
       tests/test_hook_fit_2026_12_28.py. ⚠️ AUDIO.
+  - id: item-writer-2026-12-28
+    title: "SpaceX and Tesla: each short story is written from its own article"
+    area: shows
+    shipped: 2026-12-28
+    readout: 2027-01-12
+    status: reading
+    metric: null
+    criteria: >
+      Read over the 14 days from the first slate on this change. HIT when, on
+      both shows, at least half of the items tried were rewritten
+      (item_writer_rewritten over item_writer_tried) and hold an average of at
+      least three facts (item_writer_facts_after over item_writer_rewritten),
+      AND no factual error the daily audit quotes stands in a rewritten item
+      on any day, AND the audit's Repetitive flag is no more frequent than on
+      Dec 14-27 (SpaceX 10 of 14, Tesla 6 of 14), AND no episode is lost to
+      the step. MISS when two such errors aired, or the Repetitive flag rose
+      by three or more episodes on either show, or an episode is lost to it.
+      Else INCONCLUSIVE.
+    baseline: >
+      As aired, Nov 28 - Dec 27, the numbered items after the first: SpaceX
+      167 items, a median of 27 words, 60% under 30 words, 14% telling nothing
+      their headline did not; Tesla 383 items, 26 words, 55% and 34%. Ten past
+      days on the bench (run 52265479883): 37 of 54 short items rewritten and
+      16 of the others without a readable article; medians of 38 words and 1
+      fact before, 104 and 4 after; 83 s and $0.18 an episode.
+    readout_plan: >
+      item_writer_tried, item_writer_rewritten, item_writer_words_before,
+      item_writer_words_after, item_writer_facts_before,
+      item_writer_facts_after and item_writer_misread, each summed over an
+      episode's items, and podcast_script_word_count against the ceilings of
+      1,700 (SpaceX) and 1,900 (Tesla), from digests/spacex/metrics_ep*.json
+      and digests/tesla_shorts_time/metrics_ep*.json; quoted errors and the
+      Repetitive flag from api/editorial_score_history.json. The run log
+      prints every item before and after. Listen to one episode per show for
+      whether its middle drags.
+    notes: >
+      Review docs/reviews/flagship_depth_review_2026_12_28.md, "The other
+      stories, each from its own page". engine/item_writer.py (item_writer 8
+      on spacex and tesla) runs after the lead's step with its three calls and
+      its checks: only items under 60 words, at most 110 words and eight facts
+      each, never a fact the lead or an earlier item tells. Bench: Actions
+      "Item writer bench" (scripts/lead_bench.py --items). It shares its
+      window with lead-writer-2026-12-28 and flagship-lead-depth-2026-12-28,
+      so a move in the Repetitive flag belongs to all three together. Guards
+      tests/test_item_writer_2026_12_28.py. ⚠️ AUDIO.
   - id: render-grade-mask-2026-12-28
     title: "The video grade's vignette drawn as a mask: the same picture in about a quarter less render time"
     area: efficiency
