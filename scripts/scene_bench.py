@@ -28,6 +28,7 @@ import json
 import logging
 import re
 import sys
+import tempfile
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -80,6 +81,7 @@ class Calls:
 
 def bench(show: str, episode: int, calls: Calls, quiet: bool) -> dict:
     from engine import story_body
+    from engine.caption_text import captioned_transcript
     from engine.config import load_config
     from engine.grok_imagine import extract_story_headlines
     from engine.visual_reuse import _shift_words, load_transcript_words
@@ -89,7 +91,10 @@ def bench(show: str, episode: int, calls: Calls, quiet: bool) -> dict:
     folder, tag = _folder(config), f"Ep{episode:03d}_"
     chapters = json.loads((folder / f"chapters_ep{episode:03d}.json").read_text("utf-8"))
     digest = next(p for p in sorted(folder.glob(f"*{tag}*.md"))).read_text("utf-8")
-    words = load_transcript_words(next(folder.glob(f"*{tag}*_transcript.json")))
+    heard = next(folder.glob(f"*{tag}*_transcript.json"))
+    script = next(folder.glob(f"*{tag}*_reader.txt")).read_text("utf-8")
+    with tempfile.TemporaryDirectory() as tmp:   # in the script's words, as the video job reads them
+        words = load_transcript_words(captioned_transcript(heard, script, tmp)[0])
     hook = re.search(r"\*\*HOOK:\*\*\s*(.+)", digest)
     calls.start()
     out = story_body.plan(

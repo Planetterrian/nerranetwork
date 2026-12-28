@@ -26,10 +26,15 @@ when, and only when, it is clearly a name:
 A name that was heard right but written in another shape takes the script's
 too: "chat GPT" is ChatGPT, "OmniView" is Omni View, "starlink" is Starlink.
 
-Everything else keeps Whisper's words, and the timings are never touched:
-a corrected run occupies the first word's slot. A run of plain lowercase
-words ("and"/"in") is never swapped, because there the audio itself may
-differ from the script. ``youtube.caption_script_text`` switches it off.
+Any other run takes the script's words when it sounds like them
+(``engine.same_sounds``): "cord or" is corridor, "wrote" is rode, and the
+English half of a Russian lesson is not written in Russian letters.
+
+Everything else keeps Whisper's words, and the timings are never touched: a
+corrected name occupies the first word's slot, a corrected run is laid over the
+slots it was heard in. A run that sounds otherwise ("the"/"a") is never
+swapped, because there the audio itself may differ from the script.
+``youtube.caption_script_text`` switches it all off.
 """
 
 from __future__ import annotations
@@ -38,6 +43,8 @@ import difflib
 import re
 import unicodedata
 from typing import List, Optional, Sequence, Tuple
+
+from engine.same_sounds import alike, is_lesson, lay_over
 
 MAX_RUN = 4
 # Letters are any script's letters: an ASCII-only class split "Montréal" into
@@ -79,6 +86,18 @@ def letters_written(script: str) -> str:
 
 def script_tokens(script: str) -> List[str]:
     return _TOKEN.findall(script or "")
+
+
+def _signs_and_gaps(script: str) -> Tuple[List[str], List[bool]]:
+    """For each script token: the token with the sign after it ("sensor,"),
+    and whether nothing but a space parts it from the one before."""
+    signed, apart, end = [], [], 0
+    for m in _TOKEN.finditer(script or ""):
+        sign = re.match(r"[\"'”’)]*([.,;:!?…]?)", script[m.end():m.end() + 6])
+        signed.append(m.group() + sign.group(1))
+        apart.append(script[end:m.start()].isspace())
+        end = m.end()
+    return signed, apart
 
 
 def _initial_flags(script: str) -> List[bool]:
@@ -208,6 +227,98 @@ def _lost_shape(ws: Sequence[str], ss: Sequence[str],
 def _lost_capital(heard: str, shown: str) -> bool:
     return (heard[:1].islower() and shown[:1].isupper()
             and heard.lower() == shown.lower() and heard not in _SMALL_WORDS)
+
+
+def _own_sign(before: str, heard: str, written: str, apart: bool) -> bool:
+    """A capital or a hyphen that is Whisper's alone, on a word the script
+    writes plainly: "while Crude Oil rose", "top" + "-world". A capital after
+    the end of a sentence belongs to the sentence."""
+    if heard[:1] == "-":
+        return apart and heard[1:].lower() == written.lower()
+    return (heard[:1].isupper() and written[:1].islower()
+            and heard.lower() == written.lower()
+            and not re.search(r"[.!?:…]\W*$", before))
+
+
+def _sounds_like(ws: Sequence[str], ss: Sequence[str], dub: bool = False) -> bool:
+    """The script's words, heard as others that sound the same. A figure stays
+    Whisper's, a hyphen is no reason to swap, and a dub's script is trusted for
+    plain words only: it writes a name or a number for the voice."""
+    from engine.captions import join_split_text
+
+    heard, shown = join_split_text(" ".join(ws)).strip(_TRAIL + _LEAD), " ".join(ss)
+    if (re.search(r"\d", heard + shown) or _letter_run(ss) or not alike(ws, ss)
+            or _DOTTED.fullmatch(heard) or _DOTTED.fullmatch(shown)):
+        return False
+    if dub and not all(re.fullmatch(r"[^\W\d_]+(?:['’-][^\W\d_]+)*", t)
+                       and t == t.lower() for t in ss):
+        return False
+    a, b = _norm(heard), _norm(shown)
+    if a == b:
+        return False   # "Tesla's" for Tesla: either may be what was said
+    return not ((a == b + "s" or b == a + "s") and any(t[:1].isupper() for t in ss))
+
+
+_EN_NUMBERS = frozenset(
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen "
+    "fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty "
+    "sixty seventy eighty ninety hundred thousand million billion trillion first "
+    "second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth "
+    "thirteenth fourteenth fifteenth sixteenth seventeenth eighteenth nineteenth "
+    "twentieth thirtieth twenties thirties forties fifties sixties seventies eighties "
+    "nineties and oh point per cent percent dollars dollar cents".split())
+_HEARD_NUMBER = re.compile(r"\W*\d[\d.,:]*(?:%|st|nd|rd|th|s|am|pm)?\W*", re.I)
+
+
+def _same_number(ws: Sequence[str], ss: Sequence[str]) -> Tuple[int, int]:
+    """How many words of each side are the number both runs open on: "28.
+    Veer's" for "twenty-eighth VIIRS" is a number and then a name, and the
+    number alone kept the name as it was heard. A script's "GPT-six point
+    three" cannot be parted from its name."""
+    def of_number(token):
+        return [p in _EN_NUMBERS for p in token.lower().split("-")]
+
+    a = b = 0
+    while a < len(ws) and _HEARD_NUMBER.fullmatch(ws[a]):
+        a += 1
+    while b < len(ss) and all(of_number(ss[b])):
+        b += 1
+    parted = a and b and not (b < len(ss) and any(of_number(ss[b])))
+    return (a, b) if parted else (0, 0)
+
+
+def _spread(ws: Sequence[str], shown: Sequence[str]) -> List[str]:
+    """The words *shown* laid over the slots of *ws*, each in the slot its
+    middle falls in when both are read letter by letter. The first slot always
+    has a word, so the run starts when it is heard."""
+    slots = [max(1, len(_norm(w))) for w in ws]
+    sizes = [max(1, len(_norm(w))) for w in shown]
+    scale = sum(slots) / sum(sizes)
+    out: List[List[str]] = [[] for _ in ws]
+    done, slot, edge = 0, 0, slots[0]
+    for word, size in zip(shown, sizes):
+        while (done + size / 2) * scale > edge and slot < len(slots) - 1 and out[0]:
+            slot += 1
+            edge += slots[slot]
+        out[slot].append(word)
+        done += size
+    return [" ".join(words) for words in out]
+
+
+def _runs_apart(before: Sequence[str], after: Sequence[str]) -> List[Tuple[str, str]]:
+    """The runs of words that read otherwise after a correction."""
+    runs: List[Tuple[List[str], List[str]]] = []
+    apart = False
+    for a, b in zip(before, after):
+        if _norm(a) == _norm(b):
+            apart = False
+            continue
+        if not apart:
+            runs.append(([], []))
+        apart = True
+        runs[-1][0].append(a.strip())
+        runs[-1][1].append(b.strip())
+    return [(" ".join(a), " ".join(filter(None, b))) for a, b in runs]
 
 
 # Dec 8 2026 (translated shows review): the French dub's caption track is
@@ -472,24 +583,57 @@ def written_passage(spoken: str, script: Optional[str], *,
     return " ".join(sents[i:j])[:max_chars]
 
 
+def _whole_words(words: Sequence[str]) -> Tuple[List[str], List[int]]:
+    """*words* with an elision in one piece, and where each piece began.
+    Whisper writes "l" + "'épisode" for the one word the script has, and a
+    number beside it was then no number run at all."""
+    from engine.captions import after_elision
+
+    whole: List[str] = []
+    first: List[int] = []
+    for i, word in enumerate(words):
+        if whole and after_elision(whole[-1].strip(), word.strip()):
+            whole[-1] = whole[-1].rstrip() + word.strip()
+        else:
+            whole.append(word)
+            first.append(i)
+    return whole, first
+
+
 def correct_words(words: Sequence[str], script: str,
                   lang: Optional[str] = None) -> Tuple[List[str], List[Tuple[str, str]]]:
-    """``(words, swaps)``: Whisper's words (each with its own leading space)
-    with name runs spelled as the script spells them; a run's later slots
-    become ``""``. Same length as *words*, so timings are kept. With
-    ``lang`` (a dub) a misheard number takes the script's value too, and a
-    name is written as a viewer reads it, never as the voice sounds it."""
+    """``(words, swaps)``: Whisper's words (each with its own leading space),
+    with the script's wherever the module's rules take them. Same length as
+    *words*, so timings are kept: a run's words stand in the slots it was heard
+    in and a slot it does not need becomes ``""``. With ``lang`` (a dub) a
+    misheard number takes the script's value too, and a name is written as a
+    viewer reads it, never as the voice sounds it."""
+    whole, first = _whole_words(words)
+    if len(whole) < len(words):
+        fixed, swaps = correct_words(whole, script, lang)
+        out = [""] * len(words)
+        for i, text in zip(first, fixed):
+            out[i] = text
+        return out, swaps
     out = list(words)
     if lang == "ru":   # «40-9 лет»: Whisper's split of «сорок девять»
         out = [_RU_SPLIT_TENS.sub(r"\1\2", w) for w in out]
     swaps: List[Tuple[str, str]] = []
     script = letters_written(script)
-    stoks = script_tokens(script)
-    initial = _initial_flags(script)
-    if not words or not stoks:
+    if not words or not script_tokens(script):
         return out, swaps
-    names = _names_elsewhere(stoks, initial)
-    initial = [f and _norm(t) not in names for t, f in zip(stoks, initial)]
+    if not lang and is_lesson(script):
+        laid = lay_over(words, script)
+        if laid is not None:
+            for i, text in enumerate(laid):
+                out[i] = " " + text if text and str(words[i]).startswith(" ") else text
+            return out, _runs_apart(words, out)
+    script = script.replace("’", "'")   # one kind of apostrophe, Whisper's
+    stoks = script_tokens(script)
+    opens = _initial_flags(script)
+    names = _names_elsewhere(stoks, opens)
+    initial = [f and _norm(t) not in names for t, f in zip(stoks, opens)]
+    signed, apart = _signs_and_gaps(script)
     wn = [_norm(w) for w in words]
     sn = [_norm(s) for s in stoks]
     sm = difflib.SequenceMatcher(None, wn, sn, autojunk=False)
@@ -501,7 +645,8 @@ def correct_words(words: Sequence[str], script: str,
                 # A dub's script may spell a word for the voice, so there only
                 # a capital comes back, and only on a word always written so.
                 if (wn[i] in names and _lost_capital(core, stoks[j]) if lang
-                        else _lost_shape([heard], [stoks[j]], [initial[j]])):
+                        else _lost_shape([heard], [stoks[j]], [initial[j]])
+                        or _own_sign(words[i - 1] if i else ".", core, stoks[j], apart[j])):
                     out[i] = words[i].replace(core, stoks[j], 1)
                     swaps.append((core, stoks[j]))
             continue
@@ -510,7 +655,10 @@ def correct_words(words: Sequence[str], script: str,
         ws = [w.strip() for w in words[i1:i2]]
         ss = stoks[j1:j2]
         if lang == "fr":
-            fixed = _number_fix(ws, ss, stoks[j2:j2 + 2])
+            # A sentence after the number is no part of it: "épisode deux cent
+            # quatre-vingt-quinze. Une équipe" stayed "215" (Dec 28 2026).
+            ends = j2 < len(stoks) and opens[j2]
+            fixed = _number_fix(ws, ss, () if ends else stoks[j2:j2 + 2])
             if fixed is not None:
                 lead = " " if str(words[i1]).startswith(" ") else ""
                 out[i1] = lead + fixed
@@ -529,22 +677,27 @@ def correct_words(words: Sequence[str], script: str,
                     out[k] = ""
                 swaps.append((" ".join(ws), fixed))
                 continue
-        if not (_takes_script(ws, ss, initial[j1:j2], dub=bool(lang))
-                or (not lang and _lost_shape(ws, ss, initial[j1:j2]))):
-            continue
-        shown = " ".join(ss)
-        if lang:
-            shown = _on_screen(ws, ss)
-            if shown is None or _norm(shown) == _norm("".join(ws)):
+        if not lang:
+            a, b = _same_number(ws, ss)
+            c, d = _same_number(ws[a:][::-1], ss[b:][::-1])
+            i1, i2, j1, j2 = i1 + a, i2 - c, j1 + b, j2 - d
+            ws, ss = ws[a:len(ws) - c], ss[b:len(ss) - d]
+            if not ws or not ss:
                 continue
-        last = ws[-1]
-        trail = last[len(last.rstrip(_TRAIL)):]
-        rep = shown.rstrip(".") + trail
+        shown = signed[j1:j2 - 1] + ss[-1:]
+        if (_takes_script(ws, ss, initial[j1:j2], dub=bool(lang))
+                or (not lang and _lost_shape(ws, ss, initial[j1:j2]))):
+            if lang:
+                text = _on_screen(ws, ss)
+                if text is None or _norm(text) == _norm("".join(ws)):
+                    continue
+                shown = text.split()
+        elif not _sounds_like(ws, ss, dub=bool(lang)):
+            continue
+        shown[-1] = shown[-1].rstrip(".") + ws[-1][len(ws[-1].rstrip(_TRAIL)):]
         lead = " " if str(words[i1]).startswith(" ") else ""
-        out[i1] = lead + rep
-        for k in range(i1 + 1, i2):
-            out[k] = ""
-        swaps.append((" ".join(ws), rep))
+        out[i1:i2] = [lead + text if text else "" for text in _spread(ws, shown)]
+        swaps.append((" ".join(ws), " ".join(shown)))
     return out, swaps
 
 
@@ -576,6 +729,47 @@ def corrected_segment_texts(segments: Sequence[dict], script: Optional[str]
             fixed[i].strip() for i in range(len(fixed))
             if owner[i] == si and fixed[i].strip()))
     return texts, swaps
+
+
+def vtt_as_written(vtt_path, json_path, script: Optional[str]) -> int:
+    """Give the published transcript, the file podcast apps show beside the
+    audio, the captions' words. Returns how many runs changed; the Whisper
+    JSON, which the chapters and the gates read, is never touched."""
+    import json
+    import logging
+    from pathlib import Path
+
+    from engine.transcripts import segments_to_vtt
+    try:
+        segments = json.loads(Path(json_path).read_text(encoding="utf-8")).get("segments") or []
+        texts, swaps = corrected_segment_texts(segments, script)
+        if swaps:
+            Path(vtt_path).write_text(segments_to_vtt([
+                seg if text is None else {**seg, "text": text}
+                for seg, text in zip(segments, texts)]), encoding="utf-8")
+        return len(swaps)
+    except Exception as exc:  # noqa: BLE001 — the transcript stays as it was heard
+        logging.getLogger(__name__).warning("published transcript left as heard: %s", exc)
+        return 0
+
+
+def _timed_words(w: dict) -> List[dict]:
+    """The words of one slot, sharing its time by their length, so each still
+    lights up as it is said ("Repeat after" in the slot of «Репит»)."""
+    parts = str(w["word"]).split()
+    try:
+        start, length = float(w["start"]), float(w["end"]) - float(w["start"])
+    except (KeyError, TypeError, ValueError):
+        return [w]
+    if len(parts) < 2 or length <= 0:
+        return [w]
+    out, done, total = [], 0, sum(len(p) for p in parts)
+    for n, part in enumerate(parts):
+        at, done = done, done + len(part)
+        out.append({**w, "word": part if n == 0 and str(w["word"])[:1] != " " else " " + part,
+                    "start": round(start + length * at / total, 3),
+                    "end": round(start + length * done / total, 3)})
+    return out
 
 
 def captioned_transcript(transcript_path, script: Optional[str], out_dir=None,
@@ -638,7 +832,12 @@ def captioned_transcript(transcript_path, script: Optional[str], out_dir=None,
         for seg in segments:
             if not isinstance(seg, dict) or not seg.get("words"):
                 continue
-            ws = [w for w in seg["words"] if not isinstance(w, dict) or id(w) in keep]
+            ws = []
+            for w in seg["words"]:
+                if not isinstance(w, dict):
+                    ws.append(w)
+                elif id(w) in keep:
+                    ws.extend(_timed_words(w))
             seg["words"] = ws
             from engine.captions import join_split_text
             seg["text"] = join_split_text(" ".join(

@@ -45,16 +45,25 @@ _MIN_WORDS = 6
 _MAX_WORDS = 32
 _MAX_BRIEFS = 12
 
-# Words that mean the model is describing a title card, not a scene.
+# Words that mean the model is describing a title card, not a scene, or a
+# thing that has to be read. The painter's writing is gibberish: a drawing of
+# "three labeled garments" came out with "Bagi cery" beside a coat, on a
+# Russian lesson (Привет, Русский! Ep084, Dec 28 2026).
 _TEXTY = re.compile(
     r"\b(headline|caption|title card|chyron|banner|logo|text overlay|"
-    r"typography|infographic|chart with numbers|watermark)\b", re.I)
+    r"typography|infographic|chart with numbers|watermark|lettering|"
+    r"hand-?writ(?:ten|ing)|inscri(?:bed|ptions?)|labell?ed|equations?|"
+    r"sparklines?|(?:bar|line|pie|stock|price|number|candlestick) (?:chart|graph)s?|"
+    r"checklists?|spreadsheets?|receipts?|name ?(?:plate|tag)s?|flash ?cards?|"
+    r"log-?in (?:card|page|screen)s?|code (?:page|sheet)s?|print-?outs?|diagrams?|"
+    r"dashboard mock-?ups?|code[\w ]{0,20} terminal)\b", re.I)
+_LABELED_THING = re.compile(r"\blabell?ed (?=[a-z])(?!(?:with|as|by|in|for|and)\b)")
 
 
 def _clean_brief(raw: str) -> str:
     t = re.sub(r"\s+", " ", str(raw or "")).strip().strip('"“”').strip()
     t = t.rstrip(".;,")
-    return t
+    return _LABELED_THING.sub("", t)   # "three labeled garments": the garments
 
 
 def _brief_ok(t: str) -> bool:
@@ -231,6 +240,12 @@ BY_ITS_LOOKS = (
     "a machine, a spacecraft or a device is given with its looks (shape, size, "
     "main parts) beside its name, because the artist may not know the name"
 )
+#: And it cannot write: whatever has a word on it comes out as gibberish.
+NOTHING_TO_READ = (
+    "nothing that would have to be read in any scene (no text, numbers, labels, "
+    "logos, charts, captions, written or printed pages, screens with writing or "
+    "signage)"
+)
 
 
 def house_style(youtube, default: str = "photorealistic news photo") -> str:
@@ -312,8 +327,7 @@ def generate_scene_briefs(
         f"that story — the specific object, place, machine, person-at-work, "
         f"or moment the story is about, with a setting, a time of day or "
         f"lighting, and a camera angle. {_MIN_WORDS}-{_MAX_WORDS} words each. "
-        f"Rules: describe only things that can be photographed; no text, "
-        f"numbers, logos, charts, captions or signage in the scene; "
+        f"Rules: describe only things that can be photographed; {NOTHING_TO_READ}; "
         f"{_NO_REAL_PEOPLE}; {BY_ITS_LOOKS}; never invent facts beyond the story line; keep "
         f"the subject matter faithful to the story's actual topic."
         f"{_style_feedback_line(style_feedback)}\n\n"

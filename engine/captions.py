@@ -163,6 +163,32 @@ def _next_segment_start(segments: list, seg: dict,
     return None
 
 
+def _block_times(blocks: List[str], seg: dict, start: float, end: float,
+                 audio_offset_seconds: float) -> List[float]:
+    """When each block of a long segment comes on, and the segment's *end*.
+
+    A block comes on with its first word. Sharing the segment's time evenly
+    put a block seconds away from its words when one segment held 29 s of
+    speech with its pauses (Привет, Русский! Ep084). Without a time for every
+    word the blocks still share it evenly."""
+    even = [start + n * (end - start) / len(blocks) for n in range(len(blocks))]
+    heard, letters = [], 0
+    try:
+        for w in seg.get("words") or []:
+            heard.append((letters, float(w["start"]) + audio_offset_seconds))
+            letters += len("".join(str(w["word"]).split()))
+    except (KeyError, TypeError, ValueError):
+        return even + [end]
+    sizes = [len("".join(block.split())) for block in blocks]
+    if len(blocks) < 2 or sum(sizes) != letters:
+        return even + [end]
+    times = [start]
+    for n in range(1, len(blocks)):
+        at = max(t for before, t in heard if before <= sum(sizes[:n]))
+        times.append(min(max(at, times[-1]), end))
+    return times + [end]
+
+
 def transcript_to_srt(transcript_path: Path, srt_path: Path,
                       *, min_segment_duration: float = 0.4,
                       artifact_floor_seconds: float = 0.15,
@@ -248,16 +274,13 @@ def transcript_to_srt(transcript_path: Path, srt_path: Path,
                 held_end = min(held_end, nxt)
             end_f = max(end_f, held_end)
         # A Whisper segment can be much longer than one caption box. Split
-        # it into cue-sized blocks and share the segment's time range
-        # between them, so every word still appears and no single cue
-        # overflows the frame.
+        # it into cue-sized blocks, each on screen while its words are said,
+        # so every word still appears and no single cue overflows the frame.
         blocks = _split_caption_text(text)
-        span = (end_f - start_f) / len(blocks)
-        for n, block in enumerate(blocks):
+        times = _block_times(blocks, seg, start_f, end_f, audio_offset_seconds)
+        for block, b_start, b_end in zip(blocks, times, times[1:]):
             if not block.strip():
                 continue
-            b_start = start_f + n * span
-            b_end = start_f + (n + 1) * span if n < len(blocks) - 1 else end_f
             cues.append(
                 f"{cue_index}\n"
                 f"{_format_srt_timestamp(b_start)} --> "
@@ -541,8 +564,20 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 #: a decimal or thousands part, a percent sign, a hyphen joined to a
 #: letter or digit, or a period joined to a letter (".com" 411 times in
 #: 200 episodes, "U" ".S", "p" ".m") belongs to the word before it.
+#: Dec 28 2026: and so does the word after an elision, which the French
+#: captions had as "l 'objet" and "s 'est" ("O" + "'Brien" in English).
 _SPLIT_CONTINUATION_RE = re.compile(r"^(?:[.,]\d|\.[^\W\d_]|%|-[^\W_])")
-_SPLIT_IN_TEXT_RE = re.compile(r"(?<=\S) (?=[.,]\d|\.[^\W\d_]|%|-[^\W_])")
+_ELIDED_RE = re.compile(
+    r"(?:\b(?:[cdjlmnosty]|qu|jusqu|lorsqu|puisqu|quoiqu|quelqu|aujourd))$", re.I)
+_AFTER_ELISION_RE = re.compile(r"^['’][^\W\d_]")
+_SPLIT_IN_TEXT_RE = re.compile(
+    r"(?<=\S) (?=[.,]\d|\.[^\W\d_]|%|-[^\W_])"
+    r"|(?:(?<=\b[cdjlmnosty])|(?<=qu)|(?<=\baujourd)) (?=['’][^\W\d_])", re.I)
+
+
+def after_elision(prev: str, token: str) -> bool:
+    """Whether *token* is the rest of the word *prev* elided: "l" + "'objet"."""
+    return bool(_AFTER_ELISION_RE.match(token) and _ELIDED_RE.search(prev))
 
 
 def join_split_text(text: str) -> str:
@@ -560,7 +595,8 @@ def merge_split_words(words: List[dict]) -> List[dict]:
     for w in words:
         token = (w.get("word") or "").strip()
         prev = (out[-1].get("word") or "").strip() if out else ""
-        if prev and token and _SPLIT_CONTINUATION_RE.match(token):
+        if prev and token and (_SPLIT_CONTINUATION_RE.match(token)
+                               or after_elision(prev, token)):
             merged = dict(out[-1])
             merged["word"] = prev + token
             if w.get("end") is not None:

@@ -153,7 +153,7 @@ class TestNamesWithANumberOrAShapeOfTheirOwn:
         (["the", " U", " .S.", " fleet"], "the US fleet"),
         (["the", " US", " fleet"], "the U.S. fleet"),
         (["the", " S", " &P", " 500"], "the S&P 500"),
-        (["on", " Al", " -Jazeera", " today"], "on Al Jazeera today"),
+        (["the", " S", " &P", " -TSX", " index"], "the S&P/TSX index"),
         (["in", " C++", " code"], "in C++ code"),
         (["says", " Antonio", " Guterres"], "says António Guterres"),
         (["what", " the", " commission", " said"], "what The commission said"),

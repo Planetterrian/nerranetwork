@@ -385,7 +385,8 @@ class TestWO11ShipBlockers:
         are legitimate."""
         import re
         for p in sorted((ROOT / "digests" / show).glob("*.md")):
-            t = p.read_text(encoding="utf-8")
+            # An address is not prose: ".../Washington,_D.C.,_drinking_water".
+            t = re.sub(r"https?://\S+", "", p.read_text(encoding="utf-8"))
             for m in re.finditer(r"\.,", t):
                 ctx = t[max(0, m.start() - 4):m.start() + 2]
                 word = re.search(r"([A-Za-z.]+)$", t[max(0, m.start() - 12):m.start()])
