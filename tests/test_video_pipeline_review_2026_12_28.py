@@ -10,12 +10,7 @@ Review: docs/reviews/video_pipeline_review_2026_12_28.md.
    episode 27-32% faster at the same picture (PSNR 49 dB against the old
    graph with the same Ken Burns seed). These guards keep the mask equal
    to the filter it replaced and keep the filter out of every graph.
-2. **No picture is a real person's likeness.** The brief writer was told
-   people were fine "when the story is about a person", and the image
-   model then painted photoreal CEOs and heads of state doing things no
-   source reported. Every still and every motion prompt now says no real
-   or recognisable person.
-3. **A spoken share quote is not a fact card while prices are not shown**
+2. **A spoken share quote is not a fact card while prices are not shown**
    (``engine.share_prices``): every SpaceX and Tesla video put the close
    on screen after the Dec 25 decision took quotes off pages and emails.
 """
@@ -118,60 +113,7 @@ class TestVignetteMask:
 
 
 # ---------------------------------------------------------------------------
-# 2. No real person's likeness
-# ---------------------------------------------------------------------------
-
-PHRASE = "no real or recognisable person"
-
-
-class TestNoRealPeople:
-
-    def test_every_still_prompt_says_it(self):
-        from engine.grok_imagine import NO_REAL_PEOPLE_HINT, build_image_prompts
-        assert NO_REAL_PEOPLE_HINT.startswith(PHRASE)
-        briefed = build_image_prompts(
-            hook="h", image_queries=["rocket on a pad"], count=4,
-            scene_briefs=["A steel launch tower at dawn, telephoto"])
-        filled = build_image_prompts(
-            hook="h", image_queries=["rocket on a pad", "factory floor"],
-            count=5, aspect="9:16")
-        assert briefed and filled
-        for p in briefed + filled:
-            assert NO_REAL_PEOPLE_HINT in p
-
-    def test_the_picture_editor_is_never_told_people_are_fine(self, monkeypatch):
-        from engine import scene_briefs as sb
-        seen = {}
-
-        def _fake(prompt, **kw):
-            seen["prompt"] = prompt
-            return ('["An empty boardroom table with a pen beside a signed '
-                    'contract, window light, wide shot"]', {})
-        monkeypatch.setattr("engine.generator._call_grok", _fake)
-        sb.generate_scene_briefs(["A chief executive signs the merger agreement"])
-        p = seen["prompt"]
-        assert "never a real, named or recognisable person" in p
-        assert "unless the story is about a person" not in p
-
-    def test_motion_prompts_say_it(self):
-        from engine import hook_short_motion as hsm
-        from engine import long_form_motion as lfm
-        assert PHRASE in hsm.motion_prompt("a launch tower at dawn", "h")
-        assert PHRASE in hsm.animate_prompt("a launch tower at dawn", "h")
-        assert lfm._SUFFIX.endswith(PHRASE)
-
-    def test_the_hint_never_reads_as_a_style_to_the_retention_prior(self):
-        """``scripts/build_gallery_retention.py`` ranks comma phrases of up
-        to four words as styles; every chunk of the hint is longer, so the
-        rule can never be credited with (or blamed for) retention."""
-        sys.path.insert(0, str(ROOT / "scripts"))
-        import build_gallery_retention as bgr
-        from engine.grok_imagine import NO_REAL_PEOPLE_HINT
-        assert bgr._prompt_phrases(NO_REAL_PEOPLE_HINT) == []
-
-
-# ---------------------------------------------------------------------------
-# 3. Share quotes on fact cards
+# 2. Share quotes on fact cards
 # ---------------------------------------------------------------------------
 
 class TestQuoteCards:

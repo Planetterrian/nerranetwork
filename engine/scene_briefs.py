@@ -19,6 +19,9 @@ Contract:
   - Briefs are VISUAL descriptions of a literal scene, never captions:
     no on-image text, no numbers rendered as text, no logos. The
     subject of each brief is the story it belongs to.
+  - No real person is named (``engine.picture_people``): the prompt asks
+    for the place, the object or the work, and a name that comes back
+    anyway is made unrecognisable here.
   - Output order == input story order, so scene i belongs to story i
     and the chapter scheduler's context map keys on that.
   - Never raises. ``[]`` means "use the legacy image_queries prompts".
@@ -30,6 +33,9 @@ import json
 import logging
 import re
 from typing import List, Optional, Sequence
+
+from engine.picture_people import RULE as _NO_REAL_PEOPLE
+from engine.picture_people import anonymise
 
 logger = logging.getLogger(__name__)
 
@@ -150,7 +156,7 @@ def deterministic_briefs(
     out: List[str] = []
     seen: set = set()
     for h in list(headlines or []) + ([hook] if hook else []):
-        s = _visual_subject_phrase(h, max_words=10)
+        s = anonymise(_visual_subject_phrase(h, max_words=10))
         key = s.lower()
         if len(s.split()) >= 3 and key not in seen:
             seen.add(key)
@@ -287,12 +293,9 @@ def generate_scene_briefs(
         f"or moment the story is about, with a setting, a time of day or "
         f"lighting, and a camera angle. {_MIN_WORDS}-{_MAX_WORDS} words each. "
         f"Rules: describe only things that can be photographed; no text, "
-        f"numbers, logos, charts, captions or signage in the scene; never "
-        f"a real, named or recognisable person, even when the story is "
-        f"about one: show the place, the object, the document or the work "
-        f"instead, with any people as anonymous figures at a distance; "
-        f"never invent facts beyond the story line; keep the "
-        f"subject matter faithful to the story's actual topic."
+        f"numbers, logos, charts, captions or signage in the scene; "
+        f"{_NO_REAL_PEOPLE}; never invent facts beyond the story line; keep "
+        f"the subject matter faithful to the story's actual topic."
         f"{_style_feedback_line(style_feedback)}\n\n"
         f"Stories:\n{numbered}\n\n"
         f"Return ONLY a JSON array of {len(stories)} strings, in the same "
@@ -315,7 +318,7 @@ def generate_scene_briefs(
         for i, item in enumerate(data[:len(stories)]):
             t = _clean_brief(item if isinstance(item, str) else "")
             if _brief_ok(t):
-                briefs.append(t)
+                briefs.append(anonymise(t))
             else:
                 briefs.append(fallback[i])   # per-slot fallback keeps order
         # Pad with deterministic briefs if the model returned fewer.

@@ -12528,6 +12528,12 @@ experiments:
       and 1,900 spoken words) and floors are unchanged. Two open SpaceX
       readouts (repetition-length-anchor-2026-12-21,
       retry-asks-what-the-digest-holds-2026-12-22) overlap this window.
+      Same day, after the first rehearsals: the structural retry, which
+      regenerates the whole digest and shipped on 27 of the two shows' last 60
+      episodes, is refused on a lead-story show when it moves the most-carried
+      story off item 1 or brings back a retold hook the original's hook did
+      not have (run_show._retry_lead_regressions); lead_told_at_first_digest
+      records where the first digest told it.
       Guards tests/test_flagship_lead_depth_2026_12_28.py. ⚠️ AUDIO.
   - id: render-grade-mask-2026-12-28
     title: "The video grade's vignette drawn as a mask: the same picture in about a quarter less render time"
@@ -12576,44 +12582,3 @@ experiments:
       scaled by that step, about 29%. Guards
       tests/test_video_pipeline_review_2026_12_28.py,
       tests/test_video_commands.py::TestNetworkGrade.
-  - id: no-real-people-pictures-2026-12-28
-    title: "No made-up photo of a real person in any video picture or motion clip"
-    area: quality
-    shipped: 2026-12-28
-    readout: 2027-01-11
-    status: reading
-    metric: null
-    criteria: >
-      Read over the 14 days from the first slate on this change. HIT when no
-      gallery prompt of an English show names a public figure in a
-      model-written scene brief, and a frame check of four long-forms
-      (SpaceX, Tesla, Omni View, MAG 7) and their hook Shorts finds no
-      recognisable real person. MISS when a model-written brief names one or
-      a frame shows a recognisable likeness. A headline used whole because
-      the brief call failed is counted apart and read as the next fix, not a
-      miss of this one. Else INCONCLUSIVE.
-    baseline: >
-      Eleven gallery prompts from Nov 25 to Dec 27 named a public figure:
-      Musk signing papers (SpaceX, Dec 27, in the long-form and the Short),
-      Trump twice, Vance and Putin (Omni View), Bezos twice (Beginners) and
-      Jensen Huang three times (MAG 7). One was a headline used whole.
-    readout_plan: >
-      The prompt field of site/data/gallery-manifest.json entries dated in
-      the window, matched against the people the shows covered that
-      fortnight; the run log's "scene briefs: N model-written" line tells a
-      model brief from a fallback; frames from the published videos.
-      Retention is not read here: this is a rule, not a lever.
-    notes: >
-      Review docs/reviews/video_pipeline_review_2026_12_28.md. The picture
-      editor's prompt (engine.scene_briefs) no longer allows a person "when
-      the story is about a person": it shows the place, the object, the
-      document or the work, with any people as anonymous figures.
-      engine.grok_imagine.NO_REAL_PEOPLE_HINT ends every still prompt (both
-      passes, both aspects) and the hook-Short and long-form motion prompts
-      carry the same words, so long-form-motion-open-2026-12-01 (readout Jan
-      12) reads with the rule in both arms from the first slate on it. The
-      thumbnail A/B prompt (engine.thumbnail_v2) is untouched until its Dec
-      31 readout; it already asks for no close-up faces of real people. Same
-      pass: a spoken share quote is no fact card while engine.share_prices
-      says prices are not shown (50 cards in December, every SpaceX and Tesla
-      close). Guards tests/test_video_pipeline_review_2026_12_28.py.

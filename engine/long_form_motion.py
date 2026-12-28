@@ -31,6 +31,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
+from engine.picture_people import anonymise
+
 logger = logging.getLogger(__name__)
 
 MODES = ("off", "ab", "on")
@@ -44,9 +46,7 @@ PIPELINE_BUDGET_FLOOR_S = 900.0
 #: The clip fades into the still it animates over this many seconds.
 FADE_S = 0.6
 
-#: Dec 28 2026: never a real person's likeness, as in every still
-#: (engine.grok_imagine.NO_REAL_PEOPLE_HINT).
-_SUFFIX = ", no text, no captions, no logos, no real or recognisable person"
+_SUFFIX = ", no text, no captions, no logos"
 
 
 @dataclass
@@ -97,7 +97,7 @@ def wants_clip(config, episode: int) -> Optional[bool]:
 
 def animate_prompt(scene_brief: str, hook: str) -> str:
     """Motion for the long-form's first scene. A described shape, no quotable line."""
-    subject = " ".join(str(scene_brief or hook or "").split()).rstrip(".")
+    subject = anonymise(" ".join(str(scene_brief or hook or "").split()).rstrip("."))
     lead = f"Bring this picture to life: {subject}. " if subject else (
         "Bring this picture to life. ")
     return (lead + "Slow, steady cinematic camera push-in with natural motion "

@@ -45,6 +45,8 @@ from tenacity import (
     wait_exponential,
 )
 
+from engine.picture_people import anonymise
+
 # Re-export Scene / SceneSet so the runner can hold a single result type
 # regardless of which provider returned it.
 from engine.visual_assets import Scene, SceneSet  # noqa: F401
@@ -310,22 +312,6 @@ NO_TEXT_HINT = (
     "clean photographic composition with ZERO text, letters, words, "
     "captions, logos, watermarks, or typography of any kind in the frame"
 )
-# Dec 28 2026 (video pipeline review): never a real person's likeness. A
-# story about a person used to brief the person ("<a named executive>
-# seated at a desk signing papers"), and the image model painted a
-# photoreal likeness of a CEO or a head of state doing something no
-# source reported: eleven pictures in the month to Dec 27 (Musk signing
-# papers, Trump, Vance, Putin, Bezos, Jensen Huang) on Omni View, MAG 7,
-# SpaceX and Beginners, on a network whose promise is that every story is
-# sourced.
-# The upload's synthetic-media flag discloses AI imagery; it does not make
-# an invented photograph of a real person true. People stay in the
-# pictures as anonymous figures. Guards:
-# tests/test_video_pipeline_review_2026_12_28.py.
-NO_REAL_PEOPLE_HINT = (
-    "no real or recognisable person and no public figure's likeness: any "
-    "people are anonymous figures seen at a distance, from behind or at work"
-)
 
 # Smallest image set an episode with story briefs is topped up to with the
 # show's static image_queries (Oct 11 2026; see build_image_prompts).
@@ -370,14 +356,15 @@ def build_image_prompts(
     (e.g. "high-energy news photo") that the show's prompt template
     may want to inject for tone consistency.
     """
-    briefs = [b.strip().rstrip(".") for b in (scene_briefs or []) if b and b.strip()]
+    # No picture shows a real person, whichever text led the prompt.
+    briefs = [anonymise(b.strip().rstrip(".")) for b in (scene_briefs or []) if b and b.strip()]
     if not image_queries and not briefs:
         return []
 
     is_vertical = aspect.startswith("9:") or aspect == "vertical"
     framing_hint = FRAMING_HINT_VERTICAL if is_vertical else FRAMING_HINT_WIDE
     quality_hint = QUALITY_HINT
-    no_text_hint = f"{NO_TEXT_HINT}, {NO_REAL_PEOPLE_HINT}"
+    no_text_hint = NO_TEXT_HINT
 
     safe_hook = (hook or "").strip().rstrip(".")
     descriptor = (show_descriptor or "photorealistic news photo").strip()
@@ -428,7 +415,7 @@ def build_image_prompts(
         if not q:
             continue
         parts = [q, descriptor, framing_hint, quality_hint, no_text_hint]
-        subject = _visual_subject_phrase(_context_for(len(prompts)))
+        subject = anonymise(_visual_subject_phrase(_context_for(len(prompts))))
         if subject:
             parts.append(f"visual subject: {subject}")
         if narrative_boost:
@@ -444,7 +431,7 @@ def build_image_prompts(
         if not q:
             break
         parts = [q, descriptor, framing_hint, quality_hint, no_text_hint, f"variant {len(prompts) + 1}"]
-        subject = _visual_subject_phrase(_context_for(len(prompts)))
+        subject = anonymise(_visual_subject_phrase(_context_for(len(prompts))))
         if subject:
             parts.append(f"visual subject: {subject}")
         if narrative_boost:

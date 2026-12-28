@@ -39,6 +39,8 @@ from typing import Dict, Iterable, List, Optional, Sequence
 
 import requests
 
+from engine.picture_people import names_a_person
+
 logger = logging.getLogger(__name__)
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -173,6 +175,9 @@ def _candidate_entries(
         if min_episode_date and date < min_episode_date:
             continue
         if max_episode_date and date > max_episode_date:
+            continue
+        # Dec 28 2026: a picture made of a real person is never used again.
+        if names_a_person(entry.get("prompt") or ""):
             continue
         out.append(entry)
     return out

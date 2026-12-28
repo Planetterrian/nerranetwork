@@ -17,6 +17,7 @@ page. What these pin:
 
 from __future__ import annotations
 
+import dataclasses
 import datetime as dt
 import json
 from pathlib import Path
@@ -92,6 +93,9 @@ class TestAppFile:
                 continue
             today = [a for a in by_show.get(slug, [])
                      if a["from"] <= DAY.isoformat() and (a["until"] or "9999") >= DAY.isoformat()]
+            if live.brand.id in cfg.app_leave_out:
+                assert today == [], f"{slug}: {live.brand.id} has no card in the app"
+                continue
             assert len(today) == 1, f"{slug}: one card a day, got {[a['id'] for a in today]}"
             assert today[0]["brand"] == live.brand.id
             _check_link(today[0]["links"][slug], live.brand.id,
@@ -106,6 +110,17 @@ class TestAppFile:
         assert off, "the configuration keeps at least one parked brand"
         assert not {a["brand"] for a in ads_file["ads"]} & set(off)
 
+    def test_no_card_for_pools_or_contests(self, ads_file):
+        """The App Store listing says the app advertises none (Dec 28 2026)."""
+        cfg = sister_brands.load_config()
+        assert "superpools" in cfg.app_leave_out
+        assert not set(cfg.app_today) & cfg.app_leave_out
+        words = json.dumps(ads_file).lower()
+        for word in ("superpools", "supercoin", "prediction pool", "fantasy league"):
+            assert word not in words
+        # Only the app: the show notes keep their line.
+        assert any(p.brand.id == "superpools" for ps in cfg.shows.values() for p in ps)
+
     def test_copy_comes_from_brand(self, ads_file):
         assert ads_file["label"] == brand.SISTER_BRAND_LABEL
         assert ads_file["heading"] == brand.SISTER_BRAND_HEADING
@@ -118,7 +133,12 @@ class TestAppFile:
         assert json.dumps(again, sort_keys=True) == json.dumps(ads_file, sort_keys=True)
         assert "generated" not in ads_file and "as_of" not in ads_file
 
-    def test_only_a_finished_offer_is_left_out(self, ads_file):
+    def test_only_a_finished_offer_is_left_out(self, monkeypatch):
+        # With nothing left out, so that the playoff offer's end date is there to read.
+        cfg = sister_brands.load_config()
+        monkeypatch.setattr(sister_brands, "_config",
+                            lambda: dataclasses.replace(cfg, app_leave_out=frozenset()))
+        ads_file = sister_brands.app_house_ads(on=DAY)
         dated = [a for a in ads_file["ads"] if a["until"]]
         assert dated, "the playoff offer carries an end date"
         last = max(dt.date.fromisoformat(a["until"]) for a in dated)

@@ -4,7 +4,7 @@ Nerra Network API Generator
 Generates static JSON API files for the Nerra Network mobile app.
 
 This script produces:
-- api/shows.json: Metadata for all 13 shows
+- api/shows.json: Metadata for every show
 - api/episodes.json: Aggregated feed of recent episodes (last 100)
 - api/articles.json: All blog articles for news reader (last 100)
 - api/shows/{show_id}.json: Detailed show info with full episode list
@@ -49,69 +49,89 @@ _TAG_RE = re.compile(r"<[^>]+>")
 _MD_LINK_RE = re.compile(r"\[([^\]]+)\]\([^)]+\)")
 _URL_RE = re.compile(r"https?://\S+")
 _HEADING_RE = re.compile(r"^(top \d+ .*|chapters:?|sources:?|\d+:\d{2}.*)$", re.I)
+#: The feed notes' own furniture (Dec 28 2026): an ask, a credit line or a
+#: disclosure is written after the excerpt, and 19 of the 100 newest summaries
+#: ran it into the news ("... cooling system. ... 📬 Get the free Nerra Daily
+#: email, every morning at 7 AM Eastern: sign up free Sources: ...").
+_FURNITURE_RE = re.compile(
+    r"^(?:📬|🎬|📝|🎧|🌐|🧩|⭐|Sources?:|Источники:|Chapters:|Главы:|"
+    r"AI Disclosure\b|Дисклеймер\b|Enjoyed this episode\b|"
+    r"If this episode was useful\b|Every show has its own feed\b)", re.I)
+#: The digest's own label in front of the lead ("What You Need to Know:").
+_LABEL_RE = re.compile(r"^What You Need to Know:\s*", re.I)
 
 
 def plain_summary(description: str, *, show_name: str = "") -> str:
     """A clean plain-text summary of a feed description for the apps
     (Dec 20 2026): tags and links removed, the show-name line, section
-    headings, chapter lines and price lines dropped, clipped on words.
-    The old ``summary`` field (raw 300-char slice) is kept for existing
-    readers."""
+    headings, chapter lines, price lines and the notes' own asks and credits
+    dropped, clipped on words. The old ``summary`` field (raw 300-char slice)
+    is kept for existing readers."""
     from engine.titles import clip_words
     import html as _html
 
     text = _html.unescape(_TAG_RE.sub("", description or ""))
     text = _MD_LINK_RE.sub(r"\1", text)
     text = _URL_RE.sub("", text)
+    # "🚀 Fascinating Frontiers - Space & Astronomy News": the show's banner.
+    banner = re.compile(rf"^\W+{re.escape(show_name)}\s+[-—–]\s") if show_name else None
     kept = []
     for raw in text.splitlines():
-        line = " ".join(raw.split()).strip(" -—•*#")
-        if not line or line == show_name or _HEADING_RE.match(line):
+        bare = " ".join(raw.split())
+        if _FURNITURE_RE.match(bare) or (banner and banner.match(bare)):
+            continue
+        line = _LABEL_RE.sub("", bare.strip(" -—•*#"))
+        if not line.strip(". …") or line == show_name or _HEADING_RE.match(line):
             continue
         if len(line) < 40 and not line.endswith((".", "!", "?", "…")):
             continue  # a section heading ("Top News", "Also Today")
         if "price" in line.lower() and "$" in line and len(line) < 80:
             continue
+        # The feed marks a cut excerpt with a free-standing "...".
+        line = re.sub(r"\s+\.\.\.$", "", line)
+        if kept and line.startswith(kept[-1]):
+            kept.pop()  # the lead repeats the hook word for word
         kept.append(line)
     out = " ".join(kept)
     return clip_words(out, SUMMARY_TEXT_MAX) if len(out) > SUMMARY_TEXT_MAX else out
 
 
+#: The one field the registry does not carry. A show missing here has "".
+_CATEGORIES = {
+    "tesla": "Business",
+    "omni_view": "News",
+    "fascinating_frontiers": "Science",
+    "planetterrian": "Science",
+    "env_intel": "Environment",
+    "models_agents": "Technology",
+    "models_agents_beginners": "Technology",
+    "modern_investing": "Finance",
+    "finansy_prosto": "Finance",
+    "privet_russian": "Education",
+    "unintended_consequences": "Education",
+    "dp_pod": "Science",
+}
+
+
 def _shows_from_network() -> List[Dict[str, Any]]:
     """Project ``NETWORK_SHOWS`` into the shape this script expects.
 
-    Adds the API-only fields (``schedule``, ``duration``, ``category``,
-    ``cover_slug``, ``digest_slug``) that ``generate_html.py`` doesn't
-    care about. Per-show overrides live here in one place.
+    ``schedule`` and ``duration`` are the registry's own words, the ones the
+    show page prints (Dec 28 2026). Until then both were typed here, and a
+    cadence change never reached this file: the app listed Финансы Просто and
+    Привет, Русский! as "Even days" and The DP Pod as "Daily" months after
+    all three moved to Mondays.
     """
-    api_extras = {
-        "tesla":                   ("Daily",         "~15 min", "Business"),
-        "omni_view":               ("Daily",         "~12 min", "News"),
-        "fascinating_frontiers":   ("Daily",         "~15 min", "Science"),
-        "planetterrian":           ("Daily",         "~15 min", "Science"),
-        "env_intel":               ("Odd weekdays",  "~10 min", "Environment"),
-        "models_agents":           ("Daily",         "~15 min", "Technology"),
-        "models_agents_beginners": ("Daily",         "~10 min", "Technology"),
-        "modern_investing":        ("Weekdays",      "~12 min", "Finance"),
-        "finansy_prosto":          ("Even days",     "~12 min", "Finance"),
-        "privet_russian":          ("Even days",     "~10 min", "Education"),
-        "unintended_consequences": ("Weekdays",      "~12 min", "Education"),
-        # Sep 4 2026: the API had defaulted this to "~15 min" while the club
-        # page promises ten minutes a day; measured Ep44-56 run 11-14 min
-        # and the script now carries a hard word ceiling aimed at ~11-12.
-        "dp_pod":                  ("Daily",         "~12 min", "Science"),
-    }
     out: List[Dict[str, Any]] = []
     for slug, cfg in NETWORK_SHOWS.items():
-        sched, duration, category = api_extras.get(slug, ("Daily", "~15 min", ""))
         out.append({
             "id": slug,
             "name": cfg["name"],
             "tagline": cfg.get("tagline", ""),
             "description": cfg.get("description_long", cfg.get("description", "")),
-            "schedule": sched,
-            "duration": duration,
-            "category": category,
+            "schedule": cfg.get("schedule", ""),
+            "duration": cfg.get("episode_length", ""),
+            "category": _CATEGORIES.get(slug, ""),
             "brand_color": cfg["brand_color"],
             "cover_slug": cfg.get("podcast_image", "").replace("assets/covers/", "").replace(".jpg", ""),
             "rss_file": cfg.get("rss_file", f"{slug}_podcast.rss"),

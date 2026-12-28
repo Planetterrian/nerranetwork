@@ -17,8 +17,9 @@ away from its own story after the first picture; eleven pictures in the month
 were made-up photos of real public figures; and every SpaceX and Tesla video
 still put the share close on screen after the Dec 25 price decision. This
 pass makes the render faster at the same look (27-32% locally; 12% on a
-runner rehearsal on a slower machine, about 29% allowing for it) and removes
-the made-up people and the price cards. The ranked plan spends the saved time,
+runner rehearsal on a slower machine, about 29% allowing for it) and takes
+the price cards off; PR #2072, merged the same morning from the app thread,
+already keeps real people out of every picture. The ranked plan spends the saved time,
 and a little money, where the audience data says it matters: real mission
 pictures for the space shows, more pictures per story, Shorts that stay on
 their story, and captions that spell names right.
@@ -76,6 +77,7 @@ holds), plus the gallery manifest's prompts for the month.
    one prompt was a headline used whole. On a network whose promise is that
    every story is sourced, a photoreal picture of a CEO doing something no
    source reported is the wrong kind of picture, synthetic-media flag or not.
+   Fixed on Dec 28 by PR #2072 (see below).
 3. **The hook Short leaves its story.** After its first picture the Short
    cycles through the episode's other stories' pictures
    (`engine.visual_reuse.short_visual_extras` takes one fresh scene per
@@ -109,7 +111,7 @@ script itself.
 
 ## Built in PR #2071
 
-1. **The same picture, about a quarter faster.** ffmpeg's `vignette` filter
+1. **The same picture, rendered faster.** ffmpeg's `vignette` filter
    has no slice threading, so every long-form, Short and X clip graded on one
    core (about 13 ms a 1080p frame) while the other three waited. The Sep 13
    preset trial had already shown the encoder was not where the time was.
@@ -129,15 +131,7 @@ script itself.
    clip's graded stage took 35 s against 43 s. One pair on two machines
    cannot pin the number, so the register reads a week of production:
    `render-grade-mask-2026-12-28` (661 s to 530 s or under, readout Jan 5).
-2. **No made-up photos of real people.** The picture editor is told never to
-   show a real, named or recognisable person, even when the story is about
-   one: the place, the object, the document or the work instead, people as
-   anonymous figures. `engine.grok_imagine.NO_REAL_PEOPLE_HINT` ends every
-   still prompt (both passes, both aspects) and both motion prompts carry the
-   same words. The thumbnail A/B prompt is left alone until its Dec 31
-   readout (it already asks for no close-up faces of real people). Register
-   `no-real-people-pictures-2026-12-28` (readout Jan 11).
-3. **No share-price cards while prices are off.** `engine.fact_cards` skips
+2. **No share-price cards while prices are off.** `engine.fact_cards` skips
    a spoken quote ("TSLA closed Friday at", "SPC -X is trading at", with
    Whisper's letter-by-letter spellings joined first) and the change
    sentence after it while `engine.share_prices.prices_shown()` is false. A
@@ -149,6 +143,15 @@ script itself.
 
 Guards: `tests/test_video_pipeline_review_2026_12_28.py`. CLAUDE.md is 38
 bytes under its cap, so no line was added there.
+
+**Made-up people: shipped the same day in PR #2072.** The app thread found
+the same pictures that morning. Its `engine/picture_people.py` puts the rule
+in both picture-editor prompts (scene briefs and story-body shots), takes a
+real person's name out of every text that leads a picture or clip prompt
+(briefs, subject lines, both motion clips, the thumbnail), and stops the
+gallery reusing a picture whose prompt named somebody. This PR's first
+version added a hint to every prompt instead; it dropped it when it merged
+main, so the rule has one owner.
 
 ## The ranked plan (not built)
 
