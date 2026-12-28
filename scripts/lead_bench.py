@@ -388,6 +388,7 @@ def opening_report(path: Path, writers: List[str]) -> str:
     hook, item = hook_line(digest), hook_fit.story_of(digest, hook_line(digest))
     spent: Dict[str, float] = {}
     judge = _checked(path, spent)[2]
+    show_name = judge.keywords["show_name"]
     false = (judge([(hook, item)]) or {}).get(hook, "") if item else ""
     out = [f"=== {path.stem} | {'UNTRUE' if false else 'right'} | {_spent(spent)} | {hook}"]
     if not item:
@@ -400,10 +401,10 @@ def opening_report(path: Path, writers: List[str]) -> str:
         kept: List[str] = []
         first = [{hook: false}]  # it is read once for all of the writers
         line = hook_fit.true_opening(
-            digest, hook, judge=lambda lines: first.pop() if first else judge(lines),
+            digest, hook, show_name=show_name, judge=lambda lines: first.pop() if first else judge(lines),
             call=_keeping(took, kept, who_of(spec)))[1]
         out += [f"    {len(ln)}: {ln}" + (f"  REFUSED: {why}" if why else "") for text in kept
-                for ln, _, why in hook_fit.read_choices(text, [item], lambda _: False, judge)]
+                for ln, _, why in hook_fit.read_choices(text, [item], lambda _: False, judge, show_name)]
         out.append(f"--- {spec}{took[0].strip() if took else ''} "
                    + (f"used ({len(line)}): {line}" if line else "NONE USABLE"))
     return "\n".join(out)
@@ -419,6 +420,7 @@ def other_report(path: Path) -> str:
     hook = hook_line(digest)
     spent: Dict[str, float] = {}
     show, date, judge = _checked(path, spent)
+    show_name = judge.keywords["show_name"]
     episodes = json.loads((ROOT / TRACKERS[show]).read_text(encoding="utf-8")).get("episodes", [])
     index = RecurrenceIndex([e for e in episodes if str(e.get("date") or "") < date])
     tokens = StoryTokens(window_headlines(show, date))
@@ -431,10 +433,11 @@ def other_report(path: Path) -> str:
     items = hook_fit.other_stories(digest, _told)
     out = [f"\n=== {path.stem} | {len(items)} other stories | not to open on: {hook}"]
     kept: List[str] = []
-    done = hook_fit.other_opening(digest, hook, told=_told, times=3, judge=judge, call=_keeping(out, kept))
+    done = hook_fit.other_opening(digest, hook, told=_told, times=3, judge=judge, show_name=show_name,
+                                  call=_keeping(out, kept))
     for text in kept:
         out += [f"    {len(line)}: {line}" + (f"  REFUSED: {why}" if why else "") + f"  [{item.headline}]"
-                for line, item, why in hook_fit.read_choices(text, items, _told, judge)]
+                for line, item, why in hook_fit.read_choices(text, items, _told, judge, show_name)]
     out.append(f"    the checker: {_spent(spent)}")
     out.append(f"--- used ({len(done[1])}): {done[1]}\n    item 1 now: "
                f"{hook_fit.find_lead_item(done[0]).headline}" if done else "--- NONE USABLE")

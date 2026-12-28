@@ -66,9 +66,9 @@ SAME_NEWS_SHARE = 0.5
 SAME_CLAUSE_WORDS = 2
 #: Words of news a line may not say twice: one of 3,500 published ones did.
 SAID_TWICE = 3
-#: Words of the story's news a line may have fewer than the one with most of
-#: them, and still be the one to use.
-NEWS_WORDS_FEWER = 1
+#: Share of the news words of the line that has most a line needs to be the one
+#: to use.
+NEWS_SHARE = 2 / 3
 #: Share of an opening line's words the story it opens on has.
 OPENS_ON_SHARE = 0.25
 #: Stories another opening is chosen from, and the characters it reads of each.
@@ -302,15 +302,15 @@ def _ask(prompt: str, *, tracker: Optional[dict], budget_left_s: Optional[float]
     return text or ""
 
 
-def _best(lines: Sequence[str], hook: str, item: LeadItem) -> str:
+def _best(lines: Sequence[str], *news: str) -> str:
     """The line to use of those that pass, "" of none. The call puts the one it
     would say on air first: that one, unless it reads like a headline beside
-    others that do not, or leaves out news that another tells: words of the
-    story's own headline, then those and the old line's."""
+    others that do not, or misses the *news*, each text in turn: more than a
+    third of its words that another line has."""
     lines = [line for line in lines if _SPOKEN_RE.search(line)] or list(lines)
-    for news in (_content(item.headline), _content(item.headline) | _content(hook)):
-        has = [len(_content(line) & news) for line in lines]
-        lines = [line for line, n in zip(lines, has) if n >= max(has) - NEWS_WORDS_FEWER]
+    for text in news:
+        has = [len(_content(line) & _content(text)) for line in lines]
+        lines = [line for line, n in zip(lines, has) if n >= NEWS_SHARE * max(has)]
     return lines[0] if lines else ""
 
 
@@ -325,7 +325,8 @@ def shorter_hook(digest: str, hook: str, *, tracker: Optional[dict] = None,
     for line, wrong in answers:
         if wrong:
             logger.info("Shorter hook refused (%s): %s", wrong, line)
-    return _best([line for line, wrong in answers if not wrong], hook, find_lead_item(digest)) or None
+    headline = find_lead_item(digest).headline
+    return _best([line for line, wrong in answers if not wrong], headline, f"{headline} {hook}") or None
 
 
 def other_stories(digest: str, told: Callable[[str], bool], lead: int = 0) -> List[LeadItem]:
@@ -390,10 +391,12 @@ def untrue(choices: Sequence[Tuple[str, LeadItem]], *, show_name: str, episode_d
 
 
 def read_choices(text: str, items: List[LeadItem], told: Callable[[str], bool],
-                 judge: Optional[Judge] = None) -> List[Tuple[str, LeadItem, str]]:
+                 judge: Optional[Judge] = None, show_name: str = "") -> List[Tuple[str, LeadItem, str]]:
     """The lines the call wrote, each with its story and what is wrong with it
     ("" = usable). A line on the only story there is needs no number. What
-    *judge* does not read has to keep the story's own words."""
+    *judge* does not read has to keep the story's own words. The company
+    *show_name* carries may be named where the story does not: the one on
+    Europe's parking rules said FSD, and never Tesla."""
     found: List[Tuple[str, LeadItem, Callable[..., str]]] = []
     for raw in (text or "").splitlines():
         m = re.match(r"\W*(?:\d+[.)]\s*)?\[(\d+)\]\s*(.+)", raw)
@@ -404,7 +407,7 @@ def read_choices(text: str, items: List[LeadItem], told: Callable[[str], bool],
         story = f"{item.headline}. {item.body}"[:STORY_CHARS]
         line = _clean(said, story)
         begins = f"{item.headline}. {' '.join(_lines(item.body)[:2])}"
-        found.append((line, item, partial(misfit, line, begins, story, news=story)))
+        found.append((line, item, partial(misfit, line, begins, f"{story}\n{show_name}", news=story)))
 
     def _read(judged: bool) -> List[Tuple[str, LeadItem, str]]:
         return [(line, item, wrong(judged=judged) or ("tells a story the show has told" if told(line) else ""))
@@ -418,7 +421,7 @@ def read_choices(text: str, items: List[LeadItem], told: Callable[[str], bool],
 
 
 def other_opening(digest: str, hook: str, *, told: Callable[[str], bool], times: int, lead: int = 0,
-                  judge: Optional[Judge] = None, tracker: Optional[dict] = None,
+                  judge: Optional[Judge] = None, show_name: str = "", tracker: Optional[dict] = None,
                   budget_left_s: Optional[float] = None, call: Any = None) -> Optional[Tuple[str, str]]:
     """``(digest, line)`` with the digest opening on another of its stories,
     which comes first, or ``None``. *told* says whether a line is about a story
@@ -432,7 +435,7 @@ def other_opening(digest: str, hook: str, *, told: Callable[[str], bool], times:
         return None
     for line, item, wrong in read_choices(
             _ask(build_other_prompt(hook, items, times), tracker=tracker, budget_left_s=budget_left_s,
-                 call=call), items, told, judge):
+                 call=call), items, told, judge, show_name):
         if wrong:
             logger.info("Other opening refused (%s): %s", wrong, line)
             continue
@@ -473,7 +476,7 @@ def build_true_prompt(hook: str, item: LeadItem, wrong: str) -> str:
     )
 
 
-def true_opening(digest: str, hook: str, *, judge: Judge, tracker: Optional[dict] = None,
+def true_opening(digest: str, hook: str, *, judge: Judge, show_name: str = "", tracker: Optional[dict] = None,
                  budget_left_s: Optional[float] = None, call: Any = None) -> Tuple[str, str]:
     """``(wrong, line)``: what is untrue of *hook* beside the finished story it
     opens on, as *judge* reads the two, and the line to say in its place. Both
@@ -485,12 +488,12 @@ def true_opening(digest: str, hook: str, *, judge: Judge, tracker: Optional[dict
     usable = []
     for line, _, why in read_choices(
             _ask(build_true_prompt(hook, item, wrong), tracker=tracker, budget_left_s=budget_left_s,
-                 call=call), [item], lambda _: False, judge):
+                 call=call), [item], lambda _: False, judge, show_name):
         if why:
             logger.info("Truer opening refused (%s): %s", why, line)
         else:
             usable.append(line)
-    return wrong, _best(usable, hook, item)
+    return wrong, _best(usable, item.headline)
 
 
 def with_hook(digest: str, hook: str, line: str) -> Optional[str]:

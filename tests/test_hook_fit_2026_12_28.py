@@ -188,19 +188,26 @@ class TestTheCall:
         assert misfit(words, story=story) == misfit(news, story=story) == ""
         assert hf.shorter_hook(digest, HOOK, call=lambda *a, **k: (f"{words}\n{news}", {})) == news
 
-    def test_of_equals_the_one_it_would_say_on_air(self):
-        """The call puts that one first. Dec 24: "Tesla sent its first two-seat
-        Cybercab to a private Austin owner" went before "Tesla delivered its
-        first Cybercab to a private customer", for one word of the headline."""
-        item = hf.find_lead_item(DAY.replace("Russia Says It Jams Starlink Near Kherson",
-                                             "First Private Cybercab Reaches Owner in Austin"))
-        plain = "Tesla delivered its first Cybercab to a private customer in Austin, Texas."
-        close = "Tesla sent its first two-seat Cybercab to a private Austin owner."
-        less = "A customer in Austin has a new car from Tesla."
-        assert hf._best([plain, close, less], SAYS_MORE, item) == plain
-        assert hf._best([close, plain], SAYS_MORE, item) == close
-        assert hf._best([less, close, plain], SAYS_MORE, item) == close
-        assert hf._best([], SAYS_MORE, item) == ""
+    @pytest.mark.parametrize("headline, first, other", [
+        ("First Private Cybercab Reaches Owner in Austin",
+         "Tesla delivered its first Cybercab to a private customer in Austin, Texas.",
+         "Tesla sent its first two-seat Cybercab to a private Austin owner."),
+        ("Swiss Tesla owners get early FSD rollout for Christmas",
+         "Swiss Tesla owners are getting Tesla’s full self-driving software rolled out to their cars in time "
+         "for Christmas.",
+         "Swiss Tesla owners just received an early Christmas rollout of Tesla’s full self-driving software on "
+         "cars in Switzerland.")])
+    def test_the_one_it_would_say_on_air_goes_first(self, headline, first, other):
+        """The call puts that one first; a word more of the headline is no reason
+        to pass it over."""
+        assert hf._best([first, other], headline) == first and hf._best([other, first], headline) == other
+
+    def test_unless_it_misses_the_news(self):
+        headline = "Gwynne Shotwell Says Starlink Was Misused in Military Kill Chain"
+        misses = "SpaceX is building a government-owned targeting network Shotwell says will be operational."
+        tells = "Gwynne Shotwell says Starlink was misused in the military kill chain."
+        assert hf._best([misses, tells], headline) == tells
+        assert hf._best([misses], headline) == misses and hf._best([], headline) == ""
 
     @pytest.mark.parametrize("answer", ["", "Sorry, no.", HOOK])
     def test_no_usable_line_is_none(self, answer):
@@ -400,7 +407,7 @@ class TestTheCheckerReadsTheNewLine:
     def _choices(self, check, answer):
         items = hf.other_stories(DAY, told)
         judge = partial(hf.untrue, show_name="SpaceX Daily", episode_date=dt.date(2026, 12, 28), check=check)
-        return hf.read_choices(answer, items, told, judge)
+        return hf.read_choices(answer, items, told, judge, "SpaceX Daily")
 
     def test_it_reads_each_line_beside_its_story_and_its_refusal_counts(self):
         asked = []
@@ -434,6 +441,19 @@ class TestTheCheckerReadsTheNewLine:
     def test_but_no_name_or_figure_the_story_has_not(self):
         line = "Falcon 9 beat Blue Origin back to Vandenberg with 28 satellites on a Sunday."
         assert self._choices(lambda _: '{"wrong": []}', f"[1] {line}")[0][2].endswith("28, Blue, Origin")
+
+    def test_the_shows_own_company_is_no_new_name(self):
+        """Dec 27: four lines on Europe's parking rules were refused for "Tesla",
+        which the story calls FSD."""
+        line = "Texas state staff want to buy land from SpaceX at Boca Chica for $18 million."
+        item = [i for i in hf.numbered_items(DAY) if i.headline.startswith("Texas")]
+        for show_name, wrong in (("SpaceX Daily", ""), ("", "says what the story does not: SpaceX")):
+            assert hf.read_choices(line, item, told, lambda lines: {}, show_name)[0][2] == wrong
+
+    def test_every_new_line_is_read_with_the_shows_name(self):
+        src = (ROOT / "run_show.py").read_text(encoding="utf-8")
+        for call in ("hook_fit.other_opening(", "hook_fit.true_opening("):
+            assert "show_name=show_name, tracker=tracker" in src[src.index(call):][:260]
 
     def test_a_refusal_whose_words_the_story_does_not_hold_is_none(self):
         out = self._choices(lambda _: '{"wrong": [{"n": 1, "quote": "words that stand nowhere at all"}]}', f"[1] {NEW}")
@@ -550,7 +570,7 @@ class TestEveryLineBesideItsStory:
         far = "The booster landed at sea for the 14th time after the first launch in 57 days."
         (wrong, line), asked, written = self._read([REFUSAL, '{"wrong": []}'], f"{far}\n{NEW}")
         assert "not the last" in wrong and "first launch from there" in wrong
-        # Of the two the one that keeps more of the old line.
+        # Of the two the one that tells the headline's news.
         assert line == NEW and len(asked) == 2 and len(written) == 1
         for part in (wrong, SAYS_MORE, "The booster landed at sea", "HOOK SHAPE", "90 to 140 characters"):
             assert part in written[0]

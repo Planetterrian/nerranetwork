@@ -8591,7 +8591,7 @@ def _open_on_another_story(x_thread, hook, match, recurrence_index, articles, le
             lead = measure_lead_item(x_thread, lead_story, lead_tokens).get("lead_told_at", 0)
             done = _call_with_deadline(lambda: hook_fit.other_opening(
                 x_thread, hook, told=_told_before(recurrence_index, articles, lead_tokens),
-                times=int(match["times"]), lead=lead, tracker=tracker,
+                times=int(match["times"]), lead=lead, show_name=show_name, tracker=tracker,
                 judge=partial(hook_fit.untrue, show_name=show_name, episode_date=episode_date,
                               check=_story_askers(metrics, tracker, 100, "hook")["check"]),
                 budget_left_s=_pipeline_budget_remaining()), 120)
@@ -8626,7 +8626,7 @@ def _true_opening(x_thread, metrics, *, show_name, episode_date, tracker=None):
             logger.info("Opening line is not read beside its story (%s)", no or "no hook")
             return x_thread
         wrong, line = _call_with_deadline(lambda: hook_fit.true_opening(
-            x_thread, hook, tracker=tracker, budget_left_s=_pipeline_budget_remaining(),
+            x_thread, hook, show_name=show_name, tracker=tracker, budget_left_s=_pipeline_budget_remaining(),
             judge=partial(hook_fit.untrue, show_name=show_name, episode_date=episode_date,
                           check=_story_askers(metrics, tracker, 100, "hook")["check"])),
             _TRUE_OPENING_DEADLINE_S)
