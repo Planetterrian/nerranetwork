@@ -1017,6 +1017,7 @@ _BRAND_RESTORES: list[tuple[re.Pattern, str]] = [
     (re.compile(r"\b[Сс]тарлинг\b"), "Starlink"),
     (re.compile(r"\b[Кк]юрсор\b"), "Cursor"),
     (re.compile(r"\bСпейс[\s-]?[Ээ]кс\b"), "SpaceX"),
+    (re.compile(r"\bБИД\b"), "BYD"),   # so sounded for the voice; in a title, Dec 28 2026
     (re.compile(r"\bCloud Fable\b"), "Claude Fable"),
     (re.compile(r"\bGlobal ?Star\b"), "Globalstar"),
 ]

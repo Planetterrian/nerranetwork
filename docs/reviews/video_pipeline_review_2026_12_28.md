@@ -396,6 +396,32 @@ both had been there all year.
   was wrong on 87 of December's 203 tracks and is on about 5 now; addresses
   ("нерранетворк точка ком", "ФИС.org") and spelled letters ("l'O-N-U") read as
   written.
+- *A dub's captions in the script's own words.* A dub is its script read aloud
+  by a machine, and Whisper's small model is weak in both languages: about ten
+  Russian and sixteen French words an episode were still not what the voice had
+  said ("net charge par ciel" for "nettes charges partielles", "Universe 2D"
+  for Universe Today, "20 d'un berg" for Vandenberg, «Гавни 182» for
+  hafnium-182). Every short run the two do not share is the script's now, and a
+  figure too: a third of the wrong Russian ones were the year of the news (2008
+  for 2028). The script writes numbers out for the voice, so
+  `engine/spoken_numbers.py` reads them back in both languages, cases,
+  decimals and ordinals included. Read over all 208 dubs of December: about one
+  such word an episode is left.
+- *Two Russian Shorts under another story's title.* The check for names only
+  the machine had heard refused «на Луне» and «в США» on its first day and put
+  the episode's own headline on two Shorts about other stories. It knows a
+  declined name and a country's letters now, and
+  `retitle_youtube_videos.py --titles` corrected both the same morning.
+- *A photograph over another story.* The second French Short of Fascinating
+  Frontiers Ep297 showed a real Artemis I launch over a story about a planet.
+  A photograph stands on a passage that names its subject, or on one that is
+  still telling the Short's own story, by the share of its words the first
+  report has (0.75 for its own story, 0.07 for the next ones, 42 episodes).
+- *"The car".* From its second picture on, a Tesla Short's scenes spoke of "the
+  same sedan", and the painter, who is given one picture's words and nothing
+  else, drew a gold saloon of no make. Each scene names its machine in full,
+  which the prompt says last, where it is heeded, and what a scene says is
+  absent is cut ("no wires visible" paints wires).
 - *Things on a desk.* A picture for every passage showed what the writer of
   scenes does when a story has no look of its own: of the last two episodes'
   scenes on each show, 54% of Models & Agents' were things lying on a desk, a

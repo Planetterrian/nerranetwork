@@ -385,6 +385,7 @@ class TestBrandNameRestore:
         from engine.translate import restore_brand_names
         assert restore_brand_names("présentent Grog 4.6") == "présentent Grok 4.6"
         assert "SpaceX" in restore_brand_names("что Спейс-Экс попытается")
+        assert restore_brand_names("БИД не выходит на рынок") == "BYD не выходит на рынок"
         assert "Claude Fable 5" in restore_brand_names("о Cloud Fable 5")
         assert "Globalstar" in restore_brand_names("La mission Global Star avec 9")
 

@@ -258,6 +258,13 @@ class TestANameWithItsNumber:
         ("что куча 4 и трон уйдёт", "что «Ку-четыре и-трон» уйдёт", "ru", "что Q4 и-трон уйдёт"),
         ("vers la 1 00028 et", "vers la mi-deux mille vingt-huit et", "fr", "vers la mi-2028 et"),
         ("selon le Crew 13, qui", "selon le Crew-treize, qui", "fr", "selon le Crew-13, qui"),
+        # Whisper heard no number at all, or broke the name in another place.
+        ("la modèle fruit à plus", "la Model 3 à plus", "fr", "la Model 3 à plus"),
+        ("de Chen Zouvain III lundi", "de Shenzhou-23 lundi", "fr", "de Shenzhou-23 lundi"),
+        ("selon Kim Balmusk, sur", "selon Kimbal Musk, sur", "fr", "selon Kimbal Musk, sur"),
+        # A word beside a figure is a word: the first one of every episode.
+        ("épisode 297. Hobo suit de", "épisode 297. Hubble suit de", "fr", "épisode 297. Hubble suit de"),
+        ("Умеркурия 2 новых", "У Меркурия два новых", "ru", "У Меркурия 2 новых"),
         # Already right, and in the letters a viewer knows.
         ("ракета Falcon 9 смыса Канаверал", "ракета Фалкон-девять с мыса Канаверал", "ru",
          "ракета Falcon 9 с мыса Канаверал"),

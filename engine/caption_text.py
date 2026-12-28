@@ -30,6 +30,10 @@ Any other run takes the script's words when it sounds like them
 (``engine.same_sounds``): "cord or" is corridor, "wrote" is rode, and the
 English half of a Russian lesson is not written in Russian letters.
 
+A dub is its script read aloud by a machine, so there the script is the truth:
+every short run the two do not share, a figure too, is the script's, as a viewer
+reads it and never as the voice sounds it (:func:`_correct_dub`).
+
 Everything else keeps Whisper's words, and the timings are never touched: a
 corrected name occupies the first word's slot, a corrected run is laid over the
 slots it was heard in. A run that sounds otherwise ("the"/"a") is never
@@ -545,9 +549,10 @@ def _dub_words(ws: Sequence[str], ss: Sequence[str], shown: Sequence[str], *,
     *ws* is no figure; *counted*: one stands in front of them."""
     heard = [w.strip(_TRAIL + _LEAD + "«»–—") for w in ws]
     if len(ws) > MAX_DUB_RUN or len(ss) > MAX_DUB_RUN \
-            or any(_SHORT_FORM.fullmatch(w) or (re.search(r"\d", w) and not misheard)
-                   for w in heard) \
-            or not all(_WORD.fullmatch(t) for t in ss) or _letter_run(ss) \
+            or any((_SHORT_FORM.fullmatch(w) and not _digits(ss))
+                   or (re.search(r"\d", w) and not misheard) for w in heard) \
+            or not all(_WORD.fullmatch(t) or (t.isdigit() and len(ss) > 1) for t in ss) \
+            or _letter_run(ss) \
             or (any(map(_ADDRESS.fullmatch, heard)) and not any(map(_ADDRESS.fullmatch, ss))):
         return None
     a, b = len(_norm("".join(ws))), len(_norm("".join(ss)))
@@ -679,7 +684,7 @@ def _dub_run(ws: Sequence[str], ss: Sequence[str], shown: Sequence[str], lang: s
     if not ws or not ss:
         return ws
     end = ws[-1][len(ws[-1].rstrip(_TRAIL)):]
-    if len(ss) < len(ws) <= MAX_RUN and not _letter_run(ss) \
+    if max(len(ws), len(ss)) <= MAX_RUN and len(ws) > 1 and not _letter_run(ss) \
             and _norm("".join(ws)) == _norm("".join(ss)):
         return _spread(ws, [*shown[:-1], ss[-1] + end])   # "Chang'e 7" for Chang'e-7
     p = next((k for k, w in enumerate(ws) if re.search(r"\d", w)), None)
@@ -902,11 +907,12 @@ def _correct_dub(words: Sequence[str], script: str,
             # The show's own name, whatever was heard.
             shown[-1] = shown[-1].rstrip(".") + ws[-1][len(ws[-1].rstrip(_TRAIL)):]
             texts = _spread(ws, shown)
-        elif beside:
+        elif beside and (_digits(ws) or any(_said_as_number(t, lang) for t in ss)):
             continue   # part of a figure, the rest of which stands beside this run
         if texts is None:
             texts = _dub_run(ws, ss, shown, lang, stoks[j1 - 1] if j1 else "",
-                             () if j2 < len(stoks) and opens[j2] else stoks[j2:j2 + 2])
+                             () if j2 < len(stoks) and opens[j2] else stoks[j2:j2 + 2],
+                             counted=bool(i1 and re.search(r"\d", words[i1 - 1])))
         if texts != ws:
             _swapped(out, words, i1, texts)
             swaps.append((" ".join(ws), " ".join(filter(None, texts))))
