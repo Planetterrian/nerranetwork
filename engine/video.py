@@ -716,6 +716,63 @@ _GRADE_CHAIN = (
     "gradfun=3.5:8"
 )
 
+# Dec 28 2026 — the same grade, drawn by :func:`_grade` instead of the
+# chain above. ffmpeg's ``vignette`` filter has no slice threading, so it
+# multiplied every frame on ONE core (~12.8 ms a 1080p frame): measured on
+# the production long-form graph it was a third of the filter time, while
+# the other cores waited. :func:`_grade` paints the identical factor
+# (``cos(angle * d / dmax) ** 4``, ``d`` from the frame centre, ffmpeg's
+# own formula) ONCE into a constant alpha mask and lays it on with
+# ``overlay``, which IS slice-threaded. A 60 s benchmark of the real
+# builder on 4 cores rendered 27-32% faster for the same picture (PSNR
+# 49.2 dB, SSIM 0.994 against the old chain with the same Ken Burns seed;
+# the vignette alone lands within two code values, mean 0.3, where the old
+# filter's ordered dither falls). ``_GRADE_CHAIN`` stays as the record of
+# the look; no render path uses it. Guards:
+# ``tests/test_video_pipeline_review_2026_12_28.py``.
+_GRADE_EQ = "eq=contrast=1.05:saturation=1.08:gamma=0.98"
+_GRADE_DEBAND = "gradfun=3.5:8"
+_VIGNETTE_ANGLE = "PI/5"
+
+
+def _vignette_mask_source(width: int, height: int, fps: int) -> str:
+    """A source chain (no input label) for the vignette as one held frame.
+
+    Black (``Y = 0``, neutral chroma) whose alpha is ``1 - f``: laid over
+    a frame it returns ``Y * f`` and ``128 + (C - 128) * f``, which is
+    what ``vignette=angle=PI/5`` computes, pixel for pixel, apart from its
+    dither. ``geq`` runs on the first frame only; ``loop`` then repeats it
+    for as long as the frame under it lasts.
+    """
+    return (
+        f"color=c=black:s={int(width)}x{int(height)}:r={int(fps)}:d=1,"
+        f"format=yuva420p,"
+        f"geq=lum=0:cb=128:cr=128:"
+        f"a='0.5+255*(1-pow(cos({_VIGNETTE_ANGLE}*hypot(X-W/2,Y-H/2)"
+        f"/hypot(W/2,H/2)),4))',"
+        f"loop=loop=-1:size=1:start=0"
+    )
+
+
+def _grade(chain: str, *, tag: str, width: int, height: int,
+           fps: int) -> str:
+    """``chain`` followed by the network grade, left open after the de-band.
+
+    ``chain`` is a filter chain that starts at its input label and ends
+    where ``_GRADE_CHAIN`` used to be appended; the caller continues the
+    returned text with ``,<more filters>`` or a bare ``[label]``. ``tag``
+    keeps the two inner labels unique when one graph grades twice (the
+    background and the opening clip). The overlay runs in ``yuv420p``, the
+    format the frame is delivered in, so the de-band after it touches half
+    the chroma it used to; everything before the grade is unchanged.
+    """
+    return (
+        f"{chain},{_GRADE_EQ}[{tag}graded];"
+        f"{_vignette_mask_source(width, height, fps)}[{tag}vmask];"
+        f"[{tag}graded][{tag}vmask]overlay=x=0:y=0:eof_action=pass"
+        f":shortest=1,{_GRADE_DEBAND}"
+    )
+
 # Shorts-only output sharpen (C2). The 9:16 Grok sources come back
 # below delivery resolution, so every vertical pixel shipped is an
 # upsample; lanczos preserves detail but a mild luma-only unsharp
@@ -2265,11 +2322,14 @@ def _opening_clip_stage(clip_index: int, seconds: float, *,
     """
     dur = max(1.0, float(seconds))
     fade = min(_OPENING_CLIP_FADE_S, dur / 2)
-    return (
-        f";[{int(clip_index)}:v]"
+    graded = _grade(
+        f"[{int(clip_index)}:v]"
         f"scale={width}:{height}:force_original_aspect_ratio=increase"
         f":{_SCALE_FLAGS},crop={width}:{height},setsar=1,fps={fps},"
-        f"trim=duration={dur:.2f},setpts=PTS-STARTPTS,{_GRADE_CHAIN},"
+        f"trim=duration={dur:.2f},setpts=PTS-STARTPTS",
+        tag="oc", width=width, height=height, fps=fps)
+    return (
+        f";{graded},"
         f"format=yuva420p,fade=t=out:st={dur - fade:.2f}:d={fade:.2f}:alpha=1"
         f"[oclip];[bg0][oclip]overlay=x=0:y=0:eof_action=pass,"
         f"format=yuv420p[bg]"
@@ -2313,11 +2373,12 @@ def _long_form_filter_graph(*, width: int = 1920, height: int = 1080,
         # a differently-sized background. ``scale`` short-circuits when
         # input and output dimensions already match, so leaving it costs
         # nothing and keeps that contract.
-        bg_chain = (
+        bg_chain = _grade(
             f"[0:v]scale={width}:{height}:force_original_aspect_ratio=increase"
             f":{_SCALE_FLAGS},"
-            f"crop={width}:{height},setsar=1,{_GRADE_CHAIN},format=yuv420p[bg]"
-        )
+            f"crop={width}:{height},setsar=1",
+            tag="bg", width=width, height=height, fps=fps,
+        ) + ",format=yuv420p[bg]"
     else:
         # Degraded path: one static cover behind the whole episode, with a
         # very slow drift so it isn't a frozen JPEG. The rate is
@@ -2329,17 +2390,16 @@ def _long_form_filter_graph(*, width: int = 1920, height: int = 1080,
         pre_w = int(width * _PRESCALE)
         pre_h = int(height * _PRESCALE)
         zoom_expr = "min(zoom+0.000004,1.08)"
-        bg_chain = (
+        bg_chain = _grade(
             f"[0:v]"
             f"scale={pre_w}:{pre_h}:force_original_aspect_ratio=increase"
             f":{_SCALE_FLAGS},"
             f"crop={pre_w}:{pre_h},setsar=1,"
             f"zoompan=z='{zoom_expr}'"
             f":x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
-            f":d=1:s={width}x{height}:fps={fps},"
-            f"{_GRADE_CHAIN}"
-            f"[bg]"
-        )
+            f":d=1:s={width}x{height}:fps={fps}",
+            tag="bg", width=width, height=height, fps=fps,
+        ) + "[bg]"
 
     if opening_clip:
         assert bg_chain.endswith("[bg]")
@@ -2455,13 +2515,13 @@ def _short_form_filter_graph(width: int = 1080, height: int = 1920,
     font_path = _drawtext_escape(_find_font())
 
     if bg_is_video:
-        bg_chain = (
+        bg_chain = _grade(
             f"[0:v]"
             f"scale={width}:{height}:force_original_aspect_ratio=increase"
             f":{_SCALE_FLAGS},"
-            f"crop={width}:{height},setsar=1,"
-            f"{_GRADE_CHAIN},{_SHORTS_SHARPEN},format=yuv420p[bg]"
-        )
+            f"crop={width}:{height},setsar=1",
+            tag="bg", width=width, height=height, fps=fps,
+        ) + f",{_SHORTS_SHARPEN},format=yuv420p[bg]"
     else:
         # Degraded path (cover fallback): the old chain shipped a frozen
         # JPEG for the whole 35 s — the ONE render path with zero motion
@@ -2472,16 +2532,16 @@ def _short_form_filter_graph(width: int = 1080, height: int = 1920,
         # static frame.
         pre_w = int(width * _PRESCALE)
         pre_h = int(height * _PRESCALE)
-        bg_chain = (
+        bg_chain = _grade(
             f"[0:v]"
             f"scale={pre_w}:{pre_h}:force_original_aspect_ratio=increase"
             f":{_SCALE_FLAGS},"
             f"crop={pre_w}:{pre_h},setsar=1,"
             f"zoompan=z='min(zoom+0.00006,1.08)'"
             f":x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
-            f":d=1:s={width}x{height}:fps={fps},"
-            f"{_GRADE_CHAIN},{_SHORTS_SHARPEN},format=yuv420p[bg]"
-        )
+            f":d=1:s={width}x{height}:fps={fps}",
+            tag="bg", width=width, height=height, fps=fps,
+        ) + f",{_SHORTS_SHARPEN},format=yuv420p[bg]"
 
     # Show brand pill goes top-right (anchor point for vertical Shorts).
     base = (
@@ -2943,7 +3003,8 @@ def _single_pass_long_form_filter_graph(
     # rgba pill inputs let ffmpeg pick an RGB path for the whole
     # composite (a full-frame colorspace round-trip per frame, and
     # different chroma handling on overlay edges vs the two-stage path).
-    graph = slideshow[: -len("[v]")] + f",{_GRADE_CHAIN},format=yuv420p[bg]"
+    graph = _grade(slideshow[: -len("[v]")], tag="bg", width=width,
+                   height=height, fps=fps) + ",format=yuv420p[bg]"
     if opening_clip:
         graph = graph[: -len("[bg]")] + "[bg0]" + _opening_clip_stage(
             opening_clip[0], opening_clip[1], width=width, height=height,

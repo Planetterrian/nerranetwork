@@ -44,7 +44,9 @@ PIPELINE_BUDGET_FLOOR_S = 900.0
 #: The clip fades into the still it animates over this many seconds.
 FADE_S = 0.6
 
-_SUFFIX = ", no text, no captions, no logos"
+#: Dec 28 2026: never a real person's likeness, as in every still
+#: (engine.grok_imagine.NO_REAL_PEOPLE_HINT).
+_SUFFIX = ", no text, no captions, no logos, no real or recognisable person"
 
 
 @dataclass

@@ -310,6 +310,22 @@ NO_TEXT_HINT = (
     "clean photographic composition with ZERO text, letters, words, "
     "captions, logos, watermarks, or typography of any kind in the frame"
 )
+# Dec 28 2026 (video pipeline review): never a real person's likeness. A
+# story about a person used to brief the person ("<a named executive>
+# seated at a desk signing papers"), and the image model painted a
+# photoreal likeness of a CEO or a head of state doing something no
+# source reported: eleven pictures in the month to Dec 27 (Musk signing
+# papers, Trump, Vance, Putin, Bezos, Jensen Huang) on Omni View, MAG 7,
+# SpaceX and Beginners, on a network whose promise is that every story is
+# sourced.
+# The upload's synthetic-media flag discloses AI imagery; it does not make
+# an invented photograph of a real person true. People stay in the
+# pictures as anonymous figures. Guards:
+# tests/test_video_pipeline_review_2026_12_28.py.
+NO_REAL_PEOPLE_HINT = (
+    "no real or recognisable person and no public figure's likeness: any "
+    "people are anonymous figures seen at a distance, from behind or at work"
+)
 
 # Smallest image set an episode with story briefs is topped up to with the
 # show's static image_queries (Oct 11 2026; see build_image_prompts).
@@ -361,7 +377,7 @@ def build_image_prompts(
     is_vertical = aspect.startswith("9:") or aspect == "vertical"
     framing_hint = FRAMING_HINT_VERTICAL if is_vertical else FRAMING_HINT_WIDE
     quality_hint = QUALITY_HINT
-    no_text_hint = NO_TEXT_HINT
+    no_text_hint = f"{NO_TEXT_HINT}, {NO_REAL_PEOPLE_HINT}"
 
     safe_hook = (hook or "").strip().rstrip(".")
     descriptor = (show_descriptor or "photorealistic news photo").strip()

@@ -12529,3 +12529,87 @@ experiments:
       readouts (repetition-length-anchor-2026-12-21,
       retry-asks-what-the-digest-holds-2026-12-22) overlap this window.
       Guards tests/test_flagship_lead_depth_2026_12_28.py. ⚠️ AUDIO.
+  - id: render-grade-mask-2026-12-28
+    title: "The video grade's vignette drawn as a mask: the same picture in about a quarter less render time"
+    area: efficiency
+    shipped: 2026-12-28
+    readout: 2027-01-05
+    status: reading
+    metric: long_form_render_median_s_7d
+    baseline: 661
+    target: >
+      The 7-day median long-form render (long_form_render_median_s_7d) falls
+      from 661 s (69 renders, Dec 21-27) to 530 s or under over the first full
+      week on this change, with the same look on a spot-check of two
+      long-forms and two hook Shorts and no render job lost.
+    target_rule: "<= 530"
+    criteria: >
+      HIT when the median is at or under 530 s and the spot-check finds the
+      same vignette, contrast and colour. MISS when it falls by less than 10%
+      (above 595 s), or the spot-check shows banding, a lighter or darker
+      frame edge, or a render fails on the new graph. Else INCONCLUSIVE. The
+      show mix moves a median (Models & Agents renders for 2,000 s,
+      Beginners for 350 s), so read render seconds per audio second beside it
+      (median 1.49, p90 1.71 on Dec 21-27) before crediting the change.
+    readout_plan: >
+      long_form_render_duration_s and audio_duration_s from
+      digests/*/metrics_ep*.json dated by their credit files (the dashboard's
+      own read), per show against Dec 21-27; youtube_publish_duration_s
+      (median 821 s on Dec 21-27) for the whole stage, which the hook Short
+      and the X clip share; frames at 10 s, the midpoint and the end of one
+      flagship and one other long-form, and of two hook Shorts, against the
+      same shows' Dec 27 videos.
+    notes: >
+      Review docs/reviews/video_pipeline_review_2026_12_28.md. ffmpeg's
+      vignette filter has no slice threading, so every long-form, Short and X
+      clip graded on one core (about 13 ms a 1080p frame) while the others
+      waited; the Sep 13 preset trial (x264-preset-faster-2026-09-13) had
+      already shown the encoder was not where the time was.
+      engine.video._grade paints the same factor once into an alpha mask and
+      lays it on with overlay, which is threaded. On the real builder (4
+      cores, 60 s, same Ken Burns seed) the render took 55-59 s against 81 s,
+      PSNR 49.2 dB and SSIM 0.994 against the old graph. RENDER_LOOK_VERSION
+      stays 2 (the look is unchanged). Guards
+      tests/test_video_pipeline_review_2026_12_28.py,
+      tests/test_video_commands.py::TestNetworkGrade.
+  - id: no-real-people-pictures-2026-12-28
+    title: "No made-up photo of a real person in any video picture or motion clip"
+    area: quality
+    shipped: 2026-12-28
+    readout: 2027-01-11
+    status: reading
+    metric: null
+    criteria: >
+      Read over the 14 days from the first slate on this change. HIT when no
+      gallery prompt of an English show names a public figure in a
+      model-written scene brief, and a frame check of four long-forms
+      (SpaceX, Tesla, Omni View, MAG 7) and their hook Shorts finds no
+      recognisable real person. MISS when a model-written brief names one or
+      a frame shows a recognisable likeness. A headline used whole because
+      the brief call failed is counted apart and read as the next fix, not a
+      miss of this one. Else INCONCLUSIVE.
+    baseline: >
+      Eleven gallery prompts from Nov 25 to Dec 27 named a public figure:
+      Musk signing papers (SpaceX, Dec 27, in the long-form and the Short),
+      Trump twice, Vance and Putin (Omni View), Bezos twice (Beginners) and
+      Jensen Huang three times (MAG 7). One was a headline used whole.
+    readout_plan: >
+      The prompt field of site/data/gallery-manifest.json entries dated in
+      the window, matched against the people the shows covered that
+      fortnight; the run log's "scene briefs: N model-written" line tells a
+      model brief from a fallback; frames from the published videos.
+      Retention is not read here: this is a rule, not a lever.
+    notes: >
+      Review docs/reviews/video_pipeline_review_2026_12_28.md. The picture
+      editor's prompt (engine.scene_briefs) no longer allows a person "when
+      the story is about a person": it shows the place, the object, the
+      document or the work, with any people as anonymous figures.
+      engine.grok_imagine.NO_REAL_PEOPLE_HINT ends every still prompt (both
+      passes, both aspects) and the hook-Short and long-form motion prompts
+      carry the same words, so long-form-motion-open-2026-12-01 (readout Jan
+      12) reads with the rule in both arms from the first slate on it. The
+      thumbnail A/B prompt (engine.thumbnail_v2) is untouched until its Dec
+      31 readout; it already asks for no close-up faces of real people. Same
+      pass: a spoken share quote is no fact card while engine.share_prices
+      says prices are not shown (50 cards in December, every SpaceX and Tesla
+      close). Guards tests/test_video_pipeline_review_2026_12_28.py.

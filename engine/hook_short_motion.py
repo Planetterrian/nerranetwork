@@ -48,7 +48,10 @@ PIPELINE_BUDGET_FLOOR_S = 300.0
 #: does not park on a single still for the remaining ~30 s.
 STILL_MAX_HOLD_S = 7.0
 
-_MOTION_SUFFIX = ", gentle camera motion, no text, no captions, no logos"
+#: Dec 28 2026: never a real person's likeness, as in every still
+#: (engine.grok_imagine.NO_REAL_PEOPLE_HINT).
+_MOTION_SUFFIX = (", gentle camera motion, no text, no captions, no logos, "
+                  "no real or recognisable person")
 
 
 @dataclass
