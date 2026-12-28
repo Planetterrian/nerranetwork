@@ -53,11 +53,13 @@
  * (under the free tier). Documented in docs/gallery_storage.md.
  */
 
+import { SIGN_IN_HOURS } from "./billing";
 import { countSignup, countsKv } from "./landings";
 import { corsHeaders, jsonResponse } from "./cors";
-import { DAILY_OFF_TAG, isEmailShowTag, MEMBER_TAG } from "./email";
+import { DAILY_OFF_TAG, GALLERY_TAG as SUBSCRIBER_TAG, isEmailShowTag, MEMBER_TAG } from "./email";
 import { signJwt, verifyJwt } from "./jwt";
 import { buildMagicLinkEmail } from "./magic-email";
+import { noteAnswer } from "./refusals";
 import { isReviewAddress, reviewSignIn } from "./review_sign_in";
 import { WELCOME_HTML, WELCOME_SUBJECT, WELCOME_TEXT } from "./welcome-email.generated";
 import type {
@@ -73,7 +75,6 @@ import type {
 // Tunables
 // ---------------------------------------------------------------------------
 
-const SUBSCRIBER_TAG = "gallery-subscriber";
 const COOKIE_NAME = "nn_gallery";
 
 // ---------------------------------------------------------------------------
@@ -259,9 +260,10 @@ export function resolveSubscribeTags(
  * `account` asks for a free account and nothing else: a new address starts
  * with the email off, and one already on the list keeps the choice it made.
  * A sign-up that asks for Nerra Daily takes an earlier "never" back. The
- * Russian lists, and the Soft Personal form without its newsletter box, say
- * nothing about it. Canada's anti-spam rules want this question asked apart
- * from the account itself (CRTC 2012-548, paragraph 16).
+ * Russian lists ask for their own email and say nothing about this one; the
+ * Soft Personal form without its newsletter box asks for none. Canada's
+ * anti-spam rules want this question asked apart from the account itself
+ * (CRTC 2012-548, paragraph 16).
  */
 export function dailyEmailRules(
   list: string,
@@ -272,8 +274,10 @@ export function dailyEmailRules(
   if (list === "account" && !asksForShows && !opts?.networkNewsletter) {
     return { onCreate: [DAILY_OFF_TAG] };
   }
-  const asks = asksForShows || tags.includes(MEMBER_TAG) || tags.includes(SUBSCRIBER_TAG);
-  return asks ? { drop: [DAILY_OFF_TAG] } : undefined;
+  if (asksForShows || tags.includes(MEMBER_TAG) || tags.includes(SUBSCRIBER_TAG)) {
+    return { drop: [DAILY_OFF_TAG], wantsEmail: true };
+  }
+  return list.startsWith("ru-") ? { wantsEmail: true } : undefined;
 }
 
 /** The seven first-touch fields (Planetterrian attribution convention v1,
@@ -343,6 +347,13 @@ const KEY_SAFE_RE = /^[A-Za-z0-9_./-]+$/;
 // — signing in is an account action now that accounts are the product
 // (the gallery stays one click away from the dashboard's quick actions).
 const REDIRECT_AFTER_MAGIC = "https://nerranetwork.com/account.html";
+/** What a sign-in link may add to that address: an email's own campaign tags
+ *  and a place on the page. Anything else is dropped, so a link can never be
+ *  made to lead off the account page. */
+const AFTER_MAGIC_RE = /^(?:\?utm_[A-Za-z0-9_=&.%-]{1,300})?(?:#[a-z-]{1,30})?$/;
+/** An expired or damaged link: the sign-in page says so and sends a new one
+ *  (Dec 28 2026; it was one line of plain text with no way on). */
+const REDIRECT_EXPIRED_MAGIC = "https://nerranetwork.com/login.html?link=expired";
 
 // Simple KV-based rate limiting (medium item).
 // 5 attempts per 10 minutes per IP on subscribe + login routes.
@@ -460,6 +471,35 @@ export async function welcomeKey(email: string): Promise<string> {
   return `welcome:${await sha256Hex(email.trim().toLowerCase())}`;
 }
 
+const ACCOUNT_LINK_RE = /https:\/\/nerranetwork\.com\/account\.html([^\s"<)]*)/g;
+
+/**
+ * The welcome email's links to My Nerra, signed in (Dec 28 2026).
+ *
+ * The plain links opened a sign-in form on any device but the one the reader
+ * signed up on, and there an account whose address nobody had confirmed,
+ * which gets no Sunday edition (personal.ts weeklyEligible). By Dec 28 six
+ * welcome emails had gone out and no free reader had ever signed in. A link
+ * that reached the inbox proves the address, as in the paid welcome. It keeps
+ * the campaign tags and the place on the page the plain link had.
+ */
+async function signedInLinks(
+  env: Env, host: string, email: string,
+): Promise<{ html: string; text: string }> {
+  const token = await signJwt(
+    { sub: email, scope: "magic-login", ttlSeconds: SIGN_IN_HOURS * 3600 },
+    env.JWT_SECRET,
+  );
+  const link = (after: string) =>
+    `https://${host}/api/magic?token=${encodeURIComponent(token)}`
+    + (after ? `&next=${encodeURIComponent(after)}` : "");
+  return {
+    html: WELCOME_HTML.replace(ACCOUNT_LINK_RE, (_all, after: string) =>
+      link(after.replace(/&amp;/g, "&")).replace(/&/g, "&amp;")),
+    text: WELCOME_TEXT.replace(ACCOUNT_LINK_RE, (_all, after: string) => link(after)),
+  };
+}
+
 /**
  * Send the Nerra Daily welcome email once to a new subscriber (Dec 1 2026).
  *
@@ -472,6 +512,7 @@ export async function welcomeKey(email: string): Promise<string> {
 export async function sendWelcomeEmail(
   env: Env,
   deps: HandlerDeps,
+  host: string,
   email: string,
 ): Promise<WelcomeOutcome> {
   const outcome = await (async (): Promise<WelcomeOutcome> => {
@@ -480,12 +521,12 @@ export async function sendWelcomeEmail(
     if (!kv) return "no_kv";
     const key = await welcomeKey(email);
     if (await kv.get(key)) return "already_sent";
+    const copy = await signedInLinks(env, host, email);
     await kv.put(key, new Date().toISOString());
     const send = await deps.resend.sendEmail(env.RESEND_API_KEY, env.RESEND_FROM_EMAIL, {
       to: email,
       subject: WELCOME_SUBJECT,
-      html: WELCOME_HTML,
-      text: WELCOME_TEXT,
+      ...copy,
       ...(env.WELCOME_REPLY_TO ? { replyTo: env.WELCOME_REPLY_TO.trim() } : {}),
     });
     if (!send.ok) {
@@ -496,6 +537,34 @@ export async function sendWelcomeEmail(
   })();
   console.log(JSON.stringify({ event: "welcome_email", outcome, ts: new Date().toISOString() }));
   return outcome;
+}
+
+/** A confirmation link is sent again at most once a day, so a form cannot
+ *  be used to fill somebody's inbox. */
+const CONFIRM_AGAIN_SECONDS = 24 * 60 * 60;
+
+/** What the form tells an address on file that gets no email (Dec 28 2026).
+ *  "confirm": a link is in its inbox and opening it starts the email.
+ *  "stopped": we cannot send to it. Until then both read "You're on the
+ *  list", and nothing ever came. */
+async function askedToConfirm(
+  env: Env,
+  deps: HandlerDeps,
+  email: string,
+  standing: "confirm" | "unconfirmed" | "stopped" | undefined,
+): Promise<"confirm" | "stopped" | undefined> {
+  if (!standing || standing === "stopped") return standing;
+  const again = standing === "unconfirmed";
+  try {
+    const kv = env.RATE_LIMIT_KV;
+    const key = `confirm:${await sha256Hex(email)}`;
+    if (again && (!kv || (await kv.get(key)))) return "confirm";
+    await kv?.put(key, new Date().toISOString(), { expirationTtl: CONFIRM_AGAIN_SECONDS });
+    if (again) await deps.buttondown.remindToConfirm?.(env.BUTTONDOWN_API_KEY, email);
+  } catch (e) {
+    console.warn("subscribe: no reminder to confirm:", (e as Error).message);
+  }
+  return "confirm";
 }
 
 export async function handleSubscribe(
@@ -565,12 +634,14 @@ export async function handleSubscribe(
     rules,
   );
 
+  await noteAnswer(env, "email_list", result);
   if (!result.ok) {
     // Don't leak upstream detail to the client; logged in the Worker tail.
     console.warn("subscribe: buttondown failure", result.error,
                  result.status, result.detail ?? "");
     return jsonResponse(request, 502, { ok: false, error: "subscribe failed" });
   }
+  const standing = await askedToConfirm(env, deps, email, result.standing);
 
   // N-PR0: exactly one structured success line for Workers Observability
   // dashboards (Soft Personal / funnel counts). `already` lets dashboards
@@ -585,6 +656,8 @@ export async function handleSubscribe(
     first_touch_campaign: firstTouch.first_touch_campaign ?? null,
     ts: new Date().toISOString(),
     already: result.alreadySubscribed === true,
+    // Set when the address gets no email yet: "confirm" or "stopped".
+    standing: standing ?? null,
   }));
 
   // Durable daily counter (PII-free): only brand-new subscribes
@@ -619,7 +692,7 @@ export async function handleSubscribe(
   // unless WELCOME_EMAIL is "on". Never blocks or changes the response.
   // It welcomes a reader to Nerra Daily, so never one who left it off.
   if (result.alreadySubscribed !== true && !rules?.onCreate) {
-    const welcome = sendWelcomeEmail(env, deps, email).catch((e) => {
+    const welcome = sendWelcomeEmail(env, deps, new URL(request.url).host, email).catch((e) => {
       console.warn("subscribe: welcome email failed", (e as Error).message);
       return "error" as WelcomeOutcome;
     });
@@ -642,7 +715,7 @@ export async function handleSubscribe(
   return jsonResponse(
     request,
     200,
-    { ok: true, alreadySubscribed: result.alreadySubscribed },
+    { ok: true, alreadySubscribed: result.alreadySubscribed, ...(standing ? { standing } : {}) },
     { "Set-Cookie": cookieFor(token, SUBSCRIBER_TTL_SECONDS) },
   );
 }
@@ -826,6 +899,7 @@ export async function handleLogin(
       env.BUTTONDOWN_API_KEY,
       email,
     );
+    await noteAnswer(env, "email_list", check);
     // Oct 28 2026: a member who paid straight from the join page has a
     // KV member record and may never have been on the Buttondown list —
     // they were told "check your inbox" and nothing came. Either source
@@ -853,6 +927,7 @@ export async function handleLogin(
         env.RESEND_FROM_EMAIL,
         { to: email, subject: mail.subject, html: mail.html, text: mail.text },
       );
+      await noteAnswer(env, "sign_in_email", send);
       if (!send.ok) {
         console.warn("login: resend failure", send.error, send.status);
       }
@@ -983,13 +1058,10 @@ export async function handleMagic(
     expectedScope: "magic-login",
   });
   if (!verify.ok || !verify.claims) {
-    return new Response(
-      "This sign-in link has expired or is invalid. Request a fresh one from the gallery.",
-      {
-        status: 400,
-        headers: { "Content-Type": "text/plain; charset=utf-8" },
-      },
-    );
+    return new Response(null, {
+      status: 302,
+      headers: { Location: REDIRECT_EXPIRED_MAGIC, "Cache-Control": "no-store" },
+    });
   }
 
   // Item 3: block magic login for revoked emails (prevents fresh long-lived cookie)
@@ -1011,10 +1083,11 @@ export async function handleMagic(
     },
     env.JWT_SECRET,
   );
+  const after = url.searchParams.get("next") ?? "";
   return new Response(null, {
     status: 302,
     headers: {
-      Location: REDIRECT_AFTER_MAGIC,
+      Location: REDIRECT_AFTER_MAGIC + (AFTER_MAGIC_RE.test(after) ? after : ""),
       "Set-Cookie": cookieFor(cookieToken, SUBSCRIBER_TTL_SECONDS),
       "Cache-Control": "no-store",
     },

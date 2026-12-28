@@ -76,8 +76,12 @@ def test_the_review_agent_holds_no_oidc_token():
 
 def test_no_roster_or_session_log_goes_into_a_public_log():
     text = (WF / "buttondown-tag-subscriber.yml").read_text(encoding="utf-8")
-    assert '| tee "$OUTPUT_FILE"' not in text
-    assert "--list-all --csv" in text and '--show "$SLUG" --csv' in text
+    # Nor into an artifact, which anybody signed in to GitHub can download
+    # from a public repo (Dec 28 2026).
+    for way_out in ("--list-all", "--csv", "upload-artifact"):
+        assert way_out not in text, way_out
+    # One address, typed by the operator: masked, and in no printed env block.
+    assert "::add-mask::$EMAIL" in text and "inputs.email }}" not in text
     text = (WF / "nerra_voices_session_logs.yml").read_text(encoding="utf-8")
     assert "print(log" not in text
 

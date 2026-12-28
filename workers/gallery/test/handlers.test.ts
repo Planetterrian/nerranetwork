@@ -216,7 +216,7 @@ describe("POST /api/subscribe", () => {
     expect(resp.status).toBe(200);
     expect(deps.buttondown.subscribe).toHaveBeenCalledWith(
       "fake-bd", "boris@example.com", ["ru-spacex", "src-youtube-ru"],
-      undefined, undefined,
+      undefined, { wantsEmail: true },
     );
   });
 
@@ -233,7 +233,7 @@ describe("POST /api/subscribe", () => {
     // this endpoint sent before subscribe lists existed.
     expect(deps.buttondown.subscribe).toHaveBeenCalledWith(
       "fake-bd", "alice@example.com", ["gallery-subscriber"],
-      undefined, { drop: ["nerra-daily-off"] },
+      undefined, { drop: ["nerra-daily-off"], wantsEmail: true },
     );
     const setCookie = resp.headers.get("Set-Cookie");
     expect(setCookie).toMatch(/^nn_gallery=/);
@@ -340,7 +340,7 @@ describe("POST /api/subscribe", () => {
       ["personal-interest", "src-nerranetwork",
        "SpaceX Daily", "nerra-member"],
       { first_name: "Pat" },
-      { drop: ["nerra-daily-off"] },
+      { drop: ["nerra-daily-off"], wantsEmail: true },
     );
   });
 
@@ -418,7 +418,7 @@ describe("POST /api/subscribe subscribe_ok log (N-PR0)", () => {
     expect(lines[0]).not.toMatch(/@/);
     expect(lines[0]).not.toContain("first_name");
     expect(Object.keys(payload).sort()).toEqual(
-      ["already", "event", "first_touch_campaign", "list", "source", "ts"],
+      ["already", "event", "first_touch_campaign", "list", "source", "standing", "ts"],
     );
   });
 
@@ -470,7 +470,7 @@ describe("POST /api/subscribe subscribe_ok log (N-PR0)", () => {
     expect(resp.status).toBe(200);
     expect(deps.buttondown.subscribe).toHaveBeenCalledWith(
       "fake-bd", "allowlist@example.com", ["gallery-subscriber"], undefined,
-      { drop: ["nerra-daily-off"] },
+      { drop: ["nerra-daily-off"], wantsEmail: true },
     );
     const lines = subscribeOkLines(logSpy);
     expect(lines).toHaveLength(1);
@@ -865,13 +865,20 @@ describe("GET /api/magic", () => {
     expect(setCookie).toContain("Max-Age=7776000"); // 90 d
   });
 
-  it("400s on missing token", async () => {
+  // Dec 28 2026: a link that no longer works lands on the sign-in page,
+  // which says so and sends a new one. It was a line of plain text.
+  const expectSignInPage = (resp: Response) => {
+    expect(resp.status).toBe(302);
+    expect(resp.headers.get("Location")).toBe("https://nerranetwork.com/login.html?link=expired");
+    expect(resp.headers.get("Set-Cookie")).toBeNull();
+  };
+
+  it("sends a missing token to the sign-in page", async () => {
     const req = makeRequest("GET", "https://api.nerranetwork.com/api/magic");
-    const resp = await handleMagic(req, makeEnv(), makeDeps());
-    expect(resp.status).toBe(400);
+    expectSignInPage(await handleMagic(req, makeEnv(), makeDeps()));
   });
 
-  it("400s on expired token", async () => {
+  it("sends an expired token to the sign-in page", async () => {
     const env = makeEnv();
     const now = Math.floor(Date.now() / 1000);
     const token = await signJwt(
@@ -883,11 +890,10 @@ describe("GET /api/magic", () => {
       "GET",
       `https://api.nerranetwork.com/api/magic?token=${encodeURIComponent(token)}`,
     );
-    const resp = await handleMagic(req, env, makeDeps());
-    expect(resp.status).toBe(400);
+    expectSignInPage(await handleMagic(req, env, makeDeps()));
   });
 
-  it("400s when the token has the wrong scope (cookie token replayed as magic)", async () => {
+  it("never signs in on a token of another scope (cookie token replayed as magic)", async () => {
     const env = makeEnv();
     const cookieToken = await signJwt(
       { sub: "alice@example.com", scope: "gallery-subscriber", ttlSeconds: 600 },
@@ -897,8 +903,7 @@ describe("GET /api/magic", () => {
       "GET",
       `https://api.nerranetwork.com/api/magic?token=${encodeURIComponent(cookieToken)}`,
     );
-    const resp = await handleMagic(req, env, makeDeps());
-    expect(resp.status).toBe(400);
+    expectSignInPage(await handleMagic(req, env, makeDeps()));
   });
 });
 

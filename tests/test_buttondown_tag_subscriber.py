@@ -1,17 +1,18 @@
 """Tests for the Buttondown subscriber tagging script.
 
 The script lives under ``scripts/`` rather than ``engine/`` so we
-import it via the path. We exercise the pure helpers — the HTTP
-calls themselves are not tested here (they're guarded by a
-``BUTTONDOWN_API_KEY`` env var the test suite never has).
+import it via the path. The look-ups and the nightly step run against a
+stand-in for Buttondown's API (the suite has no ``BUTTONDOWN_API_KEY``).
 """
 
 from __future__ import annotations
 
 import sys
 from pathlib import Path
+from urllib.parse import unquote
 
 import pytest
+import yaml
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS_DIR = PROJECT_ROOT / "scripts"
@@ -238,3 +239,96 @@ class TestListAllFlag:
         assert rc == 2
         err = capsys.readouterr().err
         assert "subscriber email is required" in err
+
+
+# ---------------------------------------------------------------------------
+# Looking somebody up, and readers who are on no list (Dec 28 2026)
+# ---------------------------------------------------------------------------
+
+
+class _Answer:
+    def __init__(self, status, body):
+        self.status_code, self._body = status, body
+
+    def json(self):
+        return self._body
+
+    def raise_for_status(self):
+        assert self.status_code < 400
+
+
+@pytest.fixture
+def buttondown(monkeypatch):
+    """A list that answers as the real one does: ``?email=`` filters nothing,
+    and an address in the path finds that person whatever its case."""
+    class List:
+        people = [
+            _make_subscriber("Fan+news@Example.com", ["Tesla Shorts Time"]),
+            _make_subscriber("first@example.com", ["nerra-daily-off"]),
+            _make_subscriber("waiting@example.com", []),
+            _make_subscriber("bot@example.com", [], sub_type="unactivated"),
+        ]
+        patched: list = []
+        refuse = None
+
+    here = List()
+    here.patched = []
+
+    def get(url, headers, params=None, timeout=0):
+        who = url.partition("/subscribers")[2].strip("/")
+        if not who:
+            return _Answer(200, {"results": here.people, "next": None})
+        for person in here.people:
+            if person["email_address"].lower() == unquote(who).lower():
+                return _Answer(200, person)
+        return _Answer(404, {})
+
+    def patch(url, headers, json, timeout=0):
+        if here.refuse:
+            return here.refuse
+        here.patched.append((url.rsplit("/", 1)[1], json))
+        return _Answer(200, {})
+
+    monkeypatch.setattr(bts.requests, "get", get)
+    monkeypatch.setattr(bts.requests, "patch", patch)
+    return here
+
+
+def test_a_look_up_finds_that_person_or_nobody(buttondown):
+    found = bts._get_subscriber(" fan+news@example.com ", "k")
+    assert found["tags"] == ["Tesla Shorts Time"]
+    assert bts._get_subscriber("news@example.com", "k") is None
+
+
+def test_the_check_prints_counts_and_no_address(buttondown, capsys):
+    assert bts.main(["--check", "--api-key", "k"]) == 0
+    out = capsys.readouterr().out
+    assert "4 on file: {'regular': 3, 'unactivated': 1}; 1 regular with no tag" in out
+    assert "4 of 4 found by address; an address nobody has finds nobody" in out
+    assert "@" not in out
+
+
+def test_a_confirmed_reader_on_no_list_is_put_on_nerra_dailys(buttondown, capsys):
+    from engine.nerra_daily_email import MEMBER_TAG
+
+    assert bts.main(["--adopt-untagged", "--api-key", "k"]) == 0
+    # Not the one who never confirmed, nor the one who turned the email off.
+    assert buttondown.patched == [("sub_waiting_at_example.com", {"tags": [MEMBER_TAG]})]
+    assert "1 reader(s)" in capsys.readouterr().out
+
+
+def test_a_refusal_names_the_code_and_repeats_no_address(buttondown):
+    buttondown.refuse = _Answer(400, {"code": "tag_invalid", "detail": "waiting@example.com"})
+    with pytest.raises(RuntimeError) as failed:
+        bts._patch_subscriber_tags("sub_1", ["x"], "k")
+    assert str(failed.value).endswith("HTTP 400 tag_invalid")
+
+
+def test_the_nightly_run_does_it_and_cannot_fail_for_it():
+    doc = yaml.safe_load((PROJECT_ROOT / ".github/workflows/nightly-maintenance.yml")
+                         .read_text(encoding="utf-8"))
+    steps = [s for job in doc["jobs"].values() for s in job["steps"]
+             if "--adopt-untagged" in (s.get("run") or "")]
+    assert len(steps) == 1
+    assert steps[0]["env"] == {"BUTTONDOWN_API_KEY": "${{ secrets.BUTTONDOWN_API_KEY }}"}
+    assert "|| echo" in steps[0]["run"]

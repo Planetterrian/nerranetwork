@@ -287,7 +287,7 @@ Phase 3 only has to swap the network calls — not the UX.
 |---|---|---|
 | POST | `/api/subscribe` | Body `{email}`. Subscribes via Buttondown with tag `gallery-subscriber`, sets a 90-day HttpOnly Secure SameSite=Lax JWT cookie, returns `200 {ok:true}`. Already-subscribed addresses are treated as success (so re-subscribing still issues the cookie). |
 | GET | `/api/login?email=...` | If the address is subscribed, sends a magic-link email via Resend (15-min TTL). **Always returns 200** regardless of whether the address exists — the response is identical on hit vs miss so the endpoint can't be used to enumerate subscribers. |
-| GET | `/api/magic?token=...` | Verifies the magic-login JWT (HS256 + exp + scope), issues the 90-day cookie, 302 to `/gallery.html`. |
+| GET | `/api/magic?token=...` | Verifies the magic-login JWT (HS256 + exp + scope), issues the 90-day cookie, 302 to `/account.html`; an expired link goes to `/login.html?link=expired`. |
 | GET | `/api/download?key=<r2_object_key>` | Verifies the cookie. Validates the key is well-formed (no traversal / no absolute paths). Fetches the R2 object via the bound bucket and streams it back with `Content-Disposition: attachment`. |
 | GET | `/api/health` | Liveness ping. |
 

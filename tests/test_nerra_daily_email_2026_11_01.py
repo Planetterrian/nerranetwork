@@ -308,9 +308,15 @@ class TestWorkflowsAndSurfaces:
         assert "group: nerra-daily" in wf
         assert "--allow-no-edition" in wf and "::add-mask::" in wf
 
-    def test_nightly_reconciles_the_paid_tag(self):
+    def test_nightly_reconciles_the_paid_tag_with_a_token_this_repo_has(self):
+        """It asked for the admin token, which this public repo has never
+        held, and skipped itself every night from Nov 1 to Dec 28 2026."""
         wf = (ROOT / ".github" / "workflows" / "nightly-maintenance.yml").read_text(encoding="utf-8")
-        assert "scripts/sync_email_tags.py" in wf
+        for script in ("scripts/sync_email_tags.py", "scripts/reconcile_billing.py"):
+            step = wf.split(script)[0].rsplit("- name:", 1)[1]
+            assert "PERSONAL_DEMAND_TOKEN: ${{ secrets.PERSONAL_DEMAND_TOKEN }}" in step, script
+        # The member counts read what the billing check leaves behind.
+        assert wf.index("scripts/reconcile_billing.py") < wf.index("scripts/build_member_metrics.py")
 
     def test_my_nerra_has_the_email_settings(self):
         tpl = (ROOT / "templates" / "account_page.html.j2").read_text(encoding="utf-8")

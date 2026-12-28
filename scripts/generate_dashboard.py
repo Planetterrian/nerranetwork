@@ -4931,6 +4931,7 @@ def build_audience_section(root: Path) -> Dict[str, Any]:
                 # recorded nothing for six days for exactly this reason.
                 "trialing": data.get("trialing"),
                 "active_subscriptions": data.get("active_subscriptions"),
+                "past_due_subscriptions": data.get("past_due_subscriptions"),
                 "canceling_at_period_end": data.get("canceling_at_period_end"),
                 "free_accounts": data.get("free_accounts"),
                 "newsletter_subscribers": data.get("newsletter_subscribers"),

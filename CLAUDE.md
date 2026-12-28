@@ -363,36 +363,17 @@ today's work, not just explain yesterday's):
   `api/review_coverage.json` (14-day prune, committed by daily-audit so
   the pass is idempotent), capped at 10/run oldest-first because the AI
   review calls Grok per episode. Guards: `TestReviewCatchUp`.
-- **MIT's rule scoreboard must refuse to claim what it cannot measure.**
-  It was emitting FIVE identical `RETIREMENT CANDIDATE` verdicts (same 10
-  trades, same -0.17% vs +0.43%) because all five rules were stamped on
-  exactly the same trades — perfectly collinear, one undivided sample
-  reported as five findings — with the disowned pre-era trades as its
-  control group. It is now era-scoped, refuses a verdict when the stamped
-  rule set never varies, flags collinear rules as ONE piece of evidence,
-  requires >=5 trades on BOTH arms, and says "not measurable yet" instead
-  of going silent (silence is how the artifacts rode for weeks). Also:
-  `_is_trading_rule` keeps production-hygiene lessons — re-teach
-  cooldowns, "state the NASDAQ level", the sim's own data-fetch bugs —
-  out of the pick prompt, and `_rule_core` dedups on the rule's
-  constraint with its scope clause stripped. Guards:
-  `TestRuleScoreboardHonesty`, `TestTradingVsPipelineRules`.
+- **MIT's rule scoreboard must refuse to claim what it cannot measure**: it is
+  era-scoped, gives no verdict when the stamped rule set never varies, counts
+  collinear rules as ONE piece of evidence, needs >=5 trades on BOTH arms and
+  says "not measurable yet", never nothing. `_is_trading_rule` keeps
+  production-hygiene lessons out of the pick prompt. Guards:
+  `TestRuleScoreboardHonesty`, `TestTradingVsPipelineRules`. [history](docs/claude_md_history/2026_08_20_mit_rule_scoreboard.md)
 - **MIT's cold streak raises the bar on the pick, never on picking**
-  (2026-09-18). The COLD regime text had called an explicit no-trade day
-  "acceptable and unremarkable"; from Ep152 (08-28, the first episode
-  after the era record turned negative) the show declared no trade on
-  19 of 23 episodes, the drought valve fired weekly, its forced pick was
-  voided (voided picks reset the valve) or closed into the same
-  ten-trade window, and the window never turned over — 9 closed era
-  trades in a month, nothing scoreable. Now `_build_regime_block`'s COLD
-  text demands named factors, an invalidation level and a graded
-  confidence but still expects a pick; `_days_since_last_pick` ignores
-  voided picks; and `_no_trade_budget_block` allows ONE no-trade per
-  five episodes, read from the committed `trade_signal_ep*.json`, with
-  a spent budget making a pick mandatory. Register
-  `mit-no-trade-budget-2026-09-18` (metric `mit_new_trade_share_10ep`,
-  baseline 0.1). Prompt-context change — A/B-listen the first two
-  episodes. Guards: `tests/test_mit_no_trade_budget_2026_09_18.py`.
+  (2026-09-18): the COLD text still expects a pick; `_days_since_last_pick`
+  ignores voided picks; `_no_trade_budget_block` allows ONE no-trade per five
+  episodes. Register `mit-no-trade-budget-2026-09-18`; guards
+  `tests/test_mit_no_trade_budget_2026_09_18.py`. [history](docs/claude_md_history/2026_09_18_mit_no_trade_budget.md)
 - **The MIT trade ledger is public** (`scripts/build_mit_ledger.py` ->
   `api/mit_trade_ledger.json` + `.csv`, nightly): every trade with entry/
   exit bar dates, stop, horizon, invalidation, confidence, rules in
@@ -1830,6 +1811,11 @@ Guards `tests/test_mission_control_2026_11_11.py`.
 
 Guards `tests/test_personal_feed_health_2026_11_06.py`, `workers/gallery/test/feed_health.test.ts`; doc `docs/nerra_personal.md` "The private feeds are watched".
 **A green public check says nothing about the private feeds**: Nov 2-6 every batch run 401'd and no member feed moved. **The daily audit reads `/api/admin/personal-feed-health` (counts only) and fails when a member has no edition for today**; unread is a warning and null, never 0. **Rotating `PERSONAL_ADMIN_TOKEN` is the Worker AND the batch repo together.**
+
+### Nerra Personal: billing and sign-ups (Dec 28 2026)
+
+Doc `docs/nerra_personal.md`, "Subscriptions review"; register `subscriptions-review-2026-12-28`; guards `tests/test_{account_worker_keys,account_worker_nightly,email_again,sunday_edition}_2026_12_28.py`, `workers/gallery/test/billing_2026_12_28.test.ts`.
+**The account Worker's keys come from "Deploy Workers"** (`scripts/ensure_account_worker.py`; its public log names only the settings it knows). **A membership is read back from Stripe** (`settleSubscription`), and an unreadable answer ends nobody's. **The Stripe account is shared: its default billing page is never changed.** **Buttondown has no `?email=` filter**: look a reader up by address. **No workflow exports the email list.**
 
 ### Nerra Personal: routes and trips (Nov 13 2026)
 

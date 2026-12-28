@@ -386,8 +386,8 @@ this repo reads the public feeds only.
   (`members`, `built_today`, `behind`, `never_built`, the oldest member's
   newest edition, `max_days_behind`). It takes `PERSONAL_DEMAND_TOKEN` or
   the admin token, like `show-demand`.
-- **The daily audit's "Nerra Personal private feeds have today's edition"
-  step** (`scripts/check_personal_feeds.py`) reads it, plus the batch
+- **The daily audit's "Nerra Personal has today's edition; billing and
+  sign-in work" step** (`scripts/check_personal_feeds.py`) reads it, plus the batch
   workflow's recent run conclusions through `PERSONAL_BATCH_DISPATCH_TOKEN`,
   writes `api/personal_feed_health.json` (null when unread, never 0) and
   FAILS the run when a member has no edition for today (after 10:00
@@ -413,10 +413,13 @@ cached audio is re-fetched, and the superseded MP3 is deleted.
 `GET /api/account` now carries `member.today` (`built_at`, `building`,
 `rebuilds_left`, `available`).
 
-Secret: `GITHUB_DISPATCH_TOKEN` on the Worker (`wrangler secret put`),
-the same fine-grained PAT as step 8b (repo `nerra-personal-batch`,
-Actions: Read and write). Without it the route answers 503, the page
-hides the button, and activation falls back to the morning sweep.
+Secret: `GITHUB_DISPATCH_TOKEN` on the Worker, the same fine-grained PAT
+as step 8b (repo `nerra-personal-batch`, Actions: Read and write).
+Without it the route answers 503, the page hides the button, and
+activation falls back to the morning sweep. That is how it was until
+Dec 28 2026, when the Worker was found without it; "Deploy Workers" now
+copies it from `PERSONAL_BATCH_DISPATCH_TOKEN` ("Subscriptions review",
+below).
 
 **Polish.** Every cached segment is measured (`ffmpeg ebur128`) and
 statically levelled to the network's -16 LUFS when a show drifts more
@@ -802,11 +805,12 @@ The review's ranked list (`docs/reviews/nerra_personal_review_2026_12_15.md`
   Personal makes one every morning. **Dec 20:** a newsletter signup has no
   KV record until it saves a lineup, so the first Sunday found 0 eligible
   accounts; `GET /api/account` on a verified free session now makes the
-  record and mints the token (`ensureWeeklyRecord`), and the page offers the
-  feed only once an edition exists (before that it answers 404).
+  record and mints the token (`ensureWeeklyRecord`). **Dec 28:** still nobody
+  had one, because no free reader had ever opened a sign-in link; see
+  "Subscriptions review", below, for how one is asked for now.
   My Nerra shows a "Your Sunday edition"
   card with the feed and an off switch (`weekly_edition` in preferences). No
-  email is sent; the card and the feed are the delivery. Cost ~$0.06 an
+  email says an edition is ready; the card and the feed are the delivery. Cost ~$0.06 an
   account a week. A verified preference save drops `created_iat`.
 - **C. Trial without a card** is a Stripe dashboard setting (operator).
 - **D. One My Nerra line a week in Nerra Daily**: on Saturdays
@@ -890,12 +894,14 @@ to the bare `account.html`; no trial was running.
   card and CANCELS at its end; the account's own Stripe reminder stays off
   (operator decision, Dec 18). On `customer.subscription.trial_will_end`
   (three days ahead) the Worker sends one email (`buildTrialEndingEmail`,
-  `trialmail:<sub>` once per subscription) to a current, Stripe-billed member
-  whose trial has no card. A trial with a card is left to Stripe's notice.
-- **The record knows whether a trial has a card** (`trial_card`, from the
-  subscription's default payment method at checkout and on every update), and
-  `/api/account` returns it. The account page no longer promises "the first
-  charge is on <date>" to a trial that will simply end.
+  `trialmail:<sub>` once per subscription) to a current, Stripe-billed member.
+  With a card on the trial it says nothing is needed. Stripe sends none of its
+  own: its notice is for trials longer than seven days.
+- **The record knows whether a trial has a card** (`trial_card`, read from the
+  subscription and its customer, because the billing page saves a new card on
+  the customer; `null` = not known), and `/api/account` returns it. The account
+  page no longer promises "the first charge is on <date>" to a trial that will
+  simply end.
 - **A cancellation set for a date shows its last day** (`scheduledEndDate`
   reads `cancel_at` before `cancel_at_period_end`, which the flexible-billing
   API deprecates).
@@ -905,5 +911,53 @@ to the bare `account.html`; no trial was running.
 - **The join page says "no card needed"** while
   `engine.brand.PERSONAL_TRIAL_NEEDS_CARD` is False.
 
-Guards: `workers/gallery/test/subscriptions_review_2026_12_28.test.ts`,
-`tests/test_stripe_personal_trial_2026_12_17.py`.
+### Second pass, the same day
+
+Review: [`docs/reviews/subscriptions_review_2026_12_28.md`](reviews/subscriptions_review_2026_12_28.md).
+Read from the live services: the account Worker had no `STRIPE_SECRET_KEY`
+and no `GITHUB_DISPATCH_TOKEN`, one renewal had failed with nobody told, and no
+free reader had ever opened a sign-in link.
+
+- **The deploy gives the account Worker the keys it lacks**
+  (`scripts/ensure_account_worker.py`, after each gallery deploy): both are
+  copied from this repository's own secrets. A key put on the Worker by hand
+  stays. After changing `STRIPE_SECRET_KEY` or `PERSONAL_BATCH_DISPATCH_TOKEN`
+  here, run "Deploy Workers" with `refresh_keys` on. The log is public, so it
+  prints only the names this script knows.
+- **Nerra has its own billing page in Stripe** (`ensure_portal`, metadata
+  `nerra: member-portal`, `STRIPE_PORTAL_CONFIG` on the Worker): our two plans
+  only, and a switch keeps the free trial. The account's default page is shared
+  with another business and is never changed.
+- **A membership is read back from Stripe, not only told by events**
+  (`settleSubscription`): when the member opens My Nerra (at most every six
+  hours; at once on the way back from the billing page, `?billing=1`) and every
+  night (`POST /api/admin/reconcile-billing`, `scripts/reconcile_billing.py`).
+  Only a live reading may bring an ended membership back, and an unreadable
+  answer ends nobody's.
+- **Two billing emails, each sent once**: the trial reminder above, and a
+  payment that failed (`pastduemail:<invoice>`). One that could not be sent is
+  tried again the next night. My Nerra says the same, with the button for it
+  (`POST /api/account/portal` takes `flow`: `home`, `card` or `cancel`).
+- **The daily audit fails when billing, sign-in or sign-up is broken**
+  (`account_problems`): a key the Worker lacks, one that was refused
+  (`refused:<service>`), or a subscription Stripe charges that is nobody's
+  membership here. Counts only.
+- **The free Sunday edition asks for the step that is missing.** It is made only
+  for an address a sign-in link has reached. The welcome email's links sign the
+  reader in (72 hours), the card on My Nerra asks for the link instead of
+  promising an edition, and the feed can be added at once: it opens with a
+  sample until the first Sunday.
+- **`free_accounts` is the Worker's own count** (verified, no plan running). It
+  was the email list minus the members, and read 8 on a day there were none.
+- **Replies to every account email go to `hello@nerranetwork.com`**
+  (`REPLY_TO` in `workers/gallery/src/resend.ts`).
+- The sign-up forms and the email list: [`docs/nerra_daily_email.md`](nerra_daily_email.md),
+  "Who is on the list".
+
+Known and left: a subscription Stripe leaves past due after its last try keeps
+its feed (the audit warns after three weeks), and nothing here stops a member
+who left from starting another free trial.
+
+Guards: `workers/gallery/test/{subscriptions_review,billing,email_again,sunday_edition}_2026_12_28.test.ts`,
+`tests/test_stripe_personal_trial_2026_12_17.py`,
+`tests/test_{account_worker_keys,account_worker_nightly,sunday_edition}_2026_12_28.py`.

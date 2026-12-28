@@ -4,13 +4,9 @@
  * and a cancellation set for a date (`cancel_at`) is shown like one set at
  * the period end.
  */
-import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  handleAccount,
-  handleStripeWebhook,
-  scheduledEndDate,
-  subscriptionHasCard,
-} from "../src/personal";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { scheduledEndDate, subscriptionHasCard } from "../src/billing";
+import { handleAccount, handleStripeWebhook } from "../src/personal";
 import { buildTrialEndingEmail, readableDate } from "../src/magic-email";
 import { signJwt } from "../src/jwt";
 import type { Env, HandlerDeps } from "../src/types";
@@ -82,13 +78,18 @@ function seed(env: Env, extra: Record<string, unknown> = {}) {
 
 const TRIAL_END = Date.UTC(2026, 11, 31, 12) / 1000;  // 2026-12-31
 
-afterEach(() => { vi.unstubAllGlobals(); });
+// Three days before TRIAL_END: the clock decides whether a reminder is due.
+beforeEach(() => {
+  vi.useFakeTimers({ now: Date.UTC(2026, 11, 28, 12), toFake: ["Date"] });
+});
+afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe("a trial without a card", () => {
   it("records at checkout that the trial has no card", async () => {
     const env = envWith({ STRIPE_SECRET_KEY: "rk_test" });
     vi.stubGlobal("fetch", async () => new Response(JSON.stringify({
-      id: "sub_t", status: "trialing", trial_end: TRIAL_END, default_payment_method: null })));
+      id: "sub_t", status: "trialing", trial_end: TRIAL_END, default_payment_method: null,
+      customer: { id: "cus_t", invoice_settings: { default_payment_method: null } } })));
     await post(env, { type: "checkout.session.completed", data: { object: {
       metadata: { tier: "personal" }, subscription: "sub_t", customer: "cus_t",
       customer_details: { email: EMAIL } } } });
@@ -143,9 +144,25 @@ describe("a trial without a card", () => {
     expect(d.sent).toHaveLength(1);
   });
 
-  it("is not emailed when the trial has a card, an App Store bill or a newer subscription", async () => {
+  it("with a card is told the date and that nothing is needed", async () => {
+    // Stripe sends its own notice for a Managed Payments trial only when the
+    // trial is longer than 7 days; ours is 7, so nobody told these members.
+    const env = envWith();
+    seed(env);
+    const d = deps();
+    await post(env, { type: "customer.subscription.trial_will_end", data: { object: {
+      id: "sub_t", status: "trialing", trial_end: TRIAL_END, default_payment_method: "pm_1" } } }, d);
+    expect(d.sent).toHaveLength(1);
+    expect(d.sent[0].text).toContain("there is nothing to do");
+    expect(d.sent[0].text).toContain("$4.99 a month) is on December 31");
+    expect(d.sent[0].text).not.toContain("no card");
+  });
+
+  it("is not emailed when cancelled already, on an App Store bill, on a newer subscription, or over", async () => {
     for (const [extra, obj] of [
-      [{}, { default_payment_method: "pm_1" }],
+      [{}, { cancel_at: TRIAL_END }],
+      [{}, { trial_end: Date.UTC(2026, 11, 28, 11) / 1000 }],
+      [{}, { status: "active" }],
       [{ billing: "apple" }, {}],
       [{ sub_id: "sub_newer" }, {}],
       [{ status: "cancelled" }, {}],
@@ -159,16 +176,18 @@ describe("a trial without a card", () => {
     }
   });
 
-  it("a failed send is tried again on Stripe's retry and never fails the webhook", async () => {
+  it("a failed send asks Stripe to send the event again", async () => {
+    // It used to answer 200 to a failed send, so Stripe never retried and
+    // the member was never told.
     const env = envWith();
     seed(env);
     const d = deps();
     (d.resend.sendEmail as any).mockImplementationOnce(async () => ({ ok: false, error: "x", status: 500 }));
     const event = { type: "customer.subscription.trial_will_end", data: { object: {
       id: "sub_t", status: "trialing", trial_end: TRIAL_END } } };
-    expect((await post(env, event, d)).status).toBe(200);
+    expect((await post(env, event, d)).status).toBe(500);
     expect(kv(env).store.has("trialmail:sub_t")).toBe(false);
-    await post(env, event, d);
+    expect((await post(env, event, d)).status).toBe(200);
     expect(kv(env).store.has("trialmail:sub_t")).toBe(true);
   });
 });
@@ -195,17 +214,24 @@ describe("a cancellation set for a date", () => {
 });
 
 describe("helpers", () => {
-  it("a card is a default payment method or source", () => {
+  it("a card is the subscription's own or its customer's", () => {
     expect(subscriptionHasCard({ default_payment_method: "pm_1" })).toBe(true);
     expect(subscriptionHasCard({ default_source: "card_1" })).toBe(true);
-    expect(subscriptionHasCard({ default_payment_method: null })).toBe(false);
+    // The billing page saves an added card on the CUSTOMER.
+    expect(subscriptionHasCard({ default_payment_method: null,
+      customer: { id: "cus_t", invoice_settings: { default_payment_method: "pm_2" } } })).toBe(true);
+    expect(subscriptionHasCard({ default_payment_method: null,
+      customer: { id: "cus_t", invoice_settings: { default_payment_method: null } } })).toBe(false);
+    // An event carries only the customer's id: not known is not "no".
+    expect(subscriptionHasCard({ default_payment_method: null, customer: "cus_t" })).toBeNull();
   });
 
   it("the reminder escapes the name and reads the date", () => {
     expect(readableDate("2026-01-05")).toBe("January 5");
     expect(readableDate("soon")).toBe("soon");
     const mail = buildTrialEndingEmail({ firstName: "<b>", endsOn: "2026-12-31",
-      price: "$8.99", plan: "Personal News Network", signInUrl: "https://x/y", signInHours: 72 });
+      price: "$8.99", plan: "Personal News Network", card: false, discounted: false,
+      signInUrl: "https://x/y", signInHours: 72 });
     expect(mail.html).not.toContain("<b>,");
     expect(mail.html).toContain("&lt;b&gt;");
     expect(mail.text).toContain("$8.99 a month");

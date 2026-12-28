@@ -101,7 +101,8 @@ global.window = {
   fetch: function (url) {
     fetched.push(url);
     if (url.indexOf('/api/subscribe') >= 0) {
-      return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ ok: true }) });
+      const answer = Object.assign({ ok: true }, sc.answer);
+      return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(answer) });
     }
     const day = url.split('/').pop().replace('.json', '');
     const rec = (sc.records || {})[day];
@@ -139,6 +140,7 @@ setTimeout(() => {
   out.events = events.map(e => e[0]);
   out.fetched = fetched;
   out.button = btn.textContent;
+  out.disabled = !!btn.disabled;
   out.focused = !!input.focused;
   console.log(JSON.stringify(out));
 }, 60);

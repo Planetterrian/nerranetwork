@@ -23,7 +23,7 @@ export interface Env {
   // src/welcome-email.generated.ts from engine/nerra_welcome_email.py.
   WELCOME_EMAIL?: string;
   // Optional reply-to for the welcome ("Reply to this email ... I read
-  // every reply"); without it replies go to RESEND_FROM_EMAIL.
+  // every reply"); without it replies go to resend.ts REPLY_TO.
   WELCOME_REPLY_TO?: string;
 
   // KV binding for rate limiting, revocation, AND (Aug 2026) member
@@ -48,16 +48,22 @@ export interface Env {
                                        // /api/books — Sep 2026)
   STRIPE_WEBHOOK_SECRET?: string;      // wrangler secret put
   PERSONAL_ADMIN_TOKEN?: string;       // wrangler secret put (batch builder)
-  PERSONAL_DEMAND_TOKEN?: string;      // wrangler secret put (show-demand counts only)
+  PERSONAL_DEMAND_TOKEN?: string;      // wrangler secret put (the routes that answer with counts only)
   MEMBER_BOOK_CODE?: string;           // member perks: book discount code
 
-  // --- Plan switching (Sep 2026). A restricted Stripe key (billing
-  // portal sessions: write; subscriptions: read) so the account page can
-  // open the customer portal, and the two price ids so
-  // customer.subscription.updated can map a portal plan switch back to a
-  // tier. All optional: without them /api/account/portal answers 503 and
-  // the webhook logs and ignores subscription updates.
-  STRIPE_SECRET_KEY?: string;          // wrangler secret put
+  // --- Billing (Sep 2026). A restricted Stripe key (customer portal
+  // sessions: write; subscriptions: write, account deletion cancels one;
+  // customers: read) so the account page can open the billing page and a
+  // membership can be read back, and the two price ids that map a plan
+  // switch to a tier. All optional: without the key /api/account/portal
+  // answers 503 and a subscription is known only from its events. The
+  // deploy puts the key here when it is missing (Dec 28 2026,
+  // scripts/ensure_account_worker.py).
+  STRIPE_SECRET_KEY?: string;
+  // Nerra's own billing page (bpc_…), made by the same script: our two
+  // plans only, and a plan switch that keeps a free trial running. Without
+  // it the Stripe account's default page opens.
+  STRIPE_PORTAL_CONFIG?: string;
   STRIPE_PRICE_PERSONAL?: string;      // price_… for Personal ($4.99)
   STRIPE_PRICE_PNN?: string;           // price_… for Personal News Network ($8.99)
 
@@ -66,7 +72,7 @@ export interface Env {
   // account page's "Build my edition now" can dispatch personal-feeds.yml
   // for one subscriber. Optional: without it those answer 503 and the
   // scheduled sweeps remain the only driver.
-  GITHUB_DISPATCH_TOKEN?: string;      // wrangler secret put
+  GITHUB_DISPATCH_TOKEN?: string;      // the deploy puts it here when missing
   // Dec 20 2026: app notifications (push.ts). All optional: without the key
   // and its id, POST /api/admin/push-send answers 503 and sends nothing.
   APNS_KEY_P8?: string;                // wrangler secret put (the .p8 PEM)
@@ -92,6 +98,9 @@ export interface TagRules {
   onCreate?: string[];
   /** Taken off an address that is already on the list. */
   drop?: string[];
+  /** This sign-up asks for an email, so an address that unsubscribed is
+   *  asked to confirm that it wants one again (buttondown.ts askBack). */
+  wantsEmail?: boolean;
 }
 
 export interface ButtondownClient {
@@ -112,7 +121,11 @@ export interface ButtondownClient {
     /** Redacted upstream body for the Worker log only (see
      *  buttondown.ts SubscribeResult) — never returned to the client. */
     detail?: string;
+    /** Why an address on file gets no email (buttondown.ts Standing). */
+    standing?: "confirm" | "unconfirmed" | "stopped";
   }>;
+  /** Sends the confirmation link again. Optional: only the live client has it. */
+  remindToConfirm?(apiKey: string, email: string): Promise<boolean>;
   isSubscribed(
     apiKey: string,
     email: string,

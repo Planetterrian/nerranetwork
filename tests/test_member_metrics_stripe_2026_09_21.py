@@ -86,6 +86,13 @@ class TestMrrArithmetic:
             _sub(discounts=[{"coupon": {"amount_off": 200,
                                         "currency": "usd"}}])) == 299
 
+    def test_a_promotion_code_counts_as_stripe_really_returns_it(self):
+        """``discounts`` comes back as ids; the whole one is ``discount``."""
+        sub = _sub(discounts=["di_1"])
+        assert B._subscription_mrr_cents(sub) == 499
+        sub["discount"] = {"coupon": {"percent_off": 100}}
+        assert B._subscription_mrr_cents(sub) == 0
+
     def test_a_discount_can_never_make_revenue_negative(self):
         assert B._subscription_mrr_cents(
             _sub(discounts=[{"coupon": {"amount_off": 99900,
@@ -130,30 +137,38 @@ class TestNullNeverBecomesZero:
         assert result["trialing"] is None
         assert result["free_accounts"] is None
 
-    def test_free_accounts_is_none_when_the_source_is_missing(self, tmp_path,
-                                                              monkeypatch):
+    def test_free_accounts_are_the_workers_count_never_the_mailing_list(
+            self, tmp_path, monkeypatch):
+        """Dec 28 2026: the list minus the paid members read 8 free accounts
+        on a day the Worker held none."""
+        (tmp_path / "api").mkdir()
+        (tmp_path / "api" / "buttondown_stats.json").write_text(
+            json.dumps({"subscriber_count": 10, "account_count": 12}), encoding="utf-8")
         monkeypatch.setattr(B, "REPO_ROOT", tmp_path)
-        assert B.derive_free_accounts(1) is None
+        monkeypatch.setenv("PERSONAL_DEMAND_TOKEN", "demand")
+        monkeypatch.setenv("PERSONAL_ADMIN_TOKEN", "")
+        monkeypatch.setenv("STRIPE_SECRET_KEY", "")
+        monkeypatch.setenv("STRIPE_API_KEY", "")
+        answer = {"ok": True, "members": 2, "demand": {}, "free_accounts": 3}
 
-    def test_free_accounts_subtracts_paid_members_and_says_so(self, tmp_path,
-                                                             monkeypatch):
-        api = tmp_path / "api"
-        api.mkdir()
-        (api / "buttondown_stats.json").write_text(
-            json.dumps({"subscriber_count": 5}), encoding="utf-8")
-        monkeypatch.setattr(B, "REPO_ROOT", tmp_path)
-        result = B.derive_free_accounts(2)
-        assert result["free_accounts"] == 3
-        assert result["newsletter_subscribers"] == 5
-        assert "derived" in result["free_accounts_source"]
+        class Resp:
+            status_code = 200
 
-    def test_free_accounts_never_goes_negative(self, tmp_path, monkeypatch):
-        api = tmp_path / "api"
-        api.mkdir()
-        (api / "buttondown_stats.json").write_text(
-            json.dumps({"subscriber_count": 2}), encoding="utf-8")
+            def json(self):
+                return answer
+        monkeypatch.setattr("requests.get", lambda *a, **k: Resp())
+        out = tmp_path / "member_metrics.json"
+        assert B.main(["--out", str(out)]) == 0
+        got = json.loads(out.read_text(encoding="utf-8"))
+        assert (got["free_accounts"], got["newsletter_subscribers"]) == (3, 10)
+        # A Worker deployed before the count: unmeasured, not a guess.
+        del answer["free_accounts"]
+        assert B.main(["--out", str(out)]) == 0
+        assert json.loads(out.read_text(encoding="utf-8"))["free_accounts"] is None
+
+    def test_readers_are_unmeasured_when_the_source_is_missing(self, tmp_path, monkeypatch):
         monkeypatch.setattr(B, "REPO_ROOT", tmp_path)
-        assert B.derive_free_accounts(9)["free_accounts"] == 0
+        assert B.newsletter_subscribers() is None
 
     def test_a_missing_stripe_key_leaves_the_numbers_alone(self, tmp_path,
                                                           monkeypatch,
@@ -310,6 +325,21 @@ class TestSharedAccountIsFilteredToNerra:
         monkeypatch.setenv("NERRA_STRIPE_PRODUCT_IDS", "prod_NEW")
         assert B._is_nerra_subscription(self._sub("prod_NEW"))
         assert not B._is_nerra_subscription(self._sub("prod_V7zECn362K80w6"))
+
+    def test_a_failing_payment_is_counted_and_is_not_revenue(self, monkeypatch):
+        ours, theirs = self._sub("prod_V7zECn362K80w6"), self._sub("prod_UyToncIo7uZcpw")
+        answer = {"active": [ours], "trialing": [], "past_due": [ours, theirs]}
+        monkeypatch.setattr(B, "_iter_subscriptions", lambda key, status: iter(answer[status]))
+        out = B.fetch_stripe_metrics("k")
+        assert (out["active_subscriptions"], out["past_due_subscriptions"]) == (1, 1)
+        assert out["mrr_usd"] == 4.99
+
+    def test_mission_control_shows_it(self):
+        """A key no surface reads is not a metric."""
+        page = (ROOT / "management.html").read_text(encoding="utf-8")
+        board = (ROOT / "scripts" / "generate_dashboard.py").read_text(encoding="utf-8")
+        assert "mem.past_due_subscriptions" in page
+        assert '"past_due_subscriptions": data.get(' in board
 
     def test_exclusions_are_declared_on_the_record(self):
         """A filtered-out subscription is counted and named, never silently

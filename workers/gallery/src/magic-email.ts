@@ -90,6 +90,8 @@ export function buildWelcomeEmail(opts: {
   signInUrl: string;
   signInHours: number;
   firstEditionNow: boolean;
+  /** Set while the membership is a free trial. `card: null` = not known. */
+  trial?: { endsOn: string; card: boolean | null };
 }): MagicLinkEmail {
   const subject = "Your Nerra Personal feed is ready";
   const hello = opts.firstName ? `Welcome, ${opts.firstName}` : "Welcome";
@@ -111,6 +113,10 @@ export function buildWelcomeEmail(opts: {
   const when = opts.firstEditionNow
     ? "Your first edition is being made now and appears in your feed within a few minutes."
     : "Your first edition arrives with the next morning's build.";
+  // Dec 28 2026: a trial that started without a card ends on its own.
+  const trial = !opts.trial ? "" : opts.trial.card === false
+    ? `Your free trial runs to ${readableDate(opts.trial.endsOn)}. There is no card on it, so it ends that day unless you add one from your account page. We'll remind you three days before.`
+    : `Your free trial runs to ${readableDate(opts.trial.endsOn)}. We'll remind you three days before, and you can cancel any time from your account page.`;
   const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -124,6 +130,7 @@ export function buildWelcomeEmail(opts: {
         <tr><td style="padding:28px 28px 8px;">
           <h1 style="margin:0 0 8px;font-size:1.25rem;color:#ffffff;">${escapeHtml(hello)} to Nerra Personal</h1>
           <p style="margin:0;color:#c3c8d8;font-size:0.95rem;line-height:1.55;">${escapeHtml(when)} Mira opens each edition by name and plays your shows in the order you chose.</p>
+          ${trial ? `<p style="margin:12px 0 0;color:#c3c8d8;font-size:0.95rem;line-height:1.55;">${escapeHtml(trial)}</p>` : ""}
         </td></tr>
         ${addButton}
         <tr><td style="padding:18px 28px 4px;">
@@ -147,6 +154,7 @@ export function buildWelcomeEmail(opts: {
   const text =
     `${hello} to Nerra Personal\n\n` +
     `${when}\n\n` +
+    (trial ? `${trial}\n\n` : "") +
     (addUrl ? `Add it to your podcast app in one tap (open on your phone):\n${addUrl}\n\n` : "") +
     `Your private feed (yours alone; please don't share it):\n${opts.feedUrl}\n\n` +
     `Apple Podcasts: Library > ... > Follow a Show by URL. Overcast: + > Add URL. ` +
@@ -156,34 +164,21 @@ export function buildWelcomeEmail(opts: {
   return { subject, html, text };
 }
 
-/**
- * Dec 28 2026: three days before a trial that has no card ends. Since
- * Dec 17 a trial starts without one, and at its end Stripe cancels it, so
- * the member's feed stops. Nothing told them. One plain message: the date,
- * what happens if they do nothing (nothing is charged, the feed stops), and
- * one button that signs them in to the page with "Manage plan & billing".
- */
-export function buildTrialEndingEmail(opts: {
+/** One plain message with one button: the shape of every billing email. */
+function plainMail(opts: {
+  subject: string;
   firstName: string;
-  endsOn: string;      // ISO date
-  price: string;       // "$4.99"
-  plan: string;        // "Nerra Personal"
+  lines: string[];
+  button: string;
   signInUrl: string;
-  signInHours: number;
+  foot: string;
 }): MagicLinkEmail {
-  const day = readableDate(opts.endsOn);
-  const subject = `Your ${opts.plan} trial ends ${day}`;
   const hello = opts.firstName ? `Hi ${opts.firstName},` : "Hi there,";
-  const signIn = escapeHtml(opts.signInUrl);
-  const lines = [
-    `Your free trial of ${opts.plan} ends on ${day}. There is no card on it yet, so on that day your private feed stops and nothing is charged.`,
-    `To keep your morning edition, add a card before then: sign in below and choose Manage plan & billing. The first charge (${opts.price} a month) is on ${day}, and you can cancel any time from the same page.`,
-  ];
   const html = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>${escapeHtml(subject)}</title>
+<title>${escapeHtml(opts.subject)}</title>
 </head>
 <body style="margin:0;padding:0;background:#0b0f1a;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#e8ecf4;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b0f1a;">
@@ -191,14 +186,14 @@ export function buildTrialEndingEmail(opts: {
       <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:520px;background:#111627;border:1px solid rgba(255,255,255,0.08);border-radius:14px;">
         <tr><td style="padding:28px 28px 8px;">
           <p style="margin:0 0 12px;color:#ffffff;font-size:1rem;">${escapeHtml(hello)}</p>
-          ${lines.map((l) => `<p style="margin:0 0 12px;color:#c3c8d8;font-size:0.95rem;line-height:1.55;">${escapeHtml(l)}</p>`).join("\n          ")}
+          ${opts.lines.map((l) => `<p style="margin:0 0 12px;color:#c3c8d8;font-size:0.95rem;line-height:1.55;">${escapeHtml(l)}</p>`).join("\n          ")}
         </td></tr>
         <tr><td align="center" style="padding:12px 28px 22px;">
-          <a href="${signIn}"
-             style="display:inline-block;padding:12px 28px;background:#6B47FF;color:#ffffff;font-weight:600;text-decoration:none;border-radius:10px;font-size:0.95rem;">Keep my edition</a>
+          <a href="${escapeHtml(opts.signInUrl)}"
+             style="display:inline-block;padding:12px 28px;background:#6B47FF;color:#ffffff;font-weight:600;text-decoration:none;border-radius:10px;font-size:0.95rem;">${escapeHtml(opts.button)}</a>
         </td></tr>
         <tr><td style="padding:0 28px 24px;color:#8b8fae;font-size:0.8rem;line-height:1.5;">
-          <p style="margin:0;">The button signs you in to your account page and works for ${opts.signInHours} hours. If you would rather stop, do nothing: the trial simply ends.</p>
+          <p style="margin:0;">${escapeHtml(opts.foot)}</p>
         </td></tr>
       </table>
       <p style="margin:18px 0 0;color:#64748b;font-size:0.75rem;">Nerra Network &middot; <a href="https://nerranetwork.com" style="color:#64748b;">nerranetwork.com</a></p>
@@ -207,11 +202,91 @@ export function buildTrialEndingEmail(opts: {
 </body>
 </html>`;
   const text =
-    `${hello}\n\n${lines.join("\n\n")}\n\n` +
-    `Keep my edition (signs you in, works for ${opts.signInHours} hours):\n${opts.signInUrl}\n\n` +
-    `If you would rather stop, do nothing: the trial simply ends.\n\n` +
+    `${hello}\n\n${opts.lines.join("\n\n")}\n\n` +
+    `${opts.button}:\n${opts.signInUrl}\n\n${opts.foot}\n\n` +
     `— Nerra Network (https://nerranetwork.com)\n`;
-  return { subject, html, text };
+  return { subject: opts.subject, html, text };
+}
+
+/**
+ * Three days before a trial ends (Dec 28 2026). Since Dec 17 a trial starts
+ * without a card and CANCELS at its end, so a member with none is told their
+ * feed is about to stop and how to keep it. A member with a card is told the
+ * date and that nothing is needed. `card: null` is a trial whose card could
+ * not be read: what it says is true either way.
+ *
+ * With a promotion code on the trial the plan's price is not the first
+ * charge, so no amount is given.
+ */
+export function buildTrialEndingEmail(opts: {
+  firstName: string;
+  endsOn: string;      // ISO date
+  price: string;       // "US$4.99"
+  plan: string;        // "Nerra Personal"
+  card: boolean | null;
+  discounted: boolean;
+  signInUrl: string;
+  signInHours: number;
+}): MagicLinkEmail {
+  const day = readableDate(opts.endsOn);
+  const charge = opts.discounted
+    ? `your promotion code comes off the first payment on ${day}`
+    : `the first charge (${opts.price} a month) is on ${day}`;
+  let lines: string[];
+  let button: string;
+  let stop: string;
+  if (opts.card === false) {
+    lines = [
+      `Your free trial of ${opts.plan} ends on ${day}. There is no card on it yet, so on that day your private feed stops and nothing is charged.`,
+      `To keep your morning edition, add a card before then: sign in below and choose Add a card. After that ${charge}, and you can cancel any time from the same page.`,
+    ];
+    button = "Keep my edition";
+    stop = "If you would rather stop, do nothing: the trial simply ends.";
+  } else if (opts.card) {
+    lines = [
+      `Your free trial of ${opts.plan} ends on ${day}. Your card is saved, so there is nothing to do: your edition carries on, and ${charge}.`,
+      `If it isn't for you, cancel before ${day} from your account page and you pay nothing.`,
+    ];
+    button = "Open my account";
+    stop = "";
+  } else {
+    lines = [
+      `Your free trial of ${opts.plan} ends on ${day}.`,
+      `If there is a card on it, your edition carries on and ${charge}. If there isn't, your private feed stops that day and nothing is charged. You can check, add a card or cancel from your account page.`,
+    ];
+    button = "Open my account";
+    stop = "";
+  }
+  return plainMail({
+    subject: `Your ${opts.plan} trial ends ${day}`,
+    firstName: opts.firstName, lines, button, signInUrl: opts.signInUrl,
+    foot: `The button signs you in to your account page and works for ${opts.signInHours} hours.${stop ? ` ${stop}` : ""}`,
+  });
+}
+
+/**
+ * A renewal could not be paid (Dec 28 2026). Nothing used to tell the
+ * member: their feed carried on until Stripe stopped trying. It names no
+ * date for the next try and no day the feed stops, because both are settings
+ * in Stripe that this code cannot read.
+ */
+export function buildPaymentFailedEmail(opts: {
+  firstName: string;
+  plan: string;
+  signInUrl: string;
+  signInHours: number;
+}): MagicLinkEmail {
+  return plainMail({
+    subject: `Your ${opts.plan} payment didn't go through`,
+    firstName: opts.firstName,
+    lines: [
+      `Your latest payment for ${opts.plan} didn't go through. Your private feed is still running, and the payment will be tried again.`,
+      "If your card was replaced or has expired, sign in below and choose Update my card, and your mornings carry on as they are.",
+    ],
+    button: "Update my card",
+    signInUrl: opts.signInUrl,
+    foot: `The button signs you in to your account page and works for ${opts.signInHours} hours. If you have already fixed it, there is nothing to do.`,
+  });
 }
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July",

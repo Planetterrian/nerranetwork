@@ -129,10 +129,13 @@ class TestClubPage:
         html_path = gh.generate_show_page(
             "dp_pod", dry_run=False, output_dir=tmp_path)
         html = Path(html_path).read_text(encoding="utf-8")
-        # Join via Buttondown with the show tag (de-gimmicked: invitation,
-        # not an oath-style "Sign the pledge")
-        assert "buttondown.com/api/emails/embed-subscribe" in html
-        assert 'value="DP Pod"' in html
+        # Join with the show tag through the site's own sign-up (until Dec 28
+        # 2026, Buttondown's page in a new window). De-gimmicked: invitation,
+        # not an oath-style "Sign the pledge"
+        club = html[html.index('<form class="dpc-pledge-form"'):].split("</form>")[0]
+        assert "data-nn-subscribe=" in club and 'data-list="member"' in club
+        assert "buttondown.com" not in club
+        assert 'value="DP Pod"' in club
         assert "Join the club" in html
         # The invitation framing, asserted as a PROPERTY. Pinning the whole
         # button sentence broke main on 2026-09-22: the cadence word inside

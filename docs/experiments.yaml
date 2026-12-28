@@ -12929,3 +12929,38 @@ experiments:
       episodes it has. Both halves got the show's new style line and picture
       direction on the same day. Guards
       tests/test_picture_direction_2026_12_28.py.
+  - id: subscriptions-review-2026-12-28
+    title: "Nerra Personal and the free sign-up: what was promised now happens"
+    area: personal
+    shipped: 2026-12-28
+    readout: 2027-01-25
+    status: reading
+    metric: null
+    criteria: >
+      Read on Jan 25 over the four weeks from the first gallery deploy that
+      carries it. HIT when all three hold: (1) the account Worker reports
+      billing_page, first_edition, sign_in_email and email_list all true with
+      no service refusing it, on every day the audit read it after the first;
+      (2) at least one free account has a Sunday edition made for it; (3) no
+      reader on the email list with a confirmed address and no tag. MISS when
+      (1) fails on two days or more. INCONCLUSIVE on (2) when fewer than five
+      people signed up in the window: it can only be read on people who came.
+    baseline: "Dec 27: billing_page and first_edition false since the routes were written; 0 free accounts with a Sunday edition (the numbers said 8 free accounts); 1 confirmed reader with no email since October; 2 members, 1 with a failed payment nobody was told about"
+    readout_plan: >
+      api/personal_feed_health.json (settings, refused, billing_check,
+      members_past_due, weekly_accounts, weekly_built_7d, weekly_fetched_7d)
+      and its git history for the days between; api/member_metrics.json
+      (free_accounts from the Worker's own count, past_due_subscriptions,
+      mrr_usd); api/buttondown_stats.json (subscriber_count, tag_counts) for
+      who signed up. Sign-ups are a handful a month, so nothing here is a
+      conversion rate.
+    notes: >
+      Review docs/reviews/subscriptions_review_2026_12_28.md. The deploy hands
+      the account Worker the keys it lacks (scripts/ensure_account_worker.py),
+      memberships are read back from Stripe nightly and when My Nerra opens,
+      a failed payment and a trial's end are each told once, sign-ups look an
+      address up exactly and offer a way back to one that had unsubscribed,
+      and the Sunday edition asks for the sign-in link it needs. Reach is the
+      limit, not the forms: 48 engaged sessions on the site in 28 days.
+      Guards workers/gallery/test/{billing,email_again,sunday_edition}_2026_12_28.test.ts,
+      tests/test_{account_worker_keys,account_worker_nightly,email_again,sunday_edition}_2026_12_28.py.

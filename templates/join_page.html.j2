@@ -320,10 +320,12 @@
           data-success-redirect="{{ path_prefix }}account.html"
           data-label-loading="Joining…"
           data-label-error="Try again"
+          data-label-status-error="Couldn’t save that just now. Try again in a moment."
           data-label-idle="Join free">
         <input type="email" name="email" placeholder="you@example.com" required aria-label="Email address">
         <button type="submit">Join free</button>
     </form>
+    <p class="nn-subscribe-status" data-nn-subscribe-status role="status" aria-live="polite" style="margin:var(--sp-2) 0 0;font-size:0.9rem;"></p>
     <p style="margin-top: var(--sp-3); font-size: 0.9rem;">Already a member?
         <a href="{{ path_prefix }}account.html">Go to your account →</a></p>
     <p style="margin-top: var(--sp-2); font-size: 0.9rem; color: var(--nn-text-muted);">
@@ -341,7 +343,7 @@
         <div>
             <h2 class="jn-h" id="jn-plans-h">Simple, honest pricing</h2>
             <p class="jn-lede">The account is free forever. Personal is the price of a coffee a
-               month{% if trial_days %}, the first {{ trial_days }} days are free{% if trial_no_card %} with no card asked{% endif %},{% endif %} and stopping takes one click.</p>
+               month{% if trial_days %}, the first {{ trial_days }} days are free{% if trial_no_card %} with no card asked{% endif %},{% endif %} and stopping takes one click. Prices are in US dollars.</p>
         </div>
     </div>
     <div class="nn-tiers">
@@ -353,6 +355,7 @@
                 <li>Every public show &amp; episode, always free</li>
                 <li>My Nerra: your shows' newest episodes in your order, with a player that queues them</li>
                 <li>Stories on your topics and places, marked as they air</li>
+                <li><strong>Your own Sunday edition</strong>: a short episode of your shows, made by Mira every week, in your podcast app</li>
                 <li>Nerra Daily, one email at 7 AM Eastern with the shows you choose</li>
                 <li>Member discounts on Nerra Network books</li>
                 <li>Full-resolution image gallery downloads</li>
