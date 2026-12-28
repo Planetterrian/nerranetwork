@@ -601,6 +601,8 @@ class TestALengthOfTime:
         "The booster landed about six minutes after separation.",
         "The ship was caught 22 hours after launch.",
         "The booster landed on the droneship in the Pacific Ocean.",
+        "The first stage separated about 2.5 minutes after leaving the pad.",
+        "The ship was caught 22 hours after it left the pad and will fly again.",
     ])
     def test_counted_as_the_source_counts_it(self, sentence):
         assert lw.uncount(sentence, self.SPACE) == (sentence, "")
@@ -612,6 +614,9 @@ class TestALengthOfTime:
             "The booster landed on the droneship in the Pacific Ocean.", "six minutes after liftoff")
         assert lw.uncount("About six minutes after liftoff, the booster landed on the droneship.",
                           self.SPACE)[0] == "The booster landed on the droneship."
+        # Bench 6: the words after it were read as part of the event.
+        assert lw.uncount("Roughly six minutes after liftoff the booster touched down in the Pacific Ocean.",
+                          self.SPACE)[0] == "The booster touched down in the Pacific Ocean."
         assert lw.uncount("The booster came down six minutes after liftoff on the droneship.",
                           self.SPACE)[0] == "", "a sentence cut in the middle is not one"
 
@@ -893,7 +898,19 @@ class TestASecondDraft:
             "4. The cap dates from February. [OUT: said already]",
             f"5. {STORY[6][0]} [NO ROOM]",
             "Missing: the hook's Ruiz went missing, and the opening line promises it"]
-        assert lw.editors_note(_checked(*STORY[:4], ("The cap dates from February.", [4])), "") == ""
+        assert lw.editors_note(_checked(*STORY, ("The cap dates from February.", [4])), "") == ""
+
+    def test_a_short_story_hears_which_notes_it_left_out(self):
+        # Bench 6, Dec 17: eight sentences and 125 words from 22 notes, and nothing said so.
+        draft = _checked(*STORY[:4])
+        untold = [f.n for f in draft.untold]
+        assert len(untold) >= 3
+        note = lw.editors_note(draft, "")
+        assert f"the notes {', '.join(str(n) for n in untold)} are not told" in note
+        assert f"room for {lw.MAX_WORDS - len(draft.text.split())} more words" in note
+        for f in draft.facts:
+            f.weight = 1 if f.n in untold else f.weight
+        assert lw.editors_note(draft, "") == "", "what only completes the record is not asked for"
 
     def test_the_better_draft_is_used(self):
         half = STORY[:2] + [("The limit cost Norland 40 percent of its patrols.", [3])] + STORY[3:]
@@ -954,7 +971,7 @@ class TestThePrompts:
         write = lw.writer_prompt(show_name="Orbit Daily", episode_date=DAY, headline="H", hook="",
                                  facts=_facts())
         shapes = ('{"facts": [{"n": 1, "kind": "", "source": 1, "quote": "", "note": "", "weight": 3}]}',
-                  '{"story": [{"text": "", "facts": [1]}]}')
+                  '{"plan": [{"asks": "", "notes": [1]}], "story": [{"text": "", "facts": [1]}]}')
         for prompt, shape in zip((research, write), shapes):
             assert shape in prompt and "{" not in prompt.replace(shape, "")
             assert "Thursday, December 24, 2026" in prompt

@@ -102,6 +102,8 @@ MAX_SENTENCES = 12
 MAX_WORDS = 260
 #: Past this a sentence is no longer followed by ear.
 LONG_SENTENCE = 40
+#: A story this many words under its ceiling has room for the notes it left out.
+ROOM_WORDS = 60
 #: URLs on the item's Source line.
 MAX_SOURCE_URLS = 5
 
@@ -1311,7 +1313,10 @@ def stray_names(text: str, facts: Sequence["LeadFact"], support: List["LeadFact"
 _UNIT_RE = re.compile(
     r"[\s-]+(second|minute|hour|day|week|month|year)s?\s+(after|before|into)\s+"
     r"((?:the |its |their |that |this |a |an )?[\w'’-]+(?:[\s-](?!on\b|in\b|at\b|and\b|as\b|with\b|"
-    r"from\b|to\b|for\b|while\b|when\b)[\w'’-]+){0,3})", re.IGNORECASE)
+    r"from\b|to\b|for\b|while\b|when\b|the\b|its\b|their\b|a\b|an\b|it\b|they\b)[\w'’-]+){0,3})",
+    re.IGNORECASE)
+_OFF_THE_PAD_RE = re.compile(r"\b(?:leaving|(?:it |they )?left|clearing|(?:it )?cleared)\s+(?:the|its)\s+"
+                             r"(?:launch\s+)?(?:pad|tower)\b", re.IGNORECASE)
 _UNIT_WORDS = r"(?:second|minute|hour|day|week|month|year)s?"
 _APPROX_WORDS = (r"(?:about|around|nearly|almost|roughly|approximately|some|over|under|more than|"
                  r"less than|at least|up to|close to|just|only)")
@@ -1322,6 +1327,7 @@ _SAME_MOMENT = ({"liftoff", "launch", "launching", "launched", "lifted", "liftin
 
 
 def _moment(text: str) -> Set[str]:
+    text = _OFF_THE_PAD_RE.sub("liftoff", text)
     words = {re.sub(r"[-'’]", "", w) for w in _words(text)}
     words |= {w for w in _words(text.replace("-", " "))}
     for group in _SAME_MOMENT:
@@ -1339,7 +1345,9 @@ def uncount(text: str, sources: Sequence[LeadSource]) -> Tuple[str, str]:
         m = _UNIT_RE.match(text, f.start + len(f.raw))
         if not m:
             continue
-        unit, mine = m.group(1).lower(), _moment(m.group(3))
+        off = _OFF_THE_PAD_RE.match(text, m.start(3))
+        unit, mine = m.group(1).lower(), _moment(off.group() if off else m.group(3))
+        end = off.end() if off else m.end()
         known = False
         for s in sources:
             lines = _lines(s.text)
@@ -1364,8 +1372,8 @@ def uncount(text: str, sources: Sequence[LeadSource]) -> Tuple[str, str]:
         start = f.start
         lead = re.search(r"\b" + _APPROX_WORDS + r"\s+$", text[:start], re.IGNORECASE)
         start = lead.start() if lead else start
-        removed, head, tail = text[start:m.end()], text[:start], text[m.end():]
-        if tail.lstrip()[:1] not in (".", ",", ";", ""):
+        removed, head, tail = text[start:end], text[:start], text[end:]
+        if head.strip() and tail.lstrip()[:1] not in (".", ",", ";", ""):
             return "", removed
         if not head.strip():
             tail = tail.lstrip(" ,;")
@@ -1950,13 +1958,18 @@ def editors_note(draft: LeadDraft, verdict: str) -> str:
     if verdict.startswith("the hook's "):
         marked += 1
         lines.append(f"Missing: {verdict}, and the opening line promises it")
+    room = MAX_WORDS - len(draft.text.split())
+    untold = [str(f.n) for f in draft.untold if f.weight >= 2 and f.n not in draft.refused_facts]
+    if room >= ROOM_WORDS and len(untold) >= 3 and len(draft.sentences) < MAX_SENTENCES:
+        marked += 1
+        lines.append(f"Missing: there is room for {room} more words, and the notes {', '.join(untold)} are not told")
     if not marked:
         return ""
     return ("Your first draft came back from the editor:\n" + "\n".join(lines) + "\nReturn the whole "
             "story again. What stands may stay as it is. What was refused is put right, or left out "
             f"where it cannot be. The story still has room for {MAX_WORDS} words and no more: where "
-            "there was no room, choose anew what a listener would least want to miss, and never pack "
-            "two sentences into one to fit more in.")
+            "there was no room, choose anew what a listener would least want to miss, and never "
+            "stretch a sentence to fit more in.")
 
 
 def sections_of_one(digest: str) -> List[str]:
