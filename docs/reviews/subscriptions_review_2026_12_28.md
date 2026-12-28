@@ -89,15 +89,27 @@ in podcast apps and on YouTube, and about 48 visits a month to the site are
 real ones. The next gain is there: what the shows and the videos ask for, and
 where that lands. It is outside this pass.
 
+## The first day live
+
+The second pass merged as #2075 on Dec 28 at 09:14 UTC. Read until 17:40 UTC:
+
+- The deploy gave the account Worker both keys and made Nerra's billing page.
+- The first nightly billing check read both memberships back from Stripe,
+  corrected one, and sent one failed-payment email. Nobody is charged without a
+  membership here.
+- The confirmed reader without a tag gets Nerra Daily from the next morning on.
+- Two people signed up, both in a browser on the site, and both were sent the
+  welcome email whose links sign them in. The rest of December had brought six.
+  Neither had opened a link yet, so there is still no free account.
+- 1,700 requests to the Worker, no error.
+
 ## Not verified
 
-- The deploy step, the nightly billing check and the billing page have run
-  against test doubles only. What the key may do was checked live: open the
-  billing page, read a membership and its card, cancel, and make the page.
-  Stripe's documentation says its billing page serves plans sold the way ours
-  are (Managed Payments); nobody has switched plans on it yet. The first deploy
-  after the merge is the first real run, and its last line says what the Worker
-  has.
+- Nobody has opened the billing page, switched plans on it, or deleted an
+  account that has a membership. What the key may do was checked live: open the
+  page, read a membership and its card, cancel, and make the page. Stripe's
+  documentation says its billing page serves plans sold the way ours are
+  (Managed Payments).
 - Buttondown's "ask to confirm" and "subscribe again" are written from its
   documentation and have not been tried on a live address.
 - Whether Stripe also emails a member about a failed payment, and what it does
