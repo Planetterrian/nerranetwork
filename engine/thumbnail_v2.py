@@ -139,8 +139,9 @@ def thumbnail_lines(subject: str, punch: str) -> Tuple[str, str]:
 def headline_image_prompt(title: str, hook: str = "", descriptor: str = "") -> str:
     """One picture for the headline, composed for text on its left side."""
     from engine.grok_imagine import NO_TEXT_HINT, QUALITY_HINT
+    from engine.picture_people import anonymise
 
-    subject = " ".join(str(title or hook or "").split()).rstrip(".")
+    subject = anonymise(" ".join(str(title or hook or "").split()).rstrip("."))
     style = (descriptor or "photorealistic editorial news photograph").strip()
     return ", ".join([
         f"A single striking image of the news story: {subject}",

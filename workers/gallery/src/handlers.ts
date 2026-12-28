@@ -15,7 +15,9 @@
  *     - Issue a 90-day HttpOnly Secure SameSite=Lax JWT cookie.
  *     - 200 { ok: true }.
  *
- *   GET /api/login?email=...
+ *   GET /api/login?email=...   (the site)
+ *   POST /api/login {email}    (the iPhone and iPad app, Dec 28 2026: an
+ *                               address in a query string ends up in logs)
  *     - Validate email.
  *     - Look up the address in Buttondown.
  *     - If subscribed, sign a 15-minute magic-login JWT and email
@@ -53,6 +55,7 @@
 
 import { countSignup, countsKv } from "./landings";
 import { corsHeaders, jsonResponse } from "./cors";
+import { DAILY_OFF_TAG, isEmailShowTag, MEMBER_TAG } from "./email";
 import { signJwt, verifyJwt } from "./jwt";
 import { buildMagicLinkEmail } from "./magic-email";
 import { WELCOME_HTML, WELCOME_SUBJECT, WELCOME_TEXT } from "./welcome-email.generated";
@@ -61,6 +64,7 @@ import type {
   Env,
   HandlerDeps,
   ResendClient,
+  TagRules,
 } from "./types";
 
 
@@ -98,6 +102,10 @@ const SUBSCRIBE_LISTS: Record<string, string[]> = {
   // gallery tag rides along so the existing download gate recognises
   // members without a second enrolment.
   member: ["nerra-member", SUBSCRIBER_TAG],
+  // Dec 28 2026: the same free account with the email left off (the app's
+  // sign-up asks about Nerra Daily on its own switch, off until it is turned
+  // on). See dailyEmailRules: a new address starts with DAILY_OFF_TAG.
+  account: ["nerra-member", SUBSCRIBER_TAG],
   // Sep 2026 Soft Personal (/personal-interest.html) — ENG-SPEC.
   // Tag SoT: exact Buttondown segment `personal-interest` ONLY.
   // Do NOT force `gallery-subscriber` here — Soft Personal interest is a
@@ -150,7 +158,13 @@ const SOURCE_TAGS = new Set([
   "src-bluesky",
   "src-threads",
   "src-mastodon",
+  // Dec 28 2026: a sign-up made inside the iPhone and iPad app. The Worker
+  // sets it from the app's own request header (engine.funnel.SOURCE_APP).
+  "src-app",
 ]);
+
+/** The header every request from the iPhone and iPad app carries. */
+const APP_CLIENT_RE = /^Nerra-iOS\b/i;
 
 // Per-show newsletter tags a member may opt into from the join/footer
 // forms (Aug 2026: the footer form moved off Buttondown's direct embed so
@@ -238,6 +252,29 @@ export function resolveSubscribeTags(
   }
   return { tags, list: listKey, source: sourceTag };
 }
+
+/** What a sign-up says about the Nerra Daily email (Dec 28 2026).
+ *
+ * `account` asks for a free account and nothing else: a new address starts
+ * with the email off, and one already on the list keeps the choice it made.
+ * A sign-up that asks for Nerra Daily takes an earlier "never" back. The
+ * Russian lists, and the Soft Personal form without its newsletter box, say
+ * nothing about it. Canada's anti-spam rules want this question asked apart
+ * from the account itself (CRTC 2012-548, paragraph 16).
+ */
+export function dailyEmailRules(
+  list: string,
+  tags: string[],
+  opts?: { networkNewsletter?: boolean },
+): TagRules | undefined {
+  const asksForShows = tags.some(isEmailShowTag);
+  if (list === "account" && !asksForShows && !opts?.networkNewsletter) {
+    return { onCreate: [DAILY_OFF_TAG] };
+  }
+  const asks = asksForShows || tags.includes(MEMBER_TAG) || tags.includes(SUBSCRIBER_TAG);
+  return asks ? { drop: [DAILY_OFF_TAG] } : undefined;
+}
+
 /** The seven first-touch fields (Planetterrian attribution convention v1,
  * planetterrian.com docs/attribution-convention.md). Dec 1 2026: a signup
  * carried only its `src-*` tag, from the CURRENT page's utm_source, so a
@@ -514,15 +551,17 @@ export async function handleSubscribe(
   if (firstName) metaAll.first_name = firstName;
   const metadata = Object.keys(metaAll).length > 0 ? metaAll : undefined;
 
+  const fromApp = APP_CLIENT_RE.test(request.headers.get("X-Nerra-Client") || "");
+  const asked = { networkNewsletter: body?.newsletter === true };
   const { tags, list, source } = resolveSubscribeTags(
-    body?.list, body?.source, body?.tags, {
-      networkNewsletter: body?.newsletter === true,
-    });
+    body?.list, body?.source ?? (fromApp ? "src-app" : undefined), body?.tags, asked);
+  const rules = dailyEmailRules(list, tags, asked);
   const result = await deps.buttondown.subscribe(
     env.BUTTONDOWN_API_KEY,
     email,
     tags,
     metadata,
+    rules,
   );
 
   if (!result.ok) {
@@ -577,7 +616,8 @@ export async function handleSubscribe(
 
   // The welcome email (Dec 1 2026): brand-new subscribers only, off
   // unless WELCOME_EMAIL is "on". Never blocks or changes the response.
-  if (result.alreadySubscribed !== true) {
+  // It welcomes a reader to Nerra Daily, so never one who left it off.
+  if (result.alreadySubscribed !== true && !rules?.onCreate) {
     const welcome = sendWelcomeEmail(env, deps, email).catch((e) => {
       console.warn("subscribe: welcome email failed", (e as Error).message);
       return "error" as WelcomeOutcome;
@@ -749,7 +789,17 @@ export async function handleLogin(
     );
   }
 
-  const email = normaliseEmail(url.searchParams.get("email"));
+  let asked: unknown = url.searchParams.get("email");
+  if (request.method === "POST") {
+    const notJson = requireJsonBody(request);
+    if (notJson) return notJson;
+    try {
+      asked = ((await request.json()) as any)?.email;
+    } catch {
+      asked = null;
+    }
+  }
+  const email = normaliseEmail(asked);
   if (!email) {
     return jsonResponse(request, 400, { ok: false, error: "invalid email" });
   }

@@ -315,6 +315,8 @@ def generate_shot_briefs(
     (or a failed call) gets the deterministic brief at different framings,
     so the shape of the output always equals the input. Never raises.
     """
+    from engine.picture_people import RULE as _NO_REAL_PEOPLE
+    from engine.picture_people import anonymise
     from engine.scene_briefs import _brief_ok, _clean_brief, dedupe_briefs
 
     stories = [(str(s or "").strip(), max(1, int(n))) for s, n in stories
@@ -336,8 +338,7 @@ def generate_shot_briefs(
         "close), and give each a setting, a light and a camera angle. Each "
         "picture is one literal, photographable scene of 6-32 words. Rules: "
         "no text, numbers, logos, charts, captions or signage in any scene; "
-        "no person's face as the subject unless the story is about that "
-        "person; never invent facts beyond the story line.\n\n"
+        f"{_NO_REAL_PEOPLE}; never invent facts beyond the story line.\n\n"
         f"Stories:\n{numbered}\n\n"
         f"Return ONLY a JSON array of {len(stories)} arrays of strings, one "
         "array per story in the same order, each with exactly the number of "
@@ -358,7 +359,7 @@ def generate_shot_briefs(
         written = 0
         for i, (story, n) in enumerate(stories):
             raw = data[i] if i < len(data) and isinstance(data[i], list) else []
-            shots = [t for t in (_clean_brief(x) for x in raw if isinstance(x, str))
+            shots = [anonymise(t) for t in (_clean_brief(x) for x in raw if isinstance(x, str))
                      if _brief_ok(t)]
             shots = dedupe_briefs(shots)[:n]
             written += len(shots)

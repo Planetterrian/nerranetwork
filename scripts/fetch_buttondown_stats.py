@@ -10,7 +10,9 @@ optional integration in this repo.
 Buttondown API: ``GET /v1/subscribers?page_size=1`` returns a paginated
 envelope whose ``count`` field is the total number of subscribers. If the
 field is ever missing we skip rather than guess (no page-walking — a
-wrong number shown publicly is worse than none).
+wrong number shown publicly is worse than none). The published
+``subscriber_count`` is that total less the accounts that turned the email
+off (``readers_and_accounts``).
 
 Nov 3 2026: each run also appends ONE row for its date to
 ``buttondown_history.json`` beside the stats file (the list size, the tag
@@ -221,6 +223,25 @@ def count_first_touch(api_key: str) -> Optional[dict]:
             "campaign": dict(sorted(campaigns.items()))}
 
 
+def readers_and_accounts(on_list: int, tag_counts: Optional[dict]) -> dict:
+    """The people who get email, and everyone on the list.
+
+    Dec 28 2026: an account made in the app with the email left off, or one
+    set to "Never" on My Nerra, stays on the Buttondown list (the list is the
+    account) with ``nerra-daily-off`` and gets no Nerra Daily. Every page and
+    report calls ``subscriber_count`` newsletter subscribers, so it leaves
+    those out; ``account_count`` is everyone. On a night whose tags were not
+    read the two cannot be told apart: ``email_off_count`` is null and
+    ``subscriber_count`` still holds them.
+    """
+    from engine.nerra_daily_email import DAILY_OFF_TAG
+
+    read = tag_counts is not None and (bool(tag_counts) or on_list == 0)
+    off = int(tag_counts.get(DAILY_OFF_TAG) or 0) if read else None
+    return {"subscriber_count": max(0, on_list - (off or 0)),
+            "account_count": on_list, "email_off_count": off}
+
+
 #: A rate is reported only over at least this many recipients (the funnel's
 #: honesty floor); below it the counts are the honest number.
 RATE_FLOOR = 30
@@ -409,12 +430,13 @@ HISTORY_STALE_DAYS = 3
 def history_tags(root: Path = _ROOT) -> List[str]:
     """The tags every history row counts: the audience tags (free account,
     gallery signup, paid), every show a reader can follow in the email, and
-    the two choices that have no other series (Sundays only; the Personal
-    interest form). ``engine.nerra_daily_email`` owns the names and the map."""
+    the choices that have no other series (Sundays only; no email; the
+    Personal interest form). ``engine.nerra_daily_email`` owns the names and
+    the map."""
     from engine import nerra_daily_email as nde
 
     tags = {nde.MEMBER_TAG, nde.GALLERY_TAG, nde.PAID_TAG, nde.WEEKLY_ONLY_TAG,
-            INTEREST_TAG}
+            nde.DAILY_OFF_TAG, INTEREST_TAG}
     try:
         tags.update(nde.email_show_tags(root).values())
     except Exception as exc:  # noqa: BLE001 — a row with fewer tags beats no row
@@ -552,10 +574,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         log.warning("buttondown: leaving existing stats untouched")
         return 0
 
-    stats = {
-        "fetched_at": _dt.datetime.now(_dt.timezone.utc).isoformat(),
-        "subscriber_count": count,
-    }
+    stats = {"fetched_at": _dt.datetime.now(_dt.timezone.utc).isoformat()}
     # Per-tag breakdown. Omitted (not zeroed) when the call fails, so a
     # bad night reads as "unknown" rather than "everyone unsubscribed".
     tag_counts = fetch_tag_counts(api_key)
@@ -564,6 +583,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         if walked:
             tag_counts = walked
             stats["tag_counts_source"] = "subscribers"
+    stats.update(readers_and_accounts(count, tag_counts))
     if tag_counts is not None:
         stats["tag_counts"] = dict(sorted(tag_counts.items()))
         stats["source_counts"] = {
@@ -618,7 +638,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(stats, indent=2) + "\n", encoding="utf-8")
-    log.info("buttondown: wrote %s (%d subscribers)", out_path, count)
+    log.info("buttondown: wrote %s (%d subscribers, %d accounts)", out_path,
+             stats["subscriber_count"], count)
 
     history_path = Path(args.history) if args.history else out_path.parent / HISTORY_NAME
     try:
