@@ -413,6 +413,23 @@ class TestNothingToRead:
     def test_notes_to_the_painter_are_not_painted(self, raw, clean):
         assert sb._clean_brief(raw) == clean
 
+    @pytest.mark.parametrize("raw, clean", [
+        ("A white dove flies across an empty field with no wires visible, bright daylight",
+         "A white dove flies across an empty field, bright daylight"),
+        ("A shuttle changer swapping full for empty without slowing, side angle",
+         "A shuttle changer swapping full for empty, side angle"),
+        ("A living bog at dawn, no ditches present, soft light on the moss.",
+         "A living bog at dawn, soft light on the moss"),
+        ("Gleaming gold wheel-less two-seat Cybercab on a sunny street in Austin",
+         "Gleaming gold two-seat Cybercab on a sunny street in Austin"),
+        # The rest of the scene hangs on it: left as it was written.
+        ("A hiker walks without hurry along a ridge at sunrise, valley below",
+         "A hiker walks without hurry along a ridge at sunrise, valley below"),
+    ])
+    def test_what_is_absent_is_not_painted(self, raw, clean):
+        """Dec 28 2026: a Cybercab "without a steering wheel" came back with one."""
+        assert sb._clean_brief(raw) == clean
+
     @pytest.mark.parametrize("scene", [
         "Engineer holding a printed circuit board under a bench lamp in a workshop",
         "Navigator unrolling a nautical chart on a wooden table in morning light",

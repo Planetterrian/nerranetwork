@@ -254,6 +254,14 @@ class TestScenes:
         assert "The valve was fixed." in prompt
         assert "gone on to the day's next story" in prompt
 
+    def test_every_scene_stands_by_itself(self, beats, monkeypatch):
+        """Tesla Ep709 (Dec 28 2026 rehearsal): the third picture was asked for
+        "the car" and got a gold saloon of no make. Said last, it is heeded."""
+        from engine.scene_briefs import EACH_ALONE
+        seen = self._answer(monkeypatch, SCENES)
+        sb.write_scenes(beats, hook="h")
+        assert seen["prompt"].endswith(EACH_ALONE)
+
     def test_the_prompt_shows_no_specimen_scene(self, beats, monkeypatch):
         seen = self._answer(monkeypatch, SCENES)
         sb.write_scenes(beats, hook="h")

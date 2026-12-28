@@ -439,7 +439,7 @@ def write_scenes(
     from engine.picture_people import RULE as _NO_REAL_PEOPLE
     from engine.picture_people import anonymise
     from engine.scene_briefs import (
-        BY_ITS_LOOKS, NOTHING_TO_READ, _brief_ok, _clean_brief, dedupe_briefs)
+        BY_ITS_LOOKS, EACH_ALONE, NOTHING_TO_READ, _brief_ok, _clean_brief, dedupe_briefs)
     from engine.story_body import _parse_nested
 
     beats = list(beats or [])
@@ -480,7 +480,7 @@ def write_scenes(
         f"collage. Rules: {NOTHING_TO_READ}; {_NO_REAL_PEOPLE}; "
         f"{BY_ITS_LOOKS}; never invent facts beyond the narration and the "
         "report.\n\n"
-        f"Return ONLY a JSON array of {n} strings."
+        f"Return ONLY a JSON array of {n} strings. {EACH_ALONE}"
     )
     try:
         from engine.generator import _call_grok

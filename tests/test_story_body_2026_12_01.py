@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 
 from engine import story_body as sb
-from engine.scene_briefs import NOTHING_TO_READ
+from engine.scene_briefs import EACH_ALONE, NOTHING_TO_READ
 from engine.titles import ELLIPSIS, STORY_LABEL_MAX
 
 CHAPTERS = {"chapters": [
@@ -209,6 +209,7 @@ class TestBriefsFallback:
         assert "each of the numbers 1.2, 1.3, 2.2:" in asked[1]
         assert f"1.1 {s[0]}" in asked[1] and "its panel" in asked[1]
         assert NOTHING_TO_READ in asked[0] and "something in it to read" in asked[1]
+        assert all(prompt.endswith(EACH_ALONE) for prompt in asked)
 
     def test_what_was_written_survives_a_second_call_that_fails(self, monkeypatch):
         import json

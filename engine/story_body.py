@@ -558,7 +558,7 @@ def generate_shot_briefs(
     equals the input. Never raises.
     """
     from engine.picture_people import RULE as _NO_REAL_PEOPLE
-    from engine.scene_briefs import BY_ITS_LOOKS, NOTHING_TO_READ
+    from engine.scene_briefs import BY_ITS_LOOKS, EACH_ALONE, NOTHING_TO_READ
 
     said = [list(p or []) for p in passages or []]
     said += [[]] * (len(stories) - len(said))
@@ -596,7 +596,7 @@ def generate_shot_briefs(
         text, meta = _call_grok(
             prompt + already + f"Return ONLY a JSON object with exactly {len(wanted)} "
             f"entries, one for each of the numbers {_numbers(wanted)}: the number is "
-            "the key and its picture, one string, is the value.",
+            f"the key and its picture, one string, is the value. {EACH_ALONE}",
             model=model, temperature=0.6, max_tokens=90 * len(wanted) + 300)
         record_llm_usage_from_meta(tracker, "story_shot_briefs", meta)
         answer = _by_number(text, counts)
