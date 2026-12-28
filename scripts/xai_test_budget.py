@@ -73,7 +73,12 @@ def _show_price(run: dict) -> float:
 
 
 def _video_price(run: dict) -> float:
-    return VIDEO_REHEARSAL_USD if "(rehearsal)" in str(run.get("display_title") or "") else 0.0
+    title = str(run.get("display_title") or "")
+    if "(rehearsal)" not in title:
+        return 0.0
+    # Since #2094 a rehearsal shows the episode's own pictures and buys none
+    # (measured on Tesla Dec 28 with both dubs: $0.06 of text calls).
+    return VIDEO_REHEARSAL_USD if "new pictures" in title else 0.10
 
 
 PRICES: "dict[str, float | Callable[[dict], float]]" = {

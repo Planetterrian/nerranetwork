@@ -105,7 +105,9 @@ class TestTheEstimate:
     def test_only_video_rehearsals_count(self):
         assert budget.run_price("render-video.yml", _run(30, display_title="Render video: tesla 2026-12-28")) == 0
         assert budget.run_price("render-video.yml",
-                                _run(30, display_title="Render video: tesla 2026-12-28 (rehearsal)")) > 0
+                                _run(30, display_title="Render video: tesla 2026-12-28 (rehearsal)")) == 0.10
+        assert budget.run_price("render-video.yml", _run(
+            30, display_title="Render video: tesla 2026-12-28 (rehearsal) new pictures")) == 2.0
 
     def test_the_own_run_is_left_out(self):
         spent, detail = budget.estimate({"item-bench.yml": [_run(5, id=7), _run(5, id=8)]}, exclude_run_id=8)
