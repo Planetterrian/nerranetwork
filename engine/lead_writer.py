@@ -20,8 +20,9 @@ Code checks both answers before a word replaces the item:
 * a sentence ships only when it rests on such a fact, every figure, name, date
   and quotation in it is in the sources and stands beside what it belongs to,
   it is not an article's own wording, and it tells something the sentences
-  before it did not. A story that lost its opening or a fact it cannot do
-  without goes back to the writer once, with what was wrong;
+  before it did not. A draft with anything to put right goes back to the
+  writer once, sentence by sentence with the editor's marks, and the draft
+  that tells more is used;
 * the new item ships only when it carries at least as many facts as the old
   one and still tells its headline and what the hook promises. Anything else
   keeps the item the digest call wrote, with the reason logged.
@@ -59,7 +60,7 @@ PROMPT_PATH = _PROMPTS / "lead_writer.txt"
 #: Who makes the two calls, each a model and its reasoning effort. The bench
 #: (``scripts/lead_bench.py``) reads others beside them.
 Who = Tuple[str, Optional[str]]
-RESEARCHER: Who = ("grok-4.3", None)
+RESEARCHER: Who = ("grok-4.6", "low")
 WRITER: Who = ("grok-4.6", "low")
 #: Asked when either gives no answer.
 STAND_IN: Who = ("grok-4.3", None)
@@ -97,8 +98,10 @@ MIN_TOTAL_CHARS = 1500
 MAX_FACTS = 24
 MIN_SENTENCES = 4
 MAX_SENTENCES = 12
-#: The item's length at most; the least specific sentences go first.
-MAX_WORDS = 230
+#: The item's length at most; what weighs least goes first.
+MAX_WORDS = 260
+#: Past this a sentence is no longer followed by ear.
+LONG_SENTENCE = 40
 #: URLs on the item's Source line.
 MAX_SOURCE_URLS = 5
 
@@ -445,9 +448,9 @@ def research_prompt(*, show_name: str, episode_date: _dt.date, headline: str,
 def writer_prompt(*, show_name: str, episode_date: _dt.date, headline: str, hook: str,
                   facts: Sequence["LeadFact"], articles: Sequence[LeadSource] = (),
                   before: Sequence[str] = (), elsewhere: Sequence[str] = (),
-                  refused: Sequence[Tuple[str, str]] = ()) -> str:
+                  returned: str = "") -> str:
     """The writer's prompt. *articles* are shown beside the notes when given;
-    *refused* is the first draft's ``(sentence, what was wrong)``."""
+    *returned* is the first draft with the editor's marks."""
     hook_block = ""
     if hook:
         hook_block = (
@@ -458,12 +461,6 @@ def writer_prompt(*, show_name: str, episode_date: _dt.date, headline: str, hook
         articles_block = (
             "\nTHE ARTICLES (read them to understand the story; the notes say which facts to "
             f"tell)\n{_source_blocks(articles)}\n")
-    refused_block = ""
-    if refused:
-        refused_block = (
-            "\nYour first draft came back from the editor. These sentences were refused:\n"
-            + "\n".join(f"- {text}\n  Why: {why}" for text, why in refused)
-            + "\nWrite the whole story again, with what they told put right.\n")
     before_block = ""
     if before:
         before_block = (
@@ -490,7 +487,7 @@ def writer_prompt(*, show_name: str, episode_date: _dt.date, headline: str, hook
                      "words that state it, copied exactly from it, five to forty words)."
                      ) if articles else "",
         "held": "in the notes or the articles" if articles else "in the notes",
-        "refused": refused_block,
+        "returned": f"\n{returned}\n" if returned else "",
         "told_before": before_block,
         "told_elsewhere": elsewhere_block,
         "min_sentences": MIN_SENTENCES,
@@ -829,7 +826,7 @@ _NAME = r"[A-ZÀ-Þ][\w'’.-]*(?:\s+[A-ZÀ-Þ][\w'’.-]*)*"
 #: "said Shotwell", "according to Musk".
 _SPEAKER_RES = (
     re.compile(r"(" + _NAME + r")(?:,[^.!?]{1,140}?,)?\s+(?:also\s+|then\s+|later\s+|has\s+|had\s+)?" + _SAYS + r"\b"),
-    re.compile(r"\b(?:" + _SAYS + r"|according to)\s+(" + _NAME + r")"),
+    re.compile(r"(?:(?<![A-Za-z]\s)\b" + _SAYS + r"|\baccording to)\s+(" + _NAME + r")"),
 )
 #: The attribution that follows a closing quotation mark.
 _TRAILING_RE = re.compile(
@@ -1546,6 +1543,8 @@ class LeadDraft:
     dropped: List[Tuple[str, str]] = field(default_factory=list)
     #: Facts whose quoted words are in no source.
     unfounded: List[str] = field(default_factory=list)
+    #: Every sentence in the order it was written, kept or not.
+    written: List[str] = field(default_factory=list)
     #: The story's own first sentence was one of those not kept.
     opening_lost: bool = False
     #: The numbers of the facts a refused sentence told.
@@ -1685,6 +1684,7 @@ def check_story(raw: Sequence[dict], facts: Sequence[LeadFact], sources: Sequenc
         text = drop_year(mark_quotations(unmark(text, sources, notes), sources), episode_date)
 
         def _refuse(sentence: str, why: str) -> None:
+            draft.written.append(sentence)
             draft.dropped.append((sentence, why))
             draft.refused_facts.update(own)
             draft.opening_lost = draft.opening_lost or i == 0
@@ -1732,6 +1732,7 @@ def check_story(raw: Sequence[dict], facts: Sequence[LeadFact], sources: Sequenc
         if text[-1] not in ".!?”\"":
             text += "."
         kept.append(text)
+        draft.written.append(text)
         told |= own
         draft.sentences.append(LeadSentence(text=text, facts=support))
     trim(draft)
@@ -1920,15 +1921,42 @@ def _verdict(draft: LeadDraft, item: LeadItem, hook: str) -> str:
     return ""
 
 
-def _to_put_right(draft: LeadDraft, verdict: str) -> List[Tuple[str, str]]:
-    """What the writer is told about a draft that needs a second one; empty
-    when the draft stands, or when nothing in it can be put right."""
-    if not (verdict or draft.opening_lost or draft.lost):
-        return []
-    out = [(text, _why(reason)) for text, reason in draft.dropped if _why(reason)]
+def _told_weight(draft: LeadDraft) -> int:
+    """What the draft tells, each fact at the weight the researcher gave it."""
+    return sum({(f.n, f.quote): f.weight for s in draft.sentences for f in s.facts}.values())
+
+
+def editors_note(draft: LeadDraft, verdict: str) -> str:
+    """The first draft as an editor hands it back, or "" when nothing in it
+    can be put right: every sentence in its place with what is wrong with it,
+    so that a second draft mends the first and does not start another."""
+    wrong = dict(draft.dropped)
+    lines, marked = [], 0
+    for i, text in enumerate(draft.written, 1):
+        mark = _why(wrong.get(text, ""))
+        if mark:
+            mark = f"REFUSED: {mark}"
+        elif wrong.get(text) == "over the ceiling":
+            mark = "NO ROOM"
+        elif text in wrong:
+            mark = "OUT: said already"
+        elif len(text.split()) > LONG_SENTENCE:
+            mark = f"TOO LONG to follow by ear, {len(text.split())} words"
+        marked += bool(mark) and not mark.startswith("OUT")
+        lines.append(f"{i}. {text} [{mark or 'stands'}]")
+    for text, reason in draft.dropped:  # a phrase taken out of a sentence that stands
+        if text not in draft.written:
+            lines.append(f"Taken out of a sentence: “{text}”, because {_why(reason)}")
     if verdict.startswith("the hook's "):
-        out.append(("(the whole story)", f"{verdict}: the opening line promises it"))
-    return out
+        marked += 1
+        lines.append(f"Missing: {verdict}, and the opening line promises it")
+    if not marked:
+        return ""
+    return ("Your first draft came back from the editor:\n" + "\n".join(lines) + "\nReturn the whole "
+            "story again. What stands may stay as it is. What was refused is put right, or left out "
+            f"where it cannot be. The story still has room for {MAX_WORDS} words and no more: where "
+            "there was no room, choose anew what a listener would least want to miss, and never pack "
+            "two sentences into one to fit more in.")
 
 
 def sections_of_one(digest: str) -> List[str]:
@@ -1997,13 +2025,13 @@ def rewrite_lead(
         return out
     elsewhere = told_elsewhere(digest, item, tokens, [s.url for s in sources])
     drafts: List[Tuple[LeadDraft, str]] = []
-    refused: List[Tuple[str, str]] = []
+    returned = ""
     for attempt in range(MAX_DRAFTS):
         try:
             answer = write(writer_prompt(
                 show_name=show_name, episode_date=episode_date, headline=item.headline, hook=hook,
                 facts=facts, articles=sources if reads_articles else (), before=before,
-                elsewhere=elsewhere, refused=refused))
+                elsewhere=elsewhere, returned=returned))
         except Exception as exc:  # noqa: BLE001 - the first draft is on hand
             if not drafts:
                 raise
@@ -2017,14 +2045,14 @@ def rewrite_lead(
                             episode_date=episode_date, before=before)
         draft.unfounded = unfounded
         drafts.append((draft, _verdict(draft, item, hook)))
-        refused = _to_put_right(*drafts[-1])
-        if not refused:
+        returned = editors_note(*drafts[-1])
+        if not returned:
             break
     if not drafts:
         out.reason = "the answer could not be read"
         return out
     draft, out.reason = max(drafts, key=lambda d: (
-        not d[1], -len(d[0].lost), not d[0].opening_lost, _facts_in(d[0].text)))
+        not d[1], -len(d[0].lost), not d[0].opening_lost, _told_weight(d[0])))
     out.draft, out.new_text = draft, draft.text
     outlets = {_domain(f.source.url) for s in draft.sentences for f in s.facts} - {""}
     out.metrics.update({

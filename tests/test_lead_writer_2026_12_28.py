@@ -441,9 +441,12 @@ class TestQuotations:
         ("Ruiz said “we were never told about this.”", "speaker"),
         ("Teller said the network “was never supposed to be a weapon.”", "misquoted"),
         ("Harbor calls the units a “weapon.”", ""),
+        # Bench 5, Dec 7: what she spoke about was read as the speaker, and the story lost its news.
+        ("She said Harbor is fine for depots, but the network “was never meant to be a weapon.”", ""),
+        ("“Was never meant to be a weapon,” said Dahl.", "speaker"),
     ])
     def test_the_words_and_the_speaker(self, sentence, verdict):
-        assert lw.bad_quotation(sentence, _sources()) == verdict
+        assert lw.bad_quotation(sentence, _sources(), "Joan Teller took questions.") == verdict
 
 
     def test_a_speaker_named_after_the_quotation_with_a_title(self):
@@ -863,15 +866,34 @@ class TestASecondDraft:
         res, prompts = self._drafts(self.LOST, STORY)
         assert res.rewritten and res.new_text.startswith(STORY[0][0])
         assert len(prompts) == 2 and res.metrics["lead_writer_drafts"] == 2
-        assert "refused" not in prompts[0]
-        assert self.LOST[0][0] in prompts[1] and "a person's spoken words" in prompts[1]
+        assert "editor" not in prompts[0]
+        assert f"1. {self.LOST[0][0]} [REFUSED: these are a person's spoken words" in prompts[1]
+        assert f"2. {STORY[1][0]} [stands]" in prompts[1]
 
     def test_a_story_that_stands_is_not_asked_for_twice(self):
         res, prompts = self._drafts(STORY)
         assert res.rewritten and len(prompts) == 1
-        # Nor is one that lost a detail.
-        res, prompts = self._drafts(STORY + [("The limit cost Norland 40 percent of its patrols.", [5])], weight=2)
-        assert res.rewritten and len(prompts) == 1
+
+    def test_the_editor_marks_every_sentence_in_its_place(self):
+        # Bench 5: 22 sentences in sixteen days were cut for room without a word to the writer,
+        # Musk's own words on the catch among them.
+        long = ("Harbor confirmed on Wednesday that it caps its rovers in Norland at 80 miles per hour, to keep "
+                "them off unapproved drones, and that above the limit a unit's link is gone within four seconds, "
+                "and it wrote so in a letter to Senator Ana Ruiz.")
+        assert len(long.split()) > lw.LONG_SENTENCE
+        draft = _checked((long, [1, 5]), STORY[3], ("The limit cost Norland 40 percent of its patrols.", [5]),
+                         ("The cap dates from February.", [4]), STORY[6])
+        draft.sentences.pop()
+        draft.dropped.append((STORY[6][0], "over the ceiling"))
+        note = lw.editors_note(draft, "the hook's Ruiz went missing").splitlines()
+        assert note[1].startswith(f"1. {long} [TOO LONG to follow by ear, ")
+        assert note[2:7] == [
+            f"2. {STORY[3][0]} [stands]",
+            "3. The limit cost Norland 40 percent of its patrols. [REFUSED: no article gives the figure 40]",
+            "4. The cap dates from February. [OUT: said already]",
+            f"5. {STORY[6][0]} [NO ROOM]",
+            "Missing: the hook's Ruiz went missing, and the opening line promises it"]
+        assert lw.editors_note(_checked(*STORY[:4], ("The cap dates from February.", [4])), "") == ""
 
     def test_the_better_draft_is_used(self):
         half = STORY[:2] + [("The limit cost Norland 40 percent of its patrols.", [3])] + STORY[3:]
