@@ -36,6 +36,12 @@ what the customer portal lets a member do (add a card, cancel, switch),
 where each link sends a payer afterwards, and how many trials are running
 with and without a card (counts only, never a customer).
 
+Later the same day: it also prints the memberships by status. On Dec 27 the
+paid count went from two to one on Stripe while the Worker went on serving
+both, and nothing committed could say whether a payment had failed or
+somebody had left. The log of this public repository gets a status, a reason
+and a count; never an id, a name, an address or a time.
+
 Dry run by default: it reads the links and prints what it would change.
 The Stripe account is shared with another business, so links are matched
 by their exact public URL and nothing else on the account is touched.
@@ -46,6 +52,7 @@ import argparse
 import logging
 import os
 import sys
+import time
 
 import requests
 
@@ -80,6 +87,13 @@ REQUIRED_EVENTS = (
 
 # The advent offer's code on this account (Dec 16 door). Read only.
 ADVENT_CODE = "ADVENTNERRA"
+
+# The two membership prices (public ids, the same two the Worker maps to a
+# tier: workers/gallery/wrangler.toml [vars]).
+MEMBER_PRICES = {
+    "price_1U7jGMKE2gtsD9sRPflF3axu": "Nerra Personal",
+    "price_1U7jGNKE2gtsD9sR63qV7lRL": "Personal News Network",
+}
 
 
 def _form(value) -> object:
@@ -169,7 +183,6 @@ def coupon_problems(promo: dict, coupon: dict, link_products: set[str],
 
 def report_advent_code(session: requests.Session, links: list[dict]) -> None:
     """Print what Stripe would do with the advent code on these links."""
-    import time
     found = _get(session, "/promotion_codes",
                  {"code": ADVENT_CODE, "limit": 10})
     if found is None:
@@ -229,6 +242,69 @@ def portal_gaps(config: dict) -> list[str]:
     return gaps
 
 
+def has_card(sub: dict) -> bool | None:
+    """Whether a subscription has a way to pay when its trial ends.
+
+    Stripe looks at the subscription AND its customer (the portal's "add a
+    payment method" saves the card on the customer). ``None`` when only the
+    subscription could be read and it carries none: that is unknown, not no.
+    """
+    if sub.get("default_payment_method") or sub.get("default_source"):
+        return True
+    cust = sub.get("customer")
+    if not isinstance(cust, dict):
+        return None
+    return bool((cust.get("invoice_settings") or {}).get("default_payment_method")
+                or cust.get("default_source"))
+
+
+def membership_line(sub: dict) -> str:
+    """One membership that is not simply active, with nothing in it that
+    identifies anybody (the Actions log is public)."""
+    bits = [f"status={sub.get('status')}"]
+    reason = (sub.get("cancellation_details") or {}).get("reason")
+    if reason:
+        bits.append(f"reason={reason}")
+    inv = sub.get("latest_invoice")
+    if isinstance(inv, dict):
+        bits.append(f"last invoice {inv.get('status')} after "
+                    f"{inv.get('attempt_count') or 0} attempt(s)")
+        if inv.get("status") == "open":
+            bits.append("Stripe will try again" if inv.get("next_payment_attempt")
+                        else "no further attempt is scheduled")
+    card = has_card(sub)
+    bits.append("card: " + {True: "yes", False: "none", None: "not known"}[card])
+    return ", ".join(bits)
+
+
+def report_memberships(session: requests.Session, now: int) -> None:
+    """Read only: the two membership prices' subscriptions by status, and
+    one anonymous line for each that is neither active nor trialing."""
+    from collections import Counter
+    for price, name in MEMBER_PRICES.items():
+        base = {"price": price, "status": "all", "limit": 100}
+        page = None
+        for expand in (["data.customer", "data.latest_invoice"],
+                       ["data.latest_invoice"], ["data.customer"], []):
+            page = _get(session, "/subscriptions", {**base, "expand[]": expand})
+            if page is not None:
+                log.info("%s: read with %s", name, expand or "nothing expanded")
+                break
+        if page is None:
+            continue
+        rows = page.get("data") or []
+        log.info("  by status: %s", dict(sorted(Counter(
+            str(s.get("status")) for s in rows).items())) or "none")
+        for sub in rows:
+            status = sub.get("status")
+            if status in ("active", "trialing", "incomplete_expired"):
+                continue
+            ended = sub.get("ended_at") or sub.get("canceled_at") or now
+            if status == "canceled" and now - ended > 14 * 86400:
+                continue
+            log.info("  %s", membership_line(sub))
+
+
 def add_missing_events(session: requests.Session, endpoint: dict) -> bool:
     """With --apply: subscribe the Worker's endpoint to the events it acts
     on. Stripe replaces the whole list, so every event it has is resent."""
@@ -270,7 +346,8 @@ def report_billing_setup(session: requests.Session, links: list[dict],
             elif miss:
                 log.info("  DRY RUN, would add %s", ", ".join(miss))
     confs = _get(session, "/billing_portal/configurations",
-                 {"is_default": "true", "limit": 3})
+                 {"is_default": "true", "limit": 3,
+                  "expand[]": "data.features.subscription_update.products"})
     for conf in (confs or {}).get("data") or []:
         feats = conf.get("features") or {}
         log.info("portal %s: payment_method_update=%s cancel=%s (mode %s) "
@@ -282,6 +359,13 @@ def report_billing_setup(session: requests.Session, links: list[dict],
         gaps = portal_gaps(conf)
         log.info("  %s", "a member " + "; ".join(gaps) if gaps
                  else "a member can add a card, cancel and switch plans")
+        upd = feats.get("subscription_update") or {}
+        log.info("  a plan switch during a trial: %s; switches are %s",
+                 upd.get("trial_update_behavior") or "ends the trial (Stripe's default)",
+                 upd.get("proration_behavior"))
+        offered = [p.get("product") for p in upd.get("products") or []
+                   if isinstance(p, dict)]
+        log.info("  plans offered in the portal: %s", offered or "not readable")
     for link in links:
         after = link.get("after_completion") or {}
         trial = (link.get("subscription_data") or {}).get("trial_period_days")
@@ -293,9 +377,9 @@ def report_billing_setup(session: requests.Session, links: list[dict],
                   {"status": "trialing", "limit": 100})
     if trials is not None:
         rows = trials.get("data") or []
-        with_card = sum(1 for s in rows if s.get("default_payment_method"))
-        log.info("trials running: %d (%d with a card, %d without)",
-                 len(rows), with_card, len(rows) - with_card)
+        with_card = sum(1 for s in rows if has_card(s))
+        log.info("trials running: %d (%d with a card on the subscription)",
+                 len(rows), with_card)
     return ok
 
 
@@ -341,11 +425,13 @@ def main(argv: list[str] | None = None) -> int:
             log.error("  update refused (%s): %s", r.status_code,
                       err.get("message") or r.text[:300])
             continue
-        log.info("  updated: now %s", current_state(r.json()))
+        by_url[url] = r.json()  # what the report below describes
+        log.info("  updated: now %s", current_state(by_url[url]))
     report_advent_code(session, [by_url[u] for u in PERSONAL_LINK_URLS])
     if not report_billing_setup(session, [by_url[u] for u in PERSONAL_LINK_URLS],
                                 apply=args.apply):
         failed += 1
+    report_memberships(session, int(time.time()))
     return 1 if failed else 0
 
 
