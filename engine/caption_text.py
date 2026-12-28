@@ -798,16 +798,24 @@ def written_passage(spoken: str, script: Optional[str], *,
     return " ".join(sents[i:j])[:max_chars]
 
 
-def _whole_words(words: Sequence[str]) -> Tuple[List[str], List[int]]:
+#: The next letter of "H" + ".T" + ".A" + ".F" + ".то", heard for «Эйч-Ти Авто».
+_LONE_LETTER, _NEXT_LETTER = re.compile(r"(?:^|\W)[^\W\d_]$"), re.compile(r"\.[^\W\d_]")
+#: The last dot of "J.W.S.T.," is the letters', not the sentence's.
+_LETTERS_DOT = re.compile(r"(\W*(?:[^\W\d_]\.)+[^\W\d_])\.([,;:!?]?)")
+
+
+def _whole_words(words: Sequence[str], letters: bool = False) -> Tuple[List[str], List[int]]:
     """*words* with an elision in one piece, and where each piece began.
     Whisper writes "l" + "'épisode" for the one word the script has, and a
-    number beside it was then no number run at all."""
+    number beside it was then no number run at all. With *letters* (a dub) a
+    word it heard letter by letter is one too."""
     from engine.captions import after_elision
 
     whole: List[str] = []
     first: List[int] = []
     for i, word in enumerate(words):
-        if whole and after_elision(whole[-1].strip(), word.strip()):
+        if whole and (after_elision(whole[-1].strip(), word.strip()) or (
+                letters and _NEXT_LETTER.match(word) and _LONE_LETTER.search(whole[-1]))):
             whole[-1] = whole[-1].rstrip() + word.strip()
         else:
             whole.append(word)
@@ -839,11 +847,61 @@ def _swapped(out: List[str], words: Sequence[str], at: int, texts: Sequence[str]
             out[k] = lead + text if text else ""
 
 
+#: «две тысячи двадцать шестом году», «двадцать восьмого декабря».
+_OF_THE_YEAR = re.compile(
+    r"год\w*|(?:январ|феврал|апрел|июн|июл|сентябр|октябр|ноябр|декабр)\w+|мая|марта|августа",
+    re.IGNORECASE)
+_SCALE = re.compile(r"миллион|миллиард|триллион|million|milliard", re.IGNORECASE)
+
+
+def _numbers_written(out: List[str], lang: str, swaps: List[Tuple[str, str]]) -> None:
+    """A number of two words or more that the script and the machine both write
+    out («две целых девяносто три сотых», "cent quarante mille deux cents") is
+    the figure a viewer reads at a glance, in place. One that is part of a
+    longer number («двух миллионов двухсот тысяч») stays in words with it."""
+    slots = [word.split() for word in out]
+    at = [(i, n) for i, words in enumerate(slots) for n in range(len(words))]
+    said = [slots[i][n] for i, n in at]
+    core = [word.strip(_TRAIL + _LEAD + "«»") for word in said]
+
+    def of_a_number(k: int) -> bool:
+        return 0 <= k < len(core) and bool(
+            re.search(r"\d", core[k]) or _number([core[k]], lang)[0]
+            or is_whole_part(core[k]) or _SCALE.match(core[k]))
+
+    k = 0
+    while k < len(said):
+        ends = next((n for n in range(k, len(said)) if said[n][-1:] in _TRAIL), len(said) - 1)
+        figure, n, ordinal = _number(core[k:ends + 1], lang)
+        last = k + n - 1
+        after = core[last + 1] if last < ends else ""
+        joined = k > 1 and core[k - 1] in ("и", "et")   # «один и восемь десятых»
+        if (n < 2 or of_a_number(k - 2 if joined else k - 1)
+                or re.search(r"\d", after) or _number([after], lang)[0]
+                or (ordinal and not (lang == "ru" and _OF_THE_YEAR.fullmatch(after)))):
+            k += max(1, n)
+            continue
+        if figure.isdigit() and int(figure) >= 10000:
+            figure = f"{int(figure):,}".replace(",", " ")
+        swaps.append((" ".join(said[k:k + n]), figure))
+        for i, word in at[k:k + n]:
+            slots[i][word] = ""
+        i, word = at[k]
+        slots[i][word] = figure + said[last][len(said[last].rstrip(_TRAIL)):]
+        k += n
+    for i, words in enumerate(slots):
+        if words != out[i].split():
+            text = " ".join(filter(None, words))
+            out[i] = out[i][:len(out[i]) - len(out[i].lstrip())] + text if text else ""
+
+
 def _correct_dub(words: Sequence[str], script: str,
                  lang: str) -> Tuple[List[str], List[Tuple[str, str]]]:
     """:func:`correct_words` for a dub, whose script is what the voice was
     given to read: every short run they do not share is the script's, written
     as a viewer reads it, never as the voice sounds it."""
+    from engine.translate import restore_brand_names
+
     out = list(words)
     swaps: List[Tuple[str, str]] = []
     script = as_read(script).replace("’", "'")   # one kind of apostrophe, Whisper's
@@ -883,6 +941,9 @@ def _correct_dub(words: Sequence[str], script: str,
                 swaps.append((ws[0], ""))
             continue
         shown = signed[j1:j2 - 1] + ss[-1:]
+        dotted = _LETTERS_DOT.fullmatch(ws[-1]) if ws else None
+        if dotted and (dotted.group(2) or signed[j2 - 1][-1:] != "."):
+            ws[-1] = "".join(dotted.groups())
         if op == "insert":   # «пригодится следующему» for «к следующему»
             if 0 < i1 < len(words) and len(ss) <= 2 \
                     and not any(_said_as_number(t, lang) for t in ss):
@@ -926,6 +987,12 @@ def _correct_dub(words: Sequence[str], script: str,
             continue
         swaps.append(("", text))
     _letters_joined(out, swaps)
+    _numbers_written(out, lang, swaps)
+    for i, word in enumerate(out):   # «Спейс-Экс», which the machine writes too
+        name = restore_brand_names(word)
+        if name != word:
+            out[i] = name
+            swaps.append((word.strip(), name.strip()))
     return out, swaps
 
 
@@ -936,7 +1003,7 @@ def correct_words(words: Sequence[str], script: str,
     *words*, so timings are kept: a run's words stand in the slots it was heard
     in and a slot it does not need becomes ``""``. *lang* is a dub's language
     (:func:`_correct_dub`)."""
-    whole, first = _whole_words(words)
+    whole, first = _whole_words(words, letters=bool(lang))
     if len(whole) < len(words):
         fixed, swaps = correct_words(whole, script, lang)
         out = [""] * len(words)

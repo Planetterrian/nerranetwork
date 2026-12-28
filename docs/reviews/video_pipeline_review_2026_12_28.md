@@ -442,6 +442,20 @@ both had been there all year.
   and a row of chargers on the horizon of all 41 pictures of Dec 28, a family's
   street and a mountain road included. A style line is a look now, on every
   show with a direction, and a guard keeps it one.
+- *Machines the picture model has never seen.* One in seven of December's Tesla
+  pictures names the Cybercab, and it came out as a grey, a black and a gold
+  four-door saloon in one Short; a Powerwall was a black television and a
+  Starlink terminal a round dish on a mast. `engine/picture_looks.py` holds what
+  five machines look like, and a prompt that names one is sent with that
+  sentence. "The Ship" and "Booster 24", drawn as a space shuttle and as a
+  rocket with wings, are sent as the Starship upper stage and the Super Heavy
+  booster, which it knows. The stored prompt stays the scene's own words, which
+  the chapter matcher and the gallery search read.
+- *What a dub's script writes for the voice.* Where the machine had written it
+  the same way it stayed on screen: «Спейс-Экс» in 15 of December's 105 Russian
+  dubs, and numbers in words («две целых девяносто три сотых»). A viewer reads
+  SpaceX and 2,93 now, and "J.W.S.T.," as JWST. Old against new on all 212
+  December dubs: 112 places changed, each read, none for the worse.
 - *A cost nobody counted.* The long video's opening clip, $0.19 each and about
   $27 a month, was in the job's log and in no cost file since Dec 1. It is in
   the episode's cost and on the dashboard now.

@@ -172,6 +172,52 @@ class TestFrenchCaptions:
         assert "295." in shown(heard, script, "fr")
 
 
+class TestADubAtAGlance:
+    """What the machine and its script both write out for the voice."""
+
+    @pytest.mark.parametrize("lang, said, want", [
+        ("ru", "при двух целых девяноста трёх сотых кельвина", "при 2,93 кельвина"),
+        ("ru", "После трёх с половиной лет задержек.", "После 3,5 лет задержек."),
+        ("ru", "свыше трёхсот тысяч юаней", "свыше 300 000 юаней"),
+        ("ru", "свели к девятистам семидесяти девяти, а затем", "свели к 979, а затем"),
+        ("ru", "на конец две тысячи тридцать первого года", "на конец 2031 года"),
+        ("fr", "de cent quarante mille deux cent cinquante-neuf femmes", "de 140 259 femmes"),
+    ])
+    def test_a_long_number_is_a_figure(self, lang, said, want):
+        assert shown([" " + w for w in said.split()], said, lang) == want
+
+    @pytest.mark.parametrize("lang, said", [
+        ("ru", "отзыва двух миллионов, двухсот тысяч автомобилей"),
+        ("ru", "более одной тысячи 500 точек"),
+        ("ru", "в один и восемь десятых миллиарда миль"),
+        ("ru", "двадцать первый век"),
+        ("ru", "две машины и три ракеты"),
+        ("fr", "2 millions trois cent mille voitures"),
+    ])
+    def test_a_piece_of_a_number_is_left_alone(self, lang, said):
+        assert shown([" " + w for w in said.split()], said, lang) == said
+
+    def test_a_figure_stands_where_its_number_begins(self):
+        heard = [" около", " десяти", " целых", " четырех", " десятых", " миллиарда"]
+        out, swaps = ct.correct_words(
+            heard, "около десяти целых четырёх десятых миллиарда", "ru")
+        assert out == [" около", " 10,4", "", "", "", " миллиарда"]
+        assert ("десяти целых четырёх десятых", "10,4") in swaps
+
+    def test_a_brand_is_written_as_itself(self):
+        said = "Спейс-Экс вывела группу Старлинг, а БИД ждёт."
+        assert shown([" " + w for w in said.split()], said, "ru") == \
+            "SpaceX вывела группу Starlink, а BYD ждёт."
+
+    def test_letters_heard_one_by_one_are_one_word(self):
+        """«Эйч-Ти Авто» came back as "H" + ".T" + ".A" + ".F" + ".то,"."""
+        heard = [" сообщает", " H", ".T", ".A", ".F", ".то,", " цена", " выросла"]
+        assert shown(heard, "сообщает Эйч-Ти Авто, цена выросла", "ru") == \
+            "сообщает HT Авто, цена выросла"
+        heard = [" selon", " la", " S", ".E.,", " puis"]
+        assert shown(heard, "selon l'A-S-E, puis", "fr") == "selon l'ASE, puis"
+
+
 class TestCaptionTiming:
     def test_a_long_segments_cues_follow_their_words(self, tmp_path):
         """Two cues shared a segment's time evenly, wherever the pause was."""
